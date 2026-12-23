@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: it
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ Una macchina può ospitare anche dei **cluster**. Il cluster è il contenitore, 
 - Un repo Kubernetes è il namespace `<repo>` più i suoi volumi. I volumi persistenti di ogni repo si clonano indipendentemente da quelli degli altri.
 - `KUBECONFIG` viene iniettato nello stesso modo in cui `DOCKER_HOST` lo è per i repository Docker.
 
-`rdc cluster fork` clona un intero cluster, dati compresi, e `rdc cluster migrate` lo sposta su un'altra macchina o datacenter con un breve cutover. Vedi [Kubernetes](/it/docs/kubernetes) per il modello, i comandi e i tempi di cutover misurati.
+`rdc cluster fork` clona un intero cluster, dati compresi, e `rdc cluster migrate` lo sposta su un'altra macchina sullo stesso storage Ceph con un breve cutover. Vedi [Kubernetes](/it/docs/kubernetes) per il modello, i comandi e i tempi di cutover misurati.
 
 ## Correlati
 

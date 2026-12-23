@@ -12,7 +12,7 @@ language: en
 
 # Kubernetes
 
-Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace inside it, and forks copy data instantly. A running cluster, including its data, can be forked or moved to another machine or datacenter with a short cutover. The workloads restart on the destination, so this is a measured cutover and not zero downtime.
+Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace inside it, and forks copy data instantly. A running cluster, including its data, can be forked, or moved to another machine on the same Ceph storage with a short cutover. The workloads restart on the destination, so this is a measured cutover and not zero downtime. Moving to a cluster on another Ceph storage is experimental: the command supports it, but it has not been proven end to end.
 
 The cluster runs [k3s](https://k3s.io/), installed and managed by Rediacc.
 
@@ -73,11 +73,11 @@ Whole-cluster operations act on the entire place with all its repositories:
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-The copy is crash-consistent, the same as a power cycle. By default a cluster fork keeps writes in a temporary overlay (`--writes local`). Pass `--writes ceph` for a durable clone. The destination must be a different cluster, since two clusters cannot share one host.
+The copy is crash-consistent, the same as a power cycle. By default a cluster fork keeps writes in a temporary overlay (`--writes local`). Pass `--writes ceph` for a durable clone. The destination of a fork must be a different cluster, since two clusters cannot share one host.
 
 ## Related
 

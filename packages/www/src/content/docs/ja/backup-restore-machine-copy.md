@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ja
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # マシン間のコピー
 
-`rdc repo push`と`rdc repo pull`は、configに登録済みの2台のマシンの間で、暗号化されたリポジトリをSSH経由でコピーします。アカウントサーバー、ライセンス、クラウドストレージは使いません。特定時点の履歴が必要な場合は、代わりに[スナップショット](/ja/docs/backup-restore-snapshots)を使います。
+`rdc repo push`と`rdc repo pull`は、configに登録済みの2台のマシンの間で、暗号化されたリポジトリをSSH経由でコピーします。コピー自体には、アカウントサーバーもクラウドストレージも使いません。どちらのコマンドにも有効なリポジトリライセンスが必要で、無料ライセンスで十分です（[各操作に必要なもの](/ja/docs/subscription-licensing-operations)）。特定時点の履歴が必要な場合は、代わりに[スナップショット](/ja/docs/backup-restore-snapshots)を使います。
 
 各コマンドは、参照（`name`、`name:tag`、`name@machine`）で指定した1つのリポジトリに対して動作します。すべてのリポジトリを対象にする形式はありません。
 

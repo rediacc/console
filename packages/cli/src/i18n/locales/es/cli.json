@@ -659,9 +659,9 @@
         "descriptionShort": "Obtener y cachear un kubeconfig de clúster"
       },
       "migrate": {
-        "description": "Mover un clúster completo, incluidos los datos de sus repos, a otra máquina o centro de datos con un cutover corto (precopia en caliente, luego detener y reiniciar en el destino).",
+        "description": "Mover un clúster completo, incluidos los datos de sus repos, a otra máquina del mismo almacenamiento Ceph: el clúster se detiene, sus volúmenes se conectan allí y vuelve a arrancar. Mover a un clúster en otro almacenamiento Ceph es experimental.",
         "descriptionShort": "Mover un clúster completo a otro lugar",
-        "toOption": "Destino"
+        "toOption": "Máquina de destino"
       },
       "rehearse": {
         "description": "Ensayar una versión o actualización: bifurcar el clúster hacia un destino como fork descartable efímero (writes=local, role=rehearsal, sin secretos), levantarlo, validar su salud y luego descartarlo. El original nunca se toca.",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "Este comando necesita una licencia y no hay ninguna sesión iniciada. ¿Iniciar sesión o seguir con una licencia gratuita?",
       "offerLogin": "Iniciar sesión en una cuenta",
       "offerFree": "Seguir con una licencia gratuita (hasta {{maxGb}} GB)",
-      "autoTaken": "No hay sesión iniciada, así que se usa una licencia gratuita (hasta {{maxGb}} GB, sin copias de seguridad alojadas). Con una cuenta gratuita obtienes límites más altos ({{repoGb}} GB por repositorio, {{issuances}} licencias al mes, {{backupGb}} GB de copia de seguridad alojada): {{url}}",
+      "autoTaken": "No hay sesión iniciada, así que se usa una licencia gratuita (hasta {{maxGb}} GB, sin copias de seguridad alojadas). Con una cuenta gratuita obtienes límites más altos ({{repoGb}} GB por repositorio, {{issuances}} licencias al mes) y copias de seguridad en tu propio almacenamiento S3: {{url}}",
       "defaultRegion": "No se eligió ninguna región, así que la licencia gratuita procede de {{server}}. Para elegir otra, pasa --license-region <id> o define REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "Esta configuración ya usa {{server}}, así que --license-region se ignora.",
       "issued": "Licencia gratuita instalada para este repositorio (hasta {{maxGb}} GB).",
-      "registerHint": "Esta licencia gratuita no incluye copias de seguridad alojadas. Con una cuenta gratuita obtienes límites más altos ({{repoGb}} GB por repositorio, {{issuances}} licencias al mes, {{backupGb}} GB de copia de seguridad alojada): {{url}}",
-      "noHostedBackup": "Una licencia gratuita no incluye copias de seguridad alojadas. Crea una cuenta gratuita para usar las copias de seguridad alojadas, o elige un plan de pago si necesitas más: {{url}}"
+      "registerHint": "Esta licencia gratuita no incluye copias de seguridad alojadas. Con una cuenta gratuita obtienes límites más altos ({{repoGb}} GB por repositorio, {{issuances}} licencias al mes) y copias de seguridad en tu propio almacenamiento S3: {{url}}",
+      "noHostedBackup": "Una licencia gratuita no incluye copias de seguridad alojadas. Crea una cuenta gratuita para hacer copias en tu propio almacenamiento S3, o elige un plan de pago para tener copia de seguridad alojada: {{url}}"
     },
     "machineNotFound": "Máquina \"{{name}}\" no encontrada",
     "machineRequired": "Nombre de máquina requerido. Use --machine <name>",

@@ -516,7 +516,7 @@
       "values": {
         "items": {
           "global": {
-            "description": "9种语言。用户数据留在欧盟。爱沙尼亚公司，内置GDPR。",
+            "description": "13种语言。使用数据留在欧盟。欧盟公司，内置GDPR。",
             "title": "全球视野"
           },
           "innovation": {
@@ -888,7 +888,7 @@
         "viewDetails": "查看专业服务"
       },
       "strategy": {
-        "copy": "从适合你现在的方案开始。大部分团队用得比想象中久。只有当恢复太慢真的影响了业务，才往上升级。始终是同一个产品。跑 Kubernetes？整个集群一样的方式迁移，切换快又稳。",
+        "copy": "从适合你现在的方案开始。大部分团队用得比想象中久。只有当恢复太慢真的影响了业务，才往上升级。始终是同一个产品。跑 Kubernetes？整个集群可以在同一 Ceph 存储上的机器之间迁移，切换时间短且经过实测。",
         "distribution": [
           "从评估升到计划方案：备份存放在另一个地方。快照最快可每 5 分钟一次；发生故障时，可能丢失上次快照之后的变更。恢复目标：自您来电起 4 小时。还配一个专属支持联系人。",
           "从计划升到顾问服务：恢复时间与您商定。恢复在完全隔离的环境进行，线上系统碰不到。关键时刻有专人在。"
@@ -1865,7 +1865,7 @@
             },
             {
               "title": "恢复",
-              "description": "遭到攻击或部署出错后，把最近一份干净的快照恢复成一份新副本，确认健康后再上线。在 Rediacc 自己的灾难恢复测试中（2026 年 10 月），一个 4 GB 的仓库在应用启动之前，63 秒就恢复到了一台全新的服务器上。",
+              "description": "遭到攻击或部署出错后，把最近一份干净的快照恢复成一份新副本，确认健康后再上线。在 Rediacc 自己记录的测试（2026 年 10 月）中，从备份存储恢复一个 4 GB 的仓库大约用了 2 到 3 分钟，此时应用尚未启动。",
               "icon": "zap",
               "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
             },
@@ -1886,50 +1886,6 @@
             {
               "text": "IBM Security，《Cost of a Data Breach Report 2024》，2024 年 7 月。“The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.”",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replication 部署在 Windows Server 的本地环境中，客户对基础设施拥有完全控制权。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地设备（r6000 系列）的形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Veeam Hardened Repository 提供基于 Linux 的不可变备份存储，使用 XFS，并在文件级别设置不可变标志。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlas 文件系统以专有的仅追加不可变格式存储所有备份数据，无法修改或删除。",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault 支持在磁盘库上启用 WORM 存储锁和合规锁，实现不可变备份。",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "Druva 的 SaaS 架构把备份存放在与客户环境隔离的、物理隔绝的不可变云中。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recovery 把备份直接挂载到 ESXi/Hyper-V 主机上，几乎可以即时恢复和测试虚拟机。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount 可立即把备份快照挂载为在线虚拟机或文件共享，用于测试和恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 通过 NFS 导出直接从备份启动虚拟机，用于即时测试和恢复。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 通过在线迁移，在 5 分钟内直接从备份云启动 VMware 虚拟机。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -1953,7 +1909,7 @@
             },
             {
               "traditional": "遭到攻击后：先重建，再四处找一份干净的备份",
-              "rediacc": "把最近一份干净的快照恢复成新副本。在 Rediacc 自己的灾难恢复测试中（2026 年 10 月），一个 4 GB 的仓库 63 秒就恢复到了一台全新的服务器上"
+              "rediacc": "把最近一份干净的快照恢复成新副本。在 Rediacc 自己记录的测试（2026 年 10 月）中，一个 4 GB 的仓库在应用启动之前，约 2 到 3 分钟恢复回来"
             },
             {
               "traditional": "离开时：要付费才能把数据取出来",
@@ -1963,23 +1919,18 @@
         },
         "comparison": {
           "title": "Rediacc 与老牌备份厂商的对比",
-          "description": "老牌厂商同样可以运行在自有服务器上，并保护备份不被删除。Rediacc 的不同之处在于计价模式（浮动许可证按机器数量而非人数计算），以及把整个应用恢复成一份新副本。表格内容来自各厂商的文档，列在「来源」之下。",
+          "description": "老牌厂商同样保护备份不被删除，其中大多数可运行在自有服务器上。Rediacc 的不同之处在于计价模式（浮动许可证按机器数量计算；只有免费方案和 Professional 方案还限制用户数），以及把整个应用恢复成一份新副本。表格内容来自各厂商的文档，列在「来源」之下。",
           "capabilityLabel": "功能",
           "features": [
             {
-              "name": "运行在你自己的服务器上",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0]
+              "name": "运行在你自己的服务器上"
             },
             {
               "name": "备份受到防删除保护",
-              "values": ["check", "check", "check", "check", "删除需等待 7 天"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "删除默认等待 7 天（0 至 30 天，由所有者或管理员设置）"
             },
             {
-              "name": "用于测试的即时副本",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "用于测试的即时副本"
             }
           ]
         },
@@ -2092,46 +2043,6 @@
             {
               "text": "Flexera，《2025 State of the Cloud Report》，2025 年。“With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.”",
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
-            },
-            {
-              "text": "Veeam Backup & Replication 部署在 Windows Server 的本地环境中，客户对基础设施拥有完全控制权。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地设备（r6000 系列）的形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto 部署在本地，包含一个 Zerto Virtual Manager 和每台主机一个 Virtual Replication Appliance。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam Instant VM Recovery 把备份直接挂载到 ESXi/Hyper-V 主机上，几乎可以即时恢复和测试虚拟机。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount 可立即把备份快照挂载为在线虚拟机或文件共享，用于测试和恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 通过 NFS 导出直接从备份启动虚拟机，用于即时测试和恢复。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 通过在线迁移，在 5 分钟内直接从备份云启动 VMware 虚拟机。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zerto 基于日志的持续复制恢复，可实现接近零的 RPO 和分钟级的 RTO，用于即时恢复。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam SureBackup 通过在隔离的 Virtual Lab 环境中启动虚拟机，自动验证备份是否可恢复。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -2141,23 +2052,18 @@
         },
         "comparison": {
           "title": "Rediacc 与老牌备份厂商的对比",
-          "description": "老牌备份厂商可以运行在自有服务器上，也能把备份作为测试副本启动，Veeam 还能自动测试恢复。Rediacc 更小也更新：它的不同之处在于按机器计费的许可证、把整个应用恢复成新副本，以及一条命令就能做的演练。表格内容来自各厂商的文档，列在「来源」之下。",
+          "description": "老牌备份厂商能把备份作为测试副本启动，其中大多数可运行在自有服务器上，并按计划测试恢复。Rediacc 更小也更新：它的不同之处在于按机器计费的许可证、把整个应用恢复成新副本，以及一条命令就能做的演练。表格内容来自各厂商的文档，列在「来源」之下。",
           "capabilityLabel": "功能",
           "features": [
             {
-              "name": "运行在自有服务器上",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [2, 3, 4, 0, 5, 0]
+              "name": "运行在自有服务器上"
             },
             {
-              "name": "用于测试的即时副本",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 10, 0]
+              "name": "用于测试的即时副本"
             },
             {
               "name": "自动恢复测试",
-              "values": ["check", "cross", "cross", "cross", "cross", "一条命令"],
-              "refs": [11, 0, 0, 0, 0, 0]
+              "rediacc": "否，由您启动的一条命令"
             }
           ]
         },
@@ -2295,30 +2201,6 @@
             {
               "text": "Rediacc 分叉教程，在 2 GB 仓库上的录制运行：复制数据 64 毫秒，挂载分叉 168 毫秒，从命令到分叉中的应用开始服务约 12 秒。",
               "url": "https://www.rediacc.com/zh/docs/tutorial-forking"
-            },
-            {
-              "text": "GitHub Codespaces 创建一台专用虚拟机，并把仓库克隆到开发容器中，实现即时的云端开发。",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coder 模板是用 Terraform 定义的蓝图，用于创建完全一致、可重现的开发工作区。",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercel 预览部署会为每次推送或 PR 创建唯一的在线 URL，用于隔离的前端评审。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphix 虚拟数据库（VDB）是基于快照的完整可读写副本，只需传统存储的一小部分。",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neon 分支是写时复制的克隆，在写入产生分歧之前与父分支共用页面。",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Delphix 支持 Oracle、SQL Server、PostgreSQL、MySQL、SAP ASE、IBM Db2、MariaDB 和 CockroachDB。",
-              "url": "https://cd.delphix.com/docs/latest/overview"
             }
           ]
         },
@@ -2333,23 +2215,17 @@
           "features": [
             {
               "name": "复制应用的运行环境",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "rediacc": "✓ 不含其存储的密钥"
             },
             {
-              "name": "复制数据库",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "name": "复制数据库"
             },
             {
-              "name": "应用和数据库在同一份副本中",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "name": "应用和数据库在同一份副本中"
             },
             {
-              "name": "任意数据库引擎",
-              "values": ["cross", "cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "name": "复制任意数据库引擎",
+              "rediacc": "任何可在 Linux 容器中运行且能从断电中恢复的引擎"
             }
           ]
         },
@@ -3688,7 +3564,7 @@
     "resourcesBrief": {
       "devEnvironments": {
         "about": {
-          "body": "Rediacc 总部位于塔林，专注于 btrfs 原生的备份和灾难恢复解决方案，运行在商用 Linux 上。本简报由我们的工程团队编写，经过严格的编辑指南审核，所有技术主张在发布前都经过了验证。",
+          "body": "Rediacc 是一家总部位于欧盟的公司。我们基于 btrfs 和通用 Linux 构建备份与灾难恢复。这份简报由我们自己撰写，按照杜绝空话的风格指南编辑，并在发布前逐条核实了所有说法。",
           "cta": "有想要补充的问题？请通过 hello@rediacc.com. 告诉我们。",
           "downloadButton": "下载简报",
           "heading": "关于本简报"
@@ -3710,7 +3586,7 @@
               "q": "是否有非技术版本？"
             },
             {
-              "a": "仅一封确认邮件。你会被加入我们的月度简报（每月一篇全产品资讯）。想退就一键。根据 Rediacc 的数据驻留政策，你的邮箱默认在欧盟。",
+              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。邮箱地址存储在欧洲。",
               "q": "我的邮箱会如何使用？"
             },
             {
@@ -3753,7 +3629,7 @@
       },
       "encryptionControl": {
         "about": {
-          "body": "Rediacc 是一家塔林公司。我们在 btrfs 和商用 Linux 上构建备份和灾难恢复。工程团队写的这份简报。用反 AI 滥用指南编辑过。发布前检查了每一个声明。",
+          "body": "Rediacc 是一家总部位于欧盟的公司。我们基于 btrfs 和通用 Linux 构建备份与灾难恢复。这份简报由我们自己撰写，按照杜绝空话的风格指南编辑，并在发布前逐条核实了所有说法。",
           "cta": "有想问的问题，觉得应该加到这页？发邮件到 hello@rediacc.com.。",
           "downloadButton": "下载简报",
           "heading": "关于本简报"
@@ -3775,7 +3651,7 @@
               "q": "有非技术版本吗？"
             },
             {
-              "a": "确认邮件一封。你会订上我们的月度简报（每月一篇产品内容）。一键退订。根据 Rediacc 的数据驻留政策，你的邮箱默认存储在欧盟。",
+              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。邮箱地址存储在欧洲。",
               "q": "我的邮箱会怎样处理？"
             },
             {
@@ -3818,7 +3694,7 @@
       },
       "multiCloudAlways": {
         "about": {
-          "body": "Rediacc 是一家位于塔林的基础设施保护公司，在 btrfs 原生备份与通用 Linux 上构建容灾恢复方案。这份简报由我们的工程团队撰写。我们按反废话风格指南反复推敲，发布前验证了每项技术细节。",
+          "body": "Rediacc 是一家总部位于欧盟的公司。我们基于 btrfs 和通用 Linux 构建备份与灾难恢复。这份简报由我们自己撰写，按照杜绝空话的风格指南编辑，并在发布前逐条核实了所有说法。",
           "cta": "想到什么问题该加进来？告诉我们：hello@rediacc.com.",
           "downloadButton": "下载简报",
           "heading": "关于本简报"
@@ -3840,7 +3716,7 @@
               "q": "有没有给非技术人员的版本？"
             },
             {
-              "a": "一封确认邮件。你会加入我们的月度通讯（每月一篇全产品内容）。一键随时退出。根据 Rediacc 的数据驻留政策，你的邮箱默认存储在欧盟。",
+              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。邮箱地址存储在欧洲。",
               "q": "你会拿我的邮箱干什么？"
             },
             {
@@ -3883,7 +3759,7 @@
       },
       "preemptiveDefense": {
         "about": {
-          "body": "Rediacc 是位于塔林的基础设施保护公司，在商用 Linux 上构建 btrfs 原生的备份和灾难恢复方案。本简报由工程团队撰写，严格按照反 AI 滥竽充数的风格指南编辑，发布前逐一核实所有技术论断。",
+          "body": "Rediacc 是一家总部位于欧盟的公司。我们基于 btrfs 和通用 Linux 构建备份与灾难恢复。这份简报由我们自己撰写，按照杜绝空话的风格指南编辑，并在发布前逐条核实了所有说法。",
           "cta": "有想添加的问题？告诉我们，发送至 hello@rediacc.com.。",
           "downloadButton": "下载简报",
           "heading": "关于本简报"
@@ -3905,7 +3781,7 @@
               "q": "是否有非技术版本？"
             },
             {
-              "a": "一封确认邮件。你被加入我们的月度通讯（每月一篇产品简讯）。一键退订。根据 Rediacc 的数据驻留政策，你的邮箱默认存储在欧盟。",
+              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。邮箱地址存储在欧洲。",
               "q": "我的邮箱会如何使用？"
             },
             {
@@ -3948,7 +3824,7 @@
       },
       "ransomwareSurvival": {
         "about": {
-          "body": "Rediacc 是一家塔林公司。我们在 btrfs 和商用 Linux 上做备份和灾难恢复。这份简报由工程团队撰写，按照反废话指南进行了编辑，发布前逐一核实了每一项说法。",
+          "body": "Rediacc 是一家总部位于欧盟的公司。我们基于 btrfs 和通用 Linux 构建备份与灾难恢复。这份简报由我们自己撰写，按照杜绝空话的风格指南编辑，并在发布前逐条核实了所有说法。",
           "cta": "有问题想加到这页？请发送至 hello@rediacc.com。",
           "downloadButton": "下载简报",
           "heading": "关于本简报"
@@ -3970,7 +3846,7 @@
               "q": "有非技术版本吗？"
             },
             {
-              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。根据 Rediacc 的数据驻留政策，你的邮箱默认存在欧盟。",
+              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。邮箱地址存储在欧洲。",
               "q": "我的邮箱怎么处理？"
             },
             {
@@ -4013,7 +3889,7 @@
       },
       "verifiedBackups": {
         "about": {
-          "body": "Rediacc 是塔林一家公司。我们用 btrfs 和商用 Linux 做备份和灾难恢复。这份简报由工程团队撰写，经过严格编辑，发布前验证了所有声明。",
+          "body": "Rediacc 是一家总部位于欧盟的公司。我们基于 btrfs 和通用 Linux 构建备份与灾难恢复。这份简报由我们自己撰写，按照杜绝空话的风格指南编辑，并在发布前逐条核实了所有说法。",
           "cta": "有想加进来的问题？告诉我们：hello@rediacc.com.",
           "downloadButton": "下载简报",
           "heading": "关于本简报"
@@ -4035,7 +3911,7 @@
               "q": "有简化版本吗？"
             },
             {
-              "a": "一封确认邮件。你会被加入我们的月刊（每月一篇全产品更新）。想退订一键搞定。按 Rediacc 的数据驻留政策，你的邮箱默认在欧盟。",
+              "a": "一封确认邮件，加上我们每月的简报（一篇产品更新）。想退就一键退订。邮箱地址存储在欧洲。",
               "q": "我的邮箱怎么处理？"
             },
             {
@@ -4352,37 +4228,28 @@
         },
         "comparison": {
           "title": "Rediacc 与主权云和本地部署平台对比",
-          "description": "AWS European Sovereign Cloud 是为欧盟客户运营的云区域；Proxmox VE 是机构在自己服务器上运行的开源虚拟化平台。三者各有其他两者做不到的事。表格内容来自各厂商的文档，见“来源”。",
+          "description": "AWS European Sovereign Cloud 是由欧盟居民在欧盟境内运营的云，首先落地德国；Proxmox VE 是机构在自己服务器上运行的开源虚拟化平台。两者各有对方做不到的事。表格内容来自各厂商的文档，见“来源”。",
           "capabilityLabel": "能力",
           "features": [
             {
               "name": "运行位置",
-              "values": ["德国勃兰登堡的 AWS 区域", "机构自己的机器", "机构自己的机器"],
-              "refs": [5, 8, 0]
+              "rediacc": "机构自己的机器"
             },
             {
               "name": "离线安装和续期",
-              "values": [
-                "否：云服务，通过网络使用",
-                "✓ 订阅密钥通过介质带入",
-                "✓ 安装包带入，许可证文件手动处理"
-              ],
-              "refs": [5, 8, 0]
+              "rediacc": "✓ 安装包带入，许可证文件手动处理"
             },
             {
               "name": "为机构运行和打补丁",
-              "values": ["check", "机构自己，配合付费支持", "机构自己的团队"],
-              "refs": [5, 7, 0]
+              "rediacc": "机构自己的团队"
             },
             {
               "name": "运行 Windows 和其他虚拟机",
-              "values": ["完整的云服务组合", "check", "仅限 Linux 容器"],
-              "refs": [5, 7, 0]
+              "rediacc": "仅限 Linux 容器"
             },
             {
               "name": "安全认证",
-              "values": ["SOC 2、C5 和七项 ISO", "产品页面未列出", "暂无"],
-              "refs": [6, 7, 0]
+              "rediacc": "暂无"
             }
           ]
         },
@@ -4403,22 +4270,6 @@
             {
               "text": "18 U.S.C. 2713（CLOUD 法案，2018）：美国服务商必须披露其占有、保管或控制的数据，无论这些数据位于美国境内还是境外。",
               "url": "https://www.law.cornell.edu/uscode/text/18/2713"
-            },
-            {
-              "text": "AWS European Sovereign Cloud：首个区域位于德国勃兰登堡；由欧盟居民在一家母公司和三家德国子公司 (GmbH) 之下运营；在欧盟内管理、运营和保护、具备完整服务组合的云。",
-              "url": "https://www.aws.eu/"
-            },
-            {
-              "text": "AWS 安全博客：《AWS European Sovereign Cloud 实现首个合规里程碑：SOC 2 和 C5 报告以及七项 ISO 认证》。",
-              "url": "https://aws.amazon.com/blogs/security/aws-european-sovereign-cloud-achieves-first-compliance-milestone-soc-2-and-c5-reports-plus-seven-iso-certifications/"
-            },
-            {
-              "text": "Proxmox VE（Proxmox Server Solutions GmbH，维也纳）：开源服务器管理平台，提供面向 Windows 和 Linux 的 KVM 虚拟机以及 Linux 容器，并有商业支持；产品页面未列出任何安全认证。",
-              "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"
-            },
-            {
-              "text": "Proxmox Offline Mirror，离线订阅密钥：为物理隔离系统管理订阅密钥；订阅信息通过介质带到离线系统。",
-              "url": "https://pom.proxmox.com/offline-keys.html"
             }
           ]
         },
@@ -4463,7 +4314,7 @@
         },
         "proof": {
           "certifications": "Rediacc 目前未持有 ISO 27001、SOC 2 或 C5 认证。",
-          "company": "{{legalName}}，在爱沙尼亚注册的公司，注册号 {{registryCode}}。",
+          "company": "{{legalName}}，没有美国母公司的欧盟公司，注册号 {{registryCode}}。",
           "dpa": "面向企业客户的 GDPR 第 28 条条款，第 7 节列明了当前的分包处理方，新增分包方前 30 天通知。",
           "sla": "付费套餐的托管账户门户和 API 保证每月 99.5% 的正常运行时间，并提供服务抵扣。它不涵盖运行在机构自己机器上的软件。",
           "support": "如果 Rediacc 自身发生安全事件，受影响的组织会在 24 小时内收到预警，72 小时内收到通知，并在一个月内收到最终报告。疑似事件请报告至 security@rediacc.com。",
@@ -4602,18 +4453,6 @@
             {
               "text": "Sophos，《2024 年医疗行业勒索软件现状》（402 家医疗机构，2024 年 1 月至 2 月调查）：67% 在过去一年遭受勒索软件攻击，其中 22% 在一周或更短时间内完全恢复，95% 表示攻击者曾试图破坏其备份。",
               "url": "https://www.sophos.com/en-us/press/press-releases/2024/09/two-thirds-healthcare-organizations-hit-ransomware-four-year-high"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 用户指南，Workloads：受保护平台包括 Microsoft Hyper-V、VMware vSphere 和 Microsoft Windows 计算机。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/platform_support.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 用户指南，How Immutability Works：加固存储库上的备份文件在设定的 7 至 9999 天内无法删除或修改。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_immutability.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 用户指南，Using SureBackup：在隔离环境中从备份运行机器，并测试在线应用。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/recovery_verification_surebackup_job.html"
             }
           ]
         },
@@ -4643,29 +4482,24 @@
         "whatItIs": "运行：打包为 Linux 容器的临床应用，运行在您自己的服务器上。不运行：Windows 服务器或虚拟机，因此由供应商安装的 Windows 病历系统继续使用自己的平台和备份。",
         "comparison": {
           "title": "Rediacc 与虚拟机备份产品对比",
-          "description": "大多数医院用 Veeam 之类的产品备份 Windows 服务器和虚拟机，对这些系统它仍是合适的工具。Rediacc 负责运行在 Linux 容器中的临床应用。Veeam 一列的内容来自其自身用户指南，见“来源”。",
+          "description": "如果医院运行 Windows 服务器和虚拟机，备份这些系统时，Veeam 之类的产品是合适的工具。Rediacc 负责运行在 Linux 容器中的临床应用。Veeam 一列的内容来自其自身用户指南，见“来源”。",
           "capabilityLabel": "能力",
           "features": [
             {
-              "name": "备份 Windows 服务器和虚拟机（Hyper-V、VMware）",
-              "values": ["check", "cross"],
-              "refs": [6, 0]
+              "name": "备份 Windows 服务器和虚拟机（Hyper-V、VMware）"
             },
             {
-              "name": "备份文件锁定在存储本身上，连管理员也无法更改",
-              "values": ["check", "cross"],
-              "refs": [7, 0]
+              "name": "备份文件锁定在存储本身上，即使备份服务器被接管"
             },
             {
               "name": "与生产环境分开启动备份，并在其运行时测试",
-              "values": ["check", "rediacc"],
-              "refs": [8, 0]
+              "rediacc": "独立副本，其出站流量不受阻断"
             }
           ]
         },
         "proof": {
           "certifications": "Rediacc 目前未持有 ISO 27001、SOC 2 或 C5 认证，也不提供 HIPAA 业务伙伴协议（BAA）。",
-          "company": "{{legalName}}，在爱沙尼亚注册的公司，注册号 {{registryCode}}。",
+          "company": "{{legalName}}，没有美国母公司的欧盟公司，注册号 {{registryCode}}。",
           "dpa": "已发布 GDPR 第 28 条协议及其分包处理方清单：账户服务和托管备份存储运行在美国公司 Cloudflare, Inc. 上。没有 BAA 的情况下，美国医院不应把患者数据备份保存在托管存储中，而应备份到医院自己的存储桶。",
           "sla": "付费套餐的账户门户和 API 保证每月 99.5% 的正常运行时间，并提供服务抵扣。该服务宕机期间，您的服务器和临床系统继续运行。",
           "support": "如果 Rediacc 自身发生安全事件，受影响的组织会在 24 小时内收到预警，72 小时内收到通知，并在一个月内收到最终报告。疑似事件请报告至 security@rediacc.com。",
@@ -4842,7 +4676,7 @@
           },
           "ownMachines": {
             "heading": "应用及其数据留在您自己的机器上",
-            "body": "备份会发送到您选择的一个或多个存储，包括您自己的存储桶，每个都是独立的恢复点，并在离开前加密。账户服务是您的 ICT 供应商登记册可能需要列出的唯一一项 Rediacc 服务，它也可以运行在您自己的服务器上。"
+            "body": "备份会发送到您选择的一个或多个存储，包括您自己的存储桶，每个都是独立的恢复点，并在离开前加密。账户服务和托管备份存储运行在美国公司 Cloudflare 上，或运行在您自己的服务器上；您的 ICT 供应商登记册可能需要列出的就是它们。"
           },
           "twoFactor": {
             "heading": "管理员可以要求每位成员启用第二因素",
@@ -4868,7 +4702,7 @@
         "whatItIs": "Rediacc 在您选择的 Linux 服务器上运行容器化应用及其数据，在其旁恢复备份用于恢复测试，并创建可运行副本用于韧性测试；它不是核心银行系统，也不会替您对事件分级或上报。",
         "proof": {
           "certifications": "Rediacc 目前未持有 ISO 27001、SOC 2 或 C5 认证。",
-          "company": "{{legalName}}，在爱沙尼亚注册的公司，注册号 {{registryCode}}。",
+          "company": "{{legalName}}，没有美国母公司的欧盟公司，注册号 {{registryCode}}。",
           "dpa": "GDPR 第 28 条条款：列明分包处理方，新增分包方前 30 天通知，并在书面答复不足或监管机构要求时，可提前 30 天通知进行审计，每年最多一次。DORA 第 30 条要求的合同条款不在其中，需另行约定。",
           "sla": "付费套餐的账户门户和 API 保证每月 99.5% 的正常运行时间，并提供服务抵扣。门户宕机期间，运行中的应用不受影响。",
           "support": "如果 Rediacc 自身发生安全事件，受影响的组织会在 24 小时内收到预警，72 小时内收到通知，并在一个月内收到最终报告。疑似事件请报告至 security@rediacc.com。",
@@ -5000,22 +4834,15 @@
           "features": [
             {
               "name": "自行发起攻击",
-              "values": ["check", "check", "您自己的工具"],
-              "refs": [3, 6, 0]
+              "rediacc": "您自己的工具"
             },
             {
               "name": "攻击落在哪里",
-              "values": [
-                "在线生产环境，带有防护措施",
-                "您的网络，安全的默认设置",
-                "一个应用的副本"
-              ],
-              "refs": [4, 7, 0]
+              "rediacc": "一个应用的副本"
             },
             {
               "name": "按计划运行",
-              "values": ["check", "check", "由您自己的调度器触发"],
-              "refs": [5, 8, 0]
+              "rediacc": "由您自己的调度器触发"
             }
           ]
         },
@@ -5108,30 +4935,6 @@
             {
               "text": "Verizon, \"2024 Data Breach Investigations Report,\" May 2024. \"The exploitation of vulnerabilities as an initial point of entry almost tripled from the previous year, accounting for 14% of all breaches.\"",
               "url": "https://www.verizon.com/about/news/feed/2024-data-breach-investigations-report-vulnerability-exploitation-boom"
-            },
-            {
-              "text": "Pentera 验证内部网络中可被利用的攻击路径，并包含自主渗透测试。",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Pentera 设计用于在客户定义的范围和防护措施内，在在线生产环境中安全地测试。",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Pentera 持续大规模执行自主测试，并随时间推移重新验证修复结果。",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "NodeZero 在网络中横向移动，像攻击者那样串联各种弱点，然后安全地利用它们。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero 可从任意网络测试，无论有无凭据，其默认设置专为安全执行而设计。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero 渗透测试可以安排为每天运行，用于持续的风险评估。",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -5191,27 +4994,22 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "它们都会记录谁做了什么。Rediacc 额外提供一条可用一条命令验证的哈希链；其他产品则额外提供现成的报告。",
+          "description": "其他产品记录谁做了什么，并提供现成的报告。Rediacc 保留带用户名的账户日志，以及配置更改的本地日志，其哈希链可用一条命令验证。",
           "features": [
             {
               "name": "记录每个操作",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 0]
+              "rediacc": "您计算机上的配置更改；登录后还包括机器命令"
             },
             {
               "name": "记录每个操作由谁执行",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "账户日志记录用户名，本地日志只标明是人还是 AI 代理"
             },
             {
               "name": "现成的审计报告",
-              "values": ["check", "check", "check", "check", "原始日志，没有报告"],
-              "refs": [14, 15, 16, 17, 0]
+              "rediacc": "原始日志，以及用于 SOC 2 和 ISO 27001 的安全设置导出"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "审计追踪对比"
@@ -5308,70 +5106,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The average time to identify a breach was 204 days.\" \"More than one-third of breaches involved shadow data.\" \"Organizations with severe staffing shortages observed an average of $1.76 million in higher breach costs.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replication 在其活动日志和 Windows 事件查看器中记录所有备份操作和配置变更。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrik 记录所有管理操作，并通过其管理控制台和 API 提供活动日志。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault 审计跟踪记录 300 多种操作类型，并可按严重级别配置保留期。",
-              "url": "https://documentation.commvault.com/saas/operations_recorded_by_audit_trail.html"
-            },
-            {
-              "text": "Druva 在管理控制台上零延迟地记录每项管理操作，保留三年的审计跟踪。",
-              "url": "https://docs.druva.com/Phoenix/Monitor_Phoenix/070_Audit_Trails/010_Introduction_to_Admin_Audit_Trails"
-            },
-            {
-              "text": "Veeam 会话活动日志记录每次备份、恢复或配置变更操作由哪个用户发起。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrik 活动日志包含每项操作的用户身份，可按用户追溯并进行取证。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault 审计跟踪显示执行每项操作的具体用户及时间戳，便于取证追溯。",
-              "url": "https://documentation.commvault.com/v11/software/viewing_audit_trail.html"
-            },
-            {
-              "text": "Druva 审计跟踪记录管理员姓名、操作、受影响的资源和时间戳，便于按用户追溯。",
-              "url": "https://docs.druva.com/Data_Governance/Audit_Trails/Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & Replication 本地部署在 Windows Server 上，客户完全掌控基础设施。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地部署设备（r6000 系列）的形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云中，与客户的环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam ONE 提供内置的报告和监控仪表板，以及可用于合规的审计报告。",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrik 通过其 Envision 报告引擎提供合规和活动报告，满足治理需求。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault 审计跟踪报告按严重、高、中、低四个严重级别显示所有用户操作。",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druva 保留每项管理员和用户活动的三年审计跟踪，并提供可下载的 HTML/CSV 报告。",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
             }
           ]
         },
@@ -5424,33 +5158,20 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "它们都会检查存储的数据并在失败时告警。区别在于如何测试恢复：Veeam 按计划执行，其他产品和 Rediacc 按需运行。",
+          "description": "它们都会检查存储的数据并在失败时告警。其他产品可以按计划测试恢复；Rediacc 只在您从 CLI 启动时才运行恢复测试。",
           "features": [
             {
               "name": "恢复测试（打开并检查备份）",
-              "values": [
-                "按计划（SureBackup）",
-                "按需（Live Mount）",
-                "按需（Live Recovery）",
-                "按需（Instant Restore）",
-                "通过 CLI 按需运行"
-              ],
-              "refs": [3, 16, 17, 18, 0]
+              "rediacc": "通过 CLI 按需运行"
             },
             {
-              "name": "对存储数据的完整性检查",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "name": "对存储数据的完整性检查"
             },
             {
-              "name": "备份或检查失败时告警",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "备份或检查失败时告警"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "备份验证对比"
@@ -5545,70 +5266,6 @@
             {
               "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam SureBackup 通过在隔离的虚拟实验室环境中启动虚拟机，自动验证备份是否可恢复。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Veeam 在备份期间执行 CRC 校验，并使用 SureBackup 进行自动化完整性验证。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik 通过其 Atlas 文件系统自动验证数据完整性，所有存储的数据都带有内置校验和。",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault 在客户端、备份网关和介质写入阶段执行 CRC 校验，以检测数据损坏。",
-              "url": "https://documentation.commvault.com/saas/cyclic_redundancy_check_crc_validation.html"
-            },
-            {
-              "text": "Druva 通过比较下载文件与云端存储版本的校验和来验证备份完整性。",
-              "url": "https://help.druva.com/en/articles/8513279-verify-the-integrity-of-the-downloaded-data"
-            },
-            {
-              "text": "Veeam ONE 为备份事件提供实时告警，支持电子邮件、SNMP trap 和 webhook 通知。",
-              "url": "https://helpcenter.veeam.com/docs/one/monitor/about_monitoring.html"
-            },
-            {
-              "text": "Rubrik 通过其 Security Cloud 平台提供实时告警，支持 SIEM 集成和 webhook 通知。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault 支持通过 webhook、电子邮件、SNMP trap 告警，并与 Splunk、Teams 和 Slack 集成。",
-              "url": "https://documentation.commvault.com/saas/webhook.html"
-            },
-            {
-              "text": "Druva Events API 以 CEF/Syslog 格式导出备份和安全事件，供 SIEM 摄取，并支持 webhook 集成。",
-              "url": "https://docs.druva.com/001_inSync_Cloud/Cloud/inSync_APIs/Events_API_to_export_inSync_events/050_Export_inSync_events_to_a_SIEM_tool"
-            },
-            {
-              "text": "Veeam Backup & Replication 本地部署在 Windows Server 上，客户完全掌控基础设施。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地部署设备（r6000 系列）的形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云中，与客户的环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Rubrik Live Mount 把备份快照挂载为在线虚拟机或文件共享，用于测试和恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 通过 NFS 导出直接从备份启动虚拟机，用于测试和恢复。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 在 Druva 云中直接从备份启动 VMware 虚拟机。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -5661,27 +5318,20 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "它们都会跨云复制数据，并且只发送变化的部分。Zerto 和 Veeam 可以持续复制；Rediacc 在任意 Linux 机器上恢复最近一次计划快照。",
+          "description": "它们都能跨云复制数据（Druva 需 Enterprise 和 Elite 版），并且只发送变化的部分。Zerto 和 Veeam 可以持续复制，其中 Veeam 是复制到 VMware；Rediacc 在运行受支持发行版的 Linux 服务器上恢复最近一次计划快照。",
           "features": [
             {
-              "name": "跨云复制",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 0]
+              "name": "跨云复制"
             },
             {
-              "name": "只发送变化的部分",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 0]
+              "name": "只发送变化的部分"
             },
             {
               "name": "持续复制，副本只差几秒",
-              "values": ["check", "check", "cross", "按计划的快照"],
-              "refs": [13, 12, 9, 0]
+              "rediacc": "按计划的快照"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 14, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "在另一个云上恢复"
@@ -5786,50 +5436,6 @@
             {
               "text": "Splunk & Oxford Economics，“The Hidden Costs of Downtime,” 2024。“全球 2000 强企业因数字环境意外故障造成的停机总成本每年高达 $400B，占利润的 9%。”",
               "url": "https://www.splunk.com/en_us/newsroom/press-releases/2024/conf24-splunk-report-shows-downtime-costs-global-2000-companies-400-billion-annually.html"
-            },
-            {
-              "text": "Veeam 支持跨云备份和复制，涵盖 VMware、Hyper-V、AWS、Azure 和 Google Cloud。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto 在 VMware、Hyper-V、AWS、Azure、IBM Cloud 及 350+ 家云服务商间进行工作负载复制。",
-              "url": "https://www.zerto.com/solutions/use-cases/cloud/hybrid-cloud-and-multi-cloud/"
-            },
-            {
-              "text": "Druva 通过单一控制台实现跨云灾备，将备份数据存储在 AWS 和 Azure。",
-              "url": "https://www.druva.com/solutions/accelerate-protect-cloud-projects"
-            },
-            {
-              "text": "Veeam 采用增量备份和变化块追踪（CBT）技术，仅传输修改过的数据块。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRA 在虚拟机管理程序层持续复制变化数据块，实现近同步复制。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Druva 使用永久增量备份和全局可变块去重，带宽节省最高达 90%。",
-              "url": "https://help.druva.com/en/articles/12158018-first-backup-vs-incremental-backups"
-            },
-            {
-              "text": "Veeam Backup & Replication 部署在本地 Windows Server，客户保持对基础设施的完全控制。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zerto 采用本地部署，配有 Zerto Virtual Manager 和每台主机一个的 Virtual Replication Appliance。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto 的持续复制提供只差几秒的恢复点（RPO 低于 10 秒）。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam 持续数据保护对虚拟机进行持续复制，提供只差几秒的恢复点。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云中，与客户的环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -5864,7 +5470,7 @@
               "rediacc": "一条命令在另一个站点恢复"
             },
             {
-              "traditional": "每次完整复制都产生数据流出费用（S3 到互联网为 $0.09/GB）",
+              "traditional": "每次完整复制都产生数据流出费用（美国和欧盟区域 S3 到互联网约为 {{s3Egress}}/GB）",
               "rediacc": "只有变化的单元离开站点，因此费用取决于变化量，而不是总大小"
             }
           ],
@@ -5879,28 +5485,6 @@
           "primaryCta": "创建免费账户",
           "description": "运行第一次公告检查。创建免费账户。",
           "title": "对照下一条公告检查运行中的应用"
-        },
-        "comparison": {
-          "title": "持续检查对比",
-          "description": "集群扫描器检查正在运行的内容，渗透测试平台则尝试攻击。Rediacc 按您自己的计划，把运行中的容器与精选公告比对。",
-          "capabilityLabel": "能力",
-          "features": [
-            {
-              "name": "无需有人启动即可运行",
-              "values": ["check", "check", "由您自己的调度器触发"],
-              "refs": [3, 5, 0]
-            },
-            {
-              "name": "检查当前正在运行的工作负载",
-              "values": ["check", "check", "rediacc"],
-              "refs": [2, 6, 0]
-            },
-            {
-              "name": "证明弱点可被利用",
-              "values": ["cross", "check", "每条公告一次只读探测，不发起攻击"],
-              "refs": [2, 4, 0]
-            }
-          ]
         },
         "hero": {
           "title": "用新的安全公告检查每个应用，而不是一年一次",
@@ -5931,7 +5515,7 @@
         },
         "label": "定期公告检查",
         "mechanism": {
-          "note": "Rediacc 从 OSV 数据库和 CISA 的已知被利用漏洞 (KEV) 列表中精选公告。每次检查把运行中的容器所用的版本与一条公告比对。发现问题会开启一个带修复建议的聊天，修复要等人批准。"
+          "note": "Rediacc 从 OSV 数据库和 CISA 的已知被利用漏洞 (KEV) 列表中精选公告。每次检查把运行中的容器所用的版本与一条公告比对。发布的公告会开启一个案例。点击一次即可在案例的聊天中启动 AI，每项改动都要等人批准。"
         },
         "meta": {
           "description": "按任意计划，用签名的安全公告检查每一个运行中的容器。分叉一份生产环境，就得到可以放心测试的安全副本。",
@@ -5982,26 +5566,6 @@
             {
               "text": "Qualys, \"TruRisk Research Report,\" 2023. \"On average, weaponized vulnerabilities are patched within 30.6 days yet only patched an average of 57.7% of the time.\"",
               "url": "https://www.qualys.com/forms/tru-research-report"
-            },
-            {
-              "text": "Trivy Operator 利用 Trivy 持续扫描 Kubernetes 集群中的安全问题。",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Trivy Operator 监视 Kubernetes 的状态变化并自动触发安全扫描，例如创建新 Pod 时。",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "NodeZero 在网络中横向移动，像攻击者那样串联各种弱点，然后安全地利用它们。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero 渗透测试可以安排为每天运行，用于持续的风险评估。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero 无需脚本即可在网络中穿行，并测试其上的在线系统。",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -6015,8 +5579,8 @@
             "body": "先校验签名，再由只读探测查看版本、设置和暴露面。探测不会攻击任何东西。"
           },
           "scanner": {
-            "heading": "每个发现都会开启一个带待审修复的案例",
-            "body": "在该案例的聊天中，AI 会提出修复建议。在有人批准之前，在线应用不会有任何改动。"
+            "heading": "每条公告都会开启一个待处理的案例",
+            "body": "点击一次即可在案例的聊天中启动 AI。在有人批准之前，在线应用不会有任何改动。"
           }
         },
         "techDiff": {
@@ -6045,7 +5609,7 @@
         }
       },
       "dataSovereignty": {
-        "blurb": "您的服务器，您的密钥，您的司法管辖。",
+        "blurb": "服务器您来选，密钥您掌握。",
         "bottomCta": {
           "command": "rdc config show",
           "primaryCta": "创建免费账户",
@@ -6054,22 +5618,17 @@
         },
         "comparison": {
           "capabilityLabel": "能力",
-          "description": "主权区域把数据留在欧洲。欧盟运营商去掉了美国母公司。Rediacc 运行在您选择的服务器上，并把密钥留在您这一边。",
+          "description": "主权区域把数据留在欧洲。母公司为欧洲公司的运营商去掉了美国母公司。Rediacc 把密钥留在您这一边；除非您自己运行账户服务，否则其托管服务运行在美国公司 Cloudflare 上。",
           "features": [
             {
-              "name": "没有美国母公司的运营商",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [5, 4, 0]
+              "name": "没有美国母公司的运营商"
             },
             {
               "name": "数据存放在哪里",
-              "values": ["欧盟境内的 AWS 数据中心", "Keepit 在欧盟的数据中心", "您选择的服务器"],
-              "refs": [7, 6, 0]
+              "rediacc": "您选择的服务器；托管备份和设置位于欧盟的 Cloudflare"
             },
             {
-              "name": "备份 SaaS 应用（Microsoft 365、Salesforce）",
-              "values": ["cross", "check", "cross"],
-              "refs": [7, 8, 0]
+              "name": "备份 SaaS 应用（Microsoft 365、Salesforce）"
             }
           ],
           "title": "主权对比"
@@ -6082,7 +5641,7 @@
           "steps": [
             {
               "title": "托管",
-              "description": "可运行在本地服务器、欧盟云，或两者兼用：一条命令即可准备好通过 SSH 连接的 Linux 服务器。Rediacc 是一家爱沙尼亚公司，没有美国母公司，也没有美国的控制面板。",
+              "description": "可运行在本地服务器、欧盟云，或两者兼用：一条命令即可准备好通过 SSH 连接的 Linux 服务器。Rediacc 是一家欧盟公司。完全不想用美国提供商？任何方案都可以自己运行账户服务。",
               "icon": "server",
               "command": "rdc machine setup fra-1"
             },
@@ -6103,12 +5662,12 @@
         },
         "label": "数据主权",
         "mechanism": {
-          "note": "每个仓库的密钥保存在您的配置中，而不在 Rediacc 的服务器上，备份存储只能看到加密数据。谁可以打开配置，在门户的“成员”页面管理。"
+          "note": "每个仓库的密钥保存在您的配置中，而不在 Rediacc 的服务器上，因此备份存储只接收加密数据。谁可以打开配置，在门户的“成员”页面管理。"
         },
         "meta": {
-          "description": "您自主托管，您掌握密钥。通过架构设计规避 CLOUD Act 管辖，无需依赖合规证书。Rediacc 自托管备份，客户自管密钥，数据主权由您掌控。",
-          "keywords": "数据主权, CLOUD Act豁免, 客户管理密钥, GDPR Schrems II, EU数据法, 自托管, 主权备份, SecNumCloud, DORA",
-          "title": "数据主权：架构级主权备份解决方案 | Rediacc 数据保护平台"
+          "description": "在您选择的服务器上运行应用，密钥由您掌握。欧盟公司：备份和设置加密存储在欧盟，或存储在您自己的账户服务器上。",
+          "keywords": "数据主权, 客户管理密钥, GDPR Schrems II, EU数据法, 自托管, 自托管账户服务器, 主权备份, SecNumCloud, DORA",
+          "title": "数据主权：您的服务器、您的密钥、欧盟公司 | Rediacc"
         },
         "problem": {
           "description": "美国所有的云必须服从美国法院的命令，即使数据存放在欧洲。这就是 CLOUD 法案，一部 2018 年的美国法律。合同无法凌驾于法律之上，所以问题不在于服务商是否愿意交出数据，而在于它是否会被强制交出。",
@@ -6174,41 +5733,25 @@
             {
               "text": "欧盟委员会，「Commission Advances Cloud Sovereignty Through Strategic Procurement」，2026年4月17日。Cloud III €180M招标由Post Telecom + OVHcloud + CleverCloud、STACKIT、Scaleway以及Proximus + S3NS + Clarence + Mistral AI中标。美国总部主承包商数量为零。",
               "url": "https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en"
-            },
-            {
-              "text": "Keepit A/S，哥本哈根。仅面向 SaaS 的备份，覆盖 Microsoft 365、Salesforce 和 Google Workspace。在欧盟注册，没有美国母公司。不备份自托管或本地部署的工作负载。",
-              "url": "https://keepit.com"
-            },
-            {
-              "text": "AWS European Sovereign Cloud，2026 年 1 月 15 日正式发布：位于欧盟的云基础设施，由四家德国 GmbH 运营。总部设在美国的母公司（Amazon.com Inc.）仍受 CLOUD 法案管辖。",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit 数据驻留政策：客户数据只存放在欧盟数据中心（法兰克福、阿姆斯特丹、哥本哈根）。仅面向 SaaS 的模式，运营商和存储都只在欧盟。",
-              "url": "https://www.keepit.com/trust/"
-            },
-            {
-              "text": "AWS European Sovereign Cloud 运行在位于欧盟的云基础设施上。",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit A/S，哥本哈根。面向 Microsoft 365、Salesforce 和 Google Workspace 的 SaaS 备份。",
-              "url": "https://keepit.com"
             }
           ]
         },
         "rows": {
           "keys": {
-            "heading": "Rediacc 不持有能打开您数据的密钥",
-            "body": "仓库的密钥在您这一边生成，并保存在您的配置中，而不在 Rediacc 的服务器上。因此 Rediacc 手中没有任何能打开您仓库的东西。"
+            "heading": "Rediacc 不持有能打开您仓库的密钥",
+            "body": "仓库的密钥在您这一边生成，并保存在您的配置中，而不在 Rediacc 的服务器上。有一项不在此列：账户数据（姓名、邮箱地址、机器名称、审计日志），这些数据在 Cloudflare 处可读。"
           },
           "host": {
             "heading": "运行在本地服务器、欧盟云，或两者兼用",
             "body": "您的应用及其数据运行在您添加的机器上，所以放在哪里由您决定：您自己场地的服务器、欧盟云区域，或两者兼用。在您多台机器上的共享存储中，数据副本分布在不止一台机器上，因此机器故障不会让数据一起丢失。"
           },
           "prove": {
-            "heading": "您的配置留在您选择的区域",
-            "body": "对于同步到您账户的配置，一条命令即可显示它所存放的数据区域，例如 EU。区域在注册时选定，之后不会改变。"
+            "heading": "备份和设置加密存储在欧盟",
+            "body": "选择 EU 区域时，您的备份和设置存储在欧盟，由美国公司 Cloudflare 存放，并用只有您持有的密钥加密。区域在注册时选定，之后不会改变；一条命令即可显示您配置所在的区域。所有区域的遥测数据和亚太区域的电子邮件都经过欧盟。"
+          },
+          "account": {
+            "heading": "自己运行账户服务器",
+            "body": "完全不想用美国提供商？一条命令即可在您自己的服务器上安装账户服务、其门户和备份存储，任何带账户的方案都可以。Rediacc 为其证书签名，证书有效期在 Free 上最长 30 天，Professional 上 120 天，Business 上 180 天，Enterprise 上 365 天。证书过期后，新的操作要等到续期后才能进行。运行中的应用继续运行。"
           }
         },
         "techDiff": {
@@ -6218,7 +5761,7 @@
           "rows": [
             {
               "traditional": "无论密文存放在哪里，提供商均受美国司法管辖",
-              "rediacc": "爱沙尼亚运营商，没有美国母公司"
+              "rediacc": "欧盟公司。其托管存储位于欧盟，由美国公司 Cloudflare 提供；或者您自己运行账户服务"
             },
             {
               "traditional": "供应商管理KMS：提供商可在法律要求下还原明文",
@@ -6251,44 +5794,24 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "它们都会对静态和传输中的数据加密。区别在于密钥放在哪里。",
+          "description": "它们都可以对静态和传输中的数据加密。区别在于密钥放在哪里。",
           "features": [
             {
               "name": "客户持有的密钥存放位置",
-              "values": [
-                "外部密钥服务",
-                "外部密钥服务",
-                "外部密钥服务",
-                "您的 AWS 密钥服务",
-                "您的配置文件"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "您的配置文件"
             },
             {
               "name": "密钥轮换",
-              "values": [
-                "通过密钥服务",
-                "通过密钥服务",
-                "check",
-                "check",
-                "配置密钥，通过命令轮换"
-              ],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "仅限在线配置的密钥，不含磁盘密钥"
             },
             {
-              "name": "静态加密",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "静态加密"
             },
             {
-              "name": "传输加密",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "传输加密"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [19, 20, 21, 22, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "加密控制对比"
@@ -6309,7 +5832,7 @@
             },
             {
               "title": "加密",
-              "description": "仓库是一个用 LUKS（标准的 Linux 磁盘加密）加密的磁盘映像，备份以密文形式离开。有一个例外：在 Ceph（分布在多台机器上的存储系统）上，存储层不使用这种磁盘加密。",
+              "description": "仓库是一个用 LUKS（标准的 Linux 磁盘加密）加密的磁盘映像，备份以密文形式离开。",
               "icon": "lock",
               "command": "rdc backup snapshot files"
             },
@@ -6387,86 +5910,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The global average cost of a data breach reached $4.88 million in 2024.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam supports external KMS integration for encryption key management including AWS KMS and Azure Key Vault.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports customer-managed encryption keys via external KMS integration including KMIP-compatible servers.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault integrates with AWS KMS, Azure Key Vault, HashiCorp Vault, and KMIP-compatible key management servers.",
-              "url": "https://documentation.commvault.com/v11/software/third_party_key_management.html"
-            },
-            {
-              "text": "Druva Enterprise Key Management (BYOK) lets customers use their own AWS KMS keys to encrypt backup data.",
-              "url": "https://docs.druva.com/Endpoints/030_Set_up_inSync_for_Endpoints/Configure_Enterprise_Key_Management_for_Endpoints/Enterprise_Key_Management_for_Endpoints"
-            },
-            {
-              "text": "Veeam supports encryption key rotation through KMS integration for compliance with security policies.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports encryption key rotation through its KMS integration for enterprise key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault supports automated encryption key rotation via the Rotate Encryption Master Keys workflow with configurable intervals.",
-              "url": "https://documentation.commvault.com/v11/software/rotating_master_key_for_storage_policy_copy.html"
-            },
-            {
-              "text": "Druva supports both cloud encryption key and customer-managed AWS KMS key rotation for security compliance.",
-              "url": "https://help.druva.com/en/articles/11991131-manage-encryption"
-            },
-            {
-              "text": "Veeam encrypts backup data at rest using AES-256 encryption with hardware acceleration support.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data at rest using AES-256 encryption with software or hardware-based key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault supports AES-256 encryption at rest with hardware-accelerated AES-NI support for backup data.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/supported_algorithms_for_software_encryption.html"
-            },
-            {
-              "text": "Druva encrypts all data at rest with AES-256 using unique per-customer Data Encryption Keys.",
-              "url": "https://help.druva.com/en/articles/10021963-how-druva-encrypts-data-for-insync-m365-and-phoenix-workloads"
-            },
-            {
-              "text": "Veeam encrypts all data in transit using TLS for network traffic between backup components.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data in transit using TLS 1.2+ between cluster nodes and remote targets.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault encrypts network traffic in transit using mutual TLS 1.3 with AES_256_GCM_SHA384 cipher suite.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/enabling_encryption_in_commcell.html"
-            },
-            {
-              "text": "Druva encrypts all data in transit with TLS 1.2 (256-bit) between customer environment and Druva Cloud.",
-              "url": "https://help.druva.com/en/articles/8651817-security-and-certification-faqs"
-            },
-            {
-              "text": "Veeam Backup & Replication is deployed on-premises on Windows Server with full customer control over infrastructure.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik is deployed as on-premises appliances (r6000 series) with integrated compute, storage, and software.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault supports fully self-hosted on-premises deployments with CommServe, MediaAgent, and Access Node components.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云中，与客户的环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -6522,31 +5965,17 @@
           "description": "开发者平台复制代码，其余部分重新构建。数据库工具复制数据。Rediacc 则从同一个快照分叉整个仓库，应用和数据库一起。",
           "features": [
             {
-              "name": "复制应用",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "复制应用"
             },
             {
-              "name": "连同数据一起复制数据库",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "连同数据一起复制数据库"
             },
             {
               "name": "得到可用副本的时间",
-              "values": [
-                "有预构建时更快",
-                "有预构建时不到一分钟",
-                "数秒",
-                "数分钟",
-                "约 1 秒",
-                "约 12 秒，含应用启动"
-              ],
-              "refs": [7, 8, 9, 10, 11, 0]
+              "rediacc": "一个小型应用（2 GB）约 12 秒，一次记录的运行"
             },
             {
-              "name": "数据与生产环境一致",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 12, 13, 0]
+              "name": "数据与生产环境一致"
             }
           ],
           "title": "克隆整套环境，而不只是代码"
@@ -6628,54 +6057,6 @@
             {
               "text": "Atlassian、DX & Wakefield Research，《开发者体验报告》2024 年版。\"69% 的开发人员因工具低效每周损失 8 小时以上\"。\"对于拥有 500 名开发人员的组织，每周损失 8 小时在一年内成本约 $690 万\"。",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "GitHub Codespaces 创建专用虚拟机，并把仓库克隆到开发容器中，实现即时的云端开发。",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coder 模板是由 Terraform 定义的蓝图，用于创建一致、可复现的开发工作区。",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercel 预览部署为每次 push/PR 创建唯一的在线 URL，用于隔离的前端评审。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphix 虚拟数据库 (VDB) 是基于快照的完整可读写副本，只需传统存储的一小部分空间。",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neon 分支是写时复制的克隆，在写入产生差异之前与父级共用页面。",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Codespaces 预构建预先组装源代码、扩展和依赖项，使创建 codespace 大幅加快。",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coder 预构建工作区维护一个随时可用的池，把创建时间从最长 20 分钟缩短到不到一分钟。",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercel 部署到其全球边缘网络，推送代码后数秒内应用即可上线。",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Delphix VDB 的置备只需几分钟，而传统数据库副本需要数小时乃至数天。",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "无论数据库大小，Neon 创建分支大约只需 1 秒。",
-              "url": "https://neon.com/docs/get-started/workflow-primer"
-            },
-            {
-              "text": "Delphix 从生产数据源为应用、AI 和 ML 团队创建完整的可读写虚拟副本。",
-              "url": "https://cd.delphix.com/docs/latest/overview"
-            },
-            {
-              "text": "Neon 分支默认包含全部父级数据，提供与生产环境一致的即时副本。",
-              "url": "https://neon.com/docs/introduction/branching"
             }
           ]
         },
@@ -6727,7 +6108,6 @@
               "rediacc": "存储层复制：分叉与原件共用块"
             },
             {
-              "traditional": "AWS EBS 快照：数据预热之前，首次读取很慢",
               "rediacc": "读取来自同一块本地磁盘，无需预热"
             },
             {
@@ -6757,32 +6137,25 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "Veeam 和 Zerto 按计划在隔离副本上测试恢复，并生成报告。Rediacc 把演练做成一条命令，由您自己安排调度。",
+          "description": "Veeam 和 Zerto 在隔离副本上测试恢复并生成报告，Veeam 还能按计划运行这些测试。Rediacc 把演练做成一条命令，由您自己安排调度。",
           "features": [
             {
               "name": "在隔离副本上测试恢复",
-              "values": ["check", "check", "rediacc"],
-              "refs": [3, 2, 0]
+              "rediacc": "独立副本，其出站流量不受阻断"
             },
             {
               "name": "内置定期测试",
-              "values": ["check", "check", "通过 cron 或 CI"],
-              "refs": [11, 10, 0]
+              "rediacc": "通过 cron 或 CI"
             },
             {
               "name": "用于审计的恢复报告",
-              "values": ["check", "check", "每个服务通过或失败"],
-              "refs": [4, 5, 0]
+              "rediacc": "无报告，每个应用给出通过或失败"
             },
             {
-              "name": "跨云测试",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "跨云测试"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "DR 测试工具对比"
@@ -6879,46 +6252,6 @@
             {
               "text": "Veeam, “2024 Data Protection Trends Report: BC/DR Trends,” 2024. “仅有 13% 的组织在灾难恢复流程中采用编排工作流。” “仅有 58% 的服务器在上一次大规模攻击期间达到恢复 SLA。” “仅有 32% 的组织相信能在一个工作周内恢复 50 个工作负载。”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Zerto 的测试故障转移在隔离网络中的临时磁盘上启动副本虚拟机，完全不影响生产。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Veeam SureBackup 在隔离虚拟实验室中运行自动恢复验证，完全不影响生产。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Veeam ONE Reporter 生成详细的灾难恢复就绪和合规报告，用于审计和治理。",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Zerto 在每次故障切换测试后生成恢复报告，保留最长 90 天的历史数据，用于 SLA 验证。",
-              "url": "https://help.zerto.com/bundle/Admin.VC.HTML/page/Recovery_Reports.htm"
-            },
-            {
-              "text": "Veeam SureBackup 在隔离测试中验证云工作负载（包括 AWS 和 Azure 虚拟机）的可恢复性。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Zerto 支持跨云测试故障切换（本地到 Azure、AWS 到 Azure），在隔离网络中使用临时磁盘。",
-              "url": "https://help.zerto.com/bundle/Admin.Azure.HTML.10.0_U1/page/The_Test_Failover_Process.htm"
-            },
-            {
-              "text": "Veeam Backup & Replication 本地部署在 Windows Server 上，客户完全掌控基础设施。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zerto 本地部署，包含 Zerto Virtual Manager 和每台主机一个的 Virtual Replication Appliance。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto Orchestrator 自动执行按计划的故障切换测试，并生成合规报告。",
-              "url": "https://www.zerto.com/the-platform/automated-disaster-recovery-testing/"
-            },
-            {
-              "text": "Veeam SureBackup 任务自动验证可恢复性，并可按计划运行。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -6979,29 +6312,17 @@
           "features": [
             {
               "name": "由存储本身阻止删除（不可变或 WORM）",
-              "values": ["check", "check", "check", "check", "改为延迟删除"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "改为延迟删除"
             },
             {
-              "name": "从备份测试恢复",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "从备份测试恢复"
             },
             {
               "name": "得到运行中恢复的时间",
-              "values": [
-                "5 分钟内",
-                "5 分钟内",
-                "5 分钟内",
-                "5 分钟内",
-                "Rediacc 自测中 4 GB 用时 63 秒，不含应用启动"
-              ],
-              "refs": [11, 12, 13, 14, 0]
+              "rediacc": "记录的测试中 4 GB 用时约 2 到 3 分钟，应用启动之前"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "保护备份不被删除"
@@ -7100,70 +6421,6 @@
             {
               "text": "Coveware，《2022 年第二季度勒索软件季度报告》（Quarterly Ransomware Report Q2 2022），2022 年 7 月。“第二季度平均停机天数为 24 天，比 2022 年第一季度下降 8%。”",
               "url": "https://www.coveware.com/blog/2022/7/27/fewer-ransomware-victims-pay-as-medium-ransom-falls-in-q2-2022"
-            },
-            {
-              "text": "Veeam Hardened Repository 提供基于 Linux 的不可变备份存储，使用 XFS 并在文件级别设置不可变标志。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlas 文件系统以专有的仅追加不可变格式存储所有备份数据，无法修改或删除。",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault 在磁盘库上支持 WORM 存储锁和合规锁，用于不可变备份。",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "Druva 的 SaaS 架构把备份存放在与客户环境分离的物理隔离不可变云中。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recovery 直接在 ESXi/Hyper-V 主机上挂载备份，实现近乎即时的虚拟机恢复和测试。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount 即时把备份快照挂载为在线虚拟机或文件共享，用于测试和恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 通过 NFS 导出直接从备份启动虚拟机，用于即时测试和恢复。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 通过实时迁移，在 5 分钟内直接从备份云启动 VMware 虚拟机。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Instant VM Recovery 通过直接从备份文件启动虚拟机，实现 5 分钟以内的 RTO。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery 通过直接从不可变快照挂载虚拟机，实现 5 分钟以内的恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 通过从备份挂载虚拟机并在后台进行 Storage vMotion，实现 5 分钟以内的 RTO。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 直接从备份云存储恢复虚拟机，用时不到 5 分钟，最大限度减少停机。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Backup & Replication 本地部署在 Windows Server 上，客户完全掌控基础设施。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地部署设备（r6000 系列）的形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云中，与客户的环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7220,18 +6477,11 @@
           "features": [
             {
               "name": "自行停止或移除闲置环境",
-              "values": ["check", "check", "check", "由命令或流水线步骤删除"],
-              "refs": [1, 3, 4, 0]
+              "rediacc": "由命令或流水线步骤删除"
             },
             {
               "name": "闲置环境在哪里花钱",
-              "values": [
-                "GitHub 存储，只要它还存在",
-                "您自己的服务器",
-                "Railway 的托管平台",
-                "您的服务器：为其改动占用磁盘，直到删除"
-              ],
-              "refs": [5, 2, 6, 0]
+              "rediacc": "您的服务器：为其改动占用磁盘直到删除，运行时占用内存"
             }
           ],
           "title": "为闲置的环境付费"
@@ -7303,34 +6553,6 @@
           },
           "title": "始终在线的环境在烧钱"
         },
-        "references": {
-          "items": [
-            {
-              "text": "停止的 codespace 会在可配置的保留期（0 至 30 天，默认 30 天）后自动删除。",
-              "url": "https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces"
-            },
-            {
-              "text": "Coder 是自托管的开源 (AGPL v3.0) 平台，部署在私有数据中心或云服务中。",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Coder 的自动停止功能会在设定的小时数后停止工作区，休眠功能（Premium 功能）会删除长期未使用的工作区。",
-              "url": "https://coder.com/docs/user-guides/workspace-scheduling"
-            },
-            {
-              "text": "Railway PR 环境在拉取请求打开时创建，并在其合并或关闭后立即删除。",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "GitHub Codespaces 按 codespace 处于活动状态的时间计算计算费用，并按其存在期间占用的磁盘空间计算存储费用。",
-              "url": "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"
-            },
-            {
-              "text": "Railway 是托管平台：服务、数据库和环境都运行在 Railway 项目中。",
-              "url": "https://docs.railway.com/services"
-            }
-          ]
-        },
         "rows": {
           "changes": {
             "heading": "副本只为它改动的部分占用磁盘",
@@ -7387,28 +6609,17 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "这些工具恢复整台机器。Rediacc 恢复整个仓库，包括容器、数据和设置，并等待其健康检查通过。",
+          "description": "这些工具恢复整台机器，也能恢复更小的部分，例如单个文件。Rediacc 把一个应用连同其容器、数据和设置文件恢复成一份新副本；保存在 Rediacc 中的密钥必须重新设置。它可以启动该副本并等待其健康检查通过。",
           "features": [
             {
               "name": "得到运行中恢复的时间",
-              "values": [
-                "5 分钟内",
-                "5 分钟内",
-                "5 分钟内",
-                "5 分钟内",
-                "Rediacc 自测中 4 GB 用时 63 秒，不含应用启动"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "记录的测试中 4 GB 用时约 2 到 3 分钟，应用启动之前"
             },
             {
-              "name": "恢复到任意已保存的时刻",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "恢复到任意已保存的时刻"
             },
             {
-              "name": "运行在您自己的服务器上",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "运行在您自己的服务器上"
             }
           ],
           "title": "恢复能力对比"
@@ -7442,7 +6653,7 @@
         },
         "label": "整套环境恢复",
         "mechanism": {
-          "note": "恢复会把整个仓库的最新快照作为带有自己名称的新副本还原，放在损坏的仓库旁边或另一台机器上，并启动它。在 Rediacc 自己的灾难恢复测试（2026 年 10 月）中，一个 4 GB 的仓库从备份存储回到一台全新的服务器上只用了 63 秒，不含其应用的启动。"
+          "note": "恢复会把整个仓库的最新快照作为带有自己名称的新副本还原，放在损坏的仓库旁边或另一台机器上，并启动它。在 Rediacc 自己记录的测试（2026 年 10 月）中，从备份存储恢复一个 4 GB 的仓库大约用了 2 到 3 分钟，此时其应用尚未启动。"
         },
         "meta": {
           "description": "恢复的不只是文件。整套环境，包括服务器、配置和数据库，都能用一条命令恢复，并直接重新运行起来，不必逐项手动重建。",
@@ -7503,54 +6714,6 @@
             {
               "text": "Veeam，《数据保护趋势报告：BC/DR 趋势》（Data Protection Trends Report: BC/DR Trends），2024 年。“只有 13% 的组织在灾难恢复流程中使用编排好的工作流。”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam Instant VM Recovery 通过直接从备份文件启动虚拟机，实现 5 分钟以内的 RTO。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery 通过直接从不可变快照挂载虚拟机，实现 5 分钟以内的恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 通过从备份挂载虚拟机并在后台进行 Storage vMotion，实现 5 分钟以内的 RTO。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 直接从备份云存储恢复虚拟机，用时不到 5 分钟，最大限度减少停机。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam 支持按虚拟机基于快照的恢复点，备份计划可配置，并支持持续数据保护。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrik 提供由 SLA 驱动的快照策略，频率可配置，实现细粒度的时间点恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault 支持使用快照对虚拟机、文件服务器、数据库和应用进行时间点恢复。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva 维护热、温、冷恢复点，支持对虚拟机、数据库和 SaaS 应用进行时间点恢复。",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Veeam Backup & Replication 本地部署在 Windows Server 上，客户完全掌控基础设施。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地部署设备（r6000 系列）的形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云中，与客户的环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7607,13 +6770,11 @@
           "features": [
             {
               "name": "每个拉取请求一个环境，由平台创建",
-              "refs": [2, 3, 0],
-              "values": ["check", "check", "由流水线步骤创建"]
+              "rediacc": "由流水线步骤创建"
             },
             {
               "name": "运行位置",
-              "refs": [4, 5, 0],
-              "values": ["Vercel 的网络", "Railway 的平台", "您自己的服务器"]
+              "rediacc": "您自己的服务器"
             }
           ],
           "title": "每个拉取请求一个环境"
@@ -7694,22 +6855,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Vercel 预览部署为每次 push/PR 创建唯一的在线 URL，用于隔离的前端评审。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railway PR 环境在拉取请求打开时创建，并在其合并或关闭后立即删除。",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "Vercel 部署到其全球边缘网络，推送代码后数秒内应用即可上线。",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railway 是托管平台：服务、数据库和环境都运行在 Railway 项目中。",
-              "url": "https://docs.railway.com/services"
             }
           ]
         },
@@ -7758,34 +6903,26 @@
           "command": "rdc cluster fork prod --to staging --tag staging",
           "primaryCta": "创建免费账户",
           "description": "先分叉，测试迁移，再真正迁移。创建免费账户。",
-          "title": "为集群提供出口"
+          "title": "让集群有路通往新机器"
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "备份工具恢复到另一个集群。Cluster API 迁移集群的定义。RBD 镜像复制卷。Rediacc 分叉或迁移它所运行的集群，包括数据。",
+          "description": "备份工具恢复到另一个集群。Cluster API 迁移集群的记录。RBD 镜像复制卷。在 Enterprise 协议下，Rediacc 分叉它所运行的集群，或在同一 Ceph 存储内连同数据一起迁移。",
           "features": [
             {
               "name": "适用于任意 Kubernetes 集群",
-              "values": [
-                "check",
-                "check",
-                "它所管理的集群",
-                "仅限 Ceph 卷",
-                "Rediacc 所运行的集群"
-              ],
-              "refs": [2, 3, 8, 7, 0]
+              "rediacc": "Rediacc 所运行的集群"
             },
             {
               "name": "连数据一起迁移整个集群",
-              "values": ["停止后恢复", "停止后恢复", "仅配置", "cross", "rediacc"],
-              "refs": [4, 5, 6, 0, 0]
+              "rediacc": "在同一 Ceph 存储上，需重启（Enterprise 协议）"
             }
           ],
           "title": "连同数据迁移运行中的集群"
         },
         "hero": {
           "title": "克隆或迁移正在运行的 Kubernetes 集群",
-          "line": "在父集群继续提供服务的同时，分叉一个带数据的运行中 Kubernetes 集群，或者以很短的切换时间把它迁移到另一台机器。"
+          "line": "在父集群继续提供服务的同时，分叉一个带数据的运行中 Kubernetes 集群，或者以很短的切换时间把它迁移到同一 Ceph 存储上的另一台机器。"
         },
         "howItWorks": {
           "steps": [
@@ -7803,32 +6940,31 @@
             },
             {
               "title": "短暂切换完成迁移",
-              "description": "Rediacc 在集群运行时预先复制，然后停止集群，发送最后的增量，并在新机器上重新启动。在同一个 Ceph 存储上，这带来 21.6 秒停机，从头到尾 53 到 56 秒。",
+              "description": "Rediacc 停止集群，在新机器上挂载其卷并在那里启动。在同一 Ceph 存储上不复制任何内容：停机 21.6 秒，从头到尾 53 到 56 秒。",
               "icon": "arrow-right-circle",
-              "command": "rdc cluster migrate prod --to ams-cluster"
+              "command": "rdc cluster migrate prod --to server-2"
             }
           ],
           "title": "整个集群就是一组文件"
         },
         "label": "Kubernetes 集群迁移",
         "meta": {
-          "description": "把运行中的 Kubernetes 集群克隆或迁移到另一台机器或数据中心，数据一起带走。切换时间短且可实测。基于 Ceph RBD 和 k3s 构建。",
-          "keywords": "kubernetes 集群迁移, 集群克隆, ceph rbd, k3s, 数据中心迁移能力, kubernetes 可移植性",
+          "description": "把运行中的 Kubernetes 集群连同数据一起克隆，或迁移到同一 Ceph 存储上的另一台机器。切换时间短且可实测。基于 Ceph RBD 和 k3s 构建。",
+          "keywords": "kubernetes 集群迁移, 集群克隆, ceph rbd, k3s, 迁移 kubernetes 集群, kubernetes 可移植性",
           "title": "克隆或迁移您的完整 Kubernetes 集群方案 | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes 让应用可以移植，但集群本身不能。数据位于一个数据中心。要迁移就意味着一个重建项目：新节点、新存储、从备份恢复、全部重新测试。所以大多数团队从不迁移。",
+          "description": "Kubernetes 让应用可以移植，但集群本身不能。它的数据绑定在构建它的那些机器上。要迁移就意味着一个重建项目：新节点、新存储、从备份恢复、全部重新测试。所以大多数团队从不迁移。",
           "statCallouts": [
             {
-              "number": "$0.09/GB",
-              "ref": 1,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "为从 Amazon S3 向互联网传输数据的费用（每月前 10 TB）"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3 定价",
+              "text": "为从 Amazon S3 向互联网传输数据的费用（每月前 10 TB，美国和欧盟区域；前 100 GB 免费）"
             }
           ],
           "timeline": {
             "newLabel": "使用 Rediacc",
-            "newSteps": ["预复制", "很短的切换", "上线"],
+            "newSteps": ["停止集群", "在新机器上挂载其卷", "上线"],
             "oldLabel": "传统方式",
             "oldSteps": [
               {
@@ -7855,42 +6991,6 @@
           },
           "title": "集群被锁定在最初部署的地方"
         },
-        "references": {
-          "items": [
-            {
-              "text": "AWS，《Amazon S3 定价：数据传输》（Amazon S3 Pricing: Data Transfer），2024 年。“从 Amazon S3 到互联网的数据传出：前 10 TB/月每 GB 0.09 美元。”",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Velero 备份 Kubernetes 集群资源和持久卷，并将其恢复到集群中。",
-              "url": "https://velero.io/docs/"
-            },
-            {
-              "text": "Kasten K10 提供 Kubernetes 应用的备份和恢复，包括应用数据。",
-              "url": "https://docs.kasten.io/"
-            },
-            {
-              "text": "Velero 集群迁移把备份恢复到新集群；工作负载是从备份点重新创建的，而不是实时迁移。",
-              "url": "https://velero.io/docs/main/migration-case/"
-            },
-            {
-              "text": "Kasten K10 通过导出恢复点并导入目标集群，在集群之间迁移应用。",
-              "url": "https://docs.kasten.io/latest/usage/migration.html"
-            },
-            {
-              "text": "Cluster API 的 clusterctl move 把 Cluster API 对象（集群的定义）迁移到另一个管理集群；它不迁移工作负载数据。",
-              "url": "https://cluster-api.sigs.k8s.io/clusterctl/commands/move"
-            },
-            {
-              "text": "Ceph RBD 镜像在 Ceph 集群之间复制块设备映像；它覆盖卷，而不是 Kubernetes 集群状态。",
-              "url": "https://docs.ceph.com/en/latest/rbd/rbd-mirroring/"
-            },
-            {
-              "text": "Cluster API 管理其所创建和置备的 Kubernetes 集群的生命周期。",
-              "url": "https://cluster-api.sigs.k8s.io/"
-            }
-          ]
-        },
         "proof": {
           "items": [
             {
@@ -7913,7 +7013,7 @@
         "rows": {
           "move": {
             "heading": "集群作为一组映像整体迁移",
-            "body": "每个节点都从一个磁盘映像文件运行，每个卷是集群存储上自己的磁盘映像。迁移这一组映像，应用、配置和数据就随之而去。"
+            "body": "每个节点都从一个磁盘映像文件运行，每个卷是集群存储上自己的磁盘映像。把这一组映像迁移到使用该存储的另一台机器上，应用、配置和数据就随之而去。"
           },
           "fork": {
             "heading": "不停机地分叉运行中的集群",
@@ -7998,13 +7098,10 @@
           "features": [
             {
               "name": "恢复到另一个平台或云",
-              "values": ["check", "check", "check", "任意 Linux 机器"],
-              "refs": [3, 4, 5, 0]
+              "rediacc": "x86-64 上的 Linux 服务器，五种发行版"
             },
             {
-              "name": "在虚拟机管理程序和云之间转换虚拟机",
-              "values": ["check", "check", "check", "cross"],
-              "refs": [6, 7, 8, 0]
+              "name": "在虚拟机管理程序和云之间转换虚拟机"
             }
           ],
           "title": "迁移方案并排对比"
@@ -8052,10 +7149,9 @@
               "text": "的公司对其 80% 或更多的云数据加密"
             },
             {
-              "number": "$0.09/GB",
-              "ref": 2,
+              "number": "{{s3Egress}}/GB",
               "source": "AWS S3 pricing",
-              "text": "把数据从 Amazon S3 传出到互联网的费用（每月前 10 TB）"
+              "text": "把数据从 Amazon S3 传出到互联网的费用（每月前 10 TB，美国和欧盟区域；前 100 GB 免费）。AWS 可应离开客户的请求免除该费用"
             }
           ],
           "timeline": {
@@ -8092,34 +7188,6 @@
             {
               "text": "Thales，《2025 云安全研究》（2025 Cloud Security Study），由 S&P Global 451 Research 开展，2025 年。“只有 8% 的组织对其 80% 或更多的云数据加密。”",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
-            },
-            {
-              "text": "AWS，《Amazon S3 定价：数据传输》（Amazon S3 Pricing: Data Transfer），2024 年。“从 Amazon S3 到互联网的数据传出：前 10 TB/月每 GB 0.09 美元。”",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam 通过 Instant Recovery 支持跨平台恢复，包括 VMware 到 Hyper-V、物理机到虚拟机以及云迁移。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik 支持跨平台 Live Mount，以及导出到 VMware、Hyper-V、AWS 和 Azure 环境。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault 支持在 VMware、Hyper-V、AWS、Azure、GCP 等之间进行跨虚拟机管理程序恢复（虚拟机转换）。",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
-            },
-            {
-              "text": "Veeam Instant Recovery 在恢复过程中，在 VMware、Hyper-V 和云平台之间转换工作负载。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik 把快照导出并 Live Mount 到 VMware、Hyper-V、AWS 和 Azure。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault 跨虚拟机管理程序恢复在 VMware、Hyper-V、AWS、Azure、GCP 等之间转换虚拟机。",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
             }
           ]
         },
@@ -8179,34 +7247,18 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "开发者平台根据声明的配置重建环境，而 Rediacc 直接复制正在运行的系统：代码、数据、设置和服务一并带走。",
+          "description": "开发者平台根据声明的配置重建环境，而 Rediacc 直接复制正在运行的系统的磁盘：代码、数据和设置文件一并带走，但不包括保存在 Rediacc 中的密钥。",
           "features": [
             {
               "name": "环境的生成方式",
-              "values": [
-                "由开发容器构建",
-                "由模板构建",
-                "由代码构建",
-                "由代码构建",
-                "复制自正在运行的系统"
-              ],
-              "refs": [6, 2, 9, 10, 0]
+              "rediacc": "复制自正在运行的系统"
             },
             {
-              "name": "可在自己的服务器上运行",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 3, 0, 0, 0]
+              "name": "可在自己的服务器上运行"
             },
             {
               "name": "环境就绪所需时间",
-              "values": [
-                "使用预构建更快",
-                "使用预构建不到一分钟",
-                "数秒",
-                "即时预览",
-                "约 12 秒，含应用启动"
-              ],
-              "refs": [7, 8, 4, 5, 0]
+              "rediacc": "一个小型应用（2 GB）约 12 秒，一次记录的运行"
             }
           ],
           "title": "代码克隆 vs. 环境克隆"
@@ -8287,42 +7339,6 @@
             {
               "text": "Atlassian、DX 与 Wakefield Research，《State of Developer Experience Report》，2024 年。“Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.”",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Coder 的 Terraform 模板可以把任意数据库引擎作为工作区基础设施的一部分进行配置。",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Coder 是自托管的开源（AGPL v3.0）平台，可部署在私有数据中心或云服务中。",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Vercel 会配置资源并部署到 Smart CDN，让应用在数秒内上线。",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railway 提供即时预览，支持自动配置，并在源码变更时自动构建和打包。",
-              "url": "https://docs.railway.com/deployments/reference"
-            },
-            {
-              "text": "GitHub Codespaces 根据仓库的开发容器配置创建每个 codespace。",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Codespaces 预构建会预先组装源代码、扩展和依赖项，从而大幅加快 codespace 的创建。",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coder 预构建工作区维护一个随时可用的池，把创建时间从最长 20 分钟缩短到不到一分钟。",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercel 在每次推送到分支或拉取请求时，根据代码构建预览部署。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railway 在服务的源码变更时自动构建并打包该服务。",
-              "url": "https://docs.railway.com/deployments/reference"
             }
           ]
         },
@@ -8389,7 +7405,7 @@
         }
       },
       "rapidRecovery": {
-        "blurb": "约一分钟内恢复到攻击之前",
+        "blurb": "数分钟内恢复到攻击之前",
         "bottomCta": {
           "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
           "primaryCta": "创建免费账户",
@@ -8398,43 +7414,25 @@
         },
         "comparison": {
           "capabilityLabel": "功能",
-          "description": "这些工具都能恢复整台机器，区别在于最新恢复点有多新，以及它们运行在哪里。",
+          "description": "其他产品恢复整台机器，也能恢复单个文件等更小的部分；Rediacc 恢复一个应用及其数据。区别在于最新恢复点有多新，以及它们运行在哪里。",
           "features": [
             {
               "name": "恢复到可运行状态所需时间",
-              "values": [
-                "5 分钟内",
-                "5 分钟内",
-                "5 分钟内",
-                "5 分钟内",
-                "数分钟",
-                "Rediacc 自测中 4 GB 用时 63 秒，应用启动之前"
-              ],
-              "refs": [4, 5, 6, 7, 8, 0]
+              "rediacc": "记录的测试中 4 GB 用时约 2 到 3 分钟，应用启动之前"
             },
             {
               "name": "最新恢复点",
-              "values": [
-                "数秒，持续保护",
-                "按策略计划",
-                "按快照",
-                "按计划",
-                "数秒（日志）",
-                "最近一次计划快照"
-              ],
-              "refs": [9, 10, 11, 12, 13, 0]
+              "rediacc": "最近一次计划快照"
             },
             {
-              "name": "可在自己的服务器上运行",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [14, 15, 16, 18, 17, 0]
+              "name": "可在自己的服务器上运行"
             }
           ],
           "title": "恢复工具并排对比"
         },
         "hero": {
-          "title": "约一分钟内恢复到攻击之前",
-          "line": "遭到攻击后，选取攻击之前最后一次快照，把它恢复为新的副本；被攻击的那份保留下来用于调查。在 Rediacc 自己的灾难恢复测试（2026 年 10 月）中，一个 4 GB 的仓库在全新服务器上 63 秒就恢复完毕，此时应用尚未启动。"
+          "title": "数分钟内恢复到攻击之前",
+          "line": "遭到攻击后，选取攻击之前最后一次快照，把它恢复为新的副本；被攻击的那份保留下来用于调查。在 Rediacc 自己记录的测试（2026 年 10 月）中，从备份存储恢复一个 4 GB 的仓库大约用了 2 到 3 分钟，此时应用尚未启动。"
         },
         "howItWorks": {
           "steps": [
@@ -8532,66 +7530,6 @@
             {
               "text": "Cybereason，《2022 年勒索病毒攻击与商业真实成本》。「80% 支付赎金的企业遭到二次攻击，其中 68% 表示第二次攻击在一个月内发生，且索价更高。」",
               "url": "https://www.cybereason.com/blog/report-ransomware-attacks-and-the-true-cost-to-business-2022"
-            },
-            {
-              "text": "Veeam Instant VM Recovery 直接从备份文件启动虚拟机，使 RTO 低于 5 分钟。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery 直接从不可变快照挂载虚拟机，实现 5 分钟内恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery 从备份挂载虚拟机并在后台执行 Storage vMotion，使 RTO 低于 5 分钟。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore 直接从备份云存储恢复虚拟机，5 分钟内完成，把停机时间降到最低。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zerto 的持续复制可实现低于 10 秒的 RPO 和分钟级的 RTO，使整个环境几乎即时恢复。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam 支持按虚拟机基于快照的恢复点，备份计划可配置，并提供持续数据保护。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrik 提供由 SLA 驱动的快照策略，频率可配置，用于精细的时间点恢复。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault 支持使用快照对虚拟机、文件服务器、数据库和应用进行时间点恢复。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva 维护热、温、冷三类恢复点，可对虚拟机、数据库和 SaaS 应用进行时间点恢复。",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Zerto 日志记录每一次块级写入，每 5 至 10 秒生成崩溃一致的检查点，实现精细恢复。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/journal-based-recovery/"
-            },
-            {
-              "text": "Veeam Backup & Replication 部署在 Windows Server 本地，客户对基础设施拥有完全控制权。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地设备（r6000 系列）形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto 部署在本地，配有 Zerto Virtual Manager 和每台主机一个的 Virtual Replication Appliance。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云端，与客户环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8601,8 +7539,8 @@
             "body": "每个快照都记录着自己的时间，因此可以选取攻击之前最后拍摄的那个。最新的备份可能已经包含攻击者的改动。"
           },
           "sixtyThreeSeconds": {
-            "heading": "在一次测试中，4 GB 仓库 63 秒即恢复",
-            "body": "这是 Rediacc 自己的灾难恢复测试（2026 年 10 月）中一次实测：在全新服务器上，应用启动之前。之后恢复过程会等待各服务的健康检查。"
+            "heading": "在两次测试中，4 GB 仓库约 2 到 3 分钟恢复",
+            "body": "这是 Rediacc 自己的灾难恢复测试（2026 年 10 月）中的两次实测，一次在全新服务器上，一次在使用中的服务器上，均在应用启动之前。之后恢复过程会等待各服务的健康检查。"
           },
           "evidenceKept": {
             "heading": "被攻击的副本保留下来供调查",
@@ -8652,18 +7590,14 @@
           "features": [
             {
               "name": "保留每日、每周、每月和每年的副本",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Business 和 Enterprise 按年，Professional 按月，免费账户按天"
             },
             {
               "name": "现成的合规报告",
-              "values": ["check", "check", "check", "check", "每次清理的预览"],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "无保留报告，每次清理有预览"
             },
             {
-              "name": "可在自己的服务器上运行",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "可在自己的服务器上运行"
             }
           ],
           "title": "保留合规对比"
@@ -8757,54 +7691,6 @@
             {
               "text": "CMS Law，《GDPR Enforcement Tracker Report 2024/2025》，2025 年。“An aggregate total of EUR 1.2 billion in fines was issued across Europe in 2024.”",
               "url": "https://cms.law/en/int/publication/gdpr-enforcement-tracker-report/numbers-and-figures"
-            },
-            {
-              "text": "Veeam 提供可配置的 GFS（祖父-父亲-儿子）保留策略，适用于每日、每周、每月和每年的备份。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/gfs_retention_policy.html"
-            },
-            {
-              "text": "Rubrik SLA Domains 提供自动化保留，本地和归档的保留期限均可配置。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault 提供可配置的保留策略，包含基本、扩展（GFS）和无限期保留选项。",
-              "url": "https://documentation.commvault.com/v11/commcell-console/data_retention.html"
-            },
-            {
-              "text": "Druva 支持按每日/每周/每月/每年计划的 GFS 保留策略，并提供转入冷存储的长期保留。",
-              "url": "https://docs.druva.com/CloudRanger/013_Manage_Backup_Policies/About_Backup_Policies_and_Backup_Types/About_Retention_for_Backup_Policies"
-            },
-            {
-              "text": "Veeam ONE 提供内置的报告和监控仪表板，以及可用于合规的审计报告。",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrik 通过其 Envision 报告引擎提供合规和活动报告，满足治理需求。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Report 显示所有用户操作，涵盖严重、高、中、低各个级别。",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druva 为每一次管理员和用户活动保留三年的审计轨迹，并提供可下载的 HTML/CSV 报告。",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & Replication 部署在 Windows Server 本地，客户对基础设施拥有完全控制权。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地设备（r6000 系列）形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva 是 SaaS 平台：备份保存在 Druva 的云端，与客户环境分离，而不在客户自己运行的服务器上。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8863,19 +7749,14 @@
           "description": "这些工具在整台虚拟机的隔离副本上测试。Rediacc 则在同一台主机上复制一个运行中的应用，包括容器、数据和设置。",
           "features": [
             {
-              "name": "在隔离的副本上测试变更",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 7, 5, 6, 0]
+              "name": "在隔离的副本上测试变更"
             },
             {
               "name": "涵盖操作系统和内核",
-              "values": ["check", "check", "check", "check", "仅限容器；主机内核不在范围内"],
-              "refs": [12, 13, 14, 15, 0]
+              "rediacc": "仅限容器；主机内核不在范围内"
             },
             {
-              "name": "可在自己的服务器上运行",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "可在自己的服务器上运行"
             }
           ],
           "title": "在隔离的副本上测试变更"
@@ -8980,54 +7861,6 @@
             {
               "text": "Splunk & Oxford Economics, “The Hidden Costs of Downtime,” 2024 年 6 月。“每分钟停机成本为 $9,000，折合每小时 $540,000。”",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
-            },
-            {
-              "text": "Veeam Virtual Lab 为 SureBackup 测试创建隔离的网络环境，不会影响生产网络。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery 创建隔离恢复环境（IRE），通过网络隔离阻止所有出站通信。",
-              "url": "https://documentation.commvault.com/11.42/commvault-user-guide/cleanroom_recovery_isolated_recovery_environments_ires_for_cyber_resilience.html"
-            },
-            {
-              "text": "Zerto 测试故障转移在隔离气泡网络中运行，测试期间与生产系统完全隔离。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Rubrik Live Mount 把干净的快照挂载到隔离环境中，使补丁可以安全测试。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 部署在 Windows Server 本地，客户对基础设施拥有完全控制权。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik 以本地设备（r6000 系列）形式部署，集成了计算、存储和软件。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault 支持完全自托管的本地部署，包含 CommServe、MediaAgent 和 Access Node 组件。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto 部署在本地，配有 Zerto Virtual Manager 和每台主机一个的 Virtual Replication Appliance。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam SureBackup 在隔离的 Virtual Lab 中启动已备份的虚拟机，包括其操作系统。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik Live Mount 把备份快照挂载为运行中的虚拟机，包括操作系统。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery 把整台虚拟机恢复到隔离的恢复环境中。",
-              "url": "https://documentation.commvault.com/2024e/software/cleanroom_recovery_use_cases.html"
-            },
-            {
-              "text": "Zerto 测试故障转移在隔离的网络中启动已复制的虚拟机，包括其操作系统。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
             }
           ]
         },
@@ -9086,24 +7919,17 @@
           "description": "Veeam 和 Zerto 在平台之间迁移整套虚拟机；Zerto 在切换之前持续复制。Rediacc 在 Linux 机器之间迁移运行中的仓库。",
           "features": [
             {
-              "name": "跨提供商迁移",
-              "values": ["check", "check", "rediacc"],
-              "refs": [4, 5, 0]
+              "name": "跨提供商迁移"
             },
             {
-              "name": "只发送变更",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "只发送变更"
             },
             {
-              "name": "迁移整套技术栈（应用和数据库）",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "迁移整套技术栈（应用和数据库）"
             },
             {
               "name": "切换之前的复制",
-              "values": ["持续（CDP）", "持续", "批量复制，再复制最后的变更"],
-              "refs": [11, 10, 0]
+              "rediacc": "批量复制，再复制最后的变更"
             }
           ],
           "title": "在服务商之间迁移整套技术栈"
@@ -9159,10 +7985,9 @@
               "text": "组织平均云预算超支比例"
             },
             {
-              "number": "$0.09/GB",
-              "ref": 3,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "为从 Amazon S3 向互联网传输数据的费用（每月前 10 TB）"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3 定价",
+              "text": "为从 Amazon S3 向互联网传输数据的费用（每月前 10 TB，美国和欧盟区域；前 100 GB 免费）。AWS 可应离开客户的请求免除该费用"
             }
           ],
           "timeline": {
@@ -9205,42 +8030,6 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam supports cross-platform migration between VMware, Hyper-V, and cloud providers via Instant Recovery.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto enables four-click cross-provider migration with continuous replication reducing migration windows to minutes.",
-              "url": "https://www.zerto.com/solutions/use-cases/migrations/"
-            },
-            {
-              "text": "Veeam uses incremental backup with Changed Block Tracking (CBT) to transfer only modified data blocks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRAs continuously replicate only changed data blocks at the hypervisor level in near-synchronous fashion.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam 通过基于备份的迁移，把包含应用数据的完整虚拟机迁移到不同的虚拟化平台和云。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto Move 操作可平稳迁移整套应用技术栈，零数据丢失，并支持自动提交和回滚。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Move_Operation.htm"
-            },
-            {
-              "text": "Zerto 持续复制通过实时虚拟机复制和分钟级切换，实现近乎零停机的迁移。",
-              "url": "https://help.zerto.com/bundle/Admin.HV.HTML/page/Live_Migration.htm"
-            },
-            {
-              "text": "Veeam 持续数据保护对虚拟机进行持续复制，恢复点的新鲜度可达数秒。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
               "text": "Rediacc 在线迁移教程的录制运行：一个运行中的 2 GB 仓库迁到另一台机器，停机 20.5 秒。",
               "url": "https://www.rediacc.com/en/docs/tutorial-live-migration"
             }
@@ -9261,7 +8050,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc 把所有数据都保存在标准的 Linux 存储中：没有专有格式，所以没有导出这一步。迁移时，它只发送自上次复制以来的变更，而不是整个系统。",
+          "description": "Rediacc 把所有数据都保存在标准的 Linux 存储中：没有专有格式，所以没有导出这一步。首次复制发送整个应用，之后只发送变更。",
           "traditionalLabel": "专有格式锁定",
           "rediaccLabel": "Rediacc（标准 Linux 存储）",
           "rows": [
@@ -9274,16 +8063,12 @@
               "rediacc": "标准文件系统：无格式转换，任意 Linux 目标"
             },
             {
-              "traditional": "每 GB 0.09 美元的数据传出费，按整个系统支付",
-              "rediacc": "同样的费用，只按变更部分支付"
-            },
-            {
               "traditional": "需要云特定工具：Terraform 重写、API 变更",
               "rediacc": "每台 Linux 机器上都是同样的 rdc 命令"
             },
             {
               "traditional": "换了新供应商，Kubernetes 集群得手动重建",
-              "rediacc": "一条命令迁移运行中的集群，数据一并带走"
+              "rediacc": "一条命令把运行中的集群连同数据迁移到同一 Ceph 存储上的另一台机器"
             }
           ],
           "title": "为什么离开始终可行"
@@ -9297,36 +8082,9 @@
           "primaryCta": "创建免费账户",
           "title": "先在副本上试试下一个补丁"
         },
-        "comparison": {
-          "title": "漏洞工具对比",
-          "description": "扫描器和依赖机器人覆盖其读取范围内所有已公开的 CVE，并在部署之前工作。Rediacc 则对照精选的安全公告检查运行中的容器，并在生产环境的副本上试验修复。",
-          "capabilityLabel": "能力",
-          "features": [
-            {
-              "name": "发现已知存在漏洞的版本",
-              "values": ["check", "check", "仅限精选的安全公告"],
-              "refs": [4, 7, 0]
-            },
-            {
-              "name": "以拉取请求的形式提出修复",
-              "values": ["cross", "check", "在聊天中提出修复建议"],
-              "refs": [4, 8, 0]
-            },
-            {
-              "name": "在部署前于 CI 中运行",
-              "values": ["check", "check", "cross"],
-              "refs": [5, 9, 0]
-            },
-            {
-              "name": "检查当前正在运行的容器",
-              "values": ["借助 Trivy Operator", "cross", "rediacc"],
-              "refs": [6, 7, 0]
-            }
-          ]
-        },
         "hero": {
           "title": "在攻击者到来之前修复漏洞",
-          "line": "找出哪些应用存在暴露风险，先在生产环境的副本上试验修复，再真正应用。"
+          "line": "先在生产环境的副本上试验修复，运行您自己的测试，再真正应用。"
         },
         "howItWorks": {
           "pipelineVisual": {
@@ -9471,30 +8229,6 @@
             {
               "text": "IBM Security, “Cost of a Data Breach Report,” 2024 年 7 月。“2024 年全球数据泄露平均成本达 488 万美元。”",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Trivy 是一款安全扫描器，可在容器镜像、文件系统、Git 仓库、虚拟机镜像和 Kubernetes 中发现已知漏洞（CVE）、配置错误和密钥。",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy 可与 CI 平台集成，GitHub Actions 就是其中之一。",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy Operator 借助 Trivy 对 Kubernetes 集群持续扫描安全问题。",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "当 GitHub 发布了影响某个依赖的安全公告时，Dependabot 警报会在仓库的依赖关系图中标记出存在漏洞的依赖。",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts"
-            },
-            {
-              "text": "Dependabot 安全更新会发起拉取请求，把存在漏洞的依赖更新到包含补丁的最低版本。",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
-            },
-            {
-              "text": "由 Dependabot 发起的拉取请求可以触发运行 action 的工作流。",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
             }
           ]
         },
@@ -9513,7 +8247,7 @@
           }
         },
         "techDiff": {
-          "description": "打补丁需要一份与生产环境一致的预发布副本，而预发布环境总会漂移。Rediacc 会为真实的生产环境做一份副本。在副本上打补丁，并针对真实数据和设置进行测试。成功了就部署到生产环境；失败了就把副本丢掉，生产环境没有被改动。",
+          "description": "打补丁需要一份与生产环境一致的预发布副本，而预发布环境总会漂移。Rediacc 会为真实的生产环境做一份副本。在副本上打补丁，并针对真实数据和设置进行测试。成功了就部署到生产环境；失败了就把副本丢掉，生产环境没有被改动。Rediacc 不取代扫描器：要发现漏洞，仍然需要扫描器。",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -10418,7 +9152,7 @@
         ]
       },
       "watchOver": {
-        "alt": "一份受监视的仓库列表里有一个红色的发现，它打开一段带有建议修复的对话；有人在手机上批准，仓库随之得到一个对勾。",
+        "alt": "一份受监视的仓库列表里有一个红色的发现，由它进入一段由人发起的对话；有人在手机上用通行密钥批准修复，仓库随之得到一个对勾。",
         "legend": [
           {
             "tone": "failed",
@@ -10426,11 +9160,11 @@
           },
           {
             "tone": "progress",
-            "text": "打开了带有建议修复的对话"
+            "text": "由人发起的案例对话"
           },
           {
             "tone": "done",
-            "text": "在手机上批准，仓库已修复",
+            "text": "用通行密钥批准，仓库已修复",
             "mark": "tick"
           }
         ]
@@ -10656,7 +9390,7 @@
         ]
       },
       "kubernetesClusterMobility": {
-        "alt": "集群的节点镜像和卷镜像放在同一个集合里，整体迁到第二个集群；目标端有一个空的虚线位置，迁移之后这个集合就在那里运行。",
+        "alt": "集群的节点镜像和卷镜像放在同一个集合里，整体迁到一台新机器；目标端有一个空的虚线位置，迁移之后这个集合就在那里运行。",
         "legend": [
           {
             "tone": "original",
@@ -10669,7 +9403,7 @@
           },
           {
             "tone": "original",
-            "text": "之后由目标集群运行它",
+            "text": "之后由新机器运行它",
             "line": "dashed"
           }
         ]
@@ -11538,7 +10272,7 @@
         ]
       },
       "restoreMeasured": {
-        "alt": "一个 4 GB 的仓库，四个各 1 GB 的块，从存储端回到一台全新的服务器上；其下，恢复条沿着每十秒一格的时间轴延伸，在 63 秒处结束，介于 60 和 70 两格之间，之后的一段停顿是在等待健康检查。",
+        "alt": "一个 4 GB 的仓库，四个各 1 GB 的块，从存储端回到一台服务器上；其下，两条恢复条沿着每 20 秒一格的时间轴延伸：一条在 1 分 47 秒处结束，另一条在 2 分 40 秒处结束，之后的一段停顿是在等待健康检查。",
         "legend": [
           {
             "tone": "muted",
@@ -11546,7 +10280,7 @@
           },
           {
             "tone": "progress",
-            "text": "63 秒恢复完毕；刻度每 10 秒"
+            "text": "约 2 到 3 分钟；刻度每 20 秒"
           },
           {
             "tone": "waiting",
@@ -11890,7 +10624,7 @@
         ]
       },
       "findingCase": {
-        "alt": "运行中容器上的一个发现会打开它自己的案例窗口，其中建议的修复被标记为等待中。",
+        "alt": "运行中容器上的一个发现通向一个案例窗口，其中的修复被标记为等待中。",
         "legend": [
           {
             "tone": "failed",
@@ -11899,12 +10633,12 @@
           },
           {
             "tone": "muted",
-            "text": "它自己的案例，附带建议的修复",
+            "text": "公告的案例，附带其聊天",
             "mark": "window"
           },
           {
             "tone": "waiting",
-            "text": "修复等待人工审核",
+            "text": "修复等待人工批准",
             "mark": "pause"
           }
         ]
@@ -12229,6 +10963,19 @@
             "text": "撤销单个或全部智能体：下一次调用被拒绝"
           }
         ]
+      },
+      "accountOnYourServer": {
+        "alt": "在代表您自己网络的一个框内，账户服务器位于其 Web 门户旁边，并与下方的三台应用机器相连。",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "您自己的网络"
+          },
+          {
+            "tone": "original",
+            "text": "账户服务器、门户和应用机器"
+          }
+        ]
       }
     },
     "shell": {
@@ -12264,7 +11011,7 @@
         "verifyBackup": "证明昨晚的备份可以恢复",
         "restoreElsewhere": "在巴黎启动 shop",
         "failoverDrill": "在备用机器上运行恢复演练",
-        "moveCluster": "把 prod 集群迁到阿姆斯特丹",
+        "moveCluster": "把 prod 集群迁到 server-2",
         "migrateEncrypted": "把 accounting 迁到赫尔辛基",
         "auditVerify": "证明审计日志没有被编辑过",
         "configWhere": "我们的配置保存在哪里？",
@@ -12496,7 +11243,7 @@
       },
       "watchOver": {
         "heading": "抢先发现问题的值守",
-        "body": "它会检查已知被利用的 CVE，为每个发现开一个对话，提出修复方案并等你批准。推送通知会告知你。"
+        "body": "发布的安全公告会为每个相关团队开启一个案例，推送通知可以告知你。点击一次即可让 AI 着手处理，每次改动前它都会先询问。"
       }
     },
     "cta": {
@@ -12632,7 +11379,74 @@
       "coolifyClone": "应用、服务或数据库可以克隆到同一 Coolify 中的另一台服务器，可按需包含命名卷。复制数据时，它会停止。不复制绑定挂载。",
       "forgeMove": "运行 Ubuntu 24.04 的整台 DigitalOcean 服务器可以迁移到 Laravel VPS。对于其他迁移，Forge 建议新建服务器并迁移站点。我们未找到针对单个站点的命令。",
       "ploiClone": "将站点克隆到另一台服务器（Pro 和 Unlimited 方案）。数据库在第二步中克隆；WordPress 站点则在同一步中完成。",
-      "deployByCommand": "部署是你运行的一条命令，或你自己流水线中的一个步骤。"
+      "deployByCommand": "部署是你运行的一条命令，或你自己流水线中的一个步骤。",
+      "fasterWithPrebuilds": "有预构建时更快",
+      "githubStorage": "GitHub 存储，只要它还存在",
+      "fromDevContainer": "由开发容器构建",
+      "yourServers": "您自己的服务器",
+      "fromTemplate": "由模板构建",
+      "oneCustomersBuilds": "某客户的构建约 {{seconds}} 秒",
+      "fromCode": "由代码构建",
+      "railwayHosted": "Railway 的托管平台",
+      "railwayPlatform": "Railway 的平台",
+      "minutes": "数分钟",
+      "onNeonOnly": "仅在 Neon 上运行的部分",
+      "aboutSeconds": "约 {{seconds}} 秒",
+      "scheduledSureBackup": "按计划（SureBackup）",
+      "externalKeys": "外部密钥服务",
+      "scheduledRecoveryPlans": "按计划（恢复计划）",
+      "perSchedule": "按计划",
+      "secondsJournal": "数秒（日志）",
+      "continuous": "持续",
+      "scriptedApi": "通过其 API 编写脚本",
+      "liveProduction": "在线生产环境，带有防护措施",
+      "yourNetwork": "您的网络，安全的默认设置",
+      "awsEuDatacenters": "欧盟境内的 AWS 数据中心",
+      "cloudServiceOnly": "否：云服务，通过网络使用",
+      "keepitRegions": "在您选择的区域；其中两个在欧盟",
+      "managedClusters": "它所管理的集群",
+      "cephVolumesOnly": "仅限 Ceph 卷",
+      "institutionMachines": "机构自己的机器",
+      "institutionWithSupport": "机构自己，配合付费支持",
+      "noneOnProductPage": "产品页面未列出",
+      "coderReadyTime": "快速入门中为 {{from}} 至 {{to}} 秒，使用预构建（Premium）更快",
+      "vercelCopiesData": "借助 Neon 等数据库集成",
+      "vercelOwnServers": "仅函数，在您的 AWS 账户中（Enterprise）",
+      "vercelEnvironmentHost": "Vercel 的网络，函数也可在您的 AWS 账户中（Enterprise）",
+      "railwayReadyTime": "构建 {{buildFrom}} 至 {{buildTo}} 分钟或更久，部署 {{deployFrom}} 秒至 {{deployTo}} 分钟",
+      "delphixCopiesApp": "应用文件，以及 Oracle E-Business Suite",
+      "delphixAppAndDataTogether": "Oracle E-Business Suite，以时间点一致的副本形式",
+      "delphixAnyDatabase": "其列表中的引擎，其他通过您自建的插件",
+      "veeamNewestPoint": "数秒到数分钟，持续保护到 VMware 时",
+      "veeamContinuousReplication": "持续，到 VMware（CDP）",
+      "veeamAuditReports": "通过 Enterprise Manager，或 Veeam ONE（Advanced 和 Premium）",
+      "veeamCustomerKeys": "您自己的密码，或外部密钥服务（Advanced 和 Premium）",
+      "veeamKeyRotation": "通过新密码，或通过外部密钥服务（Advanced 和 Premium）",
+      "veeamEncryptsInTransit": "公共网络之间默认加密，私有网络上按规则",
+      "rubrikRestoreTime": "厂商示例中少于 {{minutes}} 分钟（{{terabytes}} TB 的 VMware 虚拟机）",
+      "rubrikNewestPoint": "按策略计划，使用 CDP 可任意时刻（VMware）",
+      "rubrikConvertsVms": "到 AWS 或 Azure",
+      "commvaultRestoreTime": "未说明从备份恢复的时间，使用热备站点时接近零（Gold 和 Platinum）",
+      "commvaultNewestPoint": "按计划，借助 HPE Zerto 可持续",
+      "commvaultScheduledRestoreTests": "按计划验证备份（Gold 和 Platinum）",
+      "druvaLockedBackups": "通过 Data Lock（Enterprise 和 Elite）",
+      "druvaStartFromBackup": "VMware，从本地 TurboTier（Enterprise 和 Elite）",
+      "druvaRestoreTime": "少于 {{minutes}} 分钟，本地 TurboTier 上的 VMware（Enterprise 和 Elite）",
+      "druvaCopiesAcrossClouds": "针对公有云工作负载（Enterprise 和 Elite）",
+      "druvaScheduledRestoreTests": "VMware 和 Microsoft 365 最频繁每季度一次（Premium Security），AWS 按您自己的计划（Enterprise 和 Elite）",
+      "druvaCustomerKeys": "您的 AWS 或 Azure 密钥服务，视工作负载而定",
+      "druvaKeyRotation": "针对 Amazon S3、终端设备和 SaaS 应用备份",
+      "awsSovereignCloudInstitutionLocation": "德国勃兰登堡的 AWS 区域，以及机构现场的 Outposts 机架",
+      "awsSovereignCloudOperatedForCustomer": "平台；机构自己的机器由机构打补丁",
+      "awsSovereignCloudCertifications": "SOC 2 和 C5（Type 1）、七项 ISO",
+      "keepitNoUsParent": "据其年度报告，母公司为丹麦公司",
+      "veleroMovesCluster": "备份与恢复",
+      "kastenMovesCluster": "应用和集群级资源，通过导出和导入",
+      "clusterApiMovesCluster": "仅其管理记录",
+      "proxmoxVeOfflineInstall": "✓ 订阅密钥通过介质带入，需 Proxmox Offline Mirror 订阅",
+      "veeamComplianceReports": "通过 Veeam ONE（Advanced 和 Premium）",
+      "druvaComplianceReports": "通过 Sensitive Data Governance 附加组件（笔记本电脑和 PC 以及 Microsoft 365 的文件）",
+      "ebsFirstReads": "AWS EBS 快照：首次读取慢，除非付费加快启动"
     },
     "items": {
       "snapshots": "快照",
@@ -12678,7 +11492,177 @@
       "ownUseOnly": "仅限自用，不得用于向他人提供服务。",
       "awsBackupCharges": "无最低消费，无开通费。从温存储恢复整个 EC2 磁盘免费。从中恢复单个文件每 GB 收费 {{amount}}。部分其他服务的恢复会收费。",
       "pricePerMachine": "每台机器另行收费。",
-      "ploiFree": "一个站点，每月 {{deployments}} 次部署。"
+      "ploiFree": "一个站点，每月 {{deployments}} 次部署。",
+      "rediaccHosts": "除非您自行运行，否则账户服务器和备份存储由 Rediacc 托管。"
+    },
+    "statements": {
+      "codespacesHosted": "每个 codespace 都由一个仓库创建，并由 GitHub 托管在虚拟机上的容器中。",
+      "codespacesDevContainer": "GitHub 根据仓库的开发容器配置创建每个 codespace；仓库没有该配置时，则使用默认镜像。",
+      "codespacesPrebuilds": "Codespaces 预构建预先组装源代码、扩展和依赖项，使创建 codespace 大幅加快。",
+      "codespacesDeletion": "停止的 codespace 会在可配置的保留期（0 至 30 天，默认 30 天）后自动删除。",
+      "codespacesBilling": "GitHub Codespaces 按 codespace 处于活动状态的时间计算计算费用，并按其存在期间占用的磁盘空间计算存储费用。",
+      "coderTemplates": "Coder 模板用 Terraform 编写，定义所有 Coder 工作区运行所在的基础设施。",
+      "coderSelfHosted": "Coder 是自托管平台，运行在由其客户控制的基础设施上。",
+      "coderPrebuilds": "预构建工作区是 Coder 的一项 Premium 功能，它维持一个就绪工作区池，从而缩短等待新工作区的时间。",
+      "coderAutostop": "Coder 的自动停止功能会在设定的小时数后停止工作区，休眠功能（Premium 功能）会删除长期未使用的工作区。",
+      "vercelPreviews": "对于推送到生产分支以外任何分支的每次推送以及每个拉取请求，Vercel 都会创建一个带有独立 URL 的预览部署。",
+      "vercelBuilt": "Vercel 在每次推送到分支或拉取请求时，根据代码构建预览部署。",
+      "vercelNeon": "借助 Neon 等数据库集成，每个 Vercel 预览部署都会获得数据库的一个写时复制分支。",
+      "vercelBuildTime": "一位 Vercel 客户称，其每天约有 600 次预览部署，平均构建时间约为 {{seconds}} 秒。",
+      "vercelNetwork": "Vercel 在自己的计算和内容分发网络上运行预览和生产环境。",
+      "railwayPrEnvironments": "Railway PR 环境在拉取请求打开时创建，并在其合并或关闭后立即删除。",
+      "railwayBuilds": "Railway 在服务的源码变更时自动构建并打包该服务。",
+      "delphixMinutes": "Delphix 可在数分钟内交付 TB 级数据库的虚拟副本，并支持读写访问。",
+      "delphixEngines": "Delphix 列出了 Oracle、SQL Server、IBM Db2、PostgreSQL、MySQL、SAP HANA、MongoDB、Cassandra 和 Couchbase 等。",
+      "neonBranches": "Neon 分支是写时复制的克隆，在写入产生差异之前与父级共用页面。",
+      "neonOneSecond": "无论数据库大小，Neon 创建分支大约只需 {{seconds}} 秒。",
+      "neonServices": "Neon 分支还会带上运行在 Neon 上的对象存储和函数。",
+      "veeamImmutability": "Veeam 可以在强化存储库、对象存储和受支持的备份一体机上锁定备份，防止更改和删除。",
+      "veeamSureBackup": "Veeam SureBackup 在隔离环境中直接从备份运行机器，并测试在线应用。",
+      "veeamPlatforms": "Veeam Backup & Replication 13 用户指南，Workloads：受保护平台包括 Microsoft Hyper-V、VMware vSphere 和 Microsoft Windows 计算机。",
+      "veeamConversion": "Veeam 可将机器备份恢复到 VMware、Hyper-V 和其他虚拟机管理程序，或恢复为 Azure、Amazon EC2 和 Google Compute Engine 等平台中的云主机。",
+      "veeamMinutes": "Veeam Instant Recovery 可在数分钟内直接从备份运行机器，在迁移到生产存储之前速度受限。",
+      "veeamSelfHosted": "Veeam Backup & Replication 运行在客户安装的备份服务器上，系统为 Linux（Veeam Software Appliance）或 Windows。",
+      "veeamWholeVm": "Veeam SureBackup 在隔离的 Virtual Lab 中启动已备份的虚拟机，包括其操作系统。",
+      "veeamRestorePoints": "Veeam 可以从其保留的任一恢复点恢复机器。",
+      "veeamCdp": "Veeam 持续数据保护保留 VMware 机器的副本，这些副本根据设置仅滞后数秒或数分钟。",
+      "veeamChangedBlocks": "Veeam 采用增量备份和变化块追踪（CBT）技术，仅传输修改过的数据块。",
+      "veeamFullStack": "Veeam 可将整台机器连同其上安装的全部内容恢复到另一个虚拟机管理程序或云中。",
+      "veeamGfs": "除常规任务的恢复点之外，Veeam 还会将完整备份保留设定的周数、月数或年数。",
+      "veeamAudit": "Veeam ONE 提供一份现成的审计报告，显示哪个用户更改了备份基础设施。",
+      "veeamVerificationReport": "Veeam 可以生成包含每个 SureBackup 任务统计信息的报告。",
+      "veeamScheduled": "Veeam SureBackup 任务自动验证可恢复性，并可按计划运行。",
+      "veeamCloudToVmware": "Veeam 可以在 VMware vSphere 上启动 Amazon EC2、Microsoft Azure 和 Google Cloud 机器的备份，也可用于测试。",
+      "veeamIntegrity": "Veeam SureBackup 任务可以在不启动机器的情况下检查备份的完整性。",
+      "veeamKms": "外部密钥管理系统的密钥由该系统管理和轮换，而不是由 Veeam。",
+      "veeamAtRest": "Veeam 可以加密备份文件及其配置数据库中的数据。",
+      "veeamInTransit": "Veeam 默认加密公共网络之间的备份流量；在私有网络上，需由管理员为此设置规则。",
+      "rubrikClusters": "Rubrik 集群由物理机或虚拟机组成，位于客户本地或云端。",
+      "rubrikImmutable": "Rubrik Atlas 文件系统以专有的仅追加不可变格式存储所有备份数据，无法修改或删除。",
+      "rubrikLiveMount": "Rubrik Live Mount 从快照启动第二台虚拟机，同时原虚拟机继续运行。",
+      "rubrikTwoMinutes": "Rubrik 以一台 {{terabytes}} TB 虚拟机在 {{minutes}} 分钟内启动作为 Live Mount 的示例。",
+      "rubrikAnyPoint": "Rubrik 可以从其保留的任一时间点启动虚拟机。",
+      "rubrikSla": "Rubrik SLA Domain 设定创建快照的频率，以及每小时到每年的副本保留多长时间。",
+      "rubrikCloudOn": "Rubrik CloudOn 将数据中心的虚拟机备份转换为 AWS 或 Azure 中的机器。",
+      "rubrikReports": "Rubrik 基于模板生成报告，并可按计划通过电子邮件发送。",
+      "rubrikActivity": "Rubrik 记录所有用户活动，并供管理员查看。",
+      "rubrikChecksums": "Rubrik 通过其 Atlas 文件系统自动验证数据完整性，所有存储的数据都带有内置校验和。",
+      "rubrikWebhooks": "Rubrik 可以通过 webhook 将其事件发送到其他系统。",
+      "rubrikScheduled": "Rubrik 面向 Nutanix 的数据表称，恢复可按计划运行以用于测试或审计，并为每次运行提供报告。",
+      "rubrikKeys": "Rubrik 可以通过 KMIP 将加密密钥保存在外部密钥管理器中，并允许用户轮换密钥。",
+      "rubrikEncryption": "开启相应选项后，Rubrik 会加密存储的数据，并通过 TLS 1.2 发送数据。",
+      "commvaultServers": "客户可以自行在 Windows 或 Linux 上安装 Commvault CommServe 服务器。",
+      "commvaultWorm": "在磁盘存储上启用 Commvault 的合规锁后，备份无法提前删除，保留期也无法缩短。",
+      "commvaultLiveMount": "Commvault Live Mount 直接从已存储的备份运行虚拟机，供短期使用。",
+      "commvaultCleanroom": "Commvault Cleanroom Recovery 将虚拟机恢复到隔离的恢复环境中。",
+      "commvaultPlans": "Commvault 计划中备份任务的运行频率决定其恢复点。",
+      "commvaultRetention": "Commvault 的扩展保留规则可将每周、每月和每年的完整备份保留更久。",
+      "commvaultConversion": "Commvault 跨虚拟机管理程序恢复在 VMware、Hyper-V、AWS、Azure、GCP 等之间转换虚拟机。",
+      "commvaultAudit": "Commvault Audit Trail Report 按严重级别显示用户执行过的操作。",
+      "commvaultScheduled": "Commvault 可以按计划从备份启动 VMware 虚拟机，并运行脚本检查应用。",
+      "commvaultKeys": "Commvault 可以使用第三方密钥管理服务器保护其加密密钥。",
+      "commvaultRotation": "Commvault 工作流可以一次性或按设定间隔轮换主加密密钥。",
+      "commvaultAtRest": "Commvault 支持对备份数据进行 AES-256 静态加密，并支持 AES-NI 硬件加速。",
+      "commvaultInTransit": "Commvault 可以加密其组件之间的网络流量。",
+      "druvaSaas": "Druva 是完全托管的 SaaS 产品：备份保存在 Druva 的云中。",
+      "druvaImmutable": "启用 Druva Data Lock 后，任何人都无法删除或更改被锁定的恢复点；它默认随 Enterprise 和 Elite 版提供。",
+      "druvaInstantRestore": "Druva Instant Restore 从 Druva 的 Linux TurboTier 启动 VMware 虚拟机，用时在 {{minutes}} 分钟以内，具体取决于虚拟机大小。",
+      "druvaRecoveryPoints": "Druva 提供热、温、冷恢复点，可从中恢复 Hyper-V 虚拟机。",
+      "druvaPolicy": "面向 VMware 的 Druva 策略按每小时、每天或每周备份，并保留每日、每周、每月和每年的恢复点。",
+      "druvaAudit": "Druva 记录每位管理员的操作及其姓名和时间，将该记录保留三年，并生成审计报告。",
+      "druvaClouds": "Druva 将数据备份到其位于 AWS 或 Microsoft Azure 上的云中。",
+      "druvaIncremental": "首次完整备份之后，Druva 只发送发生变化的数据块。",
+      "druvaScans": "Druva 定期扫描存储的备份，检查损坏和未经授权的更改。",
+      "druvaAlerts": "备份任务失败时，Druva 会发出警报，并向订阅通知的管理员发送电子邮件。",
+      "druvaScheduled": "Druva 可以按季度、半年或年度测试 VMware 机器（每个计划最多 10 台）和 Microsoft 365 数据的恢复。",
+      "druvaKeys": "Druva Enterprise Key Management (BYOK) 允许客户使用自己的 AWS KMS 密钥加密备份数据。",
+      "druvaRotation": "Druva 允许客户用新密钥替换加密其 Amazon S3 备份的密钥。",
+      "druvaAtRest": "Druva 使用每个客户独有的数据加密密钥，以 AES-256 加密所有静态数据。",
+      "druvaInTransit": "Druva 使用 TLS 加密在客户环境与 Druva 云之间传输的数据。",
+      "zertoSelfHosted": "受保护站点和恢复站点各运行一个 Zerto Virtual Manager，位于客户的虚拟环境中。",
+      "zertoSandbox": "Zerto 故障切换测试在独立测试网络的沙箱中创建测试机器，同时复制继续进行。",
+      "zertoMinutes": "HPE 称 Zerto 的恢复点为秒级，恢复时间为分钟级。",
+      "zertoJournal": "Zerto 每隔几秒向每台机器的日志写入一个检查点。",
+      "zertoEveryWrite": "Zerto 复制受保护机器的每一次写入，并将其发送到恢复站点。",
+      "zertoAws": "Zerto 可以将 VMware 虚拟机保护到 AWS 中的恢复站点。",
+      "zertoGroups": "Zerto 将同一应用的机器作为一组，一起进行保护、迁移和恢复。",
+      "zertoReports": "Zerto Recovery Reports 列出每次故障切换测试、迁移和故障切换及其步骤、时间和结果。",
+      "zertoApi": "Zerto 提供 API 和 PowerShell cmdlet，可将其部分恢复功能纳入脚本。",
+      "penteraAttacks": "Pentera Core 使用 AI 对内部网络发起攻击并调整攻击方式。",
+      "penteraProduction": "Pentera Core 在在线生产环境中运行测试，并带有由客户控制的限制、限速和紧急停止机制。",
+      "penteraContinuous": "Pentera 按需或按计划运行自动化渗透测试。",
+      "nodezeroExploits": "NodeZero 在网络中横向移动，像攻击者那样串联各种弱点，然后安全地利用它们。",
+      "nodezeroSafe": "NodeZero 可从任意网络测试，无论有无凭据，其默认设置专为安全执行而设计。",
+      "nodezeroDaily": "NodeZero 渗透测试可以安排为每天运行，用于持续的风险评估。",
+      "awsSovereignOperator": "AWS 设立了一家德国母公司及其三家德国子公司，以运营 AWS European Sovereign Cloud。",
+      "awsSovereignEu": "AWS European Sovereign Cloud 运行在位于欧盟的云基础设施上。",
+      "awsSovereignRegion": "AWS European Sovereign Cloud：首个区域位于德国勃兰登堡；由欧盟居民在一家母公司和三家德国子公司 (GmbH) 之下运营；在欧盟内管理、运营和保护、具备完整服务组合的云。",
+      "awsSovereignCertifications": "AWS 称 AWS European Sovereign Cloud 拥有 SOC 2 和 C5 报告（均为 Type 1）以及七项 ISO 认证。",
+      "keepitRegions": "Keepit 将备份保存在客户选择的区域；其欧盟境内的区域为丹麦和德国。",
+      "keepitServices": "Keepit A/S，哥本哈根。面向 Microsoft 365、Salesforce 和 Google Workspace 的 SaaS 备份。",
+      "veleroBackups": "Velero 备份 Kubernetes 集群资源和持久卷，并将其恢复到集群中。",
+      "veleroMigration": "Velero 通过将集群备份连同备份的数据恢复到另一个集群来迁移集群。",
+      "kastenBackups": "Veeam Kasten 备份和恢复 Kubernetes 应用及其数据。",
+      "kastenMigration": "Veeam Kasten 在集群之间迁移应用：它导出一个恢复点，再将其导入目标集群。",
+      "clusterApiManages": "Cluster API 管理其所创建和置备的 Kubernetes 集群的生命周期。",
+      "clusterApiMove": "clusterctl move 命令将定义工作负载集群的 Cluster API 对象从一个管理集群迁移到另一个管理集群。",
+      "rbdMirroring": "Ceph RBD 镜像在两个 Ceph 集群之间复制块设备映像。",
+      "proxmoxVe": "Proxmox VE（Proxmox Server Solutions GmbH）：开源服务器管理平台，提供面向 Windows 和 Linux 的 KVM 虚拟机以及 Linux 容器，并有商业支持；产品页面未列出任何安全认证。",
+      "proxmoxOfflineKeys": "Proxmox Offline Mirror 为无法访问互联网的系统管理订阅密钥，并通过介质将其带过去；该工具本身需要自己的订阅密钥。",
+      "s3Egress": "AWS 价目表：从 Amazon S3 向互联网传出数据，每月前 10 TB。",
+      "ebsFirstReads": "由 Amazon EBS 快照创建的卷，在数据加载完成之前可能较慢；付费选项可避免这一情况。",
+      "coderQuickstart": "Coder 的快速入门称，在大多数现代计算机上，新建工作区需 {{from}} 至 {{to}} 秒。",
+      "vercelByoc": "在 Enterprise 方案中，Vercel Functions 可以在客户自己的 AWS 账户中运行；请求路由和静态文件分发仍由 Vercel 负责。",
+      "railwayServerless": "开启 Serverless 后，Railway 会在服务最后一次出站流量 5 到 10 分钟后使其休眠。",
+      "railwayPrCosts": "Railway PR 环境中的服务与其他环境的服务一样，按 CPU、内存、卷存储和出站流量计费。",
+      "railwayInfrastructure": "Railway 的文档称，所有服务都运行在 Railway 自有的基础设施上。",
+      "railwayByoc": "Railway 的定价页面将“Bring your own cloud”列在 Enterprise 之下。",
+      "railwayDurations": "Railway 给出的典型耗时为：构建 {{buildFrom}} 至 {{buildTo}} 分钟或更久，部署 {{deployFrom}} 秒至 {{deployTo}} 分钟。",
+      "delphixCopies": "Delphix 的数据库副本可以像原库一样读写，只占用其一小部分存储；数据脱敏是可选的。",
+      "delphixFiles": "Delphix 还可以制作文件的虚拟副本，范围从单个目录到 Oracle E-Business Suite 等应用的根目录。",
+      "delphixEbs": "Delphix 使用数据库和应用各自独立的副本置备 Oracle E-Business Suite，两者的时间点必须一致。",
+      "veeamEditions": "Veeam 的功能列表：SureBackup、隔离实验环境、持续数据保护，以及在 Veeam Data Cloud Vault 以外的对象存储上锁定备份，需要 Foundation 版或更高版本。",
+      "veeamBackupCopy": "Veeam 备份复制任务在其他位置（例如云端）保留备份的更多副本。",
+      "veeamUniversalCdp": "Veeam Universal CDP 将 Windows 和 Linux 机器持续复制到 VMware 主机或集群。",
+      "veeamPasswordKeys": "Veeam 使用由客户设置的密码生成的密钥，或外部密钥管理系统的密钥来加密备份。",
+      "veeamKmsEditions": "使用外部密钥管理系统加密需要 Veeam 的 Advanced 或 Premium 版。",
+      "veeamNewPasswords": "在 Veeam 中可以根据需要随时多次创建新的加密密码。",
+      "veeamEnterpriseManager": "Veeam Backup Enterprise Manager 可导出包含用户活动记录的审计报告。",
+      "veeamOneEditions": "Veeam ONE 随 Veeam 的 Advanced 和 Premium 版提供。",
+      "veeamEvents": "Veeam Backup & Replication 在所有版本中都将用户操作和备份活动记录为事件。",
+      "veeamEventUser": "Veeam 事件会标明执行该操作的用户。",
+      "veeamJobEmail": "Veeam Backup & Replication 可以通过电子邮件发送其任务结果。",
+      "rubrikCdp": "借助持续数据保护，Rubrik 可以将 VMware 虚拟机恢复到任意时刻，而不仅是某个快照。",
+      "rubrikUserAudit": "Rubrik 中的每条用户审计记录包含用户、IP 地址、时间和对象。",
+      "commvaultRestoreDate": "在 Commvault 中，虚拟机从所选日期的备份恢复。",
+      "commvaultZerto": "Commvault 集成了独立产品 HPE Zerto，用于虚拟机的持续复制。",
+      "commvaultHotSite": "Commvault 称通过保持副本就绪的热站点恢复，恢复时间接近零。",
+      "commvaultAuditTrail": "Commvault 审计跟踪会标明执行每个操作的用户和时间。",
+      "commvaultVerification": "Commvault 数据验证任务将存储中的备份与其保存的校验和进行比对，如需要可按计划执行。",
+      "commvaultAlerts": "Commvault 提供现成的警报，用于备份任务未能完成或未能启动的情况。",
+      "druvaTurboTier": "TurboTier 需要 Druva Enterprise Workloads 的 Enterprise 或 Elite 许可证。",
+      "druvaPremiumSecurity": "定期恢复测试随 Druva 的 Premium Security 许可证提供。",
+      "druvaAzureKeys": "对于 Azure 虚拟机，Druva 在客户自己的 Azure Key Vault 服务中创建保管库，并用它进行加密。",
+      "druvaKeyMonths": "借助 Cloud Key Management，Druva 每三个月轮换一次账户的数据密钥。",
+      "zertoAwsTest": "测试到 AWS 的恢复时，Zerto 在 Amazon EC2 中创建该组的机器。",
+      "rookBackup": "Rook 的文档要求管理员单独备份 Kubernetes 对象，例如 Deployment 和卷声明。",
+      "awsSovereignOwner": "据行业杂志 Techzine 报道，AWS European Sovereign Cloud 公司的所有者是美国公司 Amazon。",
+      "awsSovereignOutposts": "位于客户自有场地的 AWS Outposts 机架可以连接到 AWS European Sovereign Cloud 区域。",
+      "awsSovereignShared": "AWS 运营从主机操作系统往下的平台；客户对其在上面运行的内容负责。",
+      "awsSovereignWindows": "AWS European Sovereign Cloud 中的 Amazon EC2 提供 Windows Server 的机器映像。",
+      "awsBackupResources": "AWS Backup 列出的保护对象为 AWS 服务、VMware 机器和服务器；既未列出 Microsoft 365，也未列出 Salesforce。",
+      "keepitParent": "Keepit 截至 2024 年 9 月 30 日的年度报告将丹麦的 Tristate Holding ApS 列为其最终母公司。",
+      "commvaultPackages": "Commvault 的套餐对照表将恢复验证和持续复制列在 Gold 和 Platinum 下，Silver 不含。",
+      "druvaPlans": "Druva 的方案概览：公有云工作负载的跨区域和跨云备份以及自动化云恢复需要 Enterprise 或 Elite，Sensitive Data Governance 为付费附加项。",
+      "druvaNonCompliant": "Druva 的 Non-Compliant File 报告列出违反公司数据政策的文件；需要 Sensitive Data Governance。",
+      "druvaEndpointKeys": "对于终端设备和 SaaS 应用，客户可以在自己的 AWS 账户中创建、轮换和吊销自己的加密密钥。",
+      "druvaAwsRecovery": "Druva 可以按客户设定的计划测试 Amazon EC2 和 RDS 的灾难恢复计划。",
+      "druvaTestFailover": "Druva 的测试故障切换在恢复站点启动虚拟机，检查它们是否按预期恢复运行。",
+      "veeamOneCompliance": "Veeam ONE 提供现成的合规报告，例如 Backup Security and Compliance 和 VM Backup Compliance Overview。",
+      "delphixPlugins": "借助 Delphix 的 Virtualization SDK，客户可以为 Delphix 本身不支持的数据库构建插件。",
+      "kastenClusterScoped": "Veeam Kasten 还可以导出集群级资源（例如存储类），并在另一个集群中恢复。",
+      "commvaultCompliance": "Commvault 的 Data Retention Forecast and Compliance Report 显示过去的备份任务、它们的存储位置以及何时过期。",
+      "s3Waiver": "对于将全部数据迁出 AWS 的客户，AWS 可应请求免除数据传出费用。"
     }
   }
 }

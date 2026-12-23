@@ -22,7 +22,7 @@ import SolutionTemplate from './SolutionTemplate.astro';
 import Breadcrumb from '../Breadcrumb.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import { pageContentFor } from '../../data/market/restrictions';
+import { pageContentFor } from '../../data/market/page-content';
 import { SECTOR_PAGES, sectorContentPath } from '../../config/sector-pages';
 import { INDUSTRIES_SEGMENT } from '../../config/sectors';
 import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
@@ -110,7 +110,7 @@ const breadcrumbItems = [
       sections={sections}
       content={content}
       contentPath={contentPath}
-      competitors={config.competitors}
+      competitors={content.comparison?.tools}
       worry={t(config.worry.key as any, config.worry.en)}
       bottom={{
         primary: PERSONA_PRIMARY_HREF,

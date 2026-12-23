@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Kubernetes 클러스터는 Docker 리포지토리와 같은 모델을 따릅니다. 클러스터는 이름 있는 머신 집합이고, 리포지토리는 그 안의 네임스페이스이며, 포크는 데이터를 즉시 복사합니다. 실행 중인 클러스터는 데이터와 함께 포크하거나, 짧은 전환으로 다른 머신이나 데이터센터로 옮길 수 있습니다. 워크로드는 대상에서 다시 시작되므로, 이는 무중단이 아니라 측정된 전환입니다.
+Kubernetes 클러스터는 Docker 리포지토리와 같은 모델을 따릅니다. 클러스터는 이름 있는 머신 집합이고, 리포지토리는 그 안의 네임스페이스이며, 포크는 데이터를 즉시 복사합니다. 실행 중인 클러스터는 데이터와 함께 포크하거나, 짧은 전환으로 같은 Ceph 스토리지의 다른 머신으로 옮길 수 있습니다. 워크로드는 대상에서 다시 시작되므로, 이는 무중단이 아니라 측정된 전환입니다. 다른 Ceph 스토리지의 클러스터로 이동하는 것은 실험적 기능입니다. 명령은 이를 지원하지만, 처음부터 끝까지 검증되지는 않았습니다.
 
 클러스터는 Rediacc가 설치하고 관리하는 [k3s](https://k3s.io/)를 실행합니다.
 
@@ -75,11 +75,11 @@ rdc repo fork shop --tag joseph
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-복사는 전원이 껐다 켜진 것과 같은 크래시 일관성입니다. 기본적으로 클러스터 포크는 쓰기를 임시 오버레이에 둡니다(`--writes local`). 내구성 있는 복제본을 원하면 `--writes ceph`를 주세요. 두 클러스터가 호스트 하나를 공유할 수 없으므로 대상은 다른 클러스터여야 합니다.
+복사는 전원이 껐다 켜진 것과 같은 크래시 일관성입니다. 기본적으로 클러스터 포크는 쓰기를 임시 오버레이에 둡니다(`--writes local`). 내구성 있는 복제본을 원하면 `--writes ceph`를 주세요. 두 클러스터가 호스트 하나를 공유할 수 없으므로 포크의 대상은 다른 클러스터여야 합니다.
 
 ## 관련 문서
 

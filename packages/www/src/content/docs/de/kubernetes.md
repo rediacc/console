@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Kubernetes-Cluster folgen demselben Modell wie Docker-Repositories. Ein Cluster ist ein benannter Satz von Maschinen, ein Repository ist ein Namespace darin, und Forks kopieren Daten sofort. Ein laufender Cluster lässt sich samt Daten forken oder mit kurzer Umschaltzeit auf eine andere Maschine oder in ein anderes Rechenzentrum verschieben. Die Workloads starten am Ziel neu, es handelt sich also um eine gemessene Umschaltung und nicht um null Ausfallzeit.
+Kubernetes-Cluster folgen demselben Modell wie Docker-Repositories. Ein Cluster ist ein benannter Satz von Maschinen, ein Repository ist ein Namespace darin, und Forks kopieren Daten sofort. Ein laufender Cluster lässt sich samt Daten forken oder mit kurzer Umschaltzeit auf eine andere Maschine im selben Ceph-Speicher verschieben. Die Workloads starten am Ziel neu, es handelt sich also um eine gemessene Umschaltung und nicht um null Ausfallzeit. Das Verschieben in einen Cluster auf einem anderen Ceph-Speicher ist experimentell: Der Befehl unterstützt es, aber es wurde nicht durchgängig erprobt.
 
 Der Cluster betreibt [k3s](https://k3s.io/), das Rediacc installiert und verwaltet.
 
@@ -75,11 +75,11 @@ Operationen auf ganze Cluster wirken auf den gesamten Ort mit allen seinen Repos
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-Die Kopie ist absturzkonsistent, genau wie nach einem Aus- und Einschalten. Standardmäßig hält ein Cluster-Fork Schreibvorgänge in einem temporären Overlay (`--writes local`). Übergeben Sie `--writes ceph` für einen dauerhaften Klon. Das Ziel muss ein anderer Cluster sein, da sich zwei Cluster keinen Host teilen können.
+Die Kopie ist absturzkonsistent, genau wie nach einem Aus- und Einschalten. Standardmäßig hält ein Cluster-Fork Schreibvorgänge in einem temporären Overlay (`--writes local`). Übergeben Sie `--writes ceph` für einen dauerhaften Klon. Das Ziel eines Forks muss ein anderer Cluster sein, da sich zwei Cluster keinen Host teilen können.
 
 ## Verwandte Themen
 

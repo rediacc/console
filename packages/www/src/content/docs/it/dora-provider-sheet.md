@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: it
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ Le righe pertinenti dipendono da ciò che l'entità finanziaria utilizza. Le tip
 
 ### Opzione on-premise
 
-Repository, relativi daemon Docker e dati girano su macchine gestite dall'entità finanziaria, e `rdc` le raggiunge via SSH. Rediacc non tratta i dati dei repository. L'uso del servizio account in hosting resta facoltativo per le funzioni di licenza, configurazione e backup. Vedi [Architettura](/it/docs/architecture) e [Sovranità dei dati](/it/docs/legal-data-sovereignty).
+Repository, relativi daemon Docker e dati girano su macchine gestite dall'entità finanziaria, e `rdc` le raggiunge via SSH. Rediacc non tratta i dati dei repository in esecuzione. I backup in hosting, quando usati, sono archiviati da Rediacc cifrati con chiavi detenute dal cliente. L'uso del servizio account in hosting resta facoltativo per le funzioni di licenza, configurazione e backup. Vedi [Architettura](/it/docs/architecture) e [Sovranità dei dati](/it/docs/legal-data-sovereignty).
 
 ### Ubicazione dei dati
 
@@ -47,7 +47,7 @@ Un account risiede in una sola regione e vi rimane. La regione si sceglie alla r
 
 | Regione | Dominio | Ubicazione | Garanzia di collocazione |
 |---|---|---|---|
-| Europa | `eu.rediacc.cloud` | Unione europea | Archiviazione della configurazione sotto la giurisdizione UE, garantita da Cloudflare. La collocazione del database è un'indicazione di posizione. |
+| Europa | `eu.rediacc.cloud` | Unione europea | Archiviazione di configurazioni, backup in hosting e file di audit sotto la giurisdizione UE, garantita da Cloudflare. La collocazione del database è un'indicazione di posizione. |
 | Stati Uniti | `us.rediacc.cloud` | Nord America orientale | Indicazioni di posizione, al meglio delle possibilità |
 | Asia-Pacifico | `asia.rediacc.cloud` | Asia-Pacifico | Indicazioni di posizione, al meglio delle possibilità |
 

@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-تتبع عناقيد Kubernetes نموذج مستودعات Docker نفسه. العنقود مجموعة مسمّاة من الأجهزة، والمستودع فضاء أسماء داخله، وتنسخ النسخ المتفرعة البيانات فوراً. يمكن تفرّع عنقود قيد التشغيل، بما فيه بياناته، أو نقله إلى جهاز أو مركز بيانات آخر بتحويل قصير. تُعاد أحمال العمل عند الوجهة، فهذا تحويل مقيس وليس انعدام توقف.
+تتبع عناقيد Kubernetes نموذج مستودعات Docker نفسه. العنقود مجموعة مسمّاة من الأجهزة، والمستودع فضاء أسماء داخله، وتنسخ النسخ المتفرعة البيانات فوراً. يمكن تفرّع عنقود قيد التشغيل، بما فيه بياناته، أو نقله إلى جهاز آخر على تخزين Ceph نفسه بتحويل قصير. تُعاد أحمال العمل عند الوجهة، فهذا تحويل مقيس وليس انعدام توقف. أما النقل إلى عنقود على تخزين Ceph آخر فتجريبي: الأمر يدعمه، لكنه لم يثبت من البداية إلى النهاية.
 
 يشغّل العنقود [k3s](https://k3s.io/)، الذي يثبّته Rediacc ويديره.
 
@@ -75,11 +75,11 @@ rdc repo fork shop --tag joseph
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-النسخة متسقة مع الانهيار، كما في دورة تشغيل للطاقة. افتراضياً يُبقي تفرّع العنقود الكتابات في طبقة مؤقتة (`--writes local`). مرّر `--writes ceph` لاستنساخ دائم. يجب أن تكون الوجهة عنقوداً مختلفاً، لأن عنقودين لا يتشاركان مضيفاً واحداً.
+النسخة متسقة مع الانهيار، كما في دورة تشغيل للطاقة. افتراضياً يُبقي تفرّع العنقود الكتابات في طبقة مؤقتة (`--writes local`). مرّر `--writes ceph` لاستنساخ دائم. يجب أن تكون وجهة التفرّع عنقوداً مختلفاً، لأن عنقودين لا يتشاركان مضيفاً واحداً.
 
 ## ذات صلة
 

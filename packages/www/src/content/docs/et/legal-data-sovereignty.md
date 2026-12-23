@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 7
 language: et
-sourceHash: "368ad40858af1a1b"
+sourceHash: "40cf0b39e9b2a8e3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-Paljud riigid nõuavad isikuandmete salvestamist ja töötlemist riigipiiride sees või piiravad nende edastamist välismaale. Rediacci hoidla andmed jäävad masinatesse, mille klient valib, seega hoiab nende masinate paigutamine nõutavasse jurisdiktsiooni need andmed seal. Hargnemised tehakse samas masinas ja varukoopiad lähevad ainult sihtkohtadesse, mille klient seadistab.
+Paljud riigid nõuavad isikuandmete salvestamist ja töötlemist riigipiiride sees või piiravad nende edastamist välismaale. Rediacci hoidla andmed jäävad masinatesse, mille klient valib, seega hoiab nende masinate paigutamine nõutavasse jurisdiktsiooni need andmed seal. Hargnemised tehakse samas masinas ja varukoopiad lähevad Rediacci majutatud hoidlasse või sihtkohtadesse, mille klient seadistab.
 
 See leht loetleb asjassepuutuvad seadused. See, kas konkreetne juurutus seadusele vastab, sõltub masinate ja varukoopia sihtkohtade asukohast, mille otsustab klient.
 
@@ -20,13 +20,15 @@ See leht loetleb asjassepuutuvad seadused. See, kas konkreetne juurutus seadusel
 | Omadus | Hostitud SaaS | Isehostitud Rediacc |
 |----------|-------------|---------------------|
 | Hoidla andmete asukoht | Pakkuja andmekeskused | Kliendi masinad |
-| Piiriülene edastus hoidla andmete jaoks | Sõltub pakkujast | Puudub, kui klient ei vali välismaist varukoopia sihtkohta |
+| Piiriülene edastus hoidla andmete jaoks | Sõltub pakkujast | Töötavate andmete puhul puudub. Varukoopiad lähevad konto regiooni või kliendi valitud sihtkohta |
 | Krüptimismandaadid | Sageli pakkuja hallatud | Hoitakse operaatori kohalikus konfiguratsioonis |
 | Vaheetapi koopiad | Võivad kliendi kontrolli alt väljuda | Sama masina hargnemine |
 
 ## Mis ei ole kohalik
 
-Rediacci kontoteenust (portaal, litsentsimine, auditilogi, valikuline konfiguratsioonisalv) hostib Rediacc registreerimisel valitud regioonis. See hoiab konto andmeid ja krüptitud konfiguratsiooniplokke, mitte hoidla andmeid. Vaata [Andmeregioonid](/et/docs/data-regions), kus iga andmetüüp asub ja millised paigutused on garanteeritud või parima pingutuse alusel.
+Rediacci kontoteenust (portaal, litsentsimine, auditilogi, valikuline konfiguratsioonisalv) hostib Rediacc registreerimisel valitud regioonis. See hoiab konto andmeid, krüptitud konfiguratsiooniplokke ja, kui kasutad Rediacci majutatud varukoopiaruumi, krüptitud varukoopiaid. Nendes olevaid hoidla andmeid see lugeda ei saa. Vaata [Andmeregioonid](/et/docs/data-regions), kus iga andmetüüp asub ja millised paigutused on garanteeritud või parima pingutuse alusel.
+
+Teenus töötab Cloudflare'is, mis on USA ettevõte, välja arvatud juhul, kui klient käitab seda oma serveris. ELi regioonis hoitakse konfiguratsioone, majutatud varukoopiaid ja auditifaile ELis. Konfiguratsioonid ja varukoopiad on krüptitud kliendi käes olevate võtmetega; konto andmed on Cloudflare'is loetavad. Iga kontoga pakett saab selle asemel käitada kontoteenust oma serveris: vaata [On-Premise paigaldus](/et/docs/on-premise). Selline server vajab sertifikaati, mille allkirjastab Rediacc. Kui sertifikaat on aegunud, ei võta masinad sellelt serverilt vastu uusi ega uuendatud litsentse. Ka hoidlate kopeerimine ja teisaldamine ootab, kuni see on uuendatud. Töötavad rakendused jätkavad tööd.
 
 ## Jurisdiktsioonid
 

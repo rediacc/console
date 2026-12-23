@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "a72ea4f03ce4025c"
+sourceHash: "af5d0f4eb541b3a1"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -24,7 +24,7 @@ Durante la finestra:
 
 - L'executor tiene la chiave di configurazione solo in memoria, mai su disco, fino alla fine della finestra.
 - Esegue i controlli all'intervallo del team e applica solo correzioni auto-safe.
-- Ogni altra correzione, ogni strategia degli advisory e ogni scelta che potrebbe far perdere dati attende come scheda di domanda nella chat automatica, e gli admin del team ricevono una notifica e un avviso.
+- Ogni altra correzione e ogni scelta che potrebbe far perdere dati attende come scheda di domanda nella chat automatica, e gli admin del team ricevono una notifica e un avviso.
 - L'executor invia un rapporto ogni 2 minuti. Una finestra silenziosa per 10 minuti viene contrassegnata come interrotta, si apre un finding agent-stopped, e l'admin che l'ha aperta e gli admin del team vengono avvisati.
 
 ## Fine della finestra

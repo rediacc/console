@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: fr
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ Une machine peut aussi héberger des **clusters**. Le cluster est le conteneur, 
 - Un dépôt Kubernetes est l'espace de noms `<repo>` et ses volumes. Les volumes persistants de chaque dépôt se forkent indépendamment de ceux des autres.
 - `KUBECONFIG` est injecté comme `DOCKER_HOST` l'est pour les dépôts Docker.
 
-`rdc cluster fork` clone un cluster entier, données comprises, et `rdc cluster migrate` le déplace vers une autre machine ou un autre datacenter avec une courte bascule. Voir [Kubernetes](/fr/docs/kubernetes) pour le modèle, les commandes et les durées de bascule mesurées.
+`rdc cluster fork` clone un cluster entier, données comprises, et `rdc cluster migrate` le déplace vers une autre machine du même stockage Ceph avec une courte bascule. Voir [Kubernetes](/fr/docs/kubernetes) pour le modèle, les commandes et les durées de bascule mesurées.
 
 ## Voir aussi
 

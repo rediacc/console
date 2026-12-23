@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 7
 language: fr
-sourceHash: "368ad40858af1a1b"
+sourceHash: "40cf0b39e9b2a8e3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-Beaucoup de pays exigent que les données personnelles soient stockées et traitées à l'intérieur des frontières nationales, ou restreignent les transferts à l'étranger. Les données des dépôts dans Rediacc restent sur les machines que le client choisit : placer ces machines dans la juridiction requise y maintient donc ces données. Les forks sont faits sur la même machine, et les sauvegardes ne vont que vers les destinations que le client configure.
+Beaucoup de pays exigent que les données personnelles soient stockées et traitées à l'intérieur des frontières nationales, ou restreignent les transferts à l'étranger. Les données des dépôts dans Rediacc restent sur les machines que le client choisit : placer ces machines dans la juridiction requise y maintient donc ces données. Les forks sont faits sur la même machine, et les sauvegardes vont vers le stockage hébergé de Rediacc ou vers les destinations que le client configure.
 
 Cette page liste les lois concernées. La conformité d'un déploiement donné à une loi dépend de l'emplacement des machines et des destinations de sauvegarde, que le client décide.
 
@@ -20,13 +20,15 @@ Cette page liste les lois concernées. La conformité d'un déploiement donné �
 | Propriété | SaaS hébergé | Rediacc auto-hébergé |
 |----------|-------------|---------------------|
 | Emplacement des données des dépôts | Centres de données du fournisseur | Les machines du client |
-| Transfert transfrontalier des données des dépôts | Dépend du fournisseur | Aucun, sauf si le client choisit une destination de sauvegarde à l'étranger |
+| Transfert transfrontalier des données des dépôts | Dépend du fournisseur | Aucun pour les données en service. Les sauvegardes vont dans la région du compte ou vers la destination choisie par le client |
 | Identifiants de chiffrement | Souvent gérés par le fournisseur | Conservés dans la configuration locale de l'opérateur |
 | Copies de préproduction | Peuvent sortir du contrôle du client | Fork sur la même machine |
 
 ## Ce qui n'est pas local
 
-Le service de comptes de Rediacc (portail, licences, journal d'audit, stockage de configuration facultatif) est hébergé par Rediacc dans la région choisie à l'inscription. Il détient les données de compte et des blobs de configuration chiffrés, pas les données des dépôts. Voir [Régions de données](/fr/docs/data-regions) pour savoir où vit chaque type de données et quels emplacements sont garantis ou au mieux.
+Le service de comptes de Rediacc (portail, licences, journal d'audit, stockage de configuration facultatif) est hébergé par Rediacc dans la région choisie à l'inscription. Il détient les données de compte, des blobs de configuration chiffrés et, si vous utilisez le stockage de sauvegarde hébergé par Rediacc, des sauvegardes chiffrées. Il ne peut pas lire les données de dépôt qu'elles contiennent. Voir [Régions de données](/fr/docs/data-regions) pour savoir où vit chaque type de données et quels emplacements sont garantis ou au mieux.
+
+Le service tourne chez Cloudflare, une entreprise américaine, sauf si le client l'exploite sur son propre serveur. Dans la région UE, les configurations, les sauvegardes hébergées et les fichiers d'audit sont stockés dans l'UE. Les configurations et les sauvegardes sont chiffrées avec des clés détenues par le client ; les données de compte sont lisibles chez Cloudflare. Tous les forfaits avec un compte peuvent à la place exploiter le service de comptes sur leur propre serveur : voir [Installation sur site](/fr/docs/on-premise). Un tel serveur a besoin d'un certificat signé par Rediacc. Une fois le certificat expiré, les machines n'acceptent plus de licences nouvelles ou renouvelées de ce serveur. Copier et déplacer des dépôts attend aussi son renouvellement. Les applications en marche continuent.
 
 ## Juridictions
 

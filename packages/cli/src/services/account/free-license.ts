@@ -73,7 +73,6 @@ function communityHintVars(): Record<string, string | number> {
   return {
     repoGb: PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb,
     issuances: PLAN_LIMITS.COMMUNITY.maxRepoLicenseIssuancesPerMonth,
-    backupGb: PLAN_LIMITS.COMMUNITY.storageQuotaBytes / 1024 ** 3,
     url: freeLicenseSignupUrl(),
   };
 }

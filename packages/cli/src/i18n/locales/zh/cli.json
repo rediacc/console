@@ -659,9 +659,9 @@
         "descriptionShort": "获取并缓存集群的 kubeconfig"
       },
       "migrate": {
-        "description": "以较短的切换时间（热预拷贝，然后在目标端停止并重启），将整个集群（包括其仓库的数据）迁移到另一台机器或数据中心。",
+        "description": "将整个集群（包括其仓库的数据）迁移到同一 Ceph 存储上的另一台机器：集群停止，其卷在那里挂载，然后重新启动。迁移到另一个 Ceph 存储上的集群属于实验性功能。",
         "descriptionShort": "将整个集群迁移到另一处",
-        "toOption": "目标位置"
+        "toOption": "目标机器"
       },
       "rehearse": {
         "description": "对发布/升级进行演练：将集群以一次性临时 fork 的形式 fork 到目标位置（writes=local，不含 secret 的 role=rehearsal），启动它，进行健康门禁检查，然后丢弃。全程不会触碰父集群。",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "此命令需要许可证，但尚未登录。要登录，还是使用免费许可证继续？",
       "offerLogin": "登录账户",
       "offerFree": "使用免费许可证继续（最多 {{maxGb}} GB）",
-      "autoTaken": "未登录，因此使用免费许可证（最多 {{maxGb}} GB，不含托管备份）。注册免费账户即可获得 更高额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证，{{backupGb}} GB 托管备份）：{{url}}",
+      "autoTaken": "未登录，因此使用免费许可证（最多 {{maxGb}} GB，不含托管备份）。注册免费账户即可获得更高额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证），并可备份到您自己的 S3 存储：{{url}}",
       "defaultRegion": "未选择区域,因此免费许可证来自 {{server}}。要选择其他区域,请传入 --license-region <id> 或设置 REDIACC_ACCOUNT_SERVER。",
       "regionIgnored": "此配置已使用 {{server}},因此会忽略 --license-region。",
       "issued": "已为此仓库安装免费许可证（最多 {{maxGb}} GB）。",
-      "registerHint": "此免费许可证不含托管备份。注册免费账户即可获得 更高额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证，{{backupGb}} GB 托管备份）：{{url}}",
-      "noHostedBackup": "免费许可证不含托管备份。注册免费账户即可使用 托管备份，需要更多请选择付费套餐：{{url}}"
+      "registerHint": "此免费许可证不含托管备份。注册免费账户即可获得更高额度（每个仓库 {{repoGb}} GB，每月 {{issuances}} 个许可证），并可备份到您自己的 S3 存储：{{url}}",
+      "noHostedBackup": "免费许可证不含托管备份。注册免费账户即可备份到您自己的 S3 存储；如需托管备份，请选择付费套餐：{{url}}"
     },
     "machineNotFound": "机器 \"{{name}}\" 未找到",
     "machineRequired": "需要机器名称。使用 --machine <name>",

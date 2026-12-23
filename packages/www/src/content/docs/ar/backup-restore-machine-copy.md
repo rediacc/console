@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ar
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # النسخ من جهاز إلى جهاز
 
-ينسخ `rdc repo push` و`rdc repo pull` مستودعاً مشفّراً بين جهازين موجودين أصلاً في الإعدادات، عبر SSH. لا يدخل في ذلك خادم حساب ولا ترخيص ولا تخزين سحابي. وللحصول على سجل لحظي استخدم [اللقطات](/ar/docs/backup-restore-snapshots) بدلاً من ذلك.
+ينسخ `rdc repo push` و`rdc repo pull` مستودعاً مشفّراً بين جهازين موجودين أصلاً في الإعدادات، عبر SSH. ولا تدخل في عملية النسخ نفسها خادم حساب ولا تخزين سحابي. ويتطلب الأمران ترخيص مستودع صالحاً، ويكفي الترخيص المجاني ([ما تحتاجه كل عملية](/ar/docs/subscription-licensing-operations)). وللحصول على سجل لحظي استخدم [اللقطات](/ar/docs/backup-restore-snapshots) بدلاً من ذلك.
 
 يعمل كل أمر على مستودع واحد، يُحدَّد بمرجع (`name` أو `name:tag` أو `name@machine`). ولا توجد صيغة لكل المستودعات.
 

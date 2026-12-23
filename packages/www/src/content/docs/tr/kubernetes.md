@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Kubernetes kümeleri Docker depolarıyla aynı modeli izler. Küme adlandırılmış bir makine kümesidir, depo onun içindeki bir ad alanıdır ve fork'lar veriyi anında kopyalar. Çalışan bir küme, verisi dahil, kısa bir geçişle fork'lanabilir veya başka bir makineye ya da veri merkezine taşınabilir. İş yükleri hedefte yeniden başlar; bu yüzden bu ölçülmüş bir geçiştir, kesintisiz değildir.
+Kubernetes kümeleri Docker depolarıyla aynı modeli izler. Küme adlandırılmış bir makine kümesidir, depo onun içindeki bir ad alanıdır ve fork'lar veriyi anında kopyalar. Çalışan bir küme, verisi dahil, kısa bir geçişle fork'lanabilir veya aynı Ceph depolamasındaki başka bir makineye taşınabilir. İş yükleri hedefte yeniden başlar; bu yüzden bu ölçülmüş bir geçiştir, kesintisiz değildir. Başka bir Ceph depolamasındaki bir kümeye taşıma deneyseldir: komut bunu destekler, ancak baştan sona çalıştığı kanıtlanmamıştır.
 
 Küme, Rediacc tarafından kurulan ve yönetilen [k3s](https://k3s.io/) çalıştırır.
 
@@ -75,11 +75,11 @@ Tüm küme işlemleri, tüm depolarıyla birlikte yerin tamamı üzerinde çalı
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-Kopya, bir güç döngüsü gibi çökme tutarlıdır. Varsayılan olarak bir küme fork'u yazmaları geçici bir bindirmede tutar (`--writes local`). Kalıcı bir klon için `--writes ceph` verin. İki küme tek bir ana makineyi paylaşamayacağından hedef farklı bir küme olmalıdır.
+Kopya, bir güç döngüsü gibi çökme tutarlıdır. Varsayılan olarak bir küme fork'u yazmaları geçici bir bindirmede tutar (`--writes local`). Kalıcı bir klon için `--writes ceph` verin. İki küme tek bir ana makineyi paylaşamayacağından bir fork'un hedefi farklı bir küme olmalıdır.
 
 ## İlgili sayfalar
 

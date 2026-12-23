@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Kubernetesクラスターは、Dockerリポジトリと同じモデルに従います。クラスターはマシンの名前付きの集合で、リポジトリはその中のネームスペースであり、フォークはデータを瞬時にコピーします。稼働中のクラスターは、データも含めて、短い切り替え時間で、フォークしたり、別のマシンやデータセンターに移動したりできます。ワークロードは移行先で再起動するため、ダウンタイムがゼロなのではなく、計測された切り替え時間があります。
+Kubernetesクラスターは、Dockerリポジトリと同じモデルに従います。クラスターはマシンの名前付きの集合で、リポジトリはその中のネームスペースであり、フォークはデータを瞬時にコピーします。稼働中のクラスターは、データも含めて、フォークしたり、短い切り替え時間で同じCephストレージ上の別のマシンに移動したりできます。ワークロードは移行先で再起動するため、ダウンタイムがゼロなのではなく、計測された切り替え時間があります。別のCephストレージ上のクラスターへの移動は実験的機能です。コマンドは対応していますが、最初から最後まで動作することはまだ実証されていません。
 
 クラスターは、Rediaccがインストールして管理する[k3s](https://k3s.io/)で動作します。
 
@@ -75,11 +75,11 @@ rdc repo fork shop --tag joseph
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-コピーは、電源を入れ直した場合と同じ、クラッシュ整合です。既定では、クラスターのフォークは、書き込みを一時的なオーバーレイに保持します（`--writes local`）。永続的なクローンにするには、`--writes ceph`を渡します。2つのクラスターが1つのホストを共有することはできないため、移行先は別のクラスターでなければなりません。
+コピーは、電源を入れ直した場合と同じ、クラッシュ整合です。既定では、クラスターのフォークは、書き込みを一時的なオーバーレイに保持します（`--writes local`）。永続的なクローンにするには、`--writes ceph`を渡します。2つのクラスターが1つのホストを共有することはできないため、フォークの移行先は別のクラスターでなければなりません。
 
 ## 関連ページ
 

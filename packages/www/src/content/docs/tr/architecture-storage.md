@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: tr
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ Bir makine **kümelere** de ev sahipliği yapabilir. Küme kapsayıcıdır, Kube
 - Kubernetes deposu, `<repo>` ad alanı ile ona ait birimlerdir. Her deponun kalıcı birimleri diğerlerinden bağımsız olarak fork'lanır.
 - `KUBECONFIG`, Docker depoları için `DOCKER_HOST`'un enjekte edildiği gibi enjekte edilir.
 
-`rdc cluster fork` verisi dahil bir kümenin tamamını klonlar, `rdc cluster migrate` ise kısa bir geçişle onu başka bir makineye veya veri merkezine taşır. Model, komutlar ve ölçülen geçiş süreleri için bkz. [Kubernetes](/en/docs/kubernetes).
+`rdc cluster fork` verisi dahil bir kümenin tamamını klonlar, `rdc cluster migrate` ise kısa bir geçişle onu aynı Ceph depolamasındaki başka bir makineye taşır. Model, komutlar ve ölçülen geçiş süreleri için bkz. [Kubernetes](/tr/docs/kubernetes).
 
 ## İlgili sayfalar
 

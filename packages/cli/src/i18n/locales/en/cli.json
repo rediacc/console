@@ -92,8 +92,8 @@
       },
       "migrate": {
         "descriptionShort": "Move a whole cluster to another place",
-        "description": "Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the destination).",
-        "toOption": "Destination"
+        "description": "Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental.",
+        "toOption": "Destination machine"
       },
       "join": {
         "descriptionShort": "Add a machine to a cluster as an agent",
@@ -4280,12 +4280,12 @@
       "offerPrompt": "This command needs a license, and no login was found. Log in, or continue with a free license?",
       "offerLogin": "Log in to an account",
       "offerFree": "Continue with a free license (up to {{maxGb}} GB)",
-      "autoTaken": "No login found, so a free license is used (up to {{maxGb}} GB, no hosted backups). Register a free account for higher limits ({{repoGb}} GB repositories, {{issuances}} licenses a month, {{backupGb}} GB hosted backup): {{url}}",
+      "autoTaken": "No login found, so a free license is used (up to {{maxGb}} GB, no hosted backups). Register a free account for higher limits ({{repoGb}} GB repositories, {{issuances}} licenses a month) and backups to your own S3 storage: {{url}}",
       "defaultRegion": "No region chosen, so the free license comes from {{server}}. To choose another, pass --license-region <id> or set REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "This config already uses {{server}}, so --license-region is ignored.",
       "issued": "Free license installed for this repository (up to {{maxGb}} GB).",
-      "registerHint": "This free license has no hosted backups. Register a free account for higher limits ({{repoGb}} GB repositories, {{issuances}} licenses a month, {{backupGb}} GB hosted backup): {{url}}",
-      "noHostedBackup": "A free license has no hosted backups. Register a free account to get hosted backup, or choose a paid plan for more: {{url}}"
+      "registerHint": "This free license has no hosted backups. Register a free account for higher limits ({{repoGb}} GB repositories, {{issuances}} licenses a month) and backups to your own S3 storage: {{url}}",
+      "noHostedBackup": "A free license has no hosted backups. Register a free account to back up to your own S3 storage, or choose a paid plan for hosted backup: {{url}}"
     },
     "machineNotFound": "Machine \"{{name}}\" not found",
     "machineRequired": "Machine name required. Use --machine <name>",

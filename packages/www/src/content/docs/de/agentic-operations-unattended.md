@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "a72ea4f03ce4025c"
+sourceHash: "af5d0f4eb541b3a1"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -24,7 +24,7 @@ Während des Fensters gilt:
 
 - Der Executor hält den Config-Schlüssel nur im Arbeitsspeicher, nie auf der Platte, bis das Fenster endet.
 - Er führt die Prüfungen im Teamintervall aus und wendet nur Auto-safe-Fixes an.
-- Jeder andere Fix, jede Advisory-Strategie und jede Entscheidung, die Daten kosten könnte, wartet als Fragekarte im automatisierten Chat, und die Team-Admins erhalten einen Hinweis und einen Alarm.
+- Jeder andere Fix und jede Entscheidung, die Daten kosten könnte, wartet als Fragekarte im automatisierten Chat, und die Team-Admins erhalten einen Hinweis und einen Alarm.
 - Der Executor meldet sich alle 2 Minuten. Ein Fenster, das 10 Minuten schweigt, wird als gestoppt markiert, ein Finding „agent-stopped“ wird geöffnet, und der Admin, der es geöffnet hat, sowie die Team-Admins werden alarmiert.
 
 ## Ende des Fensters

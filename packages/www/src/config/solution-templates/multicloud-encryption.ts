@@ -1,11 +1,5 @@
-import type { SectionType, SolutionPageConfig } from '../solution-pages';
+import type { SectionType } from '../solution-pages';
 import type { SolutionTemplateOverride } from './types';
-
-/**
- * A group entry may also set the comparison's columns (`competitors`): each column names a product whose every
- * cell is backed by one of the page's references, so a page keeps only the competitors its sources cover.
- */
-type GroupOverride = SolutionTemplateOverride & Pick<SolutionPageConfig, 'competitors'>;
 
 /**
  * Template overrides for the "multicloud-encryption" page group (phase 5 rollout of the solution-page template). Each entry switches
@@ -39,10 +33,8 @@ const SECTIONS_WITH_PROOF = [
   'bottomCta',
 ] as const satisfies readonly SectionType[];
 
-export const overrides: Record<string, GroupOverride> = {
+export const overrides: Record<string, SolutionTemplateOverride> = {
   'cloud-outage-protection': {
-    // AWS Backup left: no reference on the page covers its cross-cloud copies or change-only transfers.
-    competitors: ['Veeam', 'Zerto', 'Druva'],
     template: {
       hero: {
         kind: 'chat',
@@ -53,8 +45,6 @@ export const overrides: Record<string, GroupOverride> = {
     sections: SECTIONS,
   },
   'failover-testing': {
-    // AWS Backup and Druva left: the page's references do not cover their failover tests.
-    competitors: ['Veeam', 'Zerto'],
     template: {
       hero: {
         kind: 'chat',
@@ -71,7 +61,7 @@ export const overrides: Record<string, GroupOverride> = {
       hero: {
         kind: 'chat',
         chat: 'kubernetes-cluster-mobility',
-        recent: { key: 'moveCluster', en: 'Move the prod cluster to Amsterdam' },
+        recent: { key: 'moveCluster', en: 'Move the prod cluster to server-2' },
       },
     },
     sections: SECTIONS_WITH_PROOF,
@@ -87,8 +77,6 @@ export const overrides: Record<string, GroupOverride> = {
     sections: SECTIONS,
   },
   'vendor-lock-in': {
-    // AWS Backup and Druva left: no reference on the page covers moving a stack between providers with them.
-    competitors: ['Veeam', 'Zerto'],
     template: {
       hero: {
         kind: 'chat',
@@ -99,8 +87,6 @@ export const overrides: Record<string, GroupOverride> = {
     sections: SECTIONS,
   },
   'migration-safety': {
-    // Druva left: no reference on the page covers restoring it to another platform.
-    competitors: ['Veeam', 'Rubrik', 'Commvault'],
     template: {
       hero: {
         kind: 'chat',
@@ -121,8 +107,6 @@ export const overrides: Record<string, GroupOverride> = {
     sections: SECTIONS,
   },
   'data-sovereignty': {
-    // Veeam, Rubrik and Microsoft Bleu left: the page's references do not cover their owners or key custody.
-    competitors: ['AWS Sovereign', 'Keepit'],
     template: {
       hero: {
         kind: 'chat',

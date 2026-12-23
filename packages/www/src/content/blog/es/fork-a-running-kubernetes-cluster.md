@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Una actualización de Kubernetes, un cambio de almacenamiento o un despliegue arriesgado merecen un ensayo sobre el sistema real. En la práctica, el ensayo se hace en un clúster de staging que se ha ido desviando: otros datos, otros volúmenes, la configuración del trimestre pasado. Montar una copia fiel desde copias de seguridad lleva horas, y cuando por fin está lista ya se ha quedado vieja.
 
-Mover un clúster a otra máquina u otro centro de datos tiene la misma forma. El camino habitual es hacer una copia de seguridad, parar, restaurar en otro sitio y cruzar los dedos para que no se haya quedado nada atrás.
+Mover un clúster a otra máquina tiene la misma forma. El camino habitual es hacer una copia de seguridad, parar, restaurar en otro sitio y cruzar los dedos para que no se haya quedado nada atrás.
 
 ## Qué cambia
 
@@ -48,8 +48,8 @@ En una frase: Rediacc trata los discos de los nodos del clúster y cada volumen 
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 Esto no es un Kubernetes nuevo. Rediacc ejecuta k3s por el equipo, o se conecta a un clúster existente con su propio kubeconfig, y los manifiestos no cambian. Funciona en los hosts KVM del propio equipo o en nubes como Linode con VLAN privadas, y los grupos de nodos mantienen separados los nodos pesados en almacenamiento y los pesados en cómputo, para que cada lado escale por su cuenta.
@@ -75,7 +75,7 @@ Las herramientas de copia de seguridad como Velero y Kasten K10 hacen copia de s
 - **Un traslado tiene tiempo de inactividad.** Las cargas de trabajo se reinician en el destino durante el corte. No es migración en vivo, y el tiempo de inactividad indicado arriba es real.
 - **Las copias son consistentes ante fallos.** Un fork o un traslado conserva el mismo estado que tendría tras un corte de luz. Las bases de datos se recuperan igual que después de un corte de luz, así que una aplicación que necesite un apagado limpio debería detenerse antes o volcar sus escrituras.
 - **Las cifras de laboratorio son de laboratorio.** Otro hardware y otros tamaños de clúster las cambiarán. Mide en el equipo propio antes de prometerle una ventana a nadie.
-- **Los traslados sobre el mismo almacenamiento son el caso rápido.** La cifra de 21,6 s corresponde a un traslado entre máquinas que comparten el mismo almacenamiento Ceph.
+- **Un traslado se queda en un mismo almacenamiento Ceph.** La cifra de 21,6 s corresponde a un traslado entre máquinas que lo comparten. Mover a un clúster en otro almacenamiento Ceph es experimental.
 
 ## Siguiente paso
 

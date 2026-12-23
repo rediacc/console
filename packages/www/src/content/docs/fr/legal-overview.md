@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: fr
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Chaque page de cadre renvoie aux mêmes capacités.
 
 ## Ce qui n'est pas couvert
 
-Le service de comptes (portail, licences, journal d'audit, stockage de configuration) est exploité par Rediacc et traite des données de compte comme les e-mails des membres et les événements d'audit. La région choisie détermine où vivent ces données : voir [Régions de données](/fr/docs/data-regions).
+Le service de comptes (portail, licences, journal d'audit, stockage de configuration) est exploité par Rediacc chez Cloudflare, une entreprise américaine, et traite des données de compte comme les e-mails des membres et les événements d'audit. La région choisie détermine où vivent ces données : voir [Régions de données](/fr/docs/data-regions).
 
 ## Acceptation des conditions
 

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Un aggiornamento di Kubernetes, un cambio dello storage o un deploy rischioso meritano una prova generale sul sistema vero. Nella pratica la prova si fa su un cluster di staging che nel tempo si è allontanato dalla produzione: dati diversi, volumi diversi, la configurazione del trimestre scorso. Costruire una copia fedele dai backup richiede ore, e quando la copia è pronta è già superata.
 
-Spostare un cluster su un'altra macchina o in un altro datacenter ha la stessa forma. La strada abituale è fare il backup, fermare tutto, ripristinare altrove e sperare di non aver dimenticato nulla.
+Spostare un cluster su un'altra macchina ha la stessa forma. La strada abituale è fare il backup, fermare tutto, ripristinare altrove e sperare di non aver dimenticato nulla.
 
 ## Cosa cambia
 
@@ -48,8 +48,8 @@ In una frase: Rediacc tratta i dischi dei nodi del cluster e ogni volume persist
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 Non è un nuovo Kubernetes. Rediacc esegue k3s per conto del team, oppure si collega a un cluster esistente con il suo kubeconfig, e i manifest restano invariati. Funziona sugli host KVM del team o su cloud come Linode con VLAN private, e i node pool tengono separati i nodi pesanti sullo storage da quelli pesanti sul calcolo, così ogni lato scala per conto suo.
@@ -75,7 +75,7 @@ Strumenti di backup come Velero e Kasten K10 fanno il backup di un cluster e lo 
 - **Uno spostamento comporta downtime.** I workload ripartono sulla destinazione durante il cutover. Non è una migrazione live, e il downtime indicato sopra è reale.
 - **Le copie sono crash-consistent.** Un fork o uno spostamento contiene lo stesso stato che si avrebbe dopo un'interruzione di corrente. I database si riprendono come dopo un'interruzione di corrente, quindi un'app che ha bisogno di uno spegnimento pulito va fermata prima, oppure deve scaricare su disco le sue scritture.
 - **I numeri di laboratorio sono numeri di laboratorio.** Hardware e dimensioni di cluster diversi li cambieranno. Misura sulla tua attrezzatura prima di promettere una finestra a chiunque.
-- **Gli spostamenti sullo stesso storage sono il caso veloce.** Il dato di 21,6 s vale per uno spostamento tra macchine che condividono lo stesso storage Ceph.
+- **Uno spostamento resta su un unico storage Ceph.** Il dato di 21,6 s vale per uno spostamento tra macchine che lo condividono. Lo spostamento verso un cluster su un altro storage Ceph è sperimentale.
 
 ## Prossimo passo
 

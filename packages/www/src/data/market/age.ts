@@ -7,6 +7,8 @@ import type { Source } from './types';
 export const HIDE_PRICE_DAYS = 120;
 export const REREAD_PRICE_DAYS = 90;
 export const REREAD_FACT_DAYS = 180;
+/** Facts about editions, limits and young features (`agesFast` on the source). */
+export const REREAD_FAST_DAYS = 90;
 
 const DAY_MS = 86_400_000;
 

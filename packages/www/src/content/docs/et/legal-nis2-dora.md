@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: et
-sourceHash: "1f1ec3b29c151131"
+sourceHash: "01805ba2d7597c07"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriit
 | Riskijuhtimine (art. 21) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, auditilogi. |
 | Intsidentide käsitlemine (art. 21(2)(b)) | Tasulistel plaanidel hoidlapõhised võrguvoo kirjed hoidla kohta valitud tasemel ja uurimise ajajoon. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. |
 | Tegevuse jätkuvus (art. 21(2)(c)) | `rdc repo push` ja `rdc repo pull` krüptitud varukoopia sihtkohtadesse ning hargnemised tagasipööramiseks. |
-| Tarneahel (art. 21(2)(d)) | Hoidla andmeid ei töötle Rediacc ega kolmanda osapoole pilv. Rediacci enda kontoteenus jääb tarnijaks. |
+| Tarneahel (art. 21(2)(d)) | Hoidla andmed jäävad kliendi masinatesse. Majutatud varukoopiaid hoitakse krüptitult Cloudflare'is, mis on USA ettevõte. Rediacci kontoteenus jääb tarnijaks, välja arvatud juhul, kui klient käitab seda ise. |
 | Võrguturvalisus (art. 21(2)(e)) | Üks Dockeri deemon ja võrk hoidla kohta. |
 | Krüptimine (art. 21(2)(h)) | Iga hoidla on puhkeolekus krüptitud oma võtmega. Konfiguratsioonisalv on kliendis krüptitud. |
 | Ligipääsukontroll (art. 21(2)(i)) | SSH-võtmed, IP-ga seotud ulatatud API tokenid, valikuline kaheastmeline autentimine. |
@@ -44,7 +44,7 @@ See, kas intsident on oluline ja mida CSIRT-ile või pädevale asutusele saadeta
 | Kaitse (art. 9) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-ligipääs. |
 | Tuvastamine (art. 10) | Anomaaliatuvastajad tõstavad ebatavalise liikluse korral turvateate õpitud hoidlapõhise alusjoone vastu. Need ei tõesta rikkumist ja katavad ainult hoidlaid, millel on tasulisel plaanil voojäädvustus. Auditilogi toetab kasutaja- ja meeskonnapõhist ülevaatust. |
 | Reageerimine ja taaste (art. 11) | Hargnemised tagasipööramiseks ja taaste testimiseks ning mitme sihtkohaga varukoopia. |
-| Kolmanda osapoole IKT risk (art. 28-30) | Hoidla andmed jäävad asutuse infrastruktuurile. Rediacci kontoteenuse kasutamine võib siiski vajada registreerimist IKT-teenusena. |
+| Kolmanda osapoole IKT risk (art. 28-30) | Hoidla andmed jäävad asutuse infrastruktuurile. Majutatud varukoopiaid hoitakse krüptitult Cloudflare'is, mis on USA ettevõte. Rediacci kontoteenuse kasutamine võib siiski vajada registreerimist IKT-teenusena. |
 | Vastupidavuse testimine (art. 24-27) | Testi tootmise asemel hargnemise vastu. |
 
 ### Testimine hargnemise vastu

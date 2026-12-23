@@ -13,7 +13,7 @@
  * resilience test (row testOnCopy, DORA Art. 24 to 27). No mechanism picture: the row picture draws the fork, and the
  * mechanism disclosure holds its note and the DORA and NIS2 table (techDiff: article, then what Rediacc supplies and
  * what stays with the bank).
- * No comparison panel (no competitor cells backed by this page's sources).
+ * No comparison panel: the page has no entry in data/market/page-tables.ts.
  * The page is not built in production until `published` is set in src/config/sectors.ts (the lead's switch).
  */
 import { SECTOR_SECTIONS, type SectorPageConfig } from './types';
@@ -22,7 +22,6 @@ export const financialServices: SectorPageConfig = {
   contentKey: 'financialServices',
   role: 'recover',
   sections: SECTOR_SECTIONS,
-  competitors: [],
   template: {
     hero: {
       kind: 'chat',

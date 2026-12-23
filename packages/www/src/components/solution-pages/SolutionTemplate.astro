@@ -66,7 +66,7 @@ interface Props {
   content: Record<string, any>;
   /** The page's key under pages.solutionPages, for the template's per-page keys (the diagram's alt). */
   contentPath: string;
-  /** The comparison's competitor columns (solution-pages.ts or persona-pages.ts `competitors`). */
+  /** The comparison's competitor columns (`comparison.tools`, from the shared list in data/market). */
   competitors?: readonly string[];
   /** A persona page's own worry for the hero chat (persona-pages.ts `worry`), in place of the chat's. */
   worry?: string;

@@ -20,7 +20,7 @@ NIS2 and DORA set cybersecurity and operational resilience requirements for crit
 | Risk management (Art. 21) | Per-repository encryption at rest, per-repository isolation, SSH-only machine access, audit log. |
 | Incident handling (Art. 21(2)(b)) | On paid plans, per-repository network flow records at a level chosen per repository, and an investigation timeline. Flow records show volume and destination, not content. |
 | Business continuity (Art. 21(2)(c)) | `rdc repo push` and `rdc repo pull` to encrypted backup destinations, and forks for rollback. |
-| Supply chain (Art. 21(2)(d)) | Repository data is not processed by Rediacc or a third-party cloud. Rediacc's own account service remains a supplier. |
+| Supply chain (Art. 21(2)(d)) | Repository data stays on the customer's machines. Hosted backups are stored encrypted at Cloudflare, a US company. Rediacc's account service remains a supplier, unless the customer runs it. |
 | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. |
 | Encryption (Art. 21(2)(h)) | Every repository encrypted at rest with its own key. Config store encrypted on the client. |
 | Access control (Art. 21(2)(i)) | SSH keys, scoped API tokens with IP binding, optional two-factor authentication. |
@@ -42,7 +42,7 @@ Whether an incident is significant, and what is sent to the CSIRT or competent a
 | Protection (Art. 9) | Per-repository encryption at rest, per-repository isolation, SSH-only access. |
 | Detection (Art. 10) | Anomaly detectors raise a security notice for unusual traffic against a learned per-repository baseline. They do not prove a breach and cover only repositories with flow capture on a paid plan. The audit log supports per-user and per-team review. |
 | Response and recovery (Art. 11) | Forks for rollback and recovery testing, plus multi-destination backup. |
-| Third-party ICT risk (Art. 28-30) | Repository data stays on the institution's infrastructure. Use of the Rediacc account service may still need to be registered as an ICT service. |
+| Third-party ICT risk (Art. 28-30) | Repository data stays on the institution's infrastructure. Hosted backups are stored encrypted at Cloudflare, a US company. Use of the Rediacc account service may still need to be registered as an ICT service. |
 | Resilience testing (Art. 24-27) | Test against a fork instead of production. |
 
 ### Testing against a fork

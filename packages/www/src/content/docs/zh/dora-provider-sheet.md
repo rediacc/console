@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: zh
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 
 ### 本地部署选项
 
-仓库、其 Docker 守护进程和数据都运行在金融实体自己运营的机器上，`rdc` 通过 SSH 连接这些机器。仓库数据不会由 Rediacc 处理。许可证、配置和备份功能所需的托管账户服务仍为可选。详见[架构](/zh/docs/architecture)和[数据主权](/zh/docs/legal-data-sovereignty)。
+仓库、其 Docker 守护进程和数据都运行在金融实体自己运营的机器上，`rdc` 通过 SSH 连接这些机器。运行中的仓库数据不会由 Rediacc 处理。使用托管备份时，它们由 Rediacc 存储，并用客户持有的密钥加密。许可证、配置和备份功能所需的托管账户服务仍为可选。详见[架构](/zh/docs/architecture)和[数据主权](/zh/docs/legal-data-sovereignty)。
 
 ### 数据所在地
 
@@ -47,7 +47,7 @@ sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 
 | 区域 | 域名 | 位置 | 位置保障 |
 |---|---|---|---|
-| 欧洲 | `eu.rediacc.cloud` | 欧盟 | 配置存储处于欧盟司法管辖之下，由 Cloudflare 强制执行。数据库的位置仅为位置提示。 |
+| 欧洲 | `eu.rediacc.cloud` | 欧盟 | 配置、托管备份和审计文件存储处于欧盟司法管辖之下，由 Cloudflare 强制执行。数据库的位置仅为位置提示。 |
 | 美国 | `us.rediacc.cloud` | 北美东部 | 位置提示，尽力而为 |
 | 亚太 | `asia.rediacc.cloud` | 亚太地区 | 位置提示，尽力而为 |
 

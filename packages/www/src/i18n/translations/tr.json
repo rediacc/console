@@ -510,7 +510,7 @@
       "values": {
         "items": {
           "global": {
-            "description": "9 dil, 9 pazara açık. Veriler AB'de kalır. GDPR ile yapılmış Estonya yazılımı.",
+            "description": "13 dil. Kullanım verileri AB'de kalır. GDPR ile yapılmış, AB'de bir şirket.",
             "title": "Küresel Düşünce"
           },
           "innovation": {
@@ -888,7 +888,7 @@
         "viewDetails": "Profesyonel Hizmetler"
       },
       "strategy": {
-        "copy": "Bulunduğunuz yerden başlayın. Çoğu ekip orada tahmin ettiklerinden çok daha uzun kalıyor. Yavaş kurtarma işletmeye gerçek maliyetler yaratmaya başlayınca yükseltin. Hep aynı ürün. Kubernetes çalıştırıyorsunuz? Bütün clusterlar aynı şekilde, kısa ve ölçülmüş bir kesinti ile geçiyor.",
+        "copy": "Bulunduğunuz yerden başlayın. Çoğu ekip orada tahmin ettiklerinden çok daha uzun kalıyor. Yavaş kurtarma işletmeye gerçek maliyetler yaratmaya başlayınca yükseltin. Hep aynı ürün. Kubernetes çalıştırıyorsunuz? Bütün clusterlar aynı Ceph depolamasındaki makineler arasında, kısa ve ölçülmüş bir kesintiyle taşınır.",
         "distribution": [
           "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Anlık görüntüler en sık 5 dakikada bir alınabilir; bir arızada son anlık görüntüden sonraki değişiklikler kaybolabilir. Kurtarma hedefi: aramanızdan itibaren 4 saat. Özel bir destek iletişim görevlisi dahil.",
           "Programdan Retainer'a: Kurtarma süresi sizinle birlikte belirlenir. Kurtarma, canlı sistemlerinizin dokunamayacağı tamamen izole bir ortamda yapılır; en kritik anlarda birebir destek yanınızda."
@@ -1873,7 +1873,7 @@
             },
             {
               "title": "Kurtarın",
-              "description": "Bir saldırıdan ya da hatalı bir dağıtımdan sonra son temiz anlık görüntüyü yeni bir kopya olarak geri yükleyin ve yayına girmeden önce sağlıklı olduğunu doğrulayın. Rediacc'ın kendi felaket kurtarma testinde (Ekim 2026) 4 GB'lık bir depo, uygulamaları başlamadan önce 63 sn içinde yeni bir sunucuya geri geldi.",
+              "description": "Bir saldırıdan ya da hatalı bir dağıtımdan sonra son temiz anlık görüntüyü yeni bir kopya olarak geri yükleyin ve yayına girmeden önce sağlıklı olduğunu doğrulayın. Rediacc'in kayda alınan kendi testlerinde (Ekim 2026) 4 GB'lık bir repository'yi yedek deposundan geri yüklemek, uygulamaları başlamadan önce yaklaşık 2-3 dakika sürdü.",
               "icon": "zap",
               "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
             },
@@ -1894,50 +1894,6 @@
             {
               "text": "IBM Security, “Cost of a Data Breach Report 2024,” Temmuz 2024. “The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.” (Bir veri ihlalinin küresel ortalama maliyeti 2024'te 4,88 milyon dolara ulaştı.)",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replication, altyapı üzerinde tam müşteri denetimiyle Windows Server üzerinde şirket içine kurulur.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, bütünleşik hesaplama, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak dağıtılır.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tümüyle kendi sunucusunda barındırılan şirket içi kurulumları destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Veeam Hardened Repository, dosya düzeyinde değiştirilemezlik bayrağı ayarlı XFS kullanan, Linux tabanlı değiştirilemez yedek depolaması sağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlas dosya sistemi tüm yedek verilerini değiştirilemeyen ve silinemeyen, yalnızca eklemeli özel bir biçimde saklar.",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault, değiştirilemez yedekler için disk kütüphanelerinde WORM depolama kilidini ve uyumluluk kilidini destekler.",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "Druva'nın SaaS mimarisi yedekleri, müşterinin ortamından ayrılmış, hava boşluklu ve değiştirilemez bir bulutta saklar.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recovery, yedekleri sanal makinelerin neredeyse anında kurtarılması ve test edilmesi için doğrudan ESXi/Hyper-V sunucularına bağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount, yedek anlık görüntülerini test ve kurtarma için anında canlı sanal makineler ya da dosya paylaşımları olarak bağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, anında test ve kurtarma için sanal makineleri NFS dışa aktarımıyla doğrudan yedekten başlatır.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VMware sanal makinelerini canlı taşımayla 5 dakikadan kısa sürede doğrudan yedek bulutundan başlatır.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -1961,7 +1917,7 @@
             },
             {
               "traditional": "Saldırıdan sonra: yeniden kurun, sonra temiz bir yedek arayın",
-              "rediacc": "Son temiz anlık görüntüyü yeni bir kopya olarak geri yükleyin. Rediacc'ın kendi felaket kurtarma testinde (Ekim 2026) 4 GB'lık bir depo 63 sn içinde yeni bir sunucuya geri geldi"
+              "rediacc": "Son temiz anlık görüntüyü yeni bir kopya olarak geri yükleyin. Rediacc'in kayda alınan kendi testlerinde (Ekim 2026) 4 GB'lık bir repository yaklaşık 2-3 dakikada, uygulamaları başlamadan önce geri geldi"
             },
             {
               "traditional": "Ayrılırken: verileri almak için ödeme yapın",
@@ -1971,23 +1927,18 @@
         },
         "comparison": {
           "title": "Rediacc köklü yedekleme üreticileriyle nasıl karşılaştırılır",
-          "description": "Köklü üreticiler de kendi sunucularınızda çalışır ve yedekleri silinmeye karşı korur. Rediacc'ın farkı fiyat modeli (yüzer lisans kişileri değil makineleri sayar) ve bir uygulamanın tamamını yeni bir kopya olarak geri yükleyebilmesidir. Hücreler, Kaynaklar altında listelenen her üreticinin dokümantasyonundan gelir.",
+          "description": "Köklü üreticiler de yedekleri silinmeye karşı korur ve çoğu kendi sunucularınızda çalışır. Rediacc'in farkı fiyat modeli (yüzer lisans makineleri sayar; yalnızca Free ve Professional planları kullanıcı sayısını da sınırlar) ve bir uygulamanın tamamını yeni bir kopya olarak geri yükleyebilmesidir. Hücreler, Kaynaklar altında listelenen her üreticinin dokümantasyonundan gelir.",
           "capabilityLabel": "Özellik",
           "features": [
             {
-              "name": "Sahip olduğunuz sunucularda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0]
+              "name": "Sahip olduğunuz sunucularda çalışır"
             },
             {
               "name": "Yedekler silinmeye karşı korunur",
-              "values": ["check", "check", "check", "check", "Silme işlemleri 7 gün bekler"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "Silmeler varsayılan olarak 7 gün bekler (0 ile 30 arası, bir sahip veya yönetici ayarlar)"
             },
             {
-              "name": "Test için anında kopya",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "Test için anında kopya"
             }
           ]
         },
@@ -2100,46 +2051,6 @@
             {
               "text": "Flexera, \"2025 State of the Cloud Report,\" 2025. \"With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.\" (Bulut bütçeleri sınırları şimdiden %17 aştığı için kuruluşlar giderek daha çok yönetilen hizmet sağlayıcılarına yöneliyor.)",
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
-            },
-            {
-              "text": "Veeam Backup & Replication, altyapı üzerinde tam müşteri denetimiyle Windows Server üzerinde şirket içine kurulur.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, bütünleşik hesaplama, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak dağıtılır.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tümüyle kendi sunucusunda barındırılan şirket içi kurulumları destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto, bir Zerto Virtual Manager ve sunucu başına Virtual Replication Appliance ile şirket içine kurulur.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam Instant VM Recovery, yedekleri sanal makinelerin neredeyse anında kurtarılması ve test edilmesi için doğrudan ESXi/Hyper-V sunucularına bağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount, yedek anlık görüntülerini test ve kurtarma için anında canlı sanal makineler ya da dosya paylaşımları olarak bağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, anında test ve kurtarma için sanal makineleri NFS dışa aktarımıyla doğrudan yedekten başlatır.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VMware sanal makinelerini canlı taşımayla 5 dakikadan kısa sürede doğrudan yedek bulutundan başlatır.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zerto'nun günlük tabanlı kurtarmalı sürekli replikasyonu, anında kurtarma için sıfıra yakın RPO ve dakikalar düzeyinde RTO sağlar.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam SureBackup, sanal makineleri yalıtılmış bir Virtual Lab ortamında başlatarak yedeklerin kurtarılabilirliğini otomatik doğrular.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -2149,23 +2060,18 @@
         },
         "comparison": {
           "title": "Rediacc köklü yedekleme üreticileriyle nasıl karşılaştırılır",
-          "description": "Köklü yedekleme üreticileri sahip olduğunuz sunucularda çalışır ve bir yedeği test kopyası olarak başlatabilir; Veeam ayrıca geri yüklemeleri otomatik test eder. Rediacc daha küçük ve daha yenidir: farkları makine başına lisans, bir uygulamanın tamamının yeni kopya olarak geri yüklenmesi ve tek komutla yaptığınız bir tatbikattır. Hücreler, Kaynaklar altında listelenen her üreticinin dokümantasyonundan gelir.",
+          "description": "Köklü yedekleme üreticileri bir yedeği test kopyası olarak başlatabilir; çoğu sahip olduğunuz sunucularda çalışır ve geri yüklemeleri zamanlanmış olarak test eder. Rediacc daha küçük ve daha yenidir: farkları makine başına lisans, bir uygulamanın tamamının yeni kopya olarak geri yüklenmesi ve tek komutla yaptığınız bir tatbikattır. Hücreler, Kaynaklar altında listelenen her üreticinin dokümantasyonundan gelir.",
           "capabilityLabel": "Özellik",
           "features": [
             {
-              "name": "Sahip olunan sunucularda çalışır",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [2, 3, 4, 0, 5, 0]
+              "name": "Sahip olunan sunucularda çalışır"
             },
             {
-              "name": "Test için anında kopya",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 10, 0]
+              "name": "Test için anında kopya"
             },
             {
               "name": "Otomatik geri yükleme testleri",
-              "values": ["check", "cross", "cross", "cross", "cross", "Tek komut"],
-              "refs": [11, 0, 0, 0, 0, 0]
+              "rediacc": "Hayır, sizin başlattığınız tek bir komut"
             }
           ]
         },
@@ -2303,30 +2209,6 @@
             {
               "text": "Rediacc fork'lama eğitimi, 2 GB'lık bir depoda kayıtlı çalıştırma: verileri kopyalamak 64 ms, fork'u bağlamak 168 ms, komuttan fork'un uygulamasının hizmet vermesine kadar yaklaşık 12 sn.",
               "url": "https://www.rediacc.com/en/docs/tutorial-forking"
-            },
-            {
-              "text": "GitHub Codespaces, anında bulut geliştirmesi için özel bir sanal makine oluşturur ve depoyu bir geliştirme kapsayıcısına klonlar.",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coder şablonları, birbirinin aynısı, yeniden üretilebilir geliştirme çalışma alanları oluşturmak için Terraform ile tanımlanmış planlardır.",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercel önizleme dağıtımları, yalıtılmış ön yüz incelemesi için her push/PR'a özgü canlı URL'ler oluşturur.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphix Virtual Databases (VDB'ler), geleneksel depolamanın yalnızca bir kısmını gerektiren, anlık görüntülerden alınmış tam okunur-yazılır kopyalardır.",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neon dalları, yazmalar ayrışana kadar sayfaları üst dalla paylaşan copy-on-write klonlardır.",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Delphix; Oracle, SQL Server, PostgreSQL, MySQL, SAP ASE, IBM Db2, MariaDB ve CockroachDB'yi destekler.",
-              "url": "https://cd.delphix.com/docs/latest/overview"
             }
           ]
         },
@@ -2341,23 +2223,17 @@
           "features": [
             {
               "name": "Uygulamanın ortamını kopyalar",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "rediacc": "✓ saklanan gizli anahtarları hariç"
             },
             {
-              "name": "Veritabanını kopyalar",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "name": "Veritabanını kopyalar"
             },
             {
-              "name": "Uygulama ve veritabanı tek kopyada",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "name": "Uygulama ve veritabanı tek kopyada"
             },
             {
-              "name": "Her veritabanı motoru",
-              "values": ["cross", "cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "name": "Her veritabanı motorunu kopyalar",
+              "rediacc": "Linux konteynerinde çalışan ve elektrik kesintisinden sonra toparlanan her motor"
             }
           ]
         },
@@ -3713,7 +3589,7 @@
     "resourcesBrief": {
       "devEnvironments": {
         "about": {
-          "body": "Rediacc Tallinn'de kurulu, yedekleme ve afet kurtarma btrfs ve standart Linux üstünde geliştiren bir şirket. Bu özeti mühendislik ekibimiz hazırladı. Profesyonel editörle titizlikle gözden geçirdik. Yayınlanmadan tüm iddiaları doğruladık.",
+          "body": "Rediacc, Avrupa Birliği merkezli bir şirkettir. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma geliştiriyoruz. Bu özeti kendimiz yazdık. Boş laf kalıplarına izin vermeyen bir stil kılavuzuna göre düzenledik. Ardından yayımlamadan önce her iddiayı kontrol ettik.",
           "cta": "Sayfaya eklememizi istediğiniz bir soru mu var? Bize hello@rediacc.com. adresinden yazın.",
           "downloadButton": "Özeti indir",
           "heading": "Bu özet hakkında"
@@ -3735,7 +3611,7 @@
               "q": "Teknik olmayan bir versiyonu var mı?"
             },
             {
-              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresi Rediacc'ın veri yerleşimi politikası gereği varsayılan AB'de tutulur.",
+              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresleri Avrupa'da saklanır.",
               "q": "E-posta adresime ne olur?"
             },
             {
@@ -3778,7 +3654,7 @@
       },
       "encryptionControl": {
         "about": {
-          "body": "Rediacc Tallinn'de kurulan altyapı koruma şirketidir. btrfs ve standart Linux üzerinde yedekleme ve afet kurtarma ürünleri sunuyoruz. Bu özeti mühendislik ekibimiz yazdı, yapay zeka kalitesi kontrol rehberine uygun şekilde düzenledik ve yayınlamadan önce her iddiayı doğruladık.",
+          "body": "Rediacc, Avrupa Birliği merkezli bir şirkettir. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma geliştiriyoruz. Bu özeti kendimiz yazdık. Boş laf kalıplarına izin vermeyen bir stil kılavuzuna göre düzenledik. Ardından yayımlamadan önce her iddiayı kontrol ettik.",
           "cta": "Bu sayfaya eklenebilecek bir soru var mı? hello@rediacc.com. adresinden iletişime geçin.",
           "downloadButton": "Özeti indir",
           "heading": "Bu Rehber Hakkında"
@@ -3800,7 +3676,7 @@
               "q": "Teknik olmayan versiyonu var mı?"
             },
             {
-              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresi Rediacc'ın veri yerleşimi politikası gereği varsayılan AB'de tutulur.",
+              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresleri Avrupa'da saklanır.",
               "q": "E-postama ne olacak?"
             },
             {
@@ -3843,7 +3719,7 @@
       },
       "multiCloudAlways": {
         "about": {
-          "body": "Rediacc Tallinn'de kurulu bir altyapı koruma şirketidir. btrfs tabanlı yedekleme ve felaket kurtarmasını ticari Linux üzerinde inşa ediyoruz. Bu özeti mühendislik ekibimiz yazdı, AI-saçmaması önleyici tarzda düzenledik, yayınlamadan her tarafı inceledik.",
+          "body": "Rediacc, Avrupa Birliği merkezli bir şirkettir. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma geliştiriyoruz. Bu özeti kendimiz yazdık. Boş laf kalıplarına izin vermeyen bir stil kılavuzuna göre düzenledik. Ardından yayımlamadan önce her iddiayı kontrol ettik.",
           "cta": "Sayfaya eklememiz gereken bir soru var mı? hello@rediacc.com.'dan bize yazın.",
           "downloadButton": "Özeti indir",
           "heading": "Bu özet hakkında"
@@ -3865,7 +3741,7 @@
               "q": "Teknik olmayan bir versiyonu var mı?"
             },
             {
-              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresi Rediacc'ın veri yerleşimi politikası gereği varsayılan AB'de tutulur.",
+              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresleri Avrupa'da saklanır.",
               "q": "E-posta adresime ne olur?"
             },
             {
@@ -3908,7 +3784,7 @@
       },
       "preemptiveDefense": {
         "about": {
-          "body": "Rediacc Tallinn'de kurulu bir şirket. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma sağlıyoruz. Bu özeti mühendislik ekibimiz yazdı, kalite rehberimize göre düzenledi, yayınlamadan önce teknik doğruluğu onayladı.",
+          "body": "Rediacc, Avrupa Birliği merkezli bir şirkettir. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma geliştiriyoruz. Bu özeti kendimiz yazdık. Boş laf kalıplarına izin vermeyen bir stil kılavuzuna göre düzenledik. Ardından yayımlamadan önce her iddiayı kontrol ettik.",
           "cta": "Bu sayfaya eklememizi gereken bir soru mu var? Bize hello@rediacc.com. adresinden yazın.",
           "downloadButton": "Özeti indir",
           "heading": "Bu Özet Hakkında"
@@ -3930,7 +3806,7 @@
               "q": "Teknik olmayan bir versiyonu var mı?"
             },
             {
-              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresi Rediacc'ın veri yerleşimi politikası gereği varsayılan AB'de tutulur.",
+              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresleri Avrupa'da saklanır.",
               "q": "E-postama ne olur?"
             },
             {
@@ -3973,7 +3849,7 @@
       },
       "ransomwareSurvival": {
         "about": {
-          "body": "Rediacc Tallinn merkezli altyapı koruma şirketi. btrfs'da ve standart Linux'de yedekleme ve felaket kurtarma çözümleri geliştiriyoruz. Bu rehberi mühendislik ekibimiz yazdı, anti-AI tarzı rehberimizle düzenledik ve yayınlamadan önce her iddianın doğruluğunu kontrol ettik.",
+          "body": "Rediacc, Avrupa Birliği merkezli bir şirkettir. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma geliştiriyoruz. Bu özeti kendimiz yazdık. Boş laf kalıplarına izin vermeyen bir stil kılavuzuna göre düzenledik. Ardından yayımlamadan önce her iddiayı kontrol ettik.",
           "cta": "Bu sayfaya eklememizi istediğin bir soru var mı? hello@rediacc.com.'dan bize yazabilirsin.",
           "downloadButton": "Rehberi İndir",
           "heading": "Bu Rehber Hakkında"
@@ -3995,7 +3871,7 @@
               "q": "Teknik olmayan bir versiyonu var mı?"
             },
             {
-              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresi Rediacc'ın veri yerleşimi politikası gereği varsayılan AB'de tutulur.",
+              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresleri Avrupa'da saklanır.",
               "q": "E-posta adresime ne olur?"
             },
             {
@@ -4038,7 +3914,7 @@
       },
       "verifiedBackups": {
         "about": {
-          "body": "Rediacc Tallinn'de kurulu. btrfs ve Linux'de backup ve disaster recovery geliştiriyoruz. Yazıyı mühendislerimiz yazdı, anti-slop rehberine göre editledik, yayından önce doğrulaması yapıldı.",
+          "body": "Rediacc, Avrupa Birliği merkezli bir şirkettir. btrfs ve standart Linux üzerinde yedekleme ve felaket kurtarma geliştiriyoruz. Bu özeti kendimiz yazdık. Boş laf kalıplarına izin vermeyen bir stil kılavuzuna göre düzenledik. Ardından yayımlamadan önce her iddiayı kontrol ettik.",
           "cta": "Bu sayfaya eklemek istediğin bir soru var mı? hello@rediacc.com.'dan bize söyle.",
           "downloadButton": "Özeti indir",
           "heading": "Bu özet hakkında"
@@ -4060,7 +3936,7 @@
               "q": "Teknik olmayan bir versiyonu var mı?"
             },
             {
-              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresi Rediacc'ın veri yerleşimi politikası gereği varsayılan AB'de tutulur.",
+              "a": "Tek onay e-postası. Sonra aylık bültenimize eklenirsiniz (ürünler hakkında kısa yazılar). Tek tıkla abonelikten çıkabilirsiniz. E-posta adresleri Avrupa'da saklanır.",
               "q": "E-posta adresime ne olur?"
             },
             {
@@ -4377,41 +4253,28 @@
         },
         "comparison": {
           "title": "Rediacc, egemen bir bulutun ve şirket içi bir platformun yanında",
-          "description": "AWS European Sovereign Cloud, AB müşterileri için işletilen bir bulut bölgesidir; Proxmox VE ise kurumun kendi sunucularında çalıştırdığı açık kaynaklı bir sanallaştırmadır. Her biri diğerlerinin yapmadığı şeyleri yapar. Hücrelerdeki bilgiler her satıcının belgelerinden alınmıştır ve Kaynaklar bölümünde listelenir.",
+          "description": "AWS European Sovereign Cloud, AB mukimleri tarafından AB'den işletilen, ilk olarak Almanya'da olan bir buluttur; Proxmox VE ise kurumun kendi sunucularında çalıştırdığı açık kaynaklı bir sanallaştırmadır. Her biri diğerlerinin yapmadığı şeyleri yapar. Hücrelerdeki bilgiler her satıcının belgelerinden alınmıştır ve Kaynaklar bölümünde listelenir.",
           "capabilityLabel": "Yetenek",
           "features": [
             {
               "name": "Nerede çalışır",
-              "values": [
-                "Almanya'nın Brandenburg eyaletindeki bir AWS bölgesi",
-                "Kurumun makineleri",
-                "Kurumun makineleri"
-              ],
-              "refs": [5, 8, 0]
+              "rediacc": "Kurumun makineleri"
             },
             {
               "name": "Çevrimdışı kurulur ve yenilenir",
-              "values": [
-                "Hayır: bir ağ üzerinden kullanılan bulut hizmeti",
-                "✓ Abonelik anahtarları bir ortamla içeri taşınır",
-                "✓ Paket içeri taşınır, lisans dosyası elle girilir"
-              ],
-              "refs": [5, 8, 0]
+              "rediacc": "✓ Paket içeri taşınır, lisans dosyası elle girilir"
             },
             {
               "name": "Kurum için işletilir ve yamalanır",
-              "values": ["check", "Kurum, ücretli destekle", "Kurumun kendi ekibi"],
-              "refs": [5, 7, 0]
+              "rediacc": "Kurumun kendi ekibi"
             },
             {
               "name": "Windows ve diğer sanal makineleri çalıştırır",
-              "values": ["Tam bir bulut hizmeti portföyü", "check", "Yalnızca Linux konteynerleri"],
-              "refs": [5, 7, 0]
+              "rediacc": "Yalnızca Linux konteynerleri"
             },
             {
               "name": "Güvenlik sertifikaları",
-              "values": ["SOC 2, C5 ve yedi ISO", "Ürün sayfasında yok", "Henüz yok"],
-              "refs": [6, 7, 0]
+              "rediacc": "Henüz yok"
             }
           ]
         },
@@ -4432,22 +4295,6 @@
             {
               "text": "18 U.S.C. 2713 (CLOUD Act, 2018): bir ABD sağlayıcısı, elindeki, gözetimindeki veya denetimindeki verileri Amerika Birleşik Devletleri içinde ya da dışında olmasına bakmaksızın açıklamak zorundadır.",
               "url": "https://www.law.cornell.edu/uscode/text/18/2713"
-            },
-            {
-              "text": "AWS European Sovereign Cloud: Almanya'nın Brandenburg eyaletindeki ilk bölge; AB mukimleri tarafından, bir ana şirket ve üç Alman iştiraki (GmbH) çatısı altında işletilir; AB içinde yönetilen, işletilen ve güvenliği sağlanan, tam bir hizmet portföyüne sahip bir bulut.",
-              "url": "https://www.aws.eu/"
-            },
-            {
-              "text": "AWS Security Blog: \"AWS European Sovereign Cloud achieves first compliance milestone: SOC 2 and C5 reports plus seven ISO certifications\" (AWS Avrupa Egemen Bulutu ilk uyumluluk kilometre taşına ulaştı: SOC 2 ve C5 raporları ile yedi ISO belgesi).",
-              "url": "https://aws.amazon.com/blogs/security/aws-european-sovereign-cloud-achieves-first-compliance-milestone-soc-2-and-c5-reports-plus-seven-iso-certifications/"
-            },
-            {
-              "text": "Proxmox VE (Proxmox Server Solutions GmbH, Viyana): Windows ve Linux için KVM sanal makineleri ile Linux konteynerleri sunan, ticari destekli açık kaynaklı bir sunucu yönetim platformu; ürün sayfası herhangi bir güvenlik sertifikası belirtmez.",
-              "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"
-            },
-            {
-              "text": "Proxmox Offline Mirror, çevrimdışı abonelik anahtarları: hava boşluklu sistemler için abonelik anahtarlarını yönetir; abonelik bilgisi çevrimdışı sisteme bir ortamla taşınır.",
-              "url": "https://pom.proxmox.com/offline-keys.html"
             }
           ]
         },
@@ -4492,7 +4339,7 @@
         },
         "proof": {
           "certifications": "Rediacc'in bugün ISO 27001, SOC 2 veya C5 belgesi yoktur.",
-          "company": "{{legalName}}, Estonya'da kayıtlı bir şirket, sicil kodu {{registryCode}}.",
+          "company": "{{legalName}}, ABD ana şirketi olmayan bir AB şirketi, sicil kodu {{registryCode}}.",
           "dpa": "Kurumsal müşteriler için GDPR 28. madde şartları; güncel alt işleyiciler 7. bölümde adıyla verilir ve yenisi eklenmeden 30 gün önce bildirim yapılır.",
           "sla": "Ücretli planlarda barındırılan hesap portalı ve API için aylık %99,5 erişilebilirlik, hizmet kredisiyle birlikte. Kurumun kendi makinelerinde çalışan yazılımı kapsamaz.",
           "support": "Rediacc'in kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",
@@ -4635,18 +4482,6 @@
             {
               "text": "Sophos, The State of Ransomware in Healthcare 2024 (402 sağlık kuruluşu, Ocak ve Şubat 2024 arasında anket yapıldı): geçen yıl %67'si fidye yazılımına yakalandı, saldırıya uğrayanların %22'si bir hafta veya daha kısa sürede tamamen toparlandı, %95'i saldırganların yedeklerini ele geçirmeye çalıştığını söyledi.",
               "url": "https://www.sophos.com/en-us/press/press-releases/2024/09/two-thirds-healthcare-organizations-hit-ransomware-four-year-high"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 User Guide, Workloads: korunan platformlar arasında Microsoft Hyper-V, VMware vSphere ve Microsoft Windows bilgisayarları yer alır.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/platform_support.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 User Guide, How Immutability Works: sertleştirilmiş bir depodaki yedek dosyaları 7 ile 9999 gün arasında belirlenen süre boyunca silinemez ve değiştirilemez.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_immutability.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 User Guide, Using SureBackup: makineleri yedekten yalıtılmış bir ortamda çalıştırır ve canlı uygulamaları test eder.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/recovery_verification_surebackup_job.html"
             }
           ]
         },
@@ -4676,29 +4511,24 @@
         "whatItIs": "Çalıştırır: sahibi olduğunuz sunucularda Linux konteynerleri olarak paketlenmiş klinik uygulamalar. Çalıştırmaz: Windows sunucuları veya sanal makineler; bu yüzden satıcının kurduğu bir Windows EHR kendi platformunda ve kendi yedeğinde kalır.",
         "comparison": {
           "title": "Sanal makine yedekleme ürününün yanında Rediacc",
-          "description": "Çoğu hastane Windows sunucularını ve sanal makinelerini Veeam gibi bir ürünle yedekler ve bu ürünler onlar için doğru araç olmaya devam eder. Rediacc ise Linux kapsayıcılarında çalışan klinik uygulamaları kapsar. Veeam hücreleri, Kaynaklar altında listelenen kendi kullanıcı kılavuzundan gelir.",
+          "description": "Bir hastanenin Windows sunucuları ve sanal makineler çalıştırdığı yerde, bunları yedeklemek için Veeam gibi bir ürün doğru araçtır. Rediacc, Linux konteynerlerinde çalışan klinik uygulamaları kapsar. Veeam hücreleri, Kaynaklar altında listelenen kendi kullanıcı kılavuzundan gelir.",
           "capabilityLabel": "Yetenek",
           "features": [
             {
-              "name": "Windows sunucularını ve sanal makineleri yedekler (Hyper-V, VMware)",
-              "values": ["check", "cross"],
-              "refs": [6, 0]
+              "name": "Windows sunucularını ve sanal makineleri yedekler (Hyper-V, VMware)"
             },
             {
-              "name": "Yedek dosyaları depolamanın kendisinde, yöneticiye karşı bile kilitli",
-              "values": ["check", "cross"],
-              "refs": [7, 0]
+              "name": "Yedek dosyaları depolamanın kendisinde kilitli, yedekleme sunucusu ele geçirilse bile"
             },
             {
               "name": "Bir yedeği canlı ortamdan ayrı başlatır ve çalışırken test eder",
-              "values": ["check", "rediacc"],
-              "refs": [8, 0]
+              "rediacc": "Ayrı bir kopya, giden trafiği engellenmez"
             }
           ]
         },
         "proof": {
           "certifications": "Rediacc'in bugün ISO 27001, SOC 2 veya C5 belgesi yoktur ve HIPAA iş ortağı sözleşmesi (BAA) sunmaz.",
-          "company": "{{legalName}}, Estonya'da kayıtlı bir şirket, sicil kodu {{registryCode}}.",
+          "company": "{{legalName}}, ABD ana şirketi olmayan bir AB şirketi, sicil kodu {{registryCode}}.",
           "dpa": "GDPR 28. madde sözleşmesi, alt işleyici listesiyle birlikte yayımlanmıştır: hesap hizmeti ve barındırılan yedek deposu, ABD şirketi Cloudflare, Inc. üzerinde çalışır. BAA olmadığı için ABD'deki bir hastane hasta verisi yedeklerini barındırılan depoda tutmamalıdır; bunun yerine hastanenin sahip olduğu bir bucket'a yedek almalıdır.",
           "sla": "Ücretli planlarda hesap portalı ve API için aylık %99,5 erişilebilirlik, hizmet kredisiyle birlikte. Bu hizmet kapalıyken sunucularınız ve klinik sistemleriniz çalışmaya devam eder.",
           "support": "Rediacc'in kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",
@@ -4880,7 +4710,7 @@
           },
           "ownMachines": {
             "heading": "Uygulamalar ve verileri makinelerinizde kalır",
-            "body": "Yedekler, seçtiğiniz bir ya da daha fazla depoya gider (kendi kovalarınız dahil); her biri ayrı bir kurtarma noktasıdır ve çıkmadan önce şifrelenir. Hesap hizmeti, BİT sağlayıcıları sicilinizin listelemesi gerekebilecek tek Rediacc hizmetidir ve kendi sunucunuzda çalışabilir."
+            "body": "Yedekler, seçtiğiniz bir ya da daha fazla depoya gider (kendi kovalarınız dahil); her biri ayrı bir kurtarma noktasıdır ve çıkmadan önce şifrelenir. Hesap hizmeti ve barındırılan yedek deposu, bir ABD şirketi olan Cloudflare'de veya kendi sunucunuzda çalışır; BİT sağlayıcıları sicilinizin listelemesi gerekebilecek olanlar bunlardır."
           },
           "twoFactor": {
             "heading": "Bir yönetici her üyeden ikinci bir doğrulama adımı isteyebilir",
@@ -4906,7 +4736,7 @@
         "whatItIs": "Rediacc, kapsayıcılı uygulamaları ve verilerini seçtiğiniz Linux sunucularda çalıştırır, kurtarma testleri için yedeklerini yanlarına geri yükler ve dayanıklılık testleri için çalışan kopyalar oluşturur; bir çekirdek bankacılık sistemi değildir ve sizin yerinize olayları sınıflandırmaz ya da raporlamaz.",
         "proof": {
           "certifications": "Rediacc'ın bugün ISO 27001, SOC 2 veya C5 sertifikası yok.",
-          "company": "Estonya'da kayıtlı şirket {{legalName}}, sicil kodu {{registryCode}}.",
+          "company": "{{legalName}}, ABD ana şirketi olmayan bir AB şirketi, sicil kodu {{registryCode}}.",
           "dpa": "GDPR 28. madde koşulları: adı verilen alt işleyenler, yenisinden 30 gün önce bildirim ve yazılı yanıtların yetmediği ya da bir denetim makamının gerektirdiği durumlarda, yılda en fazla bir kez, 30 gün önceden bildirimle denetim. DORA 30. maddenin istediği sözleşme koşulları buna dahil değildir ve ayrıca kararlaştırılır.",
           "sla": "Ücretli planlarda hesap portalı ve API için aylık %99,5 erişilebilirlik, hizmet kredileriyle. Portal kapalıyken çalışan uygulamalar çalışmaya devam eder.",
           "support": "Rediacc'ın kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde son rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",
@@ -5045,22 +4875,15 @@
           "features": [
             {
               "name": "Saldırıyı kendi başına yürütür",
-              "values": ["check", "check", "Kendi araçlarınız"],
-              "refs": [3, 6, 0]
+              "rediacc": "Kendi araçlarınız"
             },
             {
               "name": "Saldırının indiği yer",
-              "values": [
-                "Güvenlik önlemleriyle canlı ortam",
-                "Ağınız, güvenli varsayılanlarla",
-                "Bir uygulamanın kopyası"
-              ],
-              "refs": [4, 7, 0]
+              "rediacc": "Bir uygulamanın kopyası"
             },
             {
               "name": "Zamanlamayla çalışır",
-              "values": ["check", "check", "Kendi zamanlayıcınızdan"],
-              "refs": [5, 8, 0]
+              "rediacc": "Kendi zamanlayıcınızdan"
             }
           ]
         },
@@ -5153,30 +4976,6 @@
             {
               "text": "Verizon, \"2024 Data Breach Investigations Report,\" May 2024. \"The exploitation of vulnerabilities as an initial point of entry almost tripled from the previous year, accounting for 14% of all breaches.\"",
               "url": "https://www.verizon.com/about/news/feed/2024-data-breach-investigations-report-vulnerability-exploitation-boom"
-            },
-            {
-              "text": "Pentera, dahili ağlarda istismar edilebilir saldırı yollarını doğrular ve otonom sızma testini de kapsar.",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Pentera, müşterinin belirlediği kapsam ve güvenlik önlemleri içinde canlı üretim ortamlarında güvenli test için tasarlanmıştır.",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Pentera otonom testleri sürekli ve geniş ölçekte yürütür ve düzeltmeleri zaman içinde yeniden doğrular.",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "NodeZero bir ağ içinde ilerler, zayıflıkları bir saldırganın yapacağı gibi zincirler ve sonra güvenle istismar eder.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero, güvenli yürütme için tasarlanmış varsayılanlarla, kimlik bilgisiyle veya kimlik bilgisi olmadan her ağdan test yapar.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero sızma testleri, sürekli risk değerlendirmesi için her gün çalışacak şekilde zamanlanabilir.",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -5236,27 +5035,22 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Bunların hepsi kimin ne yaptığını kaydeder. Rediacc tek komutla doğrulayabileceğiniz bir hash zinciri ekler; diğerleri hazır raporlar ekler.",
+          "description": "Diğerleri kimin ne yaptığını kaydeder ve hazır raporlar ekler. Rediacc kullanıcıyı içeren bir hesap günlüğü ve hash zinciri tek komutla doğrulanan yerel bir yapılandırma değişikliği günlüğü tutar.",
           "features": [
             {
               "name": "Her eylemi kaydeder",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 0]
+              "rediacc": "Bilgisayarınızdaki yapılandırma değişiklikleri, oturum açıkken makine komutları"
             },
             {
               "name": "Her eylemi kimin yaptığını kaydeder",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "Hesap günlüğü kullanıcının adını yazar, yerel günlük yalnızca insan mı yapay zekâ ajanı mı olduğunu belirtir"
             },
             {
               "name": "Hazır denetim raporları",
-              "values": ["check", "check", "check", "check", "Ham günlük, rapor yok"],
-              "refs": [14, 15, 16, 17, 0]
+              "rediacc": "Ham günlük ve SOC 2 ile ISO 27001 için güvenlik ayarlarının dışa aktarımı"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Denetim izi karşılaştırması"
@@ -5353,70 +5147,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The average time to identify a breach was 204 days.\" \"More than one-third of breaches involved shadow data.\" \"Organizations with severe staffing shortages observed an average of $1.76 million in higher breach costs.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replication, tüm yedekleme işlemlerini ve yapılandırma değişikliklerini etkinlik günlüğüne ve Windows Event Viewer'a kaydeder.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrik, tüm yönetim işlemlerini günlüğe kaydeder ve etkinlik günlüklerini yönetim konsolu ile API üzerinden sunar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault Audit Trail, önem düzeyine göre ayarlanabilir saklama süresiyle 300'den fazla işlem türünü kaydeder.",
-              "url": "https://documentation.commvault.com/saas/operations_recorded_by_audit_trail.html"
-            },
-            {
-              "text": "Druva, Management Console üzerindeki her yönetim işlemini sıfır gecikmeyle günlüğe kaydeder ve 3 yıllık denetim izini saklar.",
-              "url": "https://docs.druva.com/Phoenix/Monitor_Phoenix/070_Audit_Trails/010_Introduction_to_Admin_Audit_Trails"
-            },
-            {
-              "text": "Veeam oturum etkinlik günlüğü, her yedekleme, geri yükleme veya yapılandırma değişikliği işlemini hangi kullanıcının başlattığını kaydeder.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrik etkinlik günlükleri her işlem için kullanıcı kimliğini içerir; bu da kullanıcı bazında atıf ve adli inceleme sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault Audit Trail, her işlemi yapan kullanıcıyı adli iz sürme için zaman damgalarıyla gösterir.",
-              "url": "https://documentation.commvault.com/v11/software/viewing_audit_trail.html"
-            },
-            {
-              "text": "Druva denetim izi, kullanıcı bazında atıf için yönetici adını, eylemi, etkilenen kaynağı ve zaman damgasını kaydeder.",
-              "url": "https://docs.druva.com/Data_Governance/Audit_Trails/Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & Replication, altyapı üzerinde müşterinin tam denetimiyle Windows Server üzerinde şirket içinde kurulur.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, bütünleşik işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda, şirket içi kurulumları destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin ortamından ayrı olarak Druva'nın bulutunda tutulur, müşterinin işlettiği sunucularda değil.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam ONE, uyumluluğa hazır denetim raporlarıyla birlikte yerleşik raporlama ve izleme panoları sunar.",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrik, yönetişim ihtiyaçları için Envision raporlama motoruyla uyumluluk ve etkinlik raporları sunar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Report, tüm kullanıcı işlemlerini Kritik, Yüksek, Orta ve Düşük önem düzeylerinde gösterir.",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druva, her yönetici ve kullanıcı etkinliğinin üç yıllık denetim izini tutar ve indirilebilir HTML/CSV raporları sunar.",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
             }
           ]
         },
@@ -5469,33 +5199,20 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Bunların hepsi saklanan veriyi kontrol eder ve hata olunca uyarır. Geri yüklemeyi nasıl test ettikleri farklıdır: Veeam zamanlar, diğerleri ve Rediacc ise isteğe bağlı çalıştırır.",
+          "description": "Bunların hepsi saklanan veriyi kontrol eder ve hata olunca uyarır. Diğerleri geri yüklemeleri zamanlanmış olarak test edebilir; Rediacc ise geri yükleme testini yalnızca siz başlattığınızda, CLI'den çalıştırır.",
           "features": [
             {
               "name": "Geri yükleme testi (yedek açılır ve kontrol edilir)",
-              "values": [
-                "Zamanlanmış (SureBackup)",
-                "İsteğe bağlı (Live Mount)",
-                "İsteğe bağlı (Live Recovery)",
-                "İsteğe bağlı (Instant Restore)",
-                "CLI'dan isteğe bağlı"
-              ],
-              "refs": [3, 16, 17, 18, 0]
+              "rediacc": "CLI'dan isteğe bağlı"
             },
             {
-              "name": "Saklanan verinin bütünlük kontrolü",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "name": "Saklanan verinin bütünlük kontrolü"
             },
             {
-              "name": "Yedek veya kontrol başarısız olunca uyarır",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "Yedek veya kontrol başarısız olunca uyarır"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Yedekleme doğrulaması karşılaştırması"
@@ -5594,70 +5311,6 @@
             {
               "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam SureBackup, VM'leri yalıtılmış bir Virtual Lab ortamında başlatarak yedeğin kurtarılabilirliğini otomatik olarak doğrular.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Veeam yedekleme sırasında CRC doğrulaması yapar ve otomatik bütünlük doğrulaması için SureBackup'ı kullanır.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik, saklanan tüm veride yerleşik sağlama toplamları bulunan Atlas dosya sistemi aracılığıyla veri bütünlüğünü otomatik olarak doğrular.",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault, veri bozulmasını saptamak için istemci, Backup Gateway ve medya yazıcı aşamalarında CRC doğrulaması yapar.",
-              "url": "https://documentation.commvault.com/saas/cyclic_redundancy_check_crc_validation.html"
-            },
-            {
-              "text": "Druva, indirilen dosyaların sağlama toplamlarını bulutta saklanan sürümlerle karşılaştırarak yedek bütünlüğünü doğrular.",
-              "url": "https://help.druva.com/en/articles/8513279-verify-the-integrity-of-the-downloaded-data"
-            },
-            {
-              "text": "Veeam ONE, yedekleme olayları için e-posta, SNMP trap'leri ve webhook bildirimleriyle gerçek zamanlı uyarı sunar.",
-              "url": "https://helpcenter.veeam.com/docs/one/monitor/about_monitoring.html"
-            },
-            {
-              "text": "Rubrik, SIEM entegrasyonu ve webhook bildirimleriyle Security Cloud platformu üzerinden gerçek zamanlı uyarı sunar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault; webhook, e-posta, SNMP trap'leri ve Splunk, Teams ile Slack entegrasyonları üzerinden uyarıyı destekler.",
-              "url": "https://documentation.commvault.com/saas/webhook.html"
-            },
-            {
-              "text": "Druva Events API, yedekleme ve güvenlik olaylarını SIEM'e aktarmak için CEF/Syslog biçimlerinde ve webhook entegrasyonlarıyla dışa verir.",
-              "url": "https://docs.druva.com/001_inSync_Cloud/Cloud/inSync_APIs/Events_API_to_export_inSync_events/050_Export_inSync_events_to_a_SIEM_tool"
-            },
-            {
-              "text": "Veeam Backup & Replication, altyapı üzerinde müşterinin tam denetimiyle Windows Server üzerinde şirket içinde kurulur.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, bütünleşik işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda, şirket içi kurulumları destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin ortamından ayrı olarak Druva'nın bulutunda tutulur, müşterinin işlettiği sunucularda değil.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Rubrik Live Mount, yedek anlık görüntülerini test ve kurtarma için canlı VM'ler veya dosya paylaşımları olarak bağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, test ve kurtarma için VM'leri NFS dışa aktarımıyla doğrudan yedekten başlatır.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VMware VM'lerini Druva bulutundaki yedekten doğrudan başlatır.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -5710,27 +5363,20 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Bunların hepsi veriyi bulutlar arasında kopyalar ve yalnızca değişiklikleri gönderir. Zerto ve Veeam sürekli çoğaltma yapabilir; Rediacc ise zamanlanmış son anlık görüntüyü herhangi bir Linux makinesinde geri yükler.",
+          "description": "Bunların hepsi veriyi bulutlar arasında kopyalayabilir (Druva, Enterprise ve Elite sürümleriyle) ve yalnızca değişiklikleri gönderir. Zerto ve Veeam sürekli çoğaltma yapabilir, Veeam VMware'e doğru; Rediacc ise zamanlanmış son anlık görüntüyü desteklenen bir dağıtım kullanan bir Linux sunucusunda geri yükler.",
           "features": [
             {
-              "name": "Bulutlar arası çoğaltma",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 0]
+              "name": "Bulutlar arası çoğaltma"
             },
             {
-              "name": "Yalnızca değişiklikleri gönderir",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 0]
+              "name": "Yalnızca değişiklikleri gönderir"
             },
             {
               "name": "Sürekli çoğaltma, saniyeler öncesine ait kopya",
-              "values": ["check", "check", "cross", "Zamanlanmış anlık görüntüler"],
-              "refs": [13, 12, 9, 0]
+              "rediacc": "Zamanlanmış anlık görüntüler"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 14, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Başka bir bulutta kurtarma"
@@ -5839,50 +5485,6 @@
             {
               "text": "Splunk & Oxford Economics, “The Hidden Costs of Downtime,” 2024. “Dijital ortamlar beklenmedik şekilde çöktüğünde, Global 2000 şirketlerinin toplam kesinti maliyeti yılda 400 milyar dolara, yani karların %9'una ulaşıyor.”",
               "url": "https://www.splunk.com/en_us/newsroom/press-releases/2024/conf24-splunk-report-shows-downtime-costs-global-2000-companies-400-billion-annually.html"
-            },
-            {
-              "text": "Veeam VMware, Hyper-V, AWS, Azure ve Google Cloud arasında bulutlar arası yedekleme ve çoğaltmayı destekler.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto iş yüklerini VMware, Hyper-V, AWS, Azure, IBM Cloud ve 350+'dan fazla bulut hizmet sağlayıcısı arasında çoğaltır.",
-              "url": "https://www.zerto.com/solutions/use-cases/cloud/hybrid-cloud-and-multi-cloud/"
-            },
-            {
-              "text": "Druva yedekleme verilerini AWS ve Azure arasında saklayarak tek konsoldan bulutlar arası kurtarma sağlar.",
-              "url": "https://www.druva.com/solutions/accelerate-protect-cloud-projects"
-            },
-            {
-              "text": "Veeam yalnızca değişen veri bloklarını aktarmak için Değişen Blok İzlemesi (CBT) ile artımlı yedekleme kullanır.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRA'ları, hipervizör düzeyinde yalnızca değişen veri bloklarını sürekli ve neredeyse eşzamanlı olarak çoğaltır.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Druva, küresel değişken bloklu veri tekilleştirmesiyle %90'a kadar bant genişliği tasarrufu sağlayan kalıcı artımlı yedekleme kullanır.",
-              "url": "https://help.druva.com/en/articles/12158018-first-backup-vs-incremental-backups"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içi konuşlandırılır ve müşteri altyapı üzerinde tam kontrol sahibi olur.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zerto, Zerto Virtual Manager ve ana bilgisayar başına Virtual Replication Appliances ile şirket içi konuşlandırılır.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto'nun her an açık çoğaltması, saniyeler öncesine ait kurtarma noktaları sunar (10 saniyenin altında RPO).",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam sürekli veri koruması, saniyeler öncesine ait kurtarma noktaları için VM'leri sürekli çoğaltır.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin ortamından ayrı olarak Druva'nın bulutunda tutulur, müşterinin işlettiği sunucularda değil.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -5917,7 +5519,7 @@
               "rediacc": "Başka bir sitede tek komutla geri yükleme"
             },
             {
-              "traditional": "Her tam kopyada veri çıkış ücretleri (S3'ten internete $0,09/GB)",
+              "traditional": "Her tam kopyada veri çıkış ücretleri (ABD ve AB bölgelerinde S3’ten internete yaklaşık {{s3Egress}}/GB)",
               "rediacc": "Siteyi yalnızca değişen hücreler terk eder; böylece ücret boyuta değil, değişikliğe bağlıdır"
             }
           ],
@@ -5932,28 +5534,6 @@
           "primaryCta": "Ücretsiz hesap oluşturun",
           "description": "İlk güvenlik uyarısı kontrolünü çalıştırın. Ücretsiz hesap oluşturun.",
           "title": "Çalışan uygulamaları bir sonraki güvenlik uyarısına karşı kontrol edin"
-        },
-        "comparison": {
-          "title": "Sürekli kontroller karşılaştırması",
-          "description": "Bir küme tarayıcısı nelerin çalıştığını kontrol eder, bir sızma testi platformu ise saldırıyı dener. Rediacc, çalışan konteynerleri derlenmiş güvenlik uyarılarına karşı, sizin kendi zamanlamanızla kontrol eder.",
-          "capabilityLabel": "Yetenek",
-          "features": [
-            {
-              "name": "Biri başlatmadan çalışır",
-              "values": ["check", "check", "Kendi zamanlayıcınızdan"],
-              "refs": [3, 5, 0]
-            },
-            {
-              "name": "Şu anda çalışan iş yüklerini kontrol eder",
-              "values": ["check", "check", "rediacc"],
-              "refs": [2, 6, 0]
-            },
-            {
-              "name": "Bir zayıflığın istismar edilebildiğini kanıtlar",
-              "values": ["cross", "check", "Her uyarı için salt okunur bir yoklama, saldırı yok"],
-              "refs": [2, 4, 0]
-            }
-          ]
         },
         "hero": {
           "title": "Her uygulamayı yılda bir kez değil, yeni güvenlik uyarılarına karşı kontrol edin",
@@ -5984,7 +5564,7 @@
         },
         "label": "Zamanlanmış Güvenlik Uyarısı Kontrolleri",
         "mechanism": {
-          "note": "Rediacc, güvenlik uyarılarını OSV veritabanından ve CISA'nın Known Exploited Vulnerabilities (KEV) listesinden derler. Her kontrol, çalışan konteynerlerin kullandığı sürümleri tek bir uyarıyla karşılaştırır. Bir bulgu, önerilen bir düzeltmeyle bir sohbet açar ve düzeltme bir kişinin onayını bekler."
+          "note": "Rediacc, güvenlik uyarılarını OSV veritabanından ve CISA'nın Known Exploited Vulnerabilities (KEV) listesinden derler. Her kontrol, çalışan konteynerlerin kullandığı sürümleri tek bir uyarıyla karşılaştırır. Yayımlanan bir uyarı bir vaka açar. Tek tıklama vakanın sohbetinde yapay zekâyı başlatır ve her değişiklik bir kişinin onayını bekler."
         },
         "meta": {
           "description": "Çalışan her konteyneri, istediğiniz zamanlamayla imzalı güvenlik uyarılarına karşı kontrol edin. Test etmek için canlı ortamı fork'layıp güvenli bir kopya alın.",
@@ -6035,26 +5615,6 @@
             {
               "text": "Qualys, \"TruRisk Research Report,\" 2023. \"On average, weaponized vulnerabilities are patched within 30.6 days yet only patched an average of 57.7% of the time.\"",
               "url": "https://www.qualys.com/forms/tru-research-report"
-            },
-            {
-              "text": "Trivy Operator, bir Kubernetes kümesini güvenlik sorunları için sürekli taramak üzere Trivy'den yararlanır.",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Trivy Operator, Kubernetes'teki durum değişikliklerini izler ve örneğin yeni bir Pod oluşturulduğunda güvenlik taramalarını otomatik olarak tetikler.",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "NodeZero bir ağ içinde ilerler, zayıflıkları bir saldırganın yapacağı gibi zincirler ve sonra güvenle istismar eder.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero sızma testleri, sürekli risk değerlendirmesi için her gün çalışacak şekilde zamanlanabilir.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero bir ağda betiksiz gezinir ve üzerindeki canlı sistemleri test eder.",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -6068,8 +5628,8 @@
             "body": "Önce imza doğrulanır, sonra salt okunur bir yoklama sürümlere, ayarlara ve açıklığa bakar. Yoklama hiçbir şeye saldırmaz."
           },
           "scanner": {
-            "heading": "Her bulgu, gözden geçirilecek bir düzeltmeyle bir vaka açar",
-            "body": "Vakanın sohbetinde yapay zekâ bir düzeltme önerir. Bir kişi onaylayana kadar canlı uygulamada hiçbir şey değişmez."
+            "heading": "Her güvenlik uyarısı üzerinde çalışılacak bir vaka açar",
+            "body": "Tek tıklama vakanın sohbetinde yapay zekâyı başlatır. Bir kişi onaylayana kadar canlı uygulamada hiçbir şey değişmez."
           }
         },
         "techDiff": {
@@ -6098,7 +5658,7 @@
         }
       },
       "dataSovereignty": {
-        "blurb": "Sunucularınız, anahtarlarınız, yargı yetkiniz.",
+        "blurb": "Sunucuları siz seçin, anahtarlar sizde.",
         "bottomCta": {
           "command": "rdc config show",
           "primaryCta": "Ücretsiz hesap oluşturun",
@@ -6107,26 +5667,17 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Egemen bir bölge veriyi Avrupa'da tutar. Bir AB işletmecisi ABD ana şirketini ortadan kaldırır. Rediacc, seçtiğiniz sunucularda çalışır ve anahtarları sizin tarafınızda tutar.",
+          "description": "Egemen bir bölge veriyi Avrupa'da tutar. Avrupalı bir ana şirketi olan işletmeci, ABD ana şirketini ortadan kaldırır. Rediacc anahtarları sizin tarafınızda tutar; hesap hizmetini kendiniz çalıştırmadığınız sürece barındırılan hizmetleri bir ABD şirketi olan Cloudflare'de çalışır.",
           "features": [
             {
-              "name": "ABD ana şirketi olmayan işletmeci",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [5, 4, 0]
+              "name": "ABD ana şirketi olmayan işletmeci"
             },
             {
               "name": "Verinin tutulduğu yer",
-              "values": [
-                "AB'deki AWS veri merkezleri",
-                "Keepit'in AB veri merkezleri",
-                "Seçtiğiniz sunucular"
-              ],
-              "refs": [7, 6, 0]
+              "rediacc": "Seçtiğiniz sunucular; barındırılan yedekler ve ayarlar AB'de, Cloudflare'de"
             },
             {
-              "name": "SaaS uygulamalarını yedekler (Microsoft 365, Salesforce)",
-              "values": ["cross", "check", "cross"],
-              "refs": [7, 8, 0]
+              "name": "SaaS uygulamalarını yedekler (Microsoft 365, Salesforce)"
             }
           ],
           "title": "Egemenlik karşılaştırması"
@@ -6139,7 +5690,7 @@
           "steps": [
             {
               "title": "Barındırın",
-              "description": "Yerel sunucularda, bir AB bulutunda veya ikisinde birden çalıştırın: tek komut, SSH ile ulaşılan bir Linux sunucusunu hazırlar. Rediacc, ABD ana şirketi ve ABD kontrol paneli olmayan bir Estonya şirketidir.",
+              "description": "Yerel sunucularda, bir AB bulutunda veya ikisinde birden çalıştırın: tek komut, SSH ile ulaşılan bir Linux sunucusunu hazırlar. Rediacc bir AB şirketidir. Hiç ABD'li sağlayıcı istemiyor musunuz? Hesap hizmetini her planda kendiniz çalıştırın.",
               "icon": "server",
               "command": "rdc machine setup fra-1"
             },
@@ -6160,12 +5711,12 @@
         },
         "label": "Veri Egemenliği",
         "mechanism": {
-          "note": "Her deponun anahtarı Rediacc'in sunucularında değil, sizin yapılandırmanızda kalır ve yedek deposu yalnızca şifreli veri görür. Yapılandırmayı kimin açabileceği portalın Üyeler sayfasından yönetilir."
+          "note": "Her deponun anahtarı Rediacc'in sunucularında değil, sizin yapılandırmanızda kalır; bu yüzden yedek deposu yalnızca şifreli veri alır. Yapılandırmayı kimin açabileceği portalın Üyeler sayfasından yönetilir."
         },
         "meta": {
-          "description": "Sunucuyu siz barındırır, anahtarları siz tutarsınız. CLOUD Act koruması mimari güvenceyle sağlanır. Müşteri anahtarlı öz barındırmalı yedekleme.",
-          "keywords": "veri egemenliği, CLOUD Act bağışıklığı, müşteriye ait anahtarlar, GDPR Schrems II, AB Veri Yasası, kendi barındırma, egemen yedekleme, SecNumCloud, DORA",
-          "title": "Veri Egemenliği: Mimari Düzeyde Egemen Yedekleme"
+          "description": "Uygulamaları seçtiğiniz sunucularda çalıştırın, anahtarlar sizde. AB şirketi: yedekler ve ayarlar AB'de veya kendi hesap sunucunuzda şifreli saklanır.",
+          "keywords": "veri egemenliği, müşteriye ait anahtarlar, GDPR Schrems II, AB Veri Yasası, kendi barındırma, kendi barındırdığınız hesap sunucusu, egemen yedekleme, SecNumCloud, DORA",
+          "title": "Veri Egemenliği: Sunucularınız, Anahtarlarınız, AB Şirketi"
         },
         "problem": {
           "description": "ABD'ye ait bir bulut, Avrupa'da tutulan veriler için bile ABD mahkeme kararlarına uymak zorundadır. Bu, 2018 tarihli bir ABD yasası olan CLOUD Act'tir. Bir sözleşme yasayı geçersiz kılamaz; dolayısıyla soru, bir sağlayıcının veriyi teslim edip etmeyeceği değil, buna zorlanıp zorlanamayacağıdır.",
@@ -6235,41 +5786,25 @@
             {
               "text": "Avrupa Komisyonu, \"Komisyon Stratejik Tedarik Yoluyla Bulut Egemenliğini İlerletiyor\", 17 Nisan 2026. Cloud III, €180 milyonluk ihale Post Telecom + OVHcloud + CleverCloud, STACKIT, Scaleway ve Proximus + S3NS + Clarence + Mistral AI'ya verildi. Hiçbir ABD merkezli birincil yüklenici yok.",
               "url": "https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en"
-            },
-            {
-              "text": "Keepit A/S, Kopenhag. Microsoft 365, Salesforce ve Google Workspace için yalnızca SaaS yedekleme. AB'de kurulu, ABD ana şirketi yok. Kendi sunucunuzda veya şirket içinde barındırılan iş yüklerini yedeklemez.",
-              "url": "https://keepit.com"
-            },
-            {
-              "text": "AWS European Sovereign Cloud, genel kullanıma sunuluş 15 Ocak 2026: AB'de bulunan, dört Alman GmbH çatısı altında işletilen bulut altyapısı. Merkezi ABD'de olan ana şirket (Amazon.com Inc.) CLOUD Act'e tabi olmaya devam eder.",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit veri yerleşimi politikası: müşteri verileri yalnızca AB veri merkezlerinde (Frankfurt, Amsterdam, Kopenhag) saklanır. Yalnızca AB'li işletmeci ve yalnızca AB'de depolama içeren, yalnızca SaaS modeli.",
-              "url": "https://www.keepit.com/trust/"
-            },
-            {
-              "text": "AWS European Sovereign Cloud, AB'de bulunan bulut altyapısı üzerinde çalışır.",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit A/S, Kopenhag. Microsoft 365, Salesforce ve Google Workspace için SaaS yedekleme.",
-              "url": "https://keepit.com"
             }
           ]
         },
         "rows": {
           "keys": {
-            "heading": "Rediacc'te verinizi açan hiçbir anahtar yok",
-            "body": "Bir deponun anahtarı sizin tarafınızda üretilir ve Rediacc'in sunucularında değil, sizin yapılandırmanızda saklanır. Bu yüzden Rediacc'te depolarınızı açacak hiçbir şey yoktur."
+            "heading": "Rediacc'te depolarınızı açan hiçbir anahtar yok",
+            "body": "Bir deponun anahtarı sizin tarafınızda üretilir ve Rediacc'in sunucularında değil, sizin yapılandırmanızda saklanır. Tek bir şey bunun dışındadır: Cloudflare'de okunabilir olan hesap verileri (adlar, e-posta adresleri, makine adları, denetim günlüğü)."
           },
           "host": {
             "heading": "Yerel sunucularda, bir AB bulutunda veya ikisinde birden çalıştırın",
             "body": "Uygulamalarınız ve verileri eklediğiniz makinelerde çalışır; nerede durdukları sizin seçiminizdir: kendi tesisinizdeki sunucular, bir AB bulut bölgesi veya ikisi birden. Birkaç makinenize yayılan paylaşımlı depolamada verinin kopyaları birden fazla makinede durur; böylece bozulan bir makine veriyi beraberinde götürmez."
           },
           "prove": {
-            "heading": "Yapılandırmanız seçtiğiniz bölgede kalır",
-            "body": "Hesabınıza eşitlenen bir yapılandırma için tek komut, saklandığı veri bölgesini, örneğin EU'yu gösterir. Bölge kayıt sırasında seçilir ve değişmez."
+            "heading": "Yedekler ve ayarlar AB'de şifreli olarak saklanır",
+            "body": "EU bölgesinde yedekleriniz ve ayarlarınız AB'de, bir ABD şirketi olan Cloudflare'de, yalnızca sizde bulunan anahtarlarla şifrelenmiş olarak saklanır. Bölge kayıt sırasında seçilir ve değişmez; tek komut, yapılandırmanız için bölgeyi gösterir. Her bölgenin telemetrisi ve Asya Pasifik'in e-postaları AB üzerinden geçer."
+          },
+          "account": {
+            "heading": "Hesap sunucusunu kendiniz çalıştırın",
+            "body": "Hiç ABD'li sağlayıcı istemiyor musunuz? Tek komut; hesap hizmetini, portalını ve bir yedek deposunu kendi sunucunuza kurar, hesabı olan her planda. Sertifikasını Rediacc imzalar; bu sertifika Free'de en fazla 30, Professional'da 120, Business'ta 180, Enterprise'da 365 gün geçerlidir. Sertifikanın süresi dolarsa yeni işler yenilenene kadar bekler. Çalışan uygulamalar çalışmaya devam eder."
           }
         },
         "techDiff": {
@@ -6279,7 +5814,7 @@
           "rows": [
             {
               "traditional": "Sağlayıcı, şifreli metnin nerede bulunduğundan bağımsız olarak ABD yargı yetkisine tabidir",
-              "rediacc": "ABD ana şirketi olmayan Estonyalı işletmeci"
+              "rediacc": "Bir AB şirketi. Barındırılan depolaması AB'de, bir ABD şirketi olan Cloudflare'dedir; ya da hesap hizmetini kendiniz çalıştırırsınız"
             },
             {
               "traditional": "Satıcı yönetimli KMS: sağlayıcı yasal talep üzerine düz metni oluşturabilir",
@@ -6312,44 +5847,24 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Bunların hepsi veriyi hem beklerken hem aktarımda şifreler. Anahtarların nerede durduğu bakımından ayrılırlar.",
+          "description": "Bunların hepsi veriyi hem beklerken hem aktarımda şifreleyebilir. Anahtarların nerede durduğu bakımından ayrılırlar.",
           "features": [
             {
               "name": "Müşterinin tuttuğu anahtarların durduğu yer",
-              "values": [
-                "Harici anahtar hizmeti",
-                "Harici anahtar hizmeti",
-                "Harici anahtar hizmeti",
-                "Kendi AWS anahtar hizmetiniz",
-                "Kendi yapılandırma dosyanız"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Kendi yapılandırma dosyanız"
             },
             {
               "name": "Anahtar döndürme",
-              "values": [
-                "Anahtar hizmeti üzerinden",
-                "Anahtar hizmeti üzerinden",
-                "check",
-                "check",
-                "Yapılandırma anahtarı, komutla"
-              ],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "Yalnızca çevrimiçi yapılandırmanın anahtarı, disklerinki değil"
             },
             {
-              "name": "Bekleyen veri şifrelemesi",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Bekleyen veri şifrelemesi"
             },
             {
-              "name": "Aktarımdaki veri şifrelemesi",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "Aktarımdaki veri şifrelemesi"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [19, 20, 21, 22, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Şifreleme kontrolü karşılaştırması"
@@ -6370,7 +5885,7 @@
             },
             {
               "title": "Şifrele",
-              "description": "Depo, standart Linux disk şifrelemesi olan LUKS ile şifrelenmiş bir disk imajıdır ve yedekler şifreli metin olarak ayrılır. Bir istisna: birçok makineye yayılan bir depolama sistemi olan Ceph'te bu disk şifrelemesi depolama katmanında kullanılmaz.",
+              "description": "Depo, standart Linux disk şifrelemesi olan LUKS ile şifrelenmiş bir disk imajıdır ve yedekler şifreli metin olarak ayrılır.",
               "icon": "lock",
               "command": "rdc backup snapshot files"
             },
@@ -6452,86 +5967,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The global average cost of a data breach reached $4.88 million in 2024.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam supports external KMS integration for encryption key management including AWS KMS and Azure Key Vault.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports customer-managed encryption keys via external KMS integration including KMIP-compatible servers.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault integrates with AWS KMS, Azure Key Vault, HashiCorp Vault, and KMIP-compatible key management servers.",
-              "url": "https://documentation.commvault.com/v11/software/third_party_key_management.html"
-            },
-            {
-              "text": "Druva Enterprise Key Management (BYOK) lets customers use their own AWS KMS keys to encrypt backup data.",
-              "url": "https://docs.druva.com/Endpoints/030_Set_up_inSync_for_Endpoints/Configure_Enterprise_Key_Management_for_Endpoints/Enterprise_Key_Management_for_Endpoints"
-            },
-            {
-              "text": "Veeam supports encryption key rotation through KMS integration for compliance with security policies.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports encryption key rotation through its KMS integration for enterprise key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault supports automated encryption key rotation via the Rotate Encryption Master Keys workflow with configurable intervals.",
-              "url": "https://documentation.commvault.com/v11/software/rotating_master_key_for_storage_policy_copy.html"
-            },
-            {
-              "text": "Druva supports both cloud encryption key and customer-managed AWS KMS key rotation for security compliance.",
-              "url": "https://help.druva.com/en/articles/11991131-manage-encryption"
-            },
-            {
-              "text": "Veeam encrypts backup data at rest using AES-256 encryption with hardware acceleration support.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data at rest using AES-256 encryption with software or hardware-based key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault supports AES-256 encryption at rest with hardware-accelerated AES-NI support for backup data.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/supported_algorithms_for_software_encryption.html"
-            },
-            {
-              "text": "Druva encrypts all data at rest with AES-256 using unique per-customer Data Encryption Keys.",
-              "url": "https://help.druva.com/en/articles/10021963-how-druva-encrypts-data-for-insync-m365-and-phoenix-workloads"
-            },
-            {
-              "text": "Veeam encrypts all data in transit using TLS for network traffic between backup components.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data in transit using TLS 1.2+ between cluster nodes and remote targets.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault encrypts network traffic in transit using mutual TLS 1.3 with AES_256_GCM_SHA384 cipher suite.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/enabling_encryption_in_commcell.html"
-            },
-            {
-              "text": "Druva encrypts all data in transit with TLS 1.2 (256-bit) between customer environment and Druva Cloud.",
-              "url": "https://help.druva.com/en/articles/8651817-security-and-certification-faqs"
-            },
-            {
-              "text": "Veeam Backup & Replication is deployed on-premises on Windows Server with full customer control over infrastructure.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik is deployed as on-premises appliances (r6000 series) with integrated compute, storage, and software.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault supports fully self-hosted on-premises deployments with CommServe, MediaAgent, and Access Node components.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin ortamından ayrı olarak Druva'nın bulutunda tutulur, müşterinin işlettiği sunucularda değil.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -6587,31 +6022,17 @@
           "description": "Geliştirici platformları kodu kopyalar, gerisini derler. Veritabanı araçları veriyi kopyalar. Rediacc ise tüm depoyu, uygulamayı ve veritabanını birlikte, tek bir anlık görüntüden fork'lar.",
           "features": [
             {
-              "name": "Uygulamayı kopyalar",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "Uygulamayı kopyalar"
             },
             {
-              "name": "Veritabanını verisiyle kopyalar",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "Veritabanını verisiyle kopyalar"
             },
             {
               "name": "Hazır bir kopyaya kadar geçen süre",
-              "values": [
-                "Önceden derlemelerle daha hızlı",
-                "Önceden derlemelerle bir dakikanın altında",
-                "Saniyeler",
-                "Dakikalar",
-                "Yaklaşık 1 sn",
-                "Yaklaşık 12 sn, uygulamanın başlatılması dahil"
-              ],
-              "refs": [7, 8, 9, 10, 11, 0]
+              "rediacc": "Tek bir küçük uygulama (2 GB) için yaklaşık 12 sn, kayda alınan tek bir çalıştırmada"
             },
             {
-              "name": "Üretimle aynı veri",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 12, 13, 0]
+              "name": "Üretimle aynı veri"
             }
           ],
           "title": "Yalnızca kodu değil, tüm yığını klonlayın"
@@ -6697,54 +6118,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Geliştiricilerin %69'u haftada sekiz saat veya daha fazlasını verimsizliklere kaybediyor.\" \"500 geliştiricisi olan bir kuruluş için haftada 8 saat kaybetmek, bir yıl boyunca yaklaşık 6,9 milyon dolara mal oluyor.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "GitHub Codespaces, anında bulut geliştirmesi için ayrı bir VM oluşturur ve repository'yi bir geliştirme konteynerine klonlar.",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coder şablonları, özdeş ve tekrarlanabilir geliştirme çalışma alanları oluşturmak için Terraform ile tanımlanmış taslaklardır.",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercel önizleme dağıtımları, yalıtılmış ön yüz incelemesi için her push/PR'ye özel canlı URL'ler oluşturur.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphix Sanal Veritabanları (VDB), geleneksel depolamanın yalnızca küçük bir bölümünü gerektiren, anlık görüntülerden alınmış tam okuma-yazma kopyalardır.",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neon dalları, yazmalar ayrışana kadar sayfaları üst dalla paylaşan yazarken kopyalama (copy-on-write) klonlarıdır.",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Codespaces önceden derlemeleri, kaynak kodu, eklentileri ve bağımlılıkları önceden hazırlayarak codespace oluşturmayı belirgin biçimde hızlandırır.",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coder önceden oluşturulmuş çalışma alanları hazır bir havuz tutar ve oluşturma süresini 20 dakikaya varan sürelerden bir dakikanın altına indirir.",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercel, kodu push'ladıktan birkaç saniye içinde uygulamaları yayına alarak küresel uç ağına dağıtım yapar.",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Delphix VDB sağlama, geleneksel veritabanı kopyalarında saatler veya günler yerine dakikalar içinde tamamlanır.",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neon dal oluşturma, veritabanı boyutundan bağımsız olarak yaklaşık 1 saniye sürer.",
-              "url": "https://neon.com/docs/get-started/workflow-primer"
-            },
-            {
-              "text": "Delphix, uygulama, yapay zekâ ve makine öğrenmesi ekipleri için üretim veri kaynaklarından tam okuma-yazma sanal kopyaları oluşturur.",
-              "url": "https://cd.delphix.com/docs/latest/overview"
-            },
-            {
-              "text": "Neon dalları varsayılan olarak üst dalın tüm verisini içerir ve üretimle aynı kopyaları anında sağlar.",
-              "url": "https://neon.com/docs/introduction/branching"
             }
           ]
         },
@@ -6796,7 +6169,6 @@
               "rediacc": "Depolama katmanında kopya: fork, orijinalin bloklarını paylaşır"
             },
             {
-              "traditional": "AWS EBS anlık görüntüsü: veri ısınana kadar ilk okumalar yavaştır",
               "rediacc": "Okumalar aynı yerel diskten gelir, ısınma gerekmez"
             },
             {
@@ -6826,32 +6198,25 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Veeam ve Zerto, kurtarmayı yalıtılmış kopyalar üzerinde, zamanlanmış olarak ve raporlarla test eder. Rediacc tatbikatı, kendinizin zamanladığı tek bir komut olarak çalıştırır.",
+          "description": "Veeam ve Zerto, kurtarmayı yalıtılmış kopyalar üzerinde test eder ve raporlar; Veeam ayrıca testleri zamanlanmış olarak çalıştırır. Rediacc tatbikatı, kendinizin zamanladığı tek bir komut olarak çalıştırır.",
           "features": [
             {
               "name": "Yalıtılmış bir kopyada kurtarma testi",
-              "values": ["check", "check", "rediacc"],
-              "refs": [3, 2, 0]
+              "rediacc": "Ayrı bir kopya, giden trafiği engellenmez"
             },
             {
               "name": "Yerleşik zamanlanmış testler",
-              "values": ["check", "check", "cron veya CI üzerinden"],
-              "refs": [11, 10, 0]
+              "rediacc": "cron veya CI üzerinden"
             },
             {
               "name": "Denetimler için kurtarma raporları",
-              "values": ["check", "check", "Hizmet başına başarılı veya başarısız"],
-              "refs": [4, 5, 0]
+              "rediacc": "Rapor yok, uygulama başına başarılı veya başarısız sonucu var"
             },
             {
-              "name": "Bulutlar arası test",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "Bulutlar arası test"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Felaket kurtarma test araçları karşılaştırması"
@@ -6948,46 +6313,6 @@
             {
               "text": "Veeam, “2024 Data Protection Trends Report: BC/DR Trends,” 2024. “Kuruluşların yalnızca %13'ü felaket kurtarma süreçlerinin bir parçası olarak orkestrasyonlu iş akışlarını kullanmaktadır.” “Sunucuların yalnızca %58'i son büyük ölçekli saldırı sırasında kurtarma SLA'larını karşılamıştır.” “Kuruluşların yalnızca %32'si 50 iş yükünü bir iş haftası içinde kurtarabileceğine inanmaktadır.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Zerto test failover'ları replica VM'leri izole edilmiş bubble ağlarında scratch disklerde başlatır, sıfır üretim etkisiyle.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Veeam SureBackup izole bir Virtual Lab'da otomatik kurtarma doğrulaması çalıştırır, sıfır üretim etkisiyle.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Veeam ONE Reporter, denetim ve yönetişim için ayrıntılı DR hazırlığı ve uyumluluk raporları üretir.",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Zerto, SLA doğrulaması için 90 güne kadar geçmiş veriyle her yük devretme testinden sonra Kurtarma Raporları üretir.",
-              "url": "https://help.zerto.com/bundle/Admin.VC.HTML/page/Recovery_Reports.htm"
-            },
-            {
-              "text": "Veeam SureBackup, AWS ve Azure VM'leri dahil bulut iş yüklerinin kurtarılabilirliğini yalıtılmış testlerle doğrular.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Zerto, yalıtılmış ağlardaki geçici disklerle bulutlar arası test yük devretmelerini (şirket içinden Azure'a, AWS'den Azure'a) destekler.",
-              "url": "https://help.zerto.com/bundle/Admin.Azure.HTML.10.0_U1/page/The_Test_Failover_Process.htm"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içinde kurulur ve altyapı üzerinde müşteriye tam denetim verir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zerto, bir Zerto Virtual Manager ve ana makine başına Virtual Replication Appliance ile şirket içinde kurulur.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto Orchestrator, zamanlanmış yük devretme testlerini otomatikleştirir ve uyumluluk raporları üretir.",
-              "url": "https://www.zerto.com/the-platform/automated-disaster-recovery-testing/"
-            },
-            {
-              "text": "Veeam SureBackup işleri kurtarılabilirliği otomatik olarak doğrular ve zamanlanmış olarak çalışabilir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -7048,29 +6373,17 @@
           "features": [
             {
               "name": "Silme, depolamanın kendisi tarafından engellenir (değiştirilemez veya WORM)",
-              "values": ["check", "check", "check", "check", "Bunun yerine gecikmeli silme"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Bunun yerine gecikmeli silme"
             },
             {
-              "name": "Yedekten geri yükleme testi",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "Yedekten geri yükleme testi"
             },
             {
               "name": "Çalışan bir geri yüklemeye kadar geçen süre",
-              "values": [
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "Rediacc'in kendi testinde 4 GB için 63 sn, uygulamalar başlamadan önce"
-              ],
-              "refs": [11, 12, 13, 14, 0]
+              "rediacc": "Kayda alınan testlerimizde 4 GB için yaklaşık 2-3 dakika, uygulamalar başlatılmadan önce"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Yedekleri silinmeye karşı koruma"
@@ -7169,70 +6482,6 @@
             {
               "text": "Coveware, “Quarterly Ransomware Report Q2 2022,” Temmuz 2022. “In Q2, the average days of downtime was measured at 24 days, a decrease of 8% from Q1 2022.” (Üç aylık fidye yazılımı raporu, 2022 2. çeyrek; ortalama kesinti süresi 24 gün, 1. çeyreğe göre %8 düşüş.)",
               "url": "https://www.coveware.com/blog/2022/7/27/fewer-ransomware-victims-pay-as-medium-ransom-falls-in-q2-2022"
-            },
-            {
-              "text": "Veeam Hardened Repository, dosya düzeyinde ayarlanan değiştirilemez bayrağıyla XFS kullanan, Linux tabanlı değiştirilemez yedek depolaması sağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlas dosya sistemi, tüm yedek verisini değiştirilemeyen ve silinemeyen, özel, yalnızca ekleme yapılabilen değiştirilemez bir biçimde saklar.",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault, değiştirilemez yedekler için disk kitaplıklarında WORM depolama kilidini ve uyumluluk kilidini destekler.",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "Druva'nın SaaS mimarisi, yedekleri müşterinin ortamından ayrılmış, hava boşluklu ve değiştirilemez bir bulutta saklar.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recovery, neredeyse anında VM kurtarma ve test için yedekleri doğrudan ESXi/Hyper-V ana makinelerine bağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount, test ve kurtarma için yedek anlık görüntülerini canlı VM'ler veya dosya paylaşımları olarak anında bağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, anında test ve kurtarma için VM'leri NFS dışa aktarımı üzerinden doğrudan yedekten başlatır.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VMware VM'lerini canlı geçişle 5 dakikanın altında doğrudan yedek bulutundan başlatır.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Instant VM Recovery, VM'leri doğrudan yedek dosyalarından başlatarak 5 dakikanın altında RTO sağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery, VM'leri doğrudan değiştirilemez anlık görüntülerden bağlayarak 5 dakikanın altında kurtarma sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, VM'leri arka planda Storage vMotion ile yedekten bağlayarak 5 dakikanın altında RTO sağlar.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VM'leri doğrudan yedek bulut depolamasından 5 dakikanın altında kurtararak kesintiyi en aza indirir.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içinde kurulur ve altyapı üzerinde müşteriye tam denetim verir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, entegre işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda şirket içi kurulumu destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin çalıştırdığı sunucularda değil, müşterinin ortamından ayrılmış Druva bulutunda tutulur.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7289,18 +6538,11 @@
           "features": [
             {
               "name": "Boştaki ortamları kendiliğinden durdurur veya kaldırır",
-              "values": ["check", "check", "check", "Bir komut veya işlem hattı adımıyla silinir"],
-              "refs": [1, 3, 4, 0]
+              "rediacc": "Bir komut veya işlem hattı adımıyla silinir"
             },
             {
               "name": "Boştaki bir ortamın para harcadığı yer",
-              "values": [
-                "GitHub depolaması, var olduğu sürece",
-                "Kendi sunucularınız",
-                "Railway'in barındırılan platformu",
-                "Sunucularınız: silinene kadar değişiklikleri için disk"
-              ],
-              "refs": [5, 2, 6, 0]
+              "rediacc": "Sunucularınız: silinene kadar değişiklikleri için disk, çalışırken bellek"
             }
           ],
           "title": "Boşta duran ortamlar için ödeme"
@@ -7376,34 +6618,6 @@
           },
           "title": "Her zaman açık ortamlar para yakıyor"
         },
-        "references": {
-          "items": [
-            {
-              "text": "Durdurulmuş codespace'ler, yapılandırılabilir bir saklama süresinden (0-30 gün, varsayılan 30) sonra otomatik olarak silinir.",
-              "url": "https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces"
-            },
-            {
-              "text": "Coder, özel veri merkezlerinde veya bulut hizmetlerinde kurulan, kendi sunucunuzda barındırılan açık kaynaklı (AGPL v3.0) bir platformdur.",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Coder otomatik durdurma, bir çalışma alanını belirli sayıda saat sonra durdurur; hareketsizlik (Premium özellik) ise uzun süre kullanılmayan çalışma alanlarını siler.",
-              "url": "https://coder.com/docs/user-guides/workspace-scheduling"
-            },
-            {
-              "text": "Railway PR ortamları bir pull request açıldığında oluşturulur ve birleştirilir birleştirilmez veya kapatılınca silinir.",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "GitHub Codespaces, bir codespace'in etkin olduğu süre için işlem gücünü, var olduğu sürece kapladığı disk alanı için depolamayı faturalar.",
-              "url": "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"
-            },
-            {
-              "text": "Railway barındırılan bir platformdur: hizmetler, veritabanları ve ortamlar Railway projelerinde çalışır.",
-              "url": "https://docs.railway.com/services"
-            }
-          ]
-        },
         "rows": {
           "changes": {
             "heading": "Bir kopya yalnızca değiştirdiği kısım için disk kaplar",
@@ -7460,28 +6674,17 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Bu araçlar tüm makineleri geri yükler. Rediacc, tüm repository'yi, yani konteynerleri, veriyi ve ayarları geri yükler ve sağlık kontrollerini bekler.",
+          "description": "Bu araçlar tüm makineleri, ayrıca tek tek dosyalar gibi daha küçük parçaları da geri yükler. Rediacc tek bir uygulamayı konteynerleri, verileri ve ayar dosyalarıyla yeni bir kopya olarak geri yükler; Rediacc'te saklanan gizli anahtarların yeniden tanımlanması gerekir. Kopyayı başlatabilir ve sağlık kontrollerini bekleyebilir.",
           "features": [
             {
               "name": "Çalışan bir geri yüklemeye kadar geçen süre",
-              "values": [
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "Rediacc'in kendi testinde 4 GB için 63 sn, uygulamalar başlamadan önce"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Kayda alınan testlerimizde 4 GB için yaklaşık 2-3 dakika, uygulamalar başlatılmadan önce"
             },
             {
-              "name": "Kayıtlı herhangi bir ana geri yükleme",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "Kayıtlı herhangi bir ana geri yükleme"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Kurtarma yeteneği karşılaştırması"
@@ -7515,7 +6718,7 @@
         },
         "label": "Tüm Kurulumu Geri Yükleme",
         "mechanism": {
-          "note": "Geri yükleme, tüm repository'nin son anlık görüntüsünü kendi adıyla yeni bir kopya olarak, bozuk olanın yanında veya başka bir makinede geri getirir ve başlatır. Rediacc'in kendi felaket kurtarma testinde (Ekim 2026) 4 GB'lık bir repository, yedek deposundan yeni bir sunucuya, uygulamaları başlamadan önce 63 sn'de geri geldi."
+          "note": "Geri yükleme, tüm repository'nin son anlık görüntüsünü kendi adıyla yeni bir kopya olarak, bozuk olanın yanında veya başka bir makinede geri getirir ve başlatır. Rediacc'in kayda alınan kendi testlerinde (Ekim 2026) 4 GB'lık bir repository'yi yedek deposundan geri yüklemek, uygulamaları başlamadan önce yaklaşık 2-3 dakika sürdü."
         },
         "meta": {
           "description": "Yalnızca dosyalar değil. Tüm kurulumlar (sunucular, yapılandırmalar, veritabanları) tek komutla geri yüklenir ve çalışır.",
@@ -7580,54 +6783,6 @@
             {
               "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.” (Kuruluşların yalnızca %13'ü felaket kurtarma süreçlerinde orkestre edilmiş iş akışı kullanıyor.)",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam Instant VM Recovery, VM'leri doğrudan yedek dosyalarından başlatarak 5 dakikanın altında RTO sağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery, VM'leri doğrudan değiştirilemez anlık görüntülerden bağlayarak 5 dakikanın altında kurtarma sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, VM'leri arka planda Storage vMotion ile yedekten bağlayarak 5 dakikanın altında RTO sağlar.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VM'leri doğrudan yedek bulut depolamasından 5 dakikanın altında kurtararak kesintiyi en aza indirir.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam, yapılandırılabilir yedekleme zamanlamaları ve sürekli veri korumasıyla VM başına anlık görüntü tabanlı geri yükleme noktalarını destekler.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrik, ayrıntılı belirli an kurtarma için sıklığı yapılandırılabilen SLA odaklı anlık görüntü ilkeleri sunar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault; VM'ler, dosya sunucuları, veritabanları ve uygulamalar için anlık görüntüleri kullanarak belirli an kurtarmayı destekler.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva; VM'lerin, veritabanlarının ve SaaS uygulamalarının belirli an geri yüklemelerini sağlayan sıcak, ılık ve soğuk kurtarma noktaları tutar.",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içinde kurulur ve altyapı üzerinde müşteriye tam denetim verir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, entegre işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda şirket içi kurulumu destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin çalıştırdığı sunucularda değil, müşterinin ortamından ayrılmış Druva bulutunda tutulur.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7684,13 +6839,11 @@
           "features": [
             {
               "name": "Platformun oluşturduğu pull request başına ortam",
-              "refs": [2, 3, 0],
-              "values": ["check", "check", "Bir işlem hattı adımı oluşturur"]
+              "rediacc": "Bir işlem hattı adımı oluşturur"
             },
             {
               "name": "Nerede çalışır",
-              "refs": [4, 5, 0],
-              "values": ["Vercel'in ağı", "Railway'in platformu", "Kendi sunucularınız"]
+              "rediacc": "Kendi sunucularınız"
             }
           ],
           "title": "Pull request başına bir ortam"
@@ -7771,22 +6924,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Vercel önizleme dağıtımları, yalıtılmış ön yüz incelemesi için her push/PR'ye özel canlı URL'ler oluşturur.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railway PR ortamları bir pull request açıldığında oluşturulur ve birleştirilir birleştirilmez veya kapatılınca silinir.",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "Vercel, kodu push'ladıktan birkaç saniye içinde uygulamaları yayına alarak küresel uç ağına dağıtım yapar.",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railway barındırılan bir platformdur: hizmetler, veritabanları ve ortamlar Railway projelerinde çalışır.",
-              "url": "https://docs.railway.com/services"
             }
           ]
         },
@@ -7835,40 +6972,26 @@
           "command": "rdc cluster fork prod --to staging --tag staging",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "description": "Fork'layın, taşımayı test edin, sonra gerçekten taşıyın. Ücretsiz hesap oluşturun.",
-          "title": "Kümenize çıkış yolu aç"
+          "title": "Kümeye yeni bir makineye giden yol açın"
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Yedekleme araçları başka bir kümeye geri yükler. Cluster API kümenin tanımını taşır. RBD yansıtma birimleri kopyalar. Rediacc, çalıştırdığı kümeleri verileriyle birlikte fork'lar veya taşır.",
+          "description": "Yedekleme araçları başka bir kümeye geri yükler. Cluster API bir kümenin kayıtlarını taşır. RBD yansıtma birimleri kopyalar. Rediacc, Enterprise sözleşmesi kapsamında, çalıştırdığı kümeleri verileriyle birlikte fork'lar veya tek bir Ceph depolaması içinde taşır.",
           "features": [
             {
               "name": "Herhangi bir Kubernetes kümesiyle çalışır",
-              "values": [
-                "check",
-                "check",
-                "Yönettiği kümeler",
-                "Yalnızca Ceph birimleri",
-                "Rediacc'in çalıştırdığı kümeler"
-              ],
-              "refs": [2, 3, 8, 7, 0]
+              "rediacc": "Rediacc'in çalıştırdığı kümeler"
             },
             {
               "name": "Bir cluster'ın tamamını verisiyle taşır",
-              "values": [
-                "Durdur ve geri yükle",
-                "Durdur ve geri yükle",
-                "Sadece yapı",
-                "cross",
-                "rediacc"
-              ],
-              "refs": [4, 5, 6, 0, 0]
+              "rediacc": "Tek bir Ceph depolamasında, yeniden başlatmayla (Enterprise sözleşmesi)"
             }
           ],
           "title": "Çalışan bir kümeyi verileriyle taşıyın"
         },
         "hero": {
           "title": "Çalışan bir Kubernetes cluster'ını fork'layın veya taşıyın",
-          "line": "Çalışan bir Kubernetes kümesini, ana küme hizmet vermeye devam ederken verileriyle birlikte fork'layın veya kısa bir geçişle başka bir makineye taşıyın."
+          "line": "Çalışan bir Kubernetes kümesini, ana küme hizmet vermeye devam ederken verileriyle birlikte fork'layın veya kısa bir geçişle aynı Ceph depolamasındaki başka bir makineye taşıyın."
         },
         "howItWorks": {
           "steps": [
@@ -7886,32 +7009,31 @@
             },
             {
               "title": "Kısa bir kesintiyle göç edin",
-              "description": "Rediacc, küme çalışırken önceden kopyalar, sonra kümeyi durdurur, son farkı gönderir ve yeni makinede yeniden başlatır. Aynı Ceph depolamasında bu işlem 21,6 sn kesinti ve baştan sona 53 ile 56 sn sürdü.",
+              "description": "Rediacc kümeyi durdurur, birimlerini yeni makineye bağlar ve orada başlatır. Aynı Ceph depolamasında hiçbir şey kopyalanmaz: 21,6 sn kesinti, baştan sona 53 ile 56 sn.",
               "icon": "arrow-right-circle",
-              "command": "rdc cluster migrate prod --to ams-cluster"
+              "command": "rdc cluster migrate prod --to server-2"
             }
           ],
           "title": "Cluster'ın tamamı tek bir dosya grubudur"
         },
         "label": "Kubernetes Cluster Taşınabilirliği",
         "meta": {
-          "description": "Çalışan bir Kubernetes cluster'ını, veri dahil, başka bir makineye veya veri merkezine fork'layın. Kısa, ölçülmüş kesinti. Ceph RBD ve k3s üzerine kurulu.",
-          "keywords": "kubernetes cluster göçü, cluster fork, ceph rbd, k3s, veri merkezi taşınabilirliği, kubernetes taşınabilirliği",
+          "description": "Çalışan bir Kubernetes cluster'ını verisiyle fork'layın veya aynı Ceph depolamasındaki başka bir makineye taşıyın. Kısa, ölçülmüş kesinti. Ceph RBD ve k3s.",
+          "keywords": "kubernetes cluster göçü, cluster fork, ceph rbd, k3s, kubernetes cluster taşıma, kubernetes taşınabilirliği",
           "title": "Kubernetes Kümesini Fork'la veya Taşı | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes uygulamaları taşınabilir yaptı. Kümenin kendisi ise taşınabilir değil. Veriler tek bir veri merkezinde durur. Kümeyi taşımak yeniden kurma projesi demektir: yeni node'lar, yeni depolama, yedekten geri yükleme, her şeyi yeniden test etme. Bu yüzden çoğu ekip hiç taşınmaz.",
+          "description": "Kubernetes uygulamaları taşınabilir yaptı. Kümenin kendisi ise taşınabilir değil. Verileri, üzerine kurulduğu makinelere bağlıdır. Kümeyi taşımak yeniden kurma projesi demektir: yeni node'lar, yeni depolama, yedekten geri yükleme, her şeyi yeniden test etme. Bu yüzden çoğu ekip hiç taşınmaz.",
           "statCallouts": [
             {
-              "number": "0,09 $/GB",
-              "ref": 1,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "Amazon S3'ten internete veri aktarımı ücreti (ayda ilk 10 TB)"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3 fiyatları",
+              "text": "Amazon S3'ten internete veri aktarımı ücreti (ayda ilk 10 TB, ABD ve AB bölgeleri; ilk 100 GB ücretsizdir)"
             }
           ],
           "timeline": {
             "newLabel": "REDİACC İLE",
-            "newSteps": ["Ön kopyalama", "Kısa geçiş", "Canlı"],
+            "newSteps": ["Kümeyi durdurun", "Birimlerini yeni makineye bağlayın", "Canlı"],
             "oldLabel": "ESKİ YÖNTEM",
             "oldSteps": [
               {
@@ -7938,42 +7060,6 @@
           },
           "title": "Küme kurduğu yerde sıkışıp kalır"
         },
-        "references": {
-          "items": [
-            {
-              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\" (Amazon S3'ten internete veri aktarımı: ilk 10 TB/ay için GB başına 0,09 $.)",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Velero, Kubernetes küme kaynaklarını ve kalıcı birimleri yedekler ve bir kümeye geri yükler.",
-              "url": "https://velero.io/docs/"
-            },
-            {
-              "text": "Kasten K10, uygulama verisi dahil Kubernetes uygulamalarının yedeklenmesini ve geri yüklenmesini sağlar.",
-              "url": "https://docs.kasten.io/"
-            },
-            {
-              "text": "Velero küme taşıması, bir yedeği yeni bir kümeye geri yükler; iş yükleri canlı taşınmaz, yedek noktasından yeniden oluşturulur.",
-              "url": "https://velero.io/docs/main/migration-case/"
-            },
-            {
-              "text": "Kasten K10, bir geri yükleme noktasını dışa aktarıp hedef kümeye içe aktararak uygulamaları kümeler arasında taşır.",
-              "url": "https://docs.kasten.io/latest/usage/migration.html"
-            },
-            {
-              "text": "Cluster API'nin clusterctl move komutu, Cluster API nesnelerini (kümenin tanımını) başka bir yönetim kümesine taşır; iş yükü verisini taşımaz.",
-              "url": "https://cluster-api.sigs.k8s.io/clusterctl/commands/move"
-            },
-            {
-              "text": "Ceph RBD yansıtma, blok aygıt imajlarını Ceph kümeleri arasında çoğaltır; birimleri kapsar, Kubernetes küme durumunu değil.",
-              "url": "https://docs.ceph.com/en/latest/rbd/rbd-mirroring/"
-            },
-            {
-              "text": "Cluster API, oluşturup sağladığı Kubernetes kümelerinin yaşam döngüsünü yönetir.",
-              "url": "https://cluster-api.sigs.k8s.io/"
-            }
-          ]
-        },
         "proof": {
           "items": [
             {
@@ -7996,7 +7082,7 @@
         "rows": {
           "move": {
             "heading": "Bir küme tek bir imaj kümesi olarak taşınır",
-            "body": "Her düğüm bir disk imajı dosyasından çalışır ve her birim, kümenin depolamasında kendi disk imajıdır. Kümeyi taşıyın; uygulamalar, yapılandırma ve veri onunla gelir."
+            "body": "Her düğüm bir disk imajı dosyasından çalışır ve her birim, kümenin depolamasında kendi disk imajıdır. Kümeyi o depolamadaki başka bir makineye taşıyın; uygulamalar, yapılandırma ve veri onunla gelir."
           },
           "fork": {
             "heading": "Çalışan bir kümeyi durdurmadan fork'layın",
@@ -8081,13 +7167,10 @@
           "features": [
             {
               "name": "Başka bir platforma veya buluta geri yükleme",
-              "values": ["check", "check", "check", "Herhangi bir Linux makinesi"],
-              "refs": [3, 4, 5, 0]
+              "rediacc": "x86-64 üzerinde Linux sunucuları, beş dağıtım"
             },
             {
-              "name": "VM'leri hipervizörler ve bulutlar arasında dönüştürür",
-              "values": ["check", "check", "check", "cross"],
-              "refs": [6, 7, 8, 0]
+              "name": "VM'leri hipervizörler ve bulutlar arasında dönüştürür"
             }
           ],
           "title": "Yan yana taşıma seçenekleri"
@@ -8135,10 +7218,9 @@
               "text": "şirket, bulut verisinin %80 veya daha fazlasını şifreliyor"
             },
             {
-              "number": "0,09 $/GB",
-              "ref": 2,
+              "number": "{{s3Egress}}/GB",
               "source": "AWS S3 pricing",
-              "text": "verinin Amazon S3'ten internete taşınması için (ayda ilk 10 TB)"
+              "text": "verinin Amazon S3'ten internete taşınması için (ayda ilk 10 TB, ABD ve AB bölgeleri; ilk 100 GB ücretsizdir). AWS, ayrılan müşteriler için talep üzerine bu ücretten vazgeçer"
             }
           ],
           "timeline": {
@@ -8179,34 +7261,6 @@
             {
               "text": "Thales, “2025 Cloud Security Study,” conducted by S&P Global 451 Research, 2025. “Only 8% of organizations encrypt 80% or more of their cloud data.” (Kuruluşların yalnızca %8'i bulut verilerinin %80 veya daha fazlasını şifreliyor.)",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
-            },
-            {
-              "text": "AWS, “Amazon S3 Pricing: Data Transfer,” 2024. “Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.” (Amazon S3'ten internete veri aktarımı: ilk 10 TB/ay için GB başına 0,09 $.)",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam, Instant Recovery aracılığıyla VMware'den Hyper-V'ye, fiziksel makineden sanala ve bulut taşımaları dahil platformlar arası kurtarmayı destekler.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik, VMware, Hyper-V, AWS ve Azure ortamlarına platformlar arası Live Mount ve dışa aktarmayı destekler.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault, VMware, Hyper-V, AWS, Azure, GCP ve daha fazlası arasında hipervizörler arası geri yüklemeleri (VM dönüştürme) destekler.",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
-            },
-            {
-              "text": "Veeam Instant Recovery, geri yüklemenin parçası olarak iş yüklerini VMware, Hyper-V ve bulut platformları arasında dönüştürür.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik, anlık görüntüleri VMware, Hyper-V, AWS ve Azure'a dışa aktarır ve Live Mount ile bağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault hipervizörler arası geri yüklemeleri, VM'leri VMware, Hyper-V, AWS, Azure, GCP ve daha fazlası arasında dönüştürür.",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
             }
           ]
         },
@@ -8266,34 +7320,18 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Geliştirici platformları bir ortamı bildirilmiş bir kurulumdan yeniden inşa eder. Rediacc ise çalışan sistemi kopyalar: kodu, veriyi, ayarları ve hizmetleri birlikte.",
+          "description": "Geliştirici platformları bir ortamı bildirilmiş bir kurulumdan yeniden inşa eder. Rediacc ise çalışan sistemin diskini kopyalar: kod, veri ve ayar dosyalarını birlikte, ancak Rediacc'te saklanan gizli anahtarlar olmadan.",
           "features": [
             {
               "name": "Ortamın oluşturulma biçimi",
-              "values": [
-                "Bir geliştirme konteynerinden oluşturulur",
-                "Bir şablondan oluşturulur",
-                "Koddan oluşturulur",
-                "Koddan oluşturulur",
-                "Çalışan sistemden kopyalanır"
-              ],
-              "refs": [6, 2, 9, 10, 0]
+              "rediacc": "Çalışan sistemden kopyalanır"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 3, 0, 0, 0]
+              "name": "Kendi sunucularınızda çalışır"
             },
             {
               "name": "Hazır bir ortama kadar geçen süre",
-              "values": [
-                "Önceden derlemelerle daha hızlı",
-                "Önceden derlemelerle bir dakikanın altında",
-                "Saniyeler",
-                "Anında önizlemeler",
-                "Yaklaşık 12 sn, uygulamanın başlatılması dahil"
-              ],
-              "refs": [7, 8, 4, 5, 0]
+              "rediacc": "Tek bir küçük uygulama (2 GB) için yaklaşık 12 sn, kayda alınan tek bir çalıştırmada"
             }
           ],
           "title": "Kod klonlama vs. ortam klonlama"
@@ -8374,42 +7412,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" (Geliştiricilerin yüzde 69'u verimsizlikler yüzünden haftada sekiz saat veya daha fazlasını kaybediyor.)",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Coder Terraform şablonları, çalışma alanı altyapısının parçası olarak her veritabanı motorunu sağlayabilir.",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Coder, özel veri merkezlerinde veya bulut hizmetlerinde kurulan, kendi sunucunuzda barındırılan açık kaynaklı (AGPL v3.0) bir platformdur.",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Vercel, kaynakları sağlar ve Smart CDN'e dağıtım yaparak uygulamaları saniyeler içinde yayına alır.",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railway, otomatik yapılandırma ve kaynak değiştiğinde otomatik derleme ve paketleme ile anında önizlemeler sunar.",
-              "url": "https://docs.railway.com/deployments/reference"
-            },
-            {
-              "text": "GitHub Codespaces, her codespace'i repository'nin geliştirme konteyneri yapılandırmasından oluşturur.",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Codespaces önceden derlemeleri, kaynak kodu, eklentileri ve bağımlılıkları önceden hazırlayarak codespace oluşturmayı belirgin biçimde hızlandırır.",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coder önceden oluşturulmuş çalışma alanları hazır bir havuz tutar ve oluşturma süresini 20 dakikaya varan sürelerden bir dakikanın altına indirir.",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercel, bir dala veya pull request'e yapılan her push'ta koddan bir önizleme dağıtımı derler.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railway, kaynağı değiştiğinde bir hizmeti otomatik olarak derler ve paketler.",
-              "url": "https://docs.railway.com/deployments/reference"
             }
           ]
         },
@@ -8476,7 +7478,7 @@
         }
       },
       "rapidRecovery": {
-        "blurb": "Saldırıdan öncesine yaklaşık bir dakikada geri yükleyin",
+        "blurb": "Saldırıdan öncesine dakikalar içinde geri yükleyin",
         "bottomCta": {
           "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
           "primaryCta": "Ücretsiz hesap oluşturun",
@@ -8485,43 +7487,25 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Bunların hepsi tüm makineleri geri yükler. Fark, en yeni kurtarma noktasının ne kadar güncel olduğunda ve nerede çalıştıklarındadır.",
+          "description": "Diğerleri tüm makineleri, ayrıca tek tek dosyalar gibi daha küçük parçaları da geri yükler; Rediacc ise tek bir uygulamayı verileriyle geri yükler. En yeni kurtarma noktasının ne kadar güncel olduğunda ve nerede çalıştıklarında ayrılırlar.",
           "features": [
             {
               "name": "Çalışan bir geri yüklemeye kadar geçen süre",
-              "values": [
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "5 dakikanın altında",
-                "Dakikalar",
-                "Rediacc'in kendi testinde 4 GB için 63 sn, uygulamalar başlamadan önce"
-              ],
-              "refs": [4, 5, 6, 7, 8, 0]
+              "rediacc": "Kayda alınan testlerimizde 4 GB için yaklaşık 2-3 dakika, uygulamalar başlatılmadan önce"
             },
             {
               "name": "En yeni kurtarma noktası",
-              "values": [
-                "Saniyeler, sürekli korumayla",
-                "İlke zamanlamasına göre",
-                "Anlık görüntü başına",
-                "Zamanlamaya göre",
-                "Saniyeler (günlük)",
-                "Son zamanlanmış anlık görüntü"
-              ],
-              "refs": [9, 10, 11, 12, 13, 0]
+              "rediacc": "Son zamanlanmış anlık görüntü"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [14, 15, 16, 18, 17, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Kurtarma araçları yan yana"
         },
         "hero": {
-          "title": "Saldırıdan öncesine yaklaşık bir dakikada geri yükleyin",
-          "line": "Bir saldırıdan sonra, ondan önce alınan son anlık görüntüyü seçin ve onu yeni bir kopya olarak geri yükleyin; saldırıya uğrayan kopya inceleme için kalır. Rediacc'in kendi felaket kurtarma testinde (Ekim 2026) 4 GB'lık bir repository, uygulamaları başlamadan önce yeni bir sunucuya 63 sn'de geri geldi."
+          "title": "Saldırıdan öncesine dakikalar içinde geri yükleyin",
+          "line": "Bir saldırıdan sonra, ondan önce alınan son anlık görüntüyü seçin ve onu yeni bir kopya olarak geri yükleyin; saldırıya uğrayan kopya inceleme için kalır. Rediacc'in kayda alınan kendi testlerinde (Ekim 2026) 4 GB'lık bir repository'yi yedek deposundan geri yüklemek, uygulamaları başlamadan önce yaklaşık 2-3 dakika sürdü."
         },
         "howItWorks": {
           "steps": [
@@ -8623,66 +7607,6 @@
             {
               "text": "Cybereason, \"Ransomware Attacks and the True Cost to Business 2022,\" 2022. \"Fidye yazılımı saldırısında ödeme yapan kuruluşların %80'i tekrar hedef alındığını, %68'i ikinci saldırının bir aydan kısa bir süre sonra gerçekleştiğini ve tehditle aktörlerin daha yüksek fidye talep ettiğini bildirmiştir.\"",
               "url": "https://www.cybereason.com/blog/report-ransomware-attacks-and-the-true-cost-to-business-2022"
-            },
-            {
-              "text": "Veeam Instant VM Recovery, VM'leri doğrudan yedek dosyalarından başlatarak 5 dakikanın altında RTO sağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery, VM'leri doğrudan değiştirilemez anlık görüntülerden bağlayarak 5 dakikanın altında kurtarma sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery, VM'leri arka planda Storage vMotion ile yedekten bağlayarak 5 dakikanın altında RTO sağlar.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore, VM'leri doğrudan yedek bulut depolamasından 5 dakikanın altında kurtararak kesintiyi en aza indirir.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zerto'nun 10 saniyenin altında RPO ve dakika düzeyinde RTO sunan sürekli çoğaltması, tüm ortamın neredeyse anında kurtarılmasını sağlar.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam, yapılandırılabilir yedekleme zamanlamaları ve sürekli veri korumasıyla VM başına anlık görüntü tabanlı geri yükleme noktalarını destekler.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrik, ayrıntılı belirli an kurtarma için sıklığı yapılandırılabilen SLA odaklı anlık görüntü ilkeleri sunar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault; VM'ler, dosya sunucuları, veritabanları ve uygulamalar için anlık görüntüleri kullanarak belirli an kurtarmayı destekler.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva; VM'lerin, veritabanlarının ve SaaS uygulamalarının belirli an geri yüklemelerini sağlayan sıcak, ılık ve soğuk kurtarma noktaları tutar.",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Zerto günlüğü, ayrıntılı kurtarma için her blok düzeyindeki yazmayı saklar ve her 5-10 saniyede bir çökme tutarlı kontrol noktaları oluşturur.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/journal-based-recovery/"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içinde kurulur ve altyapı üzerinde müşteriye tam denetim verir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, entegre işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda şirket içi kurulumu destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto, bir Zerto Virtual Manager ve ana makine başına Virtual Replication Appliance ile şirket içinde kurulur.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin çalıştırdığı sunucularda değil, müşterinin ortamından ayrılmış Druva bulutunda tutulur.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8692,8 +7616,8 @@
             "body": "Her anlık görüntü zamanını korur, böylece saldırıdan önce alınan sonuncuyu seçersiniz. En yeni yedek, saldırganın değişikliklerini zaten içeriyor olabilir."
           },
           "sixtyThreeSeconds": {
-            "heading": "4 GB'lık bir repository bir testte 63 saniyede geri geldi",
-            "body": "Bu, Rediacc'in kendi felaket kurtarma testinde (Ekim 2026), uygulamaları başlamadan önce yeni bir sunucuya yapılan ölçülmüş tek bir çalıştırmaydı. Geri yükleme sonra hizmetlerin sağlık kontrollerini bekler."
+            "heading": "4 GB'lık bir repository iki testte yaklaşık 2-3 dakikada geri geldi",
+            "body": "Bunlar, Rediacc'in kendi felaket kurtarma testinde (Ekim 2026), uygulamalar başlamadan önce ölçülmüş iki çalıştırmaydı: biri yeni bir sunucuya, biri kullanımdaki bir sunucuya. Geri yükleme sonra hizmetlerin sağlık kontrollerini bekler."
           },
           "evidenceKept": {
             "heading": "Saldırıya uğrayan kopya inceleme için kalır",
@@ -8743,18 +7667,14 @@
           "features": [
             {
               "name": "Günlük, haftalık, aylık ve yıllık kopyaları saklayın",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Business ve Enterprise'da yıllık, Professional'da aylık, Ücretsiz hesapta günlük"
             },
             {
               "name": "Hazır uyumluluk raporları",
-              "values": ["check", "check", "check", "check", "Her temizliğin önizlemesi"],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "Saklama raporu yok, her temizliğin önizlemesi var"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Saklama uyumluluğu karşılaştırması"
@@ -8852,54 +7772,6 @@
             {
               "text": "CMS Law, “GDPR Enforcement Tracker Report 2024/2025,” 2025. “An aggregate total of EUR 1.2 billion in fines was issued across Europe in 2024.” (2024'te Avrupa genelinde toplam 1,2 milyar avro para cezası kesildi.)",
               "url": "https://cms.law/en/int/publication/gdpr-enforcement-tracker-report/numbers-and-figures"
-            },
-            {
-              "text": "Veeam, günlük, haftalık, aylık ve yıllık yedekler için yapılandırılabilir GFS (Grandfather-Father-Son) saklama ilkeleri sunar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/gfs_retention_policy.html"
-            },
-            {
-              "text": "Rubrik SLA Domains, yapılandırılabilir yerel ve arşiv saklama süreleriyle otomatik saklama sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault, temel, genişletilmiş (GFS) ve sınırsız saklama seçenekleriyle yapılandırılabilir saklama ilkeleri sunar.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/data_retention.html"
-            },
-            {
-              "text": "Druva, günlük/haftalık/aylık/yıllık zamanlamalara sahip GFS saklama ilkelerini ve soğuk depolamaya Uzun Süreli Saklamayı destekler.",
-              "url": "https://docs.druva.com/CloudRanger/013_Manage_Backup_Policies/About_Backup_Policies_and_Backup_Types/About_Retention_for_Backup_Policies"
-            },
-            {
-              "text": "Veeam ONE, uyumluluğa hazır denetim raporlarıyla yerleşik raporlama ve izleme panoları sunar.",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrik, yönetişim ihtiyaçları için Envision raporlama motoruyla uyumluluk ve etkinlik raporları sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Report, tüm kullanıcı işlemlerini Kritik, Yüksek, Orta ve Düşük önem düzeylerinde gösterir.",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druva, her yönetici ve kullanıcı etkinliğinin indirilebilir HTML/CSV raporlarıyla üç yıllık bir denetim izini tutar.",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içinde kurulur ve altyapı üzerinde müşteriye tam denetim verir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, entegre işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda şirket içi kurulumu destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva bir SaaS platformudur: yedekler müşterinin çalıştırdığı sunucularda değil, müşterinin ortamından ayrılmış Druva bulutunda tutulur.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8958,25 +7830,14 @@
           "description": "Bu araçlar tüm VM'lerin yalıtılmış kopyaları üzerinde test eder. Rediacc, çalışan bir uygulamayı, konteynerlerini, verisini ve ayarlarını aynı ana makinede kopyalar.",
           "features": [
             {
-              "name": "Bir değişikliği yalıtılmış bir kopyada test edin",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 7, 5, 6, 0]
+              "name": "Bir değişikliği yalıtılmış bir kopyada test edin"
             },
             {
               "name": "İşletim sistemini ve çekirdeği kapsar",
-              "values": [
-                "check",
-                "check",
-                "check",
-                "check",
-                "Yalnızca konteynerler; ana makine çekirdeği kapsam dışı"
-              ],
-              "refs": [12, 13, 14, 15, 0]
+              "rediacc": "Yalnızca konteynerler; ana makine çekirdeği kapsam dışı"
             },
             {
-              "name": "Kendi sunucularınızda çalışır",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "Kendi sunucularınızda çalışır"
             }
           ],
           "title": "Değişiklikleri yalıtılmış bir kopyada test etme"
@@ -9085,54 +7946,6 @@
             {
               "text": "Splunk & Oxford Economics, “The Hidden Costs of Downtime,” Haziran 2024. “Her bir dakikalık kesinti $9.000 veya saatte $540.000 maliyete neden olur.”",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
-            },
-            {
-              "text": "Veeam Virtual Lab, üretim ağlarını etkilemeden SureBackup testleri için yalıtılmış ağ ortamları oluşturur.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery, çıkış iletişimini engelleyen ağ izolasyonu ile İzole Kurtarma Ortamları (IRE'ler) oluşturur.",
-              "url": "https://documentation.commvault.com/11.42/commvault-user-guide/cleanroom_recovery_isolated_recovery_environments_ires_for_cyber_resilience.html"
-            },
-            {
-              "text": "Zerto test yük devretmeleri, test sırasında üretim sistemleriyle etkileşimi engelleyen izole ağlarda çalışır.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Rubrik Live Mount, temiz anlık görüntüleri yalıtılmış ortamlara bağlayarak yamaların güvenli test edilmesini sağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Veeam Backup & Replication, Windows Server üzerinde şirket içinde kurulur ve altyapı üzerinde müşteriye tam denetim verir.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik, entegre işlem, depolama ve yazılım içeren şirket içi cihazlar (r6000 serisi) olarak kurulur.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault, CommServe, MediaAgent ve Access Node bileşenleriyle tamamen kendi sunucunuzda şirket içi kurulumu destekler.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto, bir Zerto Virtual Manager ve ana makine başına Virtual Replication Appliance ile şirket içinde kurulur.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam SureBackup, yedeklenen VM'leri işletim sistemi dahil yalıtılmış bir Virtual Lab içinde başlatır.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik Live Mount, yedek anlık görüntülerini işletim sistemi dahil canlı VM'ler olarak bağlar.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery, tüm VM'leri yalıtılmış bir kurtarma ortamına kurtarır.",
-              "url": "https://documentation.commvault.com/2024e/software/cleanroom_recovery_use_cases.html"
-            },
-            {
-              "text": "Zerto test yük devretmeleri, çoğaltılan VM'leri işletim sistemi dahil yalıtılmış bir ağda başlatır.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
             }
           ]
         },
@@ -9191,24 +8004,17 @@
           "description": "Veeam ve Zerto, tüm VM yığınlarını platformlar arasında taşır; Zerto geçişten önce sürekli çoğaltır. Rediacc çalışan bir repository'yi Linux makineleri arasında taşır.",
           "features": [
             {
-              "name": "Sağlayıcılar arası taşıma",
-              "values": ["check", "check", "rediacc"],
-              "refs": [4, 5, 0]
+              "name": "Sağlayıcılar arası taşıma"
             },
             {
-              "name": "Yalnızca değişiklikleri gönderir",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "Yalnızca değişiklikleri gönderir"
             },
             {
-              "name": "Tüm yığını taşır (uygulama ve veritabanı)",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "Tüm yığını taşır (uygulama ve veritabanı)"
             },
             {
               "name": "Geçişten önce çoğaltma",
-              "values": ["Sürekli (CDP)", "Sürekli", "Toplu kopya, ardından son değişiklikler"],
-              "refs": [11, 10, 0]
+              "rediacc": "Toplu kopya, ardından son değişiklikler"
             }
           ],
           "title": "Tüm bir yığını sağlayıcılar arasında taşıyın"
@@ -9264,10 +8070,9 @@
               "text": "kuruluşların ortalama bulut bütçe aşımı"
             },
             {
-              "number": "$0,09/GB",
-              "ref": 3,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "Amazon S3'ten internete veri aktarımı ücreti (ayda ilk 10 TB)"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3 fiyatları",
+              "text": "Amazon S3'ten internete veri aktarımı ücreti (ayda ilk 10 TB, ABD ve AB bölgeleri; ilk 100 GB ücretsizdir). AWS, ayrılan müşteriler için talep üzerine bu ücretten vazgeçer"
             }
           ],
           "timeline": {
@@ -9310,42 +8115,6 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam supports cross-platform migration between VMware, Hyper-V, and cloud providers via Instant Recovery.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto enables four-click cross-provider migration with continuous replication reducing migration windows to minutes.",
-              "url": "https://www.zerto.com/solutions/use-cases/migrations/"
-            },
-            {
-              "text": "Veeam uses incremental backup with Changed Block Tracking (CBT) to transfer only modified data blocks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRAs continuously replicate only changed data blocks at the hypervisor level in near-synchronous fashion.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam, farklı hipervizörlere ve bulutlara yedek tabanlı taşıma yoluyla uygulama verisiyle birlikte tam VM taşımasını sağlar.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto Move işlemi, otomatik onay ve geri alma dahil, tüm uygulama yığınlarını sıfır veri kaybıyla sorunsuz biçimde taşır.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Move_Operation.htm"
-            },
-            {
-              "text": "Zerto sürekli çoğaltma, gerçek zamanlı VM çoğaltması ve dakika düzeyinde geçişle neredeyse sıfır kesintili taşımayı sağlar.",
-              "url": "https://help.zerto.com/bundle/Admin.HV.HTML/page/Live_Migration.htm"
-            },
-            {
-              "text": "Veeam sürekli veri koruması, saniyeler öncesine ait kurtarma noktaları için VM'leri sürekli çoğaltır.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
               "text": "Rediacc canlı taşıma eğitimi, kaydedilen çalıştırma: çalışan 2 GB'lık bir repository başka bir makineye 20,5 sn kesintiyle taşındı.",
               "url": "https://www.rediacc.com/en/docs/tutorial-live-migration"
             }
@@ -9366,7 +8135,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc tüm veriyi standart Linux depolamasında tutar: özel biçim yoktur, bu yüzden dışa aktarma adımı yoktur. Taşımak için tüm sistemi değil, son kopyadan beri yalnızca değişiklikleri gönderir.",
+          "description": "Rediacc tüm veriyi standart Linux depolamasında tutar: özel biçim yoktur, bu yüzden dışa aktarma adımı yoktur. İlk kopya uygulamanın tamamını gönderir; sonrasında yalnızca değişiklikleri.",
           "traditionalLabel": "Tescilli format bağımlılığı",
           "rediaccLabel": "Rediacc (standart Linux depolama)",
           "rows": [
@@ -9379,16 +8148,12 @@
               "rediacc": "Standart dosya sistemi: format dönüştürme yok, herhangi bir Linux hedefi"
             },
             {
-              "traditional": "GB başına 0,09 $ veri çıkış ücreti, tüm sistem için ödenir",
-              "rediacc": "Aynı ücret, yalnızca değişiklikler için ödenir"
-            },
-            {
               "traditional": "Buluta özgü araçlar gerektirir: Terraform yeniden yazımları, API değişiklikleri",
               "rediacc": "Her Linux makinesinde aynı rdc komutları"
             },
             {
               "traditional": "Kubernetes cluster'ları yeni sağlayıcıda elle yeniden kurulur",
-              "rediacc": "Tek komut çalışan bir kümeyi verisiyle birlikte taşır"
+              "rediacc": "Tek komut çalışan bir kümeyi verisiyle birlikte aynı Ceph depolamasındaki başka bir makineye taşır"
             }
           ],
           "title": "Ayrılmanın neden mümkün kaldığı"
@@ -9402,36 +8167,9 @@
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Bir sonraki yamayı önce bir kopyada deneyin"
         },
-        "comparison": {
-          "title": "Zafiyet araçlarının karşılaştırması",
-          "description": "Tarayıcılar ve bağımlılık botları, okudukları her yayımlanmış CVE'yi kapsar ve dağıtımdan önce çalışır. Rediacc, çalışan konteynerleri küratörlü bültenlere göre denetler ve düzeltmeyi üretimin bir kopyasında dener.",
-          "capabilityLabel": "Yetenek",
-          "features": [
-            {
-              "name": "Bilinen zafiyetli sürümleri bulur",
-              "values": ["check", "check", "Yalnızca küratörlü bültenler"],
-              "refs": [4, 7, 0]
-            },
-            {
-              "name": "Düzeltmeyi pull request olarak açar",
-              "values": ["cross", "check", "Düzeltmeyi bir sohbette önerir"],
-              "refs": [4, 8, 0]
-            },
-            {
-              "name": "Dağıtımdan önce CI'da çalışır",
-              "values": ["check", "check", "cross"],
-              "refs": [5, 9, 0]
-            },
-            {
-              "name": "Şu an çalışan konteynerleri denetler",
-              "values": ["Trivy Operator ile", "cross", "rediacc"],
-              "refs": [6, 7, 0]
-            }
-          ]
-        },
         "hero": {
           "title": "Saldırganlar gelmeden güvenlik açıklarını düzeltin",
-          "line": "Hangi uygulamaların maruz kaldığını bulun, düzeltmeyi üretimin bir kopyasında deneyin, sonra gerçekten uygulayın."
+          "line": "Düzeltmeyi üretimin bir kopyasında deneyin, kendi testlerinizi çalıştırın, sonra gerçekten uygulayın."
         },
         "howItWorks": {
           "pipelineVisual": {
@@ -9576,30 +8314,6 @@
             {
               "text": "IBM Security, “Cost of a Data Breach Report,” Temmuz 2024. “2024'te veri ihlalinin küresel ortalama maliyeti 4,88 milyon USD'ye ulaştı.”",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Trivy; konteyner imajlarında, dosya sistemlerinde, Git repository'lerinde, VM imajlarında ve Kubernetes'te bilinen zafiyetleri (CVE), yanlış yapılandırmaları ve gizli anahtarları bulan bir güvenlik tarayıcısıdır.",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy, aralarında GitHub Actions'ın da bulunduğu CI platformlarıyla bütünleşir.",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy Operator, güvenlik sorunları için bir Kubernetes kümesini sürekli taramak üzere Trivy'den yararlanır.",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Dependabot uyarıları, GitHub bir bağımlılığı etkileyen bir bülten yayımladığında, repository'nin bağımlılık grafiğindeki zafiyetli bağımlılıkları işaretler.",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts"
-            },
-            {
-              "text": "Dependabot güvenlik güncellemeleri, zafiyetli bir bağımlılığı yamayı içeren en düşük sürüme güncelleyen bir pull request açar.",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
-            },
-            {
-              "text": "Dependabot'un açtığı pull request'ler, eylemleri çalıştıran iş akışlarını tetikleyebilir.",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
             }
           ]
         },
@@ -9618,7 +8332,7 @@
           }
         },
         "techDiff": {
-          "description": "Yamalamak, üretimle eşleşen bir hazırlık kopyası gerektirir ve hazırlık ortamı zamanla üretimden ayrışır. Rediacc, gerçek üretim kurulumunun bir kopyasını yapar. Yamayı kopyaya uygulayın ve gerçek veri ve ayarlara karşı test edin. Çalışırsa üretime dağıtın. Başarısız olursa kopyayı atın; üretim değişmedi.",
+          "description": "Yamalamak, üretimle eşleşen bir hazırlık kopyası gerektirir ve hazırlık ortamı zamanla üretimden ayrışır. Rediacc, gerçek üretim kurulumunun bir kopyasını yapar. Yamayı kopyaya uygulayın ve gerçek veri ve ayarlara karşı test edin. Çalışırsa üretime dağıtın. Başarısız olursa kopyayı atın; üretim değişmedi. Rediacc bir tarayıcının yerini almaz: zafiyetleri bulmak için yine bir tarayıcı gerekir.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -10539,7 +9253,7 @@
         ]
       },
       "watchOver": {
-        "alt": "Bir bulgusu kırmızı olan, izlenen bir depo listesi, önerilen bir düzeltmeyle bir sohbet açar; bir kişi telefonda onaylar ve depo bir onay işareti alır.",
+        "alt": "Bir bulgusu kırmızı olan, izlenen bir depo listesi, bir kişinin başlattığı bir sohbete götürür; bir kişi düzeltmeyi telefonda geçiş anahtarıyla onaylar ve depo bir onay işareti alır.",
         "legend": [
           {
             "tone": "failed",
@@ -10547,11 +9261,11 @@
           },
           {
             "tone": "progress",
-            "text": "Önerilen düzeltmeyle sohbet açıldı"
+            "text": "Vakanın sohbeti, bir kişi başlatır"
           },
           {
             "tone": "done",
-            "text": "Telefonda onaylandı, depo düzeltildi",
+            "text": "Geçiş anahtarıyla onaylandı, depo düzeltildi",
             "mark": "tick"
           }
         ]
@@ -10777,7 +9491,7 @@
         ]
       },
       "kubernetesClusterMobility": {
-        "alt": "Bir kümenin düğüm imajları ve birim imajları tek bir sette durur ve bu set bütün olarak ikinci bir kümeye taşınır; hedefte, setin taşımadan sonra çalışacağı kesikli çizgili boş bir yer vardır.",
+        "alt": "Bir kümenin düğüm imajları ve birim imajları tek bir sette durur ve bu set bütün olarak yeni bir makineye taşınır; hedefte, setin taşımadan sonra çalışacağı kesikli çizgili boş bir yer vardır.",
         "legend": [
           {
             "tone": "original",
@@ -10790,7 +9504,7 @@
           },
           {
             "tone": "original",
-            "text": "Hedef küme onu sonradan çalıştırır",
+            "text": "Yeni makine onu sonradan çalıştırır",
             "line": "dashed"
           }
         ]
@@ -11659,7 +10373,7 @@
         ]
       },
       "restoreMeasured": {
-        "alt": "Her biri bir GB'lık dört blokluk 4 GB'lık bir depo, depodan yeni bir sunucuya geri gelir; altta geri yükleme çubuğu on saniyede bir işaretli zaman ekseni boyunca ilerler ve 60 ile 70 işaretlerinin arasında, 63 saniyede biter; ardından gelen duraklama sağlık denetimlerinin beklenmesidir.",
+        "alt": "Her biri bir GB'lık dört blokluk 4 GB'lık bir repository, depodan bir sunucuya geri gelir; altta, 20 saniyede bir işaretli zaman ekseni boyunca iki geri yükleme çubuğu ilerler: biri 1 dakika 47 saniyede, diğeri 2 dakika 40 saniyede biter; ardından gelen duraklama sağlık kontrollerinin beklenmesidir.",
         "legend": [
           {
             "tone": "muted",
@@ -11667,7 +10381,7 @@
           },
           {
             "tone": "progress",
-            "text": "63 saniyede geri yüklendi; işaretler 10 sn'de bir"
+            "text": "Yaklaşık 2-3 dakika; işaretler 20 sn'de bir"
           },
           {
             "tone": "waiting",
@@ -12011,7 +10725,7 @@
         ]
       },
       "findingCase": {
-        "alt": "Çalışan bir kapsayıcıdaki bulgu kendi vaka penceresini açar ve içindeki önerilen düzeltme bekliyor olarak işaretlenir.",
+        "alt": "Çalışan bir konteynerdeki bulgu bir vaka penceresine götürür ve içindeki düzeltme bekliyor olarak işaretlenir.",
         "legend": [
           {
             "tone": "failed",
@@ -12020,12 +10734,12 @@
           },
           {
             "tone": "muted",
-            "text": "Önerilen düzeltmesiyle kendi vakası",
+            "text": "Güvenlik uyarısının vakası, sohbetiyle birlikte",
             "mark": "window"
           },
           {
             "tone": "waiting",
-            "text": "Düzeltme bir kişinin incelemesini bekler",
+            "text": "Bir düzeltme bir kişinin onayını bekler",
             "mark": "pause"
           }
         ]
@@ -12350,6 +11064,19 @@
             "text": "Tek ajanı ya da hepsini iptal edin: sonraki çağrı reddedilir"
           }
         ]
+      },
+      "accountOnYourServer": {
+        "alt": "Tek bir çerçevenin, yani kendi ağınızın içinde, hesap sunucusu web portalının yanında durur ve altındaki üç uygulama makinesine bağlıdır.",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "Kendi ağınız"
+          },
+          {
+            "tone": "original",
+            "text": "Hesap sunucusu, portal ve uygulama makineleri"
+          }
+        ]
       }
     },
     "shell": {
@@ -12385,7 +11112,7 @@
         "verifyBackup": "Dün geceki yedeğin geri yüklendiğini kanıtla",
         "restoreElsewhere": "shop'u Paris'te ayağa kaldır",
         "failoverDrill": "Yedek makinede geri yükleme tatbikatı yap",
-        "moveCluster": "Üretim kümesini Amsterdam'a taşı",
+        "moveCluster": "prod kümesini server-2'ye taşı",
         "migrateEncrypted": "accounting deposunu Helsinki'ye taşı",
         "auditVerify": "Denetim günlüğünün değiştirilmediğini kanıtla",
         "configWhere": "Yapılandırmamız nerede tutuluyor?",
@@ -12617,7 +11344,7 @@
       },
       "watchOver": {
         "heading": "Sorunları ilk bulan bir nöbetçi",
-        "body": "Bilinen, istismar edilen CVE'leri kontrol eder, her bulgu için bir sohbet açar, çözüm önerir ve onayınızı bekler. Anlık bildirimler sizi haberdar eder."
+        "body": "Yayımlanan bir güvenlik uyarısı, ilgilendirdiği her ekip için bir vaka açar ve anlık bir bildirim sizi haberdar edebilir. Tek tıklama yapay zekâyı vaka üzerinde başlatır ve her değişiklikten önce sorar."
       }
     },
     "cta": {
@@ -12753,7 +11480,74 @@
       "coolifyClone": "Bir uygulama, hizmet veya veritabanı, istek üzerine adlandırılmış birimlerle aynı Coolify'ın başka bir sunucusuna klonlanabilir. Verileri kopyalanırken durur. Bind mount'lar kopyalanmaz.",
       "forgeMove": "Ubuntu 24.04 kullanan bir DigitalOcean sunucusunun tamamı Laravel VPS'e taşınabilir. Diğer taşımalar için Forge yeni bir sunucu kurup siteleri taşımayı önerir. Tek bir site için bir komut bulamadık.",
       "ploiClone": "Pro ve Unlimited planlarında başka bir sunucuya site klonu. Veritabanları ikinci bir adımda klonlanır; WordPress sitelerinde aynı adımda.",
-      "deployByCommand": "Dağıtım, çalıştırdığınız bir komut veya kendi pipeline'ınızdaki bir adımdır."
+      "deployByCommand": "Dağıtım, çalıştırdığınız bir komut veya kendi pipeline'ınızdaki bir adımdır.",
+      "fasterWithPrebuilds": "Önceden derlemelerle daha hızlı",
+      "githubStorage": "GitHub depolaması, var olduğu sürece",
+      "fromDevContainer": "Bir geliştirme konteynerinden oluşturulur",
+      "yourServers": "Kendi sunucularınız",
+      "fromTemplate": "Bir şablondan oluşturulur",
+      "oneCustomersBuilds": "Bir müşterinin derlemelerinde yaklaşık {{seconds}} sn",
+      "fromCode": "Koddan oluşturulur",
+      "railwayHosted": "Railway'in barındırılan platformu",
+      "railwayPlatform": "Railway'in platformu",
+      "minutes": "Dakikalar",
+      "onNeonOnly": "Yalnızca Neon'da çalışanlar",
+      "aboutSeconds": "Yaklaşık {{seconds}} sn",
+      "scheduledSureBackup": "Zamanlanmış (SureBackup)",
+      "externalKeys": "Harici anahtar hizmeti",
+      "scheduledRecoveryPlans": "Zamanlanmış (kurtarma planları)",
+      "perSchedule": "Zamanlamaya göre",
+      "secondsJournal": "Saniyeler (günlük)",
+      "continuous": "Sürekli",
+      "scriptedApi": "Betikle, API'si üzerinden",
+      "liveProduction": "Güvenlik önlemleriyle canlı ortam",
+      "yourNetwork": "Ağınız, güvenli varsayılanlarla",
+      "awsEuDatacenters": "AB'deki AWS veri merkezleri",
+      "cloudServiceOnly": "Hayır: bir ağ üzerinden kullanılan bulut hizmeti",
+      "keepitRegions": "Seçtiğiniz bölgede; ikisi AB'de",
+      "managedClusters": "Yönettiği kümeler",
+      "cephVolumesOnly": "Yalnızca Ceph birimleri",
+      "institutionMachines": "Kurumun makineleri",
+      "institutionWithSupport": "Kurum, ücretli destekle",
+      "noneOnProductPage": "Ürün sayfasında yok",
+      "coderReadyTime": "Hızlı başlangıç kılavuzunda {{from}} ile {{to}} sn, önceden derlemelerle daha hızlı (Premium)",
+      "vercelCopiesData": "Neon gibi bir veritabanı entegrasyonuyla",
+      "vercelOwnServers": "Yalnızca fonksiyonlar, AWS hesabınızda (Enterprise)",
+      "vercelEnvironmentHost": "Vercel'in ağı, fonksiyonlar AWS hesabınızda da (Enterprise)",
+      "railwayReadyTime": "Derleme {{buildFrom}} ile {{buildTo}} dk veya daha uzun, dağıtım {{deployFrom}} sn ile {{deployTo}} dk",
+      "delphixCopiesApp": "Uygulama dosyaları ve Oracle E-Business Suite",
+      "delphixAppAndDataTogether": "Oracle E-Business Suite, birbiriyle eşleşen kopyalar olarak",
+      "delphixAnyDatabase": "Listesindekiler, diğerleri sizin geliştirdiğiniz bir eklentiyle",
+      "veeamNewestPoint": "Saniyeler ile dakikalar, VMware'e sürekli korumayla",
+      "veeamContinuousReplication": "Sürekli, VMware'e (CDP)",
+      "veeamAuditReports": "Enterprise Manager veya Veeam ONE ile (Advanced ve Premium)",
+      "veeamCustomerKeys": "Kendi parolanız veya harici anahtar hizmeti (Advanced ve Premium)",
+      "veeamKeyRotation": "Yeni bir parolayla veya harici anahtar hizmetiyle (Advanced ve Premium)",
+      "veeamEncryptsInTransit": "Genel ağlar arasında varsayılan olarak, özel ağlarda kuralla",
+      "rubrikRestoreTime": "Satıcının örneğinde {{minutes}} dakikanın altında ({{terabytes}} TB'lık VMware VM)",
+      "rubrikNewestPoint": "İlke zamanlamasına göre, CDP ile her an (VMware)",
+      "rubrikConvertsVms": "AWS veya Azure'a",
+      "commvaultRestoreTime": "Yedekten süre belirtilmemiş, sıcak yedek siteyle sıfıra yakın (Gold ve Platinum)",
+      "commvaultNewestPoint": "Zamanlamaya göre, HPE Zerto ile sürekli",
+      "commvaultScheduledRestoreTests": "Zamanlanmış yedek doğrulama (Gold ve Platinum)",
+      "druvaLockedBackups": "Data Lock ile (Enterprise ve Elite)",
+      "druvaStartFromBackup": "VMware, yerel bir TurboTier'dan (Enterprise ve Elite)",
+      "druvaRestoreTime": "{{minutes}} dakikanın altında, yerel TurboTier'da VMware (Enterprise ve Elite)",
+      "druvaCopiesAcrossClouds": "Genel bulut iş yükleri için (Enterprise ve Elite)",
+      "druvaScheduledRestoreTests": "VMware ve Microsoft 365 en sık üç ayda bir (Premium Security), AWS kendi zamanlamanızla (Enterprise ve Elite)",
+      "druvaCustomerKeys": "İş yüküne göre kendi AWS veya Azure anahtar hizmetiniz",
+      "druvaKeyRotation": "Amazon S3, uç nokta ve SaaS uygulaması yedekleri için",
+      "awsSovereignCloudInstitutionLocation": "Almanya'nın Brandenburg eyaletindeki bir AWS bölgesi ve kurumun sahasındaki Outposts rafları",
+      "awsSovereignCloudOperatedForCustomer": "Platform; kendi makinelerini kurum yamalar",
+      "awsSovereignCloudCertifications": "SOC 2 ve C5 (Type 1), yedi ISO",
+      "keepitNoUsParent": "Yıllık raporuna göre Danimarkalı ana şirket",
+      "veleroMovesCluster": "Yedekleme ve geri yükleme",
+      "kastenMovesCluster": "Uygulamalar ve küme genelindeki kaynaklar, dışa ve içe aktarımla",
+      "clusterApiMovesCluster": "Yalnızca yönetim kayıtları",
+      "proxmoxVeOfflineInstall": "✓ Abonelik anahtarları bir ortamla içeri taşınır, Proxmox Offline Mirror aboneliğiyle",
+      "veeamComplianceReports": "Veeam ONE ile (Advanced ve Premium)",
+      "druvaComplianceReports": "Sensitive Data Governance eklentisiyle (uç nokta ve Microsoft 365 dosyaları)",
+      "ebsFirstReads": "AWS EBS anlık görüntüsü: hızlı başlangıç için ödeme yapılmazsa ilk okumalar yavaştır"
     },
     "items": {
       "snapshots": "Anlık görüntüler",
@@ -12799,7 +11593,177 @@
       "ownUseOnly": "Yalnızca kendi kullanımınız içindir, başkalarına hizmet vermek için değil.",
       "awsBackupCharges": "Asgari ücret ve kurulum ücreti yoktur. Bir EC2 diskinin tamamını ılık depolamadan geri yüklemek ücretsizdir. Ondan tek tek dosya geri yüklemek GB başına {{amount}} tutar. Diğer bazı hizmetlerin geri yüklemeleri ücretlidir.",
       "pricePerMachine": "Her makine için de ücret alınır.",
-      "ploiFree": "Bir site ve ayda {{deployments}} dağıtım."
+      "ploiFree": "Bir site ve ayda {{deployments}} dağıtım.",
+      "rediaccHosts": "Kendinizinkileri çalıştırmadığınız sürece hesap sunucusunu ve yedek deposunu Rediacc barındırır."
+    },
+    "statements": {
+      "codespacesHosted": "Her codespace bir repository'den oluşturulur ve GitHub tarafından bir sanal makinedeki konteynerde barındırılır.",
+      "codespacesDevContainer": "GitHub, her codespace'i repository'nin geliştirme konteyneri yapılandırmasından, repository'de böyle bir yapılandırma yoksa varsayılan bir imajdan oluşturur.",
+      "codespacesPrebuilds": "Codespaces önceden derlemeleri, kaynak kodu, eklentileri ve bağımlılıkları önceden hazırlayarak codespace oluşturmayı belirgin biçimde hızlandırır.",
+      "codespacesDeletion": "Durdurulmuş codespace'ler, yapılandırılabilir bir saklama süresinden (0-30 gün, varsayılan 30) sonra otomatik olarak silinir.",
+      "codespacesBilling": "GitHub Codespaces, bir codespace'in etkin olduğu süre için işlem gücünü, var olduğu sürece kapladığı disk alanı için depolamayı faturalar.",
+      "coderTemplates": "Coder şablonları Terraform ile yazılır ve tüm Coder çalışma alanlarının üzerinde çalıştığı altyapıyı tanımlar.",
+      "coderSelfHosted": "Coder, müşterinin denetimindeki altyapıda çalışan, müşterinin kendisinin barındırdığı bir platformdur.",
+      "coderPrebuilds": "Coder'ın bir Premium özelliği olan önceden derlenmiş çalışma alanları, hazır çalışma alanlarından oluşan bir havuz tutar; bu da yeni bir çalışma alanı için bekleme süresini kısaltır.",
+      "coderAutostop": "Coder otomatik durdurma, bir çalışma alanını belirli sayıda saat sonra durdurur; hareketsizlik (Premium özellik) ise uzun süre kullanılmayan çalışma alanlarını siler.",
+      "vercelPreviews": "Vercel, canlı ortam dalı dışındaki bir dala yapılan her push ve her pull request için kendi URL'si olan bir önizleme dağıtımı oluşturur.",
+      "vercelBuilt": "Vercel, bir dala veya pull request'e yapılan her push'ta koddan bir önizleme dağıtımı derler.",
+      "vercelNeon": "Neon gibi bir veritabanı entegrasyonuyla her Vercel önizleme dağıtımı, veritabanının yazarken kopyalama (copy-on-write) yöntemiyle oluşturulan bir dalını alır.",
+      "vercelBuildTime": "Bir Vercel müşterisi, ortalama derleme süresi yaklaşık {{seconds}} saniye olan, günde yaklaşık 600 önizleme dağıtımı bildiriyor.",
+      "vercelNetwork": "Vercel, önizlemeleri ve canlı ortamı kendi işlem altyapısında ve içerik dağıtım ağında çalıştırır.",
+      "railwayPrEnvironments": "Railway PR ortamları bir pull request açıldığında oluşturulur ve birleştirilir birleştirilmez veya kapatılınca silinir.",
+      "railwayBuilds": "Railway, kaynağı değiştiğinde bir hizmeti otomatik olarak derler ve paketler.",
+      "delphixMinutes": "Delphix, terabayt boyutundaki veritabanlarının sanal kopyalarını okuma ve yazma erişimiyle dakikalar içinde sunar.",
+      "delphixEngines": "Delphix'in listesinde, diğerlerinin yanı sıra Oracle, SQL Server, IBM Db2, PostgreSQL, MySQL, SAP HANA, MongoDB, Cassandra ve Couchbase yer alır.",
+      "neonBranches": "Neon dalları, yazmalar ayrışana kadar sayfaları üst dalla paylaşan yazarken kopyalama (copy-on-write) klonlarıdır.",
+      "neonOneSecond": "Neon dal oluşturma, veritabanı boyutundan bağımsız olarak yaklaşık {{seconds}} saniye sürer.",
+      "neonServices": "Bir Neon dalı, nesne depolamasını ve Neon'da çalışan fonksiyonları da beraberinde taşır.",
+      "veeamImmutability": "Veeam; güçlendirilmiş bir depoda (hardened repository), nesne depolamasında ve desteklenen yedekleme cihazlarında yedekleri değiştirmeye ve silmeye karşı kilitleyebilir.",
+      "veeamSureBackup": "Veeam SureBackup, makineleri yalıtılmış bir ortamda doğrudan yedeklerinden çalıştırır ve canlı uygulamaları test eder.",
+      "veeamPlatforms": "Veeam Backup & Replication 13 User Guide, Workloads: korunan platformlar arasında Microsoft Hyper-V, VMware vSphere ve Microsoft Windows bilgisayarları yer alır.",
+      "veeamConversion": "Veeam, makine yedeklerini VMware, Hyper-V ve diğer hipervizörlere veya Azure, Amazon EC2 ve Google Compute Engine gibi ortamlarda bulut makineleri olarak geri yükler.",
+      "veeamMinutes": "Veeam Instant Recovery, bir makineyi dakikalar içinde doğrudan yedeğinden çalıştırır; üretim depolamasına taşınana kadar hız sınırlıdır.",
+      "veeamSelfHosted": "Veeam Backup & Replication, müşterinin kurduğu bir yedekleme sunucusunda, Linux (Veeam Software Appliance) veya Windows üzerinde çalışır.",
+      "veeamWholeVm": "Veeam SureBackup, yedeklenen VM'leri işletim sistemi dahil yalıtılmış bir Virtual Lab içinde başlatır.",
+      "veeamRestorePoints": "Veeam, bir makineyi sakladığı herhangi bir geri yükleme noktasından kurtarabilir.",
+      "veeamCdp": "Veeam sürekli veri koruması, VMware makinelerinin ayara bağlı olarak saniyeler veya dakikalar öncesine ait kopyalarını tutar.",
+      "veeamChangedBlocks": "Veeam yalnızca değişen veri bloklarını aktarmak için Değişen Blok İzlemesi (CBT) ile artımlı yedekleme kullanır.",
+      "veeamFullStack": "Veeam, bir makinenin tamamını üzerinde kurulu her şeyle birlikte başka bir hipervizöre veya bir buluta geri yükler.",
+      "veeamGfs": "Veeam, olağan işlerinin geri yükleme noktalarının yanı sıra tam yedekleri belirlenen sayıda hafta, ay veya yıl boyunca saklar.",
+      "veeamAudit": "Veeam ONE'da, yedekleme altyapısını hangi kullanıcının değiştirdiğini gösteren hazır bir denetim raporu vardır.",
+      "veeamVerificationReport": "Veeam, her SureBackup işine ilişkin istatistikler içeren bir rapor oluşturabilir.",
+      "veeamScheduled": "Veeam SureBackup işleri kurtarılabilirliği otomatik olarak doğrular ve zamanlanmış olarak çalışabilir.",
+      "veeamCloudToVmware": "Veeam, Amazon EC2, Microsoft Azure ve Google Cloud makinelerinin yedeklerini VMware vSphere üzerinde başlatabilir; bunu test amacıyla da yapabilir.",
+      "veeamIntegrity": "Bir Veeam SureBackup işi, makineyi başlatmadan yedeğin bütünlüğünü denetleyebilir.",
+      "veeamKms": "Harici bir anahtar yönetim sisteminin anahtarlarını Veeam değil, o sistem yönetir ve rotasyonunu yapar.",
+      "veeamAtRest": "Veeam, yedek dosyalarını ve yapılandırma veritabanındaki verileri şifreleyebilir.",
+      "veeamInTransit": "Veeam, genel ağlar arasındaki yedekleme trafiğini varsayılan olarak şifreler; özel ağlarda bunun için bir yönetici kural tanımlar.",
+      "rubrikClusters": "Rubrik kümeleri, müşterinin kendi tesisinde veya bulutta bulunan fiziksel ya da sanal makinelerdir.",
+      "rubrikImmutable": "Rubrik Atlas dosya sistemi, tüm yedek verisini değiştirilemeyen ve silinemeyen, özel, yalnızca ekleme yapılabilen değiştirilemez bir biçimde saklar.",
+      "rubrikLiveMount": "Rubrik Live Mount, asıl makine çalışmaya devam ederken bir anlık görüntüden ikinci bir sanal makine başlatır.",
+      "rubrikTwoMinutes": "Rubrik, Live Mount örneği olarak {{minutes}} dakikadan kısa sürede başlatılan {{terabytes}} TB'lık bir sanal makine veriyor.",
+      "rubrikAnyPoint": "Rubrik, bir sanal makineyi sakladığı herhangi bir andan başlatabilir.",
+      "rubrikSla": "Bir Rubrik SLA Domain, anlık görüntülerin ne sıklıkla alınacağını ve saatlikten yıllığa kadar kopyaların ne kadar süre saklanacağını belirler.",
+      "rubrikCloudOn": "Rubrik CloudOn, bir veri merkezindeki sanal makine yedeklerini AWS veya Azure'da makinelere dönüştürür.",
+      "rubrikReports": "Rubrik, şablonlardan raporlar oluşturur ve bunları zamanlanmış olarak e-postayla gönderebilir.",
+      "rubrikActivity": "Rubrik tüm kullanıcı etkinliğini kaydeder ve yöneticilerin erişimine sunar.",
+      "rubrikChecksums": "Rubrik, saklanan tüm veride yerleşik sağlama toplamları bulunan Atlas dosya sistemi aracılığıyla veri bütünlüğünü otomatik olarak doğrular.",
+      "rubrikWebhooks": "Rubrik, olaylarını webhook ile başka sistemlere gönderebilir.",
+      "rubrikScheduled": "Rubrik'in Nutanix veri sayfası, kurtarmaların test veya denetim amacıyla zamanlanmış olarak çalıştırılabileceğini ve her çalıştırma için bir rapor oluşturulduğunu belirtiyor.",
+      "rubrikKeys": "Rubrik, şifreleme anahtarlarını KMIP üzerinden harici bir anahtar yöneticisinde tutabilir ve kullanıcıların bunların rotasyonunu yapmasına olanak tanır.",
+      "rubrikEncryption": "Rubrik, bu seçenek açıldığında saklanan verileri şifreler ve verileri TLS 1.2 üzerinden gönderir.",
+      "commvaultServers": "Müşteriler Commvault CommServe sunucusunu Windows veya Linux üzerine kendileri kurabilir.",
+      "commvaultWorm": "Bir disk depolamasında Commvault uyumluluk kilidi kullanıldığında yedekler erken silinemez ve saklama süreleri kısaltılamaz.",
+      "commvaultLiveMount": "Commvault Live Mount, bir sanal makineyi kısa süreli kullanım için doğrudan saklanan yedeğinden çalıştırır.",
+      "commvaultCleanroom": "Commvault Cleanroom Recovery, sanal makineleri yalıtılmış bir kurtarma ortamında kurtarır.",
+      "commvaultPlans": "Bir Commvault planındaki yedekleme işlerinin ne sıklıkla çalıştığı, planın kurtarma noktasını belirler.",
+      "commvaultRetention": "Commvault'un uzatılmış saklama kuralları haftalık, aylık ve yıllık tam yedekleri daha uzun süre tutar.",
+      "commvaultConversion": "Commvault hipervizörler arası geri yüklemeleri, VM'leri VMware, Hyper-V, AWS, Azure, GCP ve daha fazlası arasında dönüştürür.",
+      "commvaultAudit": "Commvault Audit Trail Report, kullanıcıların gerçekleştirdiği işlemleri önem düzeyine göre gösterir.",
+      "commvaultScheduled": "Commvault, VMware sanal makinelerini zamanlanmış olarak yedeklerinden başlatabilir ve uygulamayı denetleyen bir betik çalıştırabilir.",
+      "commvaultKeys": "Commvault, şifreleme anahtarlarını üçüncü taraf bir anahtar yönetim sunucusuyla koruyabilir.",
+      "commvaultRotation": "Bir Commvault iş akışı, ana şifreleme anahtarlarının rotasyonunu bir kez veya belirlenen aralıklarla yapar.",
+      "commvaultAtRest": "Commvault, yedek verileri için donanım hızlandırmalı AES-NI desteğiyle, bekleyen verilerde AES-256 şifrelemeyi destekler.",
+      "commvaultInTransit": "Commvault, bileşenleri arasındaki ağ trafiğini şifreleyebilir.",
+      "druvaSaas": "Druva tam yönetilen bir SaaS ürünüdür: yedekler Druva bulutunda tutulur.",
+      "druvaImmutable": "Druva Data Lock ile kilitli kurtarma noktalarını kimse silemez veya değiştiremez; varsayılan olarak Enterprise ve Elite sürümleriyle gelir.",
+      "druvaInstantRestore": "Druva Instant Restore, VMware sanal makinelerini boyutlarına bağlı olarak Druva'nın Linux TurboTier'ından {{minutes}} dakikadan kısa sürede başlatır.",
+      "druvaRecoveryPoints": "Druva, bir Hyper-V sanal makinesini geri yüklemek için sıcak, ılık ve soğuk kurtarma noktaları sunar.",
+      "druvaPolicy": "VMware için bir Druva ilkesi saatlik, günlük veya haftalık yedek alır ve günlük, haftalık, aylık ve yıllık kurtarma noktaları saklar.",
+      "druvaAudit": "Druva her yönetici işlemini ad ve zaman bilgisiyle kaydeder, bu kaydı üç yıl saklar ve denetim raporları oluşturur.",
+      "druvaClouds": "Druva, verileri AWS veya Microsoft Azure üzerindeki kendi bulutuna yedekler.",
+      "druvaIncremental": "İlk tam yedekten sonra Druva yalnızca değişen blokları gönderir.",
+      "druvaScans": "Druva, saklanan yedekleri bozulmaya ve yetkisiz değişikliklere karşı düzenli olarak tarar.",
+      "druvaAlerts": "Druva, bir yedekleme işi başarısız olduğunda uyarı verir ve abone olan yöneticilere e-posta gönderir.",
+      "druvaScheduled": "Druva, plan başına en fazla 10 VMware makinesinin ve Microsoft 365 verilerinin kurtarılmasını üç ayda bir, altı ayda bir veya yılda bir test edebilir.",
+      "druvaKeys": "Druva Enterprise Key Management (BYOK), müşterilerin yedek verilerini şifrelemek için kendi AWS KMS anahtarlarını kullanmasına olanak tanır.",
+      "druvaRotation": "Druva, müşterilerin Amazon S3 yedeklerini şifreleyen anahtarı yenisiyle değiştirmesine olanak tanır.",
+      "druvaAtRest": "Druva, bekleyen tüm verileri her müşteriye özgü Data Encryption Keys kullanarak AES-256 ile şifreler.",
+      "druvaInTransit": "Druva, verileri müşterinin ortamı ile Druva bulutu arasındaki yolda TLS ile şifreler.",
+      "zertoSelfHosted": "Her sitede, hem korunan hem de kurtarma sitesinde, müşterinin sanal ortamında bir Zerto Virtual Manager çalışır.",
+      "zertoSandbox": "Bir Zerto yük devretme testi, çoğaltma sürerken ayrı bir test ağındaki korumalı alanda (sandbox) test makineleri oluşturur.",
+      "zertoMinutes": "HPE, Zerto için saniyeler düzeyinde kurtarma noktaları ve dakikalar düzeyinde kurtarma süreleri belirtiyor.",
+      "zertoJournal": "Zerto, her makinenin günlüğüne birkaç saniyede bir denetim noktası yazar.",
+      "zertoEveryWrite": "Zerto, korunan bir makinenin her yazma işlemini kopyalar ve kurtarma sitesine gönderir.",
+      "zertoAws": "Zerto, VMware sanal makinelerini AWS'deki bir kurtarma sitesine doğru koruyabilir.",
+      "zertoGroups": "Zerto, bir uygulamanın makinelerini bir grup olarak birlikte korur, taşır ve kurtarır.",
+      "zertoReports": "Zerto Recovery Reports, her yük devretme testini, taşımayı ve yük devretmeyi adımları, süresi ve sonucuyla listeler.",
+      "zertoApi": "Zerto'nun, kurtarma işlevlerinin bir kısmını betiklere eklemek için bir API'si ve PowerShell cmdlet'leri vardır.",
+      "penteraAttacks": "Pentera Core, iç ağlara yönelik saldırıları çalıştırmak ve uyarlamak için yapay zekâ kullanır.",
+      "penteraProduction": "Pentera Core, testleri canlı üretim ortamlarında, müşterinin denetlediği sınırlar, hız kısıtlaması ve acil durdurma ile çalıştırır.",
+      "penteraContinuous": "Pentera, otomatik sızma testlerini talep üzerine veya zamanlanmış olarak çalıştırır.",
+      "nodezeroExploits": "NodeZero bir ağ içinde ilerler, zayıflıkları bir saldırganın yapacağı gibi zincirler ve sonra güvenle istismar eder.",
+      "nodezeroSafe": "NodeZero, güvenli yürütme için tasarlanmış varsayılanlarla, kimlik bilgisiyle veya kimlik bilgisi olmadan her ağdan test yapar.",
+      "nodezeroDaily": "NodeZero sızma testleri, sürekli risk değerlendirmesi için her gün çalışacak şekilde zamanlanabilir.",
+      "awsSovereignOperator": "AWS, AWS European Sovereign Cloud'u işletmek için üç Alman iştiraki bulunan bir Alman ana şirketi kurdu.",
+      "awsSovereignEu": "AWS European Sovereign Cloud, AB'de bulunan bulut altyapısı üzerinde çalışır.",
+      "awsSovereignRegion": "AWS European Sovereign Cloud: Almanya'nın Brandenburg eyaletindeki ilk bölge; AB mukimleri tarafından, bir ana şirket ve üç Alman iştiraki (GmbH) çatısı altında işletilir; AB içinde yönetilen, işletilen ve güvenliği sağlanan, tam bir hizmet portföyüne sahip bir bulut.",
+      "awsSovereignCertifications": "AWS, AWS European Sovereign Cloud için ikisi de Type 1 olan SOC 2 ve C5 raporlarını ve yedi ISO sertifikasını bildiriyor.",
+      "keepitRegions": "Keepit, yedekleri müşterinin seçtiği bölgede saklar; AB'deki bölgeleri Danimarka ve Almanya'dır.",
+      "keepitServices": "Keepit A/S, Kopenhag. Microsoft 365, Salesforce ve Google Workspace için SaaS yedekleme.",
+      "veleroBackups": "Velero, Kubernetes küme kaynaklarını ve kalıcı birimleri yedekler ve bir kümeye geri yükler.",
+      "veleroMigration": "Velero, bir kümeyi yedeğini, yedeklenen verilerle birlikte, başka bir kümeye geri yükleyerek taşır.",
+      "kastenBackups": "Veeam Kasten, Kubernetes uygulamalarını verileriyle birlikte yedekler ve geri yükler.",
+      "kastenMigration": "Veeam Kasten uygulamaları kümeler arasında taşır: bir geri yükleme noktasını dışa aktarır ve hedef kümeye içe aktarır.",
+      "clusterApiManages": "Cluster API, oluşturup sağladığı Kubernetes kümelerinin yaşam döngüsünü yönetir.",
+      "clusterApiMove": "clusterctl move komutu, iş yükü kümelerini tanımlayan Cluster API nesnelerini bir yönetim kümesinden diğerine taşır.",
+      "rbdMirroring": "Ceph RBD yansıtma, blok aygıt imajlarını iki Ceph kümesi arasında kopyalar.",
+      "proxmoxVe": "Proxmox VE (Proxmox Server Solutions GmbH): Windows ve Linux için KVM sanal makineleri ile Linux konteynerleri sunan, ticari destekli açık kaynaklı bir sunucu yönetim platformu; ürün sayfası herhangi bir güvenlik sertifikası belirtmez.",
+      "proxmoxOfflineKeys": "Proxmox Offline Mirror, internet erişimi olmayan sistemlerin abonelik anahtarlarını yönetir ve bunları bir ortamla oraya taşır; aracın kendisi de ayrı bir abonelik anahtarı gerektirir.",
+      "s3Egress": "AWS fiyat listesi: Amazon S3'ten internete giden veri aktarımı, aylık ilk 10 TB.",
+      "ebsFirstReads": "Amazon EBS anlık görüntüsünden oluşturulan bir birim, verileri yüklenene kadar daha yavaş olabilir; ücretli bir seçenek bunu önler.",
+      "coderQuickstart": "Coder'ın hızlı başlangıç kılavuzu, çoğu modern bilgisayarda yeni bir çalışma alanı için {{from}} ile {{to}} saniye veriyor.",
+      "vercelByoc": "Enterprise planında Vercel Functions müşterinin kendi AWS hesabında çalışabilir; istekleri yönlendirmeyi ve statik dosyaları sunmayı yine Vercel yapar.",
+      "railwayServerless": "Serverless açıkken Railway, bir hizmeti son giden trafiğinden 5 ila 10 dakika sonra uyku moduna alır.",
+      "railwayPrCosts": "Bir Railway PR ortamının hizmetleri, diğer tüm ortamlarınki gibi CPU, bellek, birim depolaması ve çıkış trafiği (egress) için faturalanır.",
+      "railwayInfrastructure": "Railway dokümantasyonu, tüm hizmetlerin Railway'in sahip olduğu altyapıda çalıştığını belirtiyor.",
+      "railwayByoc": "Railway'in fiyatlandırma sayfası “Bring your own cloud” seçeneğini Enterprise altında listeler.",
+      "railwayDurations": "Railway, derleme için {{buildFrom}} ile {{buildTo}} dakika veya daha uzun, dağıtım için {{deployFrom}} saniye ile {{deployTo}} dakika arasında tipik süreler veriyor.",
+      "delphixCopies": "Bir veritabanının Delphix kopyaları aslı gibi okunup yazılabilir ve onun depolamasının küçük bir bölümünü kullanır; verilerin maskelenmesi isteğe bağlıdır.",
+      "delphixFiles": "Delphix, tek bir dizinden Oracle E-Business Suite gibi bir uygulamanın kök dizinine kadar dosyaların da sanal kopyalarını oluşturabilir.",
+      "delphixEbs": "Delphix, bir Oracle E-Business Suite'i veritabanının ve uygulamasının ayrı kopyalarından hazırlar; bu kopyaların ait olduğu anların eşleşmesi gerekir.",
+      "veeamEditions": "Veeam'in özellik listesi: SureBackup, yalıtılmış laboratuvar, sürekli veri koruması ve Veeam Data Cloud Vault dışındaki nesne depolamasında yedek kilitleme için Foundation sürümü veya üstü gerekir.",
+      "veeamBackupCopy": "Veeam backup copy işleri, bir yedeğin ek kopyalarını başka yerlerde, örneğin bulutta saklar.",
+      "veeamUniversalCdp": "Veeam Universal CDP, Windows ve Linux makinelerini sürekli olarak bir VMware ana bilgisayarına veya kümesine çoğaltır.",
+      "veeamPasswordKeys": "Veeam, yedekleri müşterinin belirlediği bir paroladan üretilen anahtarlarla veya harici bir anahtar yönetim sisteminin anahtarlarıyla şifreler.",
+      "veeamKmsEditions": "Harici bir anahtar yönetim sistemiyle şifreleme için Veeam'in Advanced veya Premium sürümü gerekir.",
+      "veeamNewPasswords": "Veeam'de gerektiği sıklıkta yeni şifreleme parolaları oluşturulabilir.",
+      "veeamEnterpriseManager": "Veeam Backup Enterprise Manager, kullanıcı etkinliği kayıtlarını içeren denetim raporlarını dışa aktarır.",
+      "veeamOneEditions": "Veeam ONE, Veeam'in Advanced ve Premium sürümleriyle birlikte gelir.",
+      "veeamEvents": "Veeam Backup & Replication, her sürümde kullanıcı işlemlerini ve yedekleme etkinliğini olay olarak kaydeder.",
+      "veeamEventUser": "Bir Veeam olayı, işlemi gerçekleştiren kullanıcının adını belirtir.",
+      "veeamJobEmail": "Veeam Backup & Replication, işlerinin sonuçlarını e-postayla gönderebilir.",
+      "rubrikCdp": "Sürekli veri korumasıyla Rubrik, bir VMware sanal makinesini yalnızca bir anlık görüntüye değil, herhangi bir ana döndürebilir.",
+      "rubrikUserAudit": "Rubrik'teki her kullanıcı denetim kaydı; kullanıcıyı, IP adresini, zamanı ve nesneyi içerir.",
+      "commvaultRestoreDate": "Commvault'ta bir sanal makine, seçilen tarihin yedeğinden geri yüklenir.",
+      "commvaultZerto": "Commvault, sanal makinelerin sürekli çoğaltılması için ayrı bir ürün olan HPE Zerto'yu entegre eder.",
+      "commvaultHotSite": "Commvault, bir kopyayı hazırda tutan sıcak site kurtarmasıyla sıfıra yakın kurtarma süreleri belirtiyor.",
+      "commvaultAuditTrail": "Commvault denetim izi, her işlemi gerçekleştiren kullanıcıyı ve zamanı belirtir.",
+      "commvaultVerification": "Commvault veri doğrulama işleri, depolamadaki yedekleri saklanan sağlama toplamlarına göre, istenirse zamanlanmış olarak denetler.",
+      "commvaultAlerts": "Commvault'ta, tamamlanamayan veya başlayamayan bir yedekleme işi için hazır bir uyarı vardır.",
+      "druvaTurboTier": "TurboTier için Druva Enterprise Workloads'un Enterprise veya Elite lisansı gerekir.",
+      "druvaPremiumSecurity": "Zamanlanmış kurtarma testi, Druva'nın Premium Security lisansıyla gelir.",
+      "druvaAzureKeys": "Azure sanal makineleri için Druva, müşterinin kendi Azure Key Vault hizmetinde bir kasa (vault) oluşturur ve onunla şifreler.",
+      "druvaKeyMonths": "Cloud Key Management ile Druva, bir hesabın veri anahtarının rotasyonunu üç ayda bir yapar.",
+      "zertoAwsTest": "AWS'ye kurtarma test edildiğinde Zerto, grubun makinelerini Amazon EC2'de oluşturur.",
+      "rookBackup": "Rook dokümantasyonu yöneticiden, deployment ve volume claim gibi Kubernetes nesnelerini ayrıca yedeklemesini ister.",
+      "awsSovereignOwner": "Sektör dergisi Techzine'e göre AWS European Sovereign Cloud şirketinin sahibi, bir ABD şirketi olan Amazon'dur.",
+      "awsSovereignOutposts": "Müşterinin kendi sahasında duran AWS Outposts rafları, AWS European Sovereign Cloud bölgesine bağlanabilir.",
+      "awsSovereignShared": "AWS platformu ana bilgisayar işletim sisteminden aşağıya doğru işletir; üzerinde çalıştırdıklarından müşteriler sorumludur.",
+      "awsSovereignWindows": "AWS European Sovereign Cloud'daki Amazon EC2, Windows Server için makine imajları sunar.",
+      "awsBackupResources": "AWS Backup, koruduklarını AWS hizmetleri, VMware makineleri ve sunucular olarak listeler; ne Microsoft 365'i ne de Salesforce'u listeler.",
+      "keepitParent": "Keepit'in 30 Eylül 2024'te sona eren döneme ait yıllık raporu, nihai ana şirket olarak Danimarka'daki Tristate Holding ApS'yi belirtiyor.",
+      "commvaultPackages": "Commvault'un paket tablosu, kurtarma doğrulamasını ve sürekli çoğaltmayı Gold ve Platinum için listeliyor, Silver için listelemiyor.",
+      "druvaPlans": "Druva'nın plan özeti: genel bulut iş yüklerinin bölgeler arası ve bulutlar arası yedeklenmesi ile otomatik bulut kurtarma için Enterprise veya Elite gerekir; Sensitive Data Governance ise ücretli bir ektir.",
+      "druvaNonCompliant": "Druva'nın Non-Compliant File raporu, şirketin veri politikalarını ihlal eden dosyaları listeler; bunun için Sensitive Data Governance gerekir.",
+      "druvaEndpointKeys": "Uç noktalar ve SaaS uygulamaları için müşteriler kendi AWS hesaplarında kendi şifreleme anahtarlarını oluşturabilir, rotasyonunu yapabilir ve iptal edebilir.",
+      "druvaAwsRecovery": "Druva, Amazon EC2 ve RDS için bir felaket kurtarma planını müşterinin belirlediği zamanlamayla test edebilir.",
+      "druvaTestFailover": "Druva'nın test amaçlı yük devretmesi, sanal makinelerin beklendiği gibi geri geldiğini denetlemek için onları kurtarma sitesinde başlatır.",
+      "veeamOneCompliance": "Veeam ONE'da Backup Security and Compliance ve VM Backup Compliance Overview gibi hazır uyumluluk raporları vardır.",
+      "delphixPlugins": "Müşteriler, Delphix'in Virtualization SDK'sı ile Delphix'in kendisinin desteklemediği veritabanları için eklentiler geliştirebilir.",
+      "kastenClusterScoped": "Veeam Kasten, depolama sınıfları (storage class) gibi küme genelindeki kaynakları da dışa aktarabilir ve başka bir kümede geri yükleyebilir.",
+      "commvaultCompliance": "Commvault'un Data Retention Forecast and Compliance Report'u geçmiş yedekleme işlerini, nerede saklandıklarını ve ne zaman sona ereceklerini gösterir.",
+      "s3Waiver": "AWS, tüm verilerini AWS dışına taşıyan müşteriler için talep üzerine veri çıkış ücretinden vazgeçer."
     }
   }
 }

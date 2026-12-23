@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'a0bb209c012a2127';
+export const CLI_CONTRACT_VERSION = '4a783bee0f8f11e5';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "a0bb209c012a2127",
+  "version": "4a783bee0f8f11e5",
   "languages": [
     "ar",
     "de",
@@ -4509,13 +4509,13 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.cluster.migrate.description",
-      "label": "Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the destination).",
+      "label": "Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental.",
       "summaryKey": "commands.cluster.migrate.descriptionShort",
       "summary": "Move a whole cluster to another place",
       "severity": "caution",
       "options": [
         {
-          "flags": "--to <dest-cluster>",
+          "flags": "--to <machine>",
           "long": "to",
           "valueTaking": true,
           "variadic": false,
@@ -4526,7 +4526,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.cluster.migrate.toOption",
-          "label": "Destination"
+          "label": "Destination machine"
         },
         {
           "flags": "--debug",

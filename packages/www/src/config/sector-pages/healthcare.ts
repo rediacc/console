@@ -25,9 +25,6 @@ export const healthcare: SectorPageConfig = {
   contentKey: 'healthcare',
   role: 'recover',
   sections: SECTOR_SECTIONS,
-  // Each Veeam cell cites Veeam's own user guide (pages.sectorPages.healthcare.references 6-8). Veeam wins the rows
-  // on Windows and virtual machines and on storage-locked backup files; Rediacc's column is the catalog's last value.
-  competitors: ['Veeam'],
   // The restore drill on hosp-1: last night's backup of patients restored beside the live repo as patients-drill,
   // health-gated, then a health read of the live patients repo.
   template: {

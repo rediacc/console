@@ -41,7 +41,7 @@ A machine can also host **clusters**. The cluster is the container, and a Kubern
 - A Kubernetes repo is the namespace `<repo>` plus its volumes. Each repo's persistent volumes fork independently of the others.
 - `KUBECONFIG` is injected the way `DOCKER_HOST` is for Docker repositories.
 
-`rdc cluster fork` clones a whole cluster, including its data, and `rdc cluster migrate` moves it to another machine or datacenter with a short cutover. See [Kubernetes](/en/docs/kubernetes) for the model, commands and measured cutover times.
+`rdc cluster fork` clones a whole cluster, including its data, and `rdc cluster migrate` moves it to another machine on the same Ceph storage with a short cutover. See [Kubernetes](/en/docs/kubernetes) for the model, commands and measured cutover times.
 
 ## Related
 

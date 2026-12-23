@@ -20,7 +20,7 @@ import { slugsForRole } from './constellation';
 import { mechanismOf } from './mechanism';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import { pageContentFor } from '../../data/market/restrictions';
+import { pageContentFor } from '../../data/market/page-content';
 import { SOLUTION_PAGES, solutionBottomCtaHrefs } from '../../config/solution-pages';
 import { SITE_URL, ACCOUNT_PATH } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
@@ -103,7 +103,7 @@ const breadcrumbItems = [
         sections={config.sections}
         content={content as any}
         contentPath={`pages.solutionPages.${config.contentKey}`}
-        competitors={config.competitors}
+        competitors={(content as any).comparison?.tools}
         bottom={{ primary: bottomHrefs.primary, secondaryHref, secondaryLabel }}
       />
     ) : (
@@ -171,12 +171,12 @@ const breadcrumbItems = [
       </div>
     )}
 
-    {has('competitorComparison') && config.competitors && (content as any).comparison && (
+    {has('competitorComparison') && (content as any).comparison?.features && (
       <SPComparisonTable
         triggerLabel={t('solutions.disclosure.comparison')}
         popId="sp-pop-comparison"
         comparison={(content as any).comparison}
-        competitors={config.competitors}
+        competitors={(content as any).comparison?.tools}
         referenceItems={(content as any).references?.items}
       />
     )}

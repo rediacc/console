@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ja
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - Kubernetesリポジトリは、ネームスペース`<repo>`とそのボリュームです。各リポジトリの永続ボリュームは、ほかのリポジトリから独立してフォークされます。
 - `KUBECONFIG`は、Dockerリポジトリで`DOCKER_HOST`が注入されるのと同じ方法で注入されます。
 
-`rdc cluster fork`は、データを含むクラスター全体をクローンし、`rdc cluster migrate`は、短い切り替え時間で別のマシンやデータセンターへ移行します。モデル、コマンド、実測した切り替え時間は[Kubernetes](/ja/docs/kubernetes)を参照してください。
+`rdc cluster fork`は、データを含むクラスター全体をクローンし、`rdc cluster migrate`は、短い切り替え時間で同じCephストレージ上の別のマシンへ移行します。モデル、コマンド、実測した切り替え時間は[Kubernetes](/ja/docs/kubernetes)を参照してください。
 
 ## 関連ページ
 

@@ -909,11 +909,11 @@ Clone an entire cluster, including its repos' data, into a new cluster. The node
 
 ### rdc cluster migrate <cluster>
 
-Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the destination).
+Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental.
 
 **Options:**
 
-- `--to <dest-cluster>`: Destination
+- `--to <machine>`: Destination machine
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Moves a whole cluster, not an agent operation

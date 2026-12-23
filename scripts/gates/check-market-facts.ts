@@ -15,9 +15,16 @@
  *   priced       an amount is a number of zero or more in a currency with a known unit; the page it cites is a price page.
  *   computed     the English copy carries no typed figure: amounts, counts and dates arrive as {{placeholders}}.
  *   used         nothing in the list is unreachable, so no stale statement waits there unread.
+ *   cited        every answer on a solution, role or sector page (page-tables.ts) has a sentence with its page behind it.
+ *   one copy     in no language does a page's catalog hold an answer, a source or a price of a listed vendor itself, or
+ *                name such a vendor outside PAGES_NAME_VENDORS (lib/market-pages.ts); its sentence about the compared products is tied
+ *                to the answers it repeats (`says`), so a changed answer turns the sentence red.
+ *
+ * WHAT "ONE COPY" CANNOT SEE. A claim that names nobody ("hosted platforms bill by the hour"), a vendor the list does
+ * not have, a name written in another script, words in pictures, films and sample chats, and the blog and the docs.
  *
  * AGE IS NOT A PR'S PROBLEM. `--age` (the scheduled run, .github/workflows/ops-housekeeping.yml) also fails a price
- * read more than 90 days ago, a fact read more than 180 days ago, and an announced change nobody has read since. A plain
+ * read more than 90 days ago, a fact read more than 180 days ago (90 where its source is marked `agesFast`), and an announced change nobody has read since. A plain
  * run never does. The site stops printing a price at 120 days on its own (data/market/age.ts).
  *
  * It reads no vendor page: whether the page still says it is a person's or an agent's reading, dated by `checkedOn`.
@@ -31,85 +38,42 @@
  * lane: quality-content
  * ---- end gate ----
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import process from 'node:process';
 import {
   ageInDays,
   isRecheckDue,
   REREAD_FACT_DAYS,
+  REREAD_FAST_DAYS,
   REREAD_PRICE_DAYS,
 } from '../../packages/www/src/data/market/age.js';
-import { CAPABILITIES } from '../../packages/www/src/data/market/capabilities.js';
-import { COMPARISONS } from '../../packages/www/src/data/market/comparisons.js';
-import { FACTS } from '../../packages/www/src/data/market/facts.js';
-import { PRICES } from '../../packages/www/src/data/market/prices.js';
-import { SOURCES } from '../../packages/www/src/data/market/sources.js';
-import { TOOLS } from '../../packages/www/src/data/market/tools.js';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
+import { EN, loadList, type MarketList, STATEMENT } from '../lib/market-list.js';
+import {
+  checkOneCopy,
+  checkPageTables,
+  plantPageDefects,
+  rowCapability,
+} from '../lib/market-pages.js';
 
-const ROOT = path.resolve(import.meta.dirname, '..', '..');
-const EN = 'packages/www/src/i18n/translations/en.json';
 const DATA = 'packages/www/src/data/market';
-
-/** The catalog parts whose English this gate reads: the list's own words and the pricing section drawn from it. */
-const COPY_ROOTS = ['market', 'pages.pricing.without'];
 
 /** Named in the copy without being a compared tool: our own words, platforms, and vendors' feature and plan names. */
 const NAMED_THINGS = new Set(
   `Rediacc Rediacc-hosted Professional Linux Windows VM Docker Compose Git VAT CPU GB US SSH Bind DigitalOcean's
    AWS EC2 Laravel VPS GiB Azure Google Cloud Oracle Proxmox VMware Hyper-V Microsoft S3 Object Lock Vault Backup
    Business Pro Unlimited Community Edition N Virginia Frankfurt Ubuntu WordPress Podman Kubernetes
-   Swarm Foundation Free Oracle Cloud`
+   Swarm Foundation Free Oracle Cloud ONE Type SureBackup CDP API SaaS SOC C5 ISO EU Brandenburg
+   Germany Ceph TB EBS Subscription Enterprise Premium Advanced Elite Data TurboTier CDP Outposts Danish Manager
+   Gold Platinum Offline Mirror Sensitive Governance Security
+   E-Business Suite SaaS`
     .split(/\s+/)
     .filter(Boolean)
 );
 /** Digits that are part of a name. */
 const NAMES_WITH_DIGITS =
-  /\bS3\b|\bEC2\b|\bMicrosoft 365\b|\bx86-64\b|\bUbuntu 24\.04\b|\b13\.2\b/g;
-
-interface LooseSource {
-  url: string;
-  publisher: string;
-  kind: string;
-  checkedOn: string;
-  recheckOn?: string;
-}
-interface LooseFact {
-  tool: string;
-  capability: string;
-  value: string;
-  textKey?: string;
-  limitKey?: string;
-  source: string;
-  alsoSources?: readonly string[];
-}
-interface LoosePrice {
-  tool: string;
-  itemKey: string;
-  noteKey?: string;
-  amount: number;
-  currency: string;
-  unit: string;
-  count?: number;
-  perMachine?: number;
-  source: string;
-  alsoSources?: readonly string[];
-}
-/** The list with its ids as plain strings, so a control can plant what the types would refuse. */
-interface MarketList {
-  tools: Record<string, { name: string }>;
-  sources: Record<string, LooseSource>;
-  capabilities: Record<string, string>;
-  facts: LooseFact[];
-  prices: Record<string, LoosePrice>;
-  comparisons: Record<string, { tools: readonly string[]; rows: readonly string[] }>;
-  /** Dotted key to English text, for COPY_ROOTS. */
-  copy: Record<string, string>;
-}
-
+  /\bS3\b|\bEC2\b|\bMicrosoft 365\b|\bx86-64\b|\bUbuntu 24\.04\b|\b13\.2\b|\bSOC 2\b|\bC5\b|\bType 1\b/g;
 const VALUES = ['yes', 'no', 'not-stated', 'worded'];
 /** Each unit and the further figure its sentence needs. */
 const UNITS: Record<string, 'count' | 'perMachine' | undefined> = {
@@ -126,33 +90,6 @@ const UNITS: Record<string, 'count' | 'perMachine' | undefined> = {
   'free-one-server': undefined,
   'free-workloads': 'count',
 };
-
-function flatten(node: unknown, prefix: string, out: Record<string, string>): void {
-  if (typeof node === 'string') out[prefix] = node;
-  else if (node && typeof node === 'object') {
-    for (const [key, value] of Object.entries(node)) flatten(value, `${prefix}.${key}`, out);
-  }
-}
-
-function loadList(): MarketList {
-  const en = JSON.parse(readFileSync(path.join(ROOT, EN), 'utf8')) as Record<string, unknown>;
-  const copy: Record<string, string> = {};
-  for (const root of COPY_ROOTS) {
-    const node = root
-      .split('.')
-      .reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], en);
-    flatten(node, root, copy);
-  }
-  return {
-    tools: { ...TOOLS },
-    sources: { ...SOURCES },
-    capabilities: { ...CAPABILITIES },
-    facts: [...FACTS],
-    prices: { ...PRICES },
-    comparisons: { ...COMPARISONS },
-    copy,
-  };
-}
 
 const isDay = (day: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(day) &&
@@ -206,12 +143,20 @@ function checkFacts(list: MarketList): string[] {
   for (const fact of list.facts) {
     const what = `fact ${fact.tool} / ${fact.capability}`;
     if (fact.tool !== 'rediacc' && !(fact.tool in list.tools)) out.push(`${what}: unknown tool`);
-    if (!(fact.capability in list.capabilities)) out.push(`${what}: unknown capability`);
+    if (!(fact.capability in list.capabilities || fact.capability in list.pageCapabilities))
+      out.push(`${what}: unknown capability`);
     if (!VALUES.includes(fact.value)) out.push(`${what}: unknown answer "${fact.value}"`);
     if (fact.value === 'worded' && !fact.textKey)
       out.push(`${what}: a worded answer needs a textKey`);
     if (seen.has(what)) out.push(`${what}: answered twice`);
     seen.add(what);
+    for (const id of sentencesOf(fact))
+      if (!(id in list.statements))
+        out.push(`${what}: cites the sentence "${id}", which is not in statements.ts`);
+    if (fact.qualified && !fact.textKey) out.push(`${what}: a qualified answer needs a textKey`);
+    for (const name of Object.keys(fact.cite ? (fact.params ?? {}) : {}))
+      if (!list.copy[STATEMENT + fact.cite]?.includes(`{{${name}}}`))
+        out.push(`${what}: its sentence ${fact.cite} types the figure ${name}; use {{${name}}}`);
     out.push(
       ...checkCitations(list, what, fact),
       ...checkWords(list, what, fact.textKey),
@@ -274,13 +219,25 @@ function checkComparisons(list: MarketList): string[] {
   return out;
 }
 
+const sentencesOf = (fact: LooseFact) => [
+  ...(fact.cite === undefined ? [] : [fact.cite]),
+  ...(fact.alsoCite ?? []),
+];
+
+function checkStatements(list: MarketList): string[] {
+  return Object.entries(list.statements).flatMap(([id, source]) => [
+    ...checkCitations(list, `sentence ${id}`, { source }),
+    ...checkWords(list, `sentence ${id}`, STATEMENT + id),
+  ]);
+}
+
 /** Capitalised words that do not open a sentence: names. */
 function namesIn(text: string): string[] {
   const names: string[] = [];
   for (const sentence of text.replace(/\{\{\w+\}\}/g, 'x').split(/(?<=[.:?!])\s+/)) {
     const words = sentence.split(/[\s,;()/]+/).filter(Boolean);
     for (const word of words.slice(1)) {
-      const bare = word.replace(/[.:?!]+$/, '').replace(/'s?$/, '');
+      const bare = word.replace(/[.:?!]+$/, '').replace(/['’]s?$/, '');
       if (/^[A-Z]/.test(bare)) names.push(bare);
     }
   }
@@ -295,6 +252,7 @@ function checkCopy(list: MarketList): string[] {
     ...Object.values(list.sources).flatMap((source) => source.publisher.split(' ')),
   ]);
   for (const [key, text] of Object.entries(list.copy)) {
+    if (key.startsWith(STATEMENT)) continue;
     for (const name of namesIn(text))
       if (!known.has(name))
         out.push(`copy ${key}: "${name}" is neither a tool in tools.ts nor in NAMED_THINGS`);
@@ -306,29 +264,41 @@ function checkCopy(list: MarketList): string[] {
 }
 
 function checkUsed(list: MarketList): string[] {
-  const tables = Object.values(list.comparisons);
-  const usedTools = new Set(tables.flatMap((table) => table.tools));
-  const usedRows = new Set(tables.flatMap((table) => table.rows));
-  const usedSources = new Set([...list.facts, ...Object.values(list.prices)].flatMap(cited));
+  const pairs = new Set([
+    ...Object.values(list.comparisons).flatMap(({ tools, rows }) =>
+      rows.flatMap((row) => ['rediacc', ...tools].map((tool) => `${tool}/${row}`))
+    ),
+    ...Object.values(list.pageTables).flatMap(({ tools, rows }) =>
+      rows.flatMap((row) => tools.map((tool) => `${tool}/${rowCapability(row)}`))
+    ),
+    ...list.vendorRows.map(([tool, capability]) => `${tool}/${capability}`),
+  ]);
+  const prices = Object.values(list.sentencePrices);
+  const usedTools = new Set([
+    ...[...pairs].map((pair) => pair.split('/')[0]),
+    ...prices.map((price) => price.tool),
+  ]);
+  const usedRows = new Set([...pairs].map((pair) => pair.split('/')[1]));
+  const usedStatements = new Set([
+    ...list.facts.flatMap(sentencesOf),
+    ...prices.map((price) => price.cite),
+    ...Object.values(list.pageTables).flatMap((table) => table.cites ?? []),
+  ]);
+  const usedSources = new Set([
+    ...[...list.facts, ...Object.values(list.prices)].flatMap(cited),
+    ...Object.values(list.statements),
+  ]);
+  const unused = (what: string, all: object, used: ReadonlySet<string | undefined>) =>
+    Object.keys(all)
+      .filter((id) => !used.has(id))
+      .map((id) => `${what} ${id}`);
   return [
-    ...Object.keys(list.tools)
-      .filter((id) => !usedTools.has(id))
-      .map((id) => `tool ${id}`),
-    ...Object.keys(list.capabilities)
-      .filter((id) => !usedRows.has(id))
-      .map((id) => `capability ${id}`),
-    ...Object.keys(list.sources)
-      .filter((id) => !usedSources.has(id))
-      .map((id) => `source ${id}`),
+    ...unused('tool', list.tools, usedTools),
+    ...unused('capability', { ...list.capabilities, ...list.pageCapabilities }, usedRows),
+    ...unused('source', list.sources, usedSources),
+    ...unused('sentence', list.statements, usedStatements),
     ...list.facts
-      .filter(
-        (fact) =>
-          !tables.some(
-            (table) =>
-              table.rows.includes(fact.capability) &&
-              (fact.tool === 'rediacc' || table.tools.includes(fact.tool))
-          )
-      )
+      .filter((fact) => !pairs.has(`${fact.tool}/${fact.capability}`))
       .map((fact) => `fact ${fact.tool} / ${fact.capability}`),
   ].map((what) => `${what}: in the list and in no table; remove it or use it`);
 }
@@ -338,7 +308,10 @@ function check(list: MarketList, now: Date): string[] {
     ...checkSources(list, now),
     ...checkFacts(list),
     ...checkPrices(list),
+    ...checkStatements(list),
     ...checkComparisons(list),
+    ...checkPageTables(list),
+    ...checkOneCopy(list),
     ...checkCopy(list),
     ...checkUsed(list),
   ];
@@ -346,9 +319,13 @@ function check(list: MarketList, now: Date): string[] {
 
 /** What the scheduled run adds: readings to repeat. */
 function checkAge(list: MarketList, now: Date): string[] {
-  const priced = new Set(Object.values(list.prices).flatMap(cited));
+  const priced = new Set([
+    ...Object.values(list.prices).flatMap(cited),
+    ...Object.values(list.sentencePrices).map((price) => list.statements[price.cite]),
+  ]);
   return Object.entries(list.sources).flatMap(([id, source]) => {
-    const limit = priced.has(id) ? REREAD_PRICE_DAYS : REREAD_FACT_DAYS;
+    const usual = source.agesFast ? REREAD_FAST_DAYS : REREAD_FACT_DAYS;
+    const limit = priced.has(id) ? REREAD_PRICE_DAYS : usual;
     const age = ageInDays(source.checkedOn, now);
     if (age > limit) return [`source ${id}: read ${age} days ago (limit ${limit}): ${source.url}`];
     if (isRecheckDue(source, now))
@@ -360,8 +337,11 @@ function checkAge(list: MarketList, now: Date): string[] {
 }
 
 /** One planted defect per rule: each must be found, by the words named, in an otherwise clean list. */
-function controls(real: MarketList, now: Date): ControlCase[] {
+function controls(list: MarketList, now: Date): ControlCase[] {
   const cases: ControlCase[] = [];
+  // Every page in English and one in German: enough for each rule, and quick to copy per case.
+  const { en, de } = list.pages;
+  const real = { ...list, pages: { en, de: { immutableBackups: de.immutableBackups } } };
   const red = (
     name: string,
     expected: string,
@@ -471,6 +451,7 @@ function controls(real: MarketList, now: Date): ControlCase[] {
   red('a source nothing cites', 'in no table', (l) => {
     l.sources.orphan = { ...source(l), url: 'https://example.com/orphan' };
   });
+  plantPageDefects(red);
   const later = (days: number) => new Date(now.getTime() + days * 86_400_000);
   red(
     'ageing: an old price',
@@ -483,6 +464,19 @@ function controls(real: MarketList, now: Date): ControlCase[] {
     `limit ${REREAD_FACT_DAYS}`,
     () => {},
     (l) => checkAge(l, later(REREAD_FACT_DAYS + 30))
+  );
+  red(
+    'ageing: a fact that ages fast',
+    `druva-data-lock: read ${REREAD_FAST_DAYS + 1} days ago (limit ${REREAD_FAST_DAYS})`,
+    () => {},
+    (l) =>
+      checkAge(
+        l,
+        new Date(
+          Date.parse(`${l.sources['druva-data-lock'].checkedOn}T12:00:00Z`) +
+            (REREAD_FAST_DAYS + 1) * 86_400_000
+        )
+      )
   );
   red(
     'ageing: an announced change nobody has read',
@@ -520,6 +514,8 @@ function main(argv: string[]): number {
     sources: Object.keys(list.sources).length,
     tables: Object.keys(list.comparisons).length,
     texts: Object.keys(list.copy).length,
+    'page tables': Object.keys(list.pageTables).length,
+    'page catalogs': Object.keys(list.pages).length,
   };
   if (Object.values(counts).some((count) => count === 0)) {
     console.error(

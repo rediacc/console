@@ -518,7 +518,7 @@
       "values": {
         "items": {
           "global": {
-            "description": "9言語対応。利用データはEUに留まる。GDPR対応のエストニア企業です。",
+            "description": "13言語対応。利用データはEUに留まる。GDPR対応のEUの企業です。",
             "title": "グローバル視点"
           },
           "innovation": {
@@ -896,7 +896,7 @@
         "viewDetails": "プロフェッショナルサービスを見る"
       },
       "strategy": {
-        "copy": "今のティアから始めて、その先も長く使ってる。復旧の遅れが本当にビジネスに響くまでは上げない。どのプランも製品は同じ。Kubernetes 運用中？クラスタ全体も同じやり方で、短時間にスムーズに切り替わります。",
+        "copy": "今のティアから始めて、その先も長く使ってる。復旧の遅れが本当にビジネスに響くまでは上げない。どのプランも製品は同じ。Kubernetes 運用中？クラスタ全体を、同じCephストレージ上のマシン間で移せます。実測した短い切り替えで。",
         "distribution": [
           "リカバリー診断 → リカバリープログラムへ：バックアップは別拠点に保管。スナップショットは最短5分ごとに取得でき、障害時には最後のスナップショット以降の変更が失われることがあります。復旧の目標：お電話から4時間。専任のサポート担当者も付きます。",
           "リカバリープログラム → リカバリー顧問契約へ：復旧時間はお客様と取り決めます。復旧は本番環境と完全に隔離された環境で行われ、必要なときはハンズオンサポートが対応します。"
@@ -1881,7 +1881,7 @@
             },
             {
               "title": "復旧する",
-              "description": "攻撃や不具合のあるデプロイのあとは、最後に正常だったスナップショットを新しいコピーとして復元し、本番に戻す前に健全性を確認します。Rediacc自身のディザスタリカバリテスト(2026年10月)では、4 GBのリポジトリが新しいサーバー上に63秒で戻り、アプリが起動する前にその状態に達しました。",
+              "description": "攻撃や不具合のあるデプロイのあとは、最後に正常だったスナップショットを新しいコピーとして復元し、本番に戻す前に健全性を確認します。Rediacc自身の記録したテスト(2026年10月)では、バックアップストアからの4 GBのリポジトリの復元に約2〜3分かかりました(アプリの起動前の時点)。",
               "icon": "zap",
               "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
             },
@@ -1902,50 +1902,6 @@
             {
               "text": "IBM Security「Cost of a Data Breach Report 2024」2024年7月。「データ侵害の世界平均コストは2024年に488万ドルに達した。侵害はより深刻な混乱をもたらし、サイバーチームへの要求も広がっている」。",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上にオンプレミスで導入され、インフラをお客様が完全に管理できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミス用アプライアンス(r6000シリーズ)として導入されます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全セルフホストのオンプレミス導入に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Veeam Hardened Repositoryは、ファイル単位でイミュータブルフラグを設定したXFSを使い、Linuxベースのイミュータブルなバックアップストレージを提供します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlasファイルシステムは、すべてのバックアップデータを、変更も削除もできない独自の追記専用イミュータブル形式で保存します。",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvaultは、イミュータブルなバックアップのために、ディスクライブラリでのWORMストレージロックとコンプライアンスロックに対応しています。",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "DruvaのSaaSアーキテクチャは、お客様の環境から切り離されたエアギャップのイミュータブルなクラウドにバックアップを保存します。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recoveryは、バックアップをESXi/Hyper-Vホストに直接マウントし、ほぼ即時のVM復旧とテストを可能にします。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mountは、バックアップのスナップショットをライブVMやファイル共有として即座にマウントし、テストや復旧に使えるようにします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、NFSエクスポート経由でバックアップから直接VMを起動し、即時のテストと復旧を可能にします。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、ライブマイグレーションにより、バックアップクラウドからVMwareのVMを5分以内に直接起動します。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -1969,7 +1925,7 @@
             },
             {
               "traditional": "攻撃を受けたら、再構築してから、正常なバックアップを探し回る",
-              "rediacc": "最後に正常だったスナップショットを新しいコピーとして復元します。Rediacc自身のディザスタリカバリテスト(2026年10月)では、4 GBのリポジトリが新しいサーバー上に63秒で戻りました"
+              "rediacc": "最後に正常だったスナップショットを新しいコピーとして復元します。Rediacc自身の記録したテスト(2026年10月)では、4 GBのリポジトリが約2〜3分で戻りました(アプリの起動前の時点)"
             },
             {
               "traditional": "離れるとき:データを取り出すのに料金を払う",
@@ -1979,23 +1935,18 @@
         },
         "comparison": {
           "title": "Rediaccと老舗バックアップベンダーの比較",
-          "description": "老舗ベンダーも自社所有のサーバーで動作し、バックアップを削除から守ります。Rediaccの違いは、料金体系(フローティングライセンスは人ではなくマシンを数えます)と、アプリ全体を新しいコピーとして復元できる点です。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
+          "description": "老舗ベンダーもバックアップを削除から守り、その多くは自社所有のサーバーで動作します。Rediaccの違いは、料金体系(フローティングライセンスはマシンを数えます。ユーザー数も制限するのは無料プランとProfessionalプランだけです)と、アプリ全体を新しいコピーとして復元できる点です。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
           "capabilityLabel": "機能",
           "features": [
             {
-              "name": "自社所有のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0]
+              "name": "自社所有のサーバーで動作"
             },
             {
               "name": "削除から守られたバックアップ",
-              "values": ["check", "check", "check", "check", "削除は7日間保留"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "削除は既定で7日間保留(0〜30日、所有者か管理者が設定)"
             },
             {
-              "name": "テスト用の即時コピー",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "テスト用の即時コピー"
             }
           ]
         },
@@ -2108,46 +2059,6 @@
             {
               "text": "Flexera「2025 State of the Cloud Report」2025年。「クラウド予算がすでに上限を17%超過している中、組織はマネージドサービスプロバイダーへの依存を強めている」。",
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上にオンプレミスで導入され、インフラをお客様が完全に管理できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミス用アプライアンス(r6000シリーズ)として導入されます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全セルフホストのオンプレミス導入に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zertoは、Zerto Virtual Managerとホストごとのvirtual replication applianceでオンプレミスに導入されます。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam Instant VM Recoveryは、バックアップをESXi/Hyper-Vホストに直接マウントし、ほぼ即時のVM復旧とテストを可能にします。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mountは、バックアップのスナップショットをライブVMやファイル共有として即座にマウントし、テストや復旧に使えるようにします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、NFSエクスポート経由でバックアップから直接VMを起動し、即時のテストと復旧を可能にします。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、ライブマイグレーションにより、バックアップクラウドからVMwareのVMを5分以内に直接起動します。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zertoのジャーナルベース復旧を用いた継続的レプリケーションは、ほぼゼロのRPOと数分単位のRTOによる即時復旧を実現します。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam SureBackupは、隔離されたVirtual Lab環境でVMを起動することで、バックアップが復旧可能かどうかを自動で検証します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -2157,23 +2068,18 @@
         },
         "comparison": {
           "title": "Rediaccと老舗バックアップベンダーの比較",
-          "description": "老舗のバックアップベンダーも自社所有のサーバーで動作し、バックアップをテスト用コピーとして起動できます。Veeamは復元テストを自動で行います。Rediaccは規模も歴史も小さい製品です。違いは、マシン単位のライセンス、アプリ全体を新しいコピーとして行う復元、そしてコマンド1つで実行できる予行演習です。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
+          "description": "老舗のバックアップベンダーはバックアップをテスト用コピーとして起動でき、その多くは自社所有のサーバーで動作し、スケジュールに沿って復元テストを行います。Rediaccは規模も歴史も小さい製品です。違いは、マシン単位のライセンス、アプリ全体を新しいコピーとして行う復元、そしてコマンド1つで実行できる予行演習です。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
           "capabilityLabel": "機能",
           "features": [
             {
-              "name": "自社所有のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [2, 3, 4, 0, 5, 0]
+              "name": "自社所有のサーバーで動作"
             },
             {
-              "name": "テスト用の即時コピー",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 10, 0]
+              "name": "テスト用の即時コピー"
             },
             {
               "name": "復元テストの自動実行",
-              "values": ["check", "cross", "cross", "cross", "cross", "コマンド1つ"],
-              "refs": [11, 0, 0, 0, 0, 0]
+              "rediacc": "いいえ、自分で開始するコマンド1つ"
             }
           ]
         },
@@ -2311,30 +2217,6 @@
             {
               "text": "Rediaccのフォークのチュートリアル、2 GBのリポジトリでの記録した実行:データのコピーに64ミリ秒、フォークのマウントに168ミリ秒、コマンドからフォークしたアプリがサービスを開始するまで約12秒。",
               "url": "https://www.rediacc.com/en/docs/tutorial-forking"
-            },
-            {
-              "text": "GitHub Codespacesは専用のVMを作成し、リポジトリを開発コンテナにクローンして、クラウド上ですぐに開発を始められるようにします。",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coderのテンプレートは、同一で再現可能な開発ワークスペースを作成するための、Terraformで定義されたひな形です。",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercelのプレビューデプロイは、プッシュやPRごとに固有の公開URLを作成し、フロントエンドのレビューを独立して行えるようにします。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphix Virtual Databases(VDB)は、スナップショットから作る読み書き可能な完全コピーで、従来のストレージ量のごく一部しか必要としません。",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neonのブランチはコピーオンライトのクローンで、書き込みによって分岐するまで親とページを共有します。",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Delphixは、Oracle、SQL Server、PostgreSQL、MySQL、SAP ASE、IBM Db2、MariaDB、CockroachDBに対応しています。",
-              "url": "https://cd.delphix.com/docs/latest/overview"
             }
           ]
         },
@@ -2349,23 +2231,17 @@
           "features": [
             {
               "name": "アプリケーションの環境をコピー",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "rediacc": "✓ 保存されたシークレットを除く"
             },
             {
-              "name": "データベースをコピー",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "name": "データベースをコピー"
             },
             {
-              "name": "アプリとデータベースを1回でコピー",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "name": "アプリとデータベースを1回でコピー"
             },
             {
-              "name": "あらゆるデータベースエンジンに対応",
-              "values": ["cross", "cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "name": "あらゆるデータベースエンジンをコピー",
+              "rediacc": "Linuxコンテナで動き、電源断から回復できるものならすべて"
             }
           ]
         },
@@ -3721,7 +3597,7 @@
     "resourcesBrief": {
       "devEnvironments": {
         "about": {
-          "body": "Rediacc はタリン発の企業です。btrfs と汎用 Linux でバックアップと災害復旧を構築しています。このブリーフはエンジニアチームが執筆、アンチスロップガイドに基づいて編集、公開前に全内容を検証済みです。",
+          "body": "Rediaccは欧州連合（EU）に拠点を置く企業です。btrfsと汎用Linux上で、バックアップと災害復旧を構築しています。このブリーフは私たち自身が執筆しました。中身のない文章を排するスタイルガイドに沿って編集し、公開前にすべての主張を確認しています。",
           "cta": "このページに追加すべき質問があれば hello@rediacc.com. までお知らせください。",
           "downloadButton": "ブリーフをダウンロード",
           "heading": "この概要書について"
@@ -3743,7 +3619,7 @@
               "q": "技術的でないバージョンはありますか？"
             },
             {
-              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールは Rediacc のデータ居住ポリシーに従い、デフォルト EU 内に保管されます。",
+              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールアドレスはヨーロッパ内に保存されます。",
               "q": "メールアドレスはどう扱われるんですか？"
             },
             {
@@ -3786,7 +3662,7 @@
       },
       "encryptionControl": {
         "about": {
-          "body": "Rediacc はタリン拠点。btrfs 上の汎用 Linux でバックアップ・ディザスタリカバリを構築しています。このブリーフはエンジニアリングチーム執筆、高品質スタイルガイドに基づいて編集、公開前にすべての主張を検証済みです。",
+          "body": "Rediaccは欧州連合（EU）に拠点を置く企業です。btrfsと汎用Linux上で、バックアップと災害復旧を構築しています。このブリーフは私たち自身が執筆しました。中身のない文章を排するスタイルガイドに沿って編集し、公開前にすべての主張を確認しています。",
           "cta": "このページに追加したい質問はありますか？hello@rediacc.com. までお聞かせください。",
           "downloadButton": "ブリーフをダウンロード",
           "heading": "このブリーフについて"
@@ -3808,7 +3684,7 @@
               "q": "技術者向けでないバージョンはありますか？"
             },
             {
-              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールは Rediacc のデータ居住ポリシーに従い、デフォルト EU 内に保管されます。",
+              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールアドレスはヨーロッパ内に保存されます。",
               "q": "メールアドレスはどのように扱われますか？"
             },
             {
@@ -3851,7 +3727,7 @@
       },
       "multiCloudAlways": {
         "about": {
-          "body": "Rediaccはタリン拠点。btrfsネイティブなバックアップと災害復旧を、汎用Linuxで構築します。エンジニアが書いて、厳格なスタイルガイドで編集。全クレーム検証済み。",
+          "body": "Rediaccは欧州連合（EU）に拠点を置く企業です。btrfsと汎用Linux上で、バックアップと災害復旧を構築しています。このブリーフは私たち自身が執筆しました。中身のない文章を排するスタイルガイドに沿って編集し、公開前にすべての主張を確認しています。",
           "cta": "このページに追加すべき質問がありましたらhello@rediacc.com.までお知らせください。",
           "downloadButton": "ブリーフをダウンロード",
           "heading": "このブリーフについて"
@@ -3873,7 +3749,7 @@
               "q": "技術者向けじゃないバージョンもある？"
             },
             {
-              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールは Rediacc のデータ居住ポリシーに従い、デフォルト EU 内に保管されます。",
+              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールアドレスはヨーロッパ内に保存されます。",
               "q": "メールアドレスってどうなるの？"
             },
             {
@@ -3916,7 +3792,7 @@
       },
       "preemptiveDefense": {
         "about": {
-          "body": "Rediaccはタリン拠点のインフラ保護企業です。btrfsネイティブなバックアップとディザスタリカバリを、汎用Linux上で構築しています。このブリーフはエンジニアリングチームが執筆。スタイルガイドに基づき編集し、公開前に技術精度を検証しました。",
+          "body": "Rediaccは欧州連合（EU）に拠点を置く企業です。btrfsと汎用Linux上で、バックアップと災害復旧を構築しています。このブリーフは私たち自身が執筆しました。中身のない文章を排するスタイルガイドに沿って編集し、公開前にすべての主張を確認しています。",
           "cta": "ご質問がありましたらhello@rediacc.com.までお知らせください。",
           "downloadButton": "ブリーフをダウンロード",
           "heading": "このブリーフについて"
@@ -3938,7 +3814,7 @@
               "q": "技術者向けでないバージョンはありますか？"
             },
             {
-              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールは Rediacc のデータ居住ポリシーに従い、デフォルト EU 内に保管されます。",
+              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールアドレスはヨーロッパ内に保存されます。",
               "q": "メールアドレスはどうなりますか？"
             },
             {
@@ -3981,7 +3857,7 @@
       },
       "ransomwareSurvival": {
         "about": {
-          "body": "Rediaccはタリン拠点のインフラ保護企業。btrfsネイティブのバックアップ・災害復旧を汎用Linux上に構築。本ガイドはエンジニアリングチームが執筆、スタイルガイド・技術精査を通じて編集済み。",
+          "body": "Rediaccは欧州連合（EU）に拠点を置く企業です。btrfsと汎用Linux上で、バックアップと災害復旧を構築しています。このブリーフは私たち自身が執筆しました。中身のない文章を排するスタイルガイドに沿って編集し、公開前にすべての主張を確認しています。",
           "cta": "追加すべき質問がありましたら hello@rediacc.com. までお知らせください。",
           "downloadButton": "ガイドをダウンロード",
           "heading": "この概要書について"
@@ -4003,7 +3879,7 @@
               "q": "技術者向けではないバージョンはありますか？"
             },
             {
-              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールは Rediacc のデータ居住ポリシーに従い、デフォルト EU 内に保管されます。",
+              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールアドレスはヨーロッパ内に保存されます。",
               "q": "メールアドレスはどうなりますか？"
             },
             {
@@ -4046,7 +3922,7 @@
       },
       "verifiedBackups": {
         "about": {
-          "body": "Rediacc はタリン拠点のインフラ企業。btrfsとコモディティLinuxでバックアップ・ディザスタリカバリを構築します。エンジニアが執筆、スロップ排除ガイドで編集、公開前に全内容を検証しました。",
+          "body": "Rediaccは欧州連合（EU）に拠点を置く企業です。btrfsと汎用Linux上で、バックアップと災害復旧を構築しています。このブリーフは私たち自身が執筆しました。中身のない文章を排するスタイルガイドに沿って編集し、公開前にすべての主張を確認しています。",
           "cta": "掲載すべき質問がありましたら hello@rediacc.com. までお知らせください。",
           "downloadButton": "概要書をダウンロード",
           "heading": "この概要書について"
@@ -4068,7 +3944,7 @@
               "q": "技術者向けでないバージョンはありますか？"
             },
             {
-              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールは Rediacc のデータ居住ポリシーに従い、デフォルト EU 内に保管されます。",
+              "a": "確認メール 1 通。月 1 回の全製品ニュースレターにご登録。ワンクリック解除できます。メールアドレスはヨーロッパ内に保存されます。",
               "q": "メールアドレスはどのように扱われますか？"
             },
             {
@@ -4385,37 +4261,28 @@
         },
         "comparison": {
           "title": "ソブリンクラウド、オンプレミス基盤と並べたRediacc",
-          "description": "AWS European Sovereign Cloudは、EUのお客様向けに運営されるクラウドリージョンです。Proxmox VEは、機関が自社のサーバーで動かすオープンソースの仮想化基盤です。それぞれに、他にはできることがあります。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
+          "description": "AWS European Sovereign Cloudは、まずドイツで、EU居住者がEUから運営するクラウドです。Proxmox VEは、機関が自社のサーバーで動かすオープンソースの仮想化基盤です。それぞれに、他にはできないことがあります。各セルは出典に挙げた各ベンダーのドキュメントに基づいています。",
           "capabilityLabel": "機能",
           "features": [
             {
               "name": "動作する場所",
-              "values": ["ドイツ・ブランデンブルクのAWSリージョン", "機関のマシン", "機関のマシン"],
-              "refs": [5, 8, 0]
+              "rediacc": "機関のマシン"
             },
             {
               "name": "オフラインでのインストールと更新",
-              "values": [
-                "不可:ネットワーク経由で使うクラウドサービス",
-                "✓ サブスクリプションキーをメディアで持ち込む",
-                "✓ バンドルを持ち込み、ライセンスファイルは手動"
-              ],
-              "refs": [5, 8, 0]
+              "rediacc": "✓ バンドルを持ち込み、ライセンスファイルは手動"
             },
             {
               "name": "機関のために運用とパッチ適用を行う",
-              "values": ["check", "機関自身。有料サポートあり", "機関自身のチーム"],
-              "refs": [5, 7, 0]
+              "rediacc": "機関自身のチーム"
             },
             {
               "name": "Windowsなどの仮想マシンを実行",
-              "values": ["クラウドサービスのフルラインナップ", "check", "Linuxコンテナのみ"],
-              "refs": [5, 7, 0]
+              "rediacc": "Linuxコンテナのみ"
             },
             {
               "name": "セキュリティ認証",
-              "values": ["SOC 2、C5、ISO 7種", "製品ページには記載なし", "まだなし"],
-              "refs": [6, 7, 0]
+              "rediacc": "まだなし"
             }
           ]
         },
@@ -4436,22 +4303,6 @@
             {
               "text": "18 U.S.C. 2713(CLOUD法、2018年):米国のプロバイダーは、保有、保管、または管理するデータを、米国内外のどこにあっても開示しなければなりません。",
               "url": "https://www.law.cornell.edu/uscode/text/18/2713"
-            },
-            {
-              "text": "AWS European Sovereign Cloud:最初のリージョンはドイツ・ブランデンブルク。親会社と3つのドイツ子会社(GmbH)のもと、EU居住者が運営。フルサービスポートフォリオを備え、EU内で管理、運用、保護されるクラウド。",
-              "url": "https://www.aws.eu/"
-            },
-            {
-              "text": "AWS Security Blog:「AWS European Sovereign Cloud achieves first compliance milestone: SOC 2 and C5 reports plus seven ISO certifications」。",
-              "url": "https://aws.amazon.com/blogs/security/aws-european-sovereign-cloud-achieves-first-compliance-milestone-soc-2-and-c5-reports-plus-seven-iso-certifications/"
-            },
-            {
-              "text": "Proxmox VE(Proxmox Server Solutions GmbH、ウィーン):WindowsとLinux向けのKVM仮想マシンとLinuxコンテナを備えたオープンソースのサーバー管理プラットフォーム。商用サポートあり。製品ページにセキュリティ認証の記載はありません。",
-              "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"
-            },
-            {
-              "text": "Proxmox Offline Mirror、オフラインのサブスクリプションキー:エアギャップ環境のシステム向けにサブスクリプションキーを管理します。サブスクリプション情報は、メディアでオフラインのシステムに持ち込まれます。",
-              "url": "https://pom.proxmox.com/offline-keys.html"
             }
           ]
         },
@@ -4496,7 +4347,7 @@
         },
         "proof": {
           "certifications": "RediaccはISO 27001、SOC 2、C5の認証を現時点では取得していません。",
-          "company": "{{legalName}}、エストニアで登記された会社、登録コード{{registryCode}}。",
+          "company": "{{legalName}}、米国の親会社を持たないEUの企業、登録コード{{registryCode}}。",
           "dpa": "法人のお客様向けのGDPR第28条に基づく条項。現在の再委託先を第7節に明記し、新たな再委託先を追加する30日前に通知します。",
           "sla": "有料プランのホスト型アカウントポータルとAPIは、月間稼働率99.5%で、サービスクレジットが付きます。機関自身のマシンで動くソフトウェアは対象外です。",
           "support": "Rediacc自身にセキュリティインシデントが発生した場合、影響を受ける組織には24時間以内に早期警告、72時間以内に通知、1か月以内に最終報告をお届けします。インシデントの疑いがある場合は、security@rediacc.comに報告してください。",
@@ -4639,18 +4490,6 @@
             {
               "text": "Sophos「The State of Ransomware in Healthcare 2024」(医療機関402組織、2024年1月から2月に調査):過去1年にランサムウェアの被害を受けた割合は67%、被害に遭った組織のうち1週間以内に完全に復旧できたのは22%、95%が攻撃者によるバックアップ侵害の試みがあったと回答。",
               "url": "https://www.sophos.com/en-us/press/press-releases/2024/09/two-thirds-healthcare-organizations-hit-ransomware-four-year-high"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 ユーザーガイド、ワークロード:保護対象のプラットフォームに、Microsoft Hyper-V、VMware vSphere、Microsoft Windowsコンピュータが含まれます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/platform_support.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 ユーザーガイド、イミュータビリティのしくみ:ハードンドリポジトリ上のバックアップファイルは、7日から9999日の設定期間のあいだ、削除も変更もできません。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_immutability.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 ユーザーガイド、SureBackupの使用:隔離された環境でバックアップからマシンを実行し、稼働中のアプリケーションをテストします。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/recovery_verification_surebackup_job.html"
             }
           ]
         },
@@ -4680,29 +4519,24 @@
         "whatItIs": "動かせるもの:自社所有のサーバー上の、Linuxコンテナとしてパッケージされた臨床アプリケーション。動かせないもの:Windowsサーバーや仮想マシン。ベンダーがインストールしたWindows版の電子カルテは、そのベンダー自身のプラットフォームとバックアップのままです。",
         "comparison": {
           "title": "仮想マシンのバックアップ製品と並べたRediacc",
-          "description": "多くの病院はVeeamのような製品でWindowsサーバーと仮想マシンをバックアップしており、それらには今後も最適なツールです。RediaccがカバーするのはLinuxコンテナで動く臨床アプリケーションです。Veeamの各セルは、出典に挙げた同社自身のユーザーガイドに基づいています。",
+          "description": "病院がWindowsサーバーと仮想マシンを運用している場合、それらのバックアップにはVeeamのような製品が適したツールです。RediaccがカバーするのはLinuxコンテナで動く臨床アプリケーションです。Veeamの各セルは、出典に挙げた同社自身のユーザーガイドに基づいています。",
           "capabilityLabel": "機能",
           "features": [
             {
-              "name": "Windowsサーバーと仮想マシン(Hyper-V、VMware)をバックアップ",
-              "values": ["check", "cross"],
-              "refs": [6, 0]
+              "name": "Windowsサーバーと仮想マシン(Hyper-V、VMware)をバックアップ"
             },
             {
-              "name": "管理者であってもストレージ上でロックされたバックアップファイル",
-              "values": ["check", "cross"],
-              "refs": [7, 0]
+              "name": "バックアップサーバーが乗っ取られても、ストレージ上でロックされたバックアップファイル"
             },
             {
               "name": "本番とは別にバックアップを起動し、動作をテスト",
-              "values": ["check", "rediacc"],
-              "refs": [8, 0]
+              "rediacc": "別のコピー、外向き通信は遮断しない"
             }
           ]
         },
         "proof": {
           "certifications": "RediaccはISO 27001、SOC 2、C5の認証を現時点では取得しておらず、HIPAAのビジネスアソシエイト契約(BAA)も提供していません。",
-          "company": "{{legalName}}、エストニアで登記された会社、登録コード{{registryCode}}。",
+          "company": "{{legalName}}、米国の親会社を持たないEUの企業、登録コード{{registryCode}}。",
           "dpa": "GDPR第28条に基づく契約を、再委託先の一覧とともに公開しています。アカウントサービスとホスト型バックアップストアは、米国企業のCloudflare, Inc.上で動いています。BAAがないため、米国の病院は患者データのバックアップをホスト型ストアに置くべきではありません。代わりに、病院が所有するバケットにバックアップしてください。",
           "sla": "有料プランのアカウントポータルとAPIは、月間稼働率99.5%で、サービスクレジットが付きます。そのサービスが停止していても、サーバーと臨床システムは動き続けます。",
           "support": "Rediacc自身にセキュリティインシデントが発生した場合、影響を受ける組織には24時間以内に早期警告、72時間以内に通知、1か月以内に最終報告をお届けします。インシデントの疑いがある場合は、security@rediacc.comに報告してください。",
@@ -4884,7 +4718,7 @@
           },
           "ownMachines": {
             "heading": "アプリケーションとそのデータは、自社のマシンに置かれたままです",
-            "body": "バックアップは、お客様が選ぶ1つ以上のストア(自社のバケットを含む)に送られ、それぞれが別個のリカバリーポイントとなり、外に出る前に暗号化されます。アカウントサービスは、ICTプロバイダー登録簿への記載が必要になりうる唯一のRediaccのサービスで、自社のサーバー上でも動かせます。"
+            "body": "バックアップは、お客様が選ぶ1つ以上のストア(自社のバケットを含む)に送られ、それぞれが別個のリカバリーポイントとなり、外に出る前に暗号化されます。アカウントサービスとホスト型バックアップストアは、米国企業であるCloudflare、または自社のサーバーで動作します。ICTプロバイダー登録簿への記載が必要になりうるのは、この2つです。"
           },
           "twoFactor": {
             "heading": "管理者は、全メンバーに二要素認証を必須にできます",
@@ -4910,7 +4744,7 @@
         "whatItIs": "Rediaccは、お客様が選んだLinuxサーバー上でコンテナ化されたアプリケーションとそのデータを動かし、リカバリーテストのためにそのバックアップを隣に復元し、レジリエンステストのために作業用コピーを作ります。勘定系システムではなく、インシデントの分類や報告を代行することもありません。",
         "proof": {
           "certifications": "RediaccはISO 27001、SOC 2、C5の認証を現時点では取得していません。",
-          "company": "{{legalName}}、エストニアで登記された会社、登録コード{{registryCode}}。",
+          "company": "{{legalName}}、米国の親会社を持たないEUの企業、登録コード{{registryCode}}。",
           "dpa": "GDPR第28条に基づく条項:再委託先を明記し、新たな再委託先を追加する30日前に通知し、書面での回答では不十分な場合や監督当局が求める場合には、30日前の通知により年1回までの監査を受け入れます。DORA第30条が求める契約条項はこれに含まれず、別途合意します。",
           "sla": "有料プランのアカウントポータルとAPIは、月間稼働率99.5%で、サービスクレジットが付きます。ポータルが停止していても、稼働中のアプリケーションは動き続けます。",
           "support": "Rediacc自身にセキュリティインシデントが発生した場合、影響を受ける組織には24時間以内に早期警告、72時間以内に通知、1か月以内に最終報告をお届けします。インシデントの疑いがある場合は、security@rediacc.comに報告してください。",
@@ -5046,22 +4880,15 @@
           "features": [
             {
               "name": "攻撃を自動で実行",
-              "values": ["check", "check", "お手持ちのツール"],
-              "refs": [3, 6, 0]
+              "rediacc": "お手持ちのツール"
             },
             {
               "name": "攻撃が着弾する場所",
-              "values": [
-                "稼働中の本番(安全策つき)",
-                "自社のネットワーク(安全な既定値)",
-                "1つのアプリのコピー"
-              ],
-              "refs": [4, 7, 0]
+              "rediacc": "1つのアプリのコピー"
             },
             {
               "name": "スケジュールで実行",
-              "values": ["check", "check", "お手持ちのスケジューラから"],
-              "refs": [5, 8, 0]
+              "rediacc": "お手持ちのスケジューラから"
             }
           ]
         },
@@ -5154,30 +4981,6 @@
             {
               "text": "Verizon, \"2024 Data Breach Investigations Report,\" May 2024. \"The exploitation of vulnerabilities as an initial point of entry almost tripled from the previous year, accounting for 14% of all breaches.\"",
               "url": "https://www.verizon.com/about/news/feed/2024-data-breach-investigations-report-vulnerability-exploitation-boom"
-            },
-            {
-              "text": "Penteraは、社内ネットワーク全体で悪用可能な攻撃経路を検証し、自律型のペネトレーションテストも備えています。",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Penteraは、お客様が定めた範囲と安全策のもとで、稼働中の本番環境でも安全にテストできるよう設計されています。",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Penteraは自律型のテストを大規模に継続して実行し、修正が効いているかを時間をかけて再検証します。",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "NodeZeroはネットワーク内を横移動し、攻撃者と同じように弱点を連鎖させたうえで、安全に悪用します。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZeroは、認証情報の有無を問わず、どのネットワークからでも、安全な実行を想定した既定値を使ってテストします。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZeroのペネトレーションテストは、継続的なリスク評価のために、毎日実行するようスケジュールできます。",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -5237,27 +5040,22 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "どれも、誰が何をしたかを記録します。Rediaccが加えるのは、コマンド1つで検証できるハッシュチェーンで、他は既製のレポートを備えています。",
+          "description": "他の製品は、誰が何をしたかを記録し、既製のレポートを備えています。Rediaccは、ユーザー名を含むアカウントログと、設定変更のローカルログを保持し、そのハッシュチェーンはコマンド1つで検証できます。",
           "features": [
             {
               "name": "各操作を記録",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 0]
+              "rediacc": "自分のコンピューターでの設定変更、サインイン時はマシンへのコマンド"
             },
             {
               "name": "各操作を誰が行ったかを記録",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "アカウントのログはユーザー名を記録し、ローカルログは人かAIエージェントかだけを示す"
             },
             {
               "name": "既製の監査レポート",
-              "values": ["check", "check", "check", "check", "生のログのみ、レポートなし"],
-              "refs": [14, 15, 16, 17, 0]
+              "rediacc": "生のログ、およびSOC 2とISO 27001向けのセキュリティ設定のエクスポート"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "監査証跡の比較"
@@ -5354,70 +5152,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The average time to identify a breach was 204 days.\" \"More than one-third of breaches involved shadow data.\" \"Organizations with severe staffing shortages observed an average of $1.76 million in higher breach costs.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replicationは、すべてのバックアップ操作と設定変更を、アクティビティログとWindowsイベントビューアに記録します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrikは、すべての管理操作を記録し、管理コンソールとAPIを通じてアクティビティログを提供します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault Audit Trailは、300種類以上の操作を記録し、重大度ごとに保持期間を設定できます。",
-              "url": "https://documentation.commvault.com/saas/operations_recorded_by_audit_trail.html"
-            },
-            {
-              "text": "Druvaは、管理コンソール上のすべての管理操作を遅延ゼロで記録し、3年間の監査証跡を保持します。",
-              "url": "https://docs.druva.com/Phoenix/Monitor_Phoenix/070_Audit_Trails/010_Introduction_to_Admin_Audit_Trails"
-            },
-            {
-              "text": "Veeamのセッションアクティビティログは、バックアップ、復元、設定変更の各操作を、どのユーザーが開始したかを記録します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrikのアクティビティログには、すべての操作についてユーザーのIDが含まれ、ユーザー単位の帰属特定とフォレンジックを可能にします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault Audit Trailは、各操作を行った具体的なユーザーをタイムスタンプとともに表示し、フォレンジックでの追跡を可能にします。",
-              "url": "https://documentation.commvault.com/v11/software/viewing_audit_trail.html"
-            },
-            {
-              "text": "Druvaの監査証跡は、ユーザー単位の帰属特定のために、管理者名、操作、対象リソース、タイムスタンプを記録します。",
-              "url": "https://docs.druva.com/Data_Governance/Audit_Trails/Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上にオンプレミスで導入され、インフラをお客様が完全に管理できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミス用アプライアンス(r6000シリーズ)として導入されます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全セルフホストのオンプレミス導入に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは、お客様が運用するサーバーではなく、お客様の環境から切り離されたDruvaのクラウドに保管されます。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam ONEは、コンプライアンス対応の監査レポートを含む、組み込みのレポートとモニタリングのダッシュボードを提供します。",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrikは、ガバナンスのニーズに向けて、Envisionレポートエンジンでコンプライアンスとアクティビティのレポートを提供します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Reportは、Critical、High、Medium、Lowの各重大度にわたる、すべてのユーザー操作を表示します。",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druvaは、すべての管理者とユーザーのアクティビティを3年間の監査証跡として保持し、ダウンロード可能なHTML/CSVレポートを提供します。",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
             }
           ]
         },
@@ -5470,33 +5204,20 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "どれも保存されたデータを確認し、失敗時にアラートを出します。違いは復元のテスト方法です。Veeamはスケジュールで実行し、他の製品とRediaccはオンデマンドで実行します。",
+          "description": "どれも保存されたデータを確認し、失敗時にアラートを出します。他の製品はスケジュールに沿って復元をテストできますが、Rediaccは、CLIから自分で開始したときにだけ復元テストを実行します。",
           "features": [
             {
               "name": "復元テスト(バックアップを開いて確認する)",
-              "values": [
-                "スケジュール実行(SureBackup)",
-                "オンデマンド(Live Mount)",
-                "オンデマンド(Live Recovery)",
-                "オンデマンド(Instant Restore)",
-                "CLIからオンデマンド"
-              ],
-              "refs": [3, 16, 17, 18, 0]
+              "rediacc": "CLIからオンデマンド"
             },
             {
-              "name": "保存データの整合性チェック",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "name": "保存データの整合性チェック"
             },
             {
-              "name": "バックアップやチェックが失敗したときのアラート",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "バックアップやチェックが失敗したときのアラート"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "バックアップ検証の比較"
@@ -5595,70 +5316,6 @@
             {
               "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024. “Only 13% of organizations utilize orchestrated workflow as part of their disaster recovery processes.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam SureBackupは、隔離されたVirtual Lab環境でVMを起動することで、バックアップが復旧可能かを自動的に検証します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Veeamはバックアップ中にCRC検証を行い、整合性の自動検証にはSureBackupを使います。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrikは、保存データすべてにチェックサムを持つ独自のAtlasファイルシステムによって、データの整合性を自動的に検証します。",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvaultは、クライアント、Backup Gateway、メディアライターの各段階でCRC検証を行い、データ破損を検出します。",
-              "url": "https://documentation.commvault.com/saas/cyclic_redundancy_check_crc_validation.html"
-            },
-            {
-              "text": "Druvaは、ダウンロードしたファイルのチェックサムをクラウドに保存されたバージョンと比較して、バックアップの整合性を検証します。",
-              "url": "https://help.druva.com/en/articles/8513279-verify-the-integrity-of-the-downloaded-data"
-            },
-            {
-              "text": "Veeam ONEは、バックアップイベントに対して、メール、SNMPトラップ、Webhook通知によるリアルタイムのアラートを提供します。",
-              "url": "https://helpcenter.veeam.com/docs/one/monitor/about_monitoring.html"
-            },
-            {
-              "text": "Rubrikは、Security Cloudプラットフォームを通じて、SIEM連携とWebhook通知によるリアルタイムのアラートを提供します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvaultは、Webhook、メール、SNMPトラップによるアラートに加え、Splunk、Teams、Slackとの連携に対応しています。",
-              "url": "https://documentation.commvault.com/saas/webhook.html"
-            },
-            {
-              "text": "Druva Events APIは、SIEMへの取り込み用にバックアップイベントとセキュリティイベントをCEF/Syslog形式でエクスポートし、Webhook連携にも対応しています。",
-              "url": "https://docs.druva.com/001_inSync_Cloud/Cloud/inSync_APIs/Events_API_to_export_inSync_events/050_Export_inSync_events_to_a_SIEM_tool"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスに導入され、インフラはお客様が完全に管理します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミスのアプライアンス(r6000シリーズ)として導入されます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全セルフホストのオンプレミス構成に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは、お客様が運用するサーバーではなく、お客様の環境から切り離されたDruvaのクラウドに保管されます。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Rubrik Live Mountは、バックアップのスナップショットをライブVMまたはファイル共有としてマウントし、テストや復旧に使えるようにします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、NFSエクスポート経由でバックアップから直接VMを起動し、テストや復旧に使えるようにします。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、Druvaクラウド上のバックアップからVMware VMを直接起動します。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -5711,27 +5368,20 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "いずれもクラウド間でデータをコピーし、変更分だけを送ります。ZertoとVeeamは継続的にレプリケートできます。Rediaccは、直近のスケジュール済みスナップショットを任意のLinuxマシンで復元します。",
+          "description": "いずれもクラウド間でデータをコピーでき(DruvaはEnterpriseとEliteのエディションで)、変更分だけを送ります。ZertoとVeeam(VMwareへ)は継続的にレプリケートできます。Rediaccは、直近のスケジュール済みスナップショットを、対応するディストリビューションのLinuxサーバーで復元します。",
           "features": [
             {
-              "name": "クロスクラウドレプリケーション",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 0]
+              "name": "クロスクラウドレプリケーション"
             },
             {
-              "name": "変更分だけを送信",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 0]
+              "name": "変更分だけを送信"
             },
             {
               "name": "継続的なレプリケーション(数秒前のコピー)",
-              "values": ["check", "check", "cross", "スケジュール済みスナップショット"],
-              "refs": [13, 12, 9, 0]
+              "rediacc": "スケジュール済みスナップショット"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 14, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "別のクラウドでの復旧"
@@ -5840,50 +5490,6 @@
             {
               "text": "Splunk & Oxford Economics, “The Hidden Costs of Downtime,” 2024. “デジタル環境が予期せず停止した場合、Global 2000企業のダウンタイムによる損失は年間4000億ドル、利益の9%に相当します。”",
               "url": "https://www.splunk.com/en_us/newsroom/press-releases/2024/conf24-splunk-report-shows-downtime-costs-global-2000-companies-400-billion-annually.html"
-            },
-            {
-              "text": "VeeamはVMware、Hyper-V、AWS、Azure、Google Cloud間でのクロスクラウドバックアップと複製に対応。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "ZertoはVMware、Hyper-V、AWS、Azure、IBM Cloud、350以上のクラウドサービスプロバイダー間でワークロードを複製。",
-              "url": "https://www.zerto.com/solutions/use-cases/cloud/hybrid-cloud-and-multi-cloud/"
-            },
-            {
-              "text": "Druvaは1つのコンソールからAWSとAzureにバックアップデータを保存してクロスクラウドDRを提供。",
-              "url": "https://www.druva.com/solutions/accelerate-protect-cloud-projects"
-            },
-            {
-              "text": "Veeamは増分バックアップと変更ブロック追跡（CBT）で変更されたデータブロックだけを転送。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRAはハイパーバイザレベルで変更ブロックのみをほぼ同期的に継続複製。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Druvaはインクリメンタルフォーエバー方式のバックアップとグローバルな可変ブロック重複排除で、最大90%の帯域幅削減を実現。",
-              "url": "https://help.druva.com/en/articles/12158018-first-backup-vs-incremental-backups"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはオンプレミスのWindows Serverに展開し、お客様がインフラを完全に管理。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zertoはオンプレミスに Zerto Virtual ManagerとVirtual Replication Applianceで展開。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zertoの常時レプリケーションは、数秒前の復旧ポイントを提供します(RPOは10秒未満)。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeamの継続的データ保護は、VMを継続的にレプリケートし、数秒前の復旧ポイントを提供します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは、お客様が運用するサーバーではなく、お客様の環境から切り離されたDruvaのクラウドに保管されます。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -5918,7 +5524,7 @@
               "rediacc": "コマンド1つで別のサイトに復元"
             },
             {
-              "traditional": "フルコピーのたびにデータ転送料($0.09/GB、S3からインターネットへ)",
+              "traditional": "フルコピーのたびにデータ転送料(米国とEUのリージョンのS3からインターネットへは約{{s3Egress}}/GB)",
               "rediacc": "サイトの外に出るのは変更されたセルだけなので、料金はサイズではなく変更量に比例"
             }
           ],
@@ -5933,28 +5539,6 @@
           "primaryCta": "無料アカウントを作成",
           "description": "最初の勧告チェックを実行しましょう。無料アカウントを作成。",
           "title": "次の勧告に備えて、稼働中のアプリをチェック"
-        },
-        "comparison": {
-          "title": "継続的チェックの比較",
-          "description": "クラスタースキャナーは稼働中のものをチェックし、ペネトレーションテストのプラットフォームは攻撃を試みます。Rediaccは、厳選した勧告に照らして稼働中のコンテナーをチェックし、実行は自社のスケジュールで行えます。",
-          "capabilityLabel": "機能",
-          "features": [
-            {
-              "name": "人が起動しなくても実行される",
-              "values": ["check", "check", "自社のスケジューラーから"],
-              "refs": [3, 5, 0]
-            },
-            {
-              "name": "今まさに稼働しているワークロードをチェック",
-              "values": ["check", "check", "rediacc"],
-              "refs": [2, 6, 0]
-            },
-            {
-              "name": "弱点が実際に悪用できることを証明",
-              "values": ["cross", "check", "勧告ごとの読み取り専用プローブ(攻撃はしない)"],
-              "refs": [2, 4, 0]
-            }
-          ]
         },
         "hero": {
           "title": "年に1度ではなく、新しい勧告のたびにすべてのアプリをチェック",
@@ -5985,7 +5569,7 @@
         },
         "label": "定期的な勧告チェック",
         "mechanism": {
-          "note": "Rediaccは、OSVデータベースとCISAのKnown Exploited Vulnerabilities(KEV)リストから勧告を厳選しています。各チェックでは、稼働中のコンテナーが使っているバージョンを、1件の勧告と照らし合わせます。検出があるとチャットが開き、修正案が提示されます。修正は、人の承認を待ってから適用されます。"
+          "note": "Rediaccは、OSVデータベースとCISAのKnown Exploited Vulnerabilities(KEV)リストから勧告を厳選しています。各チェックでは、稼働中のコンテナーが使っているバージョンを、1件の勧告と照らし合わせます。公開された勧告はケースを開きます。ワンクリックでケースのチャットでAIが始まり、変更は1つずつ人の承認を待ちます。"
         },
         "meta": {
           "description": "稼働中のすべてのコンテナーを、署名付きのセキュリティ勧告に照らして、好きなスケジュールでチェック。本番をフォークして、安全なコピーでテストできます。",
@@ -6036,26 +5620,6 @@
             {
               "text": "Qualys, \"TruRisk Research Report,\" 2023. \"On average, weaponized vulnerabilities are patched within 30.6 days yet only patched an average of 57.7% of the time.\"",
               "url": "https://www.qualys.com/forms/tru-research-report"
-            },
-            {
-              "text": "Trivy OperatorはTrivyを使って、Kubernetesクラスターのセキュリティ上の問題を継続的にスキャンします。",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Trivy OperatorはKubernetesの状態変化を監視し、たとえば新しいPodが作成されたときなどに、セキュリティスキャンを自動的に起動します。",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "NodeZeroはネットワーク内を移動しながら、攻撃者と同じように弱点を連鎖させ、安全に悪用します。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZeroのペネトレーションテストは、継続的なリスク評価のために毎日実行するようスケジュールできます。",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZeroはスクリプトなしでネットワーク内を移動し、そこにある稼働中のシステムをテストします。",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -6069,8 +5633,8 @@
             "body": "最初に署名が検証され、そのあと読み取り専用のプローブが、バージョン、設定、露出を調べます。プローブは何も攻撃しません。"
           },
           "scanner": {
-            "heading": "検出のたびに、確認用の修正案つきのケースが開く",
-            "body": "ケースのチャットで、AIが修正案を提示します。人が承認するまで、稼働中のアプリは何も変わりません。"
+            "heading": "勧告ごとに、対応するケースが開く",
+            "body": "ワンクリックでケースのチャットでAIが始まります。人が承認するまで、稼働中のアプリは何も変わりません。"
           }
         },
         "techDiff": {
@@ -6099,7 +5663,7 @@
         }
       },
       "dataSovereignty": {
-        "blurb": "あなたのサーバー、あなたの鍵、あなたの管轄。",
+        "blurb": "サーバーは自分で選び、鍵は自分の手に。",
         "bottomCta": {
           "command": "rdc config show",
           "primaryCta": "無料アカウントを作成",
@@ -6108,26 +5672,17 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "ソブリンリージョンはデータをヨーロッパ内に置きます。EUの事業者なら、米国の親会社がありません。Rediaccは、自分で選んだサーバーで動き、鍵は自分の手元に残ります。",
+          "description": "ソブリンリージョンはデータをヨーロッパ内に置きます。ヨーロッパの親会社を持つ事業者なら、米国の親会社がありません。Rediaccは鍵を自分の手元に残します。アカウントサービスを自分で運用しない限り、そのホスト型サービスは米国企業であるCloudflareで動作します。",
           "features": [
             {
-              "name": "米国の親会社を持たない事業者",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [5, 4, 0]
+              "name": "米国の親会社を持たない事業者"
             },
             {
               "name": "データの保管場所",
-              "values": [
-                "EU域内のAWSデータセンター",
-                "KeepitのEUデータセンター",
-                "自分で選んだサーバー"
-              ],
-              "refs": [7, 6, 0]
+              "rediacc": "自分で選んだサーバー。ホスト型のバックアップと設定はEU内のCloudflareに"
             },
             {
-              "name": "SaaSアプリ(Microsoft 365、Salesforce)をバックアップ",
-              "values": ["cross", "check", "cross"],
-              "refs": [7, 8, 0]
+              "name": "SaaSアプリ(Microsoft 365、Salesforce)をバックアップ"
             }
           ],
           "title": "主権の比較"
@@ -6140,7 +5695,7 @@
           "steps": [
             {
               "title": "ホスト",
-              "description": "ローカルサーバーでも、EUのクラウドでも、その両方でも動かせます。コマンド1つで、SSHで接続したLinuxサーバーを準備できます。Rediaccはエストニアの企業で、米国の親会社も、米国のコントロールパネルもありません。",
+              "description": "ローカルサーバーでも、EUのクラウドでも、その両方でも動かせます。コマンド1つで、SSHで接続したLinuxサーバーを準備できます。RediaccはEUの企業です。米国のプロバイダーを一切使いたくない場合は、どのプランでもアカウントサービスを自分で運用できます。",
               "icon": "server",
               "command": "rdc machine setup fra-1"
             },
@@ -6161,12 +5716,12 @@
         },
         "label": "データ主権",
         "mechanism": {
-          "note": "各リポジトリの鍵はあなたの設定に残り、Rediaccのサーバーには置かれません。バックアップストアが見るのは暗号化されたデータだけです。設定を開ける人は、ポータルのメンバーのページで管理します。"
+          "note": "各リポジトリの鍵はあなたの設定に残り、Rediaccのサーバーには置かれないため、バックアップストアが受け取るのは暗号化されたデータだけです。設定を開ける人は、ポータルのメンバーのページで管理します。"
         },
         "meta": {
-          "description": "あなたがホストし、あなたが鍵を管理します。証明書ではなくアーキテクチャによる CLOUD Act 免疫。顧客管理キーによる自己ホスト型バックアップ。",
-          "keywords": "データ主権, CLOUD Act免除, 顧客管理鍵, GDPR Schrems II, EU Data Act, セルフホスト, ソブリンバックアップ, SecNumCloud, DORA",
-          "title": "データ主権：アーキテクチャが保証するバックアップ - Rediacc"
+          "description": "自分で選んだサーバーでアプリを動かし、鍵は自分で保持。EUの企業です。バックアップと設定は暗号化してEU内に、または自分のアカウントサーバーに保存します。",
+          "keywords": "データ主権, 顧客管理鍵, GDPR Schrems II, EU Data Act, セルフホスト, セルフホストのアカウントサーバー, ソブリンバックアップ, SecNumCloud, DORA",
+          "title": "データ主権：あなたのサーバー、あなたの鍵、EUの企業 | Rediacc"
         },
         "problem": {
           "description": "米国企業が所有するクラウドは、ヨーロッパに置いたデータであっても、米国の裁判所命令に従わなければなりません。2018年に成立した米国の法律、CLOUD Actです。契約は法律を上書きできません。つまり問題は、事業者がデータを渡すかどうかではなく、渡すよう強制できるかどうかです。",
@@ -6232,41 +5787,25 @@
             {
               "text": "欧州委員会「戦略的調達によるクラウド主権の推進」2026年4月17日。Cloud III €1億8000万入札はPost Telecom + OVHcloud + CleverCloud、STACKIT、Scaleway、Proximus + S3NS + Clarence + Mistral AIに授与。米国本社の主要請負業者はゼロ。",
               "url": "https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en"
-            },
-            {
-              "text": "Keepit A/S(コペンハーゲン)。Microsoft 365、Salesforce、Google Workspace向けのSaaS専用バックアップ。EU法人で、米国の親会社なし。セルフホストやオンプレミスのワークロードはバックアップしません。",
-              "url": "https://keepit.com"
-            },
-            {
-              "text": "AWS European Sovereign Cloud(2026年1月15日に一般提供開始)。EU域内にあるクラウドインフラで、4つのドイツ有限会社(GmbH)の下で運営されています。米国に本社を置く親会社(Amazon.com Inc.)は、引き続きCLOUD Actの対象です。",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepitのデータレジデンシーポリシー:顧客データはEU域内のデータセンター(フランクフルト、アムステルダム、コペンハーゲン)のみに保存されます。事業者もストレージもEU内に限るSaaS専用モデルです。",
-              "url": "https://www.keepit.com/trust/"
-            },
-            {
-              "text": "AWS European Sovereign Cloudは、EU域内にあるクラウドインフラ上で動作します。",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit A/S(コペンハーゲン)。Microsoft 365、Salesforce、Google Workspace向けのSaaSバックアップ。",
-              "url": "https://keepit.com"
             }
           ]
         },
         "rows": {
           "keys": {
-            "heading": "Rediaccは、データを開ける鍵を持たない",
-            "body": "リポジトリの鍵はあなたの側で生成され、あなたの設定に保管されます。Rediaccのサーバーには置かれません。そのため、Rediaccにはあなたのリポジトリを開けるものが何もありません。"
+            "heading": "Rediaccは、あなたのリポジトリを開ける鍵を持たない",
+            "body": "リポジトリの鍵はあなたの側で生成され、あなたの設定に保管されます。Rediaccのサーバーには置かれません。この対象外となるものが1つあります。アカウントデータ(名前、メールアドレス、マシン名、監査ログ)は、Cloudflareで読み取り可能です。"
           },
           "host": {
             "heading": "ローカルサーバー、EUのクラウド、またはその両方で動かす",
             "body": "アプリとそのデータは、あなたが追加したマシン上で動きます。置き場所は自由に選べます。自社拠点のサーバーでも、EUのクラウドリージョンでも、その両方でも構いません。複数のマシンにまたがる共有ストレージでは、データのコピーが複数のマシンに置かれるので、1台が故障してもデータは失われません。"
           },
           "prove": {
-            "heading": "設定は、選んだリージョンにとどまる",
-            "body": "アカウントに同期した設定については、コマンド1つで、保管されているデータリージョン(たとえばEU)を確認できます。リージョンはサインアップ時に選ばれ、変わりません。"
+            "heading": "バックアップと設定は暗号化してEU内に保存",
+            "body": "EUリージョンでは、バックアップと設定はEU内の、米国企業であるCloudflareに保存され、あなただけが持つ鍵で暗号化されます。リージョンはサインアップ時に選ばれ、変わりません。コマンド1つで、設定のリージョンを確認できます。すべてのリージョンのテレメトリーと、アジア太平洋のメールは、EUを経由します。"
+          },
+          "account": {
+            "heading": "アカウントサーバーを自分で運用",
+            "body": "米国のプロバイダーを一切使いたくない場合は、コマンド1つで、アカウントサービス、そのポータル、バックアップストアを自分のサーバーにインストールできます。アカウントのあるすべてのプランで利用できます。Rediaccがその証明書に署名し、有効期間はFreeで最長30日、Professionalで120日、Businessで180日、Enterpriseで365日です。証明書の期限が切れると、更新するまで新しい作業は待機になります。稼働中のアプリは動き続けます。"
           }
         },
         "techDiff": {
@@ -6276,7 +5815,7 @@
           "rows": [
             {
               "traditional": "プロバイダーは暗号文の保存場所に関わらず米国の司法管轄に服する",
-              "rediacc": "米国の親会社を持たないエストニアの事業者"
+              "rediacc": "EUの企業。ホスト型ストレージはEU内の、米国企業であるCloudflareにあります。またはアカウントサービスを自分で運用できます"
             },
             {
               "traditional": "ベンダー管理KMS: プロバイダーは法的要求に応じて平文を生成できる",
@@ -6309,44 +5848,24 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "いずれも、保存時と転送時のデータを暗号化します。違いは、鍵がどこにあるかです。",
+          "description": "いずれも、保存時と転送時のデータを暗号化できます。違いは、鍵がどこにあるかです。",
           "features": [
             {
               "name": "顧客が保持する鍵の置き場所",
-              "values": [
-                "外部の鍵サービス",
-                "外部の鍵サービス",
-                "外部の鍵サービス",
-                "自分のAWS鍵サービス",
-                "自分の設定ファイル"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "自分の設定ファイル"
             },
             {
               "name": "鍵のローテーション",
-              "values": [
-                "鍵サービス経由",
-                "鍵サービス経由",
-                "check",
-                "check",
-                "設定の鍵をコマンドで"
-              ],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "オンライン設定の鍵のみで、ディスクの鍵ではない"
             },
             {
-              "name": "保存時の暗号化",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "保存時の暗号化"
             },
             {
-              "name": "転送時の暗号化",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "転送時の暗号化"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [19, 20, 21, 22, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "暗号化制御の比較"
@@ -6367,7 +5886,7 @@
             },
             {
               "title": "暗号化",
-              "description": "リポジトリは、標準的なLinuxのディスク暗号化であるLUKSで暗号化されたディスクイメージで、バックアップは暗号文として外に出ます。例外が1つあります。多数のマシンにまたがるストレージシステムのCephでは、ストレージ層でこのディスク暗号化は使われません。",
+              "description": "リポジトリは、標準的なLinuxのディスク暗号化であるLUKSで暗号化されたディスクイメージで、バックアップは暗号文として外に出ます。",
               "icon": "lock",
               "command": "rdc backup snapshot files"
             },
@@ -6449,86 +5968,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The global average cost of a data breach reached $4.88 million in 2024.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam supports external KMS integration for encryption key management including AWS KMS and Azure Key Vault.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports customer-managed encryption keys via external KMS integration including KMIP-compatible servers.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault integrates with AWS KMS, Azure Key Vault, HashiCorp Vault, and KMIP-compatible key management servers.",
-              "url": "https://documentation.commvault.com/v11/software/third_party_key_management.html"
-            },
-            {
-              "text": "Druva Enterprise Key Management (BYOK) lets customers use their own AWS KMS keys to encrypt backup data.",
-              "url": "https://docs.druva.com/Endpoints/030_Set_up_inSync_for_Endpoints/Configure_Enterprise_Key_Management_for_Endpoints/Enterprise_Key_Management_for_Endpoints"
-            },
-            {
-              "text": "Veeam supports encryption key rotation through KMS integration for compliance with security policies.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports encryption key rotation through its KMS integration for enterprise key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault supports automated encryption key rotation via the Rotate Encryption Master Keys workflow with configurable intervals.",
-              "url": "https://documentation.commvault.com/v11/software/rotating_master_key_for_storage_policy_copy.html"
-            },
-            {
-              "text": "Druva supports both cloud encryption key and customer-managed AWS KMS key rotation for security compliance.",
-              "url": "https://help.druva.com/en/articles/11991131-manage-encryption"
-            },
-            {
-              "text": "Veeam encrypts backup data at rest using AES-256 encryption with hardware acceleration support.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data at rest using AES-256 encryption with software or hardware-based key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault supports AES-256 encryption at rest with hardware-accelerated AES-NI support for backup data.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/supported_algorithms_for_software_encryption.html"
-            },
-            {
-              "text": "Druva encrypts all data at rest with AES-256 using unique per-customer Data Encryption Keys.",
-              "url": "https://help.druva.com/en/articles/10021963-how-druva-encrypts-data-for-insync-m365-and-phoenix-workloads"
-            },
-            {
-              "text": "Veeam encrypts all data in transit using TLS for network traffic between backup components.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data in transit using TLS 1.2+ between cluster nodes and remote targets.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault encrypts network traffic in transit using mutual TLS 1.3 with AES_256_GCM_SHA384 cipher suite.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/enabling_encryption_in_commcell.html"
-            },
-            {
-              "text": "Druva encrypts all data in transit with TLS 1.2 (256-bit) between customer environment and Druva Cloud.",
-              "url": "https://help.druva.com/en/articles/8651817-security-and-certification-faqs"
-            },
-            {
-              "text": "Veeam Backup & Replication is deployed on-premises on Windows Server with full customer control over infrastructure.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik is deployed as on-premises appliances (r6000 series) with integrated compute, storage, and software.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault supports fully self-hosted on-premises deployments with CommServe, MediaAgent, and Access Node components.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは、お客様が運用するサーバーではなく、お客様の環境から切り離されたDruvaのクラウドに保管されます。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -6584,31 +6023,17 @@
           "description": "開発者向けプラットフォームはコードをコピーし、残りはビルドします。データベースツールはデータをコピーします。Rediaccは、1つのスナップショットからリポジトリ全体(アプリケーションとデータベースの両方)をフォークします。",
           "features": [
             {
-              "name": "アプリケーションをコピー",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "アプリケーションをコピー"
             },
             {
-              "name": "データベースをデータごとコピー",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "データベースをデータごとコピー"
             },
             {
               "name": "コピーが使えるまでの時間",
-              "values": [
-                "プリビルドで高速化",
-                "プリビルドなら1分未満",
-                "数秒",
-                "数分",
-                "約1秒",
-                "約12秒(アプリの起動を含む)"
-              ],
-              "refs": [7, 8, 9, 10, 11, 0]
+              "rediacc": "小さなアプリ1つ(2 GB)で約12秒、1回の実測"
             },
             {
-              "name": "本番と同一のデータ",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 12, 13, 0]
+              "name": "本番と同一のデータ"
             }
           ],
           "title": "コードだけでなく、スタック全体をクローン"
@@ -6690,54 +6115,6 @@
             {
               "text": "Atlassian、DX & Wakefield Research『State of Developer Experience Report』2024年。「開発者の69%が週8時間以上を非効率で失っている」「500人の開発者をもつ組織が週8時間を失うと、年間およそ690万ドルのコストがかかる」",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "GitHub Codespacesは専用のVMを作成し、リポジトリを開発コンテナーにクローンして、すぐに使えるクラウド開発環境を提供します。",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coderのテンプレートは、Terraformで定義された設計図で、同一で再現可能な開発ワークスペースを作成します。",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercelのプレビューデプロイは、プッシュやPRのたびに固有の公開URLを作成し、フロントエンドを隔離してレビューできるようにします。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphixの仮想データベース(VDB)は、スナップショットから作る読み書き可能な完全なコピーで、必要なストレージは従来のごく一部です。",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neonのブランチはコピーオンライトのクローンで、書き込みで差が出るまで、親とページを共有します。",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Codespacesのプリビルドは、ソースコード、拡張機能、依存関係をあらかじめ組み立てておき、codespaceの作成を大幅に高速化します。",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coderのプリビルドワークスペースは、すぐ使える状態のプールを維持し、作成時間を最大20分から1分未満に短縮します。",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercelはグローバルなエッジネットワークにデプロイし、コードをプッシュしてから数秒でアプリが公開されます。",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "DelphixのVDBのプロビジョニングは、従来のデータベースコピーに数時間から数日かかるところを、数分で完了します。",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neonのブランチ作成は、データベースのサイズにかかわらず約1秒で完了します。",
-              "url": "https://neon.com/docs/get-started/workflow-primer"
-            },
-            {
-              "text": "Delphixは、本番のデータソースから、アプリケーション、AI、MLの各チーム向けに、読み書き可能な完全な仮想コピーを作成します。",
-              "url": "https://cd.delphix.com/docs/latest/overview"
-            },
-            {
-              "text": "Neonのブランチは、既定で親のデータをすべて含むので、本番と同一のコピーをすぐに用意できます。",
-              "url": "https://neon.com/docs/introduction/branching"
             }
           ]
         },
@@ -6789,7 +6166,6 @@
               "rediacc": "ストレージ層のコピー:フォークは元のブロックを共有"
             },
             {
-              "traditional": "AWS EBSスナップショット:データがウォームアップされるまで、最初の読み込みが遅い",
               "rediacc": "同じローカルディスクから読み込むので、ウォームアップ不要"
             },
             {
@@ -6819,32 +6195,25 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "VeeamとZertoは、隔離されたコピーでの復旧テストを、スケジュールに沿ってレポート付きで行います。Rediaccは、訓練をコマンド1つで実行し、スケジュールは自分で組みます。",
+          "description": "VeeamとZertoは、隔離されたコピーで復旧をテストしてレポートを作成し、Veeamはそのテストをスケジュール実行することもできます。Rediaccは、訓練をコマンド1つで実行し、スケジュールは自分で組みます。",
           "features": [
             {
               "name": "隔離されたコピーで復旧をテスト",
-              "values": ["check", "check", "rediacc"],
-              "refs": [3, 2, 0]
+              "rediacc": "別のコピー、外向き通信は遮断しない"
             },
             {
               "name": "スケジュールテストを標準搭載",
-              "values": ["check", "check", "cronまたはCIから"],
-              "refs": [11, 10, 0]
+              "rediacc": "cronまたはCIから"
             },
             {
               "name": "監査向けの復旧レポート",
-              "values": ["check", "check", "サービスごとの合格・不合格"],
-              "refs": [4, 5, 0]
+              "rediacc": "レポートはなし、アプリごとの合格・不合格"
             },
             {
-              "name": "クラウドをまたいだテスト",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "クラウドをまたいだテスト"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "DRテストツールの比較"
@@ -6941,46 +6310,6 @@
             {
               "text": "Veeam, “2024 Data Protection Trends Report: BC/DR Trends,” 2024. “組織のわずか13%が災害復旧プロセスの一部として調整されたワークフローを活用しています。” “サーバーの58%のみが大規模攻撃時の復旧SLAを達成しました。” “50のワークロードを1ビジネスウィーク内で復旧できると信じている組織はわずか32%です。”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Zertoのテストフェイルオーバーは、スクラッチディスク上のレプリカVMを分離されたバブルネットワークで起動し、本番への影響はありません。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Veeam SureBackupは分離されたVirtual Lab内で自動復旧検証を実行し、本番への影響はありません。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Veeam ONE Reporterは、監査とガバナンス向けに、DR対応状況とコンプライアンスの詳細なレポートを生成します。",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Zertoは、フェイルオーバーテストのたびにRecovery Reportを生成し、SLA検証用に最大90日分の履歴データを保持します。",
-              "url": "https://help.zerto.com/bundle/Admin.VC.HTML/page/Recovery_Reports.htm"
-            },
-            {
-              "text": "Veeam SureBackupは、AWSやAzureのVMを含むクラウドワークロードの復旧可能性を、隔離されたテストで検証します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Zertoは、隔離されたネットワーク内のスクラッチディスクを使って、クラウド間のテストフェイルオーバー(オンプレミスからAzure、AWSからAzure)に対応しています。",
-              "url": "https://help.zerto.com/bundle/Admin.Azure.HTML.10.0_U1/page/The_Test_Failover_Process.htm"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスに導入され、インフラはお客様が完全に管理します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zertoは、Zerto Virtual Managerとホストごとのバーチャルレプリケーションアプライアンスを使って、オンプレミスに導入されます。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto Orchestratorは、スケジュールされたフェイルオーバーテストを自動化し、コンプライアンスレポートを生成します。",
-              "url": "https://www.zerto.com/the-platform/automated-disaster-recovery-testing/"
-            },
-            {
-              "text": "Veeam SureBackupのジョブは、復旧可能かどうかを自動的に検証し、スケジュール実行もできます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -7041,29 +6370,17 @@
           "features": [
             {
               "name": "ストレージ自体が削除をブロック(イミュータブルまたはWORM)",
-              "values": ["check", "check", "check", "check", "代わりに削除を遅延"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "代わりに削除を遅延"
             },
             {
-              "name": "バックアップからの復元をテスト",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "バックアップからの復元をテスト"
             },
             {
               "name": "復元が動き出すまでの時間",
-              "values": [
-                "5分未満",
-                "5分未満",
-                "5分未満",
-                "5分未満",
-                "Rediacc自身のテストで、4 GBが63秒(アプリの起動前)"
-              ],
-              "refs": [11, 12, 13, 14, 0]
+              "rediacc": "記録したテストで4 GBが約2〜3分(アプリの起動前)"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "削除からバックアップを守る"
@@ -7162,70 +6479,6 @@
             {
               "text": "Coveware, “Quarterly Ransomware Report Q2 2022,” 2022年7月。第2四半期の平均ダウンタイムは24日で、2022年第1四半期から8%短縮されました。",
               "url": "https://www.coveware.com/blog/2022/7/27/fewer-ransomware-victims-pay-as-medium-ransom-falls-in-q2-2022"
-            },
-            {
-              "text": "Veeam Hardened Repositoryは、XFSとファイルレベルのイミュータブルフラグを使った、Linuxベースのイミュータブルなバックアップストレージを提供します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlasファイルシステムは、すべてのバックアップデータを、変更も削除もできない独自の追記専用イミュータブル形式で保存します。",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvaultは、イミュータブルなバックアップのために、ディスクライブラリ上のWORMストレージロックとコンプライアンスロックに対応しています。",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "DruvaのSaaSアーキテクチャは、お客様の環境から切り離された、エアギャップのイミュータブルなクラウドにバックアップを保管します。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recoveryは、バックアップをESXi/Hyper-Vホスト上に直接マウントし、ほぼ即座のVM復旧とテストを可能にします。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mountは、バックアップのスナップショットをライブVMまたはファイル共有として即座にマウントし、テストや復旧に使えるようにします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、NFSエクスポート経由でバックアップから直接VMを起動し、即座のテストと復旧を可能にします。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、バックアップクラウドから直接VMware VMを5分未満で起動し、ライブマイグレーションを行います。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Instant VM Recoveryは、バックアップファイルから直接VMを起動することで、5分未満のRTOを実現します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recoveryは、イミュータブルなスナップショットから直接VMをマウントすることで、5分未満の復旧を実現します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、バックアップからVMをマウントし、バックグラウンドでStorage vMotionを行うことで、5分未満のRTOを実現します。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、バックアップのクラウドストレージから直接VMを復旧し、5分未満でダウンタイムを最小限に抑えます。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスに導入され、インフラはお客様が完全に管理します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミスのアプライアンス(r6000シリーズ)として導入されます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全セルフホストのオンプレミス構成に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは、お客様が運用するサーバーではなく、お客様の環境から切り離されたDruvaのクラウドに保管されます。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7282,18 +6535,11 @@
           "features": [
             {
               "name": "使われていない環境を自動で停止または削除",
-              "values": ["check", "check", "check", "コマンドまたはパイプラインのステップで削除"],
-              "refs": [1, 3, 4, 0]
+              "rediacc": "コマンドまたはパイプラインのステップで削除"
             },
             {
               "name": "使われていない環境にお金がかかる場所",
-              "values": [
-                "GitHubのストレージ(存在する間)",
-                "自社のサーバー",
-                "Railwayのホスト型プラットフォーム",
-                "自社のサーバー:変更分のディスクだけ(削除するまで)"
-              ],
-              "refs": [5, 2, 6, 0]
+              "rediacc": "自社のサーバー:変更分のディスク(削除するまで)、稼働中はメモリ"
             }
           ],
           "title": "使われていない環境に払うお金"
@@ -7365,34 +6611,6 @@
           },
           "title": "常時稼働の環境はお金を浪費する"
         },
-        "references": {
-          "items": [
-            {
-              "text": "停止したcodespaceは、設定可能な保持期間(0〜30日、既定は30日)を過ぎると自動的に削除されます。",
-              "url": "https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces"
-            },
-            {
-              "text": "Coderはセルフホスト型のオープンソース(AGPL v3.0)プラットフォームで、プライベートデータセンターやクラウドサービスに導入されます。",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Coderのautostopは、設定した時間が経つとワークスペースを停止し、dormancy(Premium機能)は、長期間使われないワークスペースを削除します。",
-              "url": "https://coder.com/docs/user-guides/workspace-scheduling"
-            },
-            {
-              "text": "RailwayのPR環境は、プルリクエストを開くと作成され、マージまたはクローズされるとすぐに削除されます。",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "GitHub Codespacesは、codespaceが稼働している時間にコンピュートを、存在する間に占有するディスク領域にストレージを課金します。",
-              "url": "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"
-            },
-            {
-              "text": "Railwayはホスト型プラットフォームで、サービス、データベース、環境はRailwayのプロジェクト内で動作します。",
-              "url": "https://docs.railway.com/services"
-            }
-          ]
-        },
         "rows": {
           "changes": {
             "heading": "コピーが使うディスクは、変更した分だけ",
@@ -7449,28 +6667,17 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "これらのツールが復元するのは、マシン全体です。Rediaccは、リポジトリ全体(コンテナー、データ、設定)を復元し、ヘルスチェックを待ちます。",
+          "description": "これらのツールは、マシン全体を復元し、単一のファイルなどのより小さな単位も復元します。Rediaccは、1つのアプリを、コンテナ、データ、設定ファイルとともに新しいコピーとして復元します。Rediaccに保存されたシークレットは、設定し直す必要があります。コピーを起動して、ヘルスチェックを待つこともできます。",
           "features": [
             {
               "name": "復元が動き出すまでの時間",
-              "values": [
-                "5分未満",
-                "5分未満",
-                "5分未満",
-                "5分未満",
-                "Rediacc自身のテストで、4 GBが63秒(アプリの起動前)"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "記録したテストで4 GBが約2〜3分(アプリの起動前)"
             },
             {
-              "name": "保存した任意の時点に復元",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "保存した任意の時点に復元"
             },
             {
-              "name": "自社のサーバーで動作",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "自社のサーバーで動作"
             }
           ],
           "title": "復旧能力の比較"
@@ -7504,7 +6711,7 @@
         },
         "label": "環境まるごとの復元",
         "mechanism": {
-          "note": "復元すると、リポジトリ全体の最新のスナップショットが、専用の名前を持つ新しいコピーとして、壊れたものの隣、または別のマシンに戻り、起動します。Rediacc自身の災害復旧テスト(2026年10月)では、4 GBのリポジトリが、バックアップストアから新しいサーバーに、アプリの起動前の時点で63秒で戻りました。"
+          "note": "復元すると、リポジトリ全体の最新のスナップショットが、専用の名前を持つ新しいコピーとして、壊れたものの隣、または別のマシンに戻り、起動します。Rediacc自身の記録したテスト(2026年10月)では、バックアップストアからの4 GBのリポジトリの復元に約2〜3分かかりました(アプリの起動前の時点)。"
         },
         "meta": {
           "description": "ファイルだけではありません。サーバー、設定、データベースを含む環境まるごとを、コマンド1つで復元して稼働させます。",
@@ -7565,54 +6772,6 @@
             {
               "text": "Veeam, “Data Protection Trends Report: BC/DR Trends,” 2024。災害復旧プロセスの一環としてオーケストレーションされたワークフローを使っている組織は、わずか13%です。",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam Instant VM Recoveryは、バックアップファイルから直接VMを起動することで、5分未満のRTOを実現します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recoveryは、イミュータブルなスナップショットから直接VMをマウントすることで、5分未満の復旧を実現します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、バックアップからVMをマウントし、バックグラウンドでStorage vMotionを行うことで、5分未満のRTOを実現します。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、バックアップのクラウドストレージから直接VMを復旧し、5分未満でダウンタイムを最小限に抑えます。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeamは、VMごとのスナップショットベースの復旧ポイントに対応し、バックアップスケジュールの設定や継続的データ保護も利用できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrikは、SLAに基づくスナップショットポリシーを提供し、頻度を設定して、きめ細かなポイントインタイム復旧ができます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvaultは、VM、ファイルサーバー、データベース、アプリケーションについて、スナップショットを使ったポイントインタイム復旧に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druvaは、ホット、ウォーム、コールドの復旧ポイントを保持し、VM、データベース、SaaSアプリのポイントインタイム復元を可能にします。",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスに導入され、インフラはお客様が完全に管理します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミスのアプライアンス(r6000シリーズ)として導入されます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全セルフホストのオンプレミス構成に対応しています。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは、お客様が運用するサーバーではなく、お客様の環境から切り離されたDruvaのクラウドに保管されます。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7669,13 +6828,11 @@
           "features": [
             {
               "name": "プルリクエストごとの環境(プラットフォームが作成)",
-              "refs": [2, 3, 0],
-              "values": ["check", "check", "パイプラインのステップで作成"]
+              "rediacc": "パイプラインのステップで作成"
             },
             {
               "name": "動作する場所",
-              "refs": [4, 5, 0],
-              "values": ["Vercelのネットワーク", "Railwayのプラットフォーム", "自社のサーバー"]
+              "rediacc": "自社のサーバー"
             }
           ],
           "title": "プルリクエストごとの環境"
@@ -7756,22 +6913,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Vercelのプレビューデプロイは、プッシュやPRのたびに固有の公開URLを作成し、フロントエンドを隔離してレビューできるようにします。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "RailwayのPR環境は、プルリクエストを開くと作成され、マージまたはクローズされるとすぐに削除されます。",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "Vercelはグローバルなエッジネットワークにデプロイし、コードをプッシュしてから数秒でアプリが公開されます。",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railwayはホスト型プラットフォームで、サービス、データベース、環境はRailwayのプロジェクト内で動作します。",
-              "url": "https://docs.railway.com/services"
             }
           ]
         },
@@ -7820,34 +6961,26 @@
           "command": "rdc cluster fork prod --to staging --tag staging",
           "primaryCta": "無料アカウントを作成",
           "description": "フォークして、移行をテストし、本番で移行しましょう。無料アカウントを作成。",
-          "title": "クラスタに退路を"
+          "title": "クラスタに、新しいマシンへの道を"
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "バックアップツールは、別のクラスターに復元します。Cluster APIは、クラスターの定義を移します。RBDミラーリングは、ボリュームをコピーします。Rediaccは、自分が動かしているクラスターを、データごとフォークまたは移動します。",
+          "description": "バックアップツールは、別のクラスターに復元します。Cluster APIは、クラスターのレコードを移します。RBDミラーリングは、ボリュームをコピーします。Rediaccは、自分が動かしているクラスターをフォークするか、1つのCephストレージ内でデータごと移動します。これはEnterprise契約が条件です。",
           "features": [
             {
               "name": "あらゆるKubernetesクラスターで動作",
-              "values": [
-                "check",
-                "check",
-                "自身が管理するクラスター",
-                "Cephボリュームのみ",
-                "Rediaccが稼働させるクラスター"
-              ],
-              "refs": [2, 3, 8, 7, 0]
+              "rediacc": "Rediaccが稼働させるクラスター"
             },
             {
               "name": "クラスタ全体をデータごと移動",
-              "values": ["停止と復元", "停止と復元", "形状のみ", "cross", "rediacc"],
-              "refs": [4, 5, 6, 0, 0]
+              "rediacc": "1つのCephストレージ上で、再起動あり(Enterprise契約)"
             }
           ],
           "title": "稼働中のクラスターをデータごと移す"
         },
         "hero": {
           "title": "稼働中のKubernetesクラスタをフォーク、または移動",
-          "line": "稼働中のKubernetesクラスターをデータごとフォークし、元は配信を続けたまま使えます。短い切り替えで別のマシンへ移すこともできます。"
+          "line": "稼働中のKubernetesクラスターをデータごとフォークし、元は配信を続けたまま使えます。短い切り替えで、同じCephストレージ上の別のマシンへ移すこともできます。"
         },
         "howItWorks": {
           "steps": [
@@ -7865,32 +6998,31 @@
             },
             {
               "title": "短いカットオーバーで移行",
-              "description": "Rediaccはクラスターを動かしたまま事前コピーし、停止して最後の差分を送り、新しいマシンで再開します。同じCephストレージ上では、停止時間は21.6秒、開始から完了までは53~56秒でした。",
+              "description": "Rediaccはクラスターを停止し、そのボリュームを新しいマシンに接続して、そこで起動します。同じCephストレージ上では何もコピーされません。停止時間は21.6秒、開始から完了までは53~56秒です。",
               "icon": "arrow-right-circle",
-              "command": "rdc cluster migrate prod --to ams-cluster"
+              "command": "rdc cluster migrate prod --to server-2"
             }
           ],
           "title": "クラスタ全体は1つのファイル群"
         },
         "label": "Kubernetesクラスタの自由な移動",
         "meta": {
-          "description": "稼働中のKubernetesクラスタを、データごと別のマシンやデータセンターへフォークまたは移動。短い実測カットオーバー。Ceph RBDとk3sの上に構築。",
-          "keywords": "Kubernetesクラスタ移行, クラスタフォーク, Ceph RBD, k3s, データセンター可搬性, Kubernetes可搬性",
+          "description": "稼働中のKubernetesクラスタをデータごとフォーク、または同じCephストレージ上の別のマシンへ移動。短い実測カットオーバー。Ceph RBDとk3sの上に構築。",
+          "keywords": "Kubernetesクラスタ移行, クラスタフォーク, Ceph RBD, k3s, Kubernetesクラスタ移動, Kubernetes可搬性",
           "title": "Kubernetesクラスタのフォーク・移動 | Rediacc"
         },
         "problem": {
-          "description": "Kubernetesはアプリを可搬にしました。クラスタそのものはそうではありません。データは1つのデータセンターにあります。移すには再構築プロジェクトが必要です：新しいノード、新しいストレージ、バックアップからの復元、すべての再テスト。だからほとんどのチームは移動しません。",
+          "description": "Kubernetesはアプリを可搬にしました。クラスタそのものはそうではありません。データは、構築に使ったマシンに結びついています。移すには再構築プロジェクトが必要です：新しいノード、新しいストレージ、バックアップからの復元、すべての再テスト。だからほとんどのチームは移動しません。",
           "statCallouts": [
             {
-              "number": "1GBあたり$0.09",
-              "ref": 1,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "Amazon S3からインターネットへのデータ転送料金（月間最初の10 TB）"
+              "number": "1GBあたり{{s3Egress}}",
+              "source": "Amazon S3の料金",
+              "text": "Amazon S3からインターネットへのデータ転送料金（月間最初の10 TBまで、米国とEUのリージョン。最初の100 GBは無料）"
             }
           ],
           "timeline": {
             "newLabel": "Rediaccを使えば",
-            "newSteps": ["事前コピー", "短い切り替え", "稼働中"],
+            "newSteps": ["クラスターを停止", "新しいマシンでボリュームを接続", "稼働中"],
             "oldLabel": "従来のやり方",
             "oldSteps": [
               {
@@ -7917,42 +7049,6 @@
           },
           "title": "クラスタは構築した場所に縛られる"
         },
-        "references": {
-          "items": [
-            {
-              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. 「Amazon S3からインターネットへのデータ転送(OUT):最初の10 TB/月は1GBあたり$0.09」",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veleroは、Kubernetesクラスターのリソースと永続ボリュームをバックアップし、クラスターへ復元します。",
-              "url": "https://velero.io/docs/"
-            },
-            {
-              "text": "Kasten K10は、アプリケーションデータを含むKubernetesアプリケーションのバックアップと復元を提供します。",
-              "url": "https://docs.kasten.io/"
-            },
-            {
-              "text": "Veleroのクラスター移行は、バックアップを新しいクラスターへ復元します。ワークロードはバックアップ時点から再作成され、稼働したまま移されるわけではありません。",
-              "url": "https://velero.io/docs/main/migration-case/"
-            },
-            {
-              "text": "Kasten K10は、リストアポイントをエクスポートして移行先クラスターへインポートすることで、クラスター間でアプリケーションを移行します。",
-              "url": "https://docs.kasten.io/latest/usage/migration.html"
-            },
-            {
-              "text": "Cluster APIのclusterctl moveは、Cluster APIオブジェクト(クラスターの定義)を別の管理クラスターへ移します。ワークロードのデータは移しません。",
-              "url": "https://cluster-api.sigs.k8s.io/clusterctl/commands/move"
-            },
-            {
-              "text": "Ceph RBDミラーリングは、Cephクラスター間でブロックデバイスイメージを複製します。対象はボリュームであり、Kubernetesクラスターの状態は含みません。",
-              "url": "https://docs.ceph.com/en/latest/rbd/rbd-mirroring/"
-            },
-            {
-              "text": "Cluster APIは、自身が作成してプロビジョニングするKubernetesクラスターのライフサイクルを管理します。",
-              "url": "https://cluster-api.sigs.k8s.io/"
-            }
-          ]
-        },
         "proof": {
           "items": [
             {
@@ -7975,7 +7071,7 @@
         "rows": {
           "move": {
             "heading": "クラスターはイメージ一式として移動する",
-            "body": "各ノードはディスクイメージファイルから動き、各ボリュームはクラスターのストレージ上の独立したディスクイメージです。この一式を移せば、アプリ、設定、データもそのまま付いてきます。"
+            "body": "各ノードはディスクイメージファイルから動き、各ボリュームはクラスターのストレージ上の独立したディスクイメージです。この一式を、そのストレージを使う別のマシンへ移せば、アプリ、設定、データもそのまま付いてきます。"
           },
           "fork": {
             "heading": "稼働中のクラスターを止めずにフォークする",
@@ -8060,13 +7156,10 @@
           "features": [
             {
               "name": "別のプラットフォームやクラウドへ復元",
-              "values": ["check", "check", "check", "任意のLinuxマシン"],
-              "refs": [3, 4, 5, 0]
+              "rediacc": "x86-64のLinuxサーバー、5つのディストリビューション"
             },
             {
-              "name": "ハイパーバイザーやクラウド間でVMを変換",
-              "values": ["check", "check", "check", "cross"],
-              "refs": [6, 7, 8, 0]
+              "name": "ハイパーバイザーやクラウド間でVMを変換"
             }
           ],
           "title": "移行方法の比較"
@@ -8114,10 +7207,9 @@
               "text": "の企業しか、クラウドデータの80%以上を暗号化していない"
             },
             {
-              "number": "1GBあたり$0.09",
-              "ref": 2,
+              "number": "1GBあたり{{s3Egress}}",
               "source": "AWS S3 pricing",
-              "text": "Amazon S3からインターネットへデータを移す料金(月の最初の10 TB)"
+              "text": "Amazon S3からインターネットへデータを移す料金(月の最初の10 TBまで、米国とEUのリージョン。最初の100 GBは無料)。解約して移る顧客には、申請があればAWSが料金を免除します"
             }
           ],
           "timeline": {
@@ -8154,34 +7246,6 @@
             {
               "text": "Thales, “2025 Cloud Security Study,” conducted by S&P Global 451 Research, 2025. 「クラウドデータの80%以上を暗号化している組織は、わずか8%」",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
-            },
-            {
-              "text": "AWS, “Amazon S3 Pricing: Data Transfer,” 2024. 「Amazon S3からインターネットへのデータ転送(OUT):最初の10 TB/月は1GBあたり$0.09」",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeamは、Instant Recoveryを通じて、VMwareからHyper-Vへ、物理から仮想へ、クラウドへの移行を含むクロスプラットフォームのリカバリをサポートします。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrikは、VMware、Hyper-V、AWS、Azure環境へのクロスプラットフォームのLive Mountとエクスポートをサポートします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvaultは、VMware、Hyper-V、AWS、Azure、GCPなどの間でのハイパーバイザー間リストア(VM変換)をサポートします。",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
-            },
-            {
-              "text": "Veeam Instant Recoveryは、復元の一環として、VMware、Hyper-V、クラウドプラットフォーム間でワークロードを変換します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrikは、スナップショットをVMware、Hyper-V、AWS、AzureへエクスポートおよびLive Mountします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvaultのハイパーバイザー間リストアは、VMware、Hyper-V、AWS、Azure、GCPなどの間でVMを変換します。",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
             }
           ]
         },
@@ -8241,34 +7305,18 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "開発プラットフォームは、宣言された設定から環境を作り直します。Rediaccは稼働中のシステムをそのままコピーします。コード、データ、設定、サービスがまとめて手に入ります。",
+          "description": "開発プラットフォームは、宣言された設定から環境を作り直します。Rediaccは代わりに、稼働中のシステムのディスクをコピーします。コード、データ、設定ファイルがまとめて手に入りますが、Rediaccに保存されたシークレットは含まれません。",
           "features": [
             {
               "name": "環境の作り方",
-              "values": [
-                "開発コンテナから構築",
-                "テンプレートから構築",
-                "コードから構築",
-                "コードから構築",
-                "稼働中のシステムからコピー"
-              ],
-              "refs": [6, 2, 9, 10, 0]
+              "rediacc": "稼働中のシステムからコピー"
             },
             {
-              "name": "自社のサーバーで動く",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 3, 0, 0, 0]
+              "name": "自社のサーバーで動く"
             },
             {
               "name": "環境が使えるようになるまでの時間",
-              "values": [
-                "プリビルドで高速化",
-                "プリビルドで1分未満",
-                "数秒",
-                "即時プレビュー",
-                "約12秒(アプリの起動を含む)"
-              ],
-              "refs": [7, 8, 4, 5, 0]
+              "rediacc": "小さなアプリ1つ(2 GB)で約12秒、1回の実測"
             }
           ],
           "title": "コードクローン vs. 環境クローン"
@@ -8349,42 +7397,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. 「開発者の69%が、非効率のせいで週に8時間以上を失っている」",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "CoderのTerraformテンプレートは、ワークスペースのインフラの一部として、あらゆるデータベースエンジンをプロビジョニングできます。",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Coderは、プライベートデータセンターやクラウドサービスにデプロイできる、セルフホスト型のオープンソース(AGPL v3.0)プラットフォームです。",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Vercelはリソースをプロビジョニングし、Smart CDNへデプロイして、アプリを数秒で公開します。",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railwayは、自動設定と、ソースの変更時の自動ビルド&パッケージにより、即時プレビューを提供します。",
-              "url": "https://docs.railway.com/deployments/reference"
-            },
-            {
-              "text": "GitHub Codespacesは、リポジトリの開発コンテナ設定から各codespaceを作成します。",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Codespacesのプリビルドは、ソースコード、拡張機能、依存関係をあらかじめ組み立てておき、codespaceの作成を大幅に速くします。",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coderのプリビルドワークスペースは、すぐ使えるプールを維持し、作成時間を最大20分から1分未満へ短縮します。",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercelは、ブランチやプルリクエストへのプッシュのたびに、そのコードからプレビューデプロイをビルドします。",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railwayは、ソースが変わるとサービスを自動でビルドしてパッケージ化します。",
-              "url": "https://docs.railway.com/deployments/reference"
             }
           ]
         },
@@ -8451,7 +7463,7 @@
         }
       },
       "rapidRecovery": {
-        "blurb": "攻撃の前の状態へ、約1分で復元",
+        "blurb": "攻撃の前の状態へ、数分で復元",
         "bottomCta": {
           "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
           "primaryCta": "無料アカウントを作成",
@@ -8460,43 +7472,25 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "どれもマシン全体を復元します。違いは、最新の復旧ポイントの新しさと、動く場所です。",
+          "description": "他の製品はマシン全体を復元し、単一のファイルなどのより小さな単位も復元します。Rediaccは1つのアプリをそのデータとともに復元します。違いは、最新の復旧ポイントの新しさと、動く場所です。",
           "features": [
             {
               "name": "復元が動き出すまでの時間",
-              "values": [
-                "5分未満",
-                "5分未満",
-                "5分未満",
-                "5分未満",
-                "数分",
-                "Rediacc自身のテストで4 GBが63秒(アプリの起動前)"
-              ],
-              "refs": [4, 5, 6, 7, 8, 0]
+              "rediacc": "記録したテストで4 GBが約2〜3分(アプリの起動前)"
             },
             {
               "name": "最新の復旧ポイント",
-              "values": [
-                "継続的な保護で数秒",
-                "ポリシーのスケジュールごと",
-                "スナップショットごと",
-                "スケジュールごと",
-                "数秒(ジャーナル)",
-                "最後にスケジュールされたスナップショット"
-              ],
-              "refs": [9, 10, 11, 12, 13, 0]
+              "rediacc": "最後にスケジュールされたスナップショット"
             },
             {
-              "name": "自社のサーバーで動く",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [14, 15, 16, 18, 17, 0]
+              "name": "自社のサーバーで動く"
             }
           ],
           "title": "復旧ツールの比較"
         },
         "hero": {
-          "title": "攻撃の前の状態へ、約1分で復元",
-          "line": "攻撃を受けたら、その直前に取ったスナップショットを選んで新しいコピーとして復元します。攻撃されたほうは調査のために残ります。Rediacc自身の災害復旧テスト(2026年10月)では、4 GBのリポジトリが新しいサーバー上で63秒(アプリの起動前)で復元されました。"
+          "title": "攻撃の前の状態へ、数分で復元",
+          "line": "攻撃を受けたら、その直前に取ったスナップショットを選んで新しいコピーとして復元します。攻撃されたほうは調査のために残ります。Rediacc自身の記録したテスト(2026年10月)では、バックアップストアからの4 GBのリポジトリの復元に約2〜3分かかりました(アプリの起動前の時点)。"
         },
         "howItWorks": {
           "steps": [
@@ -8598,66 +7592,6 @@
             {
               "text": "Cybereason「Ransomware Attacks and the True Cost to Business 2022」2022年。「身代金を支払った組織の80%が2度目のランサムウェア攻撃を受け、そのうち68%は1ヶ月以内に2度目の攻撃を経験。犯人グループはより高い身代金を要求。」",
               "url": "https://www.cybereason.com/blog/report-ransomware-attacks-and-the-true-cost-to-business-2022"
-            },
-            {
-              "text": "Veeam Instant VM Recoveryは、バックアップファイルから直接VMを起動することで、RTO 5分未満を実現します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recoveryは、イミュータブルなスナップショットから直接VMをマウントして、5分未満の復旧を実現します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recoveryは、バックアップからVMをマウントし、バックグラウンドでStorage vMotionを行うことで、RTO 5分未満を実現します。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restoreは、バックアップのクラウドストレージから直接VMを復旧し、5分未満でダウンタイムを最小限に抑えます。",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zertoの常時レプリケーションは、RPO 10秒未満、RTOは分単位で、環境全体のほぼ即時の復旧を可能にします。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeamは、設定可能なバックアップスケジュールと継続的データ保護により、VMごとのスナップショットベースのリストアポイントをサポートします。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrikは、頻度を設定できるSLA駆動のスナップショットポリシーにより、きめ細かなポイントインタイムリカバリを提供します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvaultは、VM、ファイルサーバー、データベース、アプリケーションに対し、スナップショットを使ったポイントインタイムリカバリをサポートします。",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druvaは、ホット、ウォーム、コールドの復旧ポイントを保持し、VM、データベース、SaaSアプリのポイントインタイムリストアを可能にします。",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Zertoのジャーナルは、ブロックレベルの書き込みをすべて記録し、5~10秒ごとにクラッシュコンシステントなチェックポイントを作って、きめ細かな復旧を可能にします。",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/journal-based-recovery/"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスにデプロイされ、インフラを利用者が完全に管理できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミスのアプライアンス(r6000シリーズ)としてデプロイされます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全なセルフホストのオンプレミス導入をサポートします。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zertoは、Zerto Virtual ManagerとホストごとのVirtual Replication Applianceを使い、オンプレミスにデプロイされます。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは利用者の環境から切り離されたDruvaのクラウドに保管され、利用者が運用するサーバーには置かれません。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8667,8 +7601,8 @@
             "body": "すべてのスナップショットには時刻が残るので、攻撃の直前に取った最後のものを選べます。最新のバックアップには、すでに攻撃者の変更が含まれているかもしれません。"
           },
           "sixtyThreeSeconds": {
-            "heading": "4 GBのリポジトリが、あるテストで63秒で復元された",
-            "body": "これは、Rediacc自身の災害復旧テスト(2026年10月)で、新しいサーバー上でアプリの起動前に1回計測した結果です。復元は、その後サービスのヘルスチェックを待ちます。"
+            "heading": "4 GBのリポジトリが、2回のテストで約2〜3分で復元された",
+            "body": "これは、Rediacc自身の災害復旧テスト(2026年10月)で、アプリの起動前に2回計測した結果です。1回は新しいサーバー、もう1回は使用中のサーバーで行いました。復元は、その後サービスのヘルスチェックを待ちます。"
           },
           "evidenceKept": {
             "heading": "攻撃されたコピーは調査のために残る",
@@ -8718,18 +7652,14 @@
           "features": [
             {
               "name": "日次、週次、月次、年次のコピーを保持",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "BusinessとEnterpriseは年次、Professionalは月次、無料アカウントは日次"
             },
             {
               "name": "すぐ使えるコンプライアンスレポート",
-              "values": ["check", "check", "check", "check", "クリーンアップごとのプレビュー"],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "保持レポートはなし、クリーンアップごとのプレビューあり"
             },
             {
-              "name": "自社のサーバーで動く",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "自社のサーバーで動く"
             }
           ],
           "title": "保持コンプライアンスの比較"
@@ -8827,54 +7757,6 @@
             {
               "text": "CMS Law, “GDPR Enforcement Tracker Report 2024/2025,” 2025. 「2024年にヨーロッパ全体で科された罰金は、合計12億ユーロ」",
               "url": "https://cms.law/en/int/publication/gdpr-enforcement-tracker-report/numbers-and-figures"
-            },
-            {
-              "text": "Veeamは、日次、週次、月次、年次のバックアップに対して、設定可能なGFS(Grandfather-Father-Son)保持ポリシーを提供します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/gfs_retention_policy.html"
-            },
-            {
-              "text": "Rubrik SLA Domainsは、ローカルとアーカイブの保持期間を設定できる自動保持を提供します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvaultは、基本、拡張(GFS)、無期限の保持オプションを備えた、設定可能な保持ポリシーを提供します。",
-              "url": "https://documentation.commvault.com/v11/commcell-console/data_retention.html"
-            },
-            {
-              "text": "Druvaは、日次/週次/月次/年次のスケジュールによるGFS保持ポリシーと、コールドストレージへの長期保持をサポートします。",
-              "url": "https://docs.druva.com/CloudRanger/013_Manage_Backup_Policies/About_Backup_Policies_and_Backup_Types/About_Retention_for_Backup_Policies"
-            },
-            {
-              "text": "Veeam ONEは、コンプライアンス対応の監査レポートを含む、レポートと監視のダッシュボードを標準で提供します。",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrikは、ガバナンス向けに、Envisionレポートエンジンでコンプライアンスレポートとアクティビティレポートを提供します。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Reportは、重大、高、中、低の各重要度にわたる、すべてのユーザー操作を表示します。",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druvaは、すべての管理者とユーザーの操作について3年間の監査証跡を保持し、HTML/CSVのレポートをダウンロードできます。",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスにデプロイされ、インフラを利用者が完全に管理できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミスのアプライアンス(r6000シリーズ)としてデプロイされます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全なセルフホストのオンプレミス導入をサポートします。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "DruvaはSaaSプラットフォームです。バックアップは利用者の環境から切り離されたDruvaのクラウドに保管され、利用者が運用するサーバーには置かれません。",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8933,25 +7815,14 @@
           "description": "これらのツールは、VM全体の隔離されたコピーでテストします。Rediaccは、稼働中のアプリ、そのコンテナ、データ、設定を、同じホスト上でコピーします。",
           "features": [
             {
-              "name": "隔離されたコピーで変更をテストする",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 7, 5, 6, 0]
+              "name": "隔離されたコピーで変更をテストする"
             },
             {
               "name": "OSとカーネルまで対象",
-              "values": [
-                "check",
-                "check",
-                "check",
-                "check",
-                "コンテナのみ。ホストカーネルは対象外"
-              ],
-              "refs": [12, 13, 14, 15, 0]
+              "rediacc": "コンテナのみ。ホストカーネルは対象外"
             },
             {
-              "name": "自社のサーバーで動く",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "自社のサーバーで動く"
             }
           ],
           "title": "隔離されたコピーで変更をテスト"
@@ -9056,54 +7927,6 @@
             {
               "text": "Splunk & Oxford Economics, “The Hidden Costs of Downtime,” 2024年6月。“ダウンタイムは1分あたり9,000ドル、時間あたり540,000ドルのコストがかかります。”",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
-            },
-            {
-              "text": "Veeam Virtual Lab は、本番ネットワークに影響を与えずに SureBackup のテストを行うための、隔離されたネットワーク環境を作成します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery は、ネットワーク分離によるアウトバウンド通信を防止した隔離復旧環境（IRE）を構築します。",
-              "url": "https://documentation.commvault.com/11.42/commvault-user-guide/cleanroom_recovery_isolated_recovery_environments_ires_for_cyber_resilience.html"
-            },
-            {
-              "text": "Zerto のテストフェイルオーバーは分離バブルネットワークで実行され、テスト中の本番システムとの相互作用を防止します。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Rubrik Live Mountは、クリーンなスナップショットを隔離された環境にマウントして、パッチの安全なテストを可能にします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Veeam Backup & ReplicationはWindows Server上のオンプレミスにデプロイされ、インフラを利用者が完全に管理できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrikは、コンピュート、ストレージ、ソフトウェアを統合したオンプレミスのアプライアンス(r6000シリーズ)としてデプロイされます。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvaultは、CommServe、MediaAgent、Access Nodeの各コンポーネントによる、完全なセルフホストのオンプレミス導入をサポートします。",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zertoは、Zerto Virtual ManagerとホストごとのVirtual Replication Applianceを使い、オンプレミスにデプロイされます。",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam SureBackupは、バックアップされたVMを、OSを含めて、隔離されたVirtual Labで起動します。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik Live Mountは、バックアップのスナップショットを、OSを含めて、稼働中のVMとしてマウントします。",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recoveryは、VM全体を隔離された復旧環境へ復旧します。",
-              "url": "https://documentation.commvault.com/2024e/software/cleanroom_recovery_use_cases.html"
-            },
-            {
-              "text": "Zertoのテストフェイルオーバーは、レプリケートされたVMを、OSを含めて、隔離されたネットワークで起動します。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
             }
           ]
         },
@@ -9162,24 +7985,17 @@
           "description": "VeeamとZertoは、プラットフォーム間でVMスタック全体を移します。Zertoは切り替え前に継続的にレプリケートします。Rediaccは、稼働中のリポジトリをLinuxマシン間で移します。",
           "features": [
             {
-              "name": "クロスプロバイダー移行",
-              "values": ["check", "check", "rediacc"],
-              "refs": [4, 5, 0]
+              "name": "クロスプロバイダー移行"
             },
             {
-              "name": "変更分だけを送る",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "変更分だけを送る"
             },
             {
-              "name": "スタック全体(アプリとデータベース)を移す",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "スタック全体(アプリとデータベース)を移す"
             },
             {
               "name": "切り替え前のレプリケーション",
-              "values": ["継続的(CDP)", "継続的", "一括コピーのあと、最後の変更分"],
-              "refs": [11, 10, 0]
+              "rediacc": "一括コピーのあと、最後の変更分"
             }
           ],
           "title": "プロバイダー間でスタック全体を移す"
@@ -9235,10 +8051,9 @@
               "text": "組織の平均クラウド予算超過"
             },
             {
-              "number": "$0.09/GB",
-              "ref": 3,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "Amazon S3からインターネットへのデータ転送料金（月間最初の10 TB）"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3の料金",
+              "text": "Amazon S3からインターネットへのデータ転送料金（月間最初の10 TBまで、米国とEUのリージョン。最初の100 GBは無料）。解約して移る顧客には、申請があればAWSが料金を免除します"
             }
           ],
           "timeline": {
@@ -9281,42 +8096,6 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing: Data Transfer,\" 2024. \"Data Transfer OUT from Amazon S3 to Internet: $0.09 per GB for the first 10 TB/month.\"",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam supports cross-platform migration between VMware, Hyper-V, and cloud providers via Instant Recovery.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto enables four-click cross-provider migration with continuous replication reducing migration windows to minutes.",
-              "url": "https://www.zerto.com/solutions/use-cases/migrations/"
-            },
-            {
-              "text": "Veeam uses incremental backup with Changed Block Tracking (CBT) to transfer only modified data blocks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRAs continuously replicate only changed data blocks at the hypervisor level in near-synchronous fashion.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeamは、バックアップベースの移行により、アプリケーションデータを含むVM全体を、別のハイパーバイザーやクラウドへ移行できます。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto Moveは、自動コミットとロールバックを備え、アプリケーションスタック全体をデータ損失なしで円滑に移行します。",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Move_Operation.htm"
-            },
-            {
-              "text": "Zertoの継続的レプリケーションは、リアルタイムのVMレプリケーションと分単位の切り替えで、ほぼダウンタイムなしの移行を実現します。",
-              "url": "https://help.zerto.com/bundle/Admin.HV.HTML/page/Live_Migration.htm"
-            },
-            {
-              "text": "Veeamの継続的データ保護は、VMを継続的にレプリケートし、数秒前の復旧ポイントを作ります。",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
               "text": "Rediaccライブ移行チュートリアルの録画:稼働中の2 GBリポジトリが、停止時間20.5秒で別のマシンへ移りました。",
               "url": "https://www.rediacc.com/en/docs/tutorial-live-migration"
             }
@@ -9337,7 +8116,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediaccはすべてのデータを標準のLinuxストレージに置きます。独自形式はないので、エクスポートの手順もありません。移動では、システム全体ではなく、前回のコピー以降の変更分だけを送ります。",
+          "description": "Rediaccはすべてのデータを標準のLinuxストレージに置きます。独自形式はないので、エクスポートの手順もありません。最初のコピーはアプリ全体を送り、それ以降は変更分だけを送ります。",
           "traditionalLabel": "独自フォーマットによるロックイン",
           "rediaccLabel": "Rediacc（標準Linuxストレージ）",
           "rows": [
@@ -9350,16 +8129,12 @@
               "rediacc": "標準ファイルシステム: フォーマット変換なし、任意のLinuxターゲット"
             },
             {
-              "traditional": "データ転送料は1GBあたり$0.09で、システム全体にかかる",
-              "rediacc": "同じ料金を、変更分にだけ支払う"
-            },
-            {
               "traditional": "クラウド固有ツールが必要: Terraformの書き直し、API変更",
               "rediacc": "どのLinuxマシンでも同じrdcコマンド"
             },
             {
               "traditional": "Kubernetesクラスタは新しいプロバイダー上で手作業により再構築が必要",
-              "rediacc": "コマンド1つで、稼働中のクラスターをデータごと移す"
+              "rediacc": "コマンド1つで、稼働中のクラスターをデータごと、同じCephストレージ上の別のマシンへ移す"
             }
           ],
           "title": "移行できる状態が保たれる理由"
@@ -9373,36 +8148,9 @@
           "primaryCta": "無料アカウントを作成",
           "title": "次のパッチを、まずコピーで試す"
         },
-        "comparison": {
-          "title": "脆弱性ツールの比較",
-          "description": "スキャナーや依存関係ボットは、読み取った範囲で公開済みのすべてのCVEを対象とし、デプロイ前に動きます。Rediaccは、稼働中のコンテナをキュレーションされた勧告と照合し、本番のコピーで修正を試します。",
-          "capabilityLabel": "機能",
-          "features": [
-            {
-              "name": "既知の脆弱なバージョンを検出",
-              "values": ["check", "check", "キュレーションされた勧告のみ"],
-              "refs": [4, 7, 0]
-            },
-            {
-              "name": "修正をプルリクエストとして開く",
-              "values": ["cross", "check", "修正をチャットで提案する"],
-              "refs": [4, 8, 0]
-            },
-            {
-              "name": "デプロイ前にCIで実行",
-              "values": ["check", "check", "cross"],
-              "refs": [5, 9, 0]
-            },
-            {
-              "name": "今動いているコンテナを確認",
-              "values": ["Trivy Operatorを使う場合", "cross", "rediacc"],
-              "refs": [6, 7, 0]
-            }
-          ]
-        },
         "hero": {
           "title": "攻撃者より先に脆弱性を修正",
-          "line": "影響を受けるアプリを見つけ、本番のコピーで修正を試し、本番に適用します。"
+          "line": "本番のコピーで修正を試し、自分のテストを実行してから、本番に適用します。"
         },
         "howItWorks": {
           "pipelineVisual": {
@@ -9547,30 +8295,6 @@
             {
               "text": "IBM Security, “Cost of a Data Breach Report,” 2024年7月。“データ侵害の世界平均コストは2024年に488万米ドルに達しました。”",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Trivyは、コンテナイメージ、ファイルシステム、Gitリポジトリ、VMイメージ、Kubernetesにある、既知の脆弱性(CVE)、設定ミス、シークレットを見つけるセキュリティスキャナーです。",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivyは、GitHub ActionsをはじめとするCIプラットフォームと連携します。",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy Operatorは、Trivyを使ってKubernetesクラスターのセキュリティ問題を継続的にスキャンします。",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Dependabotアラートは、影響する勧告をGitHubが公開すると、リポジトリの依存関係グラフにある脆弱な依存関係を知らせます。",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts"
-            },
-            {
-              "text": "Dependabotのセキュリティアップデートは、脆弱な依存関係を、パッチを含む最小のバージョンへ更新するプルリクエストを作成します。",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
-            },
-            {
-              "text": "Dependabotが開いたプルリクエストは、アクションを実行するワークフローを起動できます。",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
             }
           ]
         },
@@ -9589,7 +8313,7 @@
           }
         },
         "techDiff": {
-          "description": "パッチ適用には本番に合ったステージングのコピーが必要ですが、ステージングはずれていきます。Rediaccは、本物の本番環境のコピーを作ります。コピーにパッチを適用し、実データと実際の設定でテストします。うまくいけば本番にデプロイし、失敗したらコピーを捨てます。本番は変更されていません。",
+          "description": "パッチ適用には本番に合ったステージングのコピーが必要ですが、ステージングはずれていきます。Rediaccは、本物の本番環境のコピーを作ります。コピーにパッチを適用し、実データと実際の設定でテストします。うまくいけば本番にデプロイし、失敗したらコピーを捨てます。本番は変更されていません。Rediaccはスキャナーの代わりにはなりません。脆弱性を見つけるには、引き続きスキャナーが必要です。",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -10502,7 +9226,7 @@
         ]
       },
       "watchOver": {
-        "alt": "監視中のリポジトリ一覧で赤い検出が1件あり、修正案付きのチャットが開きます。人がスマートフォンで承認すると、リポジトリにチェックマークが付きます。",
+        "alt": "監視中のリポジトリ一覧の赤い検出1件から、人が開始するチャットにつながります。人がスマートフォンでパスキーを使って修正を承認すると、リポジトリにチェックマークが付きます。",
         "legend": [
           {
             "tone": "failed",
@@ -10510,11 +9234,11 @@
           },
           {
             "tone": "progress",
-            "text": "修正案付きでチャットが開く"
+            "text": "ケースのチャット、人が開始"
           },
           {
             "tone": "done",
-            "text": "スマートフォンで承認、リポジトリは修正済み",
+            "text": "パスキーで承認、リポジトリは修正済み",
             "mark": "tick"
           }
         ]
@@ -10740,7 +9464,7 @@
         ]
       },
       "kubernetesClusterMobility": {
-        "alt": "クラスターのノードイメージとボリュームイメージが1つの一式にまとまっており、一式がそのまま2つ目のクラスターへ移ります。移行先には破線の空の枠があり、移動後にそこで一式が動きます。",
+        "alt": "クラスターのノードイメージとボリュームイメージが1つの一式にまとまっており、一式がそのまま新しいマシンへ移ります。移行先には破線の空の枠があり、移動後にそこで一式が動きます。",
         "legend": [
           {
             "tone": "original",
@@ -10753,7 +9477,7 @@
           },
           {
             "tone": "original",
-            "text": "移行先のクラスターが、その後に動かす",
+            "text": "新しいマシンが、その後に動かす",
             "line": "dashed"
           }
         ]
@@ -11622,7 +10346,7 @@
         ]
       },
       "restoreMeasured": {
-        "alt": "1 GBずつ4ブロックの4 GBのリポジトリが、ストアから新しいサーバーへ戻ります。その下で、復元のバーが10秒ごとの目盛りがある時間軸に沿って伸び、60と70の目盛りの間の63秒で終わります。その後の間は、ヘルスチェックの待機です。",
+        "alt": "1 GBずつ4ブロックの4 GBのリポジトリが、ストアからサーバーへ戻ります。その下で、2本の復元バーが20秒ごとの目盛りがある時間軸に沿って伸びます。1本は1分47秒で、もう1本は2分40秒で終わります。その後の間は、ヘルスチェックの待機です。",
         "legend": [
           {
             "tone": "muted",
@@ -11630,7 +10354,7 @@
           },
           {
             "tone": "progress",
-            "text": "63秒で復元、10秒ごとの目盛り"
+            "text": "約2〜3分、目盛りは20秒ごと"
           },
           {
             "tone": "waiting",
@@ -11974,7 +10698,7 @@
         ]
       },
       "findingCase": {
-        "alt": "稼働中のコンテナで見つかった問題は、専用のケースウィンドウを開き、その中の提案された修正には待機中の印が付きます。",
+        "alt": "稼働中のコンテナで見つかった問題がケースウィンドウにつながり、その中の修正には待機中の印が付きます。",
         "legend": [
           {
             "tone": "failed",
@@ -11983,12 +10707,12 @@
           },
           {
             "tone": "muted",
-            "text": "修正案が付いた、専用のケース",
+            "text": "勧告のケースとそのチャット",
             "mark": "window"
           },
           {
             "tone": "waiting",
-            "text": "修正は、人のレビューを待つ",
+            "text": "修正は、人の承認を待つ",
             "mark": "pause"
           }
         ]
@@ -12313,6 +11037,19 @@
             "text": "個別またはすべてのエージェントを取り消し: 次の呼び出しは拒否"
           }
         ]
+      },
+      "accountOnYourServer": {
+        "alt": "自分のネットワークを示す一つの枠の中で、アカウントサーバーがそのWebポータルの隣に立ち、下の3台のアプリケーションマシンとつながっています。",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "自分のネットワーク"
+          },
+          {
+            "tone": "original",
+            "text": "アカウントサーバー、ポータル、アプリケーションマシン"
+          }
+        ]
       }
     },
     "shell": {
@@ -12348,7 +11085,7 @@
         "verifyBackup": "昨夜のバックアップが復元できることを証明する",
         "restoreElsewhere": "shopをパリで起動する",
         "failoverDrill": "待機用マシンで復元の訓練を実行する",
-        "moveCluster": "本番クラスターをアムステルダムへ移す",
+        "moveCluster": "本番クラスターをserver-2へ移す",
         "migrateEncrypted": "accountingをヘルシンキへ移す",
         "auditVerify": "監査ログが編集されていないことを証明する",
         "configWhere": "設定はどこに保管されている?",
@@ -12580,7 +11317,7 @@
       },
       "watchOver": {
         "heading": "問題を先に見つける見張り番",
-        "body": "悪用が確認されている既知のCVEを調べ、検出ごとにチャットを開き、修正案を示して承認を待ちます。プッシュ通知でお知らせします。"
+        "body": "公開されたセキュリティ勧告は、関係するチームごとにケースを開き、プッシュ通知でお知らせできます。ワンクリックでAIが着手し、変更のたびに確認を求めます。"
       }
     },
     "cta": {
@@ -12716,7 +11453,74 @@
       "coolifyClone": "アプリ、サービス、データベースは、同じCoolify内の別のサーバーにクローンできます。名前付きボリュームは指定すれば含められます。データのコピー中は停止します。バインドマウントはコピーされません。",
       "forgeMove": "Ubuntu 24.04のDigitalOceanサーバーは、まるごとLaravel VPSに移行できます。それ以外の移行について、Forgeは新しいサーバーを用意してサイトを移すことを勧めています。単一のサイトを移すコマンドは見つかりませんでした。",
       "ploiClone": "サイトを別のサーバーにクローンできます（ProとUnlimitedプラン）。データベースは二つ目の手順でクローンします。WordPressサイトでは同じ手順でクローンします。",
-      "deployByCommand": "デプロイは、自分で実行するコマンド、または自分のパイプラインの一ステップです。"
+      "deployByCommand": "デプロイは、自分で実行するコマンド、または自分のパイプラインの一ステップです。",
+      "fasterWithPrebuilds": "プリビルドで高速化",
+      "githubStorage": "GitHubのストレージ(存在する間)",
+      "fromDevContainer": "開発コンテナから構築",
+      "yourServers": "自社のサーバー",
+      "fromTemplate": "テンプレートから構築",
+      "oneCustomersBuilds": "ある顧客のビルドで約{{seconds}}秒",
+      "fromCode": "コードから構築",
+      "railwayHosted": "Railwayのホスト型プラットフォーム",
+      "railwayPlatform": "Railwayのプラットフォーム",
+      "minutes": "数分",
+      "onNeonOnly": "Neonで動くもののみ",
+      "aboutSeconds": "約{{seconds}}秒",
+      "scheduledSureBackup": "スケジュール実行(SureBackup)",
+      "externalKeys": "外部の鍵サービス",
+      "scheduledRecoveryPlans": "スケジュール実行(復旧プラン)",
+      "perSchedule": "スケジュールごと",
+      "secondsJournal": "数秒(ジャーナル)",
+      "continuous": "継続的",
+      "scriptedApi": "APIを使ったスクリプト実行",
+      "liveProduction": "稼働中の本番(安全策つき)",
+      "yourNetwork": "自社のネットワーク(安全な既定値)",
+      "awsEuDatacenters": "EU域内のAWSデータセンター",
+      "cloudServiceOnly": "不可:ネットワーク経由で使うクラウドサービス",
+      "keepitRegions": "選んだリージョン内。うち2つはEU域内",
+      "managedClusters": "自身が管理するクラスター",
+      "cephVolumesOnly": "Cephボリュームのみ",
+      "institutionMachines": "機関のマシン",
+      "institutionWithSupport": "機関自身。有料サポートあり",
+      "noneOnProductPage": "製品ページには記載なし",
+      "coderReadyTime": "クイックスタートでは{{from}}〜{{to}}秒、プリビルド(Premium)でより速い",
+      "vercelCopiesData": "Neonなどのデータベース連携を使う場合",
+      "vercelOwnServers": "関数のみ、自分のAWSアカウントで(Enterprise)",
+      "vercelEnvironmentHost": "Vercelのネットワーク、関数は自分のAWSアカウントでも(Enterprise)",
+      "railwayReadyTime": "ビルドに{{buildFrom}}〜{{buildTo}}分以上、デプロイに{{deployFrom}}秒〜{{deployTo}}分",
+      "delphixCopiesApp": "アプリケーションのファイル、およびOracle E-Business Suite",
+      "delphixAppAndDataTogether": "Oracle E-Business Suite、時点の一致するコピーとして",
+      "delphixAnyDatabase": "一覧にあるもの、その他は自作のプラグインで",
+      "veeamNewestPoint": "数秒〜数分、VMwareへの継続的保護を使う場合",
+      "veeamContinuousReplication": "継続的、VMwareへ(CDP)",
+      "veeamAuditReports": "Enterprise Manager、またはVeeam ONE(AdvancedとPremium)で",
+      "veeamCustomerKeys": "自分のパスワード、または外部の鍵サービス(AdvancedとPremium)",
+      "veeamKeyRotation": "新しいパスワードで、または外部の鍵サービスで(AdvancedとPremium)",
+      "veeamEncryptsInTransit": "公衆ネットワーク間は既定で、プライベートネットワークではルールで",
+      "rubrikRestoreTime": "ベンダーの例では{{minutes}}分未満({{terabytes}} TBのVMware VM)",
+      "rubrikNewestPoint": "ポリシーのスケジュールごと、CDPなら任意の時点(VMware)",
+      "rubrikConvertsVms": "AWSまたはAzureへ",
+      "commvaultRestoreTime": "バックアップからの時間は記載なし、ホットスタンバイサイトならほぼゼロ(GoldとPlatinum)",
+      "commvaultNewestPoint": "スケジュールごと、HPE Zertoで継続的",
+      "commvaultScheduledRestoreTests": "スケジュール実行のバックアップ検証(GoldとPlatinum)",
+      "druvaLockedBackups": "Data Lockを使用(EnterpriseとElite)",
+      "druvaStartFromBackup": "VMware、ローカルのTurboTierから(EnterpriseとElite)",
+      "druvaRestoreTime": "{{minutes}}分未満、ローカルのTurboTier上のVMware(EnterpriseとElite)",
+      "druvaCopiesAcrossClouds": "パブリッククラウドのワークロードが対象(EnterpriseとElite)",
+      "druvaScheduledRestoreTests": "VMwareとMicrosoft 365は最短で四半期ごと(Premium Security)、AWSは自分のスケジュールで(EnterpriseとElite)",
+      "druvaCustomerKeys": "自分のAWSまたはAzureの鍵サービス、ワークロードによる",
+      "druvaKeyRotation": "Amazon S3、エンドポイント、SaaSアプリのバックアップが対象",
+      "awsSovereignCloudInstitutionLocation": "ドイツ・ブランデンブルクのAWSリージョン、および機関の施設に置くOutpostsラック",
+      "awsSovereignCloudOperatedForCustomer": "プラットフォーム。自分のマシンのパッチ適用は機関が行う",
+      "awsSovereignCloudCertifications": "SOC 2とC5(Type 1)、ISO 7種",
+      "keepitNoUsParent": "年次報告書によれば親会社はデンマーク企業",
+      "veleroMovesCluster": "バックアップと復元",
+      "kastenMovesCluster": "アプリケーションとクラスター全体のリソースを、エクスポートとインポートで",
+      "clusterApiMovesCluster": "管理レコードのみ",
+      "proxmoxVeOfflineInstall": "✓ サブスクリプションキーをメディアで持ち込む(Proxmox Offline Mirrorのサブスクリプションが必要)",
+      "veeamComplianceReports": "Veeam ONEで(AdvancedとPremium)",
+      "druvaComplianceReports": "Sensitive Data Governanceアドオンで(ノートパソコンやPCと、Microsoft 365のファイル)",
+      "ebsFirstReads": "AWS EBSスナップショット：有料で起動を高速化しない限り、初回の読み取りは低速"
     },
     "items": {
       "snapshots": "スナップショット",
@@ -12762,7 +11566,177 @@
       "ownUseOnly": "自社利用のみで、他者へのサービス提供には使えません。",
       "awsBackupCharges": "最低料金と初期費用はありません。ウォームストレージからのEC2ディスク全体の復元は無料です。そこから個々のファイルを復元すると、1 GBあたり{{amount}}かかります。その他の一部のサービスの復元は課金されます。",
       "pricePerMachine": "マシンごとの料金もかかります。",
-      "ploiFree": "サイト1つ、デプロイは月{{deployments}}回。"
+      "ploiFree": "サイト1つ、デプロイは月{{deployments}}回。",
+      "rediaccHosts": "自分で運用する場合を除き、アカウントサーバーとバックアップストアはRediaccがホストします。"
+    },
+    "statements": {
+      "codespacesHosted": "各codespaceはリポジトリから作成され、GitHubが仮想マシン上のコンテナでホストします。",
+      "codespacesDevContainer": "GitHubは、リポジトリの開発コンテナ設定から各codespaceを作成し、設定がないリポジトリでは既定のイメージから作成します。",
+      "codespacesPrebuilds": "Codespacesのプリビルドは、ソースコード、拡張機能、依存関係をあらかじめ組み立てておき、codespaceの作成を大幅に高速化します。",
+      "codespacesDeletion": "停止したcodespaceは、設定可能な保持期間(0〜30日、既定は30日)を過ぎると自動的に削除されます。",
+      "codespacesBilling": "GitHub Codespacesは、codespaceが稼働している時間にコンピュートを、存在する間に占有するディスク領域にストレージを課金します。",
+      "coderTemplates": "CoderのテンプレートはTerraformで記述され、すべてのCoderワークスペースが動くインフラを定義します。",
+      "coderSelfHosted": "Coderは、顧客が管理するインフラ上で動作するセルフホスト型プラットフォームです。",
+      "coderPrebuilds": "CoderのPremium機能であるプリビルドワークスペースは、準備済みのワークスペースをプールしておくことで、新しいワークスペースの待ち時間を短縮します。",
+      "coderAutostop": "Coderのautostopは、設定した時間が経つとワークスペースを停止し、dormancy(Premium機能)は、長期間使われないワークスペースを削除します。",
+      "vercelPreviews": "Vercelは、本番以外のブランチへのプッシュのたび、およびプルリクエストのたびに、固有のURLを持つプレビューデプロイを作成します。",
+      "vercelBuilt": "Vercelは、ブランチやプルリクエストへのプッシュのたびに、そのコードからプレビューデプロイをビルドします。",
+      "vercelNeon": "Neonなどのデータベース連携を使うと、Vercelの各プレビューデプロイは、データベースのコピーオンライトのブランチを取得します。",
+      "vercelBuildTime": "あるVercelの顧客は、1日あたり約600件のプレビューデプロイがあり、平均ビルド時間は約{{seconds}}秒だと報告しています。",
+      "vercelNetwork": "Vercelは、プレビューと本番を自社のコンピュートとコンテンツ配信ネットワークで実行します。",
+      "railwayPrEnvironments": "RailwayのPR環境は、プルリクエストを開くと作成され、マージまたはクローズされるとすぐに削除されます。",
+      "railwayBuilds": "Railwayは、ソースが変わるとサービスを自動でビルドしてパッケージ化します。",
+      "delphixMinutes": "Delphixは、テラバイト規模のデータベースの仮想コピーを、読み書き可能な状態で数分で提供します。",
+      "delphixEngines": "Delphixは、なかでもOracle、SQL Server、IBM Db2、PostgreSQL、MySQL、SAP HANA、MongoDB、Cassandra、Couchbaseを挙げています。",
+      "neonBranches": "Neonのブランチはコピーオンライトのクローンで、書き込みで差が出るまで、親とページを共有します。",
+      "neonOneSecond": "Neonのブランチ作成は、データベースのサイズにかかわらず約{{seconds}}秒で完了します。",
+      "neonServices": "Neonのブランチには、Neon上で動作するオブジェクトストレージと関数も引き継がれます。",
+      "veeamImmutability": "Veeamは、ハードニングされたリポジトリ、オブジェクトストレージ、対応するバックアップアプライアンス上で、バックアップを変更と削除からロックできます。",
+      "veeamSureBackup": "Veeam SureBackupは、隔離された環境でバックアップから直接マシンを実行し、稼働中のアプリケーションをテストします。",
+      "veeamPlatforms": "Veeam Backup & Replication 13 ユーザーガイド、ワークロード:保護対象のプラットフォームに、Microsoft Hyper-V、VMware vSphere、Microsoft Windowsコンピュータが含まれます。",
+      "veeamConversion": "Veeamは、マシンのバックアップを、VMware、Hyper-Vなどのハイパーバイザーへ、またはAzure、Amazon EC2、Google Compute Engineなどのクラウドマシンとして復元します。",
+      "veeamMinutes": "Veeam Instant Recoveryは、バックアップから直接、数分でマシンを起動します。本番ストレージに移すまでは、速度が制限されます。",
+      "veeamSelfHosted": "Veeam Backup & Replicationは、顧客がインストールするバックアップサーバー上で、Linux(Veeam Software Appliance)またはWindowsで動作します。",
+      "veeamWholeVm": "Veeam SureBackupは、バックアップされたVMを、OSを含めて、隔離されたVirtual Labで起動します。",
+      "veeamRestorePoints": "Veeamは、保持しているどの復元ポイントからもマシンを復旧できます。",
+      "veeamCdp": "Veeamの継続的データ保護は、設定に応じて、数秒前または数分前の状態のVMwareマシンのコピーを保持します。",
+      "veeamChangedBlocks": "Veeamは増分バックアップと変更ブロック追跡（CBT）で変更されたデータブロックだけを転送。",
+      "veeamFullStack": "Veeamは、インストールされているものをすべて含むマシン全体を、別のハイパーバイザーやクラウドに復元します。",
+      "veeamGfs": "Veeamは、通常のジョブの復元ポイントとは別に、フルバックアップを指定した週数、月数、年数のあいだ保持します。",
+      "veeamAudit": "Veeam ONEには、どのユーザーがバックアップインフラを変更したかを示す、定義済みの監査レポートがあります。",
+      "veeamVerificationReport": "Veeamは、各SureBackupジョブの統計を含むレポートを作成できます。",
+      "veeamScheduled": "Veeam SureBackupのジョブは、復旧可能かどうかを自動的に検証し、スケジュール実行もできます。",
+      "veeamCloudToVmware": "Veeamは、Amazon EC2、Microsoft Azure、Google Cloudのマシンのバックアップを、テスト目的も含めてVMware vSphere上で起動できます。",
+      "veeamIntegrity": "Veeam SureBackupのジョブは、マシンを起動せずにバックアップの整合性を確認できます。",
+      "veeamKms": "外部の鍵管理システムの鍵は、Veeamではなく、そのシステムが管理しローテーションします。",
+      "veeamAtRest": "Veeamは、バックアップファイルと構成データベース内のデータを暗号化できます。",
+      "veeamInTransit": "Veeamは、公衆ネットワーク間のバックアップ通信を既定で暗号化します。プライベートネットワークでは、管理者がそのためのルールを設定します。",
+      "rubrikClusters": "Rubrikのクラスターは、顧客の拠点またはクラウドにある物理マシンまたは仮想マシンです。",
+      "rubrikImmutable": "Rubrik Atlasファイルシステムは、すべてのバックアップデータを、変更も削除もできない独自の追記専用イミュータブル形式で保存します。",
+      "rubrikLiveMount": "Rubrik Live Mountは、元の仮想マシンを稼働させたまま、スナップショットから2台目の仮想マシンを起動します。",
+      "rubrikTwoMinutes": "Rubrikは、Live Mountの例として、{{terabytes}} TBの仮想マシンが{{minutes}}分未満で起動したことを挙げています。",
+      "rubrikAnyPoint": "Rubrikは、保持しているどの時点からでも仮想マシンを起動できます。",
+      "rubrikSla": "RubrikのSLA Domainは、スナップショットを取得する頻度と、時間単位から年単位までのコピーを保持する期間を設定します。",
+      "rubrikCloudOn": "Rubrik CloudOnは、データセンターの仮想マシンのバックアップを、AWSまたはAzureのマシンに変換します。",
+      "rubrikReports": "Rubrikはテンプレートからレポートを作成し、スケジュールに沿ってメールで配信できます。",
+      "rubrikActivity": "Rubrikはすべてのユーザー操作を記録し、管理者が参照できるようにします。",
+      "rubrikChecksums": "Rubrikは、保存データすべてにチェックサムを持つ独自のAtlasファイルシステムによって、データの整合性を自動的に検証します。",
+      "rubrikWebhooks": "Rubrikは、Webhookでイベントを他のシステムに送信できます。",
+      "rubrikScheduled": "RubrikのNutanix向けデータシートには、テストや監査のためにスケジュールに沿って復旧を実行でき、実行ごとのレポートが得られると記載されています。",
+      "rubrikKeys": "Rubrikは、暗号鍵をKMIP経由で外部の鍵管理サービスに保管でき、ユーザーはその鍵をローテーションできます。",
+      "rubrikEncryption": "Rubrikは、そのオプションを有効にすると保存データを暗号化し、データはTLS 1.2で送信します。",
+      "commvaultServers": "顧客は、Commvault CommServeサーバーを、WindowsまたはLinuxに自分でインストールできます。",
+      "commvaultWorm": "ディスクストレージでCommvaultのコンプライアンスロックを使うと、バックアップは期限前に削除できず、保持期間も短縮できません。",
+      "commvaultLiveMount": "Commvault Live Mountは、保存されたバックアップから直接、仮想マシンを短期間の利用向けに実行します。",
+      "commvaultCleanroom": "Commvault Cleanroom Recoveryは、仮想マシンを隔離された復旧環境に復旧します。",
+      "commvaultPlans": "Commvaultのプランのバックアップジョブを実行する頻度が、復旧ポイントを決めます。",
+      "commvaultRetention": "Commvaultの拡張保持ルールは、週次、月次、年次のフルバックアップをより長く保持します。",
+      "commvaultConversion": "Commvaultのハイパーバイザー間リストアは、VMware、Hyper-V、AWS、Azure、GCPなどの間でVMを変換します。",
+      "commvaultAudit": "Commvault Audit Trail Reportは、ユーザーが実行した操作を重要度別に表示します。",
+      "commvaultScheduled": "Commvaultは、スケジュールに沿ってバックアップからVMware仮想マシンを起動し、アプリケーションを確認するスクリプトを実行できます。",
+      "commvaultKeys": "Commvaultは、サードパーティの鍵管理サーバーで暗号鍵を保護できます。",
+      "commvaultRotation": "Commvaultのワークフローは、マスター暗号鍵を、一度だけ、または指定した間隔でローテーションします。",
+      "commvaultAtRest": "Commvaultは、バックアップデータに対して、ハードウェアアクセラレーションによるAES-NI対応のAES-256保存時暗号化をサポートしています。",
+      "commvaultInTransit": "Commvaultは、コンポーネント間のネットワーク通信を暗号化できます。",
+      "druvaSaas": "Druvaはフルマネージドの SaaS 製品で、バックアップはDruvaのクラウドに保管されます。",
+      "druvaImmutable": "Druva Data Lockを使うと、ロックされた復旧ポイントは誰も削除も変更もできません。既定では、EnterpriseとEliteのエディションに含まれます。",
+      "druvaInstantRestore": "Druva Instant Restoreは、DruvaのLinux版TurboTierから、VMware仮想マシンをサイズに応じて{{minutes}}分未満で起動します。",
+      "druvaRecoveryPoints": "Druvaは、Hyper-V仮想マシンの復元元として、ホット、ウォーム、コールドの復旧ポイントを提供します。",
+      "druvaPolicy": "VMware向けのDruvaのポリシーは、毎時、毎日、または毎週バックアップし、日次、週次、月次、年次の復旧ポイントを保持します。",
+      "druvaAudit": "Druvaは、各管理者の操作を氏名と時刻とともに記録し、その証跡を3年間保持して、監査レポートを生成します。",
+      "druvaClouds": "Druvaは、AWSまたはMicrosoft Azure上の自社クラウドにデータをバックアップします。",
+      "druvaIncremental": "最初のフルバックアップ以降、Druvaは変更されたブロックだけを送信します。",
+      "druvaScans": "Druvaは、保存されたバックアップを定期的にスキャンし、破損や不正な変更がないかを調べます。",
+      "druvaAlerts": "Druvaは、バックアップジョブが失敗するとアラートを出し、通知を登録している管理者にメールを送ります。",
+      "druvaScheduled": "Druvaは、VMwareマシン(プランごとに最大10台)とMicrosoft 365のデータの復旧を、四半期ごと、半年ごと、または年ごとにテストできます。",
+      "druvaKeys": "Druva Enterprise Key Management(BYOK)を使うと、顧客は自身のAWS KMSの鍵でバックアップデータを暗号化できます。",
+      "druvaRotation": "Druvaでは、顧客がAmazon S3のバックアップを暗号化する鍵を、新しい鍵に置き換えられます。",
+      "druvaAtRest": "Druvaは、顧客ごとに固有のデータ暗号化鍵を使い、すべての保存データをAES-256で暗号化します。",
+      "druvaInTransit": "Druvaは、顧客の環境とDruvaのクラウドの間を流れるデータをTLSで暗号化します。",
+      "zertoSelfHosted": "Zerto Virtual Managerは、保護対象サイトと復旧サイトのそれぞれで、顧客の仮想環境内で動作します。",
+      "zertoSandbox": "Zertoのフェイルオーバーテストは、レプリケーションを継続したまま、分離されたテストネットワーク上のサンドボックスにテストマシンを作成します。",
+      "zertoMinutes": "HPEは、Zertoについて、秒単位の復旧ポイントと分単位の復旧時間を掲げています。",
+      "zertoJournal": "Zertoは、数秒ごとに各マシンのジャーナルにチェックポイントを書き込みます。",
+      "zertoEveryWrite": "Zertoは、保護対象マシンのすべての書き込みをコピーし、復旧サイトに送ります。",
+      "zertoAws": "Zertoは、AWS内の復旧サイトに向けてVMware仮想マシンを保護できます。",
+      "zertoGroups": "Zertoは、1つのアプリケーションを構成するマシンを、グループとしてまとめて保護、移行、復旧します。",
+      "zertoReports": "Zerto Recovery Reportsは、各フェイルオーバーテスト、移行、フェイルオーバーを、その手順、時間、結果とともに一覧表示します。",
+      "zertoApi": "Zertoには、一部の復旧機能をスクリプトに組み込むためのAPIとPowerShellコマンドレットがあります。",
+      "penteraAttacks": "Pentera Coreは、AIを使って内部ネットワークへの攻撃を実行し、適応させます。",
+      "penteraProduction": "Pentera Coreは、顧客が管理する制限、スロットリング、緊急停止のもとで、稼働中の本番環境でテストを実行します。",
+      "penteraContinuous": "Penteraは、自動化されたペネトレーションテストを、オンデマンドまたはスケジュールで実行します。",
+      "nodezeroExploits": "NodeZeroはネットワーク内を横移動し、攻撃者と同じように弱点を連鎖させたうえで、安全に悪用します。",
+      "nodezeroSafe": "NodeZeroは、認証情報の有無を問わず、どのネットワークからでも、安全な実行を想定した既定値を使ってテストします。",
+      "nodezeroDaily": "NodeZeroのペネトレーションテストは、継続的なリスク評価のために、毎日実行するようスケジュールできます。",
+      "awsSovereignOperator": "AWSは、AWS European Sovereign Cloudを運営するために、3つのドイツ子会社を持つドイツの親会社を設立しました。",
+      "awsSovereignEu": "AWS European Sovereign Cloudは、EU域内にあるクラウドインフラ上で動作します。",
+      "awsSovereignRegion": "AWS European Sovereign Cloud:最初のリージョンはドイツ・ブランデンブルク。親会社と3つのドイツ子会社(GmbH)のもと、EU居住者が運営。フルサービスポートフォリオを備え、EU内で管理、運用、保護されるクラウド。",
+      "awsSovereignCertifications": "AWSは、AWS European Sovereign Cloudについて、いずれもType 1のSOC 2レポートとC5レポート、および7種のISO認証を報告しています。",
+      "keepitRegions": "Keepitは、顧客が選んだリージョンにバックアップを保管します。EU内のリージョンはデンマークとドイツです。",
+      "keepitServices": "Keepit A/S(コペンハーゲン)。Microsoft 365、Salesforce、Google Workspace向けのSaaSバックアップ。",
+      "veleroBackups": "Veleroは、Kubernetesクラスターのリソースと永続ボリュームをバックアップし、クラスターへ復元します。",
+      "veleroMigration": "Veleroは、バックアップを、バックアップされたデータとともに別のクラスターへ復元することで、クラスターを移行します。",
+      "kastenBackups": "Veeam Kastenは、Kubernetesアプリケーションをデータとともにバックアップし、復元します。",
+      "kastenMigration": "Veeam Kastenは、アプリケーションをクラスター間で移行します。復元ポイントをエクスポートし、移行先のクラスターにインポートします。",
+      "clusterApiManages": "Cluster APIは、自身が作成してプロビジョニングするKubernetesクラスターのライフサイクルを管理します。",
+      "clusterApiMove": "clusterctl moveコマンドは、ワークロードクラスターを定義するCluster APIオブジェクトを、ある管理クラスターから別の管理クラスターへ移します。",
+      "rbdMirroring": "Ceph RBDミラーリングは、2つのCephクラスター間でブロックデバイスイメージをコピーします。",
+      "proxmoxVe": "Proxmox VE(Proxmox Server Solutions GmbH):WindowsとLinux向けのKVM仮想マシンとLinuxコンテナを備えたオープンソースのサーバー管理プラットフォーム。商用サポートあり。製品ページにセキュリティ認証の記載はありません。",
+      "proxmoxOfflineKeys": "Proxmox Offline Mirrorは、インターネットに接続できないシステムのサブスクリプションキーを管理し、メディアで持ち込みます。このツール自体にも、専用のサブスクリプションキーが必要です。",
+      "s3Egress": "AWSの料金表：Amazon S3からインターネットへのデータ転送（送信）、月間最初の10 TB。",
+      "ebsFirstReads": "Amazon EBSスナップショットから作成したボリュームは、データの読み込みが終わるまで遅くなる場合があります。有料のオプションでこれを回避できます。",
+      "coderQuickstart": "Coderのクイックスタートでは、最近のほとんどのコンピューターで、新しいワークスペースに{{from}}〜{{to}}秒かかるとしています。",
+      "vercelByoc": "Enterpriseプランでは、Vercel Functionsを顧客自身のAWSアカウントで実行できます。リクエストのルーティングと静的ファイルの配信は、引き続きVercelが行います。",
+      "railwayServerless": "Serverlessを有効にすると、Railwayは、最後の外向き通信から5〜10分後にサービスをスリープさせます。",
+      "railwayPrCosts": "RailwayのPR環境のサービスは、他の環境と同じように、CPU、メモリ、ボリュームストレージ、下り通信が課金されます。",
+      "railwayInfrastructure": "Railwayのドキュメントには、すべてのサービスはRailwayが所有するインフラ上で動作すると記載されています。",
+      "railwayByoc": "Railwayの料金ページは、“Bring your own cloud”をEnterpriseに記載しています。",
+      "railwayDurations": "Railwayは、一般的な所要時間として、ビルドに{{buildFrom}}〜{{buildTo}}分以上、デプロイに{{deployFrom}}秒〜{{deployTo}}分を示しています。",
+      "delphixCopies": "Delphixのデータベースのコピーは、元と同じように読み書きでき、使うストレージはごく一部です。データのマスキングは任意です。",
+      "delphixFiles": "Delphixは、単一のディレクトリから、Oracle E-Business Suiteなどのアプリケーションのルートまで、ファイルの仮想コピーも作成できます。",
+      "delphixEbs": "Delphixは、データベースとアプリケーションの別々のコピーからOracle E-Business Suiteをプロビジョニングします。両者の時点は一致している必要があります。",
+      "veeamEditions": "Veeamの機能一覧:SureBackup、隔離されたラボ、継続的データ保護、そしてVeeam Data Cloud Vault以外のオブジェクトストレージ上のバックアップのロックには、Foundationエディション以上が必要です。",
+      "veeamBackupCopy": "Veeamのバックアップコピージョブは、クラウドなど別の場所に、バックアップの追加コピーを保持します。",
+      "veeamUniversalCdp": "Veeam Universal CDPは、WindowsとLinuxのマシンを、VMwareのホストまたはクラスターへ継続的にレプリケートします。",
+      "veeamPasswordKeys": "Veeamは、顧客が設定するパスワードから作る鍵、または外部の鍵管理システムの鍵で、バックアップを暗号化します。",
+      "veeamKmsEditions": "外部の鍵管理システムによる暗号化には、VeeamのAdvancedまたはPremiumエディションが必要です。",
+      "veeamNewPasswords": "Veeamでは、新しい暗号化パスワードを必要なだけ何度でも作成できます。",
+      "veeamEnterpriseManager": "Veeam Backup Enterprise Managerは、ユーザー操作の記録を含む監査レポートをエクスポートします。",
+      "veeamOneEditions": "Veeam ONEは、VeeamのAdvancedとPremiumのエディションに含まれます。",
+      "veeamEvents": "Veeam Backup & Replicationは、どのエディションでも、ユーザーの操作とバックアップの動作をイベントとして記録します。",
+      "veeamEventUser": "Veeamのイベントには、操作を実行したユーザー名が記録されます。",
+      "veeamJobEmail": "Veeam Backup & Replicationは、ジョブの結果をメールで送信できます。",
+      "rubrikCdp": "継続的データ保護を使うと、Rubrikは、VMware仮想マシンをスナップショットの時点だけでなく任意の時点に復旧できます。",
+      "rubrikUserAudit": "Rubrikの各ユーザー監査には、ユーザー、IPアドレス、時刻、対象オブジェクトが記録されます。",
+      "commvaultRestoreDate": "Commvaultでは、仮想マシンは、選んだ日付のバックアップから復元されます。",
+      "commvaultZerto": "Commvaultは、仮想マシンの継続的なレプリケーションのために、別製品のHPE Zertoを統合しています。",
+      "commvaultHotSite": "Commvaultは、レプリカを常に準備しておくホットサイト復旧で、ほぼゼロの復旧時間を掲げています。",
+      "commvaultAuditTrail": "Commvaultの監査証跡には、各操作を実行したユーザーと時刻が記録されます。",
+      "commvaultVerification": "Commvaultのデータ検証ジョブは、ストレージ内のバックアップを保存済みのチェックサムと照合します。必要に応じてスケジュール実行できます。",
+      "commvaultAlerts": "Commvaultには、バックアップジョブが完了しない、または開始しない場合の定義済みアラートがあります。",
+      "druvaTurboTier": "TurboTierには、Druva Enterprise WorkloadsのEnterpriseまたはEliteライセンスが必要です。",
+      "druvaPremiumSecurity": "スケジュールされた復旧テストは、DruvaのPremium Securityライセンスに含まれます。",
+      "druvaAzureKeys": "Azure仮想マシンについては、Druvaは顧客自身のAzure Key Vaultサービスに保管庫を作成し、それを使って暗号化します。",
+      "druvaKeyMonths": "Cloud Key Managementを使うと、Druvaはアカウントのデータ鍵を3か月ごとにローテーションします。",
+      "zertoAwsTest": "AWSへの復旧をテストする際、ZertoはグループのマシンをAmazon EC2に作成します。",
+      "rookBackup": "Rookのドキュメントは、デプロイメントやボリュームクレームなどのKubernetesオブジェクトを別途バックアップするよう管理者に指示しています。",
+      "awsSovereignOwner": "業界誌Techzineによると、AWS European Sovereign Cloudの会社の所有者は、米国企業のAmazonです。",
+      "awsSovereignOutposts": "顧客の拠点に設置するAWS Outpostsラックは、AWS European Sovereign Cloudリージョンに接続できます。",
+      "awsSovereignShared": "AWSはホストオペレーティングシステム以下のプラットフォームを運用し、その上で実行するものは顧客の責任です。",
+      "awsSovereignWindows": "AWS European Sovereign CloudのAmazon EC2は、Windows Serverのマシンイメージを提供しています。",
+      "awsBackupResources": "AWS Backupは、保護対象としてAWSのサービス、VMwareマシン、サーバーを挙げています。Microsoft 365もSalesforceも挙げていません。",
+      "keepitParent": "Keepitの2024年9月30日までの年次報告書は、デンマークのTristate Holding ApSを最終親会社としています。",
+      "commvaultPackages": "Commvaultのパッケージ表は、復旧の検証と継続的レプリケーションをGoldとPlatinumに記載しており、Silverには記載していません。",
+      "druvaPlans": "Druvaのプラン概要によると、パブリッククラウドのワークロードのリージョン間・クラウド間バックアップと自動クラウド復旧にはEnterpriseまたはEliteが必要で、Sensitive Data Governanceは有料の追加機能です。",
+      "druvaNonCompliant": "DruvaのNon-Compliant Fileレポートは、企業のデータポリシーに違反するファイルを一覧にします。これにはSensitive Data Governanceが必要です。",
+      "druvaEndpointKeys": "エンドポイントとSaaSアプリについては、顧客は自分のAWSアカウントで独自の暗号鍵を作成、ローテーション、失効できます。",
+      "druvaAwsRecovery": "Druvaは、Amazon EC2とRDSの災害復旧プランを、顧客が設定したスケジュールでテストできます。",
+      "druvaTestFailover": "Druvaのテストフェイルオーバーは、復旧サイトで仮想マシンを起動し、期待どおりに立ち上がるかを確認します。",
+      "veeamOneCompliance": "Veeam ONEには、Backup Security and ComplianceやVM Backup Compliance Overviewなどの定義済みのコンプライアンスレポートがあります。",
+      "delphixPlugins": "DelphixのVirtualization SDKを使うと、顧客はDelphix自体がサポートしていないデータベース向けのプラグインを作成できます。",
+      "kastenClusterScoped": "Veeam Kastenは、ストレージクラスなどのクラスター全体のリソースもエクスポートし、別のクラスターに復元できます。",
+      "commvaultCompliance": "CommvaultのData Retention Forecast and Compliance Reportは、過去のバックアップジョブ、その保存場所、期限切れになる時期を示します。",
+      "s3Waiver": "AWSは、すべてのデータをAWSから移す顧客に対して、申請があればデータ転送（送信）料金を免除します。"
     }
   }
 }

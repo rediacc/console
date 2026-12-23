@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: de
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Jede Seite zu einem Rahmenwerk verweist auf dieselben Fähigkeiten zurück.
 
 ## Was nicht abgedeckt ist
 
-Der Account-Dienst (Portal, Lizenzierung, Audit-Log, Config-Store) wird von Rediacc betrieben und verarbeitet Kontodaten wie E-Mail-Adressen von Mitgliedern und Audit-Ereignisse. Die gewählte Region entscheidet, wo diese Daten liegen: siehe [Datenregionen](/de/docs/data-regions).
+Der Account-Dienst (Portal, Lizenzierung, Audit-Log, Config-Store) wird von Rediacc bei Cloudflare, einem US-Unternehmen, betrieben und verarbeitet Kontodaten wie E-Mail-Adressen von Mitgliedern und Audit-Ereignisse. Die gewählte Region entscheidet, wo diese Daten liegen: siehe [Datenregionen](/de/docs/data-regions).
 
 ## Annahme der Bedingungen
 

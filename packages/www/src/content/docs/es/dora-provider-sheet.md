@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: es
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ Las filas que corresponden dependen de lo que use la entidad financiera. Los tip
 
 ### Opción local
 
-Los repositorios, sus daemons de Docker y sus datos se ejecutan en máquinas que opera la entidad financiera, y `rdc` accede a ellas por SSH. Rediacc no trata los datos de los repositorios. El uso del servicio de cuentas alojado sigue siendo opcional para las funciones de licencia, configuración y copias de seguridad. Consulta [Arquitectura](/es/docs/architecture) y [Soberanía de los datos](/es/docs/legal-data-sovereignty).
+Los repositorios, sus daemons de Docker y sus datos se ejecutan en máquinas que opera la entidad financiera, y `rdc` accede a ellas por SSH. Rediacc no trata los datos de los repositorios en ejecución. Las copias de seguridad alojadas, cuando se usan, las guarda Rediacc cifradas con claves que guarda el cliente. El uso del servicio de cuentas alojado sigue siendo opcional para las funciones de licencia, configuración y copias de seguridad. Consulta [Arquitectura](/es/docs/architecture) y [Soberanía de los datos](/es/docs/legal-data-sovereignty).
 
 ### Ubicación de los datos
 
@@ -47,7 +47,7 @@ Una cuenta reside en una región y no sale de ella. La región se elige al regis
 
 | Región | Dominio | Ubicación | Garantía de ubicación |
 |---|---|---|---|
-| Europa | `eu.rediacc.cloud` | Unión Europea | Almacenamiento de la configuración bajo la jurisdicción de la UE, garantizado por Cloudflare. La ubicación de la base de datos es una indicación de localización. |
+| Europa | `eu.rediacc.cloud` | Unión Europea | Almacenamiento de la configuración, las copias de seguridad alojadas y los archivos de auditoría bajo la jurisdicción de la UE, garantizado por Cloudflare. La ubicación de la base de datos es una indicación de localización. |
 | Estados Unidos | `us.rediacc.cloud` | Este de Norteamérica | Indicaciones de localización, en la medida de lo posible |
 | Asia-Pacífico | `asia.rediacc.cloud` | Asia-Pacífico | Indicaciones de localización, en la medida de lo posible |
 

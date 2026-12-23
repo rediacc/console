@@ -73,7 +73,7 @@
   {
     "id": "search-339",
     "content": "The problem",
-    "body": "A Kubernetes upgrade, a storage change or a risky deploy deserves a rehearsal on the real thing. In practice the rehearsal runs on a staging cluster that has drifted: different data, different volumes, last quarter's config. Building a faithful copy from backups takes hours, and the copy is stale by the time it is up. Moving a cluster to another machine or datacenter has the same shape. The usual route is to back up, stop, restore elsewhere and hope nothing was left behind.",
+    "body": "A Kubernetes upgrade, a storage change or a risky deploy deserves a rehearsal on the real thing. In practice the rehearsal runs on a staging cluster that has drifted: different data, different volumes, last quarter's config. Building a faithful copy from backups takes hours, and the copy is stale by the time it is up. Moving a cluster to another machine has the same shape. The usual route is to back up, stop, restore elsewhere and hope nothing was left behind.",
     "excerpt": "A Kubernetes upgrade, a storage change or a risky deploy deserves a rehearsal on the real thing. In practice the rehearsal runs on a staging cluster t...",
     "category": "Blog",
     "page": "/en/blog/fork-a-running-kubernetes-cluster",
@@ -97,7 +97,7 @@
   {
     "id": "search-341",
     "content": "What it looks like",
-    "body": "# Clone an entire cluster, including its repos' data, into a new cluster rdc cluster fork prod --to spare --tag staging # Move an entire cluster, including its repos' data, to another machine or datacenter rdc cluster migrate prod --to spare This is not a new Kubernetes. Rediacc runs k3s for the team, or connects to an existing cluster with its own kubeconfig, and the manifests stay unchanged. It runs on the team's own KVM hosts or on clouds such as Linode with private VLANs, and node pools keep storage-heavy and compute-heavy nodes apart so each side scales on its own.",
+    "body": "# Clone an entire cluster, including its repos' data, into a new cluster rdc cluster fork prod --to spare --tag staging # Move an entire cluster, including its repos' data, to another machine on the same Ceph storage rdc cluster migrate prod --to server-2 This is not a new Kubernetes. Rediacc runs k3s for the team, or connects to an existing cluster with its own kubeconfig, and the manifests stay unchanged. It runs on the team's own KVM hosts or on clouds such as Linode with private VLANs, and node pools keep storage-heavy and compute-heavy nodes apart so each side scales on its own.",
     "excerpt": "# Clone an entire cluster, including its repos' data, into a new cluster rdc cluster fork prod --to spare --tag staging # Move an entire cluster, incl...",
     "category": "Blog",
     "page": "/en/blog/fork-a-running-kubernetes-cluster",
@@ -121,7 +121,7 @@
   {
     "id": "search-343",
     "content": "Limits",
-    "body": "A move has downtime. Workloads restart on the destination during the cutover. It is not live migration, and the downtime above is real. Copies are crash-consistent. A fork or move holds the same state as after a power cut. Databases recover the way they do after a power cut, so an app that needs a clean shutdown should be stopped first or flush its writes. Lab numbers are lab numbers. Other hardware and cluster sizes will change them. Measure on the team's own gear before promising a window to anyone. Same-storage moves are the fast case. The 21.6 s figure is for a move between machines that share the same Ceph storage.",
+    "body": "A move has downtime. Workloads restart on the destination during the cutover. It is not live migration, and the downtime above is real. Copies are crash-consistent. A fork or move holds the same state as after a power cut. Databases recover the way they do after a power cut, so an app that needs a clean shutdown should be stopped first or flush its writes. Lab numbers are lab numbers. Other hardware and cluster sizes will change them. Measure on the team's own gear before promising a window to anyone. A move stays on one Ceph storage. The 21.6 s figure is for a move between machines that share it. Moving to a cluster on another Ceph storage is experimental.",
     "excerpt": "A move has downtime. Workloads restart on the destination during the cutover. It is not live migration, and the downtime above is real. Copies are cra...",
     "category": "Blog",
     "page": "/en/blog/fork-a-running-kubernetes-cluster",
@@ -2546,7 +2546,7 @@
   {
     "id": "search-6361",
     "content": "Open a window",
-    "body": "At unlock, a team admin ticks Let the agent work while no one is here. Tick the danger checkbox first. It starts unticked, and the acceptance is recorded with the text version, the time, the user and the organization. A new text version asks again before the next use. Pick 8, 12 or 24 hours. During the window: The executor holds the config key in memory only, never on disk, until the window ends. It runs the checks on the team interval and applies auto-safe fixes only. Every other fix, every advisory strategy and every choice that could lose data waits as a question card in the automated chat, and the team admins get a notice and an alert. The executor reports every 2 minutes. A window silent for 10 minutes is marked stopped, an agent-stopped finding opens, and the admin who opened it and the team admins are alerted.",
+    "body": "At unlock, a team admin ticks Let the agent work while no one is here. Tick the danger checkbox first. It starts unticked, and the acceptance is recorded with the text version, the time, the user and the organization. A new text version asks again before the next use. Pick 8, 12 or 24 hours. During the window: The executor holds the config key in memory only, never on disk, until the window ends. It runs the checks on the team interval and applies auto-safe fixes only. Every other fix and every choice that could lose data waits as a question card in the automated chat, and the team admins get a notice and an alert. The executor reports every 2 minutes. A window silent for 10 minutes is marked stopped, an agent-stopped finding opens, and the admin who opened it and the team admins are alerted.",
     "excerpt": "At unlock, a team admin ticks Let the agent work while no one is here. Tick the danger checkbox first. It starts unticked, and the acceptance is recor...",
     "category": "Documentation",
     "page": "/en/docs/agentic-operations-unattended",
@@ -2646,8 +2646,8 @@
   {
     "id": "search-6370",
     "content": "Agentic Operations",
-    "body": "Agentic operations turn problems on a team's machines into work the team can see and act on. Each problem, such as a stopped service, a failed backup or an exposed component, opens one shared chat. The checks that find problems are deterministic and call no model. A model runs only after a person's click.",
-    "excerpt": "Agentic operations turn problems on a team's machines into work the team can see and act on. Each problem, such as a stopped service, a failed backup...",
+    "body": "Agentic operations turn problems on a team's machines into work the team can see and act on. Each problem the checks find, such as a stopped container or an overdue backup, opens one shared chat. A security advisory opens a case instead, and its chat starts when a member selects Fix with AI. The checks that find problems are deterministic and call no model. A model runs only after a person's click.",
+    "excerpt": "Agentic operations turn problems on a team's machines into work the team can see and act on. Each problem the checks find, such as a stopped container...",
     "category": "Documentation",
     "page": "/en/docs/agentic-operations",
     "path": "docs.agentic-operations.content",
@@ -2681,7 +2681,7 @@
   {
     "id": "search-6373",
     "content": "Automated chats",
-    "body": "Each new or changed open finding opens or updates one chat, which starts with deterministic text such as the container, the exit code and the last log lines. Automated chats are shared with the team and listed in the Automated section of the chat history, above Pinned. A reply is the consent click that starts the model on that member's own AI provider. An auto-safe fix appears as a one-click action. Any other fix goes through a question card, and a card marked for the approver is answered by a team admin (Approvals). A claim shows who is working on a finding.",
+    "body": "Each new or changed open finding opens or updates one chat, which starts with deterministic text such as the container, the exit code and the last log lines. Automated chats are shared with the team and listed in the Automated section of the chat history, above Pinned. A reply is the consent click that starts the model on that member's own AI provider. For an auto-safe fix, Fix marks the finding as being fixed for the whole team and opens its chat. The assistant asks before each command that changes or deletes data (Assistant Chat).",
     "excerpt": "Each new or changed open finding opens or updates one chat, which starts with deterministic text such as the container, the exit code and the last log...",
     "category": "Documentation",
     "page": "/en/docs/agentic-operations",
@@ -4333,7 +4333,7 @@
   {
     "id": "search-6521",
     "content": "Kubernetes repositories",
-    "body": "A machine can also host clusters. The cluster is the container, and a Kubernetes repo is a namespace inside it. A cluster, including its state and data, forks and migrates as one unit. A Kubernetes repo is the namespace <repo> plus its volumes. Each repo's persistent volumes fork independently of the others. KUBECONFIG is injected the way DOCKER_HOST is for Docker repositories. rdc cluster fork clones a whole cluster, including its data, and rdc cluster migrate moves it to another machine or datacenter with a short cutover. See Kubernetes for the model, commands and measured cutover times.",
+    "body": "A machine can also host clusters. The cluster is the container, and a Kubernetes repo is a namespace inside it. A cluster, including its state and data, forks and migrates as one unit. A Kubernetes repo is the namespace <repo> plus its volumes. Each repo's persistent volumes fork independently of the others. KUBECONFIG is injected the way DOCKER_HOST is for Docker repositories. rdc cluster fork clones a whole cluster, including its data, and rdc cluster migrate moves it to another machine on the same Ceph storage with a short cutover. See Kubernetes for the model, commands and measured cutover times.",
     "excerpt": "A machine can also host clusters. The cluster is the container, and a Kubernetes repo is a namespace inside it. A cluster, including its state and dat...",
     "category": "Documentation",
     "page": "/en/docs/architecture-storage",
@@ -4726,7 +4726,7 @@
   {
     "id": "search-6556",
     "content": "Backup Download",
-    "excerpt": "Copy a repository's encrypted image to a local directory or an external drive, update it in place on later runs, or rebuild it from the backup store with no machine.",
+    "excerpt": "Copy a repository's encrypted image to a local directory or an external drive, keep one file per snapshot, or rebuild it from the backup store with no machine.",
     "category": "Documentation",
     "page": "/en/docs/backup-download",
     "path": "docs.backup-download.title",
@@ -4735,8 +4735,8 @@
   },
   {
     "id": "search-6557",
-    "content": "Copy a repository's encrypted image to a local directory or an external drive, update it in place on later runs, or rebuild it from the backup store with no machine.",
-    "excerpt": "Copy a repository's encrypted image to a local directory or an external drive, update it in place on later runs, or rebuild it from the backup store w...",
+    "content": "Copy a repository's encrypted image to a local directory or an external drive, keep one file per snapshot, or rebuild it from the backup store with no machine.",
+    "excerpt": "Copy a repository's encrypted image to a local directory or an external drive, keep one file per snapshot, or rebuild it from the backup store with no...",
     "category": "Documentation",
     "page": "/en/docs/backup-download",
     "path": "docs.backup-download.description",
@@ -4777,7 +4777,7 @@
   {
     "id": "search-6561",
     "content": "Download from a machine",
-    "body": "rdc backup download mail@prod --to /mnt/usb Mount the drive. --to must be an existing, writable directory and is never created. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot. Find the image at <machine>/<name>.<tag>.img, with a .state.json file beside it. A later run updates the image in place by rsync delta, so the target needs room for one copy, not two. Free space is checked first. Useful flags: --all -m <machine> copies every grand repository on the machine (--include-forks adds forks), --bwlimit <rate> caps bandwidth (100Mbps, 12.5M), --checkpoint freezes the repository first, --retries <n> sets retries after a network failure (default 3), --skip-verify skips the sha256 comparison and --skip-space-check warns instead of refusing when free space may be short.",
+    "body": "rdc backup download mail@prod --to /mnt/usb Mount the drive. --to must be an existing, writable directory and is never created. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot. Find the image at <machine>/<name>.<tag>.<time>.img, with a .state.json file beside it. Every run writes a file of its own, so earlier copies stay. To save transfer and space, add --update: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. --update <file> picks another copy. Free space is checked first. Useful flags: --all -m <machine> copies every grand repository on the machine (--include-forks adds forks), --bwlimit <rate> caps bandwidth (100Mbps, 12.5M), --checkpoint freezes the repository first, --retries <n> sets retries after a network failure (default 3), --skip-verify skips the sha256 comparison and --skip-space-check warns instead of refusing when free space may be short.",
     "excerpt": "rdc backup download mail@prod --to /mnt/usb Mount the drive. --to must be an existing, writable directory and is never created. Run the command. Each...",
     "category": "Documentation",
     "page": "/en/docs/backup-download",
@@ -4813,7 +4813,7 @@
   {
     "id": "search-6564",
     "content": "Download from the backup store",
-    "body": "rdc backup download mail --store --to /mnt/usb rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z --store rebuilds the image from the chunk store with no machine involved. It takes exactly one repository name and none of the machine-download flags above, because the store fetch verifies every chunk and resumes by itself. Token. REDIACC_TOKEN needs the backup:read and backup:restore scopes. A CLI login never carries backup:restore, so create the token on the portal's API Tokens page, on a team, as an organization owner or admin. Snapshot. The newest is fetched. --at <time|snapshot> picks another, and --from <storeId> reads one named store. Resume. An interrupted fetch keeps the partial copy, and the same command continues. The image is written to <dir>/<name>.<tag>.img. Outside Linux it stays encrypted and cannot be opened locally, so send it to a Linux machine with rdc backup upload.",
+    "body": "rdc backup download mail --store --to /mnt/usb rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z --store rebuilds the image from the chunk store with no machine involved. It takes exactly one repository name and none of the machine-download flags above, because the store fetch verifies every chunk and resumes by itself. Token. REDIACC_TOKEN needs the backup:read and backup:restore scopes. A CLI login never carries backup:restore, so create the token on the portal's API Tokens page, on a team, as an organization owner or admin. Snapshot. The newest is fetched. --at <time|snapshot> picks another, and --from <storeId> reads one named store. Resume. An interrupted fetch keeps the partial copy, and the same command continues. The image is written to <dir>/<name>.<tag>.<snapshot>.img. <snapshot> is the snapshot's UTC time and short id, so every snapshot keeps its own file and one download never changes another. Outside Linux it stays encrypted and cannot be opened locally, so send it to a Linux machine with rdc backup upload. To save transfer and space, --update <file> turns an older image in the same directory into the snapshot fetched. The older image no longer exists afterwards, and the output names both snapshots.",
     "excerpt": "rdc backup download mail --store --to /mnt/usb rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z --store rebuilds the image fro...",
     "category": "Documentation",
     "page": "/en/docs/backup-download",
@@ -4825,8 +4825,8 @@
   {
     "id": "search-6565",
     "content": "Upload a copy back",
-    "body": "rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up rdc backup upload sends a downloaded image to a machine and registers it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and confirms the image is a valid encrypted repository before placing it. The state file beside the image supplies the credential, or --from-repo <name> names the repository that does when the file is lost. Other flags: --as <name> names the repository, --datastore <name> picks the datastore, --up starts it, --bwlimit and --retries match download, and --skip-verify skips the sha256 comparison.",
-    "excerpt": "rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up rdc backup upload sends a downloaded image to a machine and registers it...",
+    "body": "rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up rdc backup upload sends a downloaded image to a machine and registers it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and confirms the image is a valid encrypted repository before placing it. The state file beside the image supplies the credential, or --from-repo <name> names the repository that does when the file is lost. Other flags: --as <name> names the repository, --datastore <name> picks the datastore, --up starts it, --bwlimit and --retries match download, and --skip-verify skips the sha256 comparison.",
+    "excerpt": "rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up rdc backup upload sends a downloaded image to a machine...",
     "category": "Documentation",
     "page": "/en/docs/backup-download",
     "fragment": "upload-a-copy-back",
@@ -5135,8 +5135,8 @@
   {
     "id": "search-6593",
     "content": "Machine-to-Machine Copies",
-    "body": "# Machine-to-Machine Copies rdc repo push and rdc repo pull copy an encrypted repository between two machines already in the config, over SSH. No account server, licence or cloud storage is involved. For point-in-time history, use snapshots instead. Each command acts on one repository, addressed by ref (name, name:tag or name@machine). There is no all-repositories form.",
-    "excerpt": "# Machine-to-Machine Copies rdc repo push and rdc repo pull copy an encrypted repository between two machines already in the config, over SSH. No acco...",
+    "body": "# Machine-to-Machine Copies rdc repo push and rdc repo pull copy an encrypted repository between two machines already in the config, over SSH. The copy itself involves no account server and no cloud storage. Both commands need a valid repository license, and a Free license is enough (What each operation needs). For point-in-time history, use snapshots instead. Each command acts on one repository, addressed by ref (name, name:tag or name@machine). There is no all-repositories form.",
+    "excerpt": "# Machine-to-Machine Copies rdc repo push and rdc repo pull copy an encrypted repository between two machines already in the config, over SSH. The cop...",
     "category": "Documentation",
     "page": "/en/docs/backup-restore-machine-copy",
     "path": "docs.backup-restore-machine-copy.content",
@@ -6182,7 +6182,7 @@
   {
     "id": "search-6686",
     "content": "1.1 prune",
-    "body": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only. rdc config prune [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --dry-run | Preview what would be removed without modifying the config file. Mirrors the default-off semantics of the other prune commands. | No | - | | --certs-only | Restrict to the ACME cert-cache bucket. Skips archive purging and cross-reference cleanup. Mutually exclusive with --archives-only and --refs-only. | No | - | | --archives-only | Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only. | No | - | | --refs-only | Restrict to dangling cross-references (machine→strategy, strategy→repo excludes/includes). Skips cert-cache and archives. Mutually exclusive with --certs-only and --archives-only. | No | - | | --purge-archived | Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all', and asks first. | No | - | | --orphan-repos | Remove repository entries that are placed on no machine. Each entry holds that repo's credential and SSH key, so this is unrecoverable. Run 'rdc config reconcile' first so placement reflects the machines. | No | - | | --gone-machine-repos | Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its credential and is restorable until the archive grace expires. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given. | No | - | | --grace-days <days> | Override the archive grace window (in days) for this invocation. Falls back to defaults.pruneGraceDays in the config, then to 7 if neither is set. | No | - | <a id=\"cli-local-config-prune-card\"></a> Questions this command answers clean up the config remove stale config entries prune the config file tidy leftovers in the config the config has junk in it Use it to clean up the config remove stale config entries <a id=\"cli-local-config-init\"></a>",
+    "body": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories deleted more than 90 days ago, as long as their backups are kept; (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only. rdc config prune [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --dry-run | Preview what would be removed without modifying the config file. Mirrors the default-off semantics of the other prune commands. | No | - | | --certs-only | Restrict to the ACME cert-cache bucket. Skips archive purging and cross-reference cleanup. Mutually exclusive with --archives-only and --refs-only. | No | - | | --archives-only | Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only. | No | - | | --refs-only | Restrict to dangling cross-references (machine→strategy, strategy→repo excludes/includes). Skips cert-cache and archives. Mutually exclusive with --certs-only and --archives-only. | No | - | | --purge-archived | Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all', and asks first. | No | - | | --orphan-repos | Remove repository entries that are placed on no machine. Each entry holds that repo's credential and SSH key, so this is unrecoverable. Run 'rdc config reconcile' first so placement reflects the machines. | No | - | | --gone-machine-repos | Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its credential and is restorable until the archive grace expires. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given. | No | - | <a id=\"cli-local-config-prune-card\"></a> Questions this command answers clean up the config remove stale config entries prune the config file tidy leftovers in the config the config has junk in it Use it to clean up the config remove stale config entries <a id=\"cli-local-config-init\"></a>",
     "excerpt": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls):...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -6290,7 +6290,7 @@
   {
     "id": "search-6695",
     "content": "1.10 ssh",
-    "body": "Manage SSH key configuration <a id=\"cli-local-config-ssh-set\"></a> #### set Set SSH key for the current config rdc config ssh set [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --key <path> | Path to SSH private key file | Yes | - | | --embed | Embed key content in config instead of storing path | No | - | <a id=\"cli-local-config-ssh-show\"></a> #### show Show current SSH key configuration rdc config ssh show <a id=\"cli-local-config-ssh-remove\"></a> #### remove Remove SSH key from the current config rdc config ssh remove <a id=\"cli-local-config-field\"></a>",
+    "body": "Manage SSH key configuration <a id=\"cli-local-config-ssh-set\"></a> #### set Set SSH key for the current config rdc config ssh set [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --key <path> | Path to SSH private key file | Yes | - | <a id=\"cli-local-config-ssh-show\"></a> #### show Show current SSH key configuration rdc config ssh show <a id=\"cli-local-config-ssh-remove\"></a> #### remove Remove SSH key from the current config rdc config ssh remove <a id=\"cli-local-config-field\"></a>",
     "excerpt": "Manage SSH key configuration <a id=\"cli-local-config-ssh-set\"></a> #### set Set SSH key for the current config rdc config ssh set [options] | Flag | D...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -6818,8 +6818,8 @@
   {
     "id": "search-6739",
     "content": "4.7 migrate",
-    "body": "Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the destination). rdc cluster migrate <cluster> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <dest-cluster> | Destination | Yes | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-cluster-migrate-card\"></a> Questions this command answers move the cluster migrate the cluster elsewhere relocate a cluster shift the cluster to new machines transfer a cluster Use it to move the cluster migrate the cluster elsewhere <a id=\"cli-local-cluster-join\"></a>",
-    "excerpt": "Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the d...",
+    "body": "Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental. rdc cluster migrate <cluster> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <machine> | Destination machine | Yes | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-cluster-migrate-card\"></a> Questions this command answers move the cluster migrate the cluster elsewhere relocate a cluster shift the cluster to new machines transfer a cluster Use it to move the cluster migrate the cluster elsewhere <a id=\"cli-local-cluster-join\"></a>",
+    "excerpt": "Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
     "fragment": "47-migrate",
@@ -7238,7 +7238,7 @@
   {
     "id": "search-6774",
     "content": "6.28 sync",
-    "body": "Sync repositories and files (bulk push/pull, file transfer) <a id=\"cli-local-repo-sync-upload\"></a> #### upload Upload files to a repository via rsync over SSH (delta transfer). Use --mirror to delete extra remote files, --dry-run to preview, --exclude to skip patterns rdc repo sync upload <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --local <paths...> | One or more local file or directory paths (default: current directory) | No | - | | --remote <path> | Remote subdirectory path within repository | No | - | | --remote-file <path> | Single remote file path (relative to repo root) to upload to. Mutually exclusive with --remote. | No | - | | --mirror | Mirror mode - delete remote files not present locally | No | - | | --verify | Verify files using checksums after sync | No | - | | --confirm | Preview changes and ask for confirmation before syncing | No | - | | --exclude <patterns...> | Patterns to exclude from sync | No | - | | --dry-run | Show what would be done without making changes | No | - | <a id=\"cli-local-repo-sync-download\"></a> #### download Download files from a repository via rsync over SSH (delta transfer). Use --mirror to delete extra local files, --dry-run to preview, --exclude to skip patterns rdc repo sync download <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --local <path> | Local directory path (default: current directory) | No | - | | --remote <path> | Remote subdirectory path within repository | No | - | | --remote-file <path> | Remote file path within repository (alternative to --remote for single-file transfers) | No | - | | --mirror | Mirror mode - delete local files not present on remote | No | - | | --verify | Verify files using checksums after sync | No | - | | --confirm | Preview changes and ask for confirmation before syncing | No | - | | --exclude <patterns...> | Patterns to exclude from sync | No | - | | --dry-run | Show what would be done without making changes | No | - | <a id=\"cli-local-repo-sync-status\"></a> #### status Dry-run comparison of local and remote files (shows what would be transferred without actually transferring) rdc repo sync status <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --local <path> | Local directory path (default: current directory) | No | - | | --remote <path> | Remote subdirectory path within repository | No | - | | --remote-file <path> | Remote file path within repository (alternative to --remote for single-file transfers) | No | - | <a id=\"cli-local-repo-tunnel\"></a>",
+    "body": "Sync repositories and files (bulk push/pull, file transfer) <a id=\"cli-local-repo-sync-upload\"></a> #### upload Upload files to a repository via rsync over SSH (delta transfer). Use --mirror to delete extra remote files, --dry-run to preview, --exclude to skip patterns rdc repo sync upload <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --local <paths...> | One or more local file or directory paths (default: current directory) | No | - | | --remote <path> | Remote subdirectory path within repository | No | - | | --remote-file <path> | Single remote file path (relative to repo root) to upload to. Mutually exclusive with --remote. | No | - | | --mirror | Mirror mode - delete remote files not present locally | No | - | | --verify | Verify files using checksums after sync | No | - | | --confirm | Preview changes and ask for confirmation before syncing | No | - | | --exclude <patterns...> | Patterns to exclude from sync | No | - | | --dry-run | Show what would be done without making changes | No | - | <a id=\"cli-local-repo-sync-download\"></a> #### download Download files from a repository via rsync over SSH (delta transfer). Use --mirror to delete extra local files, --dry-run to preview, --exclude to skip patterns rdc repo sync download <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --local <path> | Local directory path (default: current directory) | No | - | | --remote <path> | Remote subdirectory path within repository | No | - | | --remote-file <path> | Remote file path within repository (alternative to --remote for single-file transfers) | No | - | | --mirror | Mirror mode - delete local files not present on remote | No | - | | --force | With --mirror, delete the local files without a question | No | - | | --verify | Verify files using checksums after sync | No | - | | --confirm | Preview changes and ask for confirmation before syncing | No | - | | --exclude <patterns...> | Patterns to exclude from sync | No | - | | --dry-run | Show what would be done without making changes | No | - | <a id=\"cli-local-repo-sync-status\"></a> #### status Dry-run comparison of local and remote files (shows what would be transferred without actually transferring) rdc repo sync status <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --local <path> | Local directory path (default: current directory) | No | - | | --remote <path> | Remote subdirectory path within repository | No | - | | --remote-file <path> | Remote file path within repository (alternative to --remote for single-file transfers) | No | - | <a id=\"cli-local-repo-tunnel\"></a>",
     "excerpt": "Sync repositories and files (bulk push/pull, file transfer) <a id=\"cli-local-repo-sync-upload\"></a> #### upload Upload files to a repository via rsync...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -7538,7 +7538,7 @@
   {
     "id": "search-6799",
     "content": "8.2 export",
-    "body": "Write the incident's window to a directory: the incident record with its clocks, the merged timeline, the bytes-out aggregates, the raw chain manifest and the raw files it lists under their manifest keys. When the manifest lists an audit day file or a forensics headers file, the audit day-file chain and the signed forensics batch chains are verified on the way under the machine keys the server pinned, and the report is written to verification.json. Exits 1 when the evidence shows a gap or an edit. The same check over the directory runs again through rdc forensics verify. With --stage the command writes one signed incident report (a PDF, JSON or STIX file) named by its report id. rdc incident export <id> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --out <dir> | Directory to write (default: incident-<id>) | No | - | | --stage <stage> | Write a signed report instead of the evidence window: early-warning, notification or final (the final report follows a notification) | No | - | | --format <format> | Report format with --stage: json (default), stix or pdf | No | - | <a id=\"cli-local-incident-declare\"></a>",
+    "body": "Write the incident's window to a directory: the incident record with its clocks, the merged timeline, the bytes-out aggregates, the raw chain manifest and the raw files it lists under their manifest keys. When the manifest lists an audit day file or a forensics headers file, the audit day-file chain and the signed forensics batch chains are verified on the way under the machine keys the server pinned, and the report is written to verification.json. Exits 1 when the evidence shows a gap or an edit. The same check over the directory runs again through rdc forensics verify. With --stage the command writes one signed incident report (a PDF, JSON or STIX file) named by its report id. rdc incident export <id> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --out <dir> | Directory to write (default: incident-<id>) | No | - | | --stage <stage> | Write a signed report instead of the evidence window: early-warning, notification or final (the final report follows a notification) | No | - | | --format <format> | Report format with --stage: json (default), stix or pdf | No | - | | --force | Replace the file or directory when it already exists | No | - | <a id=\"cli-local-incident-declare\"></a>",
     "excerpt": "Write the incident's window to a directory: the incident record with its clocks, the merged timeline, the bytes-out aggregates, the raw chain manifest...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -7802,8 +7802,8 @@
   {
     "id": "search-6821",
     "content": "10.16 download",
-    "body": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256. rdc backup download [refs...] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <dir> | Existing, writable directory that receives <machine>/<name>.<tag>.img (never created) | Yes | - | | --all | Copy every grand repository placed on the machine named by -m | No | - | | -m, --machine <name> | Machine name | No | - | | --include-forks | With --all, also copy forks | No | - | | --bwlimit <rate> | Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited) | No | - | | --checkpoint | Checkpoint and freeze the repository before the snapshot (hot backup) | No | - | | --retries <n> | In-run retries after a network failure (default: 3) | No | - | | --skip-verify | Skip the sha256 comparison after rsync; rsync's own checksum still runs | No | - | | --skip-space-check | Warn instead of refusing when the target may not have enough free space | No | - | | --store | Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN | No | - | | --at <time|snapshot> | With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest) | No | - | | --from <storeId> | With --store, read from this backup store instead of the best-ranked one; it never falls back to another store | No | - | <a id=\"cli-local-backup-upload\"></a>",
-    "excerpt": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, up...",
+    "body": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256. rdc backup download [refs...] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <dir> | Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created) | Yes | - | | --all | Copy every grand repository placed on the machine named by -m | No | - | | -m, --machine <name> | Machine name | No | - | | --include-forks | With --all, also copy forks | No | - | | --bwlimit <rate> | Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited) | No | - | | --checkpoint | Checkpoint and freeze the repository before the snapshot (hot backup) | No | - | | --retries <n> | In-run retries after a network failure (default: 3) | No | - | | --skip-verify | Skip the sha256 comparison after rsync; rsync's own checksum still runs | No | - | | --skip-space-check | Warn instead of refusing when the target may not have enough free space | No | - | | --store | Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN | No | - | | --at <time|snapshot> | With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest) | No | - | | --from <storeId> | With --store, read from this backup store instead of the best-ranked one; it never falls back to another store | No | - | | --update [file] | Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards | No | - | <a id=\"cli-local-backup-upload\"></a>",
+    "excerpt": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, wr...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
     "fragment": "1016-download",
@@ -8018,7 +8018,7 @@
   {
     "id": "search-6839",
     "content": "12.1 connect",
-    "body": "Open a shell on a machine, or inside a repository with its Docker set up. rdc term connect <target> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -c, --command <cmd> | Execute a command instead of interactive shell | No | - | | --external | Force launching in external terminal window | No | - | | --reset-home | Reset per-repo home overlay for a fresh start | No | - | --- <a id=\"cli-local-group-shortcuts\"></a>",
+    "body": "Open a shell on a machine, or inside a repository with its Docker set up. rdc term connect <target> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -c, --command <cmd> | Execute a command instead of interactive shell | No | - | | --external | Force launching in external terminal window | No | - | --- <a id=\"cli-local-group-shortcuts\"></a>",
     "excerpt": "Open a shell on a machine, or inside a repository with its Docker set up. rdc term connect <target> [options] | Flag | Description | Required | Defaul...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -8426,7 +8426,7 @@
   {
     "id": "search-6873",
     "content": "19.3 backup",
-    "body": "Print the recovery bundle (the keys) of an installed server, or write it to a file rdc server backup <domain> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --out <file> | Write the bundle to this file (mode 0600) instead of stdout | No | - | | -m, --machine <name> | Machine the server runs on, when this device holds no install record for the domain | No | - | | --repo <name> | Repository the server runs in (default: elite) | No | - | <a id=\"cli-local-server-upgrade\"></a>",
+    "body": "Print the recovery bundle (the keys) of an installed server, or write it to a file rdc server backup <domain> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --out <file> | Write the bundle to this file (mode 0600) instead of stdout | No | - | | --force | Replace the file or directory when it already exists | No | - | | -m, --machine <name> | Machine the server runs on, when this device holds no install record for the domain | No | - | | --repo <name> | Repository the server runs in (default: elite) | No | - | <a id=\"cli-local-server-upgrade\"></a>",
     "excerpt": "Print the recovery bundle (the keys) of an installed server, or write it to a file rdc server backup <domain> [options] | Flag | Description | Require...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -8450,7 +8450,7 @@
   {
     "id": "search-6875",
     "content": "19.5 bundle",
-    "body": "Build an offline bundle (images, the Rediacc server agent, manifest, checksums) for an air-gapped install. Run it on a machine with internet access. rdc server bundle [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --out <dir> | Directory to write the bundle into | Yes | - | | --arch <arch> | Target architecture of the box | No | amd64 | | --tag <tag> | Server image tag to bundle | No | - | | --image <ref> | Bundle this local image instead of pulling a tag | No | - | | --with-cli <platforms> | Also download this CLI version's binaries for these platforms, comma-separated: linux-x64, linux-arm64, mac-x64, mac-arm64, win-x64, win-arm64 | No | - | | --no-models | Leave the detection models out of the bundle | No | - | | --no-ai | Leave the on-prem AI models out of the bundle | No | - | | --ai-model <id:quant> | Ship one AI model, as <id>:<quant>, instead of every tier | No | - | | --ai-for-vram <GB> | Ship the AI model a GPU with this many GB of VRAM serves | No | - | <a id=\"cli-local-server-cert\"></a>",
+    "body": "Build an offline bundle (images, the Rediacc server agent, manifest, checksums) for an air-gapped install. Run it on a machine with internet access. rdc server bundle [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --out <dir> | Directory to write the bundle into | Yes | - | | --arch <arch> | Target architecture of the box | No | amd64 | | --tag <tag> | Server image tag to bundle | No | - | | --image <ref> | Bundle this local image instead of pulling a tag | No | - | | --with-cli <platforms> | Also download this CLI version's binaries for these platforms, comma-separated: linux-x64, linux-arm64, mac-x64, mac-arm64, win-x64, win-arm64 | No | - | | --no-models | Leave the detection models out of the bundle | No | - | | --no-ai | Leave the on-prem AI models out of the bundle | No | - | | --ai-model <id:quant> | Ship one AI model, as <id>:<quant>, instead of every tier | No | - | | --ai-for-vram <GB> | Ship the AI model a GPU with this many GB of VRAM serves | No | - | | --force | Replace the file or directory when it already exists | No | - | <a id=\"cli-local-server-cert\"></a>",
     "excerpt": "Build an offline bundle (images, the Rediacc server agent, manifest, checksums) for an air-gapped install. Run it on a machine with internet access. r...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -8462,7 +8462,7 @@
   {
     "id": "search-6876",
     "content": "19.6 cert",
-    "body": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate request. <a id=\"cli-local-server-cert-apply\"></a> #### apply Move a free-tier server to a delegation certificate from the logged-in account, or from --cert rdc server cert apply <domain> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --cert <file> | Delegation certificate file for an offline install; it must name the key generated on the machine | No | - | | -m, --machine <name> | Machine the server runs on, when this device holds no install record for the domain | No | - | | --repo <name> | Repository the server runs in (default: elite) | No | - | <a id=\"cli-local-server-cert-mint\"></a> #### mint Mint a licence certificate for an offline box's request (run online, logged in) rdc server cert mint [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --request <file> | The delegation request file the offline install wrote | Yes | - | | --out <file> | File to write the certificate to | Yes | - | --- <a id=\"cli-local-group-update\"></a>",
+    "body": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate request. <a id=\"cli-local-server-cert-apply\"></a> #### apply Move a free-tier server to a delegation certificate from the logged-in account, or from --cert rdc server cert apply <domain> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --cert <file> | Delegation certificate file for an offline install; it must name the key generated on the machine | No | - | | -m, --machine <name> | Machine the server runs on, when this device holds no install record for the domain | No | - | | --repo <name> | Repository the server runs in (default: elite) | No | - | <a id=\"cli-local-server-cert-mint\"></a> #### mint Mint a licence certificate for an offline box's request (run online, logged in) rdc server cert mint [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --request <file> | The delegation request file the offline install wrote | Yes | - | | --out <file> | File to write the certificate to | Yes | - | | --force | Replace the file or directory when it already exists | No | - | --- <a id=\"cli-local-group-update\"></a>",
     "excerpt": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate requ...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -9645,8 +9645,8 @@
   {
     "id": "search-6979",
     "content": "Data Regions",
-    "body": "# Data Regions An account is created in one data region, and all of its data stays there. The choice is permanent: an account cannot move to another region, and no migration path exists. The region should follow where the data must reside legally, not where servers are today.",
-    "excerpt": "# Data Regions An account is created in one data region, and all of its data stays there. The choice is permanent: an account cannot move to another r...",
+    "body": "# Data Regions An account is created in one data region, and its data is kept in the storage of that region. The choice is permanent: an account cannot move to another region, and no migration path exists. The region should follow where the data must reside legally, not where servers are today.",
+    "excerpt": "# Data Regions An account is created in one data region, and its data is kept in the storage of that region. The choice is permanent: an account canno...",
     "category": "Documentation",
     "page": "/en/docs/data-regions",
     "path": "docs.data-regions.content",
@@ -9656,7 +9656,7 @@
   {
     "id": "search-6980",
     "content": "Regions",
-    "body": "| Region | Domain | Location | |---|---|---| | Europe (EU) | eu.rediacc.cloud | European Union | | United States (US) | us.rediacc.cloud | Eastern North America | | Asia Pacific | asia.rediacc.cloud | Asia Pacific | The location is a Cloudflare region, not a data-center city, and Cloudflare does not promise a city. The product runs on the rediacc.cloud domains. Documentation and the marketing site live on www.rediacc.com, whose region picker suggests a region from the visitor's location at sign-up, and forwards to the account's region at login after a short, cancellable countdown. Companies with their own deployment use the picker's \"Enterprise customer?\" option. Only the email's domain is sent to find the region, and the address only pre-fills the sign-in page.",
+    "body": "| Region | Domain | Location | |---|---|---| | Europe (EU) | eu.rediacc.cloud | European Union | | United States (US) | us.rediacc.cloud | Eastern North America | | Asia Pacific | asia.rediacc.cloud | Asia Pacific | The location is a Cloudflare region, not a data-center city, and Cloudflare, a US company, does not promise a city. The product runs on the rediacc.cloud domains. Documentation and the marketing site live on www.rediacc.com, whose region picker suggests a region from the visitor's location at sign-up, and forwards to the account's region at login after a short, cancellable countdown. Companies with their own deployment use the picker's \"Enterprise customer?\" option. Only the email's domain is sent to find the region, and the address only pre-fills the sign-in page.",
     "excerpt": "| Region | Domain | Location | |---|---|---| | Europe (EU) | eu.rediacc.cloud | European Union | | United States (US) | us.rediacc.cloud | Eastern Nor...",
     "category": "Documentation",
     "page": "/en/docs/data-regions",
@@ -9668,8 +9668,8 @@
   {
     "id": "search-6981",
     "content": "What stays in the region",
-    "body": "Account data: email, name, organization and team memberships. Billing and subscription records: plan, activations and license issuances. Encrypted configuration blobs: encrypted on the client, unreadable by the server. Transactional email: password resets, magic links and notifications, sent from a regional endpoint. Asia Pacific uses the EU endpoint.",
-    "excerpt": "Account data: email, name, organization and team memberships. Billing and subscription records: plan, activations and license issuances. Encrypted con...",
+    "body": "Account data: email, name, organization, team memberships, machine names and the audit log. It is readable at Cloudflare. Billing and subscription records: plan, activations and license issuances. Encrypted configuration blobs: encrypted on the client, unreadable by the server. Hosted backups: encrypted before upload with keys the customer holds. Transactional email: password resets, magic links and notifications, sent from a regional endpoint. Asia Pacific uses the EU endpoint.",
+    "excerpt": "Account data: email, name, organization, team memberships, machine names and the audit log. It is readable at Cloudflare. Billing and subscription rec...",
     "category": "Documentation",
     "page": "/en/docs/data-regions",
     "fragment": "what-stays-in-the-region",
@@ -9680,8 +9680,8 @@
   {
     "id": "search-6982",
     "content": "What is global",
-    "body": "CLI release artifacts: public binaries on a global CDN. Marketing site and documentation: served worldwide from edge locations. Payments: handled by Stripe under its own data processing agreement.",
-    "excerpt": "CLI release artifacts: public binaries on a global CDN. Marketing site and documentation: served worldwide from edge locations. Payments: handled by S...",
+    "body": "CLI release artifacts: public binaries on a global CDN. Marketing site and documentation: served worldwide from edge locations.",
+    "excerpt": "CLI release artifacts: public binaries on a global CDN. Marketing site and documentation: served worldwide from edge locations.",
     "category": "Documentation",
     "page": "/en/docs/data-regions",
     "fragment": "what-is-global",
@@ -9692,8 +9692,8 @@
   {
     "id": "search-6983",
     "content": "Infrastructure per region",
-    "body": "| Component | EU | US | Asia Pacific | |---|---|---|---| | Database | Eastern Europe hint | Eastern North America hint | Asia Pacific hint | | Config storage | EU jurisdiction (guaranteed) | No jurisdiction (best effort) | No jurisdiction (best effort) | | Email | Frankfurt | Virginia | Frankfurt | Only EU config storage is held to a guaranteed jurisdiction, which Cloudflare enforces as a hard restriction. Database placement and US and Asia Pacific storage use location hints, which are best effort. Cloudflare does not guarantee they run in the hinted region. Each region runs independent infrastructure. There are no cross-region queries or data flows.",
-    "excerpt": "| Component | EU | US | Asia Pacific | |---|---|---|---| | Database | Eastern Europe hint | Eastern North America hint | Asia Pacific hint | | Config...",
+    "body": "| Component | EU | US | Asia Pacific | |---|---|---|---| | Database | Eastern Europe hint | Eastern North America hint | Asia Pacific hint | | Config, backup and audit storage | EU jurisdiction (guaranteed) | No jurisdiction (best effort) | No jurisdiction (best effort) | | Email | Frankfurt | Virginia | Frankfurt | In the EU region, the storage for configs, backups and the audit log is held to a guaranteed jurisdiction, which Cloudflare enforces as a hard restriction. Database placement and US and Asia Pacific storage use location hints, which are best effort. Cloudflare does not guarantee they run in the hinted region. Cloudflare stays a US company under US law. Every plan with an account can also run the account service on its own server: see On-Premise Installation. Each region has its own database and storage, and there are no queries across regions. Two data flows cross them: email for Asia Pacific leaves from the EU endpoint, and telemetry from every region goes to one endpoint in the EU.",
+    "excerpt": "| Component | EU | US | Asia Pacific | |---|---|---|---| | Database | Eastern Europe hint | Eastern North America hint | Asia Pacific hint | | Config,...",
     "category": "Documentation",
     "page": "/en/docs/data-regions",
     "fragment": "infrastructure-per-region",
@@ -9716,8 +9716,8 @@
   {
     "id": "search-6985",
     "content": "For compliance review",
-    "body": "A user account exists in exactly one region. Each region has its own database and storage bucket. Stripe webhook events reach all regional workers, but only the region that owns the customer record processes them. Encryption keys for configuration never leave the client device.",
-    "excerpt": "A user account exists in exactly one region. Each region has its own database and storage bucket. Stripe webhook events reach all regional workers, bu...",
+    "body": "A user account exists in exactly one region. Each region has its own database and storage bucket. Encryption keys for configuration never leave the client device.",
+    "excerpt": "A user account exists in exactly one region. Each region has its own database and storage bucket. Encryption keys for configuration never leave the cl...",
     "category": "Documentation",
     "page": "/en/docs/data-regions",
     "fragment": "for-compliance-review",
@@ -9916,8 +9916,8 @@
   {
     "id": "search-7003",
     "content": "On-premise option",
-    "body": "Repositories, their Docker daemons and their data run on machines the financial entity operates, and rdc reaches them over SSH. Repository data is not processed by Rediacc. Use of the hosted account service remains optional for license, configuration and backup features. See Architecture and Data Sovereignty.",
-    "excerpt": "Repositories, their Docker daemons and their data run on machines the financial entity operates, and rdc reaches them over SSH. Repository data is not...",
+    "body": "Repositories, their Docker daemons and their data run on machines the financial entity operates, and rdc reaches them over SSH. Running repository data is not processed by Rediacc. Hosted backups, when used, are stored by Rediacc encrypted with keys the customer holds. Use of the hosted account service remains optional for license, configuration and backup features. See Architecture and Data Sovereignty.",
+    "excerpt": "Repositories, their Docker daemons and their data run on machines the financial entity operates, and rdc reaches them over SSH. Running repository dat...",
     "category": "Documentation",
     "page": "/en/docs/dora-provider-sheet",
     "fragment": "on-premise-option",
@@ -9928,7 +9928,7 @@
   {
     "id": "search-7004",
     "content": "Data locations",
-    "body": "An account lives in one region and stays there. The region is chosen at sign-up and cannot be changed afterward. | Region | Domain | Location | Placement guarantee | |---|---|---|---| | Europe | eu.rediacc.cloud | European Union | Configuration storage under the EU jurisdiction, enforced by Cloudflare. Database placement is a location hint. | | United States | us.rediacc.cloud | Eastern North America | Location hints, best effort | | Asia Pacific | asia.rediacc.cloud | Asia Pacific | Location hints, best effort | Locations are Cloudflare regions, not named data centers. Transactional email for the Asia Pacific region leaves from the EU endpoint. Details are in Data Regions.",
+    "body": "An account lives in one region and stays there. The region is chosen at sign-up and cannot be changed afterward. | Region | Domain | Location | Placement guarantee | |---|---|---|---| | Europe | eu.rediacc.cloud | European Union | Configuration, hosted backup and audit file storage under the EU jurisdiction, enforced by Cloudflare. Database placement is a location hint. | | United States | us.rediacc.cloud | Eastern North America | Location hints, best effort | | Asia Pacific | asia.rediacc.cloud | Asia Pacific | Location hints, best effort | Locations are Cloudflare regions, not named data centers. Transactional email for the Asia Pacific region leaves from the EU endpoint. Details are in Data Regions.",
     "excerpt": "An account lives in one region and stays there. The region is chosen at sign-up and cannot be changed afterward. | Region | Domain | Location | Placem...",
     "category": "Documentation",
     "page": "/en/docs/dora-provider-sheet",
@@ -11834,7 +11834,7 @@
   {
     "id": "search-7174",
     "content": "Kubernetes",
-    "body": "# Kubernetes Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace inside it, and forks copy data instantly. A running cluster, including its data, can be forked or moved to another machine or datacenter with a short cutover. The workloads restart on the destination, so this is a measured cutover and not zero downtime. The cluster runs k3s, installed and managed by Rediacc.",
+    "body": "# Kubernetes Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace inside it, and forks copy data instantly. A running cluster, including its data, can be forked, or moved to another machine on the same Ceph storage with a short cutover. The workloads restart on the destination, so this is a measured cutover and not zero downtime. Moving to a cluster on another Ceph storage is experimental: the command supports it, but it has not been proven end to end. The cluster runs k3s, installed and managed by Rediacc.",
     "excerpt": "# Kubernetes Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace insid...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes",
@@ -11893,7 +11893,7 @@
   {
     "id": "search-7179",
     "content": "Fork or move a whole cluster",
-    "body": "Whole-cluster operations act on the entire place with all its repositories: rdc cluster fork prod --to spare --tag staging # clone onto another cluster's nodes, parent keeps running rdc cluster migrate prod --to spare # move with hot pre-copy, then a short stop-and-restart rdc cluster rehearse prod --on spare # fork, bring up, check health, discard The copy is crash-consistent, the same as a power cycle. By default a cluster fork keeps writes in a temporary overlay (--writes local). Pass --writes ceph for a durable clone. The destination must be a different cluster, since two clusters cannot share one host.",
+    "body": "Whole-cluster operations act on the entire place with all its repositories: rdc cluster fork prod --to spare --tag staging # clone onto another cluster's nodes, parent keeps running rdc cluster migrate prod --to server-2 # stop, attach the volumes on server-2, start again rdc cluster rehearse prod --on spare # fork, bring up, check health, discard The copy is crash-consistent, the same as a power cycle. By default a cluster fork keeps writes in a temporary overlay (--writes local). Pass --writes ceph for a durable clone. The destination of a fork must be a different cluster, since two clusters cannot share one host.",
     "excerpt": "Whole-cluster operations act on the entire place with all its repositories: rdc cluster fork prod --to spare --tag staging # clone onto another cluste...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes",
@@ -12159,7 +12159,7 @@
   {
     "id": "search-7203",
     "content": "Data Sovereignty",
-    "body": "Many countries require personal data to be stored and processed inside national borders, or restrict transfers abroad. Repository data in Rediacc stays on machines the customer chooses, so placing those machines in the required jurisdiction keeps that data there. Forks are made on the same machine, and backups go only to destinations the customer configures. This page lists the laws involved. Whether a given deployment satisfies a law depends on where the machines and backup destinations are, which the customer decides.",
+    "body": "Many countries require personal data to be stored and processed inside national borders, or restrict transfers abroad. Repository data in Rediacc stays on machines the customer chooses, so placing those machines in the required jurisdiction keeps that data there. Forks are made on the same machine, and backups go to Rediacc's hosted store or to destinations the customer configures. This page lists the laws involved. Whether a given deployment satisfies a law depends on where the machines and backup destinations are, which the customer decides.",
     "excerpt": "Many countries require personal data to be stored and processed inside national borders, or restrict transfers abroad. Repository data in Rediacc stay...",
     "category": "Documentation",
     "page": "/en/docs/legal-data-sovereignty",
@@ -12170,7 +12170,7 @@
   {
     "id": "search-7204",
     "content": "What Self-Hosting Changes",
-    "body": "| Property | Hosted SaaS | Self-hosted Rediacc | |----------|-------------|---------------------| | Repository data location | Provider's data centers | The customer's machines | | Cross-border transfer for repository data | Depends on provider | None, unless the customer picks a foreign backup destination | | Encryption credentials | Often provider-managed | Kept in the operator's local config | | Staging copies | May leave the customer's control | Same-machine fork |",
+    "body": "| Property | Hosted SaaS | Self-hosted Rediacc | |----------|-------------|---------------------| | Repository data location | Provider's data centers | The customer's machines | | Cross-border transfer for repository data | Depends on provider | None for the running data. Backups go to the account region or to the destination the customer picks | | Encryption credentials | Often provider-managed | Kept in the operator's local config | | Staging copies | May leave the customer's control | Same-machine fork |",
     "excerpt": "| Property | Hosted SaaS | Self-hosted Rediacc | |----------|-------------|---------------------| | Repository data location | Provider's data centers...",
     "category": "Documentation",
     "page": "/en/docs/legal-data-sovereignty",
@@ -12182,7 +12182,7 @@
   {
     "id": "search-7205",
     "content": "What Is Not Local",
-    "body": "The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data and encrypted config blobs, not repository data. See Data Regions for where each data type lives and which placements are guaranteed or best effort.",
+    "body": "The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data, encrypted config blobs and, if you use Rediacc-hosted backup storage, encrypted backups. It cannot read the repository data in them. See Data Regions for where each data type lives and which placements are guaranteed or best effort. The service runs at Cloudflare, a US company, unless the customer runs it on its own server. In the EU region, configs, hosted backups and audit files are stored in the EU. Configs and backups are encrypted with keys the customer holds; account data is readable at Cloudflare. Every plan with an account can run the account service on its own server instead: see On-Premise Installation. Such a server needs a certificate that Rediacc signs. Once the certificate has lapsed, machines accept no new or renewed licenses from this server. Copying and moving repositories also waits until it is renewed. Running applications continue.",
     "excerpt": "The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds accou...",
     "category": "Documentation",
     "page": "/en/docs/legal-data-sovereignty",
@@ -12271,7 +12271,7 @@
   {
     "id": "search-7213",
     "content": "Article Mapping",
-    "body": "| Article | Requirement | Rediacc capability | |---------|-------------|--------------------| | Art. 5, principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. | | Art. 17, erasure | Delete personal data on request | rdc repo delete removes a repository and its data from the machine. See Erasure below for backups. | | Art. 25, by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. | | Art. 28, processor | Third-party processing | Repository data is not sent to Rediacc. Fork, clone and backup operations run on the customer's machines and chosen destinations. | | Art. 30, records | Processing records | The audit log covers authentication, API tokens, config store operations, licensing and machine operations, with JSON export from the portal activity page. | | Art. 32, security | Appropriate technical measures | Encryption at rest, per-repository isolation, SSH-only machine access, scoped API tokens and optional two-factor authentication. | | Art. 33, breach notification | 72-hour notification | Incident clocks count 72 hours from awareness, and staged reports map their fields to Art. 33(3). |",
+    "body": "| Article | Requirement | Rediacc capability | |---------|-------------|--------------------| | Art. 5, principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. | | Art. 17, erasure | Delete personal data on request | rdc repo delete removes a repository and its data from the machine. See Erasure below for backups. | | Art. 25, by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. | | Art. 28, processor | Third-party processing | Forks and clones stay on the customer's machines. Backups go to destinations the customer chooses; Rediacc's hosted store runs at Cloudflare, a US company, and receives them encrypted. | | Art. 30, records | Processing records | The audit log covers authentication, API tokens, config store operations, licensing and machine operations, with JSON export from the portal activity page. | | Art. 32, security | Appropriate technical measures | Encryption at rest, per-repository isolation, SSH-only machine access, scoped API tokens and optional two-factor authentication. | | Art. 33, breach notification | 72-hour notification | Incident clocks count 72 hours from awareness, and staged reports map their fields to Art. 33(3). |",
     "excerpt": "| Article | Requirement | Rediacc capability | |---------|-------------|--------------------| | Art. 5, principles | Minimization, integrity, confiden...",
     "category": "Documentation",
     "page": "/en/docs/legal-gdpr",
@@ -12319,7 +12319,7 @@
   {
     "id": "search-7217",
     "content": "Controller and Processor",
-    "body": "For repository data, the customer is controller and processor. Rediacc operates the account service, which processes account data such as member emails, licensing records and audit events, and holds config store ciphertext that it cannot decrypt. The region choice is permanent: see Data Regions.",
+    "body": "For repository data, the customer is controller and processor. Rediacc operates the account service, which processes account data such as member emails, licensing records and audit events, and holds configs and hosted backups that are encrypted with keys the customer holds. The service runs at Cloudflare, a US company, unless the customer runs it on its own server. The region choice is permanent: see Data Regions.",
     "excerpt": "For repository data, the customer is controller and processor. Rediacc operates the account service, which processes account data such as member email...",
     "category": "Documentation",
     "page": "/en/docs/legal-gdpr",
@@ -12618,7 +12618,7 @@
   {
     "id": "search-7244",
     "content": "NIS2",
-    "body": "Directive (EU) 2022/2555 covers \"essential\" and \"important\" entities. | Requirement | Rediacc capability | |-------------|--------------------| | Risk management (Art. 21) | Per-repository encryption at rest, per-repository isolation, SSH-only machine access, audit log. | | Incident handling (Art. 21(2)(b)) | On paid plans, per-repository network flow records at a level chosen per repository, and an investigation timeline. Flow records show volume and destination, not content. | | Business continuity (Art. 21(2)(c)) | rdc repo push and rdc repo pull to encrypted backup destinations, and forks for rollback. | | Supply chain (Art. 21(2)(d)) | Repository data is not processed by Rediacc or a third-party cloud. Rediacc's own account service remains a supplier. | | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. | | Encryption (Art. 21(2)(h)) | Every repository encrypted at rest with its own key. Config store encrypted on the client. | | Access control (Art. 21(2)(i)) | SSH keys, scoped API tokens with IP binding, optional two-factor authentication. | | Incident reporting (Art. 23) | Declaring an incident starts the 24-hour, 72-hour and one-month clocks. |",
+    "body": "Directive (EU) 2022/2555 covers \"essential\" and \"important\" entities. | Requirement | Rediacc capability | |-------------|--------------------| | Risk management (Art. 21) | Per-repository encryption at rest, per-repository isolation, SSH-only machine access, audit log. | | Incident handling (Art. 21(2)(b)) | On paid plans, per-repository network flow records at a level chosen per repository, and an investigation timeline. Flow records show volume and destination, not content. | | Business continuity (Art. 21(2)(c)) | rdc repo push and rdc repo pull to encrypted backup destinations, and forks for rollback. | | Supply chain (Art. 21(2)(d)) | Repository data stays on the customer's machines. Hosted backups are stored encrypted at Cloudflare, a US company. Rediacc's account service remains a supplier, unless the customer runs it. | | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. | | Encryption (Art. 21(2)(h)) | Every repository encrypted at rest with its own key. Config store encrypted on the client. | | Access control (Art. 21(2)(i)) | SSH keys, scoped API tokens with IP binding, optional two-factor authentication. | | Incident reporting (Art. 23) | Declaring an incident starts the 24-hour, 72-hour and one-month clocks. |",
     "excerpt": "Directive (EU) 2022/2555 covers \"essential\" and \"important\" entities. | Requirement | Rediacc capability | |-------------|--------------------| | Risk...",
     "category": "Documentation",
     "page": "/en/docs/legal-nis2-dora",
@@ -12642,7 +12642,7 @@
   {
     "id": "search-7246",
     "content": "DORA",
-    "body": "Regulation (EU) 2022/2554 covers banks, insurers, investment firms and crypto-asset providers. | Requirement | Rediacc capability | |-------------|--------------------| | ICT risk management (Art. 6) | Encryption, isolation, audit log and backup as the technical control layer. | | Protection (Art. 9) | Per-repository encryption at rest, per-repository isolation, SSH-only access. | | Detection (Art. 10) | Anomaly detectors raise a security notice for unusual traffic against a learned per-repository baseline. They do not prove a breach and cover only repositories with flow capture on a paid plan. The audit log supports per-user and per-team review. | | Response and recovery (Art. 11) | Forks for rollback and recovery testing, plus multi-destination backup. | | Third-party ICT risk (Art. 28-30) | Repository data stays on the institution's infrastructure. Use of the Rediacc account service may still need to be registered as an ICT service. | | Resilience testing (Art. 24-27) | Test against a fork instead of production. |",
+    "body": "Regulation (EU) 2022/2554 covers banks, insurers, investment firms and crypto-asset providers. | Requirement | Rediacc capability | |-------------|--------------------| | ICT risk management (Art. 6) | Encryption, isolation, audit log and backup as the technical control layer. | | Protection (Art. 9) | Per-repository encryption at rest, per-repository isolation, SSH-only access. | | Detection (Art. 10) | Anomaly detectors raise a security notice for unusual traffic against a learned per-repository baseline. They do not prove a breach and cover only repositories with flow capture on a paid plan. The audit log supports per-user and per-team review. | | Response and recovery (Art. 11) | Forks for rollback and recovery testing, plus multi-destination backup. | | Third-party ICT risk (Art. 28-30) | Repository data stays on the institution's infrastructure. Hosted backups are stored encrypted at Cloudflare, a US company. Use of the Rediacc account service may still need to be registered as an ICT service. | | Resilience testing (Art. 24-27) | Test against a fork instead of production. |",
     "excerpt": "Regulation (EU) 2022/2554 covers banks, insurers, investment firms and crypto-asset providers. | Requirement | Rediacc capability | |-------------|---...",
     "category": "Documentation",
     "page": "/en/docs/legal-nis2-dora",
@@ -12743,8 +12743,8 @@
   {
     "id": "search-7255",
     "content": "What Is Not Covered",
-    "body": "The account service (portal, licensing, audit log, config store) is operated by Rediacc and processes account data such as member emails and audit events. The chosen region decides where that data lives: see Data Regions.",
-    "excerpt": "The account service (portal, licensing, audit log, config store) is operated by Rediacc and processes account data such as member emails and audit eve...",
+    "body": "The account service (portal, licensing, audit log, config store) is operated by Rediacc at Cloudflare, a US company, and processes account data such as member emails and audit events. The chosen region decides where that data lives: see Data Regions.",
+    "excerpt": "The account service (portal, licensing, audit log, config store) is operated by Rediacc at Cloudflare, a US company, and processes account data such a...",
     "category": "Documentation",
     "page": "/en/docs/legal-overview",
     "fragment": "what-is-not-covered",
@@ -16534,7 +16534,7 @@
   {
     "id": "search-7594",
     "content": "Config prune",
-    "body": "rdc config prune works only on the local config file, with no SSH. It cleans three buckets: Certificate cache entries whose repository, machine or GUID is no longer in the config. Expired archived repositories, older than the grace period (default 7 days). In-grace entries are reported with days remaining and kept. Dangling references: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists. rdc config prune --dry-run rdc config prune rdc config prune --certs-only rdc config prune --archives-only --grace-days 30 rdc config prune --refs-only | Flag | Effect | |------|--------| | --purge-archived | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused | | --orphan-repos | Remove repository entries placed on no machine. Their credentials are lost for good, so run rdc config reconcile first | | --gone-machine-repos | Archive entries placed on a machine no longer in the config. Selects only this bucket | Active resources, credentials, the account block and known hosts are never touched.",
+    "body": "rdc config prune works only on the local config file, with no SSH. It cleans three buckets: Certificate cache entries whose repository, machine or GUID is no longer in the config. Expired archived repositories, deleted more than 90 days ago. Younger entries are kept and reported with days remaining, because each holds the disk key that opens the backups of its repository. Dangling references: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists. rdc config prune --dry-run rdc config prune rdc config prune --certs-only rdc config prune --archives-only rdc config prune --refs-only | Flag | Effect | |------|--------| | --purge-archived | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused | | --orphan-repos | Remove repository entries placed on no machine. Their credentials are lost for good, so run rdc config reconcile first | | --gone-machine-repos | Archive entries placed on a machine no longer in the config. Selects only this bucket | Active resources, credentials, the account block and known hosts are never touched.",
     "excerpt": "rdc config prune works only on the local config file, with no SSH. It cleans three buckets: Certificate cache entries whose repository, machine or GUI...",
     "category": "Documentation",
     "page": "/en/docs/pruning",
@@ -16558,7 +16558,7 @@
   {
     "id": "search-7596",
     "content": "Safety",
-    "body": "Several configs. --orphaned-repos reads every config file, so a repository in production.json survives a prune against staging.json. A stale config loses that protection. Grace period. A repository removed with --archive-config can be restored with rdc repo admin archive restore <guid> until the grace expires, and then both prune commands purge it. --grace-days wins over defaults.pruneGraceDays, which wins over 7. Set the default with rdc config field set --pointer /defaults/pruneGraceDays --new 14.",
+    "body": "Several configs. --orphaned-repos reads every config file, so a repository in production.json survives a prune against staging.json. A stale config loses that protection. Archived entries. A repository removed with --archive-config can be restored with rdc repo admin archive restore <guid> for 90 days, as long as its backups are kept. Then both prune commands delete the entry. Grace period for images. rdc machine prune --orphaned-repos leaves the image of an archived repository on the machine for 7 days. --grace-days wins over defaults.pruneGraceDays, which wins over 7. Set the default with rdc config field set --pointer /defaults/pruneGraceDays --new 14. It does not shorten the 90 days.",
     "excerpt": "Several configs. --orphaned-repos reads every config file, so a repository in production.json survives a prune against staging.json. A stale config lo...",
     "category": "Documentation",
     "page": "/en/docs/pruning",
@@ -19148,8 +19148,8 @@
   {
     "id": "search-7828",
     "content": "Fix strategies",
-    "body": "The agent offers the strategies that fit, with data loss stated on each (strategies).",
-    "excerpt": "The agent offers the strategies that fit, with data loss stated on each (strategies).",
+    "body": "The strategies are defined, each with its data loss stated. The question card that offers them is planned and not yet wired in.",
+    "excerpt": "The strategies are defined, each with its data loss stated. The question card that offers them is planned and not yet wired in.",
     "category": "Documentation",
     "page": "/en/docs/security-advisories",
     "fragment": "fix-strategies",
@@ -19160,8 +19160,8 @@
   {
     "id": "search-7829",
     "content": "Approvals",
-    "body": "A team admin answers the strategy, approval scope, every data-loss choice and every skip. Other members see \"Waiting for a team admin\", and every team admin gets a notice. The first answer wins and is saved with the answerer's name. One approval covers a single step, every data-safe step of the chosen strategy on one repository, the same strategy on every affected repository, or a standing allowance for the advisory's safe steps on named repositories. An approval is bound to the plan, so a different plan needs its own, and it expires after 24 hours. A step that can lose data is never pre-approved: it asks when it runs and no allowance clears it.",
-    "excerpt": "A team admin answers the strategy, approval scope, every data-loss choice and every skip. Other members see \"Waiting for a team admin\", and every team...",
+    "body": "Today the assistant works in the case chat as in any other chat: each command that changes or deletes data waits for its own approval (Assistant Chat). Planned and not yet wired in: a team admin answers the strategy, the approval scope and every data-loss choice, and the first answer wins and is saved with the answerer's name. Once that is wired in, one approval covers a single step, every data-safe step of the chosen strategy on one repository, the same strategy on every affected repository, or a standing allowance for the advisory's safe steps on named repositories. An approval is bound to the plan, so a different plan needs its own, and it expires after 24 hours. A step that can lose data is never pre-approved: it asks when it runs and no allowance clears it.",
+    "excerpt": "Today the assistant works in the case chat as in any other chat: each command that changes or deletes data waits for its own approval (Assistant Chat)...",
     "category": "Documentation",
     "page": "/en/docs/security-advisories",
     "fragment": "approvals",
@@ -19172,7 +19172,7 @@
   {
     "id": "search-7830",
     "content": "Approving from an alert",
-    "body": "Open the alert, which goes to /account/approve/ with the request. Read the plan, shown before anything is asked. Approve with a passkey bound to that request. Without a passkey, the signed-in session and a step-up check are used. The same page approves commands raised by the CLI, an AI chat or an MCP grant, with a match code. Approve only when it matches the code shown where the command ran. An expired request cannot be approved.",
+    "body": "Open the alert, which goes to /account/approve/ with the request. Read the plan, shown before anything is asked. Approve with a passkey bound to that request. Without a passkey, the signed-in session and a step-up check are used. The same page approves commands raised by the CLI, with a match code. Approve only when it matches the code shown where the command ran. An expired request cannot be approved.",
     "excerpt": "Open the alert, which goes to /account/approve/ with the request. Read the plan, shown before anything is asked. Approve with a passkey bound to that...",
     "category": "Documentation",
     "page": "/en/docs/security-advisories",

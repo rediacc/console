@@ -12,7 +12,7 @@ language: en
 
 # Machine-to-Machine Copies
 
-`rdc repo push` and `rdc repo pull` copy an encrypted repository between two machines already in the config, over SSH. No account server, licence or cloud storage is involved. For point-in-time history, use [snapshots](/en/docs/backup-restore-snapshots) instead.
+`rdc repo push` and `rdc repo pull` copy an encrypted repository between two machines already in the config, over SSH. The copy itself involves no account server and no cloud storage. Both commands need a valid repository license, and a Free license is enough ([What each operation needs](/en/docs/subscription-licensing-operations)). For point-in-time history, use [snapshots](/en/docs/backup-restore-snapshots) instead.
 
 Each command acts on one repository, addressed by ref (`name`, `name:tag` or `name@machine`). There is no all-repositories form.
 

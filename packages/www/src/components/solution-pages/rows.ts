@@ -117,7 +117,7 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
   [`${SP}continuousSecurityTesting`]: {
     schedule: MECHANISM,
     signed: diagram('advisoryProbe'),
-    // The finding opens a case, its chat proposes the fix (watchOver stays the /ai page's).
+    // The advisory opens a case, worked on in its chat (watchOver stays the /ai page's).
     scanner: diagram('findingCase'),
   },
   [`${SP}vulnerabilityManagement`]: {
@@ -216,6 +216,7 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     keys: MECHANISM,
     host: diagram('serverChoice'),
     prove: diagram('configWhereLives'),
+    account: diagram('accountOnYourServer'),
   },
   [`${SP}encryption`]: {
     key: MECHANISM,

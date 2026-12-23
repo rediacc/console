@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 ترقية Kubernetes أو تغيير في التخزين أو نشر محفوف بالمخاطر، كلها تستحق تجربة مسبقة على النظام الحقيقي. لكن التجربة في الواقع تجري على عنقود staging ابتعد عن الإنتاج: بيانات مختلفة، ووحدات تخزين مختلفة، وإعدادات من الربع الماضي. وبناء نسخة مطابقة من النسخ الاحتياطية يستغرق ساعات، وتكون النسخة قديمة بحلول جاهزيتها.
 
-ونقل العنقود إلى جهاز آخر أو مركز بيانات آخر له الشكل نفسه. المسار المعتاد هو النسخ الاحتياطي ثم الإيقاف ثم الاستعادة في مكان آخر، مع الأمل بألا يُنسى شيء.
+ونقل العنقود إلى جهاز آخر له الشكل نفسه. المسار المعتاد هو النسخ الاحتياطي ثم الإيقاف ثم الاستعادة في مكان آخر، مع الأمل بألا يُنسى شيء.
 
 ## ما الذي يتغيّر
 
@@ -48,8 +48,8 @@ translatedFrom: en
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 هذا ليس Kubernetes جديدًا. يشغّل Rediacc نظام k3s نيابةً عن الفريق، أو يتصل بعنقود قائم عبر ملف kubeconfig الخاص به، وتبقى ملفات manifest دون تغيير. ويعمل على مضيفات KVM الخاصة بالفريق أو على سحابات مثل Linode مع شبكات VLAN خاصة، وتفصل مجمّعات العقد بين العقد الثقيلة على التخزين والعقد الثقيلة على المعالجة، فيتوسع كل جانب وحده.
@@ -75,7 +75,7 @@ rdc cluster migrate prod --to spare
 - **النقل فيه توقف.** تُعاد أحمال العمل إلى التشغيل في الوجهة أثناء التحويل. هذا ليس ترحيلًا حيًا، وزمن التوقف المذكور أعلاه حقيقي.
 - **النسخ متسقة عند الانهيار (crash-consistent).** يحمل الفورك أو النقل الحالة نفسها التي تكون بعد انقطاع الكهرباء. تتعافى قواعد البيانات كما تتعافى بعد انقطاع الكهرباء، لذا ينبغي إيقاف التطبيق الذي يحتاج إلى إغلاق نظيف أولًا، أو جعله يفرّغ عمليات الكتابة لديه.
 - **أرقام المختبر أرقام مختبر.** عتاد آخر وأحجام عناقيد أخرى ستغيّرها. قِس على أجهزة الفريق قبل أن تَعِد أحدًا بنافذة زمنية.
-- **النقل على التخزين نفسه هو الحالة السريعة.** رقم 21.6 ث يخص النقل بين أجهزة تتشارك تخزين Ceph نفسه.
+- **النقل يبقى على تخزين Ceph واحد.** رقم 21.6 ث يخص النقل بين أجهزة تتشاركه. أما النقل إلى عنقود على تخزين Ceph آخر فتجريبي.
 
 ## الخطوة التالية
 

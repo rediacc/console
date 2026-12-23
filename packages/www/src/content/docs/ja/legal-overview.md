@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: ja
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Rediaccは、お客様自身のマシンで動作します。リポジトリデ�
 
 ## 対象外のもの
 
-アカウントサービス（ポータル、ライセンス、監査ログ、configストア）はRediaccが運営し、メンバーのメールアドレスや監査イベントなどのアカウントデータを処理します。そのデータがどこにあるかは、選択したリージョンで決まります。[データリージョン](/ja/docs/data-regions)を参照してください。
+アカウントサービス（ポータル、ライセンス、監査ログ、configストア）はRediaccが米国企業であるCloudflare上で運営し、メンバーのメールアドレスや監査イベントなどのアカウントデータを処理します。そのデータがどこにあるかは、選択したリージョンで決まります。[データリージョン](/ja/docs/data-regions)を参照してください。
 
 ## 利用規約への同意
 

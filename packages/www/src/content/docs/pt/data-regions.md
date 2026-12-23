@@ -8,13 +8,13 @@ tags:
 subcategory: platform
 order: 3
 language: pt
-sourceHash: "5c388d4b0080063f"
+sourceHash: "3c3607151debb636"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
 # Regiões de Dados
 
-Uma conta é criada numa região de dados, e todos os seus dados permanecem aí. A escolha é permanente: uma conta não pode mudar para outra região, e não existe nenhum caminho de migração. A região deve seguir o local onde os dados têm de residir legalmente, não o local onde estão hoje os servidores.
+Uma conta é criada numa região de dados, e os seus dados são guardados no armazenamento dessa região. A escolha é permanente: uma conta não pode mudar para outra região, e não existe nenhum caminho de migração. A região deve seguir o local onde os dados têm de residir legalmente, não o local onde estão hoje os servidores.
 
 ## Regiões
 
@@ -24,34 +24,36 @@ Uma conta é criada numa região de dados, e todos os seus dados permanecem aí.
 | Estados Unidos (EUA) | `us.rediacc.cloud` | Leste da América do Norte |
 | Ásia-Pacífico | `asia.rediacc.cloud` | Ásia-Pacífico |
 
-A localização é uma região da Cloudflare, não uma cidade de centro de dados, e a Cloudflare não promete uma cidade.
+A localização é uma região da Cloudflare, não uma cidade de centro de dados, e a Cloudflare, uma empresa norte-americana, não promete uma cidade.
 
 O produto corre nos domínios `rediacc.cloud`. A documentação e o site de marketing estão em `www.rediacc.com`, cujo seletor de região sugere uma região a partir da localização do visitante no registo e reencaminha para a região da conta no início de sessão, após uma contagem decrescente curta e cancelável. As empresas com implementação própria usam a opção "Enterprise customer?" do seletor. Só o domínio do e-mail é enviado para encontrar a região, e o endereço apenas preenche previamente a página de início de sessão.
 
 ## O que fica na região
 
-- **Dados da conta:** e-mail, nome, organização e pertença a equipas.
+- **Dados da conta:** e-mail, nome, organização, pertença a equipas, nomes de máquinas e o registo de auditoria. São legíveis na Cloudflare.
 - **Registos de faturação e de subscrição:** plano, ativações e emissões de licenças.
 - **Blobs de configuração encriptados:** encriptados no cliente, ilegíveis para o servidor.
+- **Backups alojados:** encriptados antes do envio com chaves detidas pelo cliente.
 - **E-mail transacional:** redefinições de palavra-passe, ligações mágicas e notificações, enviados a partir de um endpoint regional. A Ásia-Pacífico usa o endpoint da UE.
 
 ## O que é global
 
 - **Artefactos de lançamento da CLI:** binários públicos numa CDN global.
 - **Site de marketing e documentação:** servidos em todo o mundo a partir de localizações de borda.
-- **Pagamentos:** tratados pela Stripe ao abrigo do seu próprio acordo de tratamento de dados.
 
 ## Infraestrutura por região
 
 | Componente | UE | EUA | Ásia-Pacífico |
 |---|---|---|---|
 | Base de dados | Sugestão Europa de Leste | Sugestão Leste da América do Norte | Sugestão Ásia-Pacífico |
-| Armazenamento de configuração | Jurisdição da UE (garantida) | Sem jurisdição (melhor esforço) | Sem jurisdição (melhor esforço) |
+| Armazenamento de configuração, cópias de segurança e auditoria | Jurisdição da UE (garantida) | Sem jurisdição (melhor esforço) | Sem jurisdição (melhor esforço) |
 | E-mail | Frankfurt | Virgínia | Frankfurt |
 
-Só o armazenamento de configuração da UE está sujeito a uma jurisdição garantida, que a Cloudflare impõe como restrição rigorosa. A localização da base de dados e o armazenamento dos EUA e da Ásia-Pacífico usam sugestões de localização, que são de melhor esforço. A Cloudflare não garante que corram na região sugerida.
+Na região da UE, o armazenamento de configurações, cópias de segurança e registo de auditoria está sujeito a uma jurisdição garantida, que a Cloudflare impõe como restrição rigorosa. A localização da base de dados e o armazenamento dos EUA e da Ásia-Pacífico usam sugestões de localização, que são de melhor esforço. A Cloudflare não garante que corram na região sugerida.
 
-Cada região corre infraestrutura independente. Não há consultas nem fluxos de dados entre regiões.
+A Cloudflare continua a ser uma empresa norte-americana sujeita à lei dos EUA. Qualquer plano com conta também pode executar o serviço de contas no seu próprio servidor: consulte [Instalação On-Premise](/pt/docs/on-premise).
+
+Cada região tem a sua própria base de dados e o seu próprio armazenamento, e não há consultas entre regiões. Dois fluxos de dados atravessam-nas: o e-mail da Ásia-Pacífico sai do endpoint da UE, e a telemetria de todas as regiões vai para um endpoint na UE.
 
 ## Encriptação da configuração
 
@@ -61,7 +63,6 @@ Os blobs de configuração são encriptados no cliente antes do envio, pelo que 
 
 - Uma conta de utilizador existe numa única região.
 - Cada região tem a sua própria base de dados e o seu próprio bucket de armazenamento.
-- Os eventos de webhook da Stripe chegam a todos os workers regionais, mas só os processa a região que detém o registo do cliente.
 - As chaves de encriptação da configuração nunca saem do dispositivo do cliente.
 
 ## Relacionado

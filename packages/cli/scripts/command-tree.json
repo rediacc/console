@@ -6902,7 +6902,7 @@
           "descriptionKey": "commands.cluster.migrate.description",
           "options": [
             {
-              "flags": "--to <dest-cluster>",
+              "flags": "--to <machine>",
               "descriptionKey": "commands.cluster.migrate.toOption",
               "mandatory": true,
               "defaultValue": null

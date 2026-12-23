@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # 机器间复制
 
-`rdc repo push` 和 `rdc repo pull` 通过 SSH 在配置中已有的两台机器之间复制加密仓库。不涉及账户服务器、许可证或云存储。如需时间点历史，请改用[快照](/zh/docs/backup-restore-snapshots)。
+`rdc repo push` 和 `rdc repo pull` 通过 SSH 在配置中已有的两台机器之间复制加密仓库。复制本身不涉及账户服务器或云存储。这两条命令都需要有效的仓库许可证，免费许可证就足够（[每种操作需要什么](/zh/docs/subscription-licensing-operations)）。如需时间点历史，请改用[快照](/zh/docs/backup-restore-snapshots)。
 
 每条命令作用于一个仓库，用引用指定（`name`、`name:tag` 或 `name@machine`）。没有针对所有仓库的形式。
 

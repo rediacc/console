@@ -17,6 +17,8 @@ export interface MoneyOptions {
   /** Whole units by default, as the plan prices are shown. */
   minimumFractionDigits?: number;
   maximumFractionDigits?: number;
+  /** `narrowSymbol` writes "$" where a language would tell dollars apart ("US$"): for text that names no other currency. */
+  currencyDisplay?: 'narrowSymbol';
 }
 
 /** The Intl locale of a site language: English prices are written the American way. */

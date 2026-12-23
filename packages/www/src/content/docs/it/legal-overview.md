@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Ogni pagina di framework rimanda alle stesse funzionalità.
 
 ## Cosa non è coperto
 
-Il servizio account (portale, licenze, registro di audit, archivio di configurazione) è gestito da Rediacc e tratta dati dell'account come le email dei membri e gli eventi di audit. La regione scelta decide dove risiedono quei dati: vedi [Regioni dei dati](/it/docs/data-regions).
+Il servizio account (portale, licenze, registro di audit, archivio di configurazione) è gestito da Rediacc presso Cloudflare, un'azienda statunitense, e tratta dati dell'account come le email dei membri e gli eventi di audit. La regione scelta decide dove risiedono quei dati: vedi [Regioni dei dati](/it/docs/data-regions).
 
 ## Accettazione dei Termini
 

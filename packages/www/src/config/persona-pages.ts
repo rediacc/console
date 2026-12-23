@@ -19,12 +19,6 @@ export interface PersonaPageConfig {
   role: SolutionRole;
   /** Which sections to render (in the template's order) */
   sections: readonly SectionType[];
-  /**
-   * The comparison disclosure's competitor columns, in the order of `comparison.features[].values` in the page's
-   * catalog subtree (the last value is Rediacc's). Every persona page carries the same three disclosures as a
-   * solution page, so this is required; a page that draws its own comparison (`body`) passes none.
-   */
-  competitors: readonly string[];
   /** The hero's picture: the live product playing one sample chat. */
   template: SolutionTemplate;
   /**
@@ -68,7 +62,6 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     // The same recorded fork as the environment-cloning page, so the proof band is the same sourced numbers; the
     // chat forks the team's own Nextcloud (src/data/sample-chats/personas/for-devops.json).
     sections: SECTIONS,
-    competitors: ['Codespaces', 'Coder', 'Vercel', 'Delphix', 'Neon'],
     template: {
       hero: {
         kind: 'chat',
@@ -91,7 +84,6 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     personaType: 'cto',
     role: 'property',
     sections: without('proof'),
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva', 'Zerto'],
     // The restore drill (shop from fra-1 onto the standby hel-1), to match the headline's promise of a
     // recovery that can be rehearsed; the page's step commands use the same names.
     template: {
@@ -117,7 +109,6 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     personaType: 'ceo',
     role: 'recover',
     sections: without('proof'),
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
     template: {
       hero: {
         kind: 'chat',
@@ -143,7 +134,6 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
     // "AI agents, with guardrails" (operator-approved design 2026-12-17): the hero, the film, then the page's own
     // sections (body) in place of the template's steps and disclosures; its comparison is drawn there, visible.
     sections: ['hero', 'video', 'exploreSolutions', 'bottomCta'],
-    competitors: [],
     body: 'agent-guardrails',
     // The agent's own run: it checks the advisory, tries the fix on a copy, and the production step waits for a
     // person's passkey (fix-a-cve). The recent names it from the agent's side.

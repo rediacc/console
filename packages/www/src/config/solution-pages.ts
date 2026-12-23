@@ -44,8 +44,6 @@ export interface SolutionPageConfig {
   sections: readonly SectionType[];
   /** Calculator compute preset name (required if costCalculator in sections) */
   calculatorPreset?: string;
-  /** Competitor column headers for comparison table */
-  competitors?: string[];
   /**
    * The solution page template (SolutionTemplate.astro, phase 4 of the www redesign): set, the page leads with a
    * product stage and folds its details into disclosures; unset, it renders the long-form sections as before.
@@ -145,7 +143,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
       'exploreSolutions',
       'bottomCta',
     ],
-    competitors: ['Codespaces', 'Coder', 'Vercel', 'Delphix', 'Neon'],
     template: {
       hero: {
         kind: 'chat',
@@ -160,7 +157,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'dev-env',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'infrastructure-costs',
-    competitors: ['Codespaces', 'Coder', 'Vercel', 'Railway'],
   },
   'production-parity': {
     contentKey: 'productionParity',
@@ -168,7 +164,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'dev-env',
     sections: ALL_SECTIONS,
     calculatorPreset: 'production-parity',
-    competitors: ['Codespaces', 'Coder', 'Vercel', 'Railway'],
   },
   integrations: {
     contentKey: 'integrations',
@@ -176,7 +171,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'dev-env',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'integrations',
-    competitors: ['Codespaces', 'Coder', 'Vercel', 'Railway'],
   },
   'immutable-backups': {
     contentKey: 'immutableBackups',
@@ -184,7 +178,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'ransomware',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'immutable-backups',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva', 'Zerto'],
   },
   'migration-safety': {
     contentKey: 'migrationSafety',
@@ -192,7 +185,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'multi-cloud',
     sections: WITH_PROOF,
     calculatorPreset: 'migration-safety',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
   'instant-recovery': {
     contentKey: 'instantRecovery',
@@ -200,7 +192,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'backups',
     sections: ALL_SECTIONS,
     calculatorPreset: 'instant-recovery',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
   'safe-os-testing': {
     contentKey: 'safeOsTesting',
@@ -208,7 +199,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'ransomware',
     sections: ALL_SECTIONS,
     calculatorPreset: 'safe-os-testing',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Zerto'],
   },
   'retention-compliance': {
     contentKey: 'retentionCompliance',
@@ -216,7 +206,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'backups',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'retention-compliance',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
   'cloud-outage-protection': {
     contentKey: 'cloudOutageProtection',
@@ -224,7 +213,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'multi-cloud',
     sections: ALL_SECTIONS,
     calculatorPreset: 'cloud-outage-protection',
-    competitors: ['AWS Backup', 'Veeam', 'Zerto', 'Druva'],
   },
   'failover-testing': {
     contentKey: 'failoverTesting',
@@ -232,7 +220,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'multi-cloud',
     sections: WITH_PROOF,
     calculatorPreset: 'failover-testing',
-    competitors: ['AWS Backup', 'Veeam', 'Zerto', 'Druva'],
   },
   'backup-verification': {
     contentKey: 'backupVerification',
@@ -240,7 +227,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'backups',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'backup-verification',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
   'vulnerability-management': {
     contentKey: 'vulnerabilityManagement',
@@ -262,7 +248,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'encryption',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'encryption',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
   'continuous-security-testing': {
     contentKey: 'continuousSecurityTesting',
@@ -277,7 +262,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'encryption',
     sections: ALL_SECTIONS,
     calculatorPreset: 'audit-trail',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
   'rapid-recovery': {
     contentKey: 'rapidRecovery',
@@ -285,7 +269,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'ransomware',
     sections: ALL_SECTIONS.filter((s) => s !== 'benefits'),
     calculatorPreset: 'rapid-recovery',
-    competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva', 'Zerto'],
   },
   'data-sovereignty': {
     contentKey: 'dataSovereignty',
@@ -293,7 +276,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'encryption',
     sections: ALL_SECTIONS,
     calculatorPreset: 'data-sovereignty',
-    competitors: ['Veeam', 'Rubrik', 'AWS Sovereign', 'Microsoft Bleu', 'Keepit'],
   },
   'kubernetes-cluster-mobility': {
     contentKey: 'kubernetesClusterMobility',
@@ -311,7 +293,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
       'downloadShort',
       'exploreSolutions',
     ],
-    competitors: ['Velero', 'Kasten K10', 'Cluster API', 'RBD Mirroring'],
   },
   'vendor-lock-in': {
     contentKey: 'vendorLockIn',
@@ -319,7 +300,6 @@ const BASE_PAGES: Record<string, SolutionPageConfig> = {
     category: 'multi-cloud',
     sections: ALL_SECTIONS,
     calculatorPreset: 'vendor-lock-in',
-    competitors: ['AWS Backup', 'Veeam', 'Zerto', 'Druva'],
   },
 };
 

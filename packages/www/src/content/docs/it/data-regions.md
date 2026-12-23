@@ -8,13 +8,13 @@ tags:
 subcategory: platform
 order: 3
 language: it
-sourceHash: "5c388d4b0080063f"
+sourceHash: "3c3607151debb636"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
 # Regioni dei dati
 
-Un account viene creato in una regione dei dati, e tutti i suoi dati restano lì. La scelta è definitiva: un account non può spostarsi in un'altra regione, e non esiste alcun percorso di migrazione. La regione va scelta in base a dove i dati devono risiedere per legge, non a dove si trovano oggi i server.
+Un account viene creato in una regione dei dati, e i suoi dati sono conservati nello storage di quella regione. La scelta è definitiva: un account non può spostarsi in un'altra regione, e non esiste alcun percorso di migrazione. La regione va scelta in base a dove i dati devono risiedere per legge, non a dove si trovano oggi i server.
 
 ## Regioni
 
@@ -24,34 +24,36 @@ Un account viene creato in una regione dei dati, e tutti i suoi dati restano lì
 | Stati Uniti (US) | `us.rediacc.cloud` | Nord America orientale |
 | Asia Pacifico | `asia.rediacc.cloud` | Asia Pacifico |
 
-La posizione è una regione Cloudflare, non la città di un data center, e Cloudflare non promette una città.
+La posizione è una regione Cloudflare, non la città di un data center, e Cloudflare, un'azienda statunitense, non promette una città.
 
 Il prodotto gira sui domini `rediacc.cloud`. La documentazione e il sito di marketing si trovano su `www.rediacc.com`, il cui selettore di regione suggerisce una regione in base alla posizione del visitatore al momento della registrazione, e al login rimanda alla regione dell'account dopo un breve conto alla rovescia annullabile. Le aziende con una distribuzione propria usano l'opzione "Enterprise customer?" del selettore. Per individuare la regione viene inviato solo il dominio dell'email, e l'indirizzo serve solo a precompilare la pagina di accesso.
 
 ## Cosa resta nella regione
 
-- **Dati dell'account:** email, nome, appartenenza a organizzazione e team.
+- **Dati dell'account:** email, nome, organizzazione, appartenenza ai team, nomi delle macchine e il registro di audit. Sono leggibili presso Cloudflare.
 - **Record di fatturazione e abbonamento:** piano, attivazioni ed emissioni di licenze.
 - **Blob di configurazione cifrati:** cifrati sul client, illeggibili dal server.
+- **Backup in hosting:** cifrati prima del caricamento con chiavi detenute dal cliente.
 - **Email transazionali:** reimpostazioni della password, magic link e notifiche, inviate da un endpoint regionale. L'Asia Pacifico usa l'endpoint EU.
 
 ## Cosa è globale
 
 - **Artefatti di rilascio della CLI:** binari pubblici su una CDN globale.
 - **Sito di marketing e documentazione:** serviti in tutto il mondo dai nodi edge.
-- **Pagamenti:** gestiti da Stripe con il proprio accordo sul trattamento dei dati.
 
 ## Infrastruttura per regione
 
 | Componente | EU | US | Asia Pacifico |
 |---|---|---|---|
 | Database | Suggerimento Europa orientale | Suggerimento Nord America orientale | Suggerimento Asia Pacifico |
-| Archivio di configurazione | Giurisdizione EU (garantita) | Nessuna giurisdizione (al meglio) | Nessuna giurisdizione (al meglio) |
+| Archivio di configurazione, backup e audit | Giurisdizione EU (garantita) | Nessuna giurisdizione (al meglio) | Nessuna giurisdizione (al meglio) |
 | Email | Francoforte | Virginia | Francoforte |
 
-Solo lo storage delle configurazioni EU è vincolato a una giurisdizione garantita, che Cloudflare applica come restrizione rigida. La collocazione del database e lo storage di US e Asia Pacifico usano suggerimenti di posizione, applicati al meglio. Cloudflare non garantisce che vengano eseguiti nella regione suggerita.
+Nella regione EU, lo storage per configurazioni, backup e registro di audit è vincolato a una giurisdizione garantita, che Cloudflare applica come restrizione rigida. La collocazione del database e lo storage di US e Asia Pacifico usano suggerimenti di posizione, applicati al meglio. Cloudflare non garantisce che vengano eseguiti nella regione suggerita.
 
-Ogni regione gestisce un'infrastruttura indipendente. Non esistono query o flussi di dati tra regioni.
+Cloudflare resta un'azienda statunitense soggetta al diritto statunitense. Ogni piano con un account può anche eseguire il servizio account sul proprio server: vedi [Installazione on-premise](/it/docs/on-premise).
+
+Ogni regione ha il proprio database e il proprio storage, e non esistono query tra regioni. Due flussi di dati le attraversano: le email per l'Asia Pacifico partono dall'endpoint UE, e la telemetria di tutte le regioni va a un endpoint nell'UE.
 
 ## Cifratura della configurazione
 
@@ -61,7 +63,6 @@ Ogni blob di configurazione è cifrato sul client prima del caricamento, quindi 
 
 - Un account utente esiste in una sola regione.
 - Ogni regione ha il proprio database e il proprio bucket di storage.
-- Gli eventi webhook di Stripe raggiungono tutti i worker regionali, ma li elabora solo la regione che possiede il record del cliente.
 - Le chiavi di cifratura della configurazione non lasciano mai il dispositivo client.
 
 ## Correlati

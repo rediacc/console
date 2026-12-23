@@ -122,9 +122,7 @@ function calloutGlyph(value: string): string | null {
             line. What replaces it is a marker into SPSources, and it is rendered ONLY when
             the `ref` actually resolves to an item.
 
-            That guard is the whole point rather than defensive habit. `statCallout.ref` is
-            unvalidated: `scripts/validate-comparison-refs.js` iterates `comparison.features`
-            and nothing else, so no gate has ever read these indices. And the case is live,
+            That guard is the whole point rather than defensive habit. The case is live,
             not hypothetical -- `pages.personaPages.*` carries `ref` numbers but has never
             carried a `references` branch in any locale, so `PersonaPage.astro` passes no
             `referenceItems` and every persona callout lands here unresolved. An

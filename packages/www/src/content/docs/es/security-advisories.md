@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "4bddf3761fee99f7"
+sourceHash: "d400c8474eb4189f"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,13 +44,13 @@ La tarjeta **Security advisories** de los ajustes define una gravedad mínima, l
 
 ## Estrategias de corrección
 
-El agente ofrece las estrategias adecuadas, con la pérdida de datos indicada en cada una ([estrategias](/es/docs/security-advisories-fixes#strategies)).
+Las [estrategias](/es/docs/security-advisories-fixes#strategies) están definidas, cada una con su pérdida de datos indicada. La tarjeta de pregunta que las ofrece está prevista y aún no está conectada.
 
 ## Aprobaciones
 
-Un administrador del equipo responde a la estrategia, al alcance de la aprobación, a cada decisión con pérdida de datos y a cada omisión. Los demás miembros ven "Waiting for a team admin", y todos los administradores del equipo reciben un aviso. Gana la primera respuesta, que se guarda con el nombre de quien la dio.
+Hoy el asistente trabaja en el chat del caso como en cualquier otro chat: cada comando que cambia o elimina datos espera su propia aprobación ([Assistant Chat](/es/docs/ai-console#assistant-chat)). Previsto y aún no conectado: un administrador del equipo responde a la estrategia, al alcance de la aprobación y a cada decisión con pérdida de datos, y gana la primera respuesta, que se guarda con el nombre de quien la dio.
 
-Una aprobación cubre un solo paso, todos los pasos seguros para los datos de la estrategia elegida en un repositorio, la misma estrategia en todos los repositorios afectados, o una autorización permanente para los pasos seguros del aviso en repositorios con nombre. Una aprobación está vinculada al plan, así que un plan distinto necesita la suya, y caduca a las 24 horas. Un paso que puede perder datos nunca se aprueba de antemano: pregunta cuando se ejecuta y ninguna autorización lo libera.
+Cuando eso esté conectado, una aprobación cubrirá un solo paso, todos los pasos seguros para los datos de la estrategia elegida en un repositorio, la misma estrategia en todos los repositorios afectados, o una autorización permanente para los pasos seguros del aviso en repositorios con nombre. Una aprobación está vinculada al plan, así que un plan distinto necesita la suya, y caduca a las 24 horas. Un paso que puede perder datos nunca se aprueba de antemano: pregunta cuando se ejecuta y ninguna autorización lo libera.
 
 ### Aprobar desde una alerta
 
@@ -58,7 +58,7 @@ Una aprobación cubre un solo paso, todos los pasos seguros para los datos de la
 2. Lee el plan, que se muestra antes de preguntar nada.
 3. Aprueba con una passkey vinculada a esa solicitud. Sin una passkey, se usan la sesión iniciada y una comprobación de verificación reforzada.
 
-La misma página aprueba los comandos generados por la CLI, un chat de IA o una concesión MCP, con un código de coincidencia. Aprueba solo cuando coincide con el código que se muestra donde se ejecutó el comando. Una solicitud caducada no se puede aprobar.
+La misma página aprueba los comandos generados por la CLI, con un código de coincidencia. Aprueba solo cuando coincide con el código que se muestra donde se ejecutó el comando. Una solicitud caducada no se puede aprobar.
 
 ## Selección (root)
 

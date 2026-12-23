@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Un cluster Kubernetes segue lo stesso modello di un repository Docker. Un cluster è un insieme con nome di macchine, un repository è un namespace al suo interno, e i fork copiano i dati all'istante. Un cluster in esecuzione, dati compresi, può essere clonato o spostato su un'altra macchina o datacenter con un breve cutover. Sulla destinazione i carichi di lavoro si riavviano, quindi si tratta di un cutover misurato e non di zero downtime.
+Un cluster Kubernetes segue lo stesso modello di un repository Docker. Un cluster è un insieme con nome di macchine, un repository è un namespace al suo interno, e i fork copiano i dati all'istante. Un cluster in esecuzione, dati compresi, può essere clonato, o spostato su un'altra macchina sullo stesso storage Ceph con un breve cutover. Sulla destinazione i carichi di lavoro si riavviano, quindi si tratta di un cutover misurato e non di zero downtime. Lo spostamento verso un cluster su un altro storage Ceph è sperimentale: il comando lo supporta, ma non è stato dimostrato dall'inizio alla fine.
 
 Il cluster esegue [k3s](https://k3s.io/), installato e gestito da Rediacc.
 
@@ -75,11 +75,11 @@ Le operazioni sull'intero cluster agiscono sull'intero ambiente con tutti i suoi
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-La copia è coerente in caso di crash, come un ciclo di spegnimento e riaccensione. Per impostazione predefinita un fork di cluster mantiene le scritture in un overlay temporaneo (`--writes local`). Passa `--writes ceph` per un clone durevole. La destinazione deve essere un cluster diverso, perché due cluster non possono condividere lo stesso host.
+La copia è coerente in caso di crash, come un ciclo di spegnimento e riaccensione. Per impostazione predefinita un fork di cluster mantiene le scritture in un overlay temporaneo (`--writes local`). Passa `--writes ceph` per un clone durevole. La destinazione di un fork deve essere un cluster diverso, perché due cluster non possono condividere lo stesso host.
 
 ## Correlati
 

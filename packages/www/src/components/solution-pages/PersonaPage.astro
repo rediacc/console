@@ -11,7 +11,7 @@ import StructuredData from '../StructuredData.astro';
 import SolutionTemplate from './SolutionTemplate.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import { pageContentFor } from '../../data/market/restrictions';
+import { pageContentFor } from '../../data/market/page-content';
 import { PERSONA_PAGES, PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
 import { SITE_URL } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
@@ -72,7 +72,7 @@ const breadcrumbItems = [
       sections={config.sections}
       content={content}
       contentPath={contentPath}
-      competitors={config.competitors}
+      competitors={content.comparison?.tools}
       worry={t(config.worry.key as any, config.worry.en)}
       bottom={{ primary: PERSONA_PRIMARY_HREF, secondaryHref, secondaryLabel }}
       pageRows={guardrails ? [] : undefined}

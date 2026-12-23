@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: pt
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ As linhas aplicáveis dependem do que a entidade financeira utiliza. Os tipos de
 
 ### Opção on-premise
 
-Os repositórios, os respetivos daemons Docker e os dados correm em máquinas operadas pela entidade financeira, e o `rdc` chega a elas por SSH. O Rediacc não trata os dados dos repositórios. A utilização do serviço de conta alojado continua a ser opcional, para as funcionalidades de licença, configuração e backup. Consulte [Arquitetura](/pt/docs/architecture) e [Soberania dos dados](/pt/docs/legal-data-sovereignty).
+Os repositórios, os respetivos daemons Docker e os dados correm em máquinas operadas pela entidade financeira, e o `rdc` chega a elas por SSH. O Rediacc não trata os dados dos repositórios em execução. Os backups alojados, quando usados, são guardados pela Rediacc encriptados com chaves detidas pelo cliente. A utilização do serviço de conta alojado continua a ser opcional, para as funcionalidades de licença, configuração e backup. Consulte [Arquitetura](/pt/docs/architecture) e [Soberania dos dados](/pt/docs/legal-data-sovereignty).
 
 ### Localização dos dados
 
@@ -47,7 +47,7 @@ Uma conta pertence a uma região e permanece nela. A região é escolhida no reg
 
 | Região | Domínio | Localização | Garantia de localização |
 |---|---|---|---|
-| Europa | `eu.rediacc.cloud` | União Europeia | Armazenamento de configuração sob a jurisdição da UE, garantido pela Cloudflare. A localização da base de dados é uma indicação de preferência. |
+| Europa | `eu.rediacc.cloud` | União Europeia | Armazenamento de configuração, backups alojados e ficheiros de auditoria sob a jurisdição da UE, garantido pela Cloudflare. A localização da base de dados é uma indicação de preferência. |
 | Estados Unidos | `us.rediacc.cloud` | Leste da América do Norte | Indicações de localização, em regime de melhor esforço |
 | Ásia-Pacífico | `asia.rediacc.cloud` | Ásia-Pacífico | Indicações de localização, em regime de melhor esforço |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "a72ea4f03ce4025c"
+sourceHash: "af5d0f4eb541b3a1"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -24,7 +24,7 @@ Durante a janela:
 
 - O executor mantém a chave de configuração apenas em memória, nunca em disco, até a janela terminar.
 - Executa as verificações no intervalo da equipa e aplica apenas correções automáticas seguras.
-- Todas as outras correções, todas as estratégias de aviso e todas as escolhas que possam perder dados aguardam como cartão de pergunta no chat automatizado, e os administradores da equipa recebem um aviso e um alerta.
+- Todas as outras correções e todas as escolhas que possam perder dados aguardam como cartão de pergunta no chat automatizado, e os administradores da equipa recebem um aviso e um alerta.
 - O executor reporta de 2 em 2 minutos. Uma janela silenciosa durante 10 minutos é marcada como parada, abre-se uma deteção de agente parado, e o administrador que a abriu e os administradores da equipa são alertados.
 
 ## Fim da janela

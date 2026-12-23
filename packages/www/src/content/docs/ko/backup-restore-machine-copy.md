@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ko
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # 머신 간 복사
 
-`rdc repo push`와 `rdc repo pull`은 구성에 이미 있는 두 머신 사이에서 암호화된 리포지토리를 SSH로 복사합니다. 계정 서버, 라이선스, 클라우드 스토리지는 관여하지 않습니다. 특정 시점의 이력이 필요하면 대신 [스냅샷](/en/docs/backup-restore-snapshots)을 사용하세요.
+`rdc repo push`와 `rdc repo pull`은 구성에 이미 있는 두 머신 사이에서 암호화된 리포지토리를 SSH로 복사합니다. 복사 자체에는 계정 서버와 클라우드 스토리지가 관여하지 않습니다. 두 명령 모두 유효한 리포지토리 라이선스가 필요하며, 무료 라이선스로 충분합니다([각 작업에 필요한 것](/ko/docs/subscription-licensing-operations)). 특정 시점의 이력이 필요하면 대신 [스냅샷](/ko/docs/backup-restore-snapshots)을 사용하세요.
 
 각 명령은 ref(`name`, `name:tag`, `name@machine`)로 지정한 리포지토리 하나에 작용합니다. 모든 리포지토리를 한 번에 처리하는 형태는 없습니다.
 

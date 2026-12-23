@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 7
 language: tr
-sourceHash: "368ad40858af1a1b"
+sourceHash: "40cf0b39e9b2a8e3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-Birçok ülke kişisel verilerin ulusal sınırlar içinde saklanmasını ve işlenmesini ya da yurt dışına aktarımın kısıtlanmasını şart koşar. Rediacc'taki depo verileri müşterinin seçtiği makinelerde kalır; bu yüzden o makineleri gereken yargı bölgesine yerleştirmek veriyi orada tutar. Fork'lar aynı makinede yapılır ve yedekler yalnızca müşterinin yapılandırdığı hedeflere gider.
+Birçok ülke kişisel verilerin ulusal sınırlar içinde saklanmasını ve işlenmesini ya da yurt dışına aktarımın kısıtlanmasını şart koşar. Rediacc'teki depo verileri müşterinin seçtiği makinelerde kalır; bu yüzden o makineleri gereken yargı bölgesine yerleştirmek veriyi orada tutar. Fork'lar aynı makinede yapılır ve yedekler Rediacc'in barındırılan deposuna veya müşterinin yapılandırdığı hedeflere gider.
 
 Bu sayfa ilgili yasaları listeler. Belirli bir dağıtımın bir yasayı karşılayıp karşılamadığı, müşterinin belirlediği makinelerin ve yedek hedeflerinin nerede olduğuna bağlıdır.
 
@@ -20,13 +20,15 @@ Bu sayfa ilgili yasaları listeler. Belirli bir dağıtımın bir yasayı karş�
 | Özellik | Barındırılan SaaS | Kendi sunucunuzda barındırılan Rediacc |
 |----------|-------------|---------------------|
 | Depo verisi konumu | Sağlayıcının veri merkezleri | Müşterinin makineleri |
-| Depo verisi için sınır ötesi aktarım | Sağlayıcıya bağlıdır | Müşteri yurt dışı bir yedek hedefi seçmedikçe yok |
+| Depo verisi için sınır ötesi aktarım | Sağlayıcıya bağlıdır | Çalışan veri için yok. Yedekler hesap bölgesine veya müşterinin seçtiği hedefe gider |
 | Şifreleme kimlik bilgileri | Çoğunlukla sağlayıcı tarafından yönetilir | Operatörün yerel yapılandırmasında tutulur |
 | Hazırlık kopyaları | Müşterinin denetiminden çıkabilir | Aynı makinede fork |
 
 ## Yerel Olmayanlar
 
-Rediacc hesap servisi (portal, lisanslama, denetim günlüğü, isteğe bağlı yapılandırma deposu), kayıt sırasında seçilen bölgede Rediacc tarafından barındırılır. Hesap verilerini ve şifreli yapılandırma bloblarını tutar, depo verilerini tutmaz. Her veri türünün nerede durduğu ve hangi yerleşimlerin garantili ya da elinden gelenin en iyisi olduğu için bkz. [Veri Bölgeleri](/tr/docs/data-regions).
+Rediacc hesap servisi (portal, lisanslama, denetim günlüğü, isteğe bağlı yapılandırma deposu), kayıt sırasında seçilen bölgede Rediacc tarafından barındırılır. Hesap verilerini, şifreli yapılandırma bloblarını ve Rediacc'ın barındırdığı yedek depolamayı kullanıyorsanız şifreli yedekleri tutar. İçlerindeki depo verilerini okuyamaz. Her veri türünün nerede durduğu ve hangi yerleşimlerin garantili ya da elinden gelenin en iyisi olduğu için bkz. [Veri Bölgeleri](/tr/docs/data-regions).
+
+Müşteri kendi sunucusunda çalıştırmadığı sürece servis, bir ABD şirketi olan Cloudflare'de çalışır. EU bölgesinde yapılandırmalar, barındırılan yedekler ve denetim dosyaları AB'de saklanır. Yapılandırmalar ve yedekler müşterinin tuttuğu anahtarlarla şifrelenir; hesap verileri Cloudflare'de okunabilir. Hesabı olan her plan, bunun yerine hesap servisini kendi sunucusunda çalıştırabilir: bkz. [Şirket İçi Kurulum](/tr/docs/on-premise). Böyle bir sunucu, Rediacc'in imzaladığı bir sertifikaya ihtiyaç duyar. Sertifikanın süresi dolduktan sonra makineler bu sunucudan yeni veya yenilenmiş lisans kabul etmez. Depoların kopyalanması ve taşınması da yenilenene kadar bekler. Çalışan uygulamalar çalışmaya devam eder.
 
 ## Yargı Bölgeleri
 

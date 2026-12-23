@@ -22,7 +22,7 @@ During the window:
 
 - The executor holds the config key in memory only, never on disk, until the window ends.
 - It runs the checks on the team interval and applies auto-safe fixes only.
-- Every other fix, every advisory strategy and every choice that could lose data waits as a question card in the automated chat, and the team admins get a notice and an alert.
+- Every other fix and every choice that could lose data waits as a question card in the automated chat, and the team admins get a notice and an alert.
 - The executor reports every 2 minutes. A window silent for 10 minutes is marked stopped, an agent-stopped finding opens, and the admin who opened it and the team admins are alerted.
 
 ## End of the window

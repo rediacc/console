@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Uma atualização do Kubernetes, uma mudança de armazenamento ou um deploy arriscado merecem um ensaio no sistema real. Na prática, o ensaio corre num cluster de staging que já divergiu: outros dados, outros volumes, a configuração do trimestre passado. Construir uma cópia fiel a partir de cópias de segurança leva horas, e quando a cópia fica pronta já está desatualizada.
 
-Mover um cluster para outra máquina ou outro datacenter tem a mesma forma. O caminho habitual é fazer uma cópia de segurança, parar, restaurar noutro lado e esperar que nada tenha ficado para trás.
+Mover um cluster para outra máquina tem a mesma forma. O caminho habitual é fazer uma cópia de segurança, parar, restaurar noutro lado e esperar que nada tenha ficado para trás.
 
 ## O que muda
 
@@ -48,8 +48,8 @@ Numa frase: o Rediacc trata os discos dos nós do cluster e cada volume persiste
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 Isto não é um Kubernetes novo. O Rediacc executa o k3s pela equipa, ou liga-se a um cluster existente com o seu próprio kubeconfig, e os manifestos ficam iguais. Corre nos hosts KVM da própria equipa ou em clouds como a Linode com VLAN privadas, e os node pools mantêm separados os nós pesados em armazenamento e os nós pesados em computação, para que cada lado escale por si.
@@ -75,7 +75,7 @@ Ferramentas de cópia de segurança como o Velero e o Kasten K10 fazem backup de
 - **Uma mudança tem indisponibilidade.** As cargas de trabalho reiniciam no destino durante o corte. Não é migração em direto, e a indisponibilidade indicada acima é real.
 - **As cópias são crash-consistent.** Um fork ou uma mudança guarda o mesmo estado que ficaria depois de um corte de energia. As bases de dados recuperam como recuperam depois de um corte de energia, por isso uma aplicação que precise de um encerramento limpo deve ser parada antes ou descarregar as suas escritas.
 - **Números de laboratório são números de laboratório.** Outro hardware e outros tamanhos de cluster vão alterá-los. Meça no equipamento da própria equipa antes de prometer uma janela a alguém.
-- **As mudanças no mesmo armazenamento são o caso rápido.** O valor de 21,6 s refere-se a uma mudança entre máquinas que partilham o mesmo armazenamento Ceph.
+- **Uma mudança fica num único armazenamento Ceph.** O valor de 21,6 s refere-se a uma mudança entre máquinas que o partilham. Mover para um cluster noutro armazenamento Ceph é experimental.
 
 ## Próximo passo
 

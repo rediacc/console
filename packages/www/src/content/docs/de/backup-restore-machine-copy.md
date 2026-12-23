@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: de
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # Maschine-zu-Maschine-Kopien
 
-`rdc repo push` und `rdc repo pull` kopieren ein verschlüsseltes Repository über SSH zwischen zwei Maschinen, die bereits in der Config stehen. Es sind weder Account-Server noch Lizenz oder Cloud-Speicher beteiligt. Für einen Verlauf zu bestimmten Zeitpunkten nutzen Sie stattdessen [Snapshots](/de/docs/backup-restore-snapshots).
+`rdc repo push` und `rdc repo pull` kopieren ein verschlüsseltes Repository über SSH zwischen zwei Maschinen, die bereits in der Config stehen. An der Kopie selbst sind weder ein Account-Server noch Cloud-Speicher beteiligt. Beide Befehle erfordern eine gültige Repository-Lizenz, und eine Kostenlose Lizenz genügt ([Was jede Operation braucht](/de/docs/subscription-licensing-operations)). Für einen Verlauf zu bestimmten Zeitpunkten nutzen Sie stattdessen [Snapshots](/de/docs/backup-restore-snapshots).
 
 Jeder Befehl wirkt auf ein Repository, das per Ref adressiert wird (`name`, `name:tag` oder `name@machine`). Eine Form für alle Repositories gibt es nicht.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ Welche Zeilen zutreffen, hängt davon ab, was das Finanzunternehmen nutzt. Die R
 
 ### On-Premise-Option
 
-Repositories, ihre Docker-Daemons und ihre Daten laufen auf Maschinen, die das Finanzunternehmen selbst betreibt, und `rdc` erreicht sie per SSH. Repository-Daten werden von Rediacc nicht verarbeitet. Der gehostete Account-Dienst bleibt für Lizenz-, Konfigurations- und Backup-Funktionen optional. Siehe [Architektur](/de/docs/architecture) und [Datensouveränität](/de/docs/legal-data-sovereignty).
+Repositories, ihre Docker-Daemons und ihre Daten laufen auf Maschinen, die das Finanzunternehmen selbst betreibt, und `rdc` erreicht sie per SSH. Laufende Repository-Daten werden von Rediacc nicht verarbeitet. Gehostete Backups werden, sofern genutzt, von Rediacc gespeichert, verschlüsselt mit Schlüsseln, die der Kunde hält. Der gehostete Account-Dienst bleibt für Lizenz-, Konfigurations- und Backup-Funktionen optional. Siehe [Architektur](/de/docs/architecture) und [Datensouveränität](/de/docs/legal-data-sovereignty).
 
 ### Datenstandorte
 
@@ -47,7 +47,7 @@ Ein Account liegt in genau einer Region und bleibt dort. Die Region wird bei der
 
 | Region | Domain | Standort | Platzierungsgarantie |
 |---|---|---|---|
-| Europa | `eu.rediacc.cloud` | Europäische Union | Konfigurationsspeicher unter EU-Rechtsordnung, durchgesetzt von Cloudflare. Die Platzierung der Datenbank ist ein Standorthinweis. |
+| Europa | `eu.rediacc.cloud` | Europäische Union | Speicher für Konfiguration, gehostete Backups und Audit-Dateien unter EU-Rechtsordnung, durchgesetzt von Cloudflare. Die Platzierung der Datenbank ist ein Standorthinweis. |
 | Vereinigte Staaten | `us.rediacc.cloud` | Östliches Nordamerika | Standorthinweise, nach bestem Bemühen |
 | Asien-Pazifik | `asia.rediacc.cloud` | Asien-Pazifik | Standorthinweise, nach bestem Bemühen |
 

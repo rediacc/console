@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "4bddf3761fee99f7"
+sourceHash: "d400c8474eb4189f"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,13 +44,13 @@ La scheda **Security advisories** nelle impostazioni imposta una gravità minima
 
 ## Strategie di correzione
 
-L'agente propone le strategie adatte, con la perdita di dati dichiarata su ciascuna ([strategie](/it/docs/security-advisories-fixes#strategies)).
+Le [strategie](/it/docs/security-advisories-fixes#strategies) sono definite, ciascuna con la sua perdita di dati dichiarata. La scheda di domanda che le propone è pianificata e non è ancora collegata.
 
 ## Approvazioni
 
-Un admin del team risponde su strategia, ambito dell'approvazione, ogni scelta con perdita di dati e ogni salto. Gli altri membri vedono "Waiting for a team admin", e ogni admin del team riceve una notifica. Vale la prima risposta, che viene salvata con il nome di chi ha risposto.
+Oggi l'assistente lavora nella chat del caso come in qualsiasi altra chat: ogni comando che modifica o elimina dati attende la propria approvazione ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)). Pianificato e non ancora collegato: un admin del team risponde su strategia, ambito dell'approvazione e ogni scelta con perdita di dati, e vale la prima risposta, che viene salvata con il nome di chi ha risposto.
 
-Un'approvazione copre un singolo passaggio, ogni passaggio senza rischi per i dati della strategia scelta su un repository, la stessa strategia su ogni repository interessato, oppure un'autorizzazione permanente per i passaggi sicuri dell'avviso su repository indicati. Un'approvazione è legata al piano, quindi un piano diverso ne richiede una propria, e scade dopo 24 ore. Un passaggio che può far perdere dati non è mai pre-approvato: chiede quando viene eseguito e nessuna autorizzazione lo scavalca.
+Quando sarà collegato, un'approvazione coprirà un singolo passaggio, ogni passaggio senza rischi per i dati della strategia scelta su un repository, la stessa strategia su ogni repository interessato, oppure un'autorizzazione permanente per i passaggi sicuri dell'avviso su repository indicati. Un'approvazione è legata al piano, quindi un piano diverso ne richiede una propria, e scade dopo 24 ore. Un passaggio che può far perdere dati non è mai pre-approvato: chiede quando viene eseguito e nessuna autorizzazione lo scavalca.
 
 ### Approvare da un avviso
 
@@ -58,7 +58,7 @@ Un'approvazione copre un singolo passaggio, ogni passaggio senza rischi per i da
 2. Leggi il piano, mostrato prima che venga chiesto qualsiasi cosa.
 3. Approva con una passkey legata a quella richiesta. Senza passkey, si usano la sessione attiva e un controllo di step-up.
 
-La stessa pagina approva i comandi sollevati dalla CLI, da una chat AI o da un grant MCP, con un codice di corrispondenza. Approva solo quando coincide con il codice mostrato dove è stato eseguito il comando. Una richiesta scaduta non può essere approvata.
+La stessa pagina approva i comandi sollevati dalla CLI, con un codice di corrispondenza. Approva solo quando coincide con il codice mostrato dove è stato eseguito il comando. Una richiesta scaduta non può essere approvata.
 
 ## Curatela (root)
 

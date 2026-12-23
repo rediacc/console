@@ -1,11 +1,5 @@
-import type { SectionType, SolutionPageConfig } from '../solution-pages';
+import type { SectionType } from '../solution-pages';
 import type { SolutionTemplateOverride } from './types';
-
-/**
- * A group entry may also set the comparison's columns (`competitors`): each column names a product whose every
- * cell is backed by one of the page's references, so a page keeps only the competitors its sources cover.
- */
-type GroupOverride = SolutionTemplateOverride & Pick<SolutionPageConfig, 'competitors'>;
 
 /**
  * Template overrides for the "dev-defense" page group (phase 5 rollout of the solution-page template). Each entry switches
@@ -28,7 +22,7 @@ const BASE: readonly SectionType[] = [
   'bottomCta',
 ] as const;
 
-export const overrides: Record<string, GroupOverride> = {
+export const overrides: Record<string, SolutionTemplateOverride> = {
   'production-parity': {
     // The measured proof band: the recorded fork isolation tutorial (a fork of a live database app: the same size
     // and the same running containers as the original), not environment-cloning's forking-tutorial timings.
@@ -52,8 +46,6 @@ export const overrides: Record<string, GroupOverride> = {
     },
   },
   'infrastructure-costs': {
-    // Vercel left: no reference on the page covers how it handles idle environments.
-    competitors: ['Codespaces', 'Coder', 'Railway'],
     sections: [
       'hero',
       'video',
@@ -74,8 +66,6 @@ export const overrides: Record<string, GroupOverride> = {
   },
   'vulnerability-management': {
     sections: BASE,
-    // Each cell cites the page's references: the Trivy README and Trivy Operator docs, GitHub's Dependabot docs.
-    competitors: ['Trivy', 'Dependabot'],
     template: {
       hero: {
         kind: 'chat',
@@ -86,8 +76,6 @@ export const overrides: Record<string, GroupOverride> = {
   },
   'ai-pentesting': {
     sections: BASE,
-    // Each cell cites the vendors' own pages (pentera.io, horizon3.ai/nodezero).
-    competitors: ['Pentera', 'NodeZero'],
     template: {
       hero: {
         kind: 'chat',
@@ -98,7 +86,6 @@ export const overrides: Record<string, GroupOverride> = {
   },
   'continuous-security-testing': {
     sections: BASE,
-    competitors: ['Trivy Operator', 'NodeZero'],
     template: {
       hero: {
         kind: 'chat',
@@ -109,8 +96,6 @@ export const overrides: Record<string, GroupOverride> = {
   },
   integrations: {
     // CI from the CLI: fork, health, delete. No cost calculator, benefit cards or PDF brief (unbacked webhook claims).
-    // Two preview platforms whose per-pull-request environments the page's references document.
-    competitors: ['Vercel', 'Railway'],
     sections: [
       'hero',
       'video',

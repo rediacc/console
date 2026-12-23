@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "4a112a8689d279ed"
+sourceHash: "fef15bb49eb3ca86"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Agentische Operationen machen aus Problemen auf den Maschinen eines Teams Aufgaben, die das Team sehen und angehen kann. Jedes Problem, etwa ein gestoppter Dienst, ein fehlgeschlagenes Backup oder eine offen liegende Komponente, öffnet einen gemeinsamen Chat. Die Prüfungen, die Probleme finden, sind deterministisch und rufen kein Modell auf. Ein Modell läuft erst nach dem Klick einer Person.
+Agentische Operationen machen aus Problemen auf den Maschinen eines Teams Aufgaben, die das Team sehen und angehen kann. Jedes Problem, das die Prüfungen finden, etwa ein gestoppter Container oder ein überfälliges Backup, öffnet einen gemeinsamen Chat. Ein Sicherheitshinweis eröffnet stattdessen einen Fall, und dessen Chat beginnt, wenn ein Mitglied **Fix with AI** wählt. Die Prüfungen, die Probleme finden, sind deterministisch und rufen kein Modell auf. Ein Modell läuft erst nach dem Klick einer Person.
 
 ## Findings
 
@@ -39,7 +39,7 @@ Die Prüfungen laufen im Browser eines Teammitglieds, das die Konsole geöffnet 
 
 Jedes neue oder geänderte offene Finding öffnet oder aktualisiert einen Chat, der mit deterministischem Text beginnt, etwa Container, Exit-Code und letzte Logzeilen. Automatisierte Chats werden mit dem Team geteilt und im Chatverlauf im Abschnitt **Automated** über den angehefteten Chats aufgeführt.
 
-Eine Antwort ist der Zustimmungsklick, der das Modell beim eigenen KI-Anbieter dieses Mitglieds startet. Ein Auto-safe-Fix erscheint als Aktion mit einem Klick. Jeder andere Fix läuft über eine Fragekarte, und eine für den Genehmiger markierte Karte beantwortet ein Team-Admin ([Genehmigungen](/de/docs/security-advisories#approvals)). Eine Übernahme zeigt, wer an einem Finding arbeitet.
+Eine Antwort ist der Zustimmungsklick, der das Modell beim eigenen KI-Anbieter dieses Mitglieds startet. Bei einem Auto-safe-Fix markiert **Fix** das Finding für das ganze Team als in Bearbeitung und öffnet seinen Chat. Der Assistent fragt vor jedem Befehl, der Daten ändert oder löscht ([Assistant Chat](/de/docs/ai-console#assistant-chat)).
 
 ## Stack-Labels
 

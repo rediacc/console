@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Todas las páginas de marcos remiten a las mismas capacidades.
 
 ## Qué no se cubre
 
-El servicio de cuentas (portal, licencias, registro de auditoría, almacén de configuración) lo opera Rediacc y trata datos de cuenta como los correos de los miembros y los eventos de auditoría. La región elegida decide dónde viven esos datos: consulta [Regiones de datos](/es/docs/data-regions).
+El servicio de cuentas (portal, licencias, registro de auditoría, almacén de configuración) lo opera Rediacc en Cloudflare, una empresa estadounidense, y trata datos de cuenta como los correos de los miembros y los eventos de auditoría. La región elegida decide dónde viven esos datos: consulta [Regiones de datos](/es/docs/data-regions).
 
 ## Aceptación de los términos
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "4bddf3761fee99f7"
+sourceHash: "d400c8474eb4189f"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,13 +44,13 @@ Seadete kaart **Security advisories** seab minimaalse raskusastme, vahelejäetav
 
 ## Parandusstrateegiad
 
-Agent pakub sobivaid strateegiaid, andmekadu on igal välja öeldud ([strateegiad](/et/docs/security-advisories-fixes#strategies)).
+[Strateegiad](/et/docs/security-advisories-fixes#strategies) on määratletud, igaühel on andmekadu välja öeldud. Neid pakkuv küsimuskaart on kavas ja pole veel ühendatud.
 
 ## Kinnitused
 
-Meeskonna administraator vastab strateegiale, kinnituse ulatusele, igale andmekao valikule ja igale vahelejätule. Teised liikmed näevad „Waiting for a team admin“ ja iga meeskonna administraator saab teate. Esimene vastus võidab ja salvestatakse vastaja nimega.
+Praegu töötab assistent juhtumi vestluses nagu igas teises vestluses: iga käsk, mis muudab või kustutab andmeid, ootab oma kinnitust ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)). Kavas ja veel ühendamata: meeskonna administraator vastab strateegiale, kinnituse ulatusele ja igale andmekao valikule ning esimene vastus võidab ja salvestatakse vastaja nimega.
 
-Üks kinnitus katab ühe sammu, valitud strateegia iga andmeohutu sammu ühel hoidlal, sama strateegia igal mõjutatud hoidlal või püsiva loa nõuande ohutute sammude jaoks nimetatud hoidlatel. Kinnitus on seotud plaaniga, seega vajab teine plaan oma kinnitust ja see aegub 24 tunni pärast. Samm, mis võib andmeid kaotada, ei ole kunagi eelnevalt kinnitatud: see küsib käivitamisel ja ükski luba seda ei puhasta.
+Kui see on ühendatud, katab üks kinnitus ühe sammu, valitud strateegia iga andmeohutu sammu ühel hoidlal, sama strateegia igal mõjutatud hoidlal või püsiva loa turvateate ohutute sammude jaoks nimetatud hoidlatel. Kinnitus on seotud plaaniga, seega vajab teine plaan oma kinnitust ja see aegub 24 tunni pärast. Sammu, mis võib andmeid kaotada, ei kinnitata kunagi ette: see küsib käivitamisel ja ükski luba seda ei vabasta.
 
 ### Kinnitamine hoiatusest
 
@@ -58,7 +58,7 @@ Meeskonna administraator vastab strateegiale, kinnituse ulatusele, igale andmeka
 2. Loe plaani, mis näidatakse enne, kui midagi küsitakse.
 3. Kinnita sellele päringule seotud passkey'ga. Ilma passkey'ta kasutatakse sisselogitud seanssi ja astmelist kontrolli.
 
-Sama leht kinnitab käsud, mille on tõstatanud CLI, AI vestlus või MCP luba, koos sobivuskoodiga. Kinnita ainult siis, kui see ühtib koodiga, mis on näidatud kohas, kus käsk töötas. Aegunud päringut ei saa kinnitada.
+Sama leht kinnitab käsud, mille on tõstatanud CLI, koos sobivuskoodiga. Kinnita ainult siis, kui see ühtib koodiga, mis on näidatud kohas, kus käsk töötas. Aegunud päringut ei saa kinnitada.
 
 ## Kureerimine (juur)
 

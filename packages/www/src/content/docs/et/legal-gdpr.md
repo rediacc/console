@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "160c9ae88d985665"
+sourceHash: "549b31c0d446ca2d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ Rediacc on isehostitud, seega jäävad hoidla andmed kliendi masinatesse ja klie
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), põhimõtted | Minimeerimine, terviklikkus, konfidentsiaalsus | Hargnemised tehakse samas masinas ilma võrguedastuseta. Iga hoidla on puhkeolekus krüptitud oma võtmega. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), kustutamine | Kustuta isikuandmed taotluse korral | `rdc repo delete` eemaldab hoidla ja selle andmed masinast. Varukoopiate kohta vaata allpool jaotist Kustutamine. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), kavandatult | Privaatsus vaikimisi | Krüptimine on alati sees. Hoidlad on üksteisest eraldatud. Konfiguratsioonisalv on kliendis krüptitud. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), volitatud töötleja | Kolmanda osapoole töötlemine | Hoidla andmeid Rediaccile ei saadeta. Hargnemise, kloonimise ja varundamise toimingud töötavad kliendi masinatel ja valitud sihtkohtades. |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), volitatud töötleja | Kolmanda osapoole töötlemine | Hargnemised ja kloonid jäävad kliendi masinatesse. Varukoopiad lähevad kliendi valitud sihtkohtadesse; Rediacci majutatud hoidla töötab Cloudflare'is, mis on USA ettevõte, ja saab need krüptitult. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), kirjed | Töötlemistoimingute kirjed | Auditilogi katab autentimise, API tokenid, konfiguratsioonisalve toimingud, litsentsimise ja masinatoimingud, JSON-ekspordiga portaali tegevuslehelt. |
 | [Art. 32](https://gdpr-info.eu/art-32-gdpr/), turvalisus | Asjakohased tehnilised meetmed | Krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, ulatatud API tokenid ja valikuline kaheastmeline autentimine. |
 | [Art. 33](https://gdpr-info.eu/art-33-gdpr/), rikkumisest teatamine | Teavitamine 72 tunni jooksul | Intsidendikellad loevad 72 tundi teadlikuks saamisest ja etapiviisilised aruanded vastendavad oma väljad art. 33(3) külge. |
@@ -46,7 +46,7 @@ Tootmise hargnemine kannab tootmisandmeid. Rediaccfile'i konks `up()` saab pära
 
 ## Vastutav töötleja ja volitatud töötleja
 
-Hoidla andmete puhul on klient nii vastutav kui volitatud töötleja. Rediacc käitab kontoteenust, mis töötleb konto andmeid, näiteks liikmete e-poste, litsentsikirjeid ja auditisündmusi, ning hoiab konfiguratsioonisalve šifritesti, mida see dekrüptida ei saa. Regiooni valik on püsiv: vaata [Andmeregioonid](/et/docs/data-regions).
+Hoidla andmete puhul on klient nii vastutav kui volitatud töötleja. Rediacc käitab kontoteenust, mis töötleb konto andmeid, näiteks liikmete e-poste, litsentsikirjeid ja auditisündmusi, ning hoiab konfiguratsioone ja majutatud varukoopiaid, mis on krüptitud kliendi käes olevate võtmetega. Teenus töötab Cloudflare'is, mis on USA ettevõte, välja arvatud juhul, kui klient käitab seda oma serveris. Regiooni valik on püsiv: vaata [Andmeregioonid](/et/docs/data-regions).
 
 ## Seotud
 

@@ -57,7 +57,7 @@ Which rows apply depends on what the financial entity uses. The register types a
 
 ### On-premise option
 
-Repositories, their Docker daemons and their data run on machines the financial entity operates, and `rdc` reaches them over SSH. Repository data is not processed by Rediacc. Use of the hosted account service remains optional for license, configuration and backup features. See [Architecture](/en/docs/architecture) and [Data Sovereignty](/en/docs/legal-data-sovereignty).
+Repositories, their Docker daemons and their data run on machines the financial entity operates, and `rdc` reaches them over SSH. Running repository data is not processed by Rediacc. Hosted backups, when used, are stored by Rediacc encrypted with keys the customer holds. Use of the hosted account service remains optional for license, configuration and backup features. See [Architecture](/en/docs/architecture) and [Data Sovereignty](/en/docs/legal-data-sovereignty).
 
 ### Data locations
 
@@ -65,7 +65,7 @@ An account lives in one region and stays there. The region is chosen at sign-up 
 
 | Region | Domain | Location | Placement guarantee |
 |---|---|---|---|
-| Europe | `eu.rediacc.cloud` | European Union | Configuration storage under the EU jurisdiction, enforced by Cloudflare. Database placement is a location hint. |
+| Europe | `eu.rediacc.cloud` | European Union | Configuration, hosted backup and audit file storage under the EU jurisdiction, enforced by Cloudflare. Database placement is a location hint. |
 | United States | `us.rediacc.cloud` | Eastern North America | Location hints, best effort |
 | Asia Pacific | `asia.rediacc.cloud` | Asia Pacific | Location hints, best effort |
 

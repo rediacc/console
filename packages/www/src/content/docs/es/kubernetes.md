@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Los clústeres de Kubernetes siguen el mismo modelo que los repositorios de Docker. Un clúster es un conjunto con nombre de máquinas, un repositorio es un namespace dentro de él, y los forks copian los datos al instante. Un clúster en ejecución, datos incluidos, se puede bifurcar o mover a otra máquina o centro de datos con un corte breve. Las cargas de trabajo se reinician en el destino, así que se trata de un corte medido y no de cero tiempo de inactividad.
+Los clústeres de Kubernetes siguen el mismo modelo que los repositorios de Docker. Un clúster es un conjunto con nombre de máquinas, un repositorio es un namespace dentro de él, y los forks copian los datos al instante. Un clúster en ejecución, datos incluidos, se puede bifurcar o mover a otra máquina del mismo almacenamiento Ceph con un corte breve. Las cargas de trabajo se reinician en el destino, así que se trata de un corte medido y no de cero tiempo de inactividad. Mover a un clúster en otro almacenamiento Ceph es experimental: el comando lo admite, pero no se ha probado de principio a fin.
 
 El clúster ejecuta [k3s](https://k3s.io/), instalado y gestionado por Rediacc.
 
@@ -75,11 +75,11 @@ Las operaciones de clúster completo actúan sobre todo el lugar con todos sus r
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-La copia es coherente ante fallos, igual que un ciclo de apagado y encendido. Por defecto, un fork de clúster mantiene las escrituras en una capa temporal (`--writes local`). Pasa `--writes ceph` para un clon duradero. El destino debe ser otro clúster, ya que dos clústeres no pueden compartir un mismo host.
+La copia es coherente ante fallos, igual que un ciclo de apagado y encendido. Por defecto, un fork de clúster mantiene las escrituras en una capa temporal (`--writes local`). Pasa `--writes ceph` para un clon duradero. El destino de un fork debe ser otro clúster, ya que dos clústeres no pueden compartir un mismo host.
 
 ## Relacionado
 

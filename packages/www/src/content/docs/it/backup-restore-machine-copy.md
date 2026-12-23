@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: it
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # Copie da macchina a macchina
 
-`rdc repo push` e `rdc repo pull` copiano un repository cifrato tra due macchine già presenti nella configurazione, via SSH. Non sono coinvolti server dell'account, licenza o storage cloud. Per la cronologia a un dato istante, usa invece gli [snapshot](/it/docs/backup-restore-snapshots).
+`rdc repo push` e `rdc repo pull` copiano un repository cifrato tra due macchine già presenti nella configurazione, via SSH. La copia in sé non coinvolge alcun server dell'account né storage cloud. Entrambi i comandi richiedono una licenza di repository valida, e una Licenza gratuita è sufficiente ([Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations)). Per la cronologia a un dato istante, usa invece gli [snapshot](/it/docs/backup-restore-snapshots).
 
 Ogni comando agisce su un solo repository, indicato con un ref (`name`, `name:tag` o `name@machine`). Non esiste una forma per tutti i repository.
 

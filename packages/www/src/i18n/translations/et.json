@@ -510,7 +510,7 @@
       "values": {
         "items": {
           "global": {
-            "description": "9 keelt. Kasutusandmed jäävad Euroopasse. Eesti ettevõte, GDPR sees.",
+            "description": "13 keelt. Kasutusandmed jäävad ELi. ELi ettevõte, GDPR sees.",
             "title": "Globaalne mõtlemine"
           },
           "innovation": {
@@ -892,7 +892,7 @@
         "viewDetails": "Vaata professionaalseid teenuseid"
       },
       "strategy": {
-        "copy": "Alusta tasemest, mis sulle täna sobib. Enamik meeskondi jäävad sinna pidama kauemaks, kui arvasid. Tõuse üles alles siis, kui aeglane taastumine hakkab äri maksma minema. Üks ja sama lahendus kogu teelt. Kasutad Kubernetesi? Terved klastrid liiguvad koos – kiire ja jälgitav üleminek.",
+        "copy": "Alusta tasemest, mis sulle täna sobib. Enamik meeskondi jäävad sinna pidama kauemaks, kui arvasid. Tõuse üles alles siis, kui aeglane taastumine hakkab äri maksma minema. Üks ja sama lahendus kogu teelt. Kasutad Kubernetesi? Terved klastrid liiguvad masinate vahel samal Ceph-salvestusel, lühikese mõõdetud ümberlülitusega.",
         "distribution": [
           "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Hetktõmmiseid saab teha kuni iga 5 minuti järel; rikke korral võivad kaduda muudatused pärast viimast hetktõmmist. Taastamise siht: 4 tundi sinu kõnest. Kaasas on kindel tugikontakt.",
           "Taasteprogrammist taastelepingusse: taastamise aja lepime sinuga kokku. Taastamine käib täiesti eraldi keskkonnas, millele su süsteemid ligi ei pääse, ja tugimeeskond on käepärast siis, kui sul seda kõige rohkem vaja on."
@@ -1880,7 +1880,7 @@
             },
             {
               "title": "Taasta",
-              "description": "Pärast rünnakut või ebaõnnestunud juurutust taasta viimane puhas hetktõmmis uue koopiana ja kontrolli enne töölerakendamist, et see on terve. Rediacci enda katastrofitaaste testis (oktoober 2026) jõudis 4 GB hoidla uude serverisse 63 s-ga, enne kui selle rakendused käivitusid.",
+              "description": "Pärast rünnakut või ebaõnnestunud juurutust taasta viimane puhas hetktõmmis uue koopiana ja kontrolli enne töölerakendamist, et see on terve. Rediacci enda salvestatud testides (oktoober 2026) võttis 4 GB hoidla taastamine varukoopiahoidlast aega umbes 2 kuni 3 minutit, enne selle rakenduste käivitamist.",
               "icon": "zap",
               "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
             },
@@ -1901,50 +1901,6 @@
             {
               "text": "IBM Security, “Cost of a Data Breach Report 2024,” July 2024. “The global average cost of a data breach reached $4.88 million in 2024, as breaches grow more disruptive and further expand demands on cyber teams.”",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendi täieliku kontrolliga infrastruktuuri üle.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), milles on integreeritud arvutusvõimsus, salvestus ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi CommServe, MediaAgent ja Access Node komponentidega.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Veeam Hardened Repository pakub Linuxil põhinevat muutmatut varukoopiasalvestust, kasutades XFS-i faili tasemel seatud muutumatuse lipuga.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlas failisüsteem salvestab kõik varukoopiaandmed patenteeritud, ainult lisamist lubavas muutmatus vormingus, mida ei saa muuta ega kustutada.",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault toetab WORM-salvestuse lukku ja vastavuslukku ketasteekidel muutmatute varukoopiate jaoks.",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "Druva SaaS-arhitektuur hoiab varukoopiaid õhuvahega eraldatud muutmatus pilves, mis on kliendi keskkonnast lahutatud.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recovery ühendab varukoopiad otse ESXi/Hyper-V hostidele peaaegu kohese VM-i taastamise ja testimise jaoks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount ühendab varukoopia hetktõmmised koheselt töötavate VM-ide või failijagudena testimiseks ja taastamiseks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery käivitab VM-id otse varukoopiast NFS-ekspordi kaudu kohese testimise ja taastamise jaoks.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore käivitab VMware VM-id otse varukoopia pilvest alla 5 minutiga koos live-migratsiooniga.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -1968,7 +1924,7 @@
             },
             {
               "traditional": "Pärast rünnakut: ehita uuesti üles ja otsi siis puhast varukoopiat",
-              "rediacc": "Taasta viimane puhas hetktõmmis uue koopiana. Rediacci enda katastrofitaaste testis (oktoober 2026) jõudis 4 GB hoidla uude serverisse 63 s-ga"
+              "rediacc": "Taasta viimane puhas hetktõmmis uue koopiana. Rediacci enda salvestatud testides (oktoober 2026) tuli 4 GB hoidla tagasi umbes 2 kuni 3 minutiga, enne selle rakenduste käivitamist"
             },
             {
               "traditional": "Lahkumine: maksa, et andmed kätte saada",
@@ -1978,23 +1934,18 @@
         },
         "comparison": {
           "title": "Kuidas Rediacc võrdub väljakujunenud varundusmüüjatega",
-          "description": "Väljakujunenud müüjad töötavad samuti omaenda serverites ja kaitsevad varukoopiaid kustutamise eest. Rediacci erinevus on hinnamudel (ujuvlitsents loeb masinaid, mitte inimesi) ja terve rakenduse taastamine uue koopiana. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
+          "description": "Väljakujunenud müüjad kaitsevad samuti varukoopiaid kustutamise eest ja enamik neist töötab omaenda serverites. Rediacci erinevus on hinnamudel (ujuvlitsents loeb masinaid; ainult paketid Free ja Professional piiravad ka kasutajate arvu) ja terve rakenduse taastamine uue koopiana. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
           "capabilityLabel": "Omadus",
           "features": [
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0]
+              "name": "Töötab sinu enda serverites"
             },
             {
               "name": "Kustutamise eest kaitstud varukoopiad",
-              "values": ["check", "check", "check", "check", "Kustutamine ootab 7 päeva"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "Kustutamine ootab vaikimisi 7 päeva (0 kuni 30, määrab omanik või administraator)"
             },
             {
-              "name": "Kohene koopia testimiseks",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "Kohene koopia testimiseks"
             }
           ]
         },
@@ -2107,46 +2058,6 @@
             {
               "text": "Flexera, \"2025 State of the Cloud Report,\" 2025. \"With cloud budgets already exceeding limits by 17%, organizations are increasingly turning to managed service providers.\"",
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendi täieliku kontrolliga infrastruktuuri üle.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), milles on integreeritud arvutusvõimsus, salvestus ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi CommServe, MediaAgent ja Access Node komponentidega.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto paigaldatakse kohapeal Zerto Virtual Manageri ja hostipõhiste Virtual Replication Appliance'idega.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam Instant VM Recovery ühendab varukoopiad otse ESXi/Hyper-V hostidele peaaegu kohese VM-i taastamise ja testimise jaoks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount ühendab varukoopia hetktõmmised koheselt töötavate VM-ide või failijagudena testimiseks ja taastamiseks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery käivitab VM-id otse varukoopiast NFS-ekspordi kaudu kohese testimise ja taastamise jaoks.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore käivitab VMware VM-id otse varukoopia pilvest alla 5 minutiga koos live-migratsiooniga.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zerto pidev replikatsioon ja ajakirjapõhine taaste tagavad peaaegu nullilähedase RPO ja minutitasemel RTO kohese taastamise jaoks.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam SureBackup kontrollib automaatselt varukoopia taastatavust, käivitades VM-id isoleeritud Virtual Lab keskkonnas.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -2156,23 +2067,18 @@
         },
         "comparison": {
           "title": "Kuidas Rediacc võrdub väljakujunenud varundusmüüjatega",
-          "description": "Väljakujunenud varundusmüüjad töötavad omaenda serverites ja suudavad varukoopia käivitada testkoopiana ning Veeam testib taastamisi automaatselt. Rediacc on väiksem ja uuem: selle erinevused on masinapõhine litsents, taastamine kogu rakenduse uute koopiatena ja ühe käsuga tehtav harjutus. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
+          "description": "Väljakujunenud varundusmüüjad suudavad varukoopia käivitada testkoopiana ning enamik neist töötab omaenda serverites ja testib taastamisi ajakava alusel. Rediacc on väiksem ja uuem: selle erinevused on masinapõhine litsents, taastamine kogu rakenduse uute koopiatena ja ühe käsuga tehtav harjutus. Lahtrid pärinevad iga müüja dokumentatsioonist, mis on loetletud allikate all.",
           "capabilityLabel": "Omadus",
           "features": [
             {
-              "name": "Töötab omaenda serverites",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [2, 3, 4, 0, 5, 0]
+              "name": "Töötab omaenda serverites"
             },
             {
-              "name": "Kohene koopia testimiseks",
-              "values": ["check", "check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 10, 0]
+              "name": "Kohene koopia testimiseks"
             },
             {
               "name": "Automaatsed taastamistestid",
-              "values": ["check", "cross", "cross", "cross", "cross", "Üks käsk"],
-              "refs": [11, 0, 0, 0, 0, 0]
+              "rediacc": "Ei, üks käsk, mille sina käivitad"
             }
           ]
         },
@@ -2310,30 +2216,6 @@
             {
               "text": "Rediacci forkimise õpetus, salvestatud käivitus 2 GB hoidlal: 64 ms andmete kopeerimiseks, 168 ms forki ühendamiseks, umbes 12 s käsust kuni forki rakenduse teenindamiseni.",
               "url": "https://www.rediacc.com/en/docs/tutorial-forking"
-            },
-            {
-              "text": "GitHub Codespaces loob pühendatud VM-i ja kloonib hoidla arenduskonteinerisse kohese pilvearenduse jaoks.",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coderi mallid on Terraformiga defineeritud plaanid identsete, korratavate arenduskeskkondade loomiseks.",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Verceli eelvaate juurutused loovad iga push'i või PR-i jaoks unikaalse töötava URL-i eraldatud kasutajaliidese ülevaatuseks.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphixi virtuaalandmebaasid (VDB-d) on hetktõmmistest tehtud täielikud lugemis-kirjutamiskoopiad, mis vajavad vaid murdosa tavapärasest salvestusruumist.",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neoni harud on copy-on-write kloonid, mis jagavad lehti vanemaga seni, kuni kirjutamised lahknevad.",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Delphix toetab Oracle'it, SQL Serverit, PostgreSQL-i, MySQL-i, SAP ASE-d, IBM Db2-d, MariaDB-d ja CockroachDB-d.",
-              "url": "https://cd.delphix.com/docs/latest/overview"
             }
           ]
         },
@@ -2348,23 +2230,17 @@
           "features": [
             {
               "name": "Kopeerib rakenduse keskkonna",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [3, 4, 5, 0, 0, 0]
+              "rediacc": "✓ välja arvatud salvestatud saladused"
             },
             {
-              "name": "Kopeerib andmebaasi",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [0, 0, 0, 6, 7, 0]
+              "name": "Kopeerib andmebaasi"
             },
             {
-              "name": "Rakendus ja andmebaas ühes koopias",
-              "values": ["cross", "cross", "cross", "cross", "cross", "rediacc"],
-              "refs": [0, 0, 0, 0, 0, 0]
+              "name": "Rakendus ja andmebaas ühes koopias"
             },
             {
-              "name": "Iga andmebaasimootor",
-              "values": ["cross", "cross", "cross", "check", "cross", "rediacc"],
-              "refs": [0, 0, 0, 8, 0, 0]
+              "name": "Kopeerib mis tahes andmebaasimootori",
+              "rediacc": "Iga mootor, mis töötab Linuxi konteineris ja taastub voolukatkestusest"
             }
           ]
         },
@@ -3730,7 +3606,7 @@
     "resourcesBrief": {
       "devEnvironments": {
         "about": {
-          "body": "Rediacc on Tallinnas asuv ettevõte, kes ehitab varukoopia ja katastroofiabi lahendusi btrfs-l ja tavalisel Linux-l. Selle ülevaate kirjutas meie inseneride meeskond. Redigeerisime seda anti-slop stiilguidi järgi ja kontrollisime iga väitest enne avaldamist.",
+          "body": "Rediacc on Euroopa Liidus asuv ettevõte. Ehitame varundust ja avariitaastet btrfsi ja tavalise Linuxi peale. Kirjutasime selle ülevaate ise. Toimetasime seda stiilijuhendi järgi, mis tühje fraase ei luba. Seejärel kontrollisime enne avaldamist iga väidet.",
           "cta": "Kas sul on küsimus, mille peaksime sellele lehele lisama? Kirjuta meile aadressil hello@rediacc.com.",
           "downloadButton": "Laadi ülevaade alla",
           "heading": "Sellest ülevaatest"
@@ -3752,7 +3628,7 @@
               "q": "Kas on ka mittetehniline versioon?"
             },
             {
-              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. Sinu e-post asub vaikimisi EL-is vastavalt Rediacc andmete asukohapoliitikale.",
+              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. E-posti aadresse hoitakse Euroopas.",
               "q": "Mis saab minu e-postiga?"
             },
             {
@@ -3795,7 +3671,7 @@
       },
       "encryptionControl": {
         "about": {
-          "body": "Rediacc on Tallinnas asuv ettevõte. Teeme andmetevaruamist ja katastroofiotsivust btrfs peal ja tavalist Linux-t. Meie insenerid kirjutasid selle ülevaate. Toimetasime rämpsukaitse juhiste järgi. Siis kontrollisime kõik väited enne avaldamist.",
+          "body": "Rediacc on Euroopa Liidus asuv ettevõte. Ehitame varundust ja avariitaastet btrfsi ja tavalise Linuxi peale. Kirjutasime selle ülevaate ise. Toimetasime seda stiilijuhendi järgi, mis tühje fraase ei luba. Seejärel kontrollisime enne avaldamist iga väidet.",
           "cta": "Kas sul on küsimus, mille peaks siia lisama? Saada hello@rediacc.com.",
           "downloadButton": "Laadi ülevaade alla",
           "heading": "Sellest ülevaatest"
@@ -3817,7 +3693,7 @@
               "q": "Kas on ka mittetehniline versioon?"
             },
             {
-              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. Sinu e-post asub vaikimisi EL-is vastavalt Rediacc andmete asukohapoliitikale.",
+              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. E-posti aadresse hoitakse Euroopas.",
               "q": "Mis saab minu e-postiga?"
             },
             {
@@ -3860,7 +3736,7 @@
       },
       "multiCloudAlways": {
         "about": {
-          "body": "Rediacc on Tallinnas registreeritud ettevõte. Ehitame varukoopiate ja katastroofitagastamise lahendusi btrfs-l ja tavalisel Linux-l. Meie inseneride tiim kirjutas selle briefi. Me redigeerisime seda anti-slopi juhiste järgi. Siis kontrollisime enne avaldamist kõik väited.",
+          "body": "Rediacc on Euroopa Liidus asuv ettevõte. Ehitame varundust ja avariitaastet btrfsi ja tavalise Linuxi peale. Kirjutasime selle ülevaate ise. Toimetasime seda stiilijuhendi järgi, mis tühje fraase ei luba. Seejärel kontrollisime enne avaldamist iga väidet.",
           "cta": "Kas sul on küsimus, mille peaksime sellele lehele lisama? Kirjuta meile aadressil hello@rediacc.com.",
           "downloadButton": "Laadi brief alla",
           "heading": "Sellest ülevaatest"
@@ -3882,7 +3758,7 @@
               "q": "Kas on ka mittetehniline versioon?"
             },
             {
-              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. Sinu e-post asub vaikimisi EL-is vastavalt Rediacc andmete asukohapoliitikale.",
+              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. E-posti aadresse hoitakse Euroopas.",
               "q": "Mis saab minu e-postiga?"
             },
             {
@@ -3925,7 +3801,7 @@
       },
       "preemptiveDefense": {
         "about": {
-          "body": "Rediacc on Tallinnas asuv ettevõte. Ehitame varundus- ja kriisitaastekindlust btrfs-l ja Linux-l. Meie insenerid kirjutasid selle ülevaate. Redigeerisime seda kvaliteedistandardi järgi. Kontrollisime iga väite enne avaldamist.",
+          "body": "Rediacc on Euroopa Liidus asuv ettevõte. Ehitame varundust ja avariitaastet btrfsi ja tavalise Linuxi peale. Kirjutasime selle ülevaate ise. Toimetasime seda stiilijuhendi järgi, mis tühje fraase ei luba. Seejärel kontrollisime enne avaldamist iga väidet.",
           "cta": "Idee, mille peaksime siia lisama? Saada meile: hello@rediacc.com.",
           "downloadButton": "Laadi ülevaade alla",
           "heading": "Sellest ülevaatest"
@@ -3947,7 +3823,7 @@
               "q": "Kas on ka mittetehniline versioon?"
             },
             {
-              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. Sinu e-post asub vaikimisi EL-is vastavalt Rediacc andmete asukohapoliitikale.",
+              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. E-posti aadresse hoitakse Euroopas.",
               "q": "Mis saab minu e-postiga?"
             },
             {
@@ -3990,7 +3866,7 @@
       },
       "ransomwareSurvival": {
         "about": {
-          "body": "Rediacc on Tallinnas asuv ettevõte, mis ehitab varundust ja katastroofi taastamist btrfs-i ja tavaliste Linux peal. Meie insenerid kirjutasid selle ülevaate. Toimetasime seda rangete stiilijuhiste järgi. Seejärel kontrollesime kõik väited enne avaldamist.",
+          "body": "Rediacc on Euroopa Liidus asuv ettevõte. Ehitame varundust ja avariitaastet btrfsi ja tavalise Linuxi peale. Kirjutasime selle ülevaate ise. Toimetasime seda stiilijuhendi järgi, mis tühje fraase ei luba. Seejärel kontrollisime enne avaldamist iga väidet.",
           "cta": "Kas sul on küsimus, mille peaks siia lisama? Kirjuta meile hello@rediacc.com.",
           "downloadButton": "Laadi ülevaade alla",
           "heading": "Sellest ülevaatest"
@@ -4012,7 +3888,7 @@
               "q": "Kas on ka mittetehniline versioon?"
             },
             {
-              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. Sinu e-post asub vaikimisi EL-is vastavalt Rediacc andmete asukohapoliitikale.",
+              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. E-posti aadresse hoitakse Euroopas.",
               "q": "Mis saab minu e-postiga?"
             },
             {
@@ -4055,7 +3931,7 @@
       },
       "verifiedBackups": {
         "about": {
-          "body": "Rediacc on Tallinna asuv infrastruktuuri kaitse ettevõte. Me teeme varukoopiad ja häire taastamist btrfs-il ja tavapärastel Linux-del. Meie insenerite meeskond kirjutas selle ülevaate, toimetasime seda anti-jama stiilimeetodi järgi ja kontrollis igas väites enne avaldamist.",
+          "body": "Rediacc on Euroopa Liidus asuv ettevõte. Ehitame varundust ja avariitaastet btrfsi ja tavalise Linuxi peale. Kirjutasime selle ülevaate ise. Toimetasime seda stiilijuhendi järgi, mis tühje fraase ei luba. Seejärel kontrollisime enne avaldamist iga väidet.",
           "cta": "Kas sul on küsimus, mille peaksime sellele lehele lisama? Kirjuta meile aadressil hello@rediacc.com.",
           "downloadButton": "Laadi ülevaade alla",
           "heading": "Sellest ülevaatest"
@@ -4077,7 +3953,7 @@
               "q": "Kas on ka mittetehniline versioon?"
             },
             {
-              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. Sinu e-post asub vaikimisi EL-is vastavalt Rediacc andmete asukohapoliitikale.",
+              "a": "Üks kinnituse e-kiri ja meie uudiskiri (üks posti kuus, kogu toote kohta). Tühista tellimus ühe klikiga. E-posti aadresse hoitakse Euroopas.",
               "q": "Mis saab minu e-postiga?"
             },
             {
@@ -4394,45 +4270,28 @@
         },
         "comparison": {
           "title": "Rediacc suveräänse pilve ja kohapealse platvormi kõrval",
-          "description": "AWS European Sovereign Cloud on ELi klientidele mõeldud pilvepiirkond; Proxmox VE on avatud lähtekoodiga virtualiseerimine, mida asutus käitab oma serverites. Kumbki teeb asju, mida teised ei tee. Lahtrid pärinevad iga tarnija dokumentatsioonist, mis on loetletud jaotises Allikad.",
+          "description": "AWS European Sovereign Cloud on pilv, mida käitavad ELi elanikud ELis, esmalt Saksamaal; Proxmox VE on avatud lähtekoodiga virtualiseerimine, mida asutus käitab oma serverites. Kumbki teeb asju, mida teised ei tee. Lahtrid pärinevad iga tarnija dokumentatsioonist, mis on loetletud jaotises Allikad.",
           "capabilityLabel": "Võimekus",
           "features": [
             {
               "name": "Kus see töötab",
-              "values": [
-                "AWS-i piirkond Brandenburgis, Saksamaal",
-                "Asutuse masinad",
-                "Asutuse masinad"
-              ],
-              "refs": [5, 8, 0]
+              "rediacc": "Asutuse masinad"
             },
             {
               "name": "Paigaldub ja uueneb võrguühenduseta",
-              "values": [
-                "Ei: pilveteenus, mida kasutatakse võrgu kaudu",
-                "✓ Tellimusvõtmed tuuakse kohale andmekandjal",
-                "✓ Komplekt tuuakse kohale, litsentsifail käsitsi"
-              ],
-              "refs": [5, 8, 0]
+              "rediacc": "✓ Komplekt tuuakse kohale, litsentsifail käsitsi"
             },
             {
               "name": "Asutuse jaoks käitatud ja uuendatud",
-              "values": ["check", "Asutus, tasulise toega", "Asutuse oma meeskond"],
-              "refs": [5, 7, 0]
+              "rediacc": "Asutuse oma meeskond"
             },
             {
               "name": "Käitab Windowsi ja muid virtuaalmasinaid",
-              "values": ["Täielik pilveteenuste valik", "check", "Ainult Linuxi konteinerid"],
-              "refs": [5, 7, 0]
+              "rediacc": "Ainult Linuxi konteinerid"
             },
             {
               "name": "Turvasertifikaadid",
-              "values": [
-                "SOC 2, C5 ja seitse ISO-sertifikaati",
-                "Tootelehel pole ühtegi",
-                "Veel pole ühtegi"
-              ],
-              "refs": [6, 7, 0]
+              "rediacc": "Veel pole ühtegi"
             }
           ]
         },
@@ -4453,22 +4312,6 @@
             {
               "text": "18 U.S.C. 2713 (CLOUD Act, 2018): USA pakkuja peab avaldama oma valduses, hoiul või kontrolli all olevad andmed olenemata sellest, kas need asuvad USA-s või väljaspool seda.",
               "url": "https://www.law.cornell.edu/uscode/text/18/2713"
-            },
-            {
-              "text": "AWS European Sovereign Cloud: esimene piirkond Brandenburgis, Saksamaal; käitavad ELi elanikud emaettevõtte ja kolme Saksa tütarettevõtte (GmbH) all; ELis hallatav, käitatav ja turvatud pilv täieliku teenuste valikuga.",
-              "url": "https://www.aws.eu/"
-            },
-            {
-              "text": "AWS Security Blog: „AWS European Sovereign Cloud achieves first compliance milestone: SOC 2 and C5 reports plus seven ISO certifications“.",
-              "url": "https://aws.amazon.com/blogs/security/aws-european-sovereign-cloud-achieves-first-compliance-milestone-soc-2-and-c5-reports-plus-seven-iso-certifications/"
-            },
-            {
-              "text": "Proxmox VE (Proxmox Server Solutions GmbH, Viin): avatud lähtekoodiga serverihaldusplatvorm KVM-virtuaalmasinatega Windowsile ja Linuxile ning Linuxi konteineritega ja kommertstoega; tootelehel pole nimetatud ühtegi turvasertifikaati.",
-              "url": "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"
-            },
-            {
-              "text": "Proxmox Offline Mirror, võrguühenduseta tellimusvõtmed: haldab tellimusvõtmeid õhuvahega süsteemidele; tellimusteave viiakse võrguühenduseta süsteemi andmekandjal.",
-              "url": "https://pom.proxmox.com/offline-keys.html"
             }
           ]
         },
@@ -4513,7 +4356,7 @@
         },
         "proof": {
           "certifications": "Rediaccil pole täna ISO 27001, SOC 2 ega C5 sertifikaati.",
-          "company": "{{legalName}}, Eestis registreeritud ettevõte, registrikood {{registryCode}}.",
+          "company": "{{legalName}}, ELi ettevõte ilma USA emaettevõtteta, registrikood {{registryCode}}.",
           "dpa": "GDPR artikli 28 tingimused äriklientidele, praegused alltöötlejad on nimetatud jaotises 7 ning uuest teatatakse 30 päeva ette.",
           "sla": "99,5% igakuine kättesaadavus hostitud konto portaalile ja API-le tasulistes pakettides, koos teenusekrediidiga. See ei hõlma asutuse enda masinatel töötavat tarkvara.",
           "support": "Kui Rediaccil endal on turvaintsident, saavad mõjutatud organisatsioonid varajase hoiatuse 24 tunni jooksul, teavituse 72 tunni jooksul ja lõpparuande kuu jooksul. Kahtlustatavast intsidendist teata aadressil security@rediacc.com.",
@@ -4656,18 +4499,6 @@
             {
               "text": "Sophos, The State of Ransomware in Healthcare 2024 (402 tervishoiuorganisatsiooni, küsitletud 2024. aasta jaanuarist veebruarini): 67% tabas lunavara viimase aasta jooksul, 22% kannatanutest taastus täielikult nädalaga või kiiremini, 95% ütles, et ründajad püüdsid nende varukoopiaid kompromiteerida.",
               "url": "https://www.sophos.com/en-us/press/press-releases/2024/09/two-thirds-healthcare-organizations-hit-ransomware-four-year-high"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 User Guide, Workloads: kaitstud platvormide hulgas Microsoft Hyper-V, VMware vSphere ja Microsoft Windowsi arvutid.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/platform_support.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 User Guide, How Immutability Works: kaitstud hoidla (hardened repository) varukoopiafaile ei saa määratud perioodi, 7 kuni 9999 päeva, jooksul kustutada ega muuta.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository_immutability.html"
-            },
-            {
-              "text": "Veeam Backup & Replication 13 User Guide, Using SureBackup: käivitab masinaid varukoopiast isoleeritud keskkonnas ja testib töötavaid rakendusi.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/recovery_verification_surebackup_job.html"
             }
           ]
         },
@@ -4697,29 +4528,24 @@
         "whatItIs": "Käitab: kliinilisi rakendusi, mis on pakitud Linuxi konteineriteks, sinu omanduses olevates serverites. Ei käita: Windowsi servereid ega virtuaalmasinaid, seega müüja paigaldatud Windowsi EHR jääb oma platvormile ja varundusele.",
         "comparison": {
           "title": "Rediacc virtuaalmasina varundustoote kõrval",
-          "description": "Enamik haiglaid varundab oma Windowsi servereid ja virtuaalmasinaid tootega nagu Veeam ja see jääb nende jaoks õigeks tööriistaks. Rediacc katab kliinilised rakendused, mis töötavad Linuxi konteinerites. Veeami lahtrid pärinevad selle enda kasutusjuhendist, mis on loetletud allikate all.",
+          "description": "Kui haigla käitab Windowsi servereid ja virtuaalmasinaid, on nende varundamiseks selline toode nagu Veeam õige tööriist. Rediacc katab kliinilised rakendused, mis töötavad Linuxi konteinerites. Veeami lahtrid pärinevad selle enda kasutusjuhendist, mis on loetletud allikate all.",
           "capabilityLabel": "Võimekus",
           "features": [
             {
-              "name": "Varundab Windowsi servereid ja virtuaalmasinaid (Hyper-V, VMware)",
-              "values": ["check", "cross"],
-              "refs": [6, 0]
+              "name": "Varundab Windowsi servereid ja virtuaalmasinaid (Hyper-V, VMware)"
             },
             {
-              "name": "Varukoopiafailid lukustatud salvestusel endal, ka administraatori eest",
-              "values": ["check", "cross"],
-              "refs": [7, 0]
+              "name": "Varukoopiafailid lukustatud salvestusel endal, isegi kui varundusserver üle võetakse"
             },
             {
               "name": "Käivitab varukoopia tootmisest eraldi ja testib seda töötamas",
-              "values": ["check", "rediacc"],
-              "refs": [8, 0]
+              "rediacc": "Eraldi koopia, selle väljaminevat liiklust ei blokeerita"
             }
           ]
         },
         "proof": {
           "certifications": "Rediaccil pole täna ISO 27001, SOC 2 ega C5 sertifikaati ning HIPAA äriassotsiaadi lepingut (BAA) ta ei paku.",
-          "company": "{{legalName}}, Eestis registreeritud ettevõte, registrikood {{registryCode}}.",
+          "company": "{{legalName}}, ELi ettevõte ilma USA emaettevõtteta, registrikood {{registryCode}}.",
           "dpa": "GDPR artikli 28 leping avaldatakse koos alltöötlejate loendiga: kontoteenus ja hostitud varukoopiahoidla töötavad USA ettevõtte Cloudflare, Inc. peal. Ilma BAA-ta ei peaks USA haigla hoidma patsiendiandmete varukoopiaid hostitud hoidlas; varunda selle asemel haigla enda ämbrisse.",
           "sla": "99,5% igakuine kättesaadavus konto portaalile ja API-le tasulistes pakettides, koos teenusekrediidiga. Sinu serverid ja kliinilised süsteemid töötavad edasi ka siis, kui see teenus on maas.",
           "support": "Kui Rediaccil endal on turvaintsident, saavad mõjutatud organisatsioonid varajase hoiatuse 24 tunni jooksul, teavituse 72 tunni jooksul ja lõpparuande kuu jooksul. Kahtlustatavast intsidendist teata aadressil security@rediacc.com.",
@@ -4901,7 +4727,7 @@
           },
           "ownMachines": {
             "heading": "Rakendused ja nende andmed jäävad sinu masinatele",
-            "body": "Varukoopiad lähevad ühte või mitmesse sinu valitud hoidlasse, sealhulgas sinu enda ämbritesse, igaüks eraldi taastepunktina ja šifreeritult enne lahkumist. Kontoteenus on ainus Rediacci teenus, mille võid vajada oma IKT-teenusepakkujate registris loetleda, ja see võib töötada sinu enda serveris."
+            "body": "Varukoopiad lähevad ühte või mitmesse sinu valitud hoidlasse, sealhulgas sinu enda ämbritesse, igaüks eraldi taastepunktina ja šifreeritult enne lahkumist. Kontoteenus ja majutatud varundushoidla töötavad Cloudflare'is, mis on USA ettevõte, või sinu enda serveris; need võid vajada oma IKT-teenusepakkujate registris loetleda."
           },
           "twoFactor": {
             "heading": "Administraator saab nõuda teist faktorit igalt liikmelt",
@@ -4927,7 +4753,7 @@
         "whatItIs": "Rediacc käitab konteineriseeritud rakendusi ja nende andmeid sinu valitud Linuxi serverites, taastab nende varukoopiad nende kõrvale taastamistestideks ja teeb töökoopiaid vastupidavustestideks; see ei ole pangasüsteemi tuum ega liigita ega teata intsidente sinu eest.",
         "proof": {
           "certifications": "Rediaccul ei ole täna ISO 27001, SOC 2 ega C5 sertifikaati.",
-          "company": "{{legalName}}, Eestis registreeritud ettevõte, registrikood {{registryCode}}.",
+          "company": "{{legalName}}, ELi ettevõte ilma USA emaettevõtteta, registrikood {{registryCode}}.",
           "dpa": "GDPR artikli 28 tingimused: nimetatud allhankijad, 30 päeva etteteatamine enne uut ja audit 30 päeva etteteatamisega, kuni kord aastas, kui kirjalikest vastustest ei piisa või järelevalveasutus seda nõuab. DORA artikli 30 nõutud lepingutingimused ei kuulu selle hulka ja need lepitakse kokku eraldi.",
           "sla": "99,5% igakuine tööaeg konto portaalile ja API-le tasulistel pakettidel, koos teenusekrediitidega. Töötavad rakendused töötavad edasi, kui portaal on maas.",
           "support": "Kui Rediaccil endal on turvaintsident, saavad mõjutatud organisatsioonid varase hoiatuse 24 tunni jooksul, teavituse 72 tunni jooksul ja lõpparuande kuu jooksul. Kahtlustatavast intsidendist teatatakse aadressil security@rediacc.com.",
@@ -5066,22 +4892,15 @@
           "features": [
             {
               "name": "Teeb rünnaku ise",
-              "values": ["check", "check", "Sinu enda tööriistad"],
-              "refs": [3, 6, 0]
+              "rediacc": "Sinu enda tööriistad"
             },
             {
               "name": "Kuhu rünnak langeb",
-              "values": [
-                "Töötav tootmine, kaitsemeetmetega",
-                "Sinu võrk, turvalised vaikeseaded",
-                "Ühe rakenduse koopia"
-              ],
-              "refs": [4, 7, 0]
+              "rediacc": "Ühe rakenduse koopia"
             },
             {
               "name": "Töötab ajakava järgi",
-              "values": ["check", "check", "Sinu enda ajastajast"],
-              "refs": [5, 8, 0]
+              "rediacc": "Sinu enda ajastajast"
             }
           ]
         },
@@ -5174,30 +4993,6 @@
             {
               "text": "Verizon, \"2024 Data Breach Investigations Report,\" mai 2024. \"Haavatavuste ärakasutamine esialgse sisenemispunktina peaaegu kolmekordistus eelmise aastaga võrreldes, moodustades 14% kõigist rikkumistest.\"",
               "url": "https://www.verizon.com/about/news/feed/2024-data-breach-investigations-report-vulnerability-exploitation-boom"
-            },
-            {
-              "text": "Pentera valideerib ärakasutatavaid ründeteid sisevõrkudes ja sisaldab autonoomset läbitungimistestimist.",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Pentera on mõeldud turvaliseks testimiseks töötavas tootmiskeskkonnas, kliendi määratud ulatuse ja kaitsemeetmete piires.",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "Pentera teeb pidevalt autonoomset testimist suures mastaabis ja valideerib parandusi aja jooksul uuesti.",
-              "url": "https://pentera.io/"
-            },
-            {
-              "text": "NodeZero liigub võrgus edasi, aheldades nõrkusi nagu ründaja, ja kasutab neid seejärel turvaliselt ära.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero testib igast võrgust, mandaatidega või ilma, kasutades turvaliseks täitmiseks mõeldud vaikeseadeid.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero pentestid saab ajastada iga päev toimima pideva riskihinnangu jaoks.",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -5257,27 +5052,22 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Kõik need logivad, kes mida tegi. Rediacc lisab räsiahela, mida saab ühe käsuga kontrollida; teised lisavad valmis aruanded.",
+          "description": "Teised logivad, kes mida tegi, ja lisavad valmis aruanded. Rediacc peab kontologi, kus on kirjas kasutaja, ja kohalikku konfiguratsioonimuudatuste logi, mille räsiahelat saab ühe käsuga kontrollida.",
           "features": [
             {
               "name": "Logib iga toimingu",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 0]
+              "rediacc": "Konfiguratsioonimuudatused sinu arvutis, masinakäsud siis, kui oled sisse logitud"
             },
             {
               "name": "Salvestab, kes iga toimingu tegi",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [6, 7, 8, 9, 0]
+              "rediacc": "Konto logis on nimetatud kasutaja, kohalikus logis on ainult kirjas, kas see oli inimene või tehisintellekti agent"
             },
             {
               "name": "Valmis auditiaruanded",
-              "values": ["check", "check", "check", "check", "Toorlogi, aruannet pole"],
-              "refs": [14, 15, 16, 17, 0]
+              "rediacc": "Töötlemata logi ja turvaseadete eksport SOC 2 ning ISO 27001 jaoks"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 12, 13, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Auditirada võrdlus"
@@ -5374,70 +5164,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" juuli 2024. \"Rikkumise tuvastamise keskmine aeg oli 204 päeva.\" \"Rohkem kui üks kolmandik rikkumistest hõlmas varjuandmeid.\" \"Organisatsioonid, kus esines tõsiseid personali puudujääke, kogesid keskmiselt 1,76 miljonit dollari kõrgemaid rikkumiskulusid.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam Backup & Replication logib kõik varundustoimingud ja konfiguratsioonimuudatused oma tegevuslogisse ja Windowsi Event Viewerisse.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubrik logib kõik haldustoimingud ja pakub tegevuslogisid oma haldusliidese ja API kaudu.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault Audit Trail salvestab üle 300 toimingutüübi, seadistatava säilitusajaga tõsiduse taseme kohta.",
-              "url": "https://documentation.commvault.com/saas/operations_recorded_by_audit_trail.html"
-            },
-            {
-              "text": "Druva logib iga haldustoimingu Management Console'is nullviivitusega, säilitades 3-aastast auditijälge.",
-              "url": "https://docs.druva.com/Phoenix/Monitor_Phoenix/070_Audit_Trails/010_Introduction_to_Admin_Audit_Trails"
-            },
-            {
-              "text": "Veeami seansi tegevuslogi salvestab, milline kasutaja iga varundamise, taastamise või konfiguratsioonimuutmise toimingu algatas.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/logging.html"
-            },
-            {
-              "text": "Rubriku tegevuslogid sisaldavad iga toimingu kasutajaidentiteeti, mis võimaldab kasutajapõhist omistamist ja kriminalistikat.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault Audit Trail näitab konkreetset kasutajat, kes iga toimingu tegi, koos ajatemplitega kriminalistlikuks jälgimiseks.",
-              "url": "https://documentation.commvault.com/v11/software/viewing_audit_trail.html"
-            },
-            {
-              "text": "Druva auditijälg salvestab administraatori nime, toimingu, mõjutatud ressursi ja ajatempli kasutajapõhiseks omistamiseks.",
-              "url": "https://docs.druva.com/Data_Governance/Audit_Trails/Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendi täieliku kontrolliga infrastruktuuri üle.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), millel on integreeritud arvutus, salvestus ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahutatuna, mitte kliendi enda käitatavates serverites.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam ONE pakub sisseehitatud aruandlus- ja seirepaneele vastavusvalmis auditiaruannetega.",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrik pakub vastavus- ja tegevusaruandeid oma Envision-aruandlusmootori kaudu juhtimisvajaduste jaoks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Report näitab kõiki kasutajatoiminguid kriitilise, kõrge, keskmise ja madala tõsiduse tasemel.",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druva säilitab kolmeaastast auditijälge iga administraatori ja kasutaja tegevusest, allalaaditavate HTML/CSV-aruannetega.",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
             }
           ]
         },
@@ -5490,33 +5216,20 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Kõik need kontrollivad salvestatud andmeid ja annavad rikke korral märku. Nad erinevad selles, kuidas taastamist testitakse: Veeam ajastab selle, teised ja Rediacc käivitavad nõudmisel.",
+          "description": "Kõik need kontrollivad salvestatud andmeid ja annavad rikke korral märku. Teised suudavad taastamist testida ajakava alusel; Rediacc käivitab taastamise testi ainult siis, kui sa selle CLI kaudu alustad.",
           "features": [
             {
               "name": "Taastamistest (varukoopia avatakse ja kontrollitakse)",
-              "values": [
-                "Ajastatud (SureBackup)",
-                "Nõudmisel (Live Mount)",
-                "Nõudmisel (Live Recovery)",
-                "Nõudmisel (Instant Restore)",
-                "Nõudmisel CLI-st"
-              ],
-              "refs": [3, 16, 17, 18, 0]
+              "rediacc": "Nõudmisel CLI-st"
             },
             {
-              "name": "Salvestatud andmete terviklikkuse kontroll",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 7, 0]
+              "name": "Salvestatud andmete terviklikkuse kontroll"
             },
             {
-              "name": "Annab märku, kui varukoopia või kontroll ebaõnnestub",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "Annab märku, kui varukoopia või kontroll ebaõnnestub"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [12, 13, 14, 15, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Varukoopiate kontrollimine võrdluses"
@@ -5615,70 +5328,6 @@
             {
               "text": "Veeam, \"Data Protection Trends Report - BC/DR Trends,\" 2024. \"Ainult 13% organisatsioonidest kasutab orkestreeritud töövooge oma katastroofirestauratsiooniprotsesside osana.\"",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam SureBackup kontrollib automaatselt varukoopia taastatavust, käivitades virtuaalmasinaid isoleeritud Virtual Lab keskkonnas.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Veeam teeb varundamise ajal CRC-kontrolli ja kasutab SureBackupi automaatseks terviklikkuse valideerimiseks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik valideerib andmete terviklikkust automaatselt oma Atlase failisüsteemi kaudu, kõigil salvestatud andmetel on sisseehitatud kontrollsummad.",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault teeb CRC-valideerimist kliendi, Backup Gateway ja meediakirjutaja etappides andmete riknemise tuvastamiseks.",
-              "url": "https://documentation.commvault.com/saas/cyclic_redundancy_check_crc_validation.html"
-            },
-            {
-              "text": "Druva kontrollib varukoopia terviklikkust, võrreldes allalaaditud failide kontrollsummasid pilves hoitud versioonidega.",
-              "url": "https://help.druva.com/en/articles/8513279-verify-the-integrity-of-the-downloaded-data"
-            },
-            {
-              "text": "Veeam ONE pakub reaalajas teavitamist e-kirja, SNMP-püüniste ja webhook-teavituste kaudu varundussündmuste kohta.",
-              "url": "https://helpcenter.veeam.com/docs/one/monitor/about_monitoring.html"
-            },
-            {
-              "text": "Rubrik pakub reaalajas teavitamist oma Security Cloud platvormi kaudu SIEM-integratsiooni ja webhook-teavitustega.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/monitoring_and_reporting.html"
-            },
-            {
-              "text": "Commvault toetab teavitamist webhooki, e-kirja ja SNMP-püüniste kaudu ning integratsioone Splunki, Teamsi ja Slackiga.",
-              "url": "https://documentation.commvault.com/saas/webhook.html"
-            },
-            {
-              "text": "Druva Events API ekspordib varundus- ja turvasündmusi CEF/Syslog-vormingutes SIEM-i sisselugemiseks ning pakub webhook-integratsioone.",
-              "url": "https://docs.druva.com/001_inSync_Cloud/Cloud/inSync_APIs/Events_API_to_export_inSync_events/050_Export_inSync_events_to_a_SIEM_tool"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendi täieliku kontrolliga infrastruktuuri üle.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), millel on integreeritud arvutus, salvestus ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahutatuna, mitte kliendi enda käitatavates serverites.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Rubrik Live Mount ühendab varukoopia hetktõmmised töötavate virtuaalmasinate või failijagudena testimiseks ja taastamiseks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery käivitab virtuaalmasinad otse varukoopiast NFS-ekspordi kaudu testimiseks ja taastamiseks.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore käivitab VMware virtuaalmasinad otse varukoopiast Druva pilves.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
             }
           ]
         },
@@ -5731,27 +5380,20 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Kõik need kopeerivad andmeid pilvede vahel ja saadavad ainult muudatused. Zerto ja Veeam saavad replitseerida pidevalt; Rediacc taastab viimase ajastatud hetktõmmise mis tahes Linuxi masinal.",
+          "description": "Kõik need suudavad andmeid pilvede vahel kopeerida, Druva väljaannetega Enterprise ja Elite, ning saata ainult muudatused. Zerto ja Veeam saavad replitseerida pidevalt, Veeam VMware'i; Rediacc taastab viimase ajastatud hetktõmmise toetatud distributsiooniga Linuxi serveris.",
           "features": [
             {
-              "name": "Ristpilve replikatsioon",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [4, 5, 6, 0]
+              "name": "Ristpilve replikatsioon"
             },
             {
-              "name": "Saadab ainult muudatused",
-              "values": ["check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 0]
+              "name": "Saadab ainult muudatused"
             },
             {
               "name": "Pidev replikatsioon, sekundivanune koopia",
-              "values": ["check", "check", "cross", "Ajastatud hetktõmmised"],
-              "refs": [13, 12, 9, 0]
+              "rediacc": "Ajastatud hetktõmmised"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "cross", "rediacc"],
-              "refs": [10, 11, 14, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Taastumine teises pilves"
@@ -5860,50 +5502,6 @@
             {
               "text": "Splunk & Oxford Economics, \"The Hidden Costs of Downtime,\" 2024. \"Seisakuaja kogukulud Global 2000 ettevõtetele on 400 miljardit dollarit aastas ehk 9% kasumist, kui digitaalkeskkonnad ootamatult ebaõnnestuvad.\"",
               "url": "https://www.splunk.com/en_us/newsroom/press-releases/2024/conf24-splunk-report-shows-downtime-costs-global-2000-companies-400-billion-annually.html"
-            },
-            {
-              "text": "Veeam toetab ristpilve varundamist ja replikatsiooni VMware, Hyper-V, AWS, Azure ja Google Cloudi vahel.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto replitseerib töökoormusi VMware, Hyper-V, AWS, Azure, IBM Cloudi ja 350+ pilveteenuse pakkuja vahel.",
-              "url": "https://www.zerto.com/solutions/use-cases/cloud/hybrid-cloud-and-multi-cloud/"
-            },
-            {
-              "text": "Druva pakub ristpilve katastroofist taastumist, salvestades varuandmeid AWS-i ja Azure üle ühe konsooli.",
-              "url": "https://www.druva.com/solutions/accelerate-protect-cloud-projects"
-            },
-            {
-              "text": "Veeam kasutab inkrementaalset varundamist Changed Block Tracking (CBT) abil, et edastada ainult muutunud andmeplokke.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRA-d replitseerivad pidevalt ainult muutunud andmeplokke hüperviisoris peaaegu sünkroonse kiirlusega.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Druva kasutab inkrementaalset-igavest varundamist globaalse muutuva bloki deduplikatsiooni abil, saavutades kuni 90% ribalaiuse kokkuhoiu.",
-              "url": "https://help.druva.com/en/articles/12158018-first-backup-vs-incremental-backups"
-            },
-            {
-              "text": "Veeam Backup & Replication on juurutatud kohapeal Windows Serveris, kus kliendil on täielik kontroll infrastruktuuri üle.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zerto on juurutatud kohapeal Zerto Virtual Manageri ja hostipõhiste Virtual Replication Appliance'idega.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto pidev replikatsioon annab sekundivanuseid taastepunkte (RPO alla 10 sekundi).",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam continuous data protection replitseerib virtuaalmasinaid pidevalt, andes sekundivanuseid taastepunkte.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahutatuna, mitte kliendi enda käitatavates serverites.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -5938,7 +5536,7 @@
               "rediacc": "Taastamine teises asukohas ühe käsuga"
             },
             {
-              "traditional": "Andmete väljaviimise tasud (0,09 $/GB S3-st internetti) igal täielikul koopial",
+              "traditional": "Andmete väljaviimise tasud (umbes {{s3Egress}}/GB S3-st internetti USA ja ELi piirkondades) igal täielikul koopial",
               "rediacc": "Asukohast lahkuvad ainult muutunud lahtrid, seega tasu järgib muutust, mitte suurust"
             }
           ],
@@ -5953,32 +5551,6 @@
           "primaryCta": "Loo tasuta konto",
           "description": "Tee esimene turvateate kontroll. Loo tasuta konto.",
           "title": "Kontrolli töötavaid rakendusi järgmise turvateate vastu"
-        },
-        "comparison": {
-          "title": "Pidevad kontrollid võrdluses",
-          "description": "Klastriskanner kontrollib, mis töötab, ja pentestiplatvorm proovib rünnata. Rediacc kontrollib töötavaid konteinereid kureeritud turvateadete vastu, sinu enda ajakava järgi.",
-          "capabilityLabel": "Võimekus",
-          "features": [
-            {
-              "name": "Töötab ilma, et inimene seda käivitaks",
-              "values": ["check", "check", "Sinu enda ajastajast"],
-              "refs": [3, 5, 0]
-            },
-            {
-              "name": "Kontrollib töökoormusi, mis praegu töötavad",
-              "values": ["check", "check", "rediacc"],
-              "refs": [2, 6, 0]
-            },
-            {
-              "name": "Tõestab, et nõrkust saab ära kasutada",
-              "values": [
-                "cross",
-                "check",
-                "Kirjutuskaitstud sond iga turvateate kohta, rünnakut pole"
-              ],
-              "refs": [2, 4, 0]
-            }
-          ]
         },
         "hero": {
           "title": "Kontrolli iga rakendust uute turvateadete vastu, mitte kord aastas",
@@ -6009,7 +5581,7 @@
         },
         "label": "Ajastatud turvateadete kontrollid",
         "mechanism": {
-          "note": "Rediacc kureerib turvateateid OSV andmebaasist ja CISA Known Exploited Vulnerabilities (KEV) loendist. Iga kontroll võrdleb töötavate konteinerite kasutatavaid versioone ühe turvateatega. Leid avab vestluse koos pakutud parandusega ning parandus ootab inimese heakskiitu."
+          "note": "Rediacc kureerib turvateateid OSV andmebaasist ja CISA Known Exploited Vulnerabilities (KEV) loendist. Iga kontroll võrdleb töötavate konteinerite kasutatavaid versioone ühe turvateatega. Avaldatud turvateade avab juhtumi. Üks klõps käivitab juhtumi vestluses tehisintellekti ja iga muudatus ootab inimese heakskiitu."
         },
         "meta": {
           "description": "Kontrolli iga töötavat konteinerit allkirjastatud turvateadete vastu, mis tahes ajakava järgi. Tee tootmisest fork turvaliseks testimiskoopiaks.",
@@ -6060,26 +5632,6 @@
             {
               "text": "Qualys, \"TruRisk Research Report,\" 2023. \"Keskmiselt paigatakse relvastatud haavatavused 30,6 päeva jooksul, kuid keskmiselt ainult 57,7% juhtudest.\"",
               "url": "https://www.qualys.com/forms/tru-research-report"
-            },
-            {
-              "text": "Trivy Operator kasutab Trivyt Kubernetese klastri pidevaks skaneerimiseks turvaprobleemide leidmiseks.",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Trivy Operator jälgib Kubernetest olekumuutuste suhtes ja käivitab turvaskaneeringud automaatselt, näiteks uue Podi loomisel.",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "NodeZero liigub võrgus edasi, aheldades nõrkusi nagu ründaja, ja kasutab neid seejärel turvaliselt ära.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero pentestid saab ajastada iga päev toimima pideva riskihinnangu jaoks.",
-              "url": "https://horizon3.ai/nodezero/"
-            },
-            {
-              "text": "NodeZero liigub võrgus ilma skriptideta, testides selles töötavaid süsteeme.",
-              "url": "https://horizon3.ai/nodezero/"
             }
           ]
         },
@@ -6093,8 +5645,8 @@
             "body": "Esmalt kontrollitakse allkirja, siis vaatab kirjutuskaitstud sond versioone, seadeid ja avatust. Sond ei ründa midagi."
           },
           "scanner": {
-            "heading": "Iga leid avab juhtumi koos ülevaatamiseks mõeldud parandusega",
-            "body": "Juhtumi vestluses pakub tehisintellekt parandust. Töötavas rakenduses ei muutu midagi, kuni inimene selle heaks kiidab."
+            "heading": "Iga turvateade avab juhtumi, mille kallal töötada",
+            "body": "Üks klõps käivitab juhtumi vestluses tehisintellekti. Töötavas rakenduses ei muutu midagi, kuni inimene selle heaks kiidab."
           }
         },
         "techDiff": {
@@ -6123,7 +5675,7 @@
         }
       },
       "dataSovereignty": {
-        "blurb": "Teie serverid, teie võtmed, teie jurisdiktsioon.",
+        "blurb": "Sinu valitud serverid, sinu käes olevad võtmed.",
         "bottomCta": {
           "command": "rdc config show",
           "primaryCta": "Loo tasuta konto",
@@ -6132,26 +5684,17 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Suveräänne piirkond hoiab andmed Euroopas. ELi operaator kõrvaldab USA emaettevõtte. Rediacc töötab sinu valitud serverites ja hoiab võtmed sinu käes.",
+          "description": "Suveräänne piirkond hoiab andmed Euroopas. Euroopa emaettevõttega operaator kõrvaldab USA emaettevõtte. Rediacc hoiab võtmed sinu käes; selle majutatud teenused töötavad Cloudflare'is, mis on USA ettevõte, välja arvatud juhul, kui käitad kontoteenust ise.",
           "features": [
             {
-              "name": "Operaator ilma USA emaettevõtteta",
-              "values": ["cross", "check", "rediacc"],
-              "refs": [5, 4, 0]
+              "name": "Operaator ilma USA emaettevõtteta"
             },
             {
               "name": "Kus andmeid hoitakse",
-              "values": [
-                "AWS-i andmekeskused ELis",
-                "Keepiti ELi andmekeskused",
-                "Sinu valitud serverid"
-              ],
-              "refs": [7, 6, 0]
+              "rediacc": "Sinu valitud serverid; majutatud varukoopiad ja sätted ELis Cloudflare'is"
             },
             {
-              "name": "Varundab SaaS-rakendusi (Microsoft 365, Salesforce)",
-              "values": ["cross", "check", "cross"],
-              "refs": [7, 8, 0]
+              "name": "Varundab SaaS-rakendusi (Microsoft 365, Salesforce)"
             }
           ],
           "title": "Suveräänsuse võrdlus"
@@ -6164,7 +5707,7 @@
           "steps": [
             {
               "title": "Hostib",
-              "description": "Käita seda kohalikes serverites, ELi pilves või mõlemas: üks käsk valmistab ette SSH kaudu ühendatud Linuxi serveri. Rediacc on Eesti ettevõte ilma USA emaettevõtte ja USA juhtpaneelita.",
+              "description": "Käita seda kohalikes serverites, ELi pilves või mõlemas: üks käsk valmistab ette SSH kaudu ühendatud Linuxi serveri. Rediacc on ELi ettevõte. Ei taha ühtegi USA teenusepakkujat? Käita kontoteenust ise, igas paketis.",
               "icon": "server",
               "command": "rdc machine setup fra-1"
             },
@@ -6185,12 +5728,12 @@
         },
         "label": "Andmesuveräänsus",
         "mechanism": {
-          "note": "Iga hoidla võti jääb sinu konfiguratsiooni, mitte Rediacci serveritesse, ja varundushoidla näeb ainult krüpteeritud andmeid. Kes tohib konfiguratsiooni avada, seda haldab portaali leht Members."
+          "note": "Iga hoidla võti jääb sinu konfiguratsiooni, mitte Rediacci serveritesse, seega saab varundushoidla ainult krüpteeritud andmeid. Kes tohib konfiguratsiooni avada, seda haldab portaali leht Members."
         },
         "meta": {
-          "description": "Majutad ise, hoiad võtmeid ise. CLOUD Act immuunsus arhitektuuri tasemel, mitte sertifikaadiga. Kliendihaldusega võtmed ja isehostitav varukoopia.",
-          "keywords": "andmesuveräänsus, CLOUD Act-i immuunsus, kliendi hallatavad võtmed, GDPR Schrems II, EL-i andmemäärus, ise hostitud, suveräänne varukoopia, SecNumCloud, DORA",
-          "title": "Andmesuveräänsus: arhitektuurist tulenev kontroll"
+          "description": "Käita rakendusi valitud serverites ja hoia võtmeid. ELi ettevõte: varukoopiad ja sätted on krüptitult hoiul ELis või sinu enda kontoserveris.",
+          "keywords": "andmesuveräänsus, kliendi hallatavad võtmed, GDPR Schrems II, EL-i andmemäärus, ise hostitud, ise hostitud kontoserver, suveräänne varukoopia, SecNumCloud, DORA",
+          "title": "Andmesuveräänsus: sinu serverid, sinu võtmed, ELi ettevõte"
         },
         "problem": {
           "description": "USA-le kuuluv pilv peab täitma USA kohtumäärusi isegi Euroopas hoitavate andmete puhul. See on CLOUD Act, 2018. aasta USA seadus. Leping ei saa seadust tühistada, seega pole küsimus selles, kas teenusepakkuja andmed välja annaks, vaid selles, kas teda saab selleks sundida.",
@@ -6260,41 +5803,25 @@
             {
               "text": "Euroopa Komisjon, \"Komisjon edendab pilvesuveräänsust strateegiliste hangete kaudu\", 17. aprill 2026. Cloud III 180 miljoni euro hange anti Post Telecom + OVHcloud + CleverCloud, STACKIT, Scaleway ja Proximus + S3NS + Clarence + Mistral AI-le. Null USA peakorteriga peaettevõtjat.",
               "url": "https://commission.europa.eu/news-and-media/news/commission-advances-cloud-sovereignty-through-strategic-procurement-2026-04-17_en"
-            },
-            {
-              "text": "Keepit A/S, Kopenhaagen. Ainult SaaS-i varundus Microsoft 365, Salesforce'i ja Google Workspace'i jaoks. ELis asutatud, USA emaettevõtet pole. Isemajutatud ega kohapealseid töökoormusi ei varunda.",
-              "url": "https://keepit.com"
-            },
-            {
-              "text": "AWS European Sovereign Cloud, üldiselt saadaval 15. jaanuarist 2026: ELis asuv pilveinfrastruktuur, mida käitavad neli Saksa GmbH-d. USA peakontoriga emaettevõte (Amazon.com Inc.) allub endiselt CLOUD Actile.",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit andmete asukoha poliitika: kliendiandmeid hoitakse ainult ELi andmekeskustes (Frankfurt, Amsterdam, Kopenhaagen). Ainult SaaS-i mudel, kus operaator ja hoidla on mõlemad ELis.",
-              "url": "https://www.keepit.com/trust/"
-            },
-            {
-              "text": "AWS European Sovereign Cloud töötab ELis asuval pilveinfrastruktuuril.",
-              "url": "https://aws.amazon.com/government-education/european-sovereign-cloud/"
-            },
-            {
-              "text": "Keepit A/S, Kopenhaagen. SaaS-varundus Microsoft 365, Salesforce'i ja Google Workspace'i jaoks.",
-              "url": "https://keepit.com"
             }
           ]
         },
         "rows": {
           "keys": {
-            "heading": "Rediaccil pole võtit, mis sinu andmed avab",
-            "body": "Hoidla võti tehakse sinu poolel ja hoitakse sinu konfiguratsioonis, mitte Rediacci serverites. Seega pole Rediaccil midagi, millega sinu hoidlaid avada."
+            "heading": "Rediaccil pole võtit, mis sinu hoidlad avab",
+            "body": "Hoidla võti tehakse sinu poolel ja hoitakse sinu konfiguratsioonis, mitte Rediacci serverites. Üks asi jääb sellest välja: konto andmed (nimed, e-posti aadressid, masinate nimed, auditilogi), mis on Cloudflare'is loetavad."
           },
           "host": {
             "heading": "Tööta kohalikes serverites, ELi pilves või mõlemas",
             "body": "Sinu rakendused ja nende andmed töötavad masinatel, mille sa lisad, nii et nende asukoht on sinu valik: serverid sinu enda asukohas, ELi pilvepiirkond või mõlemad. Jagatud salvestuse korral mitmel sinu masinal asuvad andmete koopiad rohkem kui ühel neist, nii et rikkis masin ei vii andmeid endaga kaasa."
           },
           "prove": {
-            "heading": "Sinu konfiguratsioon jääb valitud piirkonda",
-            "body": "Sinu kontoga sünkroonitud konfiguratsiooni puhul näitab üks käsk andmepiirkonda, kus seda hoitakse, näiteks EU. Piirkond valitakse registreerumisel ja see ei muutu."
+            "heading": "Varukoopiad ja sätted on krüptitult hoiul ELis",
+            "body": "ELi piirkonna puhul hoitakse sinu varukoopiaid ja sätteid ELis Cloudflare'is, mis on USA ettevõte, krüptituna võtmetega, mis on ainult sinu käes. Piirkond valitakse registreerumisel ja see ei muutu; üks käsk näitab seda sinu konfiguratsiooni kohta. Iga regiooni telemeetria ja Aasia ja Vaikse ookeani piirkonna e-post liiguvad läbi ELi."
+          },
+          "account": {
+            "heading": "Käita kontoserverit ise",
+            "body": "Ei taha ühtegi USA teenusepakkujat? Üks käsk paigaldab kontoteenuse, selle portaali ja varundushoidla sinu enda serverisse, igas kontoga paketis. Rediacc allkirjastab selle sertifikaadi, mis kehtib kuni 30 päeva paketis Free, 120 paketis Professional, 180 paketis Business ja 365 paketis Enterprise. Kui sertifikaat aegub, ootab uus töö, kuni see on uuendatud. Töötavad rakendused jätkavad tööd."
           }
         },
         "techDiff": {
@@ -6304,7 +5831,7 @@
           "rows": [
             {
               "traditional": "Teenusepakkuja USA jurisdiktsiooni all olenemata sellest, kus šifreeritud tekst asub",
-              "rediacc": "Eesti operaator ilma USA emaettevõtteta"
+              "rediacc": "ELi ettevõte. Selle majutatud salvestus asub ELis Cloudflare'is, mis on USA ettevõte, või sa käitad kontoteenust ise"
             },
             {
               "traditional": "Müüja hallatav KMS: teenusepakkuja saab õigusliku nõudmise korral lihtteksti materiaalseks muuta",
@@ -6337,44 +5864,24 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Kõik need krüpteerivad andmeid puhkeolekus ja edastamisel. Erinevus on selles, kus võtmed asuvad.",
+          "description": "Kõik need suudavad krüpteerida andmeid puhkeolekus ja edastamisel. Erinevus on selles, kus võtmed asuvad.",
           "features": [
             {
               "name": "Kus kliendi hoitavad võtmed asuvad",
-              "values": [
-                "Väline võtmeteenus",
-                "Väline võtmeteenus",
-                "Väline võtmeteenus",
-                "Sinu AWS-i võtmeteenus",
-                "Sinu konfiguratsioonifail"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Sinu konfiguratsioonifail"
             },
             {
               "name": "Võtme vahetus",
-              "values": [
-                "Võtmeteenuse kaudu",
-                "Võtmeteenuse kaudu",
-                "check",
-                "check",
-                "Konfiguratsioonivõti, käsuga"
-              ],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "Ainult võrgukonfiguratsiooni võti, mitte ketaste oma"
             },
             {
-              "name": "Krüpteerimine puhkeolekus",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Krüpteerimine puhkeolekus"
             },
             {
-              "name": "Krüpteerimine edastamisel",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "Krüpteerimine edastamisel"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [19, 20, 21, 22, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Krüpteerimiskontrolli võrdlus"
@@ -6395,7 +5902,7 @@
             },
             {
               "title": "Krüpteeri",
-              "description": "Hoidla on LUKS-iga krüpteeritud kettapilt (LUKS on Linuxi standardne kettakrüpteering) ja varukoopiad lahkuvad šifreeritult. Üks erand: Cephis, mis on paljude masinate peale laiali jaotatud salvestussüsteem, seda kettakrüpteeringut salvestuskihis ei kasutata.",
+              "description": "Hoidla on LUKS-iga krüpteeritud kettapilt (LUKS on Linuxi standardne kettakrüpteering) ja varukoopiad lahkuvad šifreeritult.",
               "icon": "lock",
               "command": "rdc backup snapshot files"
             },
@@ -6477,86 +5984,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report 2024,\" July 2024. \"The global average cost of a data breach reached $4.88 million in 2024.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Veeam supports external KMS integration for encryption key management including AWS KMS and Azure Key Vault.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports customer-managed encryption keys via external KMS integration including KMIP-compatible servers.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault integrates with AWS KMS, Azure Key Vault, HashiCorp Vault, and KMIP-compatible key management servers.",
-              "url": "https://documentation.commvault.com/v11/software/third_party_key_management.html"
-            },
-            {
-              "text": "Druva Enterprise Key Management (BYOK) lets customers use their own AWS KMS keys to encrypt backup data.",
-              "url": "https://docs.druva.com/Endpoints/030_Set_up_inSync_for_Endpoints/Configure_Enterprise_Key_Management_for_Endpoints/Enterprise_Key_Management_for_Endpoints"
-            },
-            {
-              "text": "Veeam supports encryption key rotation through KMS integration for compliance with security policies.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/kms.html"
-            },
-            {
-              "text": "Rubrik supports encryption key rotation through its KMS integration for enterprise key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/adding_a_key_management_server.html"
-            },
-            {
-              "text": "Commvault supports automated encryption key rotation via the Rotate Encryption Master Keys workflow with configurable intervals.",
-              "url": "https://documentation.commvault.com/v11/software/rotating_master_key_for_storage_policy_copy.html"
-            },
-            {
-              "text": "Druva supports both cloud encryption key and customer-managed AWS KMS key rotation for security compliance.",
-              "url": "https://help.druva.com/en/articles/11991131-manage-encryption"
-            },
-            {
-              "text": "Veeam encrypts backup data at rest using AES-256 encryption with hardware acceleration support.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data at rest using AES-256 encryption with software or hardware-based key management.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault supports AES-256 encryption at rest with hardware-accelerated AES-NI support for backup data.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/supported_algorithms_for_software_encryption.html"
-            },
-            {
-              "text": "Druva encrypts all data at rest with AES-256 using unique per-customer Data Encryption Keys.",
-              "url": "https://help.druva.com/en/articles/10021963-how-druva-encrypts-data-for-insync-m365-and-phoenix-workloads"
-            },
-            {
-              "text": "Veeam encrypts all data in transit using TLS for network traffic between backup components.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/data_encryption.html"
-            },
-            {
-              "text": "Rubrik encrypts all data in transit using TLS 1.2+ between cluster nodes and remote targets.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/data_encryption.html"
-            },
-            {
-              "text": "Commvault encrypts network traffic in transit using mutual TLS 1.3 with AES_256_GCM_SHA384 cipher suite.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/enabling_encryption_in_commcell.html"
-            },
-            {
-              "text": "Druva encrypts all data in transit with TLS 1.2 (256-bit) between customer environment and Druva Cloud.",
-              "url": "https://help.druva.com/en/articles/8651817-security-and-certification-faqs"
-            },
-            {
-              "text": "Veeam Backup & Replication is deployed on-premises on Windows Server with full customer control over infrastructure.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik is deployed as on-premises appliances (r6000 series) with integrated compute, storage, and software.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault supports fully self-hosted on-premises deployments with CommServe, MediaAgent, and Access Node components.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahus, mitte serverites, mida klient ise käitab.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -6612,31 +6039,17 @@
           "description": "Arendusplatvormid kopeerivad koodi ja ehitavad ülejäänu. Andmebaasitööriistad kopeerivad andmed. Rediacc forgib kogu hoidla, rakenduse ja andmebaasi koos, ühest hetktõmmisest.",
           "features": [
             {
-              "name": "Kopeerib rakenduse",
-              "values": ["check", "check", "check", "cross", "cross", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "Kopeerib rakenduse"
             },
             {
-              "name": "Kopeerib andmebaasi koos andmetega",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 5, 6, 0]
+              "name": "Kopeerib andmebaasi koos andmetega"
             },
             {
               "name": "Aeg valmis koopiani",
-              "values": [
-                "Kiirem eelehitustega",
-                "Alla minuti eelehitustega",
-                "Sekundid",
-                "Minutid",
-                "Umbes 1 s",
-                "Umbes 12 s, rakenduse käivitus kaasa arvatud"
-              ],
-              "refs": [7, 8, 9, 10, 11, 0]
+              "rediacc": "Umbes 12 s ühe väikese rakenduse (2 GB) jaoks, ühes salvestatud käivituses"
             },
             {
-              "name": "Tootmisega identsed andmed",
-              "values": ["cross", "cross", "cross", "check", "check", "rediacc"],
-              "refs": [2, 3, 4, 12, 13, 0]
+              "name": "Tootmisega identsed andmed"
             }
           ],
           "title": "Klooni kogu komplekt, mitte ainult kood"
@@ -6718,54 +6131,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report,\" 2024. \"Sixty-nine percent of developers are losing eight hours or more per week to inefficiencies.\" \"For an organization with 500 developers, losing 8 hours per week costs roughly $6.9 million over the course of a year.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "GitHub Codespaces loob pühendatud VM-i ja kloonib hoidla arenduskonteinerisse kohese pilvearenduse jaoks.",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Coderi mallid on Terraformiga defineeritud plaanid identsete, korratavate arendustööruumide loomiseks.",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Vercel preview deployments loovad iga push'i või PR-i jaoks unikaalse töötava URL-i eraldatud esiotsa ülevaatuseks.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Delphix Virtual Databases (VDB-d) on hetktõmmistest tehtud täielikud lugemis-kirjutamiskoopiad, mis vajavad vaid murdosa traditsioonilisest salvestusruumist.",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neoni harud on copy-on-write kloonid, mis jagavad lähteharuga lehti seni, kuni kirjutamised lahknevad.",
-              "url": "https://neon.com/docs/introduction/branching"
-            },
-            {
-              "text": "Codespaces prebuilds koostavad lähtekoodi, laiendused ja sõltuvused eelnevalt, et codespace'i loomine oleks oluliselt kiirem.",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coder prebuilt workspaces hoiavad kasutusvalmis kogumit, mis lühendab loomisaega kuni 20 minutilt alla minuti.",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercel juurutab oma ülemaailmsesse servavõrku, nii et rakendused lähevad koodi push'imisest mõne sekundi jooksul tööle.",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Delphix VDB provisioneerimine lõpeb minutitega, mitte tundide või päevadega nagu traditsiooniliste andmebaasikoopiate puhul.",
-              "url": "https://cd.delphix.com/docs/latest/virtual-database-vdb-management"
-            },
-            {
-              "text": "Neoni haru loomine võtab andmebaasi suurusest olenemata umbes 1 sekundi.",
-              "url": "https://neon.com/docs/get-started/workflow-primer"
-            },
-            {
-              "text": "Delphix loob tootmisandmete allikatest täielikke lugemis-kirjutamiskoopiaid rakenduse-, tehisintellekti- ja masinõppemeeskondadele.",
-              "url": "https://cd.delphix.com/docs/latest/overview"
-            },
-            {
-              "text": "Neoni harud sisaldavad vaikimisi kõiki lähteandmeid, andes kohe tootmisega identseid koopiaid.",
-              "url": "https://neon.com/docs/introduction/branching"
             }
           ]
         },
@@ -6817,7 +6182,6 @@
               "rediacc": "Salvestuskihi koopia: fork jagab originaali plokke"
             },
             {
-              "traditional": "AWS EBS-i hetktõmmis: aeglased esimesed lugemised, kuni andmed on soojendatud",
               "rediacc": "Lugemised tulevad samalt kohalikult kettalt, soojendusfaasita"
             },
             {
@@ -6847,32 +6211,25 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Veeam ja Zerto testivad taastet isoleeritud koopiatel, ajakava alusel, aruannetega. Rediacc teeb harjutuse ühe käsuna, mille ajastad ise.",
+          "description": "Veeam ja Zerto testivad taastet isoleeritud koopiatel ja koostavad selle kohta aruandeid ning Veeam käivitab teste ka ajakava alusel. Rediacc teeb harjutuse ühe käsuna, mille ajastad ise.",
           "features": [
             {
               "name": "Testi taastet isoleeritud koopial",
-              "values": ["check", "check", "rediacc"],
-              "refs": [3, 2, 0]
+              "rediacc": "Eraldi koopia, selle väljaminevat liiklust ei blokeerita"
             },
             {
               "name": "Sisseehitatud ajastatud testid",
-              "values": ["check", "check", "Cronist või CI-st"],
-              "refs": [11, 10, 0]
+              "rediacc": "Cronist või CI-st"
             },
             {
               "name": "Taastearuanded audititeks",
-              "values": ["check", "check", "Läbitud või mitte teenuse kaupa"],
-              "refs": [4, 5, 0]
+              "rediacc": "Aruannet pole, tulemus läbitud või mitte rakenduse kaupa"
             },
             {
-              "name": "Testimine pilvede vahel",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "Testimine pilvede vahel"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "KT-testimistööriistad võrdluses"
@@ -6969,46 +6326,6 @@
             {
               "text": "Veeam, “2024 Data Protection Trends Report: BC/DR Trends,” 2024. “Ainult 13% organisatsioonidest kasutab orkesteeritud töövoogu oma katastroofitaaste protsesside osana.” “Ainult 58% serveritest täitis oma taastamise SLA-d viimase suuremahulise rünnaku ajal.” “Ainult 32% organisatsioonidest usub, et suudab terve ärinädala jooksul taastada 50 töökoormust.”",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Zerto test failoverid jooksutavad replika VM-e ajutistel ketastel eraldatud võrgutes, tootmist mõjutamata.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Veeam SureBackup käivitab automatiseeritud taastamiskontrolli eraldatud Virtual Labis, tootmist mõjutamata.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Veeam ONE Reporter genereerib üksikasjalikke DR-valmiduse ja vastavuse aruandeid auditiks ja juhtimiseks.",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Zerto genereerib pärast iga tõrkesiirde testi taastearuanded kuni 90 päeva ajalooliste andmetega SLA kinnitamiseks.",
-              "url": "https://help.zerto.com/bundle/Admin.VC.HTML/page/Recovery_Reports.htm"
-            },
-            {
-              "text": "Veeam SureBackup kontrollib pilvetöökoormuste, sealhulgas AWS-i ja Azure'i VM-ide, taastatavust isoleeritud testides.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Zerto toetab pilvedevahelisi testtõrkesiirdeid (kohapealsest Azure'i, AWS-ist Azure'i), kasutades isoleeritud võrkudes kraapimisketaste.",
-              "url": "https://help.zerto.com/bundle/Admin.Azure.HTML.10.0_U1/page/The_Test_Failover_Process.htm"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendil on infrastruktuuri üle täielik kontroll.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Zerto paigaldatakse kohapeal koos Zerto Virtual Manageriga ja hostipõhiste Virtual Replication Appliance'itega.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Zerto Orchestrator automatiseerib ajastatud tõrkesiirde teste ja genereerib vastavusaruandeid.",
-              "url": "https://www.zerto.com/the-platform/automated-disaster-recovery-testing/"
-            },
-            {
-              "text": "Veeam SureBackup tööd kontrollivad taastatavust automaatselt ja neid saab käitada ajakava alusel.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
             }
           ]
         },
@@ -7069,29 +6386,17 @@
           "features": [
             {
               "name": "Kustutamise blokeerib salvestus ise (muutumatu ehk WORM)",
-              "values": ["check", "check", "check", "check", "Selle asemel viivitatud kustutamine"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Selle asemel viivitatud kustutamine"
             },
             {
-              "name": "Testi taastet varukoopiast",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "Testi taastet varukoopiast"
             },
             {
               "name": "Aeg töötava taasteni",
-              "values": [
-                "Alla 5 min",
-                "Alla 5 min",
-                "Alla 5 min",
-                "Alla 5 min",
-                "63 s 4 GB jaoks Rediacci enda testis, enne rakenduste käivitumist"
-              ],
-              "refs": [11, 12, 13, 14, 0]
+              "rediacc": "Umbes 2 kuni 3 min 4 GB jaoks meie salvestatud testides, enne rakenduste käivitamist"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [15, 16, 17, 18, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Varukoopiate kaitsmine kustutamise eest"
@@ -7190,70 +6495,6 @@
             {
               "text": "Coveware, \"Quarterly Ransomware Report Q2 2022\", juuli 2022. \"2. kvartalis oli keskmine seisakuaeg 24 päeva, mis on 8% vähem kui 2022. aasta 1. kvartalis.\"",
               "url": "https://www.coveware.com/blog/2022/7/27/fewer-ransomware-victims-pay-as-medium-ransom-falls-in-q2-2022"
-            },
-            {
-              "text": "Veeam Hardened Repository pakub Linuxi-põhist muutumatut varukoopiasalvestust, kasutades XFS-i, kus muutumatuse lipp on seatud faili tasemel.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/hardened_repository.html"
-            },
-            {
-              "text": "Rubrik Atlas failisüsteem salvestab kõik varukoopia andmed patenteeritud ainult lisatavas muutumatus vormingus, mida ei saa muuta ega kustutada.",
-              "url": "https://www.rubrik.com/content/dam/rubrik/en/resources/white-paper/rwp-recovering-fast-from-ransomware-attacks.pdf"
-            },
-            {
-              "text": "Commvault toetab WORM-salvestuse lukku ja vastavuslukku kettaraamatukogudel muutumatute varukoopiate jaoks.",
-              "url": "https://documentation.commvault.com/2024e/software/configuring_worm_storage_mode_on_disk_libraries.html"
-            },
-            {
-              "text": "Druva SaaS-arhitektuur hoiab varukoopiaid õhkvahega ja muutumatus pilves, mis on kliendi keskkonnast lahutatud.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
-            },
-            {
-              "text": "Veeam Instant VM Recovery ühendab varukoopiad otse ESXi/Hyper-V hostidele peaaegu kohese VM-i taaste ja testimise jaoks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Live Mount ühendab varukoopia hetktõmmised koheselt töötavate VM-ide või failijagudena testimiseks ja taasteks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery käivitab VM-id otse varukoopiast NFS-ekspordi kaudu kohese testimise ja taaste jaoks.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore käivitab VMware'i VM-id otse varukoopia pilvest alla 5 minutiga koos live-migratsiooniga.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Instant VM Recovery võimaldab alla 5 minuti pikkust RTO-d, käivitades VM-id otse varukoopiafailidest.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery võimaldab alla 5 minuti pikkust taastet, ühendades VM-id otse muutumatutest hetktõmmistest.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery võimaldab alla 5 minuti pikkust RTO-d, ühendades VM-id varukoopiast taustal toimuva Storage vMotioniga.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore vähendab seisakut alla 5 minuti pikkuse VM-i taastega otse varukoopia pilvesalvestusest.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendil on infrastruktuuri üle täielik kontroll.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), mis ühendavad arvutusvõimsuse, salvestuse ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahus, mitte serverites, mida klient ise käitab.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7310,18 +6551,11 @@
           "features": [
             {
               "name": "Peatab või eemaldab tegevuseta keskkonnad ise",
-              "values": ["check", "check", "check", "Kustutatakse käsu või torujuhtme sammuga"],
-              "refs": [1, 3, 4, 0]
+              "rediacc": "Kustutatakse käsu või torujuhtme sammuga"
             },
             {
               "name": "Kus tegevuseta keskkond maksab raha",
-              "values": [
-                "GitHubi salvestus, kuni see olemas on",
-                "Sinu enda serverid",
-                "Railway majutatud platvorm",
-                "Sinu serverid: ketas muudatuste jaoks, kuni kustutatakse"
-              ],
-              "refs": [5, 2, 6, 0]
+              "rediacc": "Sinu serverid: ketas muudatuste jaoks kuni kustutamiseni, mälu töötamise ajal"
             }
           ],
           "title": "Maksmine tegevuseta seisvate keskkondade eest"
@@ -7393,34 +6627,6 @@
           },
           "title": "Alati-töötavad keskkonnad põletavad raha"
         },
-        "references": {
-          "items": [
-            {
-              "text": "Peatatud codespace'id kustutatakse automaatselt pärast seadistatavat säilitusaega (0-30 päeva, vaikimisi 30).",
-              "url": "https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces"
-            },
-            {
-              "text": "Coder on isemajutatud avatud lähtekoodiga (AGPL v3.0) platvorm, mida paigaldatakse privaatsetes andmekeskustes või pilveteenustes.",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Coderi autostop peatab tööruumi määratud arvu tundide järel ja dormancy (Premiumi funktsioon) kustutab tööruumid, mis jäävad pikaks ajaks kasutamata.",
-              "url": "https://coder.com/docs/user-guides/workspace-scheduling"
-            },
-            {
-              "text": "Railway PR-keskkonnad luuakse pull requesti avamisel ja kustutatakse kohe, kui see liidetakse või suletakse.",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "GitHub Codespaces arveldab arvutust aja eest, mil codespace on aktiivne, ja salvestust kettaruumi eest, mida codespace hõivab, kuni see olemas on.",
-              "url": "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"
-            },
-            {
-              "text": "Railway on majutatud platvorm: teenused, andmebaasid ja keskkonnad töötavad Railway projektides.",
-              "url": "https://docs.railway.com/services"
-            }
-          ]
-        },
         "rows": {
           "changes": {
             "heading": "Koopia võtab ketast ainult selle jaoks, mida ta muudab",
@@ -7477,28 +6683,17 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Need tööriistad taastavad terveid masinaid. Rediacc taastab terve hoidla, konteinerid, andmed ja sätted, ning ootab ära selle tervisekontrollid.",
+          "description": "Need tööriistad taastavad terveid masinaid ja ka väiksemaid osi, näiteks üksikuid faile. Rediacc taastab ühe rakenduse uue koopiana koos selle konteinerite, andmete ja sättefailidega; Rediaccis salvestatud saladused tuleb uuesti määrata. See suudab koopia käivitada ja ära oodata selle tervisekontrollid.",
           "features": [
             {
               "name": "Aeg töötava taasteni",
-              "values": [
-                "Alla 5 min",
-                "Alla 5 min",
-                "Alla 5 min",
-                "Alla 5 min",
-                "63 s 4 GB jaoks Rediacci enda testis, enne rakenduste käivitumist"
-              ],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Umbes 2 kuni 3 min 4 GB jaoks meie salvestatud testides, enne rakenduste käivitamist"
             },
             {
-              "name": "Taastamine mis tahes salvestatud hetkeni",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [7, 8, 9, 10, 0]
+              "name": "Taastamine mis tahes salvestatud hetkeni"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Taastamisvõimekuse võrdlus"
@@ -7532,7 +6727,7 @@
         },
         "label": "Kogu seadistuse taaste",
         "mechanism": {
-          "note": "Taaste toob kogu hoidla viimase hetktõmmise tagasi uue koopiana oma nimega, katkise kõrvale või teise masinasse, ja käivitab selle. Rediacci enda katastroofitaaste testis (oktoober 2026) tuli 4 GB hoidla varukoopiahoidlast värskesse serverisse tagasi 63 s-ga, enne rakenduste käivitumist."
+          "note": "Taaste toob kogu hoidla viimase hetktõmmise tagasi uue koopiana oma nimega, katkise kõrvale või teise masinasse, ja käivitab selle. Rediacci enda salvestatud testides (oktoober 2026) võttis 4 GB hoidla taastamine varukoopiahoidlast aega umbes 2 kuni 3 minutit, enne selle rakenduste käivitamist."
         },
         "meta": {
           "description": "Mitte ainult failid. Terved seadistused (serverid, konfiguratsioonid, andmebaasid) taastatud ja töötamas ühe käsuga.",
@@ -7597,54 +6792,6 @@
             {
               "text": "Veeam, \"Data Protection Trends Report - BC/DR Trends,\" 2024. \"Ainult 13% organisatsioonidest kasutab orkestreeritud töövooge oma katastroofirestauratsiooniprotsesside osana.\"",
               "url": "https://www.veeam.com/blog/bc-dr-trends-2024.html"
-            },
-            {
-              "text": "Veeam Instant VM Recovery võimaldab alla 5 minuti pikkust RTO-d, käivitades VM-id otse varukoopiafailidest.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery võimaldab alla 5 minuti pikkust taastet, ühendades VM-id otse muutumatutest hetktõmmistest.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery võimaldab alla 5 minuti pikkust RTO-d, ühendades VM-id varukoopiast taustal toimuva Storage vMotioniga.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore vähendab seisakut alla 5 minuti pikkuse VM-i taastega otse varukoopia pilvesalvestusest.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Veeam toetab VM-i põhiseid hetktõmmistel põhinevaid taastepunkte seadistatavate varundusajakavade ja pideva andmekaitsega.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrik pakub SLA-põhiseid hetktõmmiste poliitikaid seadistatava sagedusega üksikasjalikuks ajahetke taasteks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault toetab ajahetke taastet hetktõmmiste abil VM-ide, failiserverite, andmebaaside ja rakenduste jaoks.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva hoiab kuumi, soojasid ja külmi taastepunkte, mis võimaldavad VM-ide, andmebaaside ja SaaS-rakenduste ajahetke taastet.",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendil on infrastruktuuri üle täielik kontroll.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), mis ühendavad arvutusvõimsuse, salvestuse ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahus, mitte serverites, mida klient ise käitab.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -7701,13 +6848,11 @@
           "features": [
             {
               "name": "Keskkond pull requesti kohta, tehtud platvormi poolt",
-              "refs": [2, 3, 0],
-              "values": ["check", "check", "Tehtud torujuhtme sammuga"]
+              "rediacc": "Tehtud torujuhtme sammuga"
             },
             {
               "name": "Kus see töötab",
-              "refs": [4, 5, 0],
-              "values": ["Verceli võrk", "Railway platvorm", "Sinu enda serverid"]
+              "rediacc": "Sinu enda serverid"
             }
           ],
           "title": "Keskkond pull requesti kohta"
@@ -7788,22 +6933,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report\", 2024. \"69% arendajatest kaotab kaheksa tundi või rohkem nädalas ebaefektiivsuse tõttu.\" \"500 arendajaga organisatsioonile maksab 8 tunni nädalane kaotus ligikaudu 6,9 miljonit dollarit aastas.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Vercel preview deployments loovad iga push'i või PR-i jaoks unikaalse töötava URL-i eraldatud esiotsa ülevaatuseks.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railway PR-keskkonnad luuakse pull requesti avamisel ja kustutatakse kohe, kui see liidetakse või suletakse.",
-              "url": "https://docs.railway.com/guides/environments"
-            },
-            {
-              "text": "Vercel juurutab oma ülemaailmsesse servavõrku, nii et rakendused lähevad koodi push'imisest mõne sekundi jooksul tööle.",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railway on majutatud platvorm: teenused, andmebaasid ja keskkonnad töötavad Railway projektides.",
-              "url": "https://docs.railway.com/services"
             }
           ]
         },
@@ -7852,40 +6981,26 @@
           "command": "rdc cluster fork prod --to staging --tag staging",
           "primaryCta": "Loo tasuta konto",
           "description": "Forgi see, testi liikumist, seejärel migreeri päriselt. Loo tasuta konto.",
-          "title": "Anna klastrile väljapääs"
+          "title": "Anna klastrile tee uude masinasse"
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Varundustööriistad taastavad teise klastrisse. Cluster API liigutab klastri definitsiooni. RBD peegeldamine kopeerib köiteid. Rediacc forgib või liigutab klastreid, mida ta käitab, andmetega koos.",
+          "description": "Varundustööriistad taastavad teise klastrisse. Cluster API liigutab klastri kirjed. RBD peegeldamine kopeerib köiteid. Rediacc forgib klastreid, mida ta käitab, või liigutab neid ühe Ceph salvestuse piires, andmed kaasas, Enterprise-lepingu alusel.",
           "features": [
             {
               "name": "Töötab mis tahes Kubernetese klastriga",
-              "values": [
-                "check",
-                "check",
-                "Klastrid, mida see haldab",
-                "Ainult Ceph köited",
-                "Klastrid, mida Rediacc käitab"
-              ],
-              "refs": [2, 3, 8, 7, 0]
+              "rediacc": "Klastrid, mida Rediacc käitab"
             },
             {
               "name": "Viib üle terve klastri koos andmetega",
-              "values": [
-                "Seiskamine ja taastumine",
-                "Seiskamine ja taastumine",
-                "Ainult konfiguratsioon",
-                "cross",
-                "rediacc"
-              ],
-              "refs": [4, 5, 6, 0, 0]
+              "rediacc": "Ühel Ceph salvestusel, taaskäivitusega (Enterprise-leping)"
             }
           ],
           "title": "Liiguta töötav klaster koos andmetega"
         },
         "hero": {
           "title": "Forki või vii üle töötav Kubernetese klaster",
-          "line": "Forgi töötav Kubernetese klaster koos andmetega, samal ajal kui lähteklaster jätkab teenindamist, või liiguta see teise masinasse lühikese ümberlülitusega."
+          "line": "Forgi töötav Kubernetese klaster koos andmetega, samal ajal kui lähteklaster jätkab teenindamist, või liiguta see lühikese ümberlülitusega teise masinasse samal Ceph-salvestusel."
         },
         "howItWorks": {
           "steps": [
@@ -7903,32 +7018,31 @@
             },
             {
               "title": "Migreeri lühikese ümberlülitusega",
-              "description": "Rediacc kopeerib ette, kui klaster töötab, siis peatab selle, saadab lõpliku erinevuse ja käivitab uues masinas uuesti. Samal Ceph-salvestusel oli seisak 21,6 s, algusest lõpuni 53 kuni 56 s.",
+              "description": "Rediacc peatab klastri, ühendab selle köited uue masinaga ja käivitab klastri seal. Samal Ceph-salvestusel ei kopeerita midagi: seisak 21,6 s, algusest lõpuni 53 kuni 56 s.",
               "icon": "arrow-right-circle",
-              "command": "rdc cluster migrate prod --to ams-cluster"
+              "command": "rdc cluster migrate prod --to server-2"
             }
           ],
           "title": "Terve klaster on üks failikomplekt"
         },
         "label": "Kubernetese klastri liikuvus",
         "meta": {
-          "description": "Forki või vii üle töötav Kubernetese klaster, andmed kaasas, teise masinasse või andmekeskusesse. Lühike mõõdetud ümberlülitus. Ehitatud Ceph RBD ja k3s peale.",
-          "keywords": "kubernetese klastri migratsioon, klastri fork, ceph rbd, k3s, andmekeskuse liikuvus, kubernetese kaasaskantavus",
+          "description": "Forgi töötav Kubernetese klaster andmetega või vii see teise masinasse samal Ceph-salvestusel. Lühike mõõdetud ümberlülitus. Ehitatud Ceph RBD ja k3s peale.",
+          "keywords": "kubernetese klastri migratsioon, klastri fork, ceph rbd, k3s, kubernetese klastri teisaldamine, kubernetese kaasaskantavus",
           "title": "Forki või teisalda Kubernetese klaster | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes muutis rakendused kaasaskantavaks. Klaster ise ei ole. Andmed asuvad ühes andmekeskuses. Selle kolimine tähendab uuestiehitamise projekti: uued sõlmed, uus salvestus, varukoopiast taastamine, kõik uuesti testida. Seepärast enamik meeskondi ei koli kunagi.",
+          "description": "Kubernetes muutis rakendused kaasaskantavaks. Klaster ise ei ole. Selle andmed on seotud masinatega, millele see ehitati. Selle kolimine tähendab uuestiehitamise projekti: uued sõlmed, uus salvestus, varukoopiast taastamine, kõik uuesti testida. Seepärast enamik meeskondi ei koli kunagi.",
           "statCallouts": [
             {
-              "number": "0,09 $/GB",
-              "ref": 1,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "andmete edastamise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3 hinnad",
+              "text": "andmete edastamise eest Amazon S3-st internetti (esimesed 10 TB kuus, USA ja ELi piirkonnad; esimesed 100 GB on tasuta)"
             }
           ],
           "timeline": {
             "newLabel": "REDIACCIGA",
-            "newSteps": ["Eelne kopeerimine", "Lühike ümberlülitus", "Aktiivne"],
+            "newSteps": ["Peata klaster", "Ühenda köited uue masinaga", "Aktiivne"],
             "oldLabel": "VANA VIIS",
             "oldSteps": [
               {
@@ -7955,42 +7069,6 @@
           },
           "title": "Klaster jääb sinna, kuhu oled selle ehitanud"
         },
-        "references": {
-          "items": [
-            {
-              "text": "AWS, \"Amazon S3 Pricing - Data Transfer\", 2024. \"Andmeedastus Amazon S3-st internetti: $0,09 GB kohta esimese 10 TB/kuu eest.\"",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Velero varundab Kubernetese klastri ressursse ja püsivaid köiteid ning taastab need klastrisse.",
-              "url": "https://velero.io/docs/"
-            },
-            {
-              "text": "Kasten K10 pakub Kubernetese rakenduste, sealhulgas rakenduse andmete, varundamist ja taastet.",
-              "url": "https://docs.kasten.io/"
-            },
-            {
-              "text": "Velero klastri migratsioon taastab varukoopia uude klastrisse; töökoormused luuakse uuesti varukoopia punktist, mitte ei liigu töötavalt.",
-              "url": "https://velero.io/docs/main/migration-case/"
-            },
-            {
-              "text": "Kasten K10 migreerib rakendusi klastrite vahel, eksportides taastepunkti ja importides selle sihtklastrisse.",
-              "url": "https://docs.kasten.io/latest/usage/migration.html"
-            },
-            {
-              "text": "Cluster API clusterctl move viib Cluster API objektid (klastri definitsiooni) teise haldusklastrisse; see ei liiguta töökoormuse andmeid.",
-              "url": "https://cluster-api.sigs.k8s.io/clusterctl/commands/move"
-            },
-            {
-              "text": "Ceph RBD peegeldamine replitseerib plokiseadme kujutisi Ceph klastrite vahel; see hõlmab köiteid, mitte Kubernetese klastri olekut.",
-              "url": "https://docs.ceph.com/en/latest/rbd/rbd-mirroring/"
-            },
-            {
-              "text": "Cluster API haldab Kubernetese klastrite, mida see loob ja provisioneerib, elutsüklit.",
-              "url": "https://cluster-api.sigs.k8s.io/"
-            }
-          ]
-        },
         "proof": {
           "items": [
             {
@@ -8013,7 +7091,7 @@
         "rows": {
           "move": {
             "heading": "Klaster liigub kujutiste ühe kogumina",
-            "body": "Iga sõlm töötab kettakujutise failist ja iga köide on klastri salvestusel oma kettakujutis. Liiguta kogum ja rakendused, konfiguratsioon ning andmed tulevad kaasa."
+            "body": "Iga sõlm töötab kettakujutise failist ja iga köide on klastri salvestusel oma kettakujutis. Liiguta kogum teise masinasse samal salvestusel ja rakendused, konfiguratsioon ning andmed tulevad kaasa."
           },
           "fork": {
             "heading": "Forgi töötav klaster seda peatamata",
@@ -8098,13 +7176,10 @@
           "features": [
             {
               "name": "Taastamine teisele platvormile või pilve",
-              "values": ["check", "check", "check", "Mis tahes Linuxi masin"],
-              "refs": [3, 4, 5, 0]
+              "rediacc": "Linuxi serverid x86-64 peal, viis distributsiooni"
             },
             {
-              "name": "Teisendab VM-e hüperviisorite ja pilvede vahel",
-              "values": ["check", "check", "check", "cross"],
-              "refs": [6, 7, 8, 0]
+              "name": "Teisendab VM-e hüperviisorite ja pilvede vahel"
             }
           ],
           "title": "Migratsioonivalikud kõrvuti"
@@ -8152,10 +7227,9 @@
               "text": "ettevõtetest krüpteerib 80% või rohkem oma pilveandmetest"
             },
             {
-              "number": "0,09 $/GB",
-              "ref": 2,
+              "number": "{{s3Egress}}/GB",
               "source": "AWS S3 pricing",
-              "text": "andmete viimise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
+              "text": "andmete viimise eest Amazon S3-st internetti (esimesed 10 TB kuus, USA ja ELi piirkonnad; esimesed 100 GB on tasuta). Lahkuvatele klientidele loobub AWS taotluse korral sellest tasust"
             }
           ],
           "timeline": {
@@ -8196,34 +7270,6 @@
             {
               "text": "Thales, \"2025 Cloud Security Study\", läbi viinud S&P Global 451 Research, 2025. \"Ainult 8% organisatsioonidest krüpteerib 80% või rohkem oma pilveandmetest.\"",
               "url": "https://cpl.thalesgroup.com/about-us/newsroom/thales-2025-cloud-security-study-reveals-ai-tool-sprawl-security-gap"
-            },
-            {
-              "text": "AWS, \"Amazon S3 Pricing - Data Transfer\", 2024. \"Andmeedastus Amazon S3-st internetti: $0,09 GB kohta esimese 10 TB/kuu eest.\"",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam toetab platvormideülest taastet, sealhulgas VMware'ist Hyper-V-sse, füüsilisest virtuaalsesse ja pilvemigratsioone Instant Recovery kaudu.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik toetab platvormideülest Live Mounti ja eksporti VMware'i, Hyper-V, AWS-i ja Azure'i keskkondadesse.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault toetab hüperviisoriteülest taastet (VM-i teisendus) VMware'i, Hyper-V, AWS-i, Azure'i, GCP ja muude vahel.",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
-            },
-            {
-              "text": "Veeam Instant Recovery teisendab töökoormusi VMware'i, Hyper-V ja pilveplatvormide vahel osana taastest.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik ekspordib hetktõmmised ja ühendab need Live Mountiga VMware'i, Hyper-V, AWS-i ja Azure'i.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault hüperviisoriteülesed taastused teisendavad VM-e VMware'i, Hyper-V, AWS-i, Azure'i, GCP ja muude vahel.",
-              "url": "https://documentation.commvault.com/saas/cross_hypervisor_restores_vm_conversion.html"
             }
           ]
         },
@@ -8283,34 +7329,18 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Arendusplatvormid ehitavad keskkonna uuesti deklareeritud seadistusest. Rediacc kopeerib selle asemel töötava süsteemi: koodi, andmed, sätted ja teenused koos.",
+          "description": "Arendusplatvormid ehitavad keskkonna uuesti deklareeritud seadistusest. Rediacc kopeerib selle asemel töötava süsteemi ketta: koodi, andmed ja sättefailid koos, kuid mitte Rediaccis salvestatud saladusi.",
           "features": [
             {
               "name": "Kuidas keskkond tehakse",
-              "values": [
-                "Ehitatakse arenduskonteinerist",
-                "Ehitatakse mallist",
-                "Ehitatakse koodist",
-                "Ehitatakse koodist",
-                "Kopeeritakse töötavast süsteemist"
-              ],
-              "refs": [6, 2, 9, 10, 0]
+              "rediacc": "Kopeeritakse töötavast süsteemist"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["cross", "check", "cross", "cross", "rediacc"],
-              "refs": [0, 3, 0, 0, 0]
+              "name": "Töötab sinu enda serverites"
             },
             {
               "name": "Aeg valmis keskkonnani",
-              "values": [
-                "Kiirem eelehitustega",
-                "Alla minuti eelehitustega",
-                "Sekundid",
-                "Kohesed eelvaated",
-                "Umbes 12 s, rakenduse käivitus kaasa arvatud"
-              ],
-              "refs": [7, 8, 4, 5, 0]
+              "rediacc": "Umbes 12 s ühe väikese rakenduse (2 GB) jaoks, ühes salvestatud käivituses"
             }
           ],
           "title": "Koodi kloonimine vs. keskkonna kloonimine"
@@ -8391,42 +7421,6 @@
             {
               "text": "Atlassian, DX & Wakefield Research, \"State of Developer Experience Report\", 2024. \"69% arendajatest kaotab ebaefektiivsuse tõttu nädalas kaheksa tundi või rohkem.\"",
               "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2024"
-            },
-            {
-              "text": "Coder Terraform mallid saavad tööruumi infrastruktuuri osana provisioneerida mis tahes andmebaasimootori.",
-              "url": "https://coder.com/docs/admin/templates"
-            },
-            {
-              "text": "Coder on isemajutatud avatud lähtekoodiga (AGPL v3.0) platvorm, mida paigaldatakse privaatsetes andmekeskustes või pilveteenustes.",
-              "url": "https://coder.com/docs/about"
-            },
-            {
-              "text": "Vercel provisioneerib ressursse ja juurutab Smart CDN-i, mis viib rakendused tööle sekunditega.",
-              "url": "https://vercel.com/docs/deployments"
-            },
-            {
-              "text": "Railway pakub kohe eelvaateid automaatse seadistuse ning lähtekoodi muutumisel automaatse ehitamise ja pakendamisega.",
-              "url": "https://docs.railway.com/deployments/reference"
-            },
-            {
-              "text": "GitHub Codespaces loob iga codespace'i hoidla arenduskonteineri konfiguratsioonist.",
-              "url": "https://docs.github.com/en/codespaces/developing-in-codespaces/creating-a-codespace"
-            },
-            {
-              "text": "Codespaces prebuilds koostavad lähtekoodi, laiendused ja sõltuvused eelnevalt, et codespace'i loomine oleks oluliselt kiirem.",
-              "url": "https://docs.github.com/en/codespaces/prebuilding-your-codespaces/about-github-codespaces-prebuilds"
-            },
-            {
-              "text": "Coder prebuilt workspaces hoiavad kasutusvalmis kogumit, mis lühendab loomisaega kuni 20 minutilt alla minuti.",
-              "url": "https://coder.com/docs/admin/templates/extending-templates/prebuilt-workspaces"
-            },
-            {
-              "text": "Vercel ehitab eelvaate juurutuse koodist iga push'i korral harule või pull requestile.",
-              "url": "https://vercel.com/docs/deployments/preview-deployments"
-            },
-            {
-              "text": "Railway ehitab ja pakendab teenuse automaatselt, kui selle lähtekood muutub.",
-              "url": "https://docs.railway.com/deployments/reference"
             }
           ]
         },
@@ -8493,7 +7487,7 @@
         }
       },
       "rapidRecovery": {
-        "blurb": "Taasta enne rünnakut olnud seisu umbes minutiga",
+        "blurb": "Taasta enne rünnakut olnud seis minutitega",
         "bottomCta": {
           "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
           "primaryCta": "Loo tasuta konto",
@@ -8502,43 +7496,25 @@
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
-          "description": "Kõik need taastavad terveid masinaid. Nad erinevad selle poolest, kui värske on uusim taastepunkt ja kus nad töötavad.",
+          "description": "Teised taastavad terveid masinaid ja ka väiksemaid osi, näiteks üksikuid faile; Rediacc taastab ühe rakenduse koos selle andmetega. Nad erinevad selle poolest, kui värske on uusim taastepunkt ja kus nad töötavad.",
           "features": [
             {
               "name": "Aeg töötava taasteni",
-              "values": [
-                "Alla 5 min",
-                "Alla 5 min",
-                "Alla 5 min",
-                "Alla 5 min",
-                "Minutid",
-                "63 s 4 GB jaoks Rediacci enda testis, enne rakenduste käivitumist"
-              ],
-              "refs": [4, 5, 6, 7, 8, 0]
+              "rediacc": "Umbes 2 kuni 3 min 4 GB jaoks meie salvestatud testides, enne rakenduste käivitamist"
             },
             {
               "name": "Uusim taastepunkt",
-              "values": [
-                "Sekundid, pideva kaitsega",
-                "Poliitika ajakava järgi",
-                "Hetktõmmise kaupa",
-                "Ajakava järgi",
-                "Sekundid (žurnaal)",
-                "Viimane ajastatud hetktõmmis"
-              ],
-              "refs": [9, 10, 11, 12, 13, 0]
+              "rediacc": "Viimane ajastatud hetktõmmis"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "check", "rediacc"],
-              "refs": [14, 15, 16, 18, 17, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Taastetööriistad kõrvuti"
         },
         "hero": {
-          "title": "Taasta enne rünnakut olnud seis umbes minutiga",
-          "line": "Pärast rünnakut vali viimane enne seda tehtud hetktõmmis ja taasta see uue koopiana; ründeobjektiks olnud koopia jääb uurimiseks alles. Rediacci enda katastroofitaaste testis (oktoober 2026) tuli 4 GB hoidla värskesse serverisse tagasi 63 s-ga, enne rakenduste käivitumist."
+          "title": "Taasta enne rünnakut olnud seis minutitega",
+          "line": "Pärast rünnakut vali viimane enne seda tehtud hetktõmmis ja taasta see uue koopiana; ründeobjektiks olnud koopia jääb uurimiseks alles. Rediacci enda salvestatud testides (oktoober 2026) võttis 4 GB hoidla taastamine varukoopiahoidlast aega umbes 2 kuni 3 minutit, enne selle rakenduste käivitamist."
         },
         "howItWorks": {
           "steps": [
@@ -8636,66 +7612,6 @@
             {
               "text": "Cybereason, \"Ransomware Attacks and the True Cost to Business 2022\", 2022. \"80% maksnutest tabati lunavaraga teist korda, kusjuures 68% ütles, et teine rünnak tuli vähem kui kuu hiljem ja ähvardajad nõudsid suuremat lunaraha.\"",
               "url": "https://www.cybereason.com/blog/report-ransomware-attacks-and-the-true-cost-to-business-2022"
-            },
-            {
-              "text": "Veeam Instant VM Recovery võimaldab alla 5 minuti pikkust RTO-d, käivitades VM-id otse varukoopiafailidest.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Rubrik Instant Recovery võimaldab alla 5 minuti pikkust taastet, ühendades VM-id otse muutumatutest hetktõmmistest.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Live Recovery võimaldab alla 5 minuti pikkust RTO-d, ühendades VM-id varukoopiast taustal toimuva Storage vMotioniga.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva Instant Restore vähendab seisakut alla 5 minuti pikkuse VM-i taastega otse varukoopia pilvesalvestusest.",
-              "url": "https://help.druva.com/en/articles/8651153-restore-vmware-virtual-machines-instantly"
-            },
-            {
-              "text": "Zerto pidev replikatsioon alla 10 sekundi pikkuste RPO-de ja minutitaseme RTO-dega võimaldab peaaegu kohest kogu keskkonna taastet.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam toetab VM-i põhiseid hetktõmmistel põhinevaid taastepunkte seadistatavate varundusajakavade ja pideva andmekaitsega.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
-              "text": "Rubrik pakub SLA-põhiseid hetktõmmiste poliitikaid seadistatava sagedusega üksikasjalikuks ajahetke taasteks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault toetab ajahetke taastet hetktõmmiste abil VM-ide, failiserverite, andmebaaside ja rakenduste jaoks.",
-              "url": "https://documentation.commvault.com/v11/software/latest_recovery_and_point_in_time_recovery_operations.html"
-            },
-            {
-              "text": "Druva hoiab kuumi, soojasid ja külmi taastepunkte, mis võimaldavad VM-ide, andmebaaside ja SaaS-rakenduste ajahetke taastet.",
-              "url": "https://help.druva.com/en/articles/8651296-recovery-points-that-you-can-restore"
-            },
-            {
-              "text": "Zerto žurnaal salvestab iga plokitaseme kirjutuse, luues krahhikindlaid kontrollpunkte iga 5-10 sekundi järel üksikasjalikuks taasteks.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/journal-based-recovery/"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendil on infrastruktuuri üle täielik kontroll.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), mis ühendavad arvutusvõimsuse, salvestuse ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto paigaldatakse kohapeal koos Zerto Virtual Manageriga ja hostipõhiste Virtual Replication Appliance'itega.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahus, mitte serverites, mida klient ise käitab.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8705,8 +7621,8 @@
             "body": "Iga hetktõmmis säilitab oma aja, nii et valid viimase enne rünnakut tehtu. Uusim varukoopia võib juba sisaldada ründaja muudatusi."
           },
           "sixtyThreeSeconds": {
-            "heading": "4 GB hoidla tuli ühes testis tagasi 63 sekundiga",
-            "body": "See oli üks mõõdetud käivitus Rediacci enda katastroofitaaste testis (oktoober 2026), värskesse serverisse, enne rakenduste käivitumist. Taaste ootab seejärel teenuste tervisekontrolle."
+            "heading": "4 GB hoidla tuli kahes testis tagasi umbes 2 kuni 3 minutiga",
+            "body": "Need olid kaks mõõdetud käivitust Rediacci enda katastroofitaaste testis (oktoober 2026), üks värskesse serverisse ja teine kasutuses olevasse serverisse, enne rakenduste käivitumist. Taaste ootab seejärel teenuste tervisekontrolle."
           },
           "evidenceKept": {
             "heading": "Rünnatud koopia jääb uurimiseks alles",
@@ -8756,18 +7672,14 @@
           "features": [
             {
               "name": "Hoia päeva-, nädala-, kuu- ja aastakoopiaid",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [3, 4, 5, 6, 0]
+              "rediacc": "Aastakoopiad pakettides Business ja Enterprise, kuukoopiad paketis Professional, päevakoopiad Tasuta kontoga"
             },
             {
               "name": "Valmis vastavusaruanded",
-              "values": ["check", "check", "check", "check", "Iga puhastuse eelvaade"],
-              "refs": [7, 8, 9, 10, 0]
+              "rediacc": "Säilituse aruannet pole, iga puhastuse eelvaade"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "cross", "rediacc"],
-              "refs": [11, 12, 13, 14, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Säilitusvastavuse võrdlus"
@@ -8865,54 +7777,6 @@
             {
               "text": "CMS Law, \"GDPR Enforcement Tracker Report 2024/2025\", 2025. \"2024. aastal määrati kogu Euroopas trahve kokku 1,2 miljardit eurot.\"",
               "url": "https://cms.law/en/int/publication/gdpr-enforcement-tracker-report/numbers-and-figures"
-            },
-            {
-              "text": "Veeam pakub seadistatavaid GFS (Grandfather-Father-Son) säilituspoliitikaid päeva-, nädala-, kuu- ja aastavarukoopiate jaoks.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/gfs_retention_policy.html"
-            },
-            {
-              "text": "Rubrik SLA Domains pakuvad automaatset säilitamist seadistatavate kohaliku ja arhiivi säilitusperioodidega.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/common_sla_policy_tasks.html"
-            },
-            {
-              "text": "Commvault pakub seadistatavaid säilituspoliitikaid põhi-, laiendatud (GFS) ja piiramatu säilitusega.",
-              "url": "https://documentation.commvault.com/v11/commcell-console/data_retention.html"
-            },
-            {
-              "text": "Druva toetab GFS-säilituspoliitikaid päeva-, nädala-, kuu- ja aastaajakavadega ning pikaajalist säilitust külmsalvestusse.",
-              "url": "https://docs.druva.com/CloudRanger/013_Manage_Backup_Policies/About_Backup_Policies_and_Backup_Types/About_Retention_for_Backup_Policies"
-            },
-            {
-              "text": "Veeam ONE pakub sisseehitatud aruandlus- ja seirepaneele vastavusaruannetega, mis sobivad auditiks.",
-              "url": "https://helpcenter.veeam.com/docs/one/reporter/about_reporter.html"
-            },
-            {
-              "text": "Rubrik pakub vastavus- ja tegevusaruandeid oma Envision-aruandlusmootori kaudu juhtimisvajaduste jaoks.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/envision_creating_reports.html"
-            },
-            {
-              "text": "Commvault Audit Trail Report näitab kõiki kasutajatoiminguid kriitilise, kõrge, keskmise ja madala olulisuse tasemel.",
-              "url": "https://documentation.commvault.com/saas/audit_trail_report_01.html"
-            },
-            {
-              "text": "Druva peab kolme aasta auditijälge iga administraatori ja kasutaja tegevuse kohta, allalaaditavate HTML/CSV-aruannetega.",
-              "url": "https://docs.druva.com/Cyber_Resilience/Audit_Trails/About_Audit_Trails"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendil on infrastruktuuri üle täielik kontroll.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), mis ühendavad arvutusvõimsuse, salvestuse ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Druva on SaaS-platvorm: varukoopiaid hoitakse Druva pilves, kliendi keskkonnast lahus, mitte serverites, mida klient ise käitab.",
-              "url": "https://www.druva.com/resources/solution-brief/solution-brief-druva-immutability"
             }
           ]
         },
@@ -8971,25 +7835,14 @@
           "description": "Need tööriistad testivad tervete VM-ide isoleeritud koopiatel. Rediacc kopeerib töötava rakenduse, selle konteinerid, andmed ja seaded samas hostis.",
           "features": [
             {
-              "name": "Testi muudatust isoleeritud koopial",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [4, 7, 5, 6, 0]
+              "name": "Testi muudatust isoleeritud koopial"
             },
             {
               "name": "Katab operatsioonisüsteemi ja tuuma",
-              "values": [
-                "check",
-                "check",
-                "check",
-                "check",
-                "Ainult konteinerid; hosti tuum jääb väljapoole"
-              ],
-              "refs": [12, 13, 14, 15, 0]
+              "rediacc": "Ainult konteinerid; hosti tuum jääb väljapoole"
             },
             {
-              "name": "Töötab sinu enda serverites",
-              "values": ["check", "check", "check", "check", "rediacc"],
-              "refs": [8, 9, 10, 11, 0]
+              "name": "Töötab sinu enda serverites"
             }
           ],
           "title": "Muudatuste testimine isoleeritud koopial"
@@ -9094,54 +7947,6 @@
             {
               "text": "Splunk & Oxford Economics, \"The Hidden Costs of Downtime\", juuni 2024. \"Iga seisakuminut maksab $9 000 ehk $540 000 tunnis.\"",
               "url": "https://www.splunk.com/en_us/blog/cio-office/cost-of-downtime-from-global-executives.html"
-            },
-            {
-              "text": "Veeam Virtual Lab loob isoleeritud võrgukeskkonnad SureBackup testimiseks ilma tootmisvõrke mõjutamata.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/virtual_lab.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery loob isoleeritud taastumiskeskkonnad (IRE-d), mis takistavad väljaminevat sidet.",
-              "url": "https://documentation.commvault.com/11.42/commvault-user-guide/cleanroom_recovery_isolated_recovery_environments_ires_for_cyber_resilience.html"
-            },
-            {
-              "text": "Zerto testtõrkemised töötavad isoleeritud mullvõrkudes, mis takistavad suhtlust tootmissüsteemidega testimise ajal.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
-            },
-            {
-              "text": "Rubrik Live Mount võimaldab plaastreid turvaliselt testida, ühendades puhtad hetktõmmised isoleeritud keskkondades.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Veeam Backup & Replication paigaldatakse kohapeal Windows Serverile, kliendil on infrastruktuuri üle täielik kontroll.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements.html"
-            },
-            {
-              "text": "Rubrik paigaldatakse kohapealsete seadmetena (r6000 seeria), mis ühendavad arvutusvõimsuse, salvestuse ja tarkvara.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/system_requirements.html"
-            },
-            {
-              "text": "Commvault toetab täielikult isemajutatud kohapealseid paigaldusi komponentidega CommServe, MediaAgent ja Access Node.",
-              "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
-            },
-            {
-              "text": "Zerto paigaldatakse kohapeal koos Zerto Virtual Manageri ja hostipõhiste Virtual Replication Appliance'itega.",
-              "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
-            },
-            {
-              "text": "Veeam SureBackup käivitab varundatud VM-id, sh operatsioonisüsteemi, isoleeritud Virtual Labis.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/surebackup_recovery_verification.html"
-            },
-            {
-              "text": "Rubrik Live Mount ühendab varukoopia hetktõmmised töötavate VM-idena, sh operatsioonisüsteemiga.",
-              "url": "https://docs.rubrik.com/en-us/saas/saas/vs_performing_an_instant_recovery.html"
-            },
-            {
-              "text": "Commvault Cleanroom Recovery taastab terved VM-id isoleeritud taastekeskkonda.",
-              "url": "https://documentation.commvault.com/2024e/software/cleanroom_recovery_use_cases.html"
-            },
-            {
-              "text": "Zerto testülelülitused käivitavad replikeeritud VM-id, sh operatsioonisüsteemi, isoleeritud võrgus.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Failover_Test_Operation.htm"
             }
           ]
         },
@@ -9200,24 +8005,17 @@
           "description": "Veeam ja Zerto viivad terveid VM-virnu platvormide vahel; Zerto replikeerib enne ülelülitust pidevalt. Rediacc viib töötava hoidla Linuxi masinate vahel.",
           "features": [
             {
-              "name": "Ristplatvormi migratsioon",
-              "values": ["check", "check", "rediacc"],
-              "refs": [4, 5, 0]
+              "name": "Ristplatvormi migratsioon"
             },
             {
-              "name": "Saadab ainult muudatused",
-              "values": ["check", "check", "rediacc"],
-              "refs": [6, 7, 0]
+              "name": "Saadab ainult muudatused"
             },
             {
-              "name": "Viib kogu virna (rakendus ja andmebaas)",
-              "values": ["check", "check", "rediacc"],
-              "refs": [8, 9, 0]
+              "name": "Viib kogu virna (rakendus ja andmebaas)"
             },
             {
               "name": "Replikatsioon enne ülelülitust",
-              "values": ["Pidev (CDP)", "Pidev", "Hulgikopeerimine, seejärel viimased muudatused"],
-              "refs": [11, 10, 0]
+              "rediacc": "Hulgikopeerimine, seejärel viimased muudatused"
             }
           ],
           "title": "Vii terve virn pakkujate vahel"
@@ -9273,10 +8071,9 @@
               "text": "organisatsioonide pilveeelarve keskmine ületamine"
             },
             {
-              "number": "$0,09/GB",
-              "ref": 3,
-              "source": "Amazon S3 Pricing 2024",
-              "text": "andmete edastamise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
+              "number": "{{s3Egress}}/GB",
+              "source": "Amazon S3 hinnad",
+              "text": "andmete edastamise eest Amazon S3-st internetti (esimesed 10 TB kuus, USA ja ELi piirkonnad; esimesed 100 GB on tasuta). Lahkuvatele klientidele loobub AWS taotluse korral sellest tasust"
             }
           ],
           "timeline": {
@@ -9319,42 +8116,6 @@
               "url": "https://www.flexera.com/about-us/press-center/new-flexera-report-finds-84-percent-of-organizations-struggle-to-manage-cloud-spend"
             },
             {
-              "text": "AWS, \"Amazon S3 Pricing - Data Transfer\", 2024. \"Andmeedastus Amazon S3-st internetti: $0,09 GB kohta esimese 10 TB/kuu eest.\"",
-              "url": "https://aws.amazon.com/s3/pricing/"
-            },
-            {
-              "text": "Veeam toetab ristplatvormi migratsiooni VMware, Hyper-V ja pilvetarnijate vahel Instant Recovery kaudu.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto võimaldab neljavalikuga ristplatvormi migratsiooni pideva replikatsiooniga, vähendades migratsiooniaknad minutiteni.",
-              "url": "https://www.zerto.com/solutions/use-cases/migrations/"
-            },
-            {
-              "text": "Veeam kasutab CBT-ga (Changed Block Tracking) inkrementaalset varukoopiat, et edastada ainult muutunud andmeplokke.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/changed_block_tracking.html"
-            },
-            {
-              "text": "Zerto VRA-d replitseerivad pidevalt ainult muutunud andmeplokke hüperviisorite tasemel peaaegu-sünkroonselt.",
-              "url": "https://www.zerto.com/zerto-platform/core-elements/continuous-data-protection/always-on-replication/"
-            },
-            {
-              "text": "Veeam võimaldab VM-ide täismigratsiooni koos rakenduse andmetega varukoopiapõhise migratsiooni kaudu teistele hüpervisoritele ja pilvedesse.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/instant_recovery.html"
-            },
-            {
-              "text": "Zerto Move toiming migreerib terved rakendusvirnad sujuvalt ilma andmekaota, sh automaatne kinnitus ja tagasipööramine.",
-              "url": "https://help.zerto.com/bundle/DR.Test.VC.HTML/page/The_Move_Operation.htm"
-            },
-            {
-              "text": "Zerto pidev replikatsioon tagab peaaegu seisakuta migratsiooni reaalajas VM-i replikatsiooni ja minutitaseme ülelülitusega.",
-              "url": "https://help.zerto.com/bundle/Admin.HV.HTML/page/Live_Migration.htm"
-            },
-            {
-              "text": "Veeam pidev andmekaitse replikeerib VM-e pidevalt, nii et taastepunktid on sekundite vanused.",
-              "url": "https://helpcenter.veeam.com/docs/vbr/userguide/cdp_replication.html"
-            },
-            {
               "text": "Rediacc otsemigratsiooni õpetus, salvestatud käivitus: töötav 2 GB hoidla liikus teise masinasse 20,5 s seisakuga.",
               "url": "https://www.rediacc.com/en/docs/tutorial-live-migration"
             }
@@ -9375,7 +8136,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc hoiab kõiki andmeid Linuxi standardses salvestuses: omavormingut pole, seega eksporditoimingut pole. Liikumisel saadab see ainult muudatused viimasest koopiast, mitte kogu süsteemi.",
+          "description": "Rediacc hoiab kõiki andmeid Linuxi standardses salvestuses: omavormingut pole, seega eksporditoimingut pole. Esimene koopia saadab kogu rakenduse, pärast seda ainult muudatused.",
           "traditionalLabel": "Patenteeritud vormingu lukustus",
           "rediaccLabel": "Rediacc (standardne Linuxi salvestus)",
           "rows": [
@@ -9388,16 +8149,12 @@
               "rediacc": "Standardne failisüsteem: vorminguteisendust pole, mis tahes Linuxi sihtmärk"
             },
             {
-              "traditional": "Andmete väljaviimise tasu $0,09/GB, makstud kogu süsteemi eest",
-              "rediacc": "Sama tasu, makstud ainult muudatuste eest"
-            },
-            {
               "traditional": "Pilve-spetsiifilisi tööriistu vajalik: Terraformi ümberkirjutused, API muudatused",
               "rediacc": "Samad rdc käsud igas Linuxi masinas"
             },
             {
               "traditional": "Kubernetese klastrid ehitatakse uue tarnija juures käsitsi uuesti üles",
-              "rediacc": "Üks käsk viib töötava klastri andmetega kaasa"
+              "rediacc": "Üks käsk viib töötava klastri koos andmetega teise masinasse samal Ceph-salvestusel"
             }
           ],
           "title": "Miks lahkumine jääb võimalikuks"
@@ -9411,36 +8168,9 @@
           "primaryCta": "Loo tasuta konto",
           "title": "Proovi järgmist plaastrit esmalt koopial"
         },
-        "comparison": {
-          "title": "Haavatavuste tööriistade võrdlus",
-          "description": "Skannerid ja sõltuvusrobotid katavad kõiki avaldatud CVE-sid selles, mida nad loevad, ning töötavad enne juurutust. Rediacc kontrollib töötavaid konteinereid kureeritud hoiatuste vastu ja proovib parandust toodangu koopial.",
-          "capabilityLabel": "Võimekus",
-          "features": [
-            {
-              "name": "Leiab teadaolevalt haavatavad versioonid",
-              "values": ["check", "check", "Ainult kureeritud hoiatused"],
-              "refs": [4, 7, 0]
-            },
-            {
-              "name": "Avab parenduse pull requestina",
-              "values": ["cross", "check", "Pakub parenduse vestluses"],
-              "refs": [4, 8, 0]
-            },
-            {
-              "name": "Töötab CI-s enne juurutust",
-              "values": ["check", "check", "cross"],
-              "refs": [5, 9, 0]
-            },
-            {
-              "name": "Kontrollib praegu töötavaid konteinereid",
-              "values": ["Trivy Operatoriga", "cross", "rediacc"],
-              "refs": [6, 7, 0]
-            }
-          ]
-        },
         "hero": {
           "title": "Paigake haavatavused enne ründajate saabumist",
-          "line": "Leia, millised rakendused on avatud, proovi parandust toodangu koopial ja rakenda see siis päriselt."
+          "line": "Proovi parandust toodangu koopial, käivita oma testid ja rakenda see siis päriselt."
         },
         "howItWorks": {
           "pipelineVisual": {
@@ -9585,30 +8315,6 @@
             {
               "text": "IBM Security, \"Cost of a Data Breach Report\", juuli 2024. \"Andmemurde ülemaailmne keskmine maksumus jõudis 2024. aastal 4,88 miljoni USD-ni.\"",
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
-            },
-            {
-              "text": "Trivy on turvaskanner, mis leiab teadaolevaid haavatavusi (CVE-sid), valekonfiguratsioone ja saladusi konteineri imagedest, failisüsteemidest, Giti hoidlatest, VM-i imagedest ja Kubernetesest.",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy integreerub CI-platvormidega, nende hulgas GitHub Actions.",
-              "url": "https://github.com/aquasecurity/trivy"
-            },
-            {
-              "text": "Trivy Operator kasutab Trivyt, et pidevalt skannida Kubernetese klastrit turvaprobleemide leidmiseks.",
-              "url": "https://aquasecurity.github.io/trivy-operator/latest/"
-            },
-            {
-              "text": "Dependabot alerts märgivad hoidla sõltuvusgraafis haavatavad sõltuvused, kui GitHub avaldab neid mõjutava hoiatuse.",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts"
-            },
-            {
-              "text": "Dependabot security updates loovad pull requesti, mis uuendab haavatava sõltuvuse väikseima versioonini, mis sisaldab plaastrit.",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
-            },
-            {
-              "text": "Dependabot avatud pull requestid võivad käivitada töövooge, mis käitavad actioneid.",
-              "url": "https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates"
             }
           ]
         },
@@ -9627,7 +8333,7 @@
           }
         },
         "techDiff": {
-          "description": "Plaastrimiseks on vaja toodanguga sobivat lavastuskoopiat ja lavastus triivib. Rediacc teeb päris toodangukeskkonna koopia. Rakenda plaaster koopiale ja testi seda päris andmete ja seadetega. Kui töötab, juuruta toodangusse. Kui ebaõnnestub, viska koopia ära; toodangut ei muudetud.",
+          "description": "Plaastrimiseks on vaja toodanguga sobivat lavastuskoopiat ja lavastus triivib. Rediacc teeb päris toodangukeskkonna koopia. Rakenda plaaster koopiale ja testi seda päris andmete ja seadetega. Kui töötab, juuruta toodangusse. Kui ebaõnnestub, viska koopia ära; toodangut ei muudetud. Rediacc ei asenda skannerit: haavatavuste leidmiseks on seda endiselt vaja.",
           "rediaccLabel": "Rediacc",
           "rows": [
             {
@@ -10548,7 +9254,7 @@
         ]
       },
       "watchOver": {
-        "alt": "Jälgitud hoidlate loend ühe punase leiuga avab vestluse pakutud parandusega; inimene kinnitab telefonis ja hoidla saab linnukese.",
+        "alt": "Jälgitud hoidlate loend ühe punase leiuga viib vestluseni, mille alustab inimene; inimene kinnitab paranduse telefonis pääsuvõtmega ja hoidla saab linnukese.",
         "legend": [
           {
             "tone": "failed",
@@ -10556,11 +9262,11 @@
           },
           {
             "tone": "progress",
-            "text": "Vestlus avatud pakutud parandusega"
+            "text": "Juhtumi vestlus, mille alustas inimene"
           },
           {
             "tone": "done",
-            "text": "Kinnitatud telefonis, hoidla parandatud",
+            "text": "Kinnitatud pääsuvõtmega, hoidla parandatud",
             "mark": "tick"
           }
         ]
@@ -10786,7 +9492,7 @@
         ]
       },
       "kubernetesClusterMobility": {
-        "alt": "Klastri sõlmede ja köidete imaged on ühes komplektis, mis liigub tervikuna teise klastrisse; siht hoiab tühja katkendjoonega kohta, kus komplekt pärast liikumist töötab.",
+        "alt": "Klastri sõlmede ja köidete imaged on ühes komplektis, mis liigub tervikuna uude masinasse; sihtkohas on tühi katkendjoonega koht, kus komplekt pärast liikumist töötab.",
         "legend": [
           {
             "tone": "original",
@@ -10799,7 +9505,7 @@
           },
           {
             "tone": "original",
-            "text": "Sihtklaster käitab seda pärast",
+            "text": "Uus masin käitab seda pärast",
             "line": "dashed"
           }
         ]
@@ -11668,7 +10374,7 @@
         ]
       },
       "restoreMeasured": {
-        "alt": "4 GB hoidla, neli ühe GB suurust plokki, tuleb hoidlast tagasi uuele serverile; all kulgeb taasteriba ajateljel, kus märk on iga kümne sekundi järel, ja lõpeb 63 sekundi juures, 60 ja 70 märgi vahel, ning pärast seda olev paus on tervisekontrollide ootamine.",
+        "alt": "4 GB hoidla, neli ühe GB suurust plokki, tuleb hoidlast tagasi serverisse; all kulgevad ajateljel, kus märk on iga 20 sekundi järel, kaks taasteriba: üks lõpeb 1 minuti ja 47 sekundi juures, teine 2 minuti ja 40 sekundi juures, ning pärast seda olev paus on tervisekontrollide ootamine.",
         "legend": [
           {
             "tone": "muted",
@@ -11676,7 +10382,7 @@
           },
           {
             "tone": "progress",
-            "text": "Taastatud 63 sekundiga; märgid iga 10 s järel"
+            "text": "Umbes 2-3 minutit; märgid iga 20 s"
           },
           {
             "tone": "waiting",
@@ -12020,7 +10726,7 @@
         ]
       },
       "findingCase": {
-        "alt": "Töötava konteineri leid avab oma juhtumiakna ja selles pakutud parandus on märgitud ootavaks.",
+        "alt": "Töötava konteineri leid viib juhtumiaknani ja selles olev parandus on märgitud ootavaks.",
         "legend": [
           {
             "tone": "failed",
@@ -12029,12 +10735,12 @@
           },
           {
             "tone": "muted",
-            "text": "Oma juhtum koos pakutud parandusega",
+            "text": "Turvateate juhtum koos selle vestlusega",
             "mark": "window"
           },
           {
             "tone": "waiting",
-            "text": "Parandus ootab inimese ülevaatust",
+            "text": "Parandus ootab inimese heakskiitu",
             "mark": "pause"
           }
         ]
@@ -12359,6 +11065,19 @@
             "text": "Tühista üks agent või kõik: järgmine kutse lükatakse tagasi"
           }
         ]
+      },
+      "accountOnYourServer": {
+        "alt": "Ühe piirjoone sees, sinu enda võrgus, seisab kontoserver oma veebiportaali kõrval ja on ühendatud kolme allpool oleva rakenduste masinaga.",
+        "legend": [
+          {
+            "tone": "muted",
+            "text": "Sinu enda võrk"
+          },
+          {
+            "tone": "original",
+            "text": "Kontoserver, portaal ja rakenduste masinad"
+          }
+        ]
       }
     },
     "shell": {
@@ -12394,7 +11113,7 @@
         "verifyBackup": "Tõesta, et eilne öine varukoopia taastub",
         "restoreElsewhere": "Käivita shop Pariisis",
         "failoverDrill": "Käivita taasteõppus ooterežiimis masinal",
-        "moveCluster": "Vii prod-klaster Amsterdami",
+        "moveCluster": "Vii prod-klaster masinasse server-2",
         "migrateEncrypted": "Vii accounting Helsingisse",
         "auditVerify": "Tõesta, et auditilogi ei muudetud",
         "configWhere": "Kus meie konfiguratsiooni hoitakse?",
@@ -12626,7 +11345,7 @@
       },
       "watchOver": {
         "heading": "Valve, mis leiab probleemid esimesena",
-        "body": "See kontrollib teadaolevalt ärakasutatavaid CVE-sid, avab iga leiu jaoks vestluse, pakub välja parenduse ja ootab sinu heakskiitu. Tõukemärguanded annavad sulle teada."
+        "body": "Avaldatud turvateade avab igale puudutatud meeskonnale juhtumi ja tõukemärguanne võib sulle sellest teada anda. Üks klõps paneb tehisintellekti selle kallal tööle ja see küsib enne iga muudatust."
       }
     },
     "cta": {
@@ -12762,7 +11481,74 @@
       "coolifyClone": "Rakenduse, teenuse või andmebaasi saab kloonida sama Coolify teise serverisse, nimega köited soovi korral kaasas. Andmete kopeerimise ajaks see peatub. Bind mount'e ei kopeerita.",
       "forgeMove": "Terve DigitalOceani serveri, millel on Ubuntu 24.04, saab migreerida Laravel VPS-i. Muude teisalduste puhul soovitab Forge uut serverit ja saitide teisaldamist. Ühe saidi jaoks me käsku ei leidnud.",
       "ploiClone": "Saidi kloon teise serverisse pakettides Pro ja Unlimited. Andmebaasid kloonitakse teises sammus, WordPressi saitidel samas.",
-      "deployByCommand": "Juurutus on käsk, mille sa käivitad, või samm sinu enda torujuhtmes."
+      "deployByCommand": "Juurutus on käsk, mille sa käivitad, või samm sinu enda torujuhtmes.",
+      "fasterWithPrebuilds": "Kiirem eelehitustega",
+      "githubStorage": "GitHubi salvestus, kuni see olemas on",
+      "fromDevContainer": "Ehitatakse arenduskonteinerist",
+      "yourServers": "Sinu enda serverid",
+      "fromTemplate": "Ehitatakse mallist",
+      "oneCustomersBuilds": "Ühe kliendi ehitustes umbes {{seconds}} s",
+      "fromCode": "Ehitatakse koodist",
+      "railwayHosted": "Railway majutatud platvorm",
+      "railwayPlatform": "Railway platvorm",
+      "minutes": "Minutid",
+      "onNeonOnly": "Ainult Neonis töötav osa",
+      "aboutSeconds": "Umbes {{seconds}} s",
+      "scheduledSureBackup": "Ajastatud (SureBackup)",
+      "externalKeys": "Väline võtmeteenus",
+      "scheduledRecoveryPlans": "Ajastatud (taasteplaanid)",
+      "perSchedule": "Ajakava järgi",
+      "secondsJournal": "Sekundid (žurnaal)",
+      "continuous": "Pidev",
+      "scriptedApi": "Skriptiga, selle API kaudu",
+      "liveProduction": "Töötav tootmine, kaitsemeetmetega",
+      "yourNetwork": "Sinu võrk, turvalised vaikeseaded",
+      "awsEuDatacenters": "AWS-i andmekeskused ELis",
+      "cloudServiceOnly": "Ei: pilveteenus, mida kasutatakse võrgu kaudu",
+      "keepitRegions": "Sinu valitud regioonis; kaks neist on ELis",
+      "managedClusters": "Klastrid, mida see haldab",
+      "cephVolumesOnly": "Ainult Ceph köited",
+      "institutionMachines": "Asutuse masinad",
+      "institutionWithSupport": "Asutus, tasulise toega",
+      "noneOnProductPage": "Tootelehel pole ühtegi",
+      "coderReadyTime": "{{from}} kuni {{to}} s selle quickstartis, eelehitustega (Premium) kiiremini",
+      "vercelCopiesData": "Andmebaasiintegratsiooniga, näiteks Neoniga",
+      "vercelOwnServers": "Ainult funktsioonid, sinu AWS-i kontol (Enterprise)",
+      "vercelEnvironmentHost": "Verceli võrk, funktsioonid ka sinu AWS-i kontol (Enterprise)",
+      "railwayReadyTime": "Ehitus {{buildFrom}} kuni {{buildTo}} min või rohkem, juurutus {{deployFrom}} s kuni {{deployTo}} min",
+      "delphixCopiesApp": "Rakenduse failid ja Oracle E-Business Suite",
+      "delphixAppAndDataTogether": "Oracle E-Business Suite, omavahel vastavate koopiatena",
+      "delphixAnyDatabase": "Selle loendis olevad, teised sinu ehitatud plugina kaudu",
+      "veeamNewestPoint": "Sekunditest minutiteni, pideva kaitsega VMware'i",
+      "veeamContinuousReplication": "Pidev, VMware'i (CDP)",
+      "veeamAuditReports": "Enterprise Manageriga või Veeam ONE-iga (Advanced ja Premium)",
+      "veeamCustomerKeys": "Sinu enda parool või väline võtmeteenus (Advanced ja Premium)",
+      "veeamKeyRotation": "Uue parooliga või välise võtmeteenuse kaudu (Advanced ja Premium)",
+      "veeamEncryptsInTransit": "Vaikimisi avalike võrkude vahel, privaatvõrkudes reegli alusel",
+      "rubrikRestoreTime": "Alla {{minutes}} min tarnija näites ({{terabytes}} TB VMware'i VM)",
+      "rubrikNewestPoint": "Poliitika ajakava järgi, CDP-ga mis tahes hetk (VMware)",
+      "rubrikConvertsVms": "AWS-i või Azure'i",
+      "commvaultRestoreTime": "Varukoopiast taastamise aega pole märgitud, hot standby asukohaga nullilähedane (Gold ja Platinum)",
+      "commvaultNewestPoint": "Ajakava järgi, HPE Zertoga pidev",
+      "commvaultScheduledRestoreTests": "Ajastatud varukoopia valideerimine (Gold ja Platinum)",
+      "druvaLockedBackups": "Data Lockiga (Enterprise ja Elite)",
+      "druvaStartFromBackup": "VMware, kohalikust TurboTierist (Enterprise ja Elite)",
+      "druvaRestoreTime": "Alla {{minutes}} min, VMware kohalikul TurboTieril (Enterprise ja Elite)",
+      "druvaCopiesAcrossClouds": "Avalikus pilves töötavatele töökoormustele (Enterprise ja Elite)",
+      "druvaScheduledRestoreTests": "VMware ja Microsoft 365 kõige sagedamini kord kvartalis (Premium Security), AWS sinu enda ajakava järgi (Enterprise ja Elite)",
+      "druvaCustomerKeys": "Sinu AWS-i või Azure'i võtmeteenus, olenevalt töökoormusest",
+      "druvaKeyRotation": "Amazon S3, sülearvutite, lauaarvutite ja SaaS-rakenduste varukoopiatele",
+      "awsSovereignCloudInstitutionLocation": "AWS-i piirkond Brandenburgis, Saksamaal, ja Outpostsi serverikapid asutuse enda ruumides",
+      "awsSovereignCloudOperatedForCustomer": "Platvorm; asutus paikab oma masinad ise",
+      "awsSovereignCloudCertifications": "SOC 2 ja C5 (Type 1), seitse ISO-sertifikaati",
+      "keepitNoUsParent": "Taani emaettevõte, selle aastaaruande järgi",
+      "veleroMovesCluster": "Varundamine ja taastamine",
+      "kastenMovesCluster": "Rakendused ja kogu klastrit hõlmavad ressursid, ekspordi ja impordi kaudu",
+      "clusterApiMovesCluster": "Ainult selle halduskirjed",
+      "proxmoxVeOfflineInstall": "✓ Tellimusvõtmed tuuakse kohale andmekandjal, Proxmox Offline Mirrori tellimusega",
+      "veeamComplianceReports": "Veeam ONE-iga (Advanced ja Premium)",
+      "druvaComplianceReports": "Lisamooduliga Sensitive Data Governance (sülearvutite, lauaarvutite ja Microsoft 365 failid)",
+      "ebsFirstReads": "AWS EBS hetktõmmis: esimesed lugemised aeglased, kui kiirema alguse eest ei maksta"
     },
     "items": {
       "snapshots": "Hetktõmmised",
@@ -12808,7 +11594,177 @@
       "ownUseOnly": "Ainult oma tarbeks, mitte teistele teenuste pakkumiseks.",
       "awsBackupCharges": "Miinimumtasu ja seadistustasu pole. Terve EC2 ketta taastamine soojast salvestusruumist (warm storage) on tasuta. Üksikute failide taastamine sellest maksab {{amount}} GB kohta. Mõne muu teenuse taastamised on tasulised.",
       "pricePerMachine": "Iga masina eest võetakse samuti tasu.",
-      "ploiFree": "Üks sait, juurutusi kuus: {{deployments}}."
+      "ploiFree": "Üks sait, juurutusi kuus: {{deployments}}.",
+      "rediaccHosts": "Rediacc majutab konto serverit ja varukoopiate hoidlat, kui sa ei käita enda omi."
+    },
+    "statements": {
+      "codespacesHosted": "Iga codespace luuakse hoidlast ja seda majutab GitHub konteineris virtuaalmasinal.",
+      "codespacesDevContainer": "GitHub loob iga codespace'i hoidla arenduskonteineri konfiguratsioonist või vaiketõmmisest, kui hoidlal seda pole.",
+      "codespacesPrebuilds": "Codespaces prebuilds koostavad lähtekoodi, laiendused ja sõltuvused eelnevalt, et codespace'i loomine oleks oluliselt kiirem.",
+      "codespacesDeletion": "Peatatud codespace'id kustutatakse automaatselt pärast seadistatavat säilitusaega (0-30 päeva, vaikimisi 30).",
+      "codespacesBilling": "GitHub Codespaces arveldab arvutust aja eest, mil codespace on aktiivne, ja salvestust kettaruumi eest, mida codespace hõivab, kuni see olemas on.",
+      "coderTemplates": "Coderi mallid on kirjutatud Terraformis ja määravad taristu, millel töötavad kõik Coderi tööruumid.",
+      "coderSelfHosted": "Coder on ise majutatav platvorm, mis töötab kliendi kontrollitaval taristul.",
+      "coderPrebuilds": "Eelehitatud tööruumid, Coderi Premiumi funktsioon, hoiavad valmis tööruumide varu, mis lühendab uue tööruumi ootamist.",
+      "coderAutostop": "Coderi autostop peatab tööruumi määratud arvu tundide järel ja dormancy (Premiumi funktsioon) kustutab tööruumid, mis jäävad pikaks ajaks kasutamata.",
+      "vercelPreviews": "Vercel loob eelvaate juurutuse, millel on oma URL, iga push'i korral harule, mis pole tootmisharu, ja iga pull requesti korral.",
+      "vercelBuilt": "Vercel ehitab eelvaate juurutuse koodist iga push'i korral harule või pull requestile.",
+      "vercelNeon": "Andmebaasiintegratsiooniga, näiteks Neoniga, saab iga Verceli eelvaate juurutus andmebaasi copy-on-write haru.",
+      "vercelBuildTime": "Üks Verceli klient teatab umbes 600 eelvaate juurutusest päevas, mille keskmine ehitusaeg on umbes {{seconds}} sekundit.",
+      "vercelNetwork": "Vercel käitab eelvaateid ja tootmist oma arvutus- ja sisuedastusvõrgus.",
+      "railwayPrEnvironments": "Railway PR-keskkonnad luuakse pull requesti avamisel ja kustutatakse kohe, kui see liidetakse või suletakse.",
+      "railwayBuilds": "Railway ehitab ja pakendab teenuse automaatselt, kui selle lähtekood muutub.",
+      "delphixMinutes": "Delphix loob minutitega terabaidisuurustest andmebaasidest virtuaalkoopiad, millel on lugemis- ja kirjutusõigus.",
+      "delphixEngines": "Delphix nimetab oma loendis muu hulgas järgmisi: Oracle, SQL Server, IBM Db2, PostgreSQL, MySQL, SAP HANA, MongoDB, Cassandra ja Couchbase.",
+      "neonBranches": "Neoni harud on copy-on-write kloonid, mis jagavad lähteharuga lehti seni, kuni kirjutamised lahknevad.",
+      "neonOneSecond": "Neoni haru loomine võtab andmebaasi suurusest olenemata umbes {{seconds}} sekundi.",
+      "neonServices": "Neoni haru hõlmab ka objektisalvestust ja Neonis töötavaid funktsioone.",
+      "veeamImmutability": "Veeam saab lukustada varukoopiad muutmise ja kustutamise vastu tugevdatud (hardened) hoidlas, objektisalvestuses ja toetatud varundusseadmetes.",
+      "veeamSureBackup": "Veeam SureBackup käivitab masinad isoleeritud keskkonnas otse nende varukoopiast ja testib töötavaid rakendusi.",
+      "veeamPlatforms": "Veeam Backup & Replication 13 User Guide, Workloads: kaitstud platvormide hulgas Microsoft Hyper-V, VMware vSphere ja Microsoft Windowsi arvutid.",
+      "veeamConversion": "Veeam taastab masinate varukoopiad muu hulgas VMware'i, Hyper-V ja teistele hüperviisoritele või pilvemasinatena Azure'is, Amazon EC2-s ja Google Compute Engine'is.",
+      "veeamMinutes": "Veeam Instant Recovery käivitab masina minutitega otse selle varukoopiast, kuid piiratud kiirusega, kuni see on tootmissalvestusele viidud.",
+      "veeamSelfHosted": "Veeam Backup & Replication töötab kliendi paigaldatud varundusserveris, Linuxis (Veeam Software Appliance) või Windowsis.",
+      "veeamWholeVm": "Veeam SureBackup käivitab varundatud VM-id, sh operatsioonisüsteemi, isoleeritud Virtual Labis.",
+      "veeamRestorePoints": "Veeam suudab taastada masina mis tahes säilitatud taastepunktist.",
+      "veeamCdp": "Veeami continuous data protection hoiab VMware'i masinatest koopiaid, mis on olenevalt seadistusest sekundite või minutite vanused.",
+      "veeamChangedBlocks": "Veeam kasutab inkrementaalset varundamist Changed Block Tracking (CBT) abil, et edastada ainult muutunud andmeplokke.",
+      "veeamFullStack": "Veeam taastab terve masina koos kõige sellele paigaldatuga teisele hüperviisorile või pilve.",
+      "veeamGfs": "Veeam säilitab täisvarukoopiaid määratud arvu nädalaid, kuid või aastaid, lisaks tavaliste tööde taastepunktidele.",
+      "veeamAudit": "Veeam ONE-is on valmis auditiaruanne, mis näitab, milline kasutaja muutis varundustaristut.",
+      "veeamVerificationReport": "Veeam suudab koostada aruande iga SureBackup töö statistikaga.",
+      "veeamScheduled": "Veeam SureBackup tööd kontrollivad taastatavust automaatselt ja neid saab käitada ajakava alusel.",
+      "veeamCloudToVmware": "Veeam suudab käivitada Amazon EC2, Microsoft Azure'i ja Google Cloudi masinate varukoopiaid VMware vSphere'is, ka testimiseks.",
+      "veeamIntegrity": "Veeam SureBackup töö saab kontrollida varukoopia terviklikkust masinat käivitamata.",
+      "veeamKms": "Välise võtmehaldussüsteemi võtmeid haldab ja roteerib see süsteem, mitte Veeam.",
+      "veeamAtRest": "Veeam suudab krüptida varukoopiafaile ja oma konfiguratsiooniandmebaasis olevaid andmeid.",
+      "veeamInTransit": "Veeam krüptib avalike võrkude vahelise varundusliikluse vaikimisi; privaatvõrkudes määrab administraator selleks reegli.",
+      "rubrikClusters": "Rubriku klastrid on füüsilised või virtuaalsed masinad kliendi ruumides või pilves.",
+      "rubrikImmutable": "Rubrik Atlas failisüsteem salvestab kõik varukoopia andmed patenteeritud ainult lisatavas muutumatus vormingus, mida ei saa muuta ega kustutada.",
+      "rubrikLiveMount": "Rubrik Live Mount käivitab hetktõmmisest teise virtuaalmasina, samal ajal kui originaal töötab edasi.",
+      "rubrikTwoMinutes": "Rubrik toob Live Mounti näiteks {{terabytes}} TB virtuaalmasina, mis käivitati vähem kui {{minutes}} minutiga.",
+      "rubrikAnyPoint": "Rubrik suudab käivitada virtuaalmasina mis tahes säilitatud ajahetkest.",
+      "rubrikSla": "Rubriku SLA Domain määrab, kui sageli hetktõmmiseid tehakse ja kui kaua säilitatakse tunniseid kuni aastaseid koopiaid.",
+      "rubrikCloudOn": "Rubrik CloudOn muudab andmekeskuse virtuaalmasinate varukoopiad masinateks AWS-is või Azure'is.",
+      "rubrikReports": "Rubrik koostab mallide põhjal aruandeid ja saab neid ajakava alusel e-postiga saata.",
+      "rubrikActivity": "Rubrik logib kogu kasutajate tegevuse ja teeb selle administraatoritele kättesaadavaks.",
+      "rubrikChecksums": "Rubrik valideerib andmete terviklikkust automaatselt oma Atlase failisüsteemi kaudu, kõigil salvestatud andmetel on sisseehitatud kontrollsummad.",
+      "rubrikWebhooks": "Rubrik saab saata oma sündmusi teistesse süsteemidesse webhooki kaudu.",
+      "rubrikScheduled": "Rubriku Nutanixi andmelehel on kirjas, et taasteid saab testideks või audititeks käivitada ajakava alusel, koos iga käivituse aruandega.",
+      "rubrikKeys": "Rubrik saab hoida oma krüptovõtmeid KMIP-i kaudu välises võtmehalduris ja lubab kasutajatel neid roteerida.",
+      "rubrikEncryption": "Rubrik krüptib salvestatud andmed, kui see valik on sisse lülitatud, ja saadab andmeid TLS 1.2 kaudu.",
+      "commvaultServers": "Kliendid saavad Commvault CommServe'i serveri ise paigaldada, Windowsi või Linuxi.",
+      "commvaultWorm": "Kui Commvaulti vastavuslukk on kettasalvestusel peal, ei saa varukoopiaid ennetähtaegselt kustutada ega nende säilitusaega lühendada.",
+      "commvaultLiveMount": "Commvault Live Mount käivitab virtuaalmasina otse selle salvestatud varukoopiast, lühiajaliseks kasutamiseks.",
+      "commvaultCleanroom": "Commvault Cleanroom Recovery taastab virtuaalmasinad isoleeritud taastekeskkonnas.",
+      "commvaultPlans": "Commvaulti plaani varundustööde käivitamise sagedus määrab selle taastepunkti.",
+      "commvaultRetention": "Commvaulti pikendatud säilitusreeglid hoiavad iganädalasi, igakuiseid ja iga-aastaseid täisvarukoopiaid kauem.",
+      "commvaultConversion": "Commvault hüperviisoriteülesed taastused teisendavad VM-e VMware'i, Hyper-V, AWS-i, Azure'i, GCP ja muude vahel.",
+      "commvaultAudit": "Commvault Audit Trail Report näitab kasutajate tehtud toiminguid olulisuse järgi.",
+      "commvaultScheduled": "Commvault saab ajakava alusel käivitada VMware'i virtuaalmasinaid nende varukoopiatest ja käivitada skripti, mis kontrollib rakendust.",
+      "commvaultKeys": "Commvault saab kaitsta oma krüptovõtmeid kolmanda osapoole võtmehaldusserveriga.",
+      "commvaultRotation": "Commvaulti töövoog roteerib peakrüptovõtmeid kas üks kord või määratud intervalli järel.",
+      "commvaultAtRest": "Commvault toetab varundusandmete AES-256 krüptimist puhkeolekus koos riistvaraliselt kiirendatud AES-NI toega.",
+      "commvaultInTransit": "Commvault suudab krüptida oma komponentide vahelist võrguliiklust.",
+      "druvaSaas": "Druva on täielikult hallatud SaaS-toode: varukoopiaid hoitakse Druva pilves.",
+      "druvaImmutable": "Druva Data Lockiga ei saa keegi lukustatud taastepunkte kustutada ega muuta; vaikimisi kuulub see väljaannetesse Enterprise ja Elite.",
+      "druvaInstantRestore": "Druva Instant Restore käivitab VMware'i virtuaalmasinad Druva Linuxi TurboTierist vähem kui {{minutes}} minutiga, olenevalt nende suurusest.",
+      "druvaRecoveryPoints": "Druva pakub Hyper-V virtuaalmasina taastamiseks kuumi, sooje ja külmi taastepunkte.",
+      "druvaPolicy": "Druva VMware'i poliitika varundab iga tund, iga päev või iga nädal ning säilitab päevaseid, nädalasi, kuiseid ja aastaseid taastepunkte.",
+      "druvaAudit": "Druva logib iga administraatori tegevuse koos nime ja ajaga, säilitab logijälge kolm aastat ja koostab auditiaruandeid.",
+      "druvaClouds": "Druva varundab andmed oma pilve, mis asub AWS-il või Microsoft Azure'il.",
+      "druvaIncremental": "Pärast esimest täisvarundust saadab Druva ainult muutunud plokid.",
+      "druvaScans": "Druva kontrollib salvestatud varukoopiaid regulaarselt riknemise ja volitamata muudatuste suhtes.",
+      "druvaAlerts": "Druva annab teate, kui varundustöö nurjub, ja saadab e-kirja teavitused tellinud administraatoritele.",
+      "druvaScheduled": "Druva saab testida VMware'i masinate (kuni 10 plaani kohta) ja Microsoft 365 andmete taastamist kord kvartalis, poolaastas või aastas.",
+      "druvaKeys": "Druva Enterprise Key Management (BYOK) lubab klientidel krüptida varundusandmeid oma AWS KMS võtmetega.",
+      "druvaRotation": "Druva lubab klientidel asendada uuega võtme, millega krüptitakse nende Amazon S3 varukoopiaid.",
+      "druvaAtRest": "Druva krüptib kõik puhkeolekus andmed AES-256-ga, kasutades iga kliendi jaoks unikaalseid andmekrüptimisvõtmeid (Data Encryption Keys).",
+      "druvaInTransit": "Druva krüptib andmed TLS-iga nende teel kliendi keskkonna ja Druva pilve vahel.",
+      "zertoSelfHosted": "Zerto Virtual Manager töötab kummaski asukohas, nii kaitstavas kui ka taasteasukohas, kliendi virtuaalkeskkonnas.",
+      "zertoSandbox": "Zerto tõrkesiirde test loob testmasinad liivakastis eraldi testvõrgus, samal ajal kui replikatsioon jätkub.",
+      "zertoMinutes": "HPE väitel on Zerto taastepunktid sekundite ja taasteajad minutite suurusjärgus.",
+      "zertoJournal": "Zerto kirjutab iga masina žurnaali kontrollpunkti iga paari sekundi järel.",
+      "zertoEveryWrite": "Zerto kopeerib kaitstud masina iga kirjutamise ja saadab selle taasteasukohta.",
+      "zertoAws": "Zerto suudab kaitsta VMware'i virtuaalmasinaid, kasutades taasteasukohana AWS-i.",
+      "zertoGroups": "Zerto kaitseb, teisaldab ja taastab ühe rakenduse masinaid koos ühe grupina.",
+      "zertoReports": "Zerto Recovery Reports loetlevad iga tõrkesiirde testi, teisaldamise ja tõrkesiirde koos selle sammude, aja ja tulemusega.",
+      "zertoApi": "Zertol on API ja PowerShelli cmdlet'id, millega mõningaid selle taastefunktsioone skriptidesse lisada.",
+      "penteraAttacks": "Pentera Core kasutab tehisintellekti, et korraldada ja kohandada rünnakuid sisevõrkude vastu.",
+      "penteraProduction": "Pentera Core teeb teste töötavas tootmiskeskkonnas, piirangute, koormuse drosseldamise ja kliendi juhitava hädaseiskamisega.",
+      "penteraContinuous": "Pentera teeb automatiseeritud läbistusteste nõudmisel või ajakava alusel.",
+      "nodezeroExploits": "NodeZero liigub võrgus edasi, aheldades nõrkusi nagu ründaja, ja kasutab neid seejärel turvaliselt ära.",
+      "nodezeroSafe": "NodeZero testib igast võrgust, mandaatidega või ilma, kasutades turvaliseks täitmiseks mõeldud vaikeseadeid.",
+      "nodezeroDaily": "NodeZero pentestid saab ajastada iga päev toimima pideva riskihinnangu jaoks.",
+      "awsSovereignOperator": "AWS lõi AWS European Sovereign Cloudi käitamiseks Saksa emaettevõtte kolme Saksa tütarettevõttega.",
+      "awsSovereignEu": "AWS European Sovereign Cloud töötab ELis asuval pilveinfrastruktuuril.",
+      "awsSovereignRegion": "AWS European Sovereign Cloud: esimene piirkond Brandenburgis, Saksamaal; käitavad ELi elanikud emaettevõtte ja kolme Saksa tütarettevõtte (GmbH) all; ELis hallatav, käitatav ja turvatud pilv täieliku teenuste valikuga.",
+      "awsSovereignCertifications": "AWS teatab AWS European Sovereign Cloudi kohta SOC 2 ja C5 aruannetest, mõlemad Type 1, ning seitsmest ISO-sertifikaadist.",
+      "keepitRegions": "Keepit hoiab varukoopiaid kliendi valitud regioonis; selle ELi regioonid on Taani ja Saksamaa.",
+      "keepitServices": "Keepit A/S, Kopenhaagen. SaaS-varundus Microsoft 365, Salesforce'i ja Google Workspace'i jaoks.",
+      "veleroBackups": "Velero varundab Kubernetese klastri ressursse ja püsivaid köiteid ning taastab need klastrisse.",
+      "veleroMigration": "Velero migreerib klastri, taastades selle varukoopia koos varundatud andmetega teise klastrisse.",
+      "kastenBackups": "Veeam Kasten varundab ja taastab Kubernetese rakendusi koos nende andmetega.",
+      "kastenMigration": "Veeam Kasten teisaldab rakendusi klastrite vahel: see ekspordib taastepunkti ja impordib selle sihtklastrisse.",
+      "clusterApiManages": "Cluster API haldab Kubernetese klastrite, mida see loob ja provisioneerib, elutsüklit.",
+      "clusterApiMove": "Käsk clusterctl move viib töökoormusklastreid määratlevad Cluster API objektid ühest haldusklastrist teise.",
+      "rbdMirroring": "Ceph RBD peegeldamine kopeerib plokiseadme kujutisi kahe Ceph klastri vahel.",
+      "proxmoxVe": "Proxmox VE (Proxmox Server Solutions GmbH): avatud lähtekoodiga serverihaldusplatvorm KVM-virtuaalmasinatega Windowsile ja Linuxile ning Linuxi konteineritega ja kommertstoega; tootelehel pole nimetatud ühtegi turvasertifikaati.",
+      "proxmoxOfflineKeys": "Proxmox Offline Mirror haldab internetiühenduseta süsteemide tellimusvõtmeid ja viib need sinna andmekandjal; tööriist ise vajab oma tellimusvõtit.",
+      "s3Egress": "AWS-i hinnakiri: andmeedastus Amazon S3-st välja internetti, esimesed 10 TB kuus.",
+      "ebsFirstReads": "Amazon EBS hetktõmmisest loodud köide võib olla aeglasem, kuni selle andmed on laaditud; tasuline valik aitab seda vältida.",
+      "coderQuickstart": "Coderi quickstart annab enamikus tänapäevastes arvutites uue tööruumi jaoks {{from}} kuni {{to}} sekundit.",
+      "vercelByoc": "Paketiga Enterprise saavad Vercel Functions töötada kliendi enda AWS-i kontol; päringuid suunab ja staatilisi faile edastab endiselt Vercel.",
+      "railwayServerless": "Kui Serverless on sisse lülitatud, paneb Railway teenuse magama 5 kuni 10 minutit pärast selle viimast väljaminevat liiklust.",
+      "railwayPrCosts": "Railway PR-keskkonna teenuste eest arveldatakse protsessori, mälu, köidete salvestuse ja väljamineva liikluse järgi nagu igas teises keskkonnas.",
+      "railwayInfrastructure": "Railway dokumentatsiooni järgi töötavad kõik teenused Railwayle kuuluval taristul.",
+      "railwayByoc": "Railway hinnakirjaleht loetleb \"Bring your own cloud\" paketi Enterprise all.",
+      "railwayDurations": "Railway järgi kestab ehitus tavaliselt {{buildFrom}} kuni {{buildTo}} minutit või rohkem ja juurutus {{deployFrom}} sekundit kuni {{deployTo}} minutit.",
+      "delphixCopies": "Delphixi andmebaasikoopiaid saab lugeda ja neisse kirjutada nagu originaali ning need kasutavad murdosa selle salvestusruumist; andmete maskimine on valikuline.",
+      "delphixFiles": "Delphix suudab teha virtuaalkoopiaid ka failidest, alates ühest kataloogist kuni rakenduse, näiteks Oracle E-Business Suite'i, juurkataloogini.",
+      "delphixEbs": "Delphix loob Oracle E-Business Suite'i selle andmebaasi ja rakenduse eraldi koopiatest, mille ajahetked peavad kattuma.",
+      "veeamEditions": "Veeami funktsioonide loend: SureBackup, isoleeritud labor, continuous data protection ja varukoopiate lukustamine muus objektisalvestuses kui Veeam Data Cloud Vault vajavad väljaannet Foundation või kõrgemat.",
+      "veeamBackupCopy": "Veeami backup copy tööd hoiavad varukoopiast lisakoopiaid teistes kohtades, näiteks pilves.",
+      "veeamUniversalCdp": "Veeam Universal CDP replitseerib Windowsi ja Linuxi masinaid pidevalt VMware'i hosti või klastrisse.",
+      "veeamPasswordKeys": "Veeam krüptib varukoopiad võtmetega, mis tehakse kliendi määratud paroolist, või välise võtmehaldussüsteemi võtmetega.",
+      "veeamKmsEditions": "Välise võtmehaldussüsteemiga krüptimiseks on vaja Veeami väljaannet Advanced või Premium.",
+      "veeamNewPasswords": "Veeamis saab uusi krüptimisparoole luua nii sageli kui vaja.",
+      "veeamEnterpriseManager": "Veeam Backup Enterprise Manager ekspordib auditiaruandeid koos kasutajate tegevuse kirjetega.",
+      "veeamOneEditions": "Veeam ONE kuulub Veeami väljaannetesse Advanced ja Premium.",
+      "veeamEvents": "Veeam Backup & Replication salvestab kasutajate toimingud ja varundustegevuse sündmustena igas väljaandes.",
+      "veeamEventUser": "Veeami sündmuses on nimetatud kasutaja, kes toimingu tegi.",
+      "veeamJobEmail": "Veeam Backup & Replication saab oma tööde tulemusi e-postiga saata.",
+      "rubrikCdp": "Continuous data protectioniga suudab Rubrik taastada VMware'i virtuaalmasina mis tahes hetke seisuga, mitte ainult hetktõmmisest.",
+      "rubrikUserAudit": "Iga kasutajaaudit sisaldab Rubrikus kasutajat, IP-aadressi, aega ja objekti.",
+      "commvaultRestoreDate": "Commvaultis taastatakse virtuaalmasin valitud kuupäeva varukoopiast.",
+      "commvaultZerto": "Commvault integreerib virtuaalmasinate pidevaks replikatsiooniks HPE Zerto, mis on eraldi toode.",
+      "commvaultHotSite": "Commvaulti väitel on taasteajad hot site taastega, mis hoiab replika valmis, nullilähedased.",
+      "commvaultAuditTrail": "Commvaulti auditilogis on nimetatud iga toimingu teinud kasutaja ja aeg.",
+      "commvaultVerification": "Commvaulti andmete kontrollimise tööd võrdlevad salvestuses olevaid varukoopiaid nende salvestatud kontrollsummadega, soovi korral ajakava alusel.",
+      "commvaultAlerts": "Commvaultil on valmis teavitus varundustöö jaoks, mis ei lõpe või ei käivitu.",
+      "druvaTurboTier": "TurboTier vajab Druva Enterprise Workloadsi litsentsi Enterprise või Elite.",
+      "druvaPremiumSecurity": "Ajastatud taastetestimine kuulub Druva litsentsi Premium Security juurde.",
+      "druvaAzureKeys": "Azure'i virtuaalmasinate jaoks loob Druva võtmehoidla kliendi enda Azure Key Vault teenuses ja krüptib sellega.",
+      "druvaKeyMonths": "Cloud Key Managementiga roteerib Druva konto andmevõtit iga kolme kuu järel.",
+      "zertoAwsTest": "AWS-i taastamise testimisel loob Zerto grupi masinad Amazon EC2-s.",
+      "rookBackup": "Rooki dokumentatsioon käsib administraatoril varundada Kubernetese objektid, näiteks deploymentid ja volume claimid, eraldi.",
+      "awsSovereignOwner": "Erialaväljaande Techzine andmetel on AWS European Sovereign Cloudi ettevõtte omanik Amazon, USA ettevõte.",
+      "awsSovereignOutposts": "AWS Outpostsi serverikapid, mis asuvad kliendi enda ruumides, saab ühendada AWS European Sovereign Cloudi piirkonnaga.",
+      "awsSovereignShared": "AWS käitab platvormi hosti operatsioonisüsteemist allpool; kliendid vastutavad selle eest, mida nad sellel käitavad.",
+      "awsSovereignWindows": "Amazon EC2 pakub AWS European Sovereign Cloudis Windows Serveri masinatõmmiseid.",
+      "awsBackupResources": "AWS Backup loetleb kaitstavatena AWS-i teenuseid, VMware'i masinaid ja servereid; Microsoft 365 ega Salesforce'i selles loendis pole.",
+      "keepitParent": "Keepiti 30. septembril 2024 lõppenud aasta aruandes on selle lõpliku emaettevõttena nimetatud Tristate Holding ApS, Taani.",
+      "commvaultPackages": "Commvaulti paketitabel loetleb taaste valideerimise ja pideva replikatsiooni pakettidele Gold ja Platinum, mitte paketile Silver.",
+      "druvaPlans": "Druva pakettide ülevaade: avalikus pilves töötavate töökoormuste piirkondade- ja pilvedevaheline varundus ning automatiseeritud pilvetaaste vajavad väljaannet Enterprise või Elite ning Sensitive Data Governance on tasuline lisa.",
+      "druvaNonCompliant": "Druva aruanne Non-Compliant File loetleb failid, mis rikuvad ettevõtte andmepoliitikaid; selleks on vaja Sensitive Data Governance'it.",
+      "druvaEndpointKeys": "Sülearvutite, lauaarvutite ja SaaS-rakenduste jaoks saavad kliendid oma AWS-i kontol luua, roteerida ja tühistada enda krüptovõtme.",
+      "druvaAwsRecovery": "Druva saab testida Amazon EC2 ja RDS-i katastroofitaaste plaani kliendi määratud ajakava järgi.",
+      "druvaTestFailover": "Druva tõrkesiirde test käivitab virtuaalmasinad taasteasukohas, et kontrollida, kas need tulevad tagasi ootuspäraselt.",
+      "veeamOneCompliance": "Veeam ONE-is on valmis vastavusaruanded, näiteks Backup Security and Compliance ja VM Backup Compliance Overview.",
+      "delphixPlugins": "Delphixi Virtualization SDK abil saavad kliendid ehitada pluginaid andmebaasidele, mida Delphix ise ei toeta.",
+      "kastenClusterScoped": "Veeam Kasten saab eksportida ka kogu klastrit hõlmavaid ressursse, näiteks storage class'e, ja taastada need teises klastris.",
+      "commvaultCompliance": "Commvaulti Data Retention Forecast and Compliance Report näitab varasemaid varundustöid, kus neid hoitakse ja millal need aeguvad.",
+      "s3Waiver": "AWS loobub taotluse korral väljamineva andmeedastuse tasust klientidele, kes viivad kõik oma andmed AWS-ist ära."
     }
   }
 }

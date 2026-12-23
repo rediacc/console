@@ -54,9 +54,9 @@ export const scene: Scene = {
   legend: [
     { role: 'live', text: 'Node and volume images, one set' },
     { role: 'flow', mark: 'arrow', text: 'The set moves as one' },
-    { role: 'live', line: 'dashed', text: 'The target cluster runs it after' },
+    { role: 'live', line: 'dashed', text: 'The new machine runs it after' },
   ],
   timeline: [],
   description:
-    "A cluster's node images and volume images sit in one set, which moves as one to a second cluster; the target holds an empty dashed place, where the set runs after the move.",
+    "A cluster's node images and volume images sit in one set, which moves as one to a new machine; the target holds an empty dashed place, where the set runs after the move.",
 };

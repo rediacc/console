@@ -23,6 +23,8 @@ interface Props {
     description: string;
     capabilityLabel: string;
     features: Feature[];
+    /** One line under the table: what a tick for Rediacc leaves open. */
+    note?: string;
   };
   competitors: string[];
   referenceItems?: ReferenceItem[];
@@ -167,6 +169,7 @@ function columnsOf(feature: Feature) {
       </tbody>
     </table>
     </div>
+      {comparison.note && <p class="sp-disclosure-pop-lead sp-comparison-note">{comparison.note}</p>}
     </div>
   </div>
 </Outer>

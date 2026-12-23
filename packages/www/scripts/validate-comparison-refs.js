@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 /**
- * Comparison Table Reference Validation Script
+ * Page Reference Validation Script
  *
- * Validates that comparison table cells in solution pages have proper
- * references linking to the Sources & References section.
+ * Validates the references a solution or persona page keeps in its own catalog subtree. The cells and sources of the
+ * comparison tables are not in the catalog: they come from src/data/market, which check:ci-market-facts holds to its
+ * rules (every answer has a sentence, every sentence an https address and the day it was read).
  *
- * Rules (always enforced — offline):
- * - missing-comparison-ref: Every feature must have a refs array matching values length
- * - invalid-ref-index: Every ref must be 0 or a valid 1-based index into references.items
- * - missing-ref-url: Every referenced item must have a non-empty url field
- * - duplicate-column-ref: Each check cell in a column must have its own unique ref (no shared generic refs)
+ * Rules (always enforced, offline):
+ * - invalid-statcallout-ref: a callout's ref must be 0 or a valid 1-based index into references.items
+ * - missing-statcallout-ref-url: every item a callout cites must have a url
  *
- * Rules (--online only — slower, for nightly/manual runs):
- * - ref-url-unreachable: Reference URLs must return 2xx/3xx status
+ * Rules (--online only, slower, for nightly/manual runs):
+ * - ref-url-unreachable: the vendor pages of src/data/market must return 2xx/3xx status
  *
  * Usage:
  *   node scripts/validate-comparison-refs.js           # offline checks (CI default)
@@ -62,153 +61,14 @@ function addError(errors, rule, file, line, message, matchedText, suggestion) {
 // Offline validation rules
 // ---------------------------------------------------------------------------
 
-function validateOffline(translations, errors) {
-  const solutionPages = translations?.pages?.solutionPages;
-  if (!solutionPages) {
-    addError(
-      errors,
-      'missing-comparison-ref',
-      'en.json',
-      0,
-      'No solutionPages found in translations',
-      '',
-      null
-    );
-    return;
-  }
-
-  for (const [pageKey, pageData] of Object.entries(solutionPages)) {
-    const comparison = pageData?.comparison;
-    if (!comparison?.features) continue;
-
-    const references = pageData?.references;
-    const refItems = references?.items ?? [];
-    const file = `solutionPages.${pageKey}`;
-
-    for (let fi = 0; fi < comparison.features.length; fi++) {
-      const feature = comparison.features[fi];
-      const featurePath = `${file}.comparison.features[${fi}]`;
-
-      // Rule 1: missing-comparison-ref
-      if (!feature.refs) {
-        addError(
-          errors,
-          'missing-comparison-ref',
-          featurePath,
-          0,
-          `Feature "${feature.name}" has no refs array`,
-          `values: [${feature.values.join(', ')}]`,
-          'Add a refs array with one entry per value (0 = no ref needed)'
-        );
-        continue;
-      }
-
-      if (feature.refs.length !== feature.values.length) {
-        addError(
-          errors,
-          'missing-comparison-ref',
-          featurePath,
-          0,
-          `Feature "${feature.name}" refs length (${feature.refs.length}) !== values length (${feature.values.length})`,
-          `refs: [${feature.refs.join(', ')}], values: [${feature.values.join(', ')}]`,
-          'refs array must have the same number of entries as values'
-        );
-        continue;
-      }
-
-      // Rule 2: invalid-ref-index
-      for (let ri = 0; ri < feature.refs.length; ri++) {
-        const ref = feature.refs[ri];
-        if (typeof ref !== 'number' || ref < 0) {
-          addError(
-            errors,
-            'invalid-ref-index',
-            featurePath,
-            0,
-            `Feature "${feature.name}" refs[${ri}] = ${ref} is not a valid number`,
-            `refs: [${feature.refs.join(', ')}]`,
-            'Each ref must be 0 (no ref) or a positive integer index into references.items'
-          );
-        } else if (ref > 0 && ref > refItems.length) {
-          addError(
-            errors,
-            'invalid-ref-index',
-            featurePath,
-            0,
-            `Feature "${feature.name}" refs[${ri}] = ${ref} exceeds references.items length (${refItems.length})`,
-            `refs: [${feature.refs.join(', ')}]`,
-            `Valid range: 0 or 1–${refItems.length}`
-          );
-        }
-      }
-
-      // Rule 3: missing-ref-url — check that referenced items have urls
-      for (let ri = 0; ri < feature.refs.length; ri++) {
-        const ref = feature.refs[ri];
-        if (ref > 0 && ref <= refItems.length) {
-          const item = refItems[ref - 1]; // 1-based to 0-based
-          if (!item?.url || item.url.trim() === '') {
-            addError(
-              errors,
-              'missing-ref-url',
-              featurePath,
-              0,
-              `Feature "${feature.name}" refs[${ri}] = ${ref} → references.items[${ref - 1}] has no url`,
-              displayText(item?.text, '(empty)'),
-              'Add a publicly accessible URL to this reference item'
-            );
-          }
-        }
-      }
-    }
-
-    // Rule 4: duplicate-column-ref — each check cell in a column must use a unique ref A shared ref means multiple feature claims cite the same generic source instead of feature-specific evidence. The same URL may appear in multiple reference items with different text descriptions — that is the correct way to cite the same source for different claims.
-    const numCols = comparison.features[0]?.values?.length ?? 0;
-    for (let col = 0; col < numCols - 1; col++) {
-      // skip last column (Rediacc)
-      const refToFeatures = new Map(); // ref index → [feature names]
-      for (const feature of comparison.features) {
-        const val = feature.values?.[col];
-        const ref = feature.refs?.[col];
-        if (val === 'cross' || val === 'rediacc' || !ref || ref <= 0) continue;
-        if (!refToFeatures.has(ref)) refToFeatures.set(ref, []);
-        refToFeatures.get(ref).push(feature.name);
-      }
-      for (const [ref, features] of refToFeatures.entries()) {
-        if (features.length > 1) {
-          const refItem = refItems[ref - 1];
-          addError(
-            errors,
-            'duplicate-column-ref',
-            file,
-            0,
-            `Column ${col} reuses ref [${ref}] across ${features.length} features: ${features.map((f) => `"${f}"`).join(', ')}`,
-            `ref [${ref}]: "${displayText(refItem?.text?.slice(0, 80), '(unknown)')}"`,
-            'Each check cell needs its own reference item with a feature-specific claim text'
-          );
-        }
-      }
-    }
-  }
-}
-
 /**
- * Stat-callout references, the SECOND ref axis on these pages.
+ * Stat-callout references.
  *
- * WHY THIS EXISTS. `validateOffline` walks `comparison.features` and nothing
- * else, so `problem.statCallouts[].ref` has never been validated by anything.
- * `SPProblem.astro` resolves a callout's ref against `references.items` and
+ * WHY THIS EXISTS. `SPProblem.astro` resolves a callout's ref against `references.items` and
  * degrades to unlinked text when it does not resolve, silently: an out-of-range
  * ref costs that callout its citation and no gate, build or test says a word.
  * That matters more now that the Sources disclosure makes citations the primary
  * evidence surface on these pages.
- *
- * A SEPARATE LOOP RATHER THAN A BRANCH IN THE EXISTING ONE, and that is the
- * point rather than a style choice: the comparison loop opens with
- * `if (!comparison?.features) continue`, so a page with callouts and no
- * comparison table is skipped entirely. Measured on the current catalog: 3 of
- * the 25 solution pages are in exactly that state, and folding this in there
- * would have left them uncovered while looking complete.
  *
  * `personaPages` is walked too. It has 12 callouts and, today, zero of them
  * carry a `ref` at all, so this contributes an empty backlog rather than
@@ -217,10 +77,8 @@ function validateOffline(translations, errors) {
  * `SPProblem.astro`: its comment asserts personaPages "carries `ref` numbers".
  * That is not true of the catalog as it stands.)
  *
- * `ref: 0` IS VALID AND MEANS "no citation", matching the sentinel the
- * comparison axis already documents at the top of this file. One callout uses
- * it today. Treating 0 as an error here would contradict the rule one function
- * up and manufacture a finding out of correct data.
+ * `ref: 0` IS VALID AND MEANS "no citation", the sentinel
+ * documented at the top of this file.
  */
 function validateStatCallouts(translations, errors) {
   const groups = [
@@ -291,45 +149,23 @@ function validateStatCallouts(translations, errors) {
 // Online validation rules
 // ---------------------------------------------------------------------------
 
-async function validateOnline(translations, errors) {
-  const solutionPages = translations?.pages?.solutionPages;
-  if (!solutionPages) return;
-
-  // Collect all unique URLs from reference items across all pages
-  const urlMap = new Map(); // url → { pages[], text }
-  for (const [pageKey, pageData] of Object.entries(solutionPages)) {
-    const refItems = pageData?.references?.items ?? [];
-    for (let i = 0; i < refItems.length; i++) {
-      const item = refItems[i];
-      if (!item?.url) continue;
-      const url = item.url.trim();
-      if (!url) continue;
-      if (!urlMap.has(url)) {
-        urlMap.set(url, { pages: [], text: item.text, index: i + 1 });
-      }
-      urlMap.get(url).pages.push(`${pageKey}[${i + 1}]`);
-    }
-  }
-
-  // Only check URLs referenced by comparison tables
-  const referencedUrls = new Set();
-  for (const [, pageData] of Object.entries(solutionPages)) {
-    const comparison = pageData?.comparison;
-    if (!comparison?.features) continue;
-    const refItems = pageData?.references?.items ?? [];
-    for (const feature of comparison.features) {
-      if (!feature.refs) continue;
-      for (const ref of feature.refs) {
-        if (ref > 0 && ref <= refItems.length) {
-          const url = refItems[ref - 1]?.url?.trim();
-          if (url) referencedUrls.add(url);
-        }
-      }
-    }
-  }
-
+async function validateOnline(errors) {
+  const market = path.join(ROOT_DIR, 'src', 'data', 'market');
+  const referencedUrls = new Set(
+    ['sources.ts', 'page-sources.ts', 'page-sources-backup.ts'].flatMap(
+      (file) => fs.readFileSync(path.join(market, file), 'utf-8').match(/https:\/\/[^']+/g) ?? []
+    )
+  );
   if (referencedUrls.size === 0) {
-    console.log(colors.dim('  No comparison reference URLs to check.'));
+    addError(
+      errors,
+      'ref-url-unreachable',
+      market,
+      0,
+      'No vendor page found in the shared list',
+      '',
+      'The list has moved: read its addresses from where they are now'
+    );
     return;
   }
 
@@ -398,13 +234,11 @@ async function validateOnline(translations, errors) {
 
   for (const result of results) {
     if (!result.ok) {
-      const info = urlMap.get(result.url);
-      const pages = displayText(info?.pages?.join(', '), 'unknown');
       const statusMsg = result.error ? `Network error: ${result.error}` : `HTTP ${result.status}`;
       addError(
         errors,
         'ref-url-unreachable',
-        pages,
+        'src/data/market',
         0,
         statusMsg,
         result.url,
@@ -428,11 +262,11 @@ function groupByRule(errors) {
 }
 
 function printSummary(errors, warnings) {
-  console.log(colors.bold('Comparison Table Reference Validation'));
+  console.log(colors.bold('Page Reference Validation'));
   console.log('='.repeat(60));
 
   if (errors.length === 0 && warnings.length === 0) {
-    console.log(colors.green('✓ All comparison reference checks passed.'));
+    console.log(colors.green('✓ All reference checks passed.'));
     console.log('='.repeat(60));
     return 0;
   }
@@ -491,14 +325,12 @@ Options:
   --online    Also check that reference URLs are reachable (slower)
   --help, -h  Show this help message
 
-Rules (always enforced — offline):
-  missing-comparison-ref   Every comparison feature must have refs matching values length
-  invalid-ref-index        Every ref must be 0 or valid 1-based index into references.items
-  missing-ref-url          Referenced items must have non-empty url fields
-  duplicate-column-ref     Each check cell in a column must have its own unique ref index
+Rules (always enforced, offline):
+  invalid-statcallout-ref      Every ref must be 0 or a valid 1-based index into references.items
+  missing-statcallout-ref-url  Every item a callout cites must have a url
 
 Rules (--online only):
-  ref-url-unreachable      Reference URLs must return 2xx/3xx HTTP status
+  ref-url-unreachable      Vendor pages of src/data/market must return 2xx/3xx HTTP status
 `);
     process.exit(0);
   }
@@ -511,19 +343,18 @@ Rules (--online only):
 
   const translations = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
-  console.log(colors.dim(`Scanning comparison tables in ${jsonPath}...`));
+  console.log(colors.dim(`Scanning references in ${jsonPath}...`));
 
   const errors = [];
   const warnings = [];
 
   // Offline checks
-  validateOffline(translations, errors);
   validateStatCallouts(translations, errors);
 
   // Online checks
   if (online) {
     console.log(colors.dim('Online mode: checking reference URLs...'));
-    await validateOnline(translations, errors);
+    await validateOnline(errors);
   }
 
   process.exit(printSummary(errors, warnings));

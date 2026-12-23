@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "160c9ae88d985665"
+sourceHash: "549b31c0d446ca2d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 | [Madde 5](https://gdpr-info.eu/art-5-gdpr/), ilkeler | Veri minimizasyonu, bütünlük, gizlilik | Fork'lar ağ aktarımı olmadan aynı makinede yapılır. Her depo durağan halde kendi anahtarıyla şifrelenir. |
 | [Madde 17](https://gdpr-info.eu/art-17-gdpr/), silme | Talep üzerine kişisel verileri silme | `rdc repo delete`, bir depoyu ve verisini makineden kaldırır. Yedekler için aşağıdaki Silme bölümüne bakın. |
 | [Madde 25](https://gdpr-info.eu/art-25-gdpr/), tasarımdan itibaren | Varsayılan olarak gizlilik | Şifreleme her zaman açıktır. Depolar birbirinden yalıtılmıştır. Yapılandırma deposu istemcide şifrelenir. |
-| [Madde 28](https://gdpr-info.eu/art-28-gdpr/), veri işleyen | Üçüncü taraf işleme | Depo verileri Rediacc'a gönderilmez. Fork, klon ve yedek işlemleri müşterinin makinelerinde ve seçtiği hedeflerde çalışır. |
+| [Madde 28](https://gdpr-info.eu/art-28-gdpr/), veri işleyen | Üçüncü taraf işleme | Fork'lar ve klonlar müşterinin makinelerinde kalır. Yedekler müşterinin seçtiği hedeflere gider; Rediacc'in barındırılan deposu bir ABD şirketi olan Cloudflare'de çalışır ve yedekleri şifreli olarak alır. |
 | [Madde 30](https://gdpr-info.eu/art-30-gdpr/), kayıtlar | İşleme kayıtları | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposu işlemlerini, lisanslamayı ve makine işlemlerini kapsar; portal etkinlik sayfasından JSON dışa aktarımı vardır. |
 | [Madde 32](https://gdpr-info.eu/art-32-gdpr/), güvenlik | Uygun teknik önlemler | Durağan şifreleme, depo başına yalıtım, yalnızca SSH ile makine erişimi, kapsamlı API token'ları ve isteğe bağlı iki aşamalı doğrulama. |
 | [Madde 33](https://gdpr-info.eu/art-33-gdpr/), ihlal bildirimi | 72 saatlik bildirim | Olay sayaçları farkına varmadan itibaren 72 saati sayar ve aşamalı raporlar alanlarını Madde 33(3) ile eşler. |
@@ -46,7 +46,7 @@ Bir üretim fork'u üretim verisini taşır. Rediaccfile `up()` kancası, bir fo
 
 ## Veri Sorumlusu ve Veri İşleyen
 
-Depo verileri için müşteri hem veri sorumlusu hem veri işleyendir. Rediacc, üye e-postaları, lisanslama kayıtları ve denetim olayları gibi hesap verilerini işleyen hesap servisini işletir ve çözemeyeceği yapılandırma deposu şifreli verisini tutar. Bölge seçimi kalıcıdır: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
+Depo verileri için müşteri hem veri sorumlusu hem veri işleyendir. Rediacc, üye e-postaları, lisanslama kayıtları ve denetim olayları gibi hesap verilerini işleyen hesap servisini işletir ve müşterinin tuttuğu anahtarlarla şifrelenmiş yapılandırmaları ve barındırılan yedekleri tutar. Müşteri kendi sunucusunda çalıştırmadığı sürece servis, bir ABD şirketi olan Cloudflare'de çalışır. Bölge seçimi kalıcıdır: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## İlgili sayfalar
 

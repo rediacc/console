@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: ko
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Rediacc는 고객 자신의 머신에서 실행됩니다. 리포지토리 데이
 
 ## 다루지 않는 것
 
-계정 서비스(포털, 라이선스, 감사 로그, 구성 저장소)는 Rediacc가 운영하며 구성원 이메일과 감사 이벤트 같은 계정 데이터를 처리합니다. 선택한 리전이 그 데이터가 있는 위치를 정합니다. [데이터 리전](/ko/docs/data-regions)을 참고하세요.
+계정 서비스(포털, 라이선스, 감사 로그, 구성 저장소)는 Rediacc가 미국 기업인 Cloudflare에서 운영하며 구성원 이메일과 감사 이벤트 같은 계정 데이터를 처리합니다. 선택한 리전이 그 데이터가 있는 위치를 정합니다. [데이터 리전](/ko/docs/data-regions)을 참고하세요.
 
 ## 약관 동의
 

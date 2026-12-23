@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: tr
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # Makineden Makineye Kopyalar
 
-`rdc repo push` ve `rdc repo pull`, yapılandırmada zaten bulunan iki makine arasında şifreli bir depoyu SSH üzerinden kopyalar. Hesap sunucusu, lisans veya bulut depolama devreye girmez. Belirli bir zamana ait geçmiş için bunun yerine [anlık görüntüleri](/en/docs/backup-restore-snapshots) kullanın.
+`rdc repo push` ve `rdc repo pull`, yapılandırmada zaten bulunan iki makine arasında şifreli bir depoyu SSH üzerinden kopyalar. Kopyalamanın kendisinde hesap sunucusu veya bulut depolama devreye girmez. Her iki komut da geçerli bir depo lisansı gerektirir ve Ücretsiz Lisans yeterlidir ([Her işlemin ihtiyaç duyduğu](/tr/docs/subscription-licensing-operations)). Belirli bir zamana ait geçmiş için bunun yerine [anlık görüntüleri](/tr/docs/backup-restore-snapshots) kullanın.
 
 Her komut, bir referansla (`name`, `name:tag` veya `name@machine`) adreslenen tek bir depo üzerinde çalışır. Tüm depoları kapsayan bir biçim yoktur.
 

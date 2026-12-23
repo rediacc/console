@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Ein Kubernetes-Upgrade, eine Speicheränderung oder ein riskantes Deployment verdient eine Generalprobe am echten System. In der Praxis läuft die Probe auf einem Staging-Cluster, der längst auseinandergedriftet ist: andere Daten, andere Volumes, die Konfiguration vom letzten Quartal. Eine originalgetreue Kopie aus Backups aufzubauen dauert Stunden, und wenn sie steht, ist sie schon veraltet.
 
-Einen Cluster auf eine andere Maschine oder in ein anderes Rechenzentrum zu verschieben, sieht genauso aus. Der übliche Weg: Backup ziehen, stoppen, anderswo wiederherstellen und hoffen, dass nichts zurückgeblieben ist.
+Einen Cluster auf eine andere Maschine zu verschieben, sieht genauso aus. Der übliche Weg: Backup ziehen, stoppen, anderswo wiederherstellen und hoffen, dass nichts zurückgeblieben ist.
 
 ## Was sich ändert
 
@@ -48,8 +48,8 @@ In einem Satz: Rediacc behandelt die Knotenfestplatten des Clusters und jedes pe
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 Das ist kein neues Kubernetes. Rediacc betreibt k3s für das Team oder verbindet sich über die eigene kubeconfig mit einem bestehenden Cluster, und die Manifeste bleiben unverändert. Es läuft auf den eigenen KVM-Hosts des Teams oder in Clouds wie Linode mit privaten VLANs, und Node-Pools halten speicherlastige und rechenlastige Knoten getrennt, sodass jede Seite für sich skaliert.
@@ -75,7 +75,7 @@ Backup-Werkzeuge wie Velero und Kasten K10 sichern einen Cluster und stellen ihn
 - **Ein Umzug hat Ausfallzeit.** Workloads starten während der Umschaltung auf dem Ziel neu. Das ist keine Live-Migration, und die Ausfallzeit oben ist real.
 - **Kopien sind absturzkonsistent.** Ein Fork oder Umzug hält denselben Zustand fest wie nach einem Stromausfall. Datenbanken erholen sich so, wie sie es nach einem Stromausfall tun; eine App, die ein sauberes Herunterfahren braucht, sollte also vorher gestoppt werden oder ihre Schreibvorgänge abschließen.
 - **Laborzahlen sind Laborzahlen.** Andere Hardware und Clustergrößen verändern sie. Messen Sie auf Ihrer eigenen Hardware, bevor Sie jemandem ein Zeitfenster zusagen.
-- **Umzüge auf demselben Speicher sind der schnelle Fall.** Die 21,6 s gelten für einen Umzug zwischen Maschinen, die sich denselben Ceph-Speicher teilen.
+- **Ein Umzug bleibt auf einem Ceph-Speicher.** Die 21,6 s gelten für einen Umzug zwischen Maschinen, die ihn sich teilen. Das Verschieben in einen Cluster auf einem anderen Ceph-Speicher ist experimentell.
 
 ## Nächster Schritt
 

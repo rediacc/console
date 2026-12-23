@@ -42,13 +42,13 @@ The **Security advisories** card in settings sets a minimum severity, components
 
 ## Fix strategies
 
-The agent offers the strategies that fit, with data loss stated on each ([strategies](/en/docs/security-advisories-fixes#strategies)).
+The [strategies](/en/docs/security-advisories-fixes#strategies) are defined, each with its data loss stated. The question card that offers them is planned and not yet wired in.
 
 ## Approvals
 
-A team admin answers the strategy, approval scope, every data-loss choice and every skip. Other members see "Waiting for a team admin", and every team admin gets a notice. The first answer wins and is saved with the answerer's name.
+Today the assistant works in the case chat as in any other chat: each command that changes or deletes data waits for its own approval ([Assistant Chat](/en/docs/ai-console#assistant-chat)). Planned and not yet wired in: a team admin answers the strategy, the approval scope and every data-loss choice, and the first answer wins and is saved with the answerer's name.
 
-One approval covers a single step, every data-safe step of the chosen strategy on one repository, the same strategy on every affected repository, or a standing allowance for the advisory's safe steps on named repositories. An approval is bound to the plan, so a different plan needs its own, and it expires after 24 hours. A step that can lose data is never pre-approved: it asks when it runs and no allowance clears it.
+Once that is wired in, one approval covers a single step, every data-safe step of the chosen strategy on one repository, the same strategy on every affected repository, or a standing allowance for the advisory's safe steps on named repositories. An approval is bound to the plan, so a different plan needs its own, and it expires after 24 hours. A step that can lose data is never pre-approved: it asks when it runs and no allowance clears it.
 
 ### Approving from an alert
 
@@ -56,7 +56,7 @@ One approval covers a single step, every data-safe step of the chosen strategy o
 2. Read the plan, shown before anything is asked.
 3. Approve with a passkey bound to that request. Without a passkey, the signed-in session and a step-up check are used.
 
-The same page approves commands raised by the CLI, an AI chat or an MCP grant, with a match code. Approve only when it matches the code shown where the command ran. An expired request cannot be approved.
+The same page approves commands raised by the CLI, with a match code. Approve only when it matches the code shown where the command ran. An expired request cannot be approved.
 
 ## Curation (root)
 

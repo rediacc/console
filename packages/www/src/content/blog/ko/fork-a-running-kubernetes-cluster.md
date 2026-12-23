@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Kubernetes 업그레이드, 스토리지 변경, 위험한 배포는 실제 환경에서 리허설할 가치가 있습니다. 그런데 현실에서 리허설은 이미 어긋나 버린 스테이징 클러스터에서 진행됩니다. 데이터도 다르고, 볼륨도 다르고, 설정은 지난 분기 것입니다. 백업에서 충실한 복사본을 만들려면 몇 시간이 걸리고, 다 만들었을 때는 이미 낡은 상태입니다.
 
-클러스터를 다른 머신이나 데이터센터로 옮기는 일도 마찬가지입니다. 흔한 방법은 백업하고, 멈추고, 다른 곳에 복원한 뒤 빠뜨린 것이 없기를 바라는 것입니다.
+클러스터를 다른 머신으로 옮기는 일도 마찬가지입니다. 흔한 방법은 백업하고, 멈추고, 다른 곳에 복원한 뒤 빠뜨린 것이 없기를 바라는 것입니다.
 
 ## 달라지는 점
 
@@ -48,8 +48,8 @@ Kubernetes 업그레이드, 스토리지 변경, 위험한 배포는 실제 환�
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 새로운 Kubernetes가 아닙니다. Rediacc가 팀 대신 k3s를 실행하거나, 이미 있는 클러스터에 그 클러스터의 kubeconfig로 연결하며, 매니페스트는 바뀌지 않습니다. 팀이 직접 운영하는 KVM 호스트에서도, 프라이빗 VLAN을 갖춘 Linode 같은 클라우드에서도 동작합니다. 노드 풀이 스토리지 부하가 큰 노드와 연산 부하가 큰 노드를 나누므로 각각 독립적으로 확장됩니다.
@@ -75,7 +75,7 @@ Velero나 Kasten K10 같은 백업 도구는 클러스터를 백업해 다른 �
 - **이동에는 다운타임이 있습니다.** 전환 중에 워크로드가 대상에서 다시 시작됩니다. 라이브 마이그레이션이 아니며, 위의 다운타임은 실제입니다.
 - **복사본은 크래시 일관성을 가집니다.** 포크나 이동의 결과는 전원이 꺼진 직후와 같은 상태입니다. 데이터베이스는 정전 후와 같은 방식으로 복구되므로, 깨끗한 종료가 필요한 앱은 먼저 멈추거나 쓰기를 플러시해야 합니다.
 - **랩 수치는 랩 수치입니다.** 하드웨어와 클러스터 규모가 다르면 수치도 달라집니다. 누군가에게 작업 시간을 약속하기 전에 팀이 직접 쓰는 장비에서 측정하세요.
-- **같은 스토리지 안의 이동이 빠른 경우입니다.** 21.6초는 같은 Ceph 스토리지를 공유하는 머신 사이의 이동 수치입니다.
+- **이동은 하나의 Ceph 스토리지 안에서 이뤄집니다.** 21.6초는 그 스토리지를 공유하는 머신 사이의 이동 수치입니다. 다른 Ceph 스토리지의 클러스터로 이동하는 것은 실험적 기능입니다.
 
 ## 다음 단계
 

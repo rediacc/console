@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "a72ea4f03ce4025c"
+sourceHash: "af5d0f4eb541b3a1"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -24,7 +24,7 @@ Durante la ventana:
 
 - El ejecutor mantiene la clave de configuración solo en memoria, nunca en disco, hasta que termina la ventana.
 - Ejecuta las comprobaciones con el intervalo del equipo y aplica solo correcciones auto-safe.
-- Cualquier otra corrección, toda estrategia de aviso y toda decisión que pudiera perder datos esperan como tarjeta de pregunta en el chat automático, y los administradores del equipo reciben un aviso y una alerta.
+- Cualquier otra corrección y toda decisión que pudiera perder datos esperan como tarjeta de pregunta en el chat automático, y los administradores del equipo reciben un aviso y una alerta.
 - El ejecutor informa cada 2 minutos. Una ventana en silencio durante 10 minutos se marca como detenida, se abre un hallazgo de agente detenido, y se alerta al administrador que la abrió y a los administradores del equipo.
 
 ## Fin de la ventana

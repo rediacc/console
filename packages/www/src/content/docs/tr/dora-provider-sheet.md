@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ Hangi satırların geçerli olduğu, finansal kuruluşun neyi kullandığına ba
 
 ### Şirket içi seçenek
 
-Depolar, Docker daemon'ları ve verileri finansal kuruluşun işlettiği makinelerde çalışır, `rdc` bunlara SSH üzerinden erişir. Depo verilerini Rediacc işlemez. Barındırılan hesap servisinin kullanımı, lisans, yapılandırma ve yedek özellikleri için isteğe bağlı kalır. Bkz. [Mimari](/tr/docs/architecture) ve [Veri Egemenliği](/tr/docs/legal-data-sovereignty).
+Depolar, Docker daemon'ları ve verileri finansal kuruluşun işlettiği makinelerde çalışır, `rdc` bunlara SSH üzerinden erişir. Çalışan depo verilerini Rediacc işlemez. Barındırılan yedekler kullanıldığında, müşterinin tuttuğu anahtarlarla şifrelenmiş olarak Rediacc tarafından saklanır. Barındırılan hesap servisinin kullanımı, lisans, yapılandırma ve yedek özellikleri için isteğe bağlı kalır. Bkz. [Mimari](/tr/docs/architecture) ve [Veri Egemenliği](/tr/docs/legal-data-sovereignty).
 
 ### Veri konumları
 
@@ -47,7 +47,7 @@ Bir hesap tek bir bölgede bulunur ve orada kalır. Bölge kayıt sırasında se
 
 | Bölge | Alan adı | Konum | Yerleşim güvencesi |
 |---|---|---|---|
-| Avrupa | `eu.rediacc.cloud` | Avrupa Birliği | Yapılandırma depolama AB yargı yetkisi altındadır ve Cloudflare tarafından zorunlu kılınır. Veritabanı yerleşimi bir konum ipucudur. |
+| Avrupa | `eu.rediacc.cloud` | Avrupa Birliği | Yapılandırma, barındırılan yedek ve denetim dosyası depolaması AB yargı yetkisi altındadır ve Cloudflare tarafından zorunlu kılınır. Veritabanı yerleşimi bir konum ipucudur. |
 | Amerika Birleşik Devletleri | `us.rediacc.cloud` | Kuzey Amerika'nın doğusu | Konum ipuçları, elinden gelen çaba esasıyla |
 | Asya Pasifik | `asia.rediacc.cloud` | Asya Pasifik | Konum ipuçları, elinden gelen çaba esasıyla |
 

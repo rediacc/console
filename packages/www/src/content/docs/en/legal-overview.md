@@ -40,7 +40,7 @@ Every framework page maps back to the same capabilities.
 
 ## What Is Not Covered
 
-The account service (portal, licensing, audit log, config store) is operated by Rediacc and processes account data such as member emails and audit events. The chosen region decides where that data lives: see [Data Regions](/en/docs/data-regions).
+The account service (portal, licensing, audit log, config store) is operated by Rediacc at Cloudflare, a US company, and processes account data such as member emails and audit events. The chosen region decides where that data lives: see [Data Regions](/en/docs/data-regions).
 
 ## Terms Acceptance
 

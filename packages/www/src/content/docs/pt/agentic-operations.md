@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "4a112a8689d279ed"
+sourceHash: "fef15bb49eb3ca86"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-As operações agênticas transformam os problemas nas máquinas de uma equipa em trabalho que a equipa pode ver e tratar. Cada problema, como um serviço parado, uma cópia de segurança falhada ou um componente exposto, abre um chat partilhado. As verificações que encontram os problemas são determinísticas e não chamam nenhum modelo. Um modelo só corre depois do clique de uma pessoa.
+As operações agênticas transformam os problemas nas máquinas de uma equipa em trabalho que a equipa pode ver e tratar. Cada problema que as verificações encontram, como um contentor parado ou uma cópia de segurança em atraso, abre um chat partilhado. Um aviso de segurança abre antes um caso, e o seu chat começa quando um membro seleciona **Fix with AI**. As verificações que encontram os problemas são determinísticas e não chamam nenhum modelo. Um modelo só corre depois do clique de uma pessoa.
 
 ## Deteções
 
@@ -38,7 +38,7 @@ As verificações correm no navegador de um membro da equipa que tenha a consola
 
 Cada deteção aberta, nova ou alterada, abre ou atualiza um chat, que começa com texto determinístico, como o contentor, o código de saída e as últimas linhas de registo. Os chats automatizados são partilhados com a equipa e listados na secção **Automated** do histórico de chats, acima dos Fixados.
 
-Uma resposta é o clique de consentimento que inicia o modelo no fornecedor de IA do próprio membro. Uma correção automática segura aparece como uma ação de um clique. Qualquer outra correção passa por um cartão de pergunta, e um cartão marcado para o aprovador é respondido por um administrador da equipa ([Aprovações](/pt/docs/security-advisories#approvals)). Uma reivindicação mostra quem está a tratar de uma deteção.
+Uma resposta é o clique de consentimento que inicia o modelo no fornecedor de IA do próprio membro. Para uma correção automática segura, **Fix** marca a deteção como estando a ser corrigida para toda a equipa e abre o seu chat. O assistente pergunta antes de cada comando que altere ou elimine dados ([Chat do assistente](/pt/docs/ai-console#assistant-chat)).
 
 ## Etiquetas de Stack
 

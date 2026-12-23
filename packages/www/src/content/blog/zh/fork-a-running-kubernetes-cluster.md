@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 一次 Kubernetes 升级、一次存储变更或一次有风险的部署，都值得先在真实环境上演练。现实中，演练往往跑在一个早已走样的预发布集群上：数据不同，卷不同，配置还是上个季度的。从备份搭一份忠实的副本要花好几个小时，等它跑起来，数据也已经过时了。
 
-把集群迁到另一台机器或另一个数据中心，问题也一样。常规做法是先备份、停机、在别处恢复，然后祈祷没有漏掉什么。
+把集群迁到另一台机器，问题也一样。常规做法是先备份、停机、在别处恢复，然后祈祷没有漏掉什么。
 
 ## 带来的改变
 
@@ -48,8 +48,8 @@ translatedFrom: en
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 这并不是一套新的 Kubernetes。Rediacc 可以替团队运行 k3s，也可以用现有集群自己的 kubeconfig 接入，清单文件保持不变。它可以运行在团队自己的 KVM 主机上，也可以运行在 Linode 这类提供私有 VLAN 的云上。节点池把存储密集型和计算密集型的节点分开，两边可以各自扩容。
@@ -75,7 +75,7 @@ Velero 和 Kasten K10 这类备份工具会备份集群，并将其恢复到另�
 - **迁移会有停机。** 切换期间工作负载会在目标机器上重启。这不是热迁移，上面的停机时间是真实存在的。
 - **副本是崩溃一致的。** fork 或迁移得到的状态，与突然断电后的状态相同。数据库会像断电后那样自行恢复，所以需要干净关闭的应用，应先停止或先把写入刷盘。
 - **实验室数字只代表实验室。** 换一套硬件、换一种集群规模，数字都会变化。在向任何人承诺切换窗口之前，请先在团队自己的设备上测量。
-- **同存储迁移是快的情况。** 21.6 秒这个数字，针对的是共享同一 Ceph 存储的机器之间的迁移。
+- **迁移限于同一个 Ceph 存储。** 21.6 秒这个数字，针对的是共享该存储的机器之间的迁移。迁移到另一个 Ceph 存储上的集群属于实验性功能。
 
 ## 下一步
 

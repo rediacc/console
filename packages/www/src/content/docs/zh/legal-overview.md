@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: zh
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Rediacc 运行在客户自己的机器上。在分叉、备份和部署期间，
 
 ## 不在涵盖范围内的内容
 
-账户服务（门户、许可、审计日志、配置存储）由 Rediacc 运营，处理成员邮箱和审计事件等账户数据。这些数据存放在哪里，由所选的区域决定：参见[数据区域](/zh/docs/data-regions)。
+账户服务（门户、许可、审计日志、配置存储）由 Rediacc 在美国公司 Cloudflare 上运营，处理成员邮箱和审计事件等账户数据。这些数据存放在哪里，由所选的区域决定：参见[数据区域](/zh/docs/data-regions)。
 
 ## 接受条款
 

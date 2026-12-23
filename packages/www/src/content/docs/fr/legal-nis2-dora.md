@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: fr
-sourceHash: "1f1ec3b29c151131"
+sourceHash: "01805ba2d7597c07"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ La [Directive (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) co
 | Gestion des risques (art. 21) | Chiffrement au repos par dépôt, isolation par dépôt, accès aux machines uniquement par SSH, journal d'audit. |
 | Gestion des incidents (art. 21(2)(b)) | Sur les offres payantes, enregistrements de flux réseau par dépôt à un niveau choisi pour chaque dépôt, et chronologie d'investigation. Les enregistrements de flux montrent le volume et la destination, pas le contenu. |
 | Continuité des activités (art. 21(2)(c)) | `rdc repo push` et `rdc repo pull` vers des destinations de sauvegarde chiffrées, et forks pour le retour arrière. |
-| Chaîne d'approvisionnement (art. 21(2)(d)) | Les données des dépôts ne sont traitées ni par Rediacc ni par un cloud tiers. Le service de comptes de Rediacc reste un fournisseur. |
+| Chaîne d'approvisionnement (art. 21(2)(d)) | Les données des dépôts restent sur les machines du client. Les sauvegardes hébergées sont stockées chiffrées chez Cloudflare, une entreprise américaine. Le service de comptes de Rediacc reste un fournisseur, sauf si le client l'exploite lui-même. |
 | Sécurité réseau (art. 21(2)(e)) | Un daemon Docker et un réseau par dépôt. |
 | Chiffrement (art. 21(2)(h)) | Chaque dépôt chiffré au repos avec sa propre clé. Stockage de configuration chiffré côté client. |
 | Contrôle d'accès (art. 21(2)(i)) | Clés SSH, tokens d'API limités avec liaison à l'IP, authentification à deux facteurs facultative. |
@@ -44,7 +44,7 @@ Le [Règlement (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) c
 | Protection (art. 9) | Chiffrement au repos par dépôt, isolation par dépôt, accès uniquement par SSH. |
 | Détection (art. 10) | Les détecteurs d'anomalies émettent un avis de sécurité pour un trafic inhabituel par rapport à une référence apprise pour chaque dépôt. Ils ne prouvent pas une violation et ne couvrent que les dépôts dont la capture de flux est active sur une offre payante. Le journal d'audit permet une revue par utilisateur et par équipe. |
 | Réponse et rétablissement (art. 11) | Forks pour le retour arrière et les tests de reprise, plus sauvegarde vers plusieurs destinations. |
-| Risque lié aux tiers TIC (art. 28-30) | Les données des dépôts restent sur l'infrastructure de l'établissement. L'utilisation du service de comptes de Rediacc peut tout de même devoir être enregistrée comme service TIC. |
+| Risque lié aux tiers TIC (art. 28-30) | Les données des dépôts restent sur l'infrastructure de l'établissement. Les sauvegardes hébergées sont stockées chiffrées chez Cloudflare, une entreprise américaine. L'utilisation du service de comptes de Rediacc peut tout de même devoir être enregistrée comme service TIC. |
 | Tests de résilience (art. 24-27) | Testez sur un fork plutôt que sur la production. |
 
 ### Tester sur un fork

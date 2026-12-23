@@ -22,7 +22,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster destroy": {
@@ -48,7 +48,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster evict": {
@@ -74,7 +74,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster fork": {
@@ -100,7 +100,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster join": {
@@ -126,11 +126,11 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster migrate": {
-    "purpose": "Moves a whole cluster to another place.",
+    "purpose": "Moves a whole cluster to another machine on the same Ceph storage.",
     "for": ["move the cluster", "migrate the cluster elsewhere"],
     "notFor": [],
     "questions": [
@@ -141,7 +141,7 @@
       "transfer a cluster"
     ],
     "heldOut": [4],
-    "aiDescription": "Moves a whole cluster to another place.",
+    "aiDescription": "Moves a whole cluster to another machine on the same Ceph storage.",
     "cliOnly": null,
     "sources": [
       {
@@ -152,7 +152,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster rehearse": {
@@ -178,7 +178,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster scale": {
@@ -204,7 +204,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster snapshot create": {
@@ -230,7 +230,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster snapshot list": {
@@ -256,7 +256,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   },
   "cluster status": {
@@ -282,7 +282,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "c2dc371f03752bf1ce530d862c7def861d673b7844b37eb6e4f50eecf09a4014"
+      "sourceHash": "12b314304d44f93888b97f5a45008199d0bb40e05207a78cbd569d3c32f4de99"
     }
   }
 }

@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Iga raamistiku leht vastendub tagasi samadele võimekustele.
 
 ## Mis ei ole kaetud
 
-Kontoteenust (portaal, litsentsimine, auditilogi, konfiguratsioonisalv) käitab Rediacc ja see töötleb konto andmeid, näiteks liikmete e-poste ja auditisündmusi. Valitud regioon otsustab, kus need andmed asuvad: vaata [Andmeregioonid](/et/docs/data-regions).
+Kontoteenust (portaal, litsentsimine, auditilogi, konfiguratsioonisalv) käitab Rediacc Cloudflare'is, mis on USA ettevõte, ja see töötleb konto andmeid, näiteks liikmete e-poste ja auditisündmusi. Valitud regioon otsustab, kus need andmed asuvad: vaata [Andmeregioonid](/et/docs/data-regions).
 
 ## Tingimustega nõustumine
 

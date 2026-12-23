@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 7
 language: de
-sourceHash: "368ad40858af1a1b"
+sourceHash: "40cf0b39e9b2a8e3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
-Viele Länder verlangen, personenbezogene Daten innerhalb der Landesgrenzen zu speichern und zu verarbeiten, oder beschränken Übermittlungen ins Ausland. Repository-Daten in Rediacc bleiben auf Maschinen, die der Kunde wählt, sodass die Platzierung dieser Maschinen in der erforderlichen Rechtsordnung die Daten dort hält. Forks entstehen auf derselben Maschine, und Backups gehen nur an Ziele, die der Kunde konfiguriert.
+Viele Länder verlangen, personenbezogene Daten innerhalb der Landesgrenzen zu speichern und zu verarbeiten, oder beschränken Übermittlungen ins Ausland. Repository-Daten in Rediacc bleiben auf Maschinen, die der Kunde wählt, sodass die Platzierung dieser Maschinen in der erforderlichen Rechtsordnung die Daten dort hält. Forks entstehen auf derselben Maschine, und Backups gehen in den gehosteten Speicher von Rediacc oder an Ziele, die der Kunde konfiguriert.
 
 Diese Seite listet die betroffenen Gesetze auf. Ob eine bestimmte Bereitstellung ein Gesetz erfüllt, hängt davon ab, wo die Maschinen und Backup-Ziele stehen, was der Kunde entscheidet.
 
@@ -20,13 +20,15 @@ Diese Seite listet die betroffenen Gesetze auf. Ob eine bestimmte Bereitstellung
 | Eigenschaft | Gehostetes SaaS | Selbst gehostetes Rediacc |
 |----------|-------------|---------------------|
 | Speicherort der Repository-Daten | Rechenzentren des Anbieters | Die Maschinen des Kunden |
-| Grenzüberschreitende Übermittlung von Repository-Daten | Hängt vom Anbieter ab | Keine, es sei denn, der Kunde wählt ein ausländisches Backup-Ziel |
+| Grenzüberschreitende Übermittlung von Repository-Daten | Hängt vom Anbieter ab | Keine für die laufenden Daten. Backups gehen in die Kontoregion oder an das Ziel, das der Kunde wählt |
 | Verschlüsselungs-Credentials | Oft vom Anbieter verwaltet | In der lokalen Config des Operators gehalten |
 | Staging-Kopien | Können die Kontrolle des Kunden verlassen | Fork auf derselben Maschine |
 
 ## Was nicht lokal ist
 
-Der Rediacc-Account-Dienst (Portal, Lizenzierung, Audit-Log, optionaler Config-Store) wird von Rediacc in der bei der Registrierung gewählten Region gehostet. Er hält Kontodaten und verschlüsselte Config-Blobs, keine Repository-Daten. Siehe [Datenregionen](/de/docs/data-regions) dazu, wo jede Datenart liegt und welche Platzierungen garantiert oder nach bestem Bemühen gelten.
+Der Rediacc-Account-Dienst (Portal, Lizenzierung, Audit-Log, optionaler Config-Store) wird von Rediacc in der bei der Registrierung gewählten Region gehostet. Er hält Kontodaten, verschlüsselte Config-Blobs und, wenn Sie den von Rediacc gehosteten Backup-Speicher nutzen, verschlüsselte Backups. Die Repository-Daten darin kann er nicht lesen. Siehe [Datenregionen](/de/docs/data-regions) dazu, wo jede Datenart liegt und welche Platzierungen garantiert oder nach bestem Bemühen gelten.
+
+Der Dienst läuft bei Cloudflare, einem US-Unternehmen, es sei denn, der Kunde betreibt ihn auf einem eigenen Server. In der EU-Region werden Konfigurationen, gehostete Backups und Audit-Dateien in der EU gespeichert. Konfigurationen und Backups sind mit Schlüsseln verschlüsselt, die der Kunde hält; Kontodaten sind bei Cloudflare lesbar. Jeder Tarif mit Konto kann den Account-Dienst stattdessen auf einem eigenen Server betreiben: siehe [On-Premise-Installation](/de/docs/on-premise). Ein solcher Server braucht ein Zertifikat, das Rediacc signiert. Ist das Zertifikat abgelaufen, nehmen Maschinen von diesem Server keine neuen oder verlängerten Lizenzen mehr an. Auch das Kopieren und Verschieben von Repositories wartet, bis es erneuert ist. Laufende Anwendungen laufen weiter.
 
 ## Rechtsordnungen
 

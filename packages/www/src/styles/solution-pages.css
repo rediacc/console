@@ -3026,6 +3026,12 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-text-muted-light);
 }
 
+/* The one line under a comparison table. */
+.sp-comparison-note {
+  margin: 16px 0 0;
+  font-size: var(--font-size-sm);
+}
+
 .sp-detail-problem {
   margin-bottom: 24px;
 }

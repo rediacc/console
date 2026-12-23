@@ -659,9 +659,9 @@
         "descriptionShort": "Eine Cluster-Kubeconfig abrufen und zwischenspeichern"
       },
       "migrate": {
-        "description": "Einen ganzen Cluster, einschließlich der Daten seiner Repos, auf eine andere Maschine oder ein Rechenzentrum mit kurzem Cutover verschieben (heißes Pre-Copy, dann Stop-and-Restart am Ziel).",
+        "description": "Einen ganzen Cluster, einschließlich der Daten seiner Repos, auf eine andere Maschine im selben Ceph-Speicher verschieben: Der Cluster stoppt, seine Volumes werden dort angebunden, und er startet wieder. Das Verschieben in einen Cluster auf einem anderen Ceph-Speicher ist experimentell.",
         "descriptionShort": "Einen ganzen Cluster an einen anderen Ort verschieben",
-        "toOption": "Ziel"
+        "toOption": "Zielmaschine"
       },
       "rehearse": {
         "description": "Ein Release oder Upgrade proben: den Cluster als kurzlebigen Wegwerf-Fork (writes=local, role=rehearsal, ohne Secrets) auf ein Ziel forken, hochfahren, die Gesundheit prüfen und ihn anschließend verwerfen. Das Original wird dabei nie angefasst.",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "Für diesen Befehl wird eine Lizenz benötigt, aber es ist keine Anmeldung vorhanden. Anmelden oder mit einer kostenlosen Lizenz fortfahren?",
       "offerLogin": "Bei einem Konto anmelden",
       "offerFree": "Mit einer kostenlosen Lizenz fortfahren (bis zu {{maxGb}} GB)",
-      "autoTaken": "Keine Anmeldung gefunden, daher wird eine kostenlose Lizenz verwendet (bis zu {{maxGb}} GB, ohne gehostete Backups). Mit einem kostenlosen Konto gelten höhere Limits ({{repoGb}} GB pro Repository, {{issuances}} Lizenzen im Monat, {{backupGb}} GB gehostetes Backup): {{url}}",
+      "autoTaken": "Keine Anmeldung gefunden, daher wird eine kostenlose Lizenz verwendet (bis zu {{maxGb}} GB, ohne gehostete Backups). Mit einem kostenlosen Konto gelten höhere Limits ({{repoGb}} GB pro Repository, {{issuances}} Lizenzen im Monat) und Backups in Ihren eigenen S3-Speicher: {{url}}",
       "defaultRegion": "Keine Region gewählt, daher stammt die kostenlose Lizenz von {{server}}. Eine andere Region wählen Sie mit --license-region <id> oder über REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "Diese Konfiguration verwendet bereits {{server}}, daher wird --license-region ignoriert.",
       "issued": "Kostenlose Lizenz für dieses Repository installiert (bis zu {{maxGb}} GB).",
-      "registerHint": "Diese kostenlose Lizenz hat keine gehosteten Backups. Mit einem kostenlosen Konto gelten höhere Limits ({{repoGb}} GB pro Repository, {{issuances}} Lizenzen im Monat, {{backupGb}} GB gehostetes Backup): {{url}}",
-      "noHostedBackup": "Eine kostenlose Lizenz enthält keine gehosteten Backups. Registrieren Sie ein kostenloses Konto, um gehostetes Backup zu nutzen, oder wählen Sie einen kostenpflichtigen Plan für mehr: {{url}}"
+      "registerHint": "Diese kostenlose Lizenz hat keine gehosteten Backups. Mit einem kostenlosen Konto gelten höhere Limits ({{repoGb}} GB pro Repository, {{issuances}} Lizenzen im Monat) und Backups in Ihren eigenen S3-Speicher: {{url}}",
+      "noHostedBackup": "Eine kostenlose Lizenz enthält keine gehosteten Backups. Registrieren Sie ein kostenloses Konto, um in Ihren eigenen S3-Speicher zu sichern, oder wählen Sie für gehostetes Backup einen kostenpflichtigen Plan: {{url}}"
     },
     "machineNotFound": "Machine \"{{name}}\" nicht gefunden",
     "machineRequired": "Machine-Name erforderlich. Verwenden Sie --machine <name>",

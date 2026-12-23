@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "4bddf3761fee99f7"
+sourceHash: "d400c8474eb4189f"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,13 +44,13 @@ Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanaca
 
 ## Düzeltme stratejileri
 
-Ajan, her birinde veri kaybı belirtilmiş, uygun stratejileri sunar ([stratejiler](/en/docs/security-advisories-fixes#strategies)).
+[Stratejiler](/tr/docs/security-advisories-fixes#strategies) tanımlıdır ve her birinde veri kaybı belirtilmiştir. Bunları sunan soru kartı planlanmıştır ve henüz bağlanmamıştır.
 
 ## Onaylar
 
-Bir ekip yöneticisi stratejiyi, onay kapsamını, her veri kaybı seçimini ve her atlamayı yanıtlar. Diğer üyeler "Waiting for a team admin" görür ve her ekip yöneticisi bir bildirim alır. İlk yanıt kazanır ve yanıtlayanın adıyla kaydedilir.
+Bugün asistan vaka sohbetinde diğer sohbetlerdeki gibi çalışır: veriyi değiştiren veya silen her komut kendi onayını bekler ([Asistan Sohbeti](/tr/docs/ai-console#assistant-chat)). Planlanmış ve henüz bağlanmamış olan: bir ekip yöneticisi stratejiyi, onay kapsamını ve her veri kaybı seçimini yanıtlar; ilk yanıt kazanır ve yanıtlayanın adıyla kaydedilir.
 
-Bir onay tek bir adımı, seçilen stratejinin bir depodaki her veri açısından güvenli adımını, aynı stratejiyi etkilenen her depoda ya da duyurunun güvenli adımları için adlandırılmış depolarda kalıcı bir ödeneği kapsar. Bir onay plana bağlıdır; bu yüzden farklı bir plan kendi onayını ister ve 24 saat sonra sona erer. Veri kaybedebilecek bir adım asla önceden onaylanmaz: çalıştığı anda sorar ve hiçbir ödenek onu geçemez.
+Bu bağlandığında, bir onay tek bir adımı, seçilen stratejinin bir depodaki her veri açısından güvenli adımını, aynı stratejiyi etkilenen her depoda ya da duyurunun güvenli adımları için adlandırılmış depolarda kalıcı bir ödeneği kapsar. Bir onay plana bağlıdır; bu yüzden farklı bir plan kendi onayını ister ve 24 saat sonra sona erer. Veri kaybedebilecek bir adım asla önceden onaylanmaz: çalıştığı anda sorar ve hiçbir ödenek onu geçemez.
 
 ### Bir uyarıdan onaylama
 
@@ -58,7 +58,7 @@ Bir onay tek bir adımı, seçilen stratejinin bir depodaki her veri açısında
 2. Bir şey sorulmadan önce gösterilen planı okuyun.
 3. O isteğe bağlı bir passkey ile onaylayın. Passkey yoksa oturum açılmış oturum ve bir adım yükseltme denetimi kullanılır.
 
-Aynı sayfa CLI'ın, bir yapay zeka sohbetinin veya bir MCP grant'in oluşturduğu komutları bir eşleşme koduyla onaylar. Yalnızca komutun çalıştığı yerde gösterilen kodla eşleştiğinde onaylayın. Süresi dolmuş bir istek onaylanamaz.
+Aynı sayfa CLI'ın oluşturduğu komutları bir eşleşme koduyla onaylar. Yalnızca komutun çalıştığı yerde gösterilen kodla eşleştiğinde onaylayın. Süresi dolmuş bir istek onaylanamaz.
 
 ## Düzenleme (kök)
 

@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "b955c8d69e3eb6de"
+sourceHash: "20643cfc17a35b36"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -42,7 +42,7 @@ Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 
 ## Kapsanmayanlar
 
-Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu) Rediacc tarafından işletilir ve üye e-postaları ile denetim olayları gibi hesap verilerini işler. Seçilen bölge, bu verinin nerede durduğunu belirler: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
+Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu), bir ABD şirketi olan Cloudflare'de Rediacc tarafından işletilir ve üye e-postaları ile denetim olayları gibi hesap verilerini işler. Seçilen bölge, bu verinin nerede durduğunu belirler: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## Şartların Kabulü
 

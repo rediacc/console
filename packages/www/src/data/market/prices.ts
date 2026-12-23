@@ -1,4 +1,4 @@
-import type { Price } from './types';
+import type { Price, SentencePrice } from './types';
 
 /**
  * Vendors' published list prices, as the page named in `source` stated them on its `checkedOn` day. Amounts in
@@ -207,3 +207,8 @@ export const PRICES = {
     source: 'ploi-pricing',
   },
 } as const satisfies Record<string, Price>;
+
+/** A price inside a page's own sentence, which carries it as a placeholder: `{{s3Egress}}`. */
+export const SENTENCE_PRICES = {
+  s3Egress: { tool: 'amazon-s3', amount: 0.09, currency: 'USD', cite: 's3Egress' },
+} as const satisfies Record<string, SentencePrice>;

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Bir Kubernetes yükseltmesi, bir depolama değişikliği ya da riskli bir dağıtım, gerçek sistem üzerinde bir provayı hak eder. Pratikte prova, zamanla farklılaşmış bir staging kümesinde yapılır: farklı veri, farklı birimler, geçen çeyreğin yapılandırması. Yedeklerden birebir bir kopya kurmak saatler sürer ve kopya ayağa kalktığında çoktan eskimiş olur.
 
-Bir kümeyi başka bir makineye ya da veri merkezine taşımak da aynı biçimdedir. Olağan yol yedek almak, durdurmak, başka bir yerde geri yüklemek ve geride bir şey kalmamış olmasını ummaktır.
+Bir kümeyi başka bir makineye taşımak da aynı biçimdedir. Olağan yol yedek almak, durdurmak, başka bir yerde geri yüklemek ve geride bir şey kalmamış olmasını ummaktır.
 
 ## Ne değişir
 
@@ -48,8 +48,8 @@ Tek cümleyle: Rediacc kümenin düğüm disklerini ve tüm kalıcı birimlerini
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 Bu yeni bir Kubernetes değil. Rediacc ekip için k3s çalıştırır ya da kendi kubeconfig dosyasıyla mevcut bir kümeye bağlanır; manifestler değişmeden kalır. Ekibin kendi KVM sunucularında ya da özel VLAN'lı Linode gibi bulutlarda çalışır. Düğüm havuzları depolama ağırlıklı ve hesaplama ağırlıklı düğümleri ayrı tutar, böylece her taraf kendi başına ölçeklenir.
@@ -75,7 +75,7 @@ Yedekleme araçları bir kümeyi kopyalayıp başka bir yerde geri yükleyebilir
 - **Taşımanın kesintisi vardır.** Geçiş sırasında iş yükleri hedefte yeniden başlar. Bu canlı taşıma değildir ve yukarıdaki kesinti gerçektir.
 - **Kopyalar çökme tutarlıdır.** Bir fork ya da taşıma, elektrik kesintisinden sonraki durumun aynısını taşır. Veritabanları elektrik kesintisinden sonra nasıl toparlanıyorsa öyle toparlanır; bu yüzden temiz kapanma gerektiren bir uygulama önce durdurulmalı ya da yazmalarını diske boşaltmalıdır.
 - **Laboratuvar sayıları laboratuvar sayılarıdır.** Başka donanım ve küme boyutları bunları değiştirir. Kimseye bir zaman aralığı vaat etmeden önce ekibin kendi donanımında ölçün.
-- **Aynı depolamadaki taşımalar hızlı olan durumdur.** 21,6 sn değeri, aynı Ceph depolamasını paylaşan makineler arasındaki bir taşıma içindir.
+- **Taşıma tek bir Ceph depolamasında kalır.** 21,6 sn değeri, onu paylaşan makineler arasındaki bir taşıma içindir. Başka bir Ceph depolamasındaki bir kümeye taşıma deneyseldir.
 
 ## Sonraki adım
 

@@ -29,11 +29,6 @@ export interface SectorPageConfig {
    * utils/solution-video.ts); `proof` only with numbers whose method link resolves (solution-proof.test.ts rules).
    */
   sections: readonly SectionType[];
-  /**
-   * The comparison disclosure's competitor columns, in the order of `comparison.features[].values` (the last value
-   * is Rediacc's). Only competitors whose every cell one of the page's references backs; empty hides the panel.
-   */
-  competitors: readonly string[];
   /** The hero's picture: the live product playing the sector's sample chat (src/data/sample-chats/sectors/<slug>.json). */
   template: SolutionTemplate;
   /**

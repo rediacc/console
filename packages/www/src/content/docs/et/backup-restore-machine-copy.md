@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: et
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # Masinatevahelised koopiad
 
-`rdc repo push` ja `rdc repo pull` kopeerivad krüptitud hoidla kahe seadistuses juba oleva masina vahel SSH kaudu. Kontoserverit, litsentsi ega pilvesalvestust ei kasutata. Ajalise ajaloo jaoks kasuta selle asemel [hetktõmmiseid](/et/docs/backup-restore-snapshots).
+`rdc repo push` ja `rdc repo pull` kopeerivad krüptitud hoidla kahe seadistuses juba oleva masina vahel SSH kaudu. Kopeerimine ise ei kasuta kontoserverit ega pilvesalvestust. Mõlemad käsud vajavad kehtivat hoidla litsentsi ja Tasuta litsentsist piisab ([Mida iga toiming vajab](/et/docs/subscription-licensing-operations)). Ajalise ajaloo jaoks kasuta selle asemel [hetktõmmiseid](/et/docs/backup-restore-snapshots).
 
 Iga käsk töötab ühe hoidlaga, mida adresseeritakse viitega (`name`, `name:tag` või `name@machine`). Kõigi hoidlate vormi pole.
 

@@ -120,7 +120,6 @@ beforeEach(() => {
   m.promptRegion.mockResolvedValue({ region: {}, domain: EU_DOMAIN });
   m.community.maxRepositorySizeGb = 10;
   m.community.maxRepoLicenseIssuancesPerMonth = 100;
-  m.community.storageQuotaBytes = 10 * 1024 ** 3;
 });
 
 afterEach(() => {
@@ -502,20 +501,17 @@ describe('registration hint on a free licence', () => {
     expect(hints()).toHaveLength(1);
     expect(hints()[0]).toContain('"repoGb":10');
     expect(hints()[0]).toContain('"issuances":100');
-    expect(hints()[0]).toContain('"backupGb":10');
     expect(hints()[0]).toContain('/account/login');
   });
 
   it('the numbers are read from PLAN_LIMITS, not typed', async () => {
     m.community.maxRepositorySizeGb = 77;
     m.community.maxRepoLicenseIssuancesPerMonth = 555;
-    m.community.storageQuotaBytes = 33 * 1024 ** 3;
     setTty(true);
     m.fetch.mockResolvedValue({ license: BLOB });
     await issueFreeRepoLicense('m', MACHINE, 'key', { repositoryGuid: GUID, kind: 'grand' });
     expect(hints()[0]).toContain('"repoGb":77');
     expect(hints()[0]).toContain('"issuances":555');
-    expect(hints()[0]).toContain('"backupGb":33');
     expect(hints()[0]).not.toContain('"repoGb":10');
   });
 
@@ -544,9 +540,18 @@ describe('autoTaken locale text', () => {
       errors: { freeLicense: Record<string, string> };
     };
     for (const key of ['autoTaken', 'registerHint']) {
-      for (const v of ['{{repoGb}}', '{{issuances}}', '{{backupGb}}', '{{url}}']) {
+      for (const v of ['{{repoGb}}', '{{issuances}}', '{{url}}']) {
         expect(en.errors.freeLicense[key]).toContain(v);
       }
+    }
+    // The Free plan has no hosted backup storage, so no text offers it; the mock above would hide that.
+    const { PLAN_LIMITS } = await vi.importActual<typeof import('@rediacc/shared/subscription')>(
+      '@rediacc/shared/subscription'
+    );
+    expect(PLAN_LIMITS.COMMUNITY.storageQuotaBytes).toBe(0);
+    for (const key of ['autoTaken', 'registerHint', 'noHostedBackup']) {
+      expect(en.errors.freeLicense[key]).not.toContain('{{backupGb}}');
+      expect(en.errors.freeLicense[key]).toContain('your own S3 storage');
     }
   });
 });

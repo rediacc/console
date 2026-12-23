@@ -1,8 +1,10 @@
+import { PAGE_SOURCES } from './page-sources';
 import type { Source } from './types';
 
 /** One record per page read. `checkedOn` moves only when somebody re-reads the page and finds every fact still there.
  * DigitalOcean's prices change on 2027-01-01, hence the `recheckOn` day of its price pages. */
 export const SOURCES = {
+  ...PAGE_SOURCES,
   'hetzner-pricing': {
     url: 'https://www.hetzner.com/cloud/general-purpose/',
     publisher: 'Hetzner',

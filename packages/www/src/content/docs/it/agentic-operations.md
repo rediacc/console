@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "4a112a8689d279ed"
+sourceHash: "fef15bb49eb3ca86"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Le operazioni agentiche trasformano i problemi sulle macchine di un team in lavoro che il team può vedere e affrontare. Ogni problema, come un servizio fermo, un backup fallito o un componente esposto, apre una chat condivisa. I controlli che trovano i problemi sono deterministici e non chiamano alcun modello. Un modello entra in funzione solo dopo il clic di una persona.
+Le operazioni agentiche trasformano i problemi sulle macchine di un team in lavoro che il team può vedere e affrontare. Ogni problema trovato dai controlli, come un container fermo o un backup in ritardo, apre una chat condivisa. Un advisory di sicurezza apre invece un caso, e la sua chat parte quando un membro seleziona **Fix with AI**. I controlli che trovano i problemi sono deterministici e non chiamano alcun modello. Un modello entra in funzione solo dopo il clic di una persona.
 
 ## Finding
 
@@ -38,7 +38,7 @@ I controlli girano nel browser di un membro del team che ha la console aperta e 
 
 Ogni finding aperto, nuovo o modificato, apre o aggiorna una chat, che inizia con un testo deterministico come il container, il codice di uscita e le ultime righe di log. Le chat automatiche sono condivise con il team ed elencate nella sezione **Automated** della cronologia delle chat, sopra Pinned.
 
-Una risposta è il clic di consenso che avvia il modello sul provider AI del membro stesso. Una correzione auto-safe appare come azione con un clic. Qualsiasi altra correzione passa da una scheda di domanda, e una scheda destinata all'approvatore riceve risposta da un admin del team ([Approvazioni](/it/docs/security-advisories#approvals)). Una presa in carico mostra chi sta lavorando a un finding.
+Una risposta è il clic di consenso che avvia il modello sul provider AI del membro stesso. Per una correzione auto-safe, **Fix** segna il finding come in corso di correzione per tutto il team e ne apre la chat. L'assistente chiede prima di ogni comando che modifica o elimina dati ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)).
 
 ## Etichette dello stack
 

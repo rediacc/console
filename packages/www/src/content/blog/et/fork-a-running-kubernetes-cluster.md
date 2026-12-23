@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Kubernetese uuendus, salvestuse muudatus või riskantne juurutus väärib proovijooksu päris süsteemil. Praktikas tehakse proov aga testklastris, mis on ammu lahku triivinud: teised andmed, teised köited, eelmise kvartali seaded. Varukoopiatest truu koopia ehitamine võtab tunde ja selleks ajaks, kui see üleval on, on see juba vananenud.
 
-Klastri teisaldamine teise masinasse või andmekeskusesse näeb välja samamoodi. Tavaline tee on varundada, peatada, mujal taastada ja loota, et midagi maha ei jäänud.
+Klastri teisaldamine teise masinasse näeb välja samamoodi. Tavaline tee on varundada, peatada, mujal taastada ja loota, et midagi maha ei jäänud.
 
 ## Mis muutub
 
@@ -48,8 +48,8 @@ Klastri teisaldamine teise masinasse või andmekeskusesse näeb välja samamoodi
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 See ei ole uus Kubernetes. Rediacc käitab meeskonna eest k3s-i või ühendub olemasoleva klastriga selle enda kubeconfigi kaudu ning manifestid jäävad muutmata. See töötab meeskonna enda KVM-hostidel või pilvedes nagu Linode privaatsete VLAN-idega, ja sõlmekogumid hoiavad salvestusmahukad ja arvutusmahukad sõlmed lahus, nii et kumbki pool skaleerub omaette.
@@ -75,7 +75,7 @@ Varundustööriistad nagu Velero ja Kasten K10 varundavad klastri ja taastavad s
 - **Teisaldamisel on seisak.** Töökoormused käivituvad ümberlülituse ajal sihtkohas uuesti. See ei ole otsemigratsioon ja ülaltoodud seisak on päris.
 - **Koopiad on krahhikindlad.** Fork või teisaldus hoiab sama olekut nagu pärast voolukatkestust. Andmebaasid taastuvad nii, nagu pärast voolukatkestust, seega rakendus, mis vajab puhast seiskamist, tuleks enne peatada või lasta tal oma kirjutused kettale lükata.
 - **Labori numbrid on labori numbrid.** Teine riistvara ja teised klastrisuurused muudavad neid. Mõõtke meeskonna enda riistvaral, enne kui kellelegi akent lubate.
-- **Teisaldamine sama salvestuse piires on kiire juhtum.** 21,6 sekundi number kehtib teisaldamisel masinate vahel, mis jagavad sama Cephi salvestust.
+- **Teisaldamine jääb ühele Ceph-salvestusele.** 21,6 sekundi number kehtib teisaldamisel masinate vahel, mis seda jagavad. Teisaldamine klastrisse teisel Ceph-salvestusel on eksperimentaalne.
 
 ## Järgmine samm
 

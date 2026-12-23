@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "4bddf3761fee99f7"
+sourceHash: "d400c8474eb4189f"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,13 +44,13 @@ La carte **Avis de sécurité** des paramètres définit une gravité minimale, 
 
 ## Stratégies de correction
 
-L'agent propose les stratégies adaptées, avec la perte de données indiquée sur chacune ([stratégies](/fr/docs/security-advisories-fixes#strategies)).
+Les [stratégies](/fr/docs/security-advisories-fixes#strategies) sont définies, chacune avec sa perte de données indiquée. La carte de question qui les propose est prévue et pas encore branchée.
 
 ## Approbations
 
-Un administrateur d'équipe répond pour la stratégie, la portée de l'approbation, chaque choix de perte de données et chaque abandon. Les autres membres voient « En attente d'un administrateur d'équipe », et chaque administrateur d'équipe reçoit une notification. La première réponse l'emporte et est enregistrée avec le nom de la personne qui a répondu.
+Aujourd'hui, l'assistant travaille dans la conversation du dossier comme dans toute autre conversation : chaque commande qui modifie ou supprime des données attend sa propre approbation ([Assistant Chat](/fr/docs/ai-console#assistant-chat)). Prévu et pas encore branché : un administrateur d'équipe répond pour la stratégie, la portée de l'approbation et chaque choix de perte de données, et la première réponse l'emporte et est enregistrée avec le nom de la personne qui a répondu.
 
-Une approbation couvre une seule étape, toutes les étapes sans risque pour les données de la stratégie choisie sur un dépôt, la même stratégie sur tous les dépôts concernés, ou une autorisation permanente pour les étapes sûres de l'avis sur des dépôts nommés. Une approbation est liée au plan : un autre plan a donc besoin de la sienne, et elle expire après 24 heures. Une étape qui peut perdre des données n'est jamais pré-approuvée : elle demande à l'exécution et aucune autorisation ne la lève.
+Une fois cela branché, une approbation couvrira une seule étape, toutes les étapes sans risque pour les données de la stratégie choisie sur un dépôt, la même stratégie sur tous les dépôts concernés, ou une autorisation permanente pour les étapes sûres de l'avis sur des dépôts nommés. Une approbation est liée au plan : un autre plan a donc besoin de la sienne, et elle expire après 24 heures. Une étape qui peut perdre des données n'est jamais pré-approuvée : elle demande à l'exécution et aucune autorisation ne la lève.
 
 ### Approuver depuis une alerte
 
@@ -58,7 +58,7 @@ Une approbation couvre une seule étape, toutes les étapes sans risque pour les
 2. Lisez le plan, affiché avant que quoi que ce soit soit demandé.
 3. Approuvez avec une passkey liée à cette demande. Sans passkey, la session connectée et une vérification renforcée sont utilisées.
 
-La même page approuve les commandes émises par la CLI, un chat IA ou une autorisation MCP, avec un code de correspondance. N'approuvez que s'il correspond au code affiché là où la commande s'est exécutée. Une demande expirée ne peut pas être approuvée.
+La même page approuve les commandes émises par la CLI, avec un code de correspondance. N'approuvez que s'il correspond au code affiché là où la commande s'est exécutée. Une demande expirée ne peut pas être approuvée.
 
 ## Sélection (root)
 

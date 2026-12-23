@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: zh
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - Kubernetes 仓库就是命名空间 `<repo>` 及其卷。每个仓库的持久卷都独立于其他仓库进行分叉。
 - `KUBECONFIG` 的注入方式与 Docker 仓库注入 `DOCKER_HOST` 的方式相同。
 
-`rdc cluster fork` 会克隆整个集群及其数据，`rdc cluster migrate` 则以很短的切换时间把它迁移到另一台机器或另一个数据中心。模型、命令和实测的切换时间请参见 [Kubernetes](/zh/docs/kubernetes)。
+`rdc cluster fork` 会克隆整个集群及其数据，`rdc cluster migrate` 则以很短的切换时间把它迁移到同一 Ceph 存储上的另一台机器。模型、命令和实测的切换时间请参见 [Kubernetes](/zh/docs/kubernetes)。
 
 ## 相关内容
 

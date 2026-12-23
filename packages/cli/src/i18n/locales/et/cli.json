@@ -659,9 +659,9 @@
         "descriptionShort": "Too ja puhverda klastri kubeconfig"
       },
       "migrate": {
-        "description": "Liiguta terve klaster, sealhulgas selle repode andmed, teise masinasse või andmekeskusesse lühikese ülemineku ajaga (kuum eelkoopia, seejärel peata-ja-taaskäivita sihtkohas).",
+        "description": "Liiguta terve klaster, sealhulgas selle repode andmed, teise masinasse samal Ceph-salvestusel: klaster peatub, selle köited ühendatakse seal ja see käivitub uuesti. Teisaldamine klastrisse teisel Ceph-salvestusel on eksperimentaalne.",
         "descriptionShort": "Liiguta terve klaster teise kohta",
-        "toOption": "Sihtkoht"
+        "toOption": "Sihtmasin"
       },
       "rehearse": {
         "description": "Proovi väljalasget/uuendust: forgi klaster sihtkohta ajutise äravisatava eksemplarina (writes=local, saladusteta roll: rehearsal), käivita see, kontrolli selle tervist väravana ning seejärel kõrvalda. Originaali ei puudutata kunagi.",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "See käsk vajab litsentsi, kuid sisselogimist ei leitud. Kas logida sisse või jätkata tasuta litsentsiga?",
       "offerLogin": "Logi kontole sisse",
       "offerFree": "Jätka tasuta litsentsiga (kuni {{maxGb}} GB)",
-      "autoTaken": "Sisselogimist ei leitud, seega kasutatakse tasuta litsentsi (kuni {{maxGb}} GB, ilma majutatud varukoopiateta). Tasuta konto annab kõrgemad piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus, {{backupGb}} GB hostitud varukoopiat): {{url}}",
+      "autoTaken": "Sisselogimist ei leitud, seega kasutatakse tasuta litsentsi (kuni {{maxGb}} GB, ilma majutatud varukoopiateta). Tasuta konto annab kõrgemad piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus) ja varundamise sinu enda S3 salvestusruumi: {{url}}",
       "defaultRegion": "Piirkonda pole valitud, seega pärineb tasuta litsents serverist {{server}}. Teise valimiseks lisa --license-region <id> või sea REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "See konfiguratsioon kasutab juba serverit {{server}}, seega --license-region jäetakse tähelepanuta.",
       "issued": "Selle hoidla tasuta litsents on paigaldatud (kuni {{maxGb}} GB).",
-      "registerHint": "Sellel tasuta litsentsil pole hostitud varukoopiaid. Tasuta konto annab kõrgemad piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus, {{backupGb}} GB hostitud varukoopiat): {{url}}",
-      "noHostedBackup": "Tasuta litsentsiga ei kaasne majutatud varukoopiaid. Loo tasuta konto, et kasutada majutatud varukoopiaid, või vali rohkema jaoks tasuline pakett: {{url}}"
+      "registerHint": "Sellel tasuta litsentsil pole hostitud varukoopiaid. Tasuta konto annab kõrgemad piirangud ({{repoGb}} GB hoidla kohta, {{issuances}} litsentsi kuus) ja varundamise sinu enda S3 salvestusruumi: {{url}}",
+      "noHostedBackup": "Tasuta litsentsiga ei kaasne majutatud varukoopiaid. Loo tasuta konto, et varundada oma S3 salvestusruumi, või vali majutatud varunduseks tasuline pakett: {{url}}"
     },
     "machineNotFound": "Masina \"{{name}}\" ei leitud",
     "machineRequired": "Masina nimi on nõutud. Kasuta --machine <name>",

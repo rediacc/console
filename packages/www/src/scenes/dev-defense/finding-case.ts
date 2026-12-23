@@ -1,5 +1,5 @@
 /**
- * continuous-security-testing, row `scanner`: each finding opens its own case with a proposed fix that waits for a
+ * continuous-security-testing, row `scanner`: an advisory opens a case, where a fix waits for a
  * person. Rows review r3: the row carried three claims (case, AI chat, scanner copy); it now carries one, and the
  * passkey (approvals' home is the /ai page) is no longer drawn here. Rows review r4 (level 2): the edge says what it
  * means (links), and the marks are 24 units.
@@ -38,10 +38,10 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'danger', mark: 'cross', text: 'A finding on a running container' },
-    { role: 'neutral', mark: 'window', text: 'Its own case with a proposed fix' },
-    { role: 'warn', mark: 'pause', text: "The fix waits for a person's review" },
+    { role: 'neutral', mark: 'window', text: 'The advisory’s case, with its chat' },
+    { role: 'warn', mark: 'pause', text: 'A fix waits for a person’s approval' },
   ],
   timeline: [],
   description:
-    'A finding on a running container opens its own case window, and the proposed fix in it is marked as waiting.',
+    'A finding on a running container leads to a case window, and the fix in it is marked as waiting.',
 };

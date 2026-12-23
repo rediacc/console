@@ -1,23 +1,26 @@
 {
   "id": "kubernetes-cluster-mobility",
-  "title": "Plan the prod cluster move to Amsterdam",
+  "title": "Plan the prod cluster move to server-2",
   "family": "inspect",
   "fixture": "synthetic",
-  "source": "cluster status: contract.json (inspect). Cards v2 (2026-12-14): an agent's cluster operation needs allowClusterOps and a cluster opt-in (packages/shared/src/policy/decide.ts), and no plan brings cluster moves to the chat (alignment study rule 8), so the AI checks both clusters and suggests cluster migrate --to (contract.json: hot pre-copy, then stop-and-restart on the destination) for the team to run.",
+  "source": "cluster status: contract.json (inspect). Cards v2 (2026-12-14): an agent's cluster operation needs allowClusterOps and a cluster opt-in (packages/shared/src/policy/decide.ts), and no plan brings cluster moves to the chat (alignment study rule 8), so the AI checks the cluster and the machine and suggests cluster migrate --to (contract.json: a stop, the volumes attached on the destination machine, a restart; one Ceph storage) for the team to run.",
   "intent": {
-    "worry": "Our cluster has to leave this datacenter",
-    "result": "Both clusters checked. The move command is ready for the team to run.",
-    "alternates": ["I want the cluster closer to our users", "Our hardware lease ends next month"],
-    "alsoWhen": "A new site is ready and the old one closes"
+    "worry": "The machine under our cluster has to go",
+    "result": "Cluster and machine checked. The move command is ready for the team to run.",
+    "alternates": [
+      "Our hardware lease ends next month",
+      "I want the cluster on a stronger machine"
+    ],
+    "alsoWhen": "A new machine is ready and the old one is retired"
   },
   "messages": [
     {
       "role": "user",
-      "text": "Move the prod cluster to ams-cluster so we can leave the Frankfurt datacenter"
+      "text": "Move the prod cluster to server-2 so we can retire its old machine"
     },
     {
       "role": "assistant",
-      "text": "ams-cluster has room for prod. A cluster move is the team's to run, with this command:\n\nrdc cluster migrate prod --to ams-cluster\n\nIt copies prod while it runs, then stops it briefly for the switch.",
+      "text": "server-2 has room for prod and uses the same Ceph storage. A cluster move is the team's to run, with this command:\n\nrdc cluster migrate prod --to server-2\n\nIt stops prod, attaches its volumes on server-2 and starts it there.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -30,10 +33,10 @@
         {
           "toolCallId": "c2",
           "runId": "run-k8s-c2",
-          "pathKey": "cluster status",
-          "commandLine": "rdc cluster status ams-cluster",
+          "pathKey": "machine health",
+          "commandLine": "rdc machine health server-2",
           "ok": true,
-          "summary": "ams-cluster  3 nodes ready, room for prod"
+          "summary": "server-2  healthy, room for prod"
         }
       ],
       "steps": [
@@ -56,32 +59,32 @@
           "calls": [
             {
               "toolCallId": "c2",
-              "toolName": "cluster_status",
+              "toolName": "machine_health",
               "input": {
-                "cluster": "ams-cluster"
+                "machine": "server-2"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-k8s-c2",
-              "output": "ams-cluster  3 nodes ready, room for prod"
+              "output": "server-2  healthy, room for prod"
             }
           ]
         },
         {
-          "textChars": 198
+          "textChars": 224
         }
       ],
       "suggestions": [
         {
           "pathKey": "cluster migrate",
           "params": {
-            "to": "ams-cluster"
+            "to": "server-2"
           },
           "positionals": {
             "cluster": "prod"
           },
-          "commandLine": "rdc cluster migrate prod --to ams-cluster",
-          "label": "Move prod to ams-cluster"
+          "commandLine": "rdc cluster migrate prod --to server-2",
+          "label": "Move prod to server-2"
         }
       ]
     }

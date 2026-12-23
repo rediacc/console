@@ -1,3 +1,4 @@
+import { PAGE_FACTS } from './page-facts';
 import type { Fact } from './types';
 
 /** One record per tool and capability. Two records for one pair are refused by the gate. */
@@ -143,6 +144,9 @@ export const FACTS: readonly Fact[] = [
     capability: 'start-from-backup',
     value: 'worded',
     textKey: 'market.values.isolatedLab',
+    mark: 'yes',
+    cite: 'veeamSureBackup',
+    alsoCite: ['veeamEditions'],
     source: 'veeam-instant-recovery',
     alsoSources: ['veeam-sandbox', 'veeam-editions'],
   },
@@ -176,6 +180,8 @@ export const FACTS: readonly Fact[] = [
     capability: 'restore-elsewhere',
     value: 'worded',
     textKey: 'market.values.veeamClouds',
+    mark: 'yes',
+    cite: 'veeamConversion',
     source: 'veeam-community',
     alsoSources: ['veeam-13-2'],
   },
@@ -212,6 +218,7 @@ export const FACTS: readonly Fact[] = [
     capability: 'protects',
     value: 'yes',
     textKey: 'market.values.veeamProtects',
+    cite: 'veeamPlatforms',
     source: 'veeam-community',
   },
   {
@@ -246,6 +253,8 @@ export const FACTS: readonly Fact[] = [
     capability: 'locked-backups',
     value: 'yes',
     textKey: 'market.values.hardenedRepository',
+    cite: 'veeamImmutability',
+    alsoCite: ['veeamEditions'],
     source: 'veeam-immutability',
     alsoSources: ['veeam-editions'],
   },
@@ -394,4 +403,6 @@ export const FACTS: readonly Fact[] = [
     value: 'yes',
     source: 'ploi-features',
   },
+
+  ...PAGE_FACTS,
 ];

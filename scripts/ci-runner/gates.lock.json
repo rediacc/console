@@ -28609,13 +28609,16 @@
     "paths": [
       ".npmrc",
       "package.json",
+      "packages/locales/**",
       "packages/www/package.json",
       "packages/www/src/data/market/**",
-      "packages/www/src/i18n/translations/en.json",
+      "packages/www/src/i18n/translations/*.json",
       "scripts/gates/check-market-facts.ts",
       "scripts/lib/console.ts",
       "scripts/lib/controls.ts",
       "scripts/lib/findings-report.ts",
+      "scripts/lib/market-list.ts",
+      "scripts/lib/market-pages.ts",
       "tsconfig.json"
     ],
     "lists": [

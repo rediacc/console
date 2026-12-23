@@ -29,7 +29,7 @@ proofSource:
 
 A Kubernetes upgrade, a storage change or a risky deploy deserves a rehearsal on the real thing. In practice the rehearsal runs on a staging cluster that has drifted: different data, different volumes, last quarter's config. Building a faithful copy from backups takes hours, and the copy is stale by the time it is up.
 
-Moving a cluster to another machine or datacenter has the same shape. The usual route is to back up, stop, restore elsewhere and hope nothing was left behind.
+Moving a cluster to another machine has the same shape. The usual route is to back up, stop, restore elsewhere and hope nothing was left behind.
 
 ## What changes
 
@@ -45,8 +45,8 @@ In one sentence: Rediacc holds the cluster's node disks and every persistent vol
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 This is not a new Kubernetes. Rediacc runs k3s for the team, or connects to an existing cluster with its own kubeconfig, and the manifests stay unchanged. It runs on the team's own KVM hosts or on clouds such as Linode with private VLANs, and node pools keep storage-heavy and compute-heavy nodes apart so each side scales on its own.
@@ -72,7 +72,7 @@ Backup tools such as Velero and Kasten K10 back up a cluster and restore it into
 - **A move has downtime.** Workloads restart on the destination during the cutover. It is not live migration, and the downtime above is real.
 - **Copies are crash-consistent.** A fork or move holds the same state as after a power cut. Databases recover the way they do after a power cut, so an app that needs a clean shutdown should be stopped first or flush its writes.
 - **Lab numbers are lab numbers.** Other hardware and cluster sizes will change them. Measure on the team's own gear before promising a window to anyone.
-- **Same-storage moves are the fast case.** The 21.6 s figure is for a move between machines that share the same Ceph storage.
+- **A move stays on one Ceph storage.** The 21.6 s figure is for a move between machines that share it. Moving to a cluster on another Ceph storage is experimental.
 
 ## Next step
 

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ko
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - Kubernetes 리포는 네임스페이스 `<repo>`와 그 볼륨입니다. 각 리포의 영구 볼륨은 다른 리포와 독립적으로 포크됩니다.
 - `KUBECONFIG`는 Docker 리포지토리에 `DOCKER_HOST`가 주입되는 방식으로 주입됩니다.
 
-`rdc cluster fork`는 데이터를 포함해 클러스터 전체를 복제하고, `rdc cluster migrate`는 짧은 전환으로 다른 머신이나 데이터센터로 옮깁니다. 모델, 명령, 측정된 전환 시간은 [Kubernetes](/en/docs/kubernetes)를 참고하세요.
+`rdc cluster fork`는 데이터를 포함해 클러스터 전체를 복제하고, `rdc cluster migrate`는 짧은 전환으로 같은 Ceph 스토리지의 다른 머신으로 옮깁니다. 모델, 명령, 측정된 전환 시간은 [Kubernetes](/ko/docs/kubernetes)를 참고하세요.
 
 ## 관련 문서
 

@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Kubernetese klastrid järgivad sama mudelit nagu Dockeri hoidlad. Klaster on masinate nimega hulk, hoidla on selle sees olev nimeruum ja hargnemised kopeerivad andmeid kohe. Töötavat klastrit, andmed kaasa arvatud, saab hargneda või liigutada teise masinasse või andmekeskusesse lühikese ümberlülitusega. Töökoormused käivituvad sihtkohas uuesti, seega on see mõõdetud ümberlülitus, mitte seisakuta.
+Kubernetese klastrid järgivad sama mudelit nagu Dockeri hoidlad. Klaster on masinate nimega hulk, hoidla on selle sees olev nimeruum ja hargnemised kopeerivad andmeid kohe. Töötavat klastrit, andmed kaasa arvatud, saab hargneda või liigutada lühikese ümberlülitusega teise masinasse samal Ceph-salvestusel. Töökoormused käivituvad sihtkohas uuesti, seega on see mõõdetud ümberlülitus, mitte seisakuta. Teisaldamine klastrisse teisel Ceph-salvestusel on eksperimentaalne: käsk toetab seda, kuid see pole algusest lõpuni tõestatud.
 
 Klaster käitab [k3s](https://k3s.io/), mille paigaldab ja haldab Rediacc.
 
@@ -75,11 +75,11 @@ Terve klastri toimingud tegutsevad kogu kohaga koos kõigi selle hoidlatega:
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-Koopia on krahhikindel, sama mis toitetsükkel. Vaikimisi hoiab klastri hargnemine kirjutused ajutises kattes (`--writes local`). Anna `--writes ceph` püsiva kloonimise jaoks. Sihtkoht peab olema teine klaster, sest kaks klastrit ei saa jagada ühte hosti.
+Koopia on krahhikindel, sama mis toitetsükkel. Vaikimisi hoiab klastri hargnemine kirjutused ajutises kattes (`--writes local`). Anna `--writes ceph` püsiva kloonimise jaoks. Hargnemise sihtkoht peab olema teine klaster, sest kaks klastrit ei saa jagada ühte hosti.
 
 ## Seotud
 

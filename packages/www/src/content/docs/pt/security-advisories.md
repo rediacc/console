@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "4bddf3761fee99f7"
+sourceHash: "d400c8474eb4189f"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,13 +44,13 @@ O `rdc advisory check <advisory-id> [<repo-ref>...]` executa a sonda do aviso so
 
 ## Estratégias de correção
 
-O agente oferece as estratégias adequadas, com a perda de dados indicada em cada uma ([estratégias](/pt/docs/security-advisories-fixes#strategies)).
+As [estratégias](/pt/docs/security-advisories-fixes#strategies) estão definidas, cada uma com a sua perda de dados indicada. O cartão de pergunta que as oferece está planeado e ainda não está ligado.
 
 ## Aprovações
 
-Um administrador da equipa responde sobre a estratégia, o âmbito da aprovação, cada escolha com perda de dados e cada omissão. Os outros membros veem "Waiting for a team admin", e todos os administradores da equipa recebem um aviso. A primeira resposta prevalece e fica guardada com o nome de quem respondeu.
+Hoje o assistente trabalha no chat do caso como em qualquer outro chat: cada comando que altere ou elimine dados aguarda a sua própria aprovação ([Chat do assistente](/pt/docs/ai-console#assistant-chat)). Planeado e ainda não ligado: um administrador da equipa responde sobre a estratégia, o âmbito da aprovação e cada escolha com perda de dados, e a primeira resposta prevalece e fica guardada com o nome de quem respondeu.
 
-Uma aprovação abrange um único passo, todos os passos seguros para os dados da estratégia escolhida num repositório, a mesma estratégia em todos os repositórios afetados, ou uma autorização permanente para os passos seguros do aviso em repositórios indicados. Uma aprovação fica associada ao plano, pelo que um plano diferente precisa da sua própria, e expira ao fim de 24 horas. Um passo que pode perder dados nunca é pré-aprovado: pergunta quando corre e nenhuma autorização o dispensa.
+Assim que isso estiver ligado, uma aprovação abrange um único passo, todos os passos seguros para os dados da estratégia escolhida num repositório, a mesma estratégia em todos os repositórios afetados, ou uma autorização permanente para os passos seguros do aviso em repositórios indicados. Uma aprovação fica associada ao plano, pelo que um plano diferente precisa da sua própria, e expira ao fim de 24 horas. Um passo que pode perder dados nunca é pré-aprovado: pergunta quando corre e nenhuma autorização o dispensa.
 
 ### Aprovar a partir de um alerta
 
@@ -58,7 +58,7 @@ Uma aprovação abrange um único passo, todos os passos seguros para os dados d
 2. Leia o plano, mostrado antes de se perguntar o que quer que seja.
 3. Aprove com uma passkey associada a esse pedido. Sem passkey, usam-se a sessão iniciada e uma verificação de step-up.
 
-A mesma página aprova comandos levantados pela CLI, por um chat de IA ou por uma concessão MCP, com um código de correspondência. Aprove apenas quando coincidir com o código mostrado onde o comando correu. Um pedido expirado não pode ser aprovado.
+A mesma página aprova comandos levantados pela CLI, com um código de correspondência. Aprove apenas quando coincidir com o código mostrado onde o comando correu. Um pedido expirado não pode ser aprovado.
 
 ## Curadoria (root)
 

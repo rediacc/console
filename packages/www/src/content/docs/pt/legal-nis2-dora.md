@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: pt
-sourceHash: "1f1ec3b29c151131"
+sourceHash: "01805ba2d7597c07"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ A [Diretiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) abra
 | Gestão de riscos (art. 21.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso às máquinas apenas por SSH, registo de auditoria. |
 | Tratamento de incidentes (art. 21.º, n.º 2, alínea b) | Nos planos pagos, registos de fluxos de rede por repositório num nível escolhido por repositório e uma linha cronológica de investigação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. |
 | Continuidade das atividades (art. 21.º, n.º 2, alínea c) | `rdc repo push` e `rdc repo pull` para destinos de backup encriptados, e forks para reversão. |
-| Cadeia de abastecimento (art. 21.º, n.º 2, alínea d) | Os dados dos repositórios não são tratados pelo Rediacc nem por uma nuvem de terceiros. O próprio serviço de contas do Rediacc continua a ser um fornecedor. |
+| Cadeia de abastecimento (art. 21.º, n.º 2, alínea d) | Os dados dos repositórios ficam nas máquinas do cliente. Os backups alojados são guardados encriptados na Cloudflare, uma empresa norte-americana. O serviço de contas do Rediacc continua a ser um fornecedor, a menos que o cliente o execute. |
 | Segurança das redes (art. 21.º, n.º 2, alínea e) | Um daemon Docker e uma rede por repositório. |
 | Encriptação (art. 21.º, n.º 2, alínea h) | Cada repositório encriptado em repouso com a sua própria chave. Armazenamento de configuração encriptado no cliente. |
 | Controlo de acesso (art. 21.º, n.º 2, alínea i) | Chaves SSH, tokens de API com âmbito e associação a IP, autenticação de dois fatores opcional. |
@@ -44,7 +44,7 @@ O [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) a
 | Proteção (art. 9.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso apenas por SSH. |
 | Deteção (art. 10.º) | Os detetores de anomalias emitem um aviso de segurança perante tráfego invulgar face a uma base aprendida por repositório. Não provam uma violação e abrangem apenas os repositórios com captura de fluxos num plano pago. O registo de auditoria apoia a revisão por utilizador e por equipa. |
 | Resposta e recuperação (art. 11.º) | Forks para reversão e testes de recuperação, além de backup em vários destinos. |
-| Risco de terceiros das TIC (art. 28.º a 30.º) | Os dados dos repositórios ficam na infraestrutura da instituição. A utilização do serviço de contas do Rediacc pode ainda ter de ser registada como serviço de TIC. |
+| Risco de terceiros das TIC (art. 28.º a 30.º) | Os dados dos repositórios ficam na infraestrutura da instituição. Os backups alojados são guardados encriptados na Cloudflare, uma empresa norte-americana. A utilização do serviço de contas do Rediacc pode ainda ter de ser registada como serviço de TIC. |
 | Testes de resiliência (art. 24.º a 27.º) | Teste num fork em vez da produção. |
 
 ### Testar num fork

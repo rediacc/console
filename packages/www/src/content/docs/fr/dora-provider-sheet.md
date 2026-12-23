@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: fr
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ Les lignes applicables dépendent de ce que l'entité financière utilise. Les t
 
 ### Option sur site
 
-Les dépôts, leurs daemons Docker et leurs données tournent sur des machines que l'entité financière exploite, et `rdc` y accède par SSH. Rediacc ne traite pas les données des dépôts. Le recours au service de compte hébergé reste facultatif pour les fonctions de licence, de configuration et de sauvegarde. Voir [Architecture](/fr/docs/architecture) et [Souveraineté des données](/fr/docs/legal-data-sovereignty).
+Les dépôts, leurs daemons Docker et leurs données tournent sur des machines que l'entité financière exploite, et `rdc` y accède par SSH. Rediacc ne traite pas les données des dépôts en service. Les sauvegardes hébergées, lorsqu'elles sont utilisées, sont stockées par Rediacc chiffrées avec des clés détenues par le client. Le recours au service de compte hébergé reste facultatif pour les fonctions de licence, de configuration et de sauvegarde. Voir [Architecture](/fr/docs/architecture) et [Souveraineté des données](/fr/docs/legal-data-sovereignty).
 
 ### Localisation des données
 
@@ -47,7 +47,7 @@ Un compte vit dans une seule région et y reste. La région se choisit à l'insc
 
 | Région | Domaine | Localisation | Garantie de placement |
 |---|---|---|---|
-| Europe | `eu.rediacc.cloud` | Union européenne | Stockage de configuration sous juridiction de l'UE, garanti par Cloudflare. Le placement de la base de données est une indication de localisation. |
+| Europe | `eu.rediacc.cloud` | Union européenne | Stockage de la configuration, des sauvegardes hébergées et des fichiers d'audit sous juridiction de l'UE, garanti par Cloudflare. Le placement de la base de données est une indication de localisation. |
 | États-Unis | `us.rediacc.cloud` | Est de l'Amérique du Nord | Indications de localisation, au mieux |
 | Asie-Pacifique | `asia.rediacc.cloud` | Asie-Pacifique | Indications de localisation, au mieux |
 

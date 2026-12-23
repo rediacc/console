@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: es
-sourceHash: "7de919d85e175c78"
+sourceHash: "19df592b8f855896"
 sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 ---
 
 # Copias entre máquinas
 
-`rdc repo push` y `rdc repo pull` copian un repositorio cifrado entre dos máquinas que ya están en la configuración, por SSH. No interviene ningún servidor de cuentas, licencia ni almacenamiento en la nube. Para un historial punto a punto, usa en su lugar las [instantáneas](/es/docs/backup-restore-snapshots).
+`rdc repo push` y `rdc repo pull` copian un repositorio cifrado entre dos máquinas que ya están en la configuración, por SSH. En la copia en sí no interviene ningún servidor de cuentas ni almacenamiento en la nube. Ambos comandos necesitan una licencia de repositorio válida, y basta con una Licencia gratuita ([Qué necesita cada operación](/es/docs/subscription-licensing-operations)). Para un historial punto a punto, usa en su lugar las [instantáneas](/es/docs/backup-restore-snapshots).
 
 Cada comando actúa sobre un repositorio, indicado por referencia (`name`, `name:tag` o `name@machine`). No existe una forma para todos los repositorios.
 

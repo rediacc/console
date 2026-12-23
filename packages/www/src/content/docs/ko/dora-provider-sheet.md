@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: ko
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 
 ### 온프레미스 옵션
 
-리포지토리, 해당 Docker 데몬, 데이터는 금융 기관이 운영하는 머신에서 실행되고, `rdc`는 SSH로 이 머신에 접속합니다. 리포지토리 데이터는 Rediacc가 처리하지 않습니다. 라이선스, 구성, 백업 기능에 쓰는 호스팅 계정 서비스는 계속 선택 사항입니다. [아키텍처](/ko/docs/architecture)와 [데이터 주권](/ko/docs/legal-data-sovereignty)을 참고하세요.
+리포지토리, 해당 Docker 데몬, 데이터는 금융 기관이 운영하는 머신에서 실행되고, `rdc`는 SSH로 이 머신에 접속합니다. 실행 중인 리포지토리 데이터는 Rediacc가 처리하지 않습니다. 호스팅 백업을 사용하는 경우, 고객이 보유한 키로 암호화된 상태로 Rediacc가 저장합니다. 라이선스, 구성, 백업 기능에 쓰는 호스팅 계정 서비스는 계속 선택 사항입니다. [아키텍처](/ko/docs/architecture)와 [데이터 주권](/ko/docs/legal-data-sovereignty)을 참고하세요.
 
 ### 데이터 위치
 
@@ -47,7 +47,7 @@ sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 
 | 리전 | 도메인 | 위치 | 배치 보장 |
 |---|---|---|---|
-| 유럽 | `eu.rediacc.cloud` | 유럽 연합 | Cloudflare가 강제하는 EU 관할 구역의 구성 저장소. 데이터베이스 배치는 위치 힌트입니다. |
+| 유럽 | `eu.rediacc.cloud` | 유럽 연합 | Cloudflare가 강제하는 EU 관할 구역의 구성, 호스팅 백업, 감사 파일 저장소. 데이터베이스 배치는 위치 힌트입니다. |
 | 미국 | `us.rediacc.cloud` | 북미 동부 | 위치 힌트, 최선 노력 |
 | 아시아 태평양 | `asia.rediacc.cloud` | 아시아 태평양 | 위치 힌트, 최선 노력 |
 

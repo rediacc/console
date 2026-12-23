@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "a72ea4f03ce4025c"
+sourceHash: "af5d0f4eb541b3a1"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -24,7 +24,7 @@ Pencere boyunca:
 
 - Yürütücü, pencere bitene kadar yapılandırma anahtarını yalnızca bellekte tutar, asla diske yazmaz.
 - Kontrolleri ekibin aralığında çalıştırır ve yalnızca auto-safe düzeltmeleri uygular.
-- Diğer tüm düzeltmeler, tüm danışma niteliğindeki stratejiler ve veri kaybına yol açabilecek her seçim, otomatik sohbette bir soru kartı olarak bekler; ekip yöneticilerine bir bildirim ve bir uyarı gider.
+- Diğer tüm düzeltmeler ve veri kaybına yol açabilecek her seçim, otomatik sohbette bir soru kartı olarak bekler; ekip yöneticilerine bir bildirim ve bir uyarı gider.
 - Yürütücü her 2 dakikada bir rapor verir. 10 dakika sessiz kalan pencere durdu olarak işaretlenir, bir agent-stopped bulgusu açılır ve pencereyi açan yönetici ile ekip yöneticileri uyarılır.
 
 ## Pencerenin sonu

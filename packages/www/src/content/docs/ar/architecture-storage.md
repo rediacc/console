@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ar
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - مستودع Kubernetes هو فضاء الأسماء `<repo>` مع وحداته. تتفرع الوحدات الدائمة لكل مستودع بمعزل عن غيرها.
 - يُحقَن `KUBECONFIG` بالطريقة التي يُحقَن بها `DOCKER_HOST` لمستودعات Docker.
 
-يستنسخ `rdc cluster fork` عنقوداً كاملاً مع بياناته، وينقله `rdc cluster migrate` إلى جهاز أو مركز بيانات آخر بتحويل قصير. راجع [Kubernetes](/ar/docs/kubernetes) للنموذج والأوامر وأزمنة التحويل المقيسة.
+يستنسخ `rdc cluster fork` عنقوداً كاملاً مع بياناته، وينقله `rdc cluster migrate` إلى جهاز آخر على تخزين Ceph نفسه بتحويل قصير. راجع [Kubernetes](/ar/docs/kubernetes) للنموذج والأوامر وأزمنة التحويل المقيسة.
 
 ## ذات صلة
 

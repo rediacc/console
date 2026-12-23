@@ -659,9 +659,9 @@
         "descriptionShort": "Bir küme kubeconfig'ini al ve önbelleğe kaydet"
       },
       "migrate": {
-        "description": "Depolarının verileri dahil olmak üzere tüm bir kümeyi, kısa bir kesinti süresiyle (sıcak ön kopya, ardından hedefte durdur-ve-yeniden-başlat) başka bir makineye veya veri merkezine taşır.",
+        "description": "Depolarının verileri dahil tüm bir kümeyi aynı Ceph depolamasındaki başka bir makineye taşır: küme durur, birimleri orada bağlanır ve yeniden başlar. Başka bir Ceph depolamasındaki bir kümeye taşıma deneyseldir.",
         "descriptionShort": "Kümenin tamamını başka bir yere taşı",
-        "toOption": "Hedef"
+        "toOption": "Hedef makine"
       },
       "rehearse": {
         "description": "Bir sürüm/yükseltmeyi prova et: kümeyi bir hedefe geçici, atılabilir bir kopya olarak fork'la (writes=local, sırsız role=rehearsal), ayağa kaldır, sağlık kontrolünden geçir, ardından at. Ebeveyne asla dokunulmaz.",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "Bu komut bir lisans gerektiriyor ve oturum açılmamış. Oturum açmak mı, yoksa ücretsiz bir lisansla devam etmek mi?",
       "offerLogin": "Bir hesapla oturum aç",
       "offerFree": "Ücretsiz lisansla devam et ({{maxGb}} GB'a kadar)",
-      "autoTaken": "Oturum açılmadığı için ücretsiz lisans kullanılıyor ({{maxGb}} GB'a kadar, barındırılan yedekleme yok). Ücretsiz bir hesapla daha yüksek limitler geçerli olur (depo başına {{repoGb}} GB, ayda {{issuances}} lisans, {{backupGb}} GB barındırılan yedekleme): {{url}}",
+      "autoTaken": "Oturum açılmadığı için ücretsiz lisans kullanılıyor ({{maxGb}} GB'a kadar, barındırılan yedekleme yok). Ücretsiz bir hesapla daha yüksek limitler (depo başına {{repoGb}} GB, ayda {{issuances}} lisans) ve kendi S3 depolamanıza yedekleme geçerli olur: {{url}}",
       "defaultRegion": "Bölge seçilmedi, bu yüzden ücretsiz lisans {{server}} sunucusundan alınır. Başka bir bölge seçmek için --license-region <id> verin veya REDIACC_ACCOUNT_SERVER değerini ayarlayın.",
       "regionIgnored": "Bu yapılandırma zaten {{server}} sunucusunu kullanıyor, bu yüzden --license-region yok sayılır.",
       "issued": "Bu depo için ücretsiz lisans kuruldu (en fazla {{maxGb}} GB).",
-      "registerHint": "Bu ücretsiz lisansta barındırılan yedekleme yoktur. Ücretsiz bir hesapla daha yüksek limitler geçerli olur (depo başına {{repoGb}} GB, ayda {{issuances}} lisans, {{backupGb}} GB barındırılan yedekleme): {{url}}",
-      "noHostedBackup": "Ücretsiz lisansta barındırılan yedekleme yoktur. Barındırılan yedekleme için ücretsiz bir hesap oluşturun; daha fazlası için ücretli bir plan seçin: {{url}}"
+      "registerHint": "Bu ücretsiz lisansta barındırılan yedekleme yoktur. Ücretsiz bir hesapla daha yüksek limitler (depo başına {{repoGb}} GB, ayda {{issuances}} lisans) ve kendi S3 depolamanıza yedekleme geçerli olur: {{url}}",
+      "noHostedBackup": "Ücretsiz lisansta barındırılan yedekleme yoktur. Kendi S3 depolamanıza yedeklemek için ücretsiz bir hesap oluşturun veya barındırılan yedekleme için ücretli bir plan seçin: {{url}}"
     },
     "machineNotFound": "\"{{name}}\" makinesi bulunamadı",
     "machineRequired": "Makine adı gerekli. --machine <name> kullanın",

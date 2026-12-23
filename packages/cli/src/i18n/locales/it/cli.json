@@ -659,9 +659,9 @@
         "descriptionShort": "Recupera e mette in cache il kubeconfig di un cluster"
       },
       "migrate": {
-        "description": "Sposta un intero cluster, compresi i dati dei suoi repository, su un altro macchinario o datacenter con un breve cutover (pre-copia a caldo, poi arresto e riavvio sulla destinazione).",
+        "description": "Sposta un intero cluster, compresi i dati dei suoi repository, su un altro macchinario sullo stesso storage Ceph: il cluster si ferma, i suoi volumi vengono collegati lì e riparte. Lo spostamento verso un cluster su un altro storage Ceph è sperimentale.",
         "descriptionShort": "Spostare un intero cluster altrove",
-        "toOption": "Destinazione"
+        "toOption": "Macchina di destinazione"
       },
       "rehearse": {
         "description": "Prova un rilascio/aggiornamento: forka il cluster su una destinazione come istanza effimera e usa-e-getta (writes=local, ruolo senza segreti: rehearsal), la avvia, ne verifica la salute, quindi la scarta. Il cluster di origine non viene mai toccato.",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "Questo comando richiede una licenza e non risulta alcun accesso. Accedere o continuare con una licenza gratuita?",
       "offerLogin": "Accedi a un account",
       "offerFree": "Continua con una licenza gratuita (fino a {{maxGb}} GB)",
-      "autoTaken": "Nessun accesso trovato, quindi viene usata una licenza gratuita (fino a {{maxGb}} GB, senza backup ospitati). Con un account gratuito valgono limiti più alti ({{repoGb}} GB per repository, {{issuances}} licenze al mese, {{backupGb}} GB di backup ospitato): {{url}}",
+      "autoTaken": "Nessun accesso trovato, quindi viene usata una licenza gratuita (fino a {{maxGb}} GB, senza backup ospitati). Con un account gratuito valgono limiti più alti ({{repoGb}} GB per repository, {{issuances}} licenze al mese) e puoi eseguire backup sul tuo storage S3: {{url}}",
       "defaultRegion": "Nessuna regione scelta, quindi la licenza gratuita proviene da {{server}}. Per sceglierne un'altra, passa --license-region <id> o imposta REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "Questa configurazione usa già {{server}}, quindi --license-region viene ignorato.",
       "issued": "Licenza gratuita installata per questo repository (fino a {{maxGb}} GB).",
-      "registerHint": "Questa licenza gratuita non include backup ospitati. Con un account gratuito valgono limiti più alti ({{repoGb}} GB per repository, {{issuances}} licenze al mese, {{backupGb}} GB di backup ospitato): {{url}}",
-      "noHostedBackup": "Una licenza gratuita non include backup ospitati. Crea un account gratuito per usare il backup ospitato, oppure scegli un piano a pagamento per avere di più: {{url}}"
+      "registerHint": "Questa licenza gratuita non include backup ospitati. Con un account gratuito valgono limiti più alti ({{repoGb}} GB per repository, {{issuances}} licenze al mese) e puoi eseguire backup sul tuo storage S3: {{url}}",
+      "noHostedBackup": "Una licenza gratuita non include backup ospitati. Crea un account gratuito per eseguire backup sul tuo storage S3, oppure scegli un piano a pagamento per il backup ospitato: {{url}}"
     },
     "machineNotFound": "Macchina \"{{name}}\" non trovata",
     "machineRequired": "Nome macchina obbligatorio. Usa --machine <name>",

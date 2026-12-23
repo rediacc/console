@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Une mise à jour de Kubernetes, un changement de stockage ou un déploiement risqué mérite une répétition sur le vrai système. En pratique, la répétition se fait sur un cluster de préproduction qui a dérivé : d'autres données, d'autres volumes, la configuration du trimestre dernier. Reconstruire une copie fidèle à partir des sauvegardes prend des heures, et la copie est déjà périmée quand elle démarre.
 
-Déplacer un cluster vers une autre machine ou un autre datacenter pose le même problème. La méthode habituelle consiste à sauvegarder, arrêter, restaurer ailleurs et espérer que rien n'a été oublié.
+Déplacer un cluster vers une autre machine pose le même problème. La méthode habituelle consiste à sauvegarder, arrêter, restaurer ailleurs et espérer que rien n'a été oublié.
 
 ## Ce qui change
 
@@ -48,8 +48,8 @@ En une phrase : Rediacc traite les disques des nœuds du cluster et chaque volum
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 Ce n'est pas un nouveau Kubernetes. Rediacc fait tourner k3s pour l'équipe, ou se connecte à un cluster existant avec son propre kubeconfig, et les manifestes restent inchangés. Il fonctionne sur les propres hôtes KVM de l'équipe ou sur des clouds comme Linode avec des VLAN privés, et les pools de nœuds séparent les nœuds orientés stockage des nœuds orientés calcul, pour que chaque côté évolue indépendamment.
@@ -75,7 +75,7 @@ Les outils de sauvegarde comme Velero et Kasten K10 sauvegardent un cluster et l
 - **Un déplacement implique une interruption.** Les charges de travail redémarrent sur la destination pendant la bascule. Ce n'est pas une migration à chaud, et l'interruption indiquée ci-dessus est bien réelle.
 - **Les copies sont cohérentes comme après un crash.** Un fork ou un déplacement conserve le même état qu'après une coupure de courant. Les bases de données récupèrent comme après une coupure de courant ; une application qui a besoin d'un arrêt propre doit donc être arrêtée au préalable ou vider ses écritures.
 - **Les chiffres de laboratoire restent des chiffres de laboratoire.** D'autres matériels et d'autres tailles de cluster les feront varier. Mesurez sur votre propre matériel avant de promettre une fenêtre de maintenance à qui que ce soit.
-- **Les déplacements sur le même stockage sont le cas rapide.** Le chiffre de 21,6 s concerne un déplacement entre machines qui partagent le même stockage Ceph.
+- **Un déplacement reste sur un même stockage Ceph.** Le chiffre de 21,6 s concerne un déplacement entre machines qui le partagent. Le déplacement vers un cluster sur un autre stockage Ceph est expérimental.
 
 ## Prochaine étape
 

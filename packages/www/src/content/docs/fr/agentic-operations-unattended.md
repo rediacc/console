@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "a72ea4f03ce4025c"
+sourceHash: "af5d0f4eb541b3a1"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -24,7 +24,7 @@ Pendant la fenêtre :
 
 - L'exécuteur garde la clé de configuration en mémoire uniquement, jamais sur disque, jusqu'à la fin de la fenêtre.
 - Il exécute les vérifications à l'intervalle de l'équipe et n'applique que des corrections sûres en automatique.
-- Toute autre correction, toute stratégie d'avis et tout choix susceptible d'entraîner une perte de données attendent sous forme de carte de question dans la conversation automatisée, et les administrateurs d'équipe reçoivent une notification et une alerte.
+- Toute autre correction et tout choix susceptible d'entraîner une perte de données attendent sous forme de carte de question dans la conversation automatisée, et les administrateurs d'équipe reçoivent une notification et une alerte.
 - L'exécuteur fait un rapport toutes les 2 minutes. Une fenêtre silencieuse pendant 10 minutes est marquée comme arrêtée, un constat d'agent arrêté s'ouvre, et l'administrateur qui l'a ouverte ainsi que les administrateurs d'équipe sont alertés.
 
 ## Fin de la fenêtre

@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "4a112a8689d279ed"
+sourceHash: "fef15bb49eb3ca86"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Agentne tegevus muudab meeskonna masinate probleemid tööks, mida meeskond näeb ja mille kallal tegutseda saab. Iga probleem, näiteks peatunud teenus, ebaõnnestunud varukoopia või ohustatud komponent, avab ühe jagatud vestluse. Probleeme leidvad kontrollid on deterministlikud ega kutsu ühtegi mudelit. Mudel käivitub alles pärast inimese klõpsu.
+Agentne tegevus muudab meeskonna masinate probleemid tööks, mida meeskond näeb ja mille kallal tegutseda saab. Iga kontrollide leitud probleem, näiteks peatunud konteiner või hilinenud varukoopia, avab ühe jagatud vestluse. Turvateade avab selle asemel juhtumi ja selle vestlus algab, kui liige valib **Fix with AI**. Probleeme leidvad kontrollid on deterministlikud ega kutsu ühtegi mudelit. Mudel käivitub alles pärast inimese klõpsu.
 
 ## Leiud
 
@@ -39,7 +39,7 @@ Kontrollid töötavad ühe meeskonnaliikme brauseris, kellel on konsool avatud j
 
 Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises **Automated**, Pinned kohal.
 
-Vastus on nõusolekuklõps, mis käivitab mudeli selle liikme enda AI pakkujal. Auto-safe parandus ilmub ühe klõpsu toiminguna. Iga muu parandus läbib küsimuskaardi ning kinnitaja jaoks märgitud kaardile vastab meeskonna administraator ([Kinnitused](/et/docs/security-advisories#approvals)). Väide näitab, kes leiuga tegeleb.
+Vastus on nõusolekuklõps, mis käivitab mudeli selle liikme enda AI pakkujal. Auto-safe paranduse puhul märgib **Fix** leiu kogu meeskonna jaoks parandamisel olevaks ja avab selle vestluse. Assistent küsib enne iga käsku, mis muudab või kustutab andmeid ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)).
 
 ## Virnasildid
 

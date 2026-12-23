@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "ebb5c8b0f43a5035"
+sourceHash: "c2625d2748bf8021"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -32,7 +32,7 @@ translatedFrom: en
 
 Kubernetesのアップグレード、ストレージの変更、リスクのあるデプロイは、本物を使ってリハーサルすべきものです。しかし実際には、リハーサルはずれてしまったステージングクラスターで行われます。データも、ボリュームも違い、設定は前の四半期のままです。バックアップから忠実なコピーを作るには何時間もかかり、立ち上がるころにはコピーはもう古くなっています。
 
-クラスターを別のマシンやデータセンターへ移す場合も同じです。よくあるやり方は、バックアップを取り、停止し、別の場所でリストアして、何も取り残されていないことを祈るというものです。
+クラスターを別のマシンへ移す場合も同じです。よくあるやり方は、バックアップを取り、停止し、別の場所でリストアして、何も取り残されていないことを祈るというものです。
 
 ## 何が変わるのか
 
@@ -48,8 +48,8 @@ Kubernetesのアップグレード、ストレージの変更、リスクのあ�
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
 新しいKubernetesではありません。Rediaccはチームに代わってk3sを動かすか、既存のクラスターにそのkubeconfigで接続します。マニフェストは変わりません。チーム自身のKVMホストでも、プライベートVLANを備えたLinodeのようなクラウドでも動作します。ノードプールによってストレージ中心のノードと計算中心のノードを分けておけるので、それぞれを個別にスケールできます。
@@ -75,7 +75,7 @@ VeleroやKasten K10のようなバックアップツールは、クラスター�
 - **移動にはダウンタイムがあります。** 切り替えの間、ワークロードは移動先で再起動します。ライブマイグレーションではなく、上記のダウンタイムは実際に発生します。
 - **コピーはクラッシュ整合です。** フォークや移動で得られる状態は、電源断の直後と同じです。データベースは電源断のあとと同じように復旧するので、クリーンなシャットダウンが必要なアプリは、先に停止するか書き込みをフラッシュしてください。
 - **ラボの数値はラボの数値です。** ハードウェアやクラスターの規模が違えば数値も変わります。誰かに作業時間を約束する前に、チーム自身の機材で測定してください。
-- **同じストレージ内の移動は速いケースです。** 21.6秒という数値は、同じCephストレージを共有するマシン間の移動のものです。
+- **移動は1つのCephストレージ内にとどまります。** 21.6秒という数値は、そのストレージを共有するマシン間の移動のものです。別のCephストレージ上のクラスターへの移動は実験的機能です。
 
 ## 次のステップ
 

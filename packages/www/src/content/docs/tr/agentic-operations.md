@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "4a112a8689d279ed"
+sourceHash: "fef15bb49eb3ca86"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Ajan operasyonları, bir ekibin makinelerindeki sorunları ekibin görebileceği ve harekete geçebileceği işe dönüştürür. Durmuş bir servis, başarısız bir yedek veya açıkta kalmış bir bileşen gibi her sorun, ortak bir sohbet açar. Sorunları bulan kontroller deterministiktir ve hiçbir model çağırmaz. Model yalnızca bir kişinin tıklamasından sonra çalışır.
+Ajan operasyonları, bir ekibin makinelerindeki sorunları ekibin görebileceği ve harekete geçebileceği işe dönüştürür. Durmuş bir konteyner veya gecikmiş bir yedek gibi, kontrollerin bulduğu her sorun ortak bir sohbet açar. Bir güvenlik duyurusu ise bunun yerine bir vaka açar ve sohbeti, bir üye **Fix with AI** seçtiğinde başlar. Sorunları bulan kontroller deterministiktir ve hiçbir model çağırmaz. Model yalnızca bir kişinin tıklamasından sonra çalışır.
 
 ## Bulgular
 
@@ -39,7 +39,7 @@ Kontroller, konsolu açık ve kilidi açılmış tutan tek bir ekip üyesinin ta
 
 Yeni veya değişmiş her açık bulgu, konteyner, çıkış kodu ve son günlük satırları gibi deterministik bir metinle başlayan bir sohbet açar veya günceller. Otomatik sohbetler ekiple paylaşılır ve sohbet geçmişinde Pinned'in üstündeki **Automated** bölümünde listelenir.
 
-Bir yanıt, modeli o üyenin kendi yapay zeka sağlayıcısında başlatan onay tıklamasıdır. Auto-safe bir düzeltme tek tıklamalık bir eylem olarak görünür. Diğer her düzeltme bir soru kartından geçer; onaylayan için işaretlenmiş bir kartı bir ekip yöneticisi yanıtlar ([Onaylar](/en/docs/security-advisories#approvals)). Bir sahiplenme, bir bulgu üzerinde kimin çalıştığını gösterir.
+Bir yanıt, modeli o üyenin kendi yapay zeka sağlayıcısında başlatan onay tıklamasıdır. Auto-safe bir düzeltmede **Fix**, bulguyu tüm ekip için düzeltiliyor olarak işaretler ve sohbetini açar. Asistan, veriyi değiştiren veya silen her komuttan önce sorar ([Asistan Sohbeti](/tr/docs/ai-console#assistant-chat)).
 
 ## Yığın Etiketleri
 

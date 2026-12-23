@@ -9,7 +9,7 @@ order: 7
 language: en
 ---
 
-Many countries require personal data to be stored and processed inside national borders, or restrict transfers abroad. Repository data in Rediacc stays on machines the customer chooses, so placing those machines in the required jurisdiction keeps that data there. Forks are made on the same machine, and backups go only to destinations the customer configures.
+Many countries require personal data to be stored and processed inside national borders, or restrict transfers abroad. Repository data in Rediacc stays on machines the customer chooses, so placing those machines in the required jurisdiction keeps that data there. Forks are made on the same machine, and backups go to Rediacc's hosted store or to destinations the customer configures.
 
 This page lists the laws involved. Whether a given deployment satisfies a law depends on where the machines and backup destinations are, which the customer decides.
 
@@ -18,13 +18,15 @@ This page lists the laws involved. Whether a given deployment satisfies a law de
 | Property | Hosted SaaS | Self-hosted Rediacc |
 |----------|-------------|---------------------|
 | Repository data location | Provider's data centers | The customer's machines |
-| Cross-border transfer for repository data | Depends on provider | None, unless the customer picks a foreign backup destination |
+| Cross-border transfer for repository data | Depends on provider | None for the running data. Backups go to the account region or to the destination the customer picks |
 | Encryption credentials | Often provider-managed | Kept in the operator's local config |
 | Staging copies | May leave the customer's control | Same-machine fork |
 
 ## What Is Not Local
 
-The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data and encrypted config blobs, not repository data. See [Data Regions](/en/docs/data-regions) for where each data type lives and which placements are guaranteed or best effort.
+The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data, encrypted config blobs and, if you use Rediacc-hosted backup storage, encrypted backups. It cannot read the repository data in them. See [Data Regions](/en/docs/data-regions) for where each data type lives and which placements are guaranteed or best effort.
+
+The service runs at Cloudflare, a US company, unless the customer runs it on its own server. In the EU region, configs, hosted backups and audit files are stored in the EU. Configs and backups are encrypted with keys the customer holds; account data is readable at Cloudflare. Every plan with an account can run the account service on its own server instead: see [On-Premise Installation](/en/docs/on-premise). Such a server needs a certificate that Rediacc signs. Once the certificate has lapsed, machines accept no new or renewed licenses from this server. Copying and moving repositories also waits until it is renewed. Running applications continue.
 
 ## Jurisdictions
 

@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "38bb156159c7f48b"
+sourceHash: "30fa7424a082c210"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kubernetes
 
-Kubernetes 集群遵循与 Docker 仓库相同的模型。集群是一组命名的机器，仓库是其中的一个命名空间，分叉会即时复制数据。运行中的集群连同其数据，可以通过很短的切换时间被分叉或迁移到另一台机器或另一个数据中心。工作负载会在目标位置重新启动，所以这是有实测数据的切换，而不是零停机。
+Kubernetes 集群遵循与 Docker 仓库相同的模型。集群是一组命名的机器，仓库是其中的一个命名空间，分叉会即时复制数据。运行中的集群连同其数据，可以被分叉，或以很短的切换时间迁移到同一 Ceph 存储上的另一台机器。工作负载会在目标位置重新启动，所以这是有实测数据的切换，而不是零停机。迁移到另一个 Ceph 存储上的集群属于实验性功能：命令支持这样做，但尚未经过端到端验证。
 
 集群运行 [k3s](https://k3s.io/)，由 Rediacc 安装和管理。
 
@@ -75,11 +75,11 @@ rdc repo fork shop --tag joseph
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
-rdc cluster migrate prod --to spare              # move with hot pre-copy, then a short stop-and-restart
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
 rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-复制是崩溃一致的，与断电重启相同。默认情况下，集群分叉会把写入保存在临时覆盖层中（`--writes local`）。传入 `--writes ceph` 可得到持久的克隆。目标必须是另一个集群，因为两个集群无法共用同一台主机。
+复制是崩溃一致的，与断电重启相同。默认情况下，集群分叉会把写入保存在临时覆盖层中（`--writes local`）。传入 `--writes ceph` 可得到持久的克隆。分叉的目标必须是另一个集群，因为两个集群无法共用同一台主机。
 
 ## 相关内容
 

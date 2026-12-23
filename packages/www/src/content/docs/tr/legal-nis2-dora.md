@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: tr
-sourceHash: "1f1ec3b29c151131"
+sourceHash: "01805ba2d7597c07"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve 
 | Risk yönetimi (Madde 21) | Depo başına durağan şifreleme, depo başına yalıtım, yalnızca SSH ile makine erişimi, denetim günlüğü. |
 | Olay yönetimi (Madde 21(2)(b)) | Ücretli planlarda, depo başına seçilen seviyede depo başına ağ akışı kayıtları ve bir soruşturma zaman çizelgesi. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. |
 | İş sürekliliği (Madde 21(2)(c)) | Şifreli yedek hedeflerine `rdc repo push` ve `rdc repo pull`, geri alma için fork'lar. |
-| Tedarik zinciri (Madde 21(2)(d)) | Depo verileri Rediacc veya üçüncü taraf bir bulut tarafından işlenmez. Rediacc'ın kendi hesap servisi bir tedarikçi olarak kalır. |
+| Tedarik zinciri (Madde 21(2)(d)) | Depo verileri müşterinin makinelerinde kalır. Barındırılan yedekler bir ABD şirketi olan Cloudflare'de şifreli olarak saklanır. Müşteri kendisi çalıştırmadığı sürece Rediacc'in hesap servisi bir tedarikçi olarak kalır. |
 | Ağ güvenliği (Madde 21(2)(e)) | Depo başına bir Docker daemon'u ve ağ. |
 | Şifreleme (Madde 21(2)(h)) | Her depo kendi anahtarıyla durağan halde şifrelenir. Yapılandırma deposu istemcide şifrelenir. |
 | Erişim denetimi (Madde 21(2)(i)) | SSH anahtarları, IP bağlamalı kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. |
@@ -44,7 +44,7 @@ Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderil
 | Koruma (Madde 9) | Depo başına durağan şifreleme, depo başına yalıtım, yalnızca SSH erişimi. |
 | Algılama (Madde 10) | Anomali algılayıcıları, öğrenilmiş depo başına taban çizgisine karşı olağandışı trafik için bir güvenlik bildirimi üretir. Bir ihlali kanıtlamazlar ve yalnızca ücretli bir planda akış yakalaması açık olan depoları kapsarlar. Denetim günlüğü kullanıcı ve ekip başına incelemeyi destekler. |
 | Müdahale ve kurtarma (Madde 11) | Geri alma ve kurtarma testi için fork'lar, ayrıca çok hedefli yedekleme. |
-| Üçüncü taraf BİT riski (Madde 28-30) | Depo verileri kurumun altyapısında kalır. Rediacc hesap servisinin kullanımının yine de bir BİT servisi olarak kaydedilmesi gerekebilir. |
+| Üçüncü taraf BİT riski (Madde 28-30) | Depo verileri kurumun altyapısında kalır. Barındırılan yedekler bir ABD şirketi olan Cloudflare'de şifreli olarak saklanır. Rediacc hesap servisinin kullanımının yine de bir BİT servisi olarak kaydedilmesi gerekebilir. |
 | Dayanıklılık testi (Madde 24-27) | Üretim yerine bir fork üzerinde test edin. |
 
 ### Bir fork üzerinde test

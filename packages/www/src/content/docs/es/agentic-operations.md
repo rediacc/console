@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "4a112a8689d279ed"
+sourceHash: "fef15bb49eb3ca86"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Las operaciones con agentes convierten los problemas de las máquinas de un equipo en trabajo que el equipo puede ver y atender. Cada problema, como un servicio detenido, una copia de seguridad fallida o un componente expuesto, abre un chat compartido. Las comprobaciones que detectan los problemas son deterministas y no llaman a ningún modelo. Un modelo se ejecuta solo después de que una persona haga clic.
+Las operaciones con agentes convierten los problemas de las máquinas de un equipo en trabajo que el equipo puede ver y atender. Cada problema que encuentran las comprobaciones, como un contenedor detenido o una copia de seguridad atrasada, abre un chat compartido. Un aviso de seguridad abre en cambio un caso, y su chat empieza cuando un miembro selecciona **Fix with AI**. Las comprobaciones que detectan los problemas son deterministas y no llaman a ningún modelo. Un modelo se ejecuta solo después de que una persona haga clic.
 
 ## Hallazgos
 
@@ -39,7 +39,7 @@ Las comprobaciones se ejecutan en el navegador de un miembro del equipo que teng
 
 Cada hallazgo abierto, nuevo o modificado, abre o actualiza un chat, que empieza con texto determinista como el contenedor, el código de salida y las últimas líneas del registro. Los chats automáticos se comparten con el equipo y se listan en la sección **Automated** del historial de chats, encima de Pinned.
 
-Una respuesta es el clic de consentimiento que pone en marcha el modelo con el proveedor de IA del propio miembro. Una corrección auto-safe aparece como una acción de un clic. Cualquier otra corrección pasa por una tarjeta de pregunta, y una tarjeta marcada para el aprobador la responde un administrador del equipo ([Aprobaciones](/es/docs/security-advisories#approvals)). Una reclamación muestra quién está trabajando en un hallazgo.
+Una respuesta es el clic de consentimiento que pone en marcha el modelo con el proveedor de IA del propio miembro. En una corrección auto-safe, **Fix** marca el hallazgo como en corrección para todo el equipo y abre su chat. El asistente pregunta antes de cada comando que cambia o elimina datos ([Assistant Chat](/es/docs/ai-console#assistant-chat)).
 
 ## Etiquetas de stack
 

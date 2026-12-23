@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: et
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ Masin võib majutada ka **klastreid**. Klaster on konteiner ja Kubernetese hoidl
 - Kubernetese hoidla on nimeruum `<repo>` pluss selle köited. Iga hoidla püsiköited hargnevad teistest sõltumatult.
 - `KUBECONFIG` süstitakse samamoodi nagu `DOCKER_HOST` Dockeri hoidlate puhul.
 
-`rdc cluster fork` kloonib terve klastri koos andmetega ja `rdc cluster migrate` viib selle lühikese ümberlülitusega teise masinasse või andmekeskusesse. Mudeli, käskude ja mõõdetud ümberlülitusaegade kohta vaata [Kubernetes](/et/docs/kubernetes).
+`rdc cluster fork` kloonib terve klastri koos andmetega ja `rdc cluster migrate` viib selle lühikese ümberlülitusega teise masinasse samal Ceph-salvestusel. Mudeli, käskude ja mõõdetud ümberlülitusaegade kohta vaata [Kubernetes](/et/docs/kubernetes).
 
 ## Seotud
 

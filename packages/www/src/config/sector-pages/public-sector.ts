@@ -20,8 +20,7 @@ export const publicSector: SectorPageConfig = {
   contentKey: 'publicSector',
   role: 'property',
   sections: SECTOR_SECTIONS,
-  // Every cell is backed by the page's references: a sovereign cloud (AWS European Sovereign Cloud, refs 5 and 6) and an on-premises platform (Proxmox VE, refs 7 and 8), each winning rows of its own (round 1 review: no SaaS-only rival). Rediacc's value is the last in each row.
-  competitors: ['AWS European Sovereign Cloud', 'Proxmox VE'],
+  // The comparison (data/market/page-tables.ts) sets a sovereign cloud and an on-premises platform beside Rediacc, each winning rows of its own (round 1 review: no SaaS-only rival).
   // A municipality's server is failing: the AI reads the shared storage and the spare machine, then suggests the
   // storage move for the team to run (an agent runs no datastore move: decide.ts rule 4).
   template: {

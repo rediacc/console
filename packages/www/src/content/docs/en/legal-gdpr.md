@@ -20,7 +20,7 @@ Rediacc is self-hosted, so repository data stays on the customer's machines and 
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), erasure | Delete personal data on request | `rdc repo delete` removes a repository and its data from the machine. See Erasure below for backups. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), processor | Third-party processing | Repository data is not sent to Rediacc. Fork, clone and backup operations run on the customer's machines and chosen destinations. |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), processor | Third-party processing | Forks and clones stay on the customer's machines. Backups go to destinations the customer chooses; Rediacc's hosted store runs at Cloudflare, a US company, and receives them encrypted. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), records | Processing records | The audit log covers authentication, API tokens, config store operations, licensing and machine operations, with JSON export from the portal activity page. |
 | [Art. 32](https://gdpr-info.eu/art-32-gdpr/), security | Appropriate technical measures | Encryption at rest, per-repository isolation, SSH-only machine access, scoped API tokens and optional two-factor authentication. |
 | [Art. 33](https://gdpr-info.eu/art-33-gdpr/), breach notification | 72-hour notification | Incident clocks count 72 hours from awareness, and staged reports map their fields to Art. 33(3). |
@@ -44,7 +44,7 @@ A fork of production carries production data. The Rediaccfile `up()` hook can ru
 
 ## Controller and Processor
 
-For repository data, the customer is controller and processor. Rediacc operates the account service, which processes account data such as member emails, licensing records and audit events, and holds config store ciphertext that it cannot decrypt. The region choice is permanent: see [Data Regions](/en/docs/data-regions).
+For repository data, the customer is controller and processor. Rediacc operates the account service, which processes account data such as member emails, licensing records and audit events, and holds configs and hosted backups that are encrypted with keys the customer holds. The service runs at Cloudflare, a US company, unless the customer runs it on its own server. The region choice is permanent: see [Data Regions](/en/docs/data-regions).
 
 ## Related
 

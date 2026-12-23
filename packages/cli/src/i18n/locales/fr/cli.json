@@ -659,9 +659,9 @@
         "descriptionShort": "Récupérer et mettre en cache le kubeconfig d'un cluster"
       },
       "migrate": {
-        "description": "Déplace un cluster entier, données de ses dépôts incluses, vers une autre machine ou un autre datacenter avec une bascule courte (pré-copie à chaud, puis arrêt-redémarrage sur la destination).",
+        "description": "Déplace un cluster entier, données de ses dépôts incluses, vers une autre machine du même stockage Ceph : le cluster s'arrête, ses volumes y sont attachés et il redémarre. Le déplacement vers un cluster sur un autre stockage Ceph est expérimental.",
         "descriptionShort": "Déplacer un cluster entier vers un autre emplacement",
-        "toOption": "Cible"
+        "toOption": "Machine cible"
       },
       "rehearse": {
         "description": "Répéter une release ou une mise à niveau : forker le cluster vers une destination comme fork éphémère et jetable (writes=local, role=rehearsal, sans secrets), le démarrer, bloquer sur son état de santé, puis le jeter. Le cluster parent n'est jamais touché.",
@@ -4335,12 +4335,12 @@
       "offerPrompt": "Cette commande nécessite une licence, et aucune connexion n'a été trouvée. Se connecter, ou continuer avec une licence gratuite ?",
       "offerLogin": "Se connecter à un compte",
       "offerFree": "Continuer avec une licence gratuite (jusqu'à {{maxGb}} Go)",
-      "autoTaken": "Aucune connexion trouvée : une licence gratuite est utilisée (jusqu'à {{maxGb}} Go, sans sauvegardes hébergées). Un compte gratuit donne des limites plus élevées ({{repoGb}} Go par dépôt, {{issuances}} licences par mois, {{backupGb}} Go de sauvegarde hébergée): {{url}}",
+      "autoTaken": "Aucune connexion trouvée : une licence gratuite est utilisée (jusqu'à {{maxGb}} Go, sans sauvegardes hébergées). Un compte gratuit donne des limites plus élevées ({{repoGb}} Go par dépôt, {{issuances}} licences par mois) et des sauvegardes vers votre propre stockage S3 : {{url}}",
       "defaultRegion": "Aucune région choisie, la licence gratuite provient donc de {{server}}. Pour en choisir une autre, passez --license-region <id> ou définissez REDIACC_ACCOUNT_SERVER.",
       "regionIgnored": "Cette configuration utilise déjà {{server}}, donc --license-region est ignoré.",
       "issued": "Licence gratuite installée pour ce dépôt (jusqu'à {{maxGb}} Go).",
-      "registerHint": "Cette licence gratuite n'inclut pas de sauvegardes hébergées. Un compte gratuit donne des limites plus élevées ({{repoGb}} Go par dépôt, {{issuances}} licences par mois, {{backupGb}} Go de sauvegarde hébergée): {{url}}",
-      "noHostedBackup": "Une licence gratuite n'inclut pas de sauvegardes hébergées. Créez un compte gratuit pour profiter de la sauvegarde hébergée, ou choisissez une offre payante pour aller plus loin : {{url}}"
+      "registerHint": "Cette licence gratuite n'inclut pas de sauvegardes hébergées. Un compte gratuit donne des limites plus élevées ({{repoGb}} Go par dépôt, {{issuances}} licences par mois) et des sauvegardes vers votre propre stockage S3 : {{url}}",
+      "noHostedBackup": "Une licence gratuite n'inclut pas de sauvegardes hébergées. Créez un compte gratuit pour sauvegarder vers votre propre stockage S3, ou choisissez une offre payante pour la sauvegarde hébergée : {{url}}"
     },
     "machineNotFound": "Machine \"{{name}}\" non trouvée",
     "machineRequired": "Le nom de la machine est requis. Utilisez --machine <name>",

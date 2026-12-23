@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "160c9ae88d985665"
+sourceHash: "549b31c0d446ca2d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -22,7 +22,7 @@ O Rediacc é autoalojado, pelo que os dados dos repositórios ficam nas máquina
 | [Art. 5.º](https://gdpr-info.eu/art-5-gdpr/), princípios | Minimização, integridade, confidencialidade | Os forks são feitos na mesma máquina, sem transferência pela rede. Cada repositório é encriptado em repouso com a sua própria chave. |
 | [Art. 17.º](https://gdpr-info.eu/art-17-gdpr/), apagamento | Eliminar dados pessoais a pedido | O `rdc repo delete` remove um repositório e os seus dados da máquina. Consulte Apagamento abaixo para os backups. |
 | [Art. 25.º](https://gdpr-info.eu/art-25-gdpr/), desde a conceção | Privacidade por defeito | A encriptação está sempre ativa. Os repositórios estão isolados uns dos outros. O armazenamento de configuração é encriptado no cliente. |
-| [Art. 28.º](https://gdpr-info.eu/art-28-gdpr/), subcontratante | Tratamento por terceiros | Os dados dos repositórios não são enviados ao Rediacc. As operações de fork, clone e backup correm nas máquinas do cliente e nos destinos escolhidos. |
+| [Art. 28.º](https://gdpr-info.eu/art-28-gdpr/), subcontratante | Tratamento por terceiros | Os forks e clones ficam nas máquinas do cliente. Os backups vão para destinos que o cliente escolhe; o armazenamento alojado da Rediacc corre na Cloudflare, uma empresa norte-americana, e recebe-os encriptados. |
 | [Art. 30.º](https://gdpr-info.eu/art-30-gdpr/), registos | Registos de tratamento | O registo de auditoria abrange a autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas, com exportação JSON a partir da página de atividade do portal. |
 | [Art. 32.º](https://gdpr-info.eu/art-32-gdpr/), segurança | Medidas técnicas adequadas | Encriptação em repouso, isolamento por repositório, acesso às máquinas apenas por SSH, tokens de API com âmbito e autenticação de dois fatores opcional. |
 | [Art. 33.º](https://gdpr-info.eu/art-33-gdpr/), notificação de violações | Notificação em 72 horas | Os relógios dos incidentes contam 72 horas desde o conhecimento, e os relatórios por fases mapeiam os seus campos para o art. 33.º, n.º 3. |
@@ -46,7 +46,7 @@ Um fork da produção leva os dados de produção. O hook `up()` do Rediaccfile 
 
 ## Responsável pelo tratamento e subcontratante
 
-Quanto aos dados dos repositórios, o cliente é responsável pelo tratamento e subcontratante. O Rediacc opera o serviço de contas, que trata dados da conta, como e-mails de membros, registos de licenciamento e eventos de auditoria, e guarda texto cifrado do armazenamento de configuração que não consegue desencriptar. A escolha da região é permanente: consulte [Regiões de Dados](/pt/docs/data-regions).
+Quanto aos dados dos repositórios, o cliente é responsável pelo tratamento e subcontratante. O Rediacc opera o serviço de contas, que trata dados da conta, como e-mails de membros, registos de licenciamento e eventos de auditoria, e guarda configurações e backups alojados que são encriptados com chaves detidas pelo cliente. O serviço corre na Cloudflare, uma empresa norte-americana, a menos que o cliente o execute no seu próprio servidor. A escolha da região é permanente: consulte [Regiões de Dados](/pt/docs/data-regions).
 
 ## Relacionado
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "40bf503a0e83db65"
+sourceHash: "b9b586bdb0b8506b"
 sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
@@ -39,7 +39,7 @@ Millised read kehtivad, sõltub sellest, mida finantsüksus kasutab. Registri li
 
 ### Kohapealne lahendus
 
-Hoidlad, nende Dockeri deemonid ja andmed töötavad masinatel, mida finantsüksus ise haldab, ning `rdc` ühendub nendega SSH kaudu. Rediacc ei töötle hoidlaandmeid. Hostitud kontoteenuse kasutamine on litsentsi-, konfiguratsiooni- ja varukoopiafunktsioonide jaoks endiselt vabatahtlik. Vaata [Arhitektuur](/et/docs/architecture) ja [Andmesuveräänsus](/et/docs/legal-data-sovereignty).
+Hoidlad, nende Dockeri deemonid ja andmed töötavad masinatel, mida finantsüksus ise haldab, ning `rdc` ühendub nendega SSH kaudu. Töötavate hoidlate andmeid Rediacc ei töötle. Majutatud varukoopiaid, kui neid kasutatakse, hoiab Rediacc krüptitult kliendi käes olevate võtmetega. Hostitud kontoteenuse kasutamine on litsentsi-, konfiguratsiooni- ja varukoopiafunktsioonide jaoks endiselt vabatahtlik. Vaata [Arhitektuur](/et/docs/architecture) ja [Andmesuveräänsus](/et/docs/legal-data-sovereignty).
 
 ### Andmete asukohad
 
@@ -47,7 +47,7 @@ Konto asub ühes regioonis ja jääb sinna. Regioon valitakse registreerumisel n
 
 | Regioon | Domeen | Asukoht | Asukoha garantii |
 |---|---|---|---|
-| Euroopa | `eu.rediacc.cloud` | Euroopa Liit | Konfiguratsioonisalv ELi jurisdiktsiooni all, mida jõustab Cloudflare. Andmebaasi paigutus on asukohavihje. |
+| Euroopa | `eu.rediacc.cloud` | Euroopa Liit | Konfiguratsiooni, majutatud varukoopiate ja auditifailide salv ELi jurisdiktsiooni all, mida jõustab Cloudflare. Andmebaasi paigutus on asukohavihje. |
 | Ameerika Ühendriigid | `us.rediacc.cloud` | Põhja-Ameerika idaosa | Asukohavihjed, parima jõupingutuse alusel |
 | Aasia ja Vaikse ookeani piirkond | `asia.rediacc.cloud` | Aasia ja Vaikse ookeani piirkond | Asukohavihjed, parima jõupingutuse alusel |
 

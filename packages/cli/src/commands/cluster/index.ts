@@ -257,7 +257,7 @@ function registerForkMigrate(cluster: Command): void {
     .summary(t('commands.cluster.migrate.descriptionShort'))
     .description(t('commands.cluster.migrate.description'))
     .argument('<cluster>', t('options.clusterName'))
-    .requiredOption('--to <dest-cluster>', t('commands.cluster.migrate.toOption'))
+    .requiredOption('--to <machine>', t('commands.cluster.migrate.toOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { to: string } & DebugOpt) => {
       await withClusterVerb('cluster migrate', () =>

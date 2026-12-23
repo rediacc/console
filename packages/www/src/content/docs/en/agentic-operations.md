@@ -10,7 +10,7 @@ order: 14
 language: en
 ---
 
-Agentic operations turn problems on a team's machines into work the team can see and act on. Each problem, such as a stopped service, a failed backup or an exposed component, opens one shared chat. The checks that find problems are deterministic and call no model. A model runs only after a person's click.
+Agentic operations turn problems on a team's machines into work the team can see and act on. Each problem the checks find, such as a stopped container or an overdue backup, opens one shared chat. A security advisory opens a case instead, and its chat starts when a member selects **Fix with AI**. The checks that find problems are deterministic and call no model. A model runs only after a person's click.
 
 ## Findings
 
@@ -36,7 +36,7 @@ Checks run in the browser of one team member who has the console open and unlock
 
 Each new or changed open finding opens or updates one chat, which starts with deterministic text such as the container, the exit code and the last log lines. Automated chats are shared with the team and listed in the **Automated** section of the chat history, above Pinned.
 
-A reply is the consent click that starts the model on that member's own AI provider. An auto-safe fix appears as a one-click action. Any other fix goes through a question card, and a card marked for the approver is answered by a team admin ([Approvals](/en/docs/security-advisories#approvals)). A claim shows who is working on a finding.
+A reply is the consent click that starts the model on that member's own AI provider. For an auto-safe fix, **Fix** marks the finding as being fixed for the whole team and opens its chat. The assistant asks before each command that changes or deletes data ([Assistant Chat](/en/docs/ai-console#assistant-chat)).
 
 ## Stack Labels
 

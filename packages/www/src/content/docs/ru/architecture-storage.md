@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ru
-sourceHash: "907b43574406ecc7"
+sourceHash: "47e0262c23ee8727"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -43,7 +43,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - Репозиторий Kubernetes это пространство имён `<repo>` плюс его тома. Постоянные тома каждого репозитория форкаются независимо от остальных.
 - `KUBECONFIG` подставляется так же, как `DOCKER_HOST` для репозиториев Docker.
 
-`rdc cluster fork` клонирует целый кластер вместе с данными, а `rdc cluster migrate` переносит его на другую машину или в другой дата-центр с коротким переключением. О модели, командах и измеренном времени переключения читайте в разделе [Kubernetes](/ru/docs/kubernetes).
+`rdc cluster fork` клонирует целый кластер вместе с данными, а `rdc cluster migrate` переносит его на другую машину в том же хранилище Ceph с коротким переключением. О модели, командах и измеренном времени переключения читайте в разделе [Kubernetes](/ru/docs/kubernetes).
 
 ## Связанные материалы
 
