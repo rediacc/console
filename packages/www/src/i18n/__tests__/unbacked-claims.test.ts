@@ -17,7 +17,7 @@ function* stringsOf(node: unknown, where: string): Generator<{ where: string; te
   }
 }
 
-const BANNED: RegExp[] = [
+const BANNED = [
   /back online in \d+ seconds/i,
   /guarantee[sd]? a \d+-hour|guaranteed \d+-hour|\d+ hours? \(guaranteed\)/i,
   /15(?:-| to )60 min/i,
@@ -31,7 +31,7 @@ const BANNED: RegExp[] = [
   /\d+ TB of data is synchronized/i,
   /continuous replication for|\(continuous\)/i,
   /100% (?:success|migration|of guided)/i,
-];
+] as const;
 const unbacked = (text: string) => BANNED.filter((pattern) => pattern.test(text)).map(String);
 
 /** "Guaranteed" in the site's languages, by stem. */
