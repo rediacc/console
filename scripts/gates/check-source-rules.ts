@@ -1081,6 +1081,22 @@ async function selftest(): Promise<number> {
     ok: disableHits.length === 0,
     detail: `stale-directive scanner found a token in its own source: ${disableHits.join(', ')}`,
   });
+  // The rules read what oxc hands over, so a file it rejects must stop the run: its empty program would lint as clean.
+  const parseVerdict = (code: string): string => {
+    try {
+      prepareSource(code, FIXTURE_COMPONENT);
+      return 'parsed';
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+  const rejected = parseVerdict('export const X = () => <a>;\n');
+  const parsed = parseVerdict('export const X = () => <a />;\n');
+  cases.push({
+    name: 'a file oxc cannot parse stops the run, and its repaired sibling parses',
+    ok: rejected.startsWith('rule-host: parse error in ') && parsed === 'parsed',
+    detail: `rejected: ${rejected}; repaired: ${parsed}`,
+  });
   bad += runControls(cases);
 
   return verdictRc(

@@ -94,7 +94,11 @@ function lineAtOffset(lineStarts: number[], offset: number): number {
  * with its first character without any cooked/raw offset drift.
  */
 export function controlTextInTemplates(source: string, fileName = 'x.ts'): Finding[] {
-  const { program } = parseSync(fileName, source, { sourceType: 'module' });
+  const { program, errors } = parseSync(fileName, source, { sourceType: 'module' });
+  if (errors.length > 0)
+    throw new Error(
+      `${fileName}: oxc could not parse it (${errors[0]?.message ?? 'unknown error'}), so it was not scanned`
+    );
   const found: Finding[] = [];
   const re = new RegExp(`\\b(${CONTROL_ALTERNATION})\\s*\\(\\s*['"]`, 'g');
   const lineStarts = computeLineStarts(source);
@@ -164,6 +168,23 @@ function selftest(): boolean {
     scanFile(INTERP, 'd.ts').length === 0,
     JSON.stringify(scanFile(INTERP, 'd.ts'))
   );
+
+  // AN UNPARSED FILE IS AN UNSCANNED FILE. oxc answers a syntax error with an empty program, which holds no template and so read as clean; a parser release that rejects more syntax would have emptied files silently.
+  const parseFailure = (source: string): string | undefined => {
+    try {
+      scanFile(source, 'f.ts');
+      return undefined;
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+  const broken = parseFailure(`${SPLICED}\nconst = 1;`);
+  check(
+    'a file the parser rejects is refused by name, not read as clean',
+    broken?.startsWith('f.ts: oxc could not parse it') === true,
+    String(broken)
+  );
+  check('and the same file without the syntax error is scanned', parseFailure(SPLICED) === undefined);
 
   // A quoted (non-template) string holding the same text: also inert, but this detector deliberately does NOT claim it -- one-line strings are not where fixtures live, and claiming them would flag prose in error messages.
   check(

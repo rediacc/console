@@ -1905,6 +1905,21 @@ export function selftestCases(): ControlCase[] {
         ) === undefined,
     },
     {
+      name: 'the root gate refuses a file oxc cannot parse, and reads a renamed Hono import from its import node',
+      ok:
+        /^it does not parse \(/.test(
+          rootGateProblem(
+            "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h);\nconst = 1;"
+          ) ?? ''
+        ) &&
+        rootGateProblem(
+          "import { Hono as Web } from 'hono';\nconst app = new Web();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, h);"
+        ) !== undefined &&
+        rootGateProblem(
+          "import { Hono as Web } from 'hono';\nconst app = new Web();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h);"
+        ) === undefined,
+    },
+    {
       name: 'the root gate follows a chain across a comment, and passes it gated',
       ok:
         rootGateProblem(
