@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest import mock
 
 import _hookpath
 
@@ -66,6 +67,9 @@ _LATENT_DEF = (
 )
 LATENT = "scripts/latent.py"
 LATENT_TEXT = _LATENT_DEF + 'if __name__ == "__main__":\n    regen()\n'
+# An `if __name__ != "__main__":` body runs at import, so it is no main guard.
+IMPORT_ONLY = "scripts/import_only.py"
+IMPORT_ONLY_TEXT = _LATENT_DEF + 'if __name__ != "__main__":\n    regen()\n'
 EAGER = "scripts/eager.py"
 EAGER_TEXT = _LATENT_DEF + "regen()\n"
 # Review e8851dda.2: a method runs at import when the top level instantiates its class and calls it.
@@ -158,6 +162,7 @@ def _checkout():
         (OUTSIDE, SUITE_TEXT),
         (UNTRACKED, SUITE_TEXT),
         (LATENT, LATENT_TEXT),
+        (IMPORT_ONLY, IMPORT_ONLY_TEXT),
         (EAGER, EAGER_TEXT),
         (CLASSY, CLASSY_TEXT),
         (IDLE_CLASS, IDLE_CLASS_TEXT),
@@ -319,6 +324,11 @@ SCRIPTS = [
     ("that module run with -m", here("python3 -m scripts.latent"), True),
     ("that module through runpy", here(runpy_of(LATENT)), True),
     ("that module run by path", here("python3 " + LATENT), True),
+    (
+        "an import of a module calling the writer only when imported",
+        here("python3 -c 'import scripts.import_only'"),
+        True,
+    ),
     (
         "an import of a module calling the writer at import",
         here("python3 -c 'import scripts.eager'"),
@@ -557,11 +567,8 @@ def walk_failures():
             walks.append(source)
         return real(source, *args, **kwargs)
 
-    shellscan.write_records = counting
-    try:
+    with mock.patch.object(shellscan, "write_records", counting):
         found = list(GUARD._findings(cmd, str(CHECKOUT), records))
-    finally:
-        shellscan.write_records = real
     ok = words > WALKED_CALLS and 1 <= len(walks) <= WALKED_CALLS and not found
     print(
         "%s one script walk per run: %d run(s), %d word(s), %d walk(s), %d finding(s)"

@@ -63,16 +63,11 @@ WRITE_CODE = re.compile(
     r"open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|\.open\(\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]"
     r"|write_text|write_bytes|os\.replace|os\.rename|shutil\.(copy|move)|unlink|writeFileSync|appendFileSync|createWriteStream"
 )
-_STRING_TOKENS = frozenset(
-    t
-    for t in (
-        tokenize.STRING,
-        getattr(tokenize, "FSTRING_START", None),
-        getattr(tokenize, "FSTRING_MIDDLE", None),
-        getattr(tokenize, "FSTRING_END", None),
-    )
-    if t is not None
-)
+_FSTRING_TOKENS = ("FSTRING_START", "FSTRING_MIDDLE", "FSTRING_END")
+_STRING_TOKENS = {
+    tokenize.STRING,
+    *(getattr(tokenize, t, tokenize.STRING) for t in _FSTRING_TOKENS),
+}
 _WRITES = frozenset(
     (
         "redirect",
@@ -253,16 +248,11 @@ def _run_dir(run, cwd):
 
 
 def _is_main_guard(node):
-    """Is `node` the `if __name__ == "__main__":` test, whose body an import does not run?"""
-    test = node.test if isinstance(node, ast.If) else None
-    return (
-        isinstance(test, ast.Compare)
-        and isinstance(test.left, ast.Name)
-        and test.left.id == "__name__"
-        and len(test.comparators) == 1
-        and isinstance(test.comparators[0], ast.Constant)
-        and test.comparators[0].value == "__main__"
-    )
+    """Is `node` the `if __name__ == "__main__":` test, whose body an import does not run? The body of a `!=` test is what an import runs."""
+    match node:
+        case ast.If(ast.Compare(ast.Name("__name__"), [ast.Eq()], [ast.Constant("__main__")])):
+            return True
+    return False
 
 
 _DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
