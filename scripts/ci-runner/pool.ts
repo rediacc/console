@@ -61,7 +61,7 @@
  * See agent/plans/PLAN-npm-ci-parallel-parity.md sections 3 and 4.2.
  */
 
-import { WORKER_MB } from '../lib/host-memory.mjs';
+import { memoryBudgetMb, WORKER_MB } from '../lib/host-memory.mjs';
 import type { ExecOutcome, Grant } from './exec';
 import type { GateSpec } from './manifest';
 
@@ -216,6 +216,10 @@ export interface PoolOptions {
   releasePollMs?: number;
   /** Load-aware admission (LoadGate). Absent means the budget and the lease alone decide, as before it existed. */
   load?: LoadGate;
+  /** MB of memory this run may still take now, or undefined when nothing measures it (OVERSIZED_SHARE). Absent means the real reading (host-memory.mjs memoryBudgetMb) in a run sized to the machine, one with `load`, on the real clock, and no reading otherwise. */
+  memHeadroomMb?: () => number | undefined;
+  /** Where the pool says which gate a stalled queue waits for (HOLD_SAY_MS). Absent means `load.say`; with neither, nothing is said. */
+  say?: (message: string) => void;
   /** The pool's clock and timers (PoolClock). Absent means the real ones (realClock); the selftest passes a virtual clock (sim.ts virtualClock) so no wall time or host load can reach its verdict. */
   clock?: PoolClock;
 }
@@ -478,6 +482,28 @@ export function releasedGrant(
   return keep + 1 - FIT_TOLERANCE <= gate.cores ? keep : undefined;
 }
 
+/**
+ * THE OVERSIZED GATE (ci:quick of 2026-12-23, two runs). A gate whose recorded memory alone is over M fits beside nothing, itself included, so the progress guarantee starts it alone, and `mem + m(g) <= M` then refuses every other gate until it ends, borrows too: check:ci-pytest (22,152 MB recorded, M 18,260) ran by itself for 2,308 s on 5 of 16 cores with 84 gates ready in one run, and with 223 ready in the replay of the other.
+ *
+ * The recorded figure is not what the gate takes. It is the largest summed RSS of five passing runs, and RSS counts the pages node and python processes share once per process, 152 of them at the peak: in the run that sampled check:ci-pytest at 17,799 MB, the memory cgroup of the WHOLE run peaked at 15,439 MB with its page cache, under a limit of 25,035. So with a live reading of the memory this run may still take, an oversized gate is charged OVERSIZED_SHARE of M instead, and the rest of M is room for others:
+ *
+ *   the plan keeps its bound: the charge plus every neighbour's recorded peak stays inside M, so one oversized gate at most, and what runs beside it holds at most 30% of M, by figures that themselves count shared pages many times;
+ *   the reading keeps it honest: nothing starts beside an oversized gate, and an oversized gate starts beside nothing, unless its charge fits the live headroom with the slack M was cut from still free (HEADROOM_SLACK), so a gate that takes more than its charge stops every start. No reading means no such room, the plan alone, as before.
+ */
+const OVERSIZED_SHARE = 0.7;
+/** The headroom left unplanned, as a share of M: run.ts sets M to 0.75 of the headroom at the start, so a third of M is the quarter it left. */
+const HEADROOM_SLACK = 1 / 3;
+
+/** What a gate is charged against M: its recorded peak, or OVERSIZED_SHARE of M for one over M by itself while a live reading exists. */
+function memCharge(g: Candidate, memMb: number, measured: boolean): number {
+  return measured && g.memMb > memMb ? OVERSIZED_SHARE * memMb : g.memMb;
+}
+
+/**
+ * THE HOLD LINE. A pool that has started nothing for this long while gates are ready says which gate it holds for, why, and what has to end first, once per change of that answer. A shorter wait is ordinary packing.
+ */
+const HOLD_SAY_MS = 30_000;
+
 /** An elastic declaration as admit() sees it: `max` resolved (`'all'` is Infinity), and what it knows of the gate's work. */
 interface ElasticPlan {
   min: number;
@@ -547,6 +573,8 @@ export interface AdmitConfig {
   leaseHeldSince?: ReadonlyMap<string, number>;
   /** Cores this pass may borrow from measured idle (`reclaimableCores`). Absent means none. Honoured by `cores` only. */
   borrowable?: number;
+  /** MB this run may still take now (PoolOptions.memHeadroomMb). Absent means no reading, and an oversized gate is charged its whole recorded peak. Honoured by `cores` only. */
+  memHeadroomMb?: number;
 }
 
 export interface Admission {
@@ -554,8 +582,8 @@ export interface Admission {
   launch: Candidate[];
   /** Every gate the pass held back, with the check that held it. A gate the idle branch then launched anyway still appears here, as it always has. */
   held: [string, HoldReason][];
-  /** The EASY reservation this pass made, if any: which gate, and its predicted start. */
-  reservation?: { id: string; at: number };
+  /** The EASY reservation this pass made, if any: which gate, its predicted start, and the running gate whose end is predicted to let it fit. */
+  reservation?: { id: string; at: number; behind?: string };
   /** The earliest moment a timed hold (a bounded `lease` hold, or the settle) ends; the pool re-reads the lease by then even when nothing of its own ends. */
   wakeAt?: number;
 }
@@ -789,6 +817,14 @@ export function admit(
   const heldExclusive = new Set<string>();
   const heldShared = new Map<string, number>();
   const live: RunningGate[] = [];
+  const memCap = cfg.budget?.memMb ?? Number.POSITIVE_INFINITY;
+  const measuredMem = cfg.sched === 'cores' && cfg.memHeadroomMb !== undefined;
+  const memOf = (g: Candidate): number => memCharge(g, memCap, measuredMem);
+  let oversized = 0;
+  let headroom = (cfg.memHeadroomMb ?? Number.POSITIVE_INFINITY) - HEADROOM_SLACK * memCap;
+  // A start in an oversized gate's company, its own included, must fit the live reading as well as the plan.
+  const overHeadroom = (g: Candidate): boolean =>
+    measuredMem && (oversized > 0 || g.memMb > memCap) && memOf(g) > headroom;
   let slots = 0;
   let heavy = 0;
   let cores = 0;
@@ -798,7 +834,8 @@ export function admit(
     slots += r.gate.slots;
     if (r.gate.heavy) heavy += 1;
     cores += r.gate.cores;
-    mem += r.gate.memMb;
+    mem += memOf(r.gate);
+    if (measuredMem && r.gate.memMb > memCap) oversized += 1;
     for (const res of r.gate.mutex) heldExclusive.add(res);
     for (const res of r.gate.reads) heldShared.set(res, (heldShared.get(res) ?? 0) + 1);
   };
@@ -821,6 +858,7 @@ export function admit(
     const launched = g.grant !== undefined ? g : { ...g, grant: Math.max(1, Math.round(g.cores)) };
     occupy({ gate: launched, endsAt: now + launched.estMs });
     leaseLeft -= launched.cores;
+    headroom -= memOf(launched);
     launch.push(launched);
   };
   let reservation: Admission['reservation'];
@@ -882,7 +920,9 @@ export function admit(
     let spare: { at: number; cores: number; mem: number; procs: number } | undefined;
     let reservedGate: Candidate | undefined;
     // When g would fit, releasing the running gates' predicted ends in order, and what would be free then. Pure, so the floor can price a wait before deciding to take one.
-    const whenFits = (g: Candidate): { at: number; cores: number; mem: number; procs: number } => {
+    const whenFits = (
+      g: Candidate
+    ): { at: number; cores: number; mem: number; procs: number; behind?: string } => {
       const ends = live
         .map((r) => ({ at: Math.max(r.endsAt, now), gate: r.gate }))
         .sort((x, y) => x.at - y.at);
@@ -890,27 +930,29 @@ export function admit(
       let freeMem = b.memMb - mem;
       let freeProcs = b.maxProcs - live.length;
       let at = now;
+      let behind: string | undefined;
       const fits = (): boolean =>
-        freeCores + FIT_TOLERANCE >= g.cores && freeMem >= g.memMb && freeProcs >= 1;
+        freeCores + FIT_TOLERANCE >= g.cores && freeMem >= memOf(g) && freeProcs >= 1;
       // Release predicted ends in order until g fits. A gate wider than the budget never fits and reserves the moment the pool drains, which is where the progress guarantee admits it.
       for (const e of ends) {
         if (fits()) break;
         at = e.at;
+        behind = e.gate.id;
         freeCores += e.gate.cores;
-        freeMem += e.gate.memMb;
+        freeMem += memOf(e.gate);
         freeProcs += 1;
       }
-      return { at, cores: freeCores, mem: freeMem, procs: freeProcs };
+      return { at, cores: freeCores, mem: freeMem, procs: freeProcs, behind };
     };
     const reserve = (g: Candidate): void => {
       const f = whenFits(g);
       spare = {
         at: f.at,
         cores: f.cores - g.cores,
-        mem: f.mem - g.memMb,
+        mem: f.mem - memOf(g),
         procs: f.procs - 1,
       };
-      reservation = { id: g.id, at: f.at };
+      reservation = { id: g.id, at: f.at, behind: f.behind };
       reservedGate = g;
     };
 
@@ -997,7 +1039,7 @@ export function admit(
             ? 'lease'
             : live.length + 1 > b.maxProcs
               ? 'count'
-              : mem + g.memMb > b.memMb
+              : mem + memOf(g) > b.memMb || overHeadroom(g)
                 ? 'mem'
                 : undefined;
       if (over !== undefined) {
@@ -1055,12 +1097,12 @@ export function admit(
           }
           g = slim;
         }
-        if (g.cores > spare.cores + FIT_TOLERANCE || g.memMb > spare.mem || spare.procs < 1) {
+        if (g.cores > spare.cores + FIT_TOLERANCE || memOf(g) > spare.mem || spare.procs < 1) {
           held.push([g.id, 'reservation']);
           continue;
         }
         spare.cores -= g.cores;
-        spare.mem -= g.memMb;
+        spare.mem -= memOf(g);
         spare.procs -= 1;
       }
       go(g);
@@ -1096,10 +1138,10 @@ export function admit(
             : g0;
         const width = el !== undefined ? g.cores : g0.cores;
         if (width > room + FIT_TOLERANCE || g.estMs > BORROW_WALL_MS) continue;
-        if (live.length + 1 > b.maxProcs || mem + g.memMb > b.memMb) continue;
+        if (live.length + 1 > b.maxProcs || mem + memOf(g) > b.memMb || overHeadroom(g)) continue;
         if (spare !== undefined && now + g.estMs > spare.at) {
-          if (g.memMb > spare.mem || spare.procs < 1) continue;
-          spare.mem -= g.memMb;
+          if (memOf(g) > spare.mem || spare.procs < 1) continue;
+          spare.mem -= memOf(g);
           spare.procs -= 1;
         }
         timed.delete(g0.id);
@@ -1505,6 +1547,33 @@ export async function runPool(
     reason,
   });
 
+  const say = opts.say ?? opts.load?.say;
+  const memHeadroomMb =
+    opts.memHeadroomMb ??
+    (opts.load !== undefined && opts.clock === undefined ? () => memoryBudgetMb() : undefined);
+  // The hold line (HOLD_SAY_MS): when the pool last started a gate, and the answer it last gave.
+  let lastStart = clock.now();
+  let saidHold = '';
+  const holdLine = (pass: Admission, ready: readonly GateSpec[]): void => {
+    const now = clock.now();
+    const res = pass.reservation;
+    const first = pass.held.find(([id]) => res === undefined || id === res.id);
+    if (say === undefined || first === undefined || now - lastStart < HOLD_SAY_MS) return;
+    const [id, why] = first;
+    const key = `${id} ${why} ${res?.behind ?? ''}`;
+    if (key === saidHold) return;
+    saidHold = key;
+    const waits =
+      res?.behind === undefined
+        ? why === 'mem'
+          ? "; it fits the plan, and waits for the run's measured memory use to fall"
+          : ''
+        : `; it fits when ${res.behind} ends, predicted in ${Math.max(0, Math.round((res.at - now) / 1000))} s`;
+    say(
+      `ci-runner: nothing started for ${Math.round((now - lastStart) / 1000)} s with ${ready.length} gate(s) ready and ${inFlight.size} running; holding for ${id} (${why}: ${candidate(id).cores.toFixed(1)} core(s), ${Math.round(candidate(id).memMb)} MB)${waits}`
+    );
+  };
+
   const grants = new Map<string, number>();
   const loadState: LoadWaitState = { expired: false };
   const lease = opts.lease;
@@ -1581,6 +1650,7 @@ export async function runPool(
     const now = clock.now();
     inFlight.set(spec.id, { gate, endsAt: now + gate.estMs });
     startAt.set(spec.id, now);
+    lastStart = now;
     if (gate.borrowed !== undefined) borrows.set(spec.id, { from: now, cores: gate.borrowed });
     const grant = gate.grant ?? Math.max(1, Math.round(gate.cores));
     grants.set(spec.id, grant);
@@ -1650,6 +1720,7 @@ export async function runPool(
           {
             ...cfg,
             pending,
+            memHeadroomMb: sched === 'cores' && ready.length > 0 ? memHeadroomMb?.() : undefined,
             borrowable:
               reading === undefined
                 ? undefined
@@ -1674,6 +1745,7 @@ export async function runPool(
     }
     for (const gate of pass.launch)
       if (!(await launch(mustGet(byId, gate.id), gate))) leaseWait = true;
+    if (!loadHeld) holdLine(pass, ready);
     // Another run's release raises no event in this process, so a pool with a gate the lease holds re-reads it on a timer: by the earliest timed hold's end, and at least every pollMs.
     const nap = leaseWait
       ? Math.max(
@@ -1706,7 +1778,14 @@ export async function runPool(
     const reclaiming = reading !== undefined && budgetHeld;
     // The same for a running elastic gate that may go quiet (releasedGrant): re-read its busy cores on a timer while the budget holds something.
     const releasing = budgetHeld && releasable();
+    // And for the memory headroom, which any process may give back, while it holds a gate.
+    const remeasuring = memHeadroomMb !== undefined && pass.held.some(([, why]) => why === 'mem');
     let tick = nap;
+    if (remeasuring) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, reclaimPollMs);
+    // And once when a wait has lasted long enough to be said.
+    const quiet = clock.now() - lastStart;
+    if (say !== undefined && pass.held.length > 0 && quiet < HOLD_SAY_MS)
+      tick = Math.min(tick ?? Number.POSITIVE_INFINITY, HOLD_SAY_MS - quiet);
     if (reclaiming) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, reclaimPollMs);
     if (releasing) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, releasePollMs);
     let cancelTick: (() => void) | undefined;
