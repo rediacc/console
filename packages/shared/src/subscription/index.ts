@@ -11,6 +11,9 @@ export {
   DELEGATION_CERT_CREATE_RATE_LIMIT,
   DELEGATION_RENEW_PATH,
   exceedsLimit,
+  FREE_ACCOUNT_MACHINES,
+  FREE_PROFESSIONAL_MACHINES,
+  FREE_PROFESSIONAL_PROVISIONAL_MACHINES,
   getDisplayPrice,
   getForensicsQuotaBytesForPlan,
   getPaidPlans,
@@ -27,9 +30,16 @@ export {
   MACHINE_AUTO_RELEASE_MS,
   MACHINE_ID_GRACE_PERIOD_DAYS,
   MACHINE_ID_GRACE_PERIOD_MS,
+  MACHINE_RECORD_RETENTION_MONTHS,
+  MACHINES_PER_LICENSE,
   MAX_ACTIVE_DELEGATION_CERTS_PER_SUBSCRIPTION,
   MONTHLY_MACHINES_PER_LICENSE,
   MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINE_NOTICE_DAY,
+  NEW_MACHINES_AT_ONCE_MAX,
+  OVER_LIMIT_ALL_MACHINES_DAYS,
+  OVER_LIMIT_NOTICE_DAYS,
   PLAN_DELEGATION_CERT_DEFAULT_DAYS,
   PLAN_DELEGATION_CERT_MAX_DAYS,
   PLAN_FEATURES,
@@ -38,6 +48,8 @@ export {
   PLAN_ORDER,
   PLAN_PRICING,
   PROGRESSIVE_LIMIT_KEYS,
+  REMOVED_MACHINE_RETURN_DAYS,
+  REMOVED_MACHINE_UNDO_HOURS,
   RENEWAL_MANIFEST_MAX_AGE_MS,
   SUBSCRIPTION_CONFIG,
   TRIAL_PERIOD_DAYS,
@@ -78,6 +90,21 @@ export {
   isValidPublicKeyId,
   PUBLIC_KEY_ID_PATTERN,
 } from './fingerprint.js';
+// The machine rule (PLAN-license-machines.md)
+export {
+  judgeMachines,
+  judgeNewWork,
+  type MachineFacts,
+  type MachineJudgement,
+  type MachineLimits,
+  type MachineLimitsSubject,
+  type MachineRuleInput,
+  type MachineState,
+  machineLicensedUntil,
+  machineLimitsOf,
+  type NewWorkRefusal,
+  type NewWorkRefusalReason,
+} from './machine-rule.js';
 // Public plan names (display only; the plan codes stay the identifiers)
 export type { PlanDisplayNameOptions, PlanNameId } from './plan-display-name.js';
 export { PLAN_DISPLAY_NAMES, planDisplayName, planNameId } from './plan-display-name.js';

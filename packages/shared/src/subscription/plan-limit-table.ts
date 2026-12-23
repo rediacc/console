@@ -14,6 +14,7 @@
  */
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES,
   FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   getPlanBaseLimits,
   isValidPlanCode,
@@ -26,6 +27,7 @@ import {
   PLAN_PRICING,
   type PlanBaseLimits,
 } from './constants.js';
+import { machineLimitsOf } from './machine-rule.js';
 import type { FloatingLicenceRange, PlanCaps, PlanCode, PlanPricing } from './types.js';
 
 /** Machines one floating licence activates, on every plan (R7). */
@@ -39,6 +41,10 @@ export interface PlanLimitRow {
   /** Floating licences a subscription on this plan carries; `max: null` is open-ended (quoted). */
   readonly floatingLicences: Readonly<FloatingLicenceRange>;
   readonly machinesPerLicence: typeof MACHINES_PER_FLOATING_LICENCE;
+  /** Machines covered at the two ends of the plan's license range (`max: null` is open-ended); null counts none. */
+  readonly machines: Readonly<{ min: number; max: number | null }> | null;
+  /** Machines free Professional covers; null on every plan that has no such basis. */
+  readonly freeEligibleMachines: number | null;
   /** The `maxActivations` a new subscription on this plan is seeded with: the bottom of the range. */
   readonly defaultActivations: number;
   /** The dimensions that multiply by the floating-licence count on the 'paid' basis. */
@@ -59,6 +65,15 @@ function floatingLicencesOf(code: PlanCode): FloatingLicenceRange {
     : SINGLE_LICENCE;
 }
 
+function machinesOf(code: PlanCode, range: FloatingLicenceRange): PlanLimitRow['machines'] {
+  const at = (licenses: number) =>
+    machineLimitsOf({ planCode: code, pricingBasis: 'paid', licenses })?.covered ?? null;
+  const min = at(range.min);
+  return min === null
+    ? null
+    : Object.freeze({ min, max: range.max === null ? null : at(range.max) });
+}
+
 function buildRow(code: PlanCode): PlanLimitRow {
   const range = floatingLicencesOf(code);
   const freeEligible =
@@ -69,6 +84,8 @@ function buildRow(code: PlanCode): PlanLimitRow {
     code,
     floatingLicences: Object.freeze({ ...range }),
     machinesPerLicence: MACHINES_PER_FLOATING_LICENCE,
+    machines: machinesOf(code, range),
+    freeEligibleMachines: code === 'PROFESSIONAL' ? FREE_PROFESSIONAL_MACHINES : null,
     defaultActivations: range.min,
     perLicence: Object.freeze([...PLAN_PER_LICENCE_DIMENSIONS[code]]),
     limits: Object.freeze({ ...PLAN_LIMITS[code] }),

@@ -95,6 +95,26 @@ describe('PLAN_LIMIT_TABLE is a view of the source constants', () => {
   });
 });
 
+describe('PLAN_LIMIT_TABLE machines (operator order 2026-12-23)', () => {
+  it('covers 5 per license over the range of each plan, and counts none without an account', () => {
+    const machines = Object.fromEntries(PLAN_ORDER.map((c) => [c, PLAN_LIMIT_TABLE[c].machines]));
+    expect(machines).toEqual({
+      FREE: null,
+      COMMUNITY: { min: 2, max: 2 },
+      PROFESSIONAL: { min: 5, max: 25 },
+      BUSINESS: { min: 5, max: 195 },
+      ENTERPRISE: { min: 200, max: null },
+    });
+  });
+
+  it('covers 3 on free Professional, on that row only', () => {
+    for (const code of PLAN_ORDER) {
+      const expected = code === 'PROFESSIONAL' ? 3 : null;
+      expect(PLAN_LIMIT_TABLE[code].freeEligibleMachines, code).toBe(expected);
+    }
+  });
+});
+
 describe('the monthly distinct-machine figures beside the table (operator rulings 2026-12-21)', () => {
   it('reads 5 different machines a month per paid licence and 3 per machine slot at no charge', () => {
     expect(MONTHLY_MACHINES_PER_LICENSE).toBe(5);

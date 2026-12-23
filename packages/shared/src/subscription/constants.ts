@@ -466,6 +466,36 @@ export const MONTHLY_MACHINES_PER_LICENSE = 5;
  */
 export const MONTHLY_MACHINES_PER_SLOT_NO_CHARGE = 3;
 
+/**
+ * The machine rule (operator order 2026-12-23, PLAN-license-machines.md), each number once; machine-rule.ts applies them.
+ * It replaces the 5-hour slot and the calendar-month limit above, which go once the website and the Terms name these.
+ */
+
+/** Machines one license covers at the same time, on every paid plan. An order may name another total. */
+export const MACHINES_PER_LICENSE = 5;
+/** Days a new machine is free and not counted, from its first app license. */
+export const NEW_MACHINE_FREE_DAYS = 7;
+/** The most new machines at once without an order; below it, as many as the plan covers. */
+export const NEW_MACHINES_AT_ONCE_MAX = 100;
+/** Days over the plan's number after which new work waits on every machine, not only on the extra ones. */
+export const OVER_LIMIT_ALL_MACHINES_DAYS = 30;
+/** Days after which a removed machine may be added again. */
+export const REMOVED_MACHINE_RETURN_DAYS = 7;
+/** Hours in which a removal can be undone. */
+export const REMOVED_MACHINE_UNDO_HOURS = 24;
+/** Machines a Free account covers. */
+export const FREE_ACCOUNT_MACHINES = 2;
+/** Machines free Professional covers. */
+export const FREE_PROFESSIONAL_MACHINES = 3;
+/** Machines free Professional covers until its application is decided. */
+export const FREE_PROFESSIONAL_PROVISIONAL_MACHINES = 1;
+/** Days over the plan's number on which the owner is told; the last one is a week before all machines wait. */
+export const OVER_LIMIT_NOTICE_DAYS = [0, 7, 23] as const;
+/** The day of a new machine's free days on which the owner is told that it will be over the plan. */
+export const NEW_MACHINE_NOTICE_DAY = 5;
+/** Months after its last activity that a machine's record is deleted. */
+export const MACHINE_RECORD_RETENTION_MONTHS = 13;
+
 /** The answers free Professional is granted on (PLAN-pricing-free-professional.md R1); the account's org_eligibility.kind. */
 export const FREE_PROFESSIONAL_ELIGIBILITY_KINDS = [
   'individual',
