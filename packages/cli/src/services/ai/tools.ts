@@ -34,19 +34,12 @@ import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type StopCondition, type ToolSet, tool } from 'ai';
 import { modelOutputOf } from './tool-results.js';
-import { DESCRIBE_COMMAND_TOOL, describeCommandTool } from './tools/describe.js';
 import { runAiTool } from './tools/run.js';
 import type { AiToolContext, AiToolResult } from './tools/types.js';
 
 /** The gate seam lives with the guard pipeline (guards/pipeline.ts); its two types keep this path for their readers. */
 export type { AiGateCall, AiToolGate } from './guards/pipeline.js';
 export { COMMAND_REJECTED } from './guards/pipeline.js';
-export {
-  DESCRIBE_COMMAND_SEVERITY,
-  DESCRIBE_COMMAND_TOOL,
-  type DescribeAnswer,
-  describeCommand,
-} from './tools/describe.js';
 export {
   callTargetRef,
   checkedCommandOf,
@@ -70,7 +63,7 @@ function aiToolEntries(): readonly McpToolEntry[] {
 
 /** The AI SDK tool set of one chat, keyed by registry tool name. */
 export function buildAiTools(ctx: AiToolContext): ToolSet {
-  const tools: ToolSet = { [DESCRIBE_COMMAND_TOOL]: describeCommandTool() };
+  const tools: ToolSet = {};
   for (const entry of aiToolEntries()) {
     tools[entry.name] = tool({
       description: entry.description,

@@ -39,10 +39,6 @@ import {
   buildAiTools,
   COMMAND_REJECTED,
   callTargetRef,
-  DESCRIBE_COMMAND_SEVERITY,
-  DESCRIBE_COMMAND_TOOL,
-  type DescribeAnswer,
-  describeCommand,
   requestOf,
   runAiTool,
   toolResultEventOf,
@@ -140,9 +136,7 @@ describe('the tool set', () => {
   it('offers exactly the registry tools the executor serves, with their registry schemas', () => {
     const tools = buildAiTools(contextOf({ run: recorder().run }));
     const entries = listProxyTools();
-    expect(Object.keys(tools).sort(byName)).toEqual(
-      [...entries.map((e) => e.name), DESCRIBE_COMMAND_TOOL].sort(byName)
-    );
+    expect(Object.keys(tools).sort(byName)).toEqual(entries.map((e) => e.name).sort(byName));
     expect(entries.some((e) => e.name === 'repo_up')).toBe(true);
     for (const entry of entries) {
       expect(tools[entry.name].description).toBe(entry.description);
@@ -178,84 +172,6 @@ describe('the tool set', () => {
       const { params, positionals } = requestOf(spec(view.name), entry, { name: 'm1' });
       expect(buildArgv(entry, params, positionals).slice(3)).toEqual(view.command({ name: 'm1' }));
     }
-  });
-});
-
-describe('describe_command (R19)', () => {
-  it('answers a command path with its usage, options, examples and group line', () => {
-    const answer = describeCommand('advisory check');
-    expect(answer.kind).toBe('command');
-    expect(answer.path).toBe('advisory check');
-    expect(answer.text).toContain('rdc advisory check');
-    expect(answer.text).toContain('advisory-id');
-    expect(answer.text).toContain('Check repositories against an advisory');
-    expect(answer.text).toContain('Curated security advisories and the exposure check');
-  });
-
-  it('lists options with their flags and the command examples', () => {
-    const answer = describeCommand('repo up');
-    expect(answer.text).toContain('--no-start');
-    expect(answer.text).toContain('--skip-checkpoint');
-    const examples = getCommand('repo up')?.examples ?? [];
-    for (const example of examples) expect(answer.text).toContain(example.command);
-  });
-
-  it('accepts the leading rdc and extra spaces', () => {
-    expect(describeCommand('  rdc   advisory   check ').path).toBe('advisory check');
-  });
-
-  it('answers a group path with its D10 line and its children', () => {
-    const answer = describeCommand('advisory');
-    expect(answer.kind).toBe('group');
-    expect(answer.text).toContain('Curated security advisories and the exposure check');
-    for (const child of ['check', 'list', 'show']) expect(answer.text).toContain(child);
-  });
-
-  it('answers a nested group by its children', () => {
-    const answer = describeCommand('repo secret');
-    expect(answer.kind).toBe('group');
-    expect(answer.text).toContain('rdc repo secret list');
-  });
-
-  it('answers an unknown path with the nearest group', () => {
-    const answer = describeCommand('advisory frobnicate');
-    expect(answer.kind).toBe('unknown');
-    expect(answer.text).toContain('advisory');
-    expect(answer.text).toContain('Curated security advisories and the exposure check');
-    expect(answer.text).toContain('rdc advisory check');
-  });
-
-  it('answers a misspelt group with the closest group, and nonsense with the group list', () => {
-    expect(describeCommand('advisery').text).toContain('rdc advisory');
-    const nothing = describeCommand('zzzzzzzzzzzz');
-    expect(nothing.kind).toBe('unknown');
-    expect(nothing.text).toContain('repo');
-    expect(nothing.text).toContain('machine');
-  });
-
-  it('is a registered tool of severity none that runs no command and asks no policy', async () => {
-    expect(DESCRIBE_COMMAND_SEVERITY).toBe('none');
-    const { runs, run } = recorder();
-    const tools = buildAiTools(contextOf({ run }));
-    // ToolSet types every tool's input as never; the describe tool's input is the schema's { path }.
-    const tool = tools[DESCRIBE_COMMAND_TOOL] as Tool<{ path: string }, DescribeAnswer> | undefined;
-    expect(tool).toBeDefined();
-    const out = await Promise.resolve(
-      tool?.execute?.({ path: 'advisory check' }, { toolCallId: 'c1', messages: [], context: {} })
-    );
-    expect(out).toMatchObject({ status: 'ok' });
-    expect((out as DescribeAnswer).text).toContain('rdc advisory check');
-    expect(runs).toHaveLength(0);
-  });
-
-  it('states in its description that a path with no close group gets the group list', () => {
-    const tools = buildAiTools(contextOf({ run: recorder().run }));
-    const description = tools[DESCRIBE_COMMAND_TOOL].description ?? '';
-    expect(description).toMatch(/nearest group[^.]*(otherwise|else|none)[^.]*list/i);
-  });
-
-  it('is not a registry tool name', () => {
-    expect(listProxyTools().some((e) => e.name === DESCRIBE_COMMAND_TOOL)).toBe(false);
   });
 });
 
