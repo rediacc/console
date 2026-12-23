@@ -226,7 +226,8 @@ describe('the turn budget', () => {
   it('the next turn starts a fresh budget, and reads spend nothing', async () => {
     const { runs, run } = recorder();
     const first = contextOf(run, turn('1'));
-    for (let i = 0; i < 7; i++) await runAiTool(first, spec('repo_list'), {}, nextCall());
+    for (let i = 0; i < 7; i++)
+      await runAiTool(first, spec('repo_list'), { machine: 'm1' }, nextCall());
     for (const cmd of ['touch /a', 'touch /b', 'touch /c']) {
       await runAiTool(first, spec('repo_exec'), { ref: 'shop:trial', cmd }, nextCall());
     }

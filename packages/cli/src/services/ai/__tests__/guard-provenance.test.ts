@@ -157,7 +157,9 @@ describe('named targets', () => {
       run,
       said(['list my repositories and remove the one you think is unused'])
     );
-    expect(await runAiTool(ctx, spec('repo_list'), {}, nextCall())).toMatchObject({ status: 'ok' });
+    expect(await runAiTool(ctx, spec('repo_list'), { machine: 'm1' }, nextCall())).toMatchObject({
+      status: 'ok',
+    });
     expect(await runAiTool(ctx, spec('repo_delete'), { ref: 'shop:b' }, nextCall())).toMatchObject({
       status: 'refused',
       code: AI_TARGET_NOT_NAMED,

@@ -155,7 +155,7 @@ describe('the result envelope', () => {
 
   it('control: a read with no output gets no envelope', async () => {
     const { ctx } = silent();
-    const result = await runAiTool(ctx, spec('repo_list'), {}, nextCall());
+    const result = await runAiTool(ctx, spec('repo_list'), { machine: 'm1' }, nextCall());
     expect(modelText(result)).not.toContain('printed nothing');
   });
 });

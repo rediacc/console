@@ -272,7 +272,9 @@ describe('control: a well-formed target passes the target slot', () => {
 describe('reads keep today behaviour', () => {
   it('repo list with no ref runs', async () => {
     const { runs, run } = recorder();
-    expect(await runAiTool(contextOf(run), spec('repo_list'), {}, CALL)).toMatchObject({
+    expect(
+      await runAiTool(contextOf(run), spec('repo_list'), { machine: 'm1' }, CALL)
+    ).toMatchObject({
       status: 'ok',
     });
     expect(runs).toHaveLength(1);

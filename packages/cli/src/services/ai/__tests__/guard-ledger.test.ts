@@ -242,7 +242,7 @@ describe('the repeat guard', () => {
     const { runs, run } = recorder();
     const ctx = contextOf(run, turn('1'));
     for (let i = 0; i < 2; i++) {
-      expect(await runAiTool(ctx, spec('repo_list'), {}, nextCall())).toMatchObject({
+      expect(await runAiTool(ctx, spec('repo_list'), { machine: 'm1' }, nextCall())).toMatchObject({
         status: 'ok',
       });
     }

@@ -8,6 +8,7 @@ import type { DecisionTarget } from '@rediacc/shared/policy';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
 import { riskOf } from '../autonomy.js';
+import { configAnswer } from '../config-answer.js';
 import { isStateChanging, unknownRefProblem } from '../config-refs.js';
 import { buildEnvelope, type ResultEnvelope } from '../guards/envelope.js';
 import {
@@ -171,6 +172,25 @@ function envelopeFor(
   };
 }
 
+/** The result of a read the saved config answers, which asks no machine; it passed every guard a dispatched one passes. */
+function fromConfig(
+  ctx: AiToolContext,
+  spec: AiToolSpec,
+  input: Record<string, unknown>,
+  call: GuardCall
+): AiToolResult | null {
+  const known = configAnswer(call.command, ctx.config);
+  if (known === null) return null;
+  const shaped = shapeOutput(known, {
+    tool: spec.name,
+    input,
+    status: 'ok',
+    redactor: ctx.redactor,
+    ...(ctx.results ? { results: ctx.results } : {}),
+  });
+  return shapeGuardResult(call, { status: 'ok', exitCode: 0, ...shaped });
+}
+
 /** Run one tool call through the executor's path. */
 export async function runAiTool(
   ctx: AiToolContext,
@@ -193,6 +213,8 @@ export async function runAiTool(
   const { prepared, request } = checked;
   const decided = await decideCall({ ...ctx, gate }, prepared, request, call.toolCallId);
   if (decided.answer) return decided.answer;
+  const known = fromConfig(ctx, spec, input, decided.call);
+  if (known) return known;
   // The one place a placeholder meets its value: the prepared command's secret channel, never its argv; the call keeps the placeholder.
   const substituted = substitutedCommand(prepared, decided.call.command, ctx.placeholders);
   if ('reason' in substituted) {
