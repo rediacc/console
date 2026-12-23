@@ -66,10 +66,11 @@ describe('clockLine', () => {
 });
 
 describe('a turn', () => {
-  it('keeps the line apart from the words, since some models join the parts of a message as they are', async () => {
-    const { parts } = await sentAt('2026-12-23T13:05:00Z');
-    const joined = parts.map((p) => p.text).join('');
-    expect(joined).toBe("restore yesterday's backup\n\nToday is Wednesday 2026-12-23, UTC.");
+  it('is one text with the words, a blank line between: some chat templates trim and glue the parts', async () => {
+    const { parts } = await sentAt('2026-12-23T13:05:00Z', { context: 'r1 repo_list' });
+    expect(parts.map((p) => p.text)).toEqual([
+      "restore yesterday's backup\n\nToday is Wednesday 2026-12-23, UTC.\n\nr1 repo_list",
+    ]);
   });
 
   it('carries the date with a first message, which has no ledger yet', async () => {

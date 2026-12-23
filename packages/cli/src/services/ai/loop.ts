@@ -574,7 +574,7 @@ export function turnSystem(model: LanguageModel, text: string): string | SystemM
 }
 
 /**
- * The messages of a turn with its ledger block (the date, then the stored results) added as the last text block of the last user message,
+ * The messages of a turn with its ledger block (the date, then the stored results) added to the end of the last user message,
  * and the system text: the bare prompt, unless no user message exists to carry the ledger. The
  * next turn carries its own ledger on its own last user message, so this one's bytes change then
  * (provider.ts `HISTORY_CACHE_CONTROL`): the history marker hits between the steps of a turn.
@@ -587,12 +587,17 @@ export function withLedger(
   const at = messages.findLastIndex((m) => m.role === 'user');
   const target = messages[at];
   if (target?.role !== 'user') return { messages, system: `${SYSTEM_PROMPT}\n\n${ledger}` };
-  // Some chat templates join the parts of a message with nothing between them: "delete shop" read as "delete shopToday".
-  const block = { type: 'text' as const, text: `\n\n${ledger}` };
-  const content =
+  // One text with the user's words: some chat templates trim each part of a message and join them with
+  // nothing between, so "delete shop" and a part of its own read as "delete shopToday is Sunday".
+  const parts =
     typeof target.content === 'string'
-      ? [{ type: 'text' as const, text: target.content }, block]
-      : [...target.content, block];
+      ? [{ type: 'text' as const, text: target.content }]
+      : target.content;
+  const last = parts.at(-1);
+  const content =
+    last?.type === 'text'
+      ? [...parts.slice(0, -1), { ...last, text: `${last.text}\n\n${ledger}` }]
+      : [...parts, { type: 'text' as const, text: ledger }];
   const out = [...messages];
   out[at] = { ...target, content };
   return { messages: out, system: SYSTEM_PROMPT };
