@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, TextIO, cast
 
 import pytest
 
+from rediacc_ci.deploy import deploy_signer
 from rediacc_ci.ops import d1_relocate as rel
 from rediacc_ci.ops import d1_shard_move as dsm
 
@@ -400,6 +401,16 @@ def test_config_for_finds_the_toml_and_its_migrations_dir(tmp_path: Path) -> Non
     assert rel.config_for(tmp_path, ["control-bench-eu"], None)[1] is None
 
 
+def test_a_relative_config_naming_no_wanted_database_is_passed_absolute(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """wrangler runs from workers/account, so a relative --config that no entry matched (a control database is in no toml) named a file that does not exist there (bench, 2026-12-23)."""
+    toml = tmp_path / "w.toml"
+    toml.write_text('name = "x"\n', encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert rel.config_for(tmp_path, ["control-bench-eu"], "w.toml") == (str(toml), None)
+
+
 def test_strip_export_refuses_a_multi_line_statement_it_would_cut(tmp_path: Path) -> None:
     path = tmp_path / "export.sql"
     path.write_text('INSERT INTO "_write_fence" VALUES(1,\'a\n', encoding="utf-8")
@@ -690,3 +701,191 @@ def test_no_config_adds_no_config_words(monkeypatch, tmp_path: Path) -> None:
     d1 = rel.D1Db("account-x-j", dsm.D1Executor(_no_transport, {}, "acct", "account-x-j"))
     d1.import_file(str(tmp_path / "i.sql"))
     assert "--config" not in seen["argv"]
+
+
+# --- the control databases: frozen by a stopped signer, not by a fence row -----------------------
+
+
+def control_pair(tmp_path: Path) -> tuple[Path, Path, list[str]]:
+    src, dst = tmp_path / "control.db", tmp_path / "control-j.db"
+    conn = sqlite3.connect(src)
+    conn.executescript(
+        "CREATE TABLE companies (id TEXT PRIMARY KEY, name TEXT);"
+        "CREATE TABLE audit (id INTEGER PRIMARY KEY AUTOINCREMENT, detail TEXT);"
+        "INSERT INTO companies VALUES ('c1', 'one'); INSERT INTO audit (detail) VALUES ('a'), ('b');"
+    )
+    conn.commit()
+    conn.close()
+    sqlite3.connect(dst).close()
+    argv = ["--from", "control-bench-eu", "--to", "control-bench-eu-j"]
+    argv += ["--sqlite", "control-bench-eu=%s" % src, "--sqlite", "control-bench-eu-j=%s" % dst]
+    return src, dst, argv
+
+
+def test_a_control_database_copies_while_its_signer_holds_no_key(tmp_path: Path) -> None:
+    """A control database has no `_write_fence` table and the signer reads no fence: its freeze is the signer without its private key (box B2)."""
+    src, dst, argv = control_pair(tmp_path)
+    ctx = make_ctx(tmp_path)
+    asked: list[str] = []
+
+    def stopped(worker: str) -> list[str]:
+        asked.append(worker)
+        return ["ACCOUNT_ED25519_PUBLIC_KEY", "EXECUTOR_CERT_ROOT"]
+
+    ctx.signer_secrets = stopped
+    assert call(ctx, "copy", *argv, "--write") == 0, text(ctx.err)
+    assert set(asked) == {"signer-bench-eu"}
+    assert rows(dst, "SELECT * FROM audit") == rows(src, "SELECT * FROM audit")
+    assert last(ctx, "control-bench-eu", "copy")["verify"] == 0
+
+
+def test_a_control_database_copy_refuses_a_running_signer(tmp_path: Path) -> None:
+    _src, dst, argv = control_pair(tmp_path)
+    ctx = make_ctx(tmp_path)
+    ctx.signer_secrets = lambda _worker: ["ACCOUNT_ED25519_PRIVATE_KEY"]
+    assert call(ctx, "copy", *argv, "--write") == 2
+    assert "signer-bench-eu still holds its private key" in text(ctx.err)
+    assert rows(dst, "SELECT count(*) FROM sqlite_master") == [(0,)]
+
+
+def test_a_signer_that_cannot_be_read_is_not_a_stopped_one(tmp_path: Path) -> None:
+    _src, dst, argv = control_pair(tmp_path)
+    ctx = make_ctx(tmp_path)
+
+    def unreadable(_worker: str) -> list[str]:
+        raise deploy_signer.proof.LabError("wrangler secret list exited 1")
+
+    ctx.signer_secrets = unreadable
+    assert call(ctx, "copy", *argv, "--write") == 1
+    assert rows(dst, "SELECT count(*) FROM sqlite_master") == [(0,)]
+
+
+def test_an_account_database_without_a_fence_table_is_never_excused(tmp_path: Path) -> None:
+    src = make_source(tmp_path / "src.db", fence=False)
+    dst = tmp_path / "dst.db"
+    sqlite3.connect(dst).close()
+    ctx = make_ctx(tmp_path)
+    ctx.signer_secrets = lambda _worker: []
+    assert (
+        call(ctx, "copy", "--from", "account-x", "--to", "account-x-j", "--write", *sq(src, dst))
+        == 2
+    )
+    assert "account-x is not fenced (absent)" in text(ctx.err)
+
+
+@pytest.mark.parametrize(
+    ("name", "signer"),
+    [
+        ("control-bench-eu", "signer-bench-eu"),
+        ("control-bench-us-j", "signer-bench-us"),
+        ("control-eu", "signer-eu"),
+        ("account-bench", None),
+        ("control-bench", None),
+    ],
+)
+def test_control_signer_names_the_writer_of_a_control_database(
+    name: str, signer: str | None
+) -> None:
+    assert rel.control_signer(name) == signer
+
+
+# --- a repeated copy ----------------------------------------------------------------------------
+
+
+def copied(pair) -> tuple[Path, Path, rel.Ctx, list[str]]:
+    """A verified copy, then the source unfenced, written to and fenced again: the state a repeat starts from."""
+    src, dst, ctx, clock = pair
+    argv = ["copy", "--from", "account-x", "--to", "account-x-j", "--write", *sq(src, dst)]
+    fence_and_drain(ctx, clock, src)
+    assert call(ctx, *argv) == 0
+    conn = sqlite3.connect(src)
+    conn.execute("INSERT INTO organizations VALUES ('o3', 'after the rehearsal')")
+    conn.execute("DELETE FROM notes WHERE body = 'plain'")
+    conn.commit()
+    conn.close()
+    return src, dst, ctx, argv
+
+
+def test_refresh_replaces_an_earlier_copy(pair) -> None:
+    src, dst, ctx, argv = copied(pair)
+    ctx.bound_by = lambda _db: []
+    assert call(ctx, *argv) == 2, "without --refresh a filled target is still refused"
+    assert call(ctx, *argv, "--refresh") == 0, text(ctx.err)
+    assert rows(dst, "SELECT id FROM organizations ORDER BY id") == [("o1",), ("o2",), ("o3",)]
+    assert rows(dst, "SELECT count(*) FROM notes") == rows(src, "SELECT count(*) FROM notes")
+    assert rows(dst, "SELECT count(*) FROM _write_fence") == [(0,)]
+
+
+def test_refresh_refuses_a_target_a_worker_serves_from(pair) -> None:
+    _src, dst, ctx, argv = copied(pair)
+    ctx.bound_by = lambda _db: ["account-bench"]
+    assert call(ctx, *argv, "--refresh") == 2
+    assert "account-x-j is bound by account-bench" in text(ctx.err)
+    assert rows(dst, "SELECT count(*) FROM organizations") == [(2,)]
+
+
+def test_refresh_refuses_a_target_this_tool_did_not_fill(pair) -> None:
+    src, dst, ctx, clock = pair
+    make_source(dst)
+    fence_and_drain(ctx, clock, src)
+    ctx.bound_by = lambda _db: []
+    argv = ["copy", "--from", "account-x", "--to", "account-x-j", "--write", *sq(src, dst)]
+    assert call(ctx, *argv, "--refresh") == 2
+    assert "no earlier copy of account-x into account-x-j is recorded" in text(ctx.err)
+
+
+def test_refresh_repeats_an_import_that_stopped_half_way(pair, monkeypatch) -> None:
+    src, dst, ctx, clock = pair
+    fence_and_drain(ctx, clock, src)
+    argv = ["copy", "--from", "account-x", "--to", "account-x-j", "--write", *sq(src, dst)]
+
+    def half(self, _path: str) -> None:
+        self.executor.conn.executescript("CREATE TABLE notes (body TEXT);")
+        raise rel.RelocateError("import stopped")
+
+    with monkeypatch.context() as m:
+        m.setattr(rel.SqliteDb, "import_file", half)
+        assert call(ctx, *argv) == 1
+    ctx.bound_by = lambda _db: []
+    assert call(ctx, *argv, "--refresh") == 0, text(ctx.err)
+
+
+def test_bound_by_reads_every_worker_of_the_account() -> None:
+    answers = {
+        "/d1/database?name=account-x-j": [{"name": "account-x-j", "uuid": "u1"}],
+        "/d1/database/u1": {"name": "account-x-j", "uuid": "u1"},
+        "/workers/scripts": [{"id": "one"}, {"id": "two"}],
+        "/workers/scripts/one/settings": {"bindings": [{"type": "d1", "id": "u1"}]},
+        "/workers/scripts/two/settings": {"bindings": [{"type": "d1", "id": "u2"}]},
+    }
+
+    def transport(_method: str, url: str, _headers, _body):
+        path = url.split("/accounts/acct", 1)[1]
+        return (200, {"success": True, "result": answers[path]}) if path in answers else (500, {})
+
+    api = rel.Api(transport, {}, "acct")
+    assert api.bound_by("account-x-j") == ["one"]
+    del answers["/workers/scripts/two/settings"]
+    with pytest.raises(rel.RelocateError):
+        api.bound_by("account-x-j")
+
+
+# --- the job token reaches wrangler -------------------------------------------------------------
+
+
+def test_the_job_token_of_the_bench_profile_reaches_wrangler() -> None:
+    """`deploy-bench-eu` binds CF_JOB_TOKEN only; wrangler reads CLOUDFLARE_API_TOKEN, so a bookmark, an export and an import had no credential (bench, 2026-12-23)."""
+    env = {"CF_JOB_TOKEN": "job-fixture"}
+    rel.bind_wrangler(env)
+    assert env["CLOUDFLARE_API_TOKEN"] == "job-fixture"
+    assert env["CLOUDFLARE_ACCOUNT_ID"] == rel.ov.DEFAULT_ACCOUNT_ID
+
+
+def test_a_bound_api_token_is_kept() -> None:
+    env = {
+        "CF_JOB_TOKEN": "job-fixture",
+        "CLOUDFLARE_API_TOKEN": "own",
+        "CLOUDFLARE_ACCOUNT_ID": "a",
+    }
+    rel.bind_wrangler(env)
+    assert (env["CLOUDFLARE_API_TOKEN"], env["CLOUDFLARE_ACCOUNT_ID"]) == ("own", "a")
