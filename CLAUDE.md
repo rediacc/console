@@ -327,8 +327,8 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 
 | Where it runs | Registered | `gate: true` | Slow |
 |---|---|---|---|
-| (all lanes) | 437 | 419 | 82 |
-| local-only (CI never runs it) | 27 | 12 | 5 |
+| (all lanes) | 438 | 420 | 82 |
+| local-only (CI never runs it) | 28 | 13 | 5 |
 | step / build-renet | 2 | 2 | 0 |
 | step / plan-groups | 1 | 1 | 0 |
 | step / proxy-image-smoke | 1 | 1 | 1 |
