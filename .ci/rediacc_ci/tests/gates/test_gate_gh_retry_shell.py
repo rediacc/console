@@ -292,3 +292,37 @@ def test_a_shell_tree_with_no_scripts_is_vacuous(gate, tmp_path):
     gate.assert_exit(1, red2, "a copy with no GitHub curl")
     gate.assert_contains(red2.err, "VACUOUS: zero curl calls to the GitHub API")
     gate.ok("a copy with no GitHub curl reds as VACUOUS for the curl detector")
+
+
+def test_a_sibling_checkout_is_no_part_of_the_corpus(gate, tmp_path):
+    """A lease under `.claude/worktrees/` is another copy of this repository. The main checkout held 98 of them on 2026-12-23, and the walk read their 283,722 Python files (3.9 GB resident, 87 s). It is wrong as well as slow: a module in a stale lease that still runs a script made that script live here."""
+    twin = tmp_path / TWIN
+    twin.parent.mkdir(parents=True)
+    twin.write_text(TWIN_BODY, encoding="utf-8")
+    caller = 'import subprocess\nsubprocess.run(["%s"], check=False)\n' % TWIN
+    lease = tmp_path / ".claude/worktrees/stale-lease/.ci/rediacc_ci/release/caller.py"
+    lease.parent.mkdir(parents=True)
+    lease.write_text(caller, encoding="utf-8")
+    corpus = sh.load_corpus(tmp_path)
+    gate.assert_eq(sorted(corpus.executors), [], "executors read out of a sibling checkout")
+    gate.assert_eq(sh.liveness(corpus), {}, "scripts a sibling checkout made live")
+    gate.ok("a module under .claude/worktrees is not read and makes no script live")
+
+    own = tmp_path / ".claude/hooks/stop/caller.py"
+    own.parent.mkdir(parents=True)
+    own.write_text(caller, encoding="utf-8")
+    corpus = sh.load_corpus(tmp_path)
+    gate.assert_eq(
+        sorted(corpus.executors), [".claude/hooks/stop/caller.py"], "the tree's own executor"
+    )
+    gate.assert_eq(list(sh.liveness(corpus)), [TWIN], "the script the tree's own hook runs")
+    gate.ok("the same module in this tree's own .claude is read and makes the script live")
+
+    # The root of a lease sits INSIDE `.claude/worktrees`, and must still see its own files.
+    inner = tmp_path / ".claude/worktrees/stale-lease"
+    gate.assert_eq(
+        sorted(sh.load_corpus(inner).executors),
+        [".ci/rediacc_ci/release/caller.py"],
+        "a gate run whose own root is a lease",
+    )
+    gate.ok("a run rooted in a lease reads that lease")

@@ -106,6 +106,8 @@ _NOT_A_SPAWN = frozenset(
 )
 _ARGV_KEYWORDS = ("args", "argv", "cmd", "command")
 _MAY_SPAWN_GH = re.compile(r"""["']gh["']|\bghx\b|\bgh_retry\b""")
+# Every match of the pattern above contains one of these. A plain substring test rejects most modules at once, where the pattern tries a word boundary at every character (1.6 s over 1227 modules, 2026-12-23).
+_MAY_SPAWN_GH_TEXT = ('gh"', "gh'", "ghx", "gh_retry")
 
 WRITE_VERBS: dict[str, frozenset[str]] = {
     "workflow": frozenset({"run", "enable", "disable"}),
@@ -841,9 +843,14 @@ def _has_param(tokens: list[Token]) -> Param | None:
     return next((t for t in tokens if isinstance(t, Param)), None)
 
 
+def may_spawn_gh(src: str) -> bool:
+    """Whether the text can hold a gh call this detector resolves; only such a module is parsed."""
+    return any(t in src for t in _MAY_SPAWN_GH_TEXT) and _MAY_SPAWN_GH.search(src) is not None
+
+
 def scan_source(rel: str, src: str) -> list[Site]:
     """Every `gh` call site in one module. Pure: the selftest and the gate tests drive it with fixture text."""
-    if not _MAY_SPAWN_GH.search(src):
+    if not may_spawn_gh(src):
         # Nothing this detector can resolve to a gh argv exists without the literal "gh" or a ghx/gh_retry reference, so the parse is skipped. Measured 2026-10-06: 554 modules scanned, 60 survive this filter, and the site count is identical with and without it (174).
         return []
     mod = _Module(
