@@ -28,6 +28,9 @@ export const AI_SUGGEST_TOOL = 'suggest';
 /** The tool that reads a stored command result by its handle. */
 export const AI_RESULT_QUERY_TOOL = 'result_query';
 
+/** The tool that looks up commands and docs by words. */
+export const AI_SEARCH_TOOL = 'search';
+
 /** The tools that run no CLI command: never shown to the user as a command. */
 export const AI_HELPER_TOOL_NAMES: ReadonlySet<string> = new Set([
   AI_ASK_USER_TOOL,
@@ -36,6 +39,7 @@ export const AI_HELPER_TOOL_NAMES: ReadonlySet<string> = new Set([
   AI_PRESENT_TOOL,
   AI_SUGGEST_TOOL,
   AI_RESULT_QUERY_TOOL,
+  AI_SEARCH_TOOL,
 ]);
 
 /** The most next steps one reply offers. */

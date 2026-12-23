@@ -1,3 +1,4 @@
+import { AI_SEARCH_TOOL } from '@rediacc/shared/ai/suggestion';
 import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import type { FenceRedactor } from '../untrusted.js';
@@ -6,7 +7,7 @@ import { searchAnswer } from './answer.js';
 import { createKnowledgeSearch } from './search.js';
 
 /** The tool that looks up CLI commands and docs by words; it runs no command. */
-export const SEARCH_TOOL = 'search';
+export const SEARCH_TOOL = AI_SEARCH_TOOL;
 
 /** The longest query, in characters: a few words, never a pasted text. */
 const QUERY_MAX = 200;

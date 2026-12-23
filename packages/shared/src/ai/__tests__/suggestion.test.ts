@@ -40,6 +40,8 @@ describe('tool ids in a reply', () => {
   it('spell a registry view with its switch, and leave helpers and unknown words alone', () => {
     expect(cliSpellingOfTool('machine_repos', PATHS)).toBe('rdc machine status --repositories');
     expect(cliSpellingOfTool('result_query', PATHS)).toBeUndefined();
+    // Never a command, even if the CLI gets one of that name.
+    expect(cliSpellingOfTool('search', new Set(['search']))).toBeUndefined();
     expect(rewriteToolIds('result_query and snake_case stay', PATHS)).toBe(
       'result_query and snake_case stay'
     );
