@@ -68,7 +68,9 @@ D49 and D50 (the refusal is proved against an on-premise store as well), D17 (re
 - [x] LP-bench [live] In an agent environment with the old var exported before the agent started, `./rdc.sh --config eu-bench config edit --apply <file>` and `./rdc.sh --config eu-bench config field rotate --pointer <p> --new x` both exit non-zero, and `./rdc.sh --config eu-bench config remote versions` shows the same latest version before and after. Evidence: both refusals' rc and the unchanged version recorded.
   Accept: live-proof bench cli-bench
     (ticked) 2026-12-03T18:46:58Z by d778be9d: live-proof lp-27909e40a923 VERIFIED bench cli-bench rc=0 at proof snapshot 9e076e2eb71e
-- [ ] R-OP-L1 [live] On-premise stack: `onprem_stack up --machines container`, then the `config-edit` suite. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_scenarios --suite config-edit` rc 0, transcript recorded in this plan. Local-route: e2e-local -- the on-premise stack runs on this machine through the harness of PLAN-rmcp-executor-hardening.md
+- [x] R-OP-L1 [live] On-premise stack: `onprem_stack up --machines container`, then the `config-edit` suite. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_scenarios --suite config-edit` rc 0, transcript recorded in this plan. Local-route: e2e-local -- the on-premise stack runs on this machine through the harness of PLAN-rmcp-executor-hardening.md
+  (transcript 2026-12-23T02:29Z, stack at 299c4cd7c7, `--machines container`) apply_refused_for_an_agent ok, exit 2, the store stayed at version 3; rotate_refused_for_an_agent ok, exit 2, the store stayed at version 3; redacted_dump_allowed_for_an_agent ok, exit 0. Suite rc 0, 3 of 3.
+    (ticked) 2026-12-23T02:44:43Z by d778be9d: onprem_stack up --machines container rc=0; PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_scenarios --suite config-edit rc=0, 3 of 3 ok, 2026-12-23T02:29:39Z at commit:299c4cd7c7; transcript .ci/cache/pause/d778be9d/drills/onprem1/logs/config-edit.log
 
 ## Docs touched
 
