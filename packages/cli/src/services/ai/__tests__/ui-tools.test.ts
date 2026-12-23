@@ -4,6 +4,7 @@
  * names are never a registry tool's.
  */
 
+import { AskUserInputSchema } from '@rediacc/shared/ai/question';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { AiEventSchema } from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
@@ -157,7 +158,7 @@ describe('the ask_user input the model fills', () => {
     expect(accepts({ ...QUESTION, options })).toBe(false);
   });
 
-  it('keeps the card rules: two to four options, each with its own label', () => {
+  it('keeps the card rules: at least two options, each with its own label', () => {
     expect(accepts({ ...QUESTION, options: [{ label: 'Only' }] })).toBe(false);
     expect(accepts({ ...QUESTION, options: [{ label: 'Same' }, { label: 'Same' }] })).toBe(false);
   });
@@ -171,5 +172,63 @@ describe('the ask_user input the model fills', () => {
       input: { questions: [built] },
     });
     expect(event).toEqual({ type: 'question', toolCallId: 'c1', questions: [built] });
+  });
+});
+
+describe('a question with more options than a card shows', () => {
+  const MACHINES = ['host-1', 'prod-1', 'server-1', 'edge-hel', 'server-2', 'staging', 'prod-2'];
+  const cardOf = (options: object[], question = 'Where should legacy-crm go?') =>
+    uiEventOf({
+      toolCallId: 'c1',
+      toolName: 'ask_user',
+      input: { questions: [{ header: 'Machine', question, options }] },
+      output: { status: 'question_asked' },
+    });
+
+  it('shows four and names the rest, on a card every client can read', () => {
+    const event = cardOf(MACHINES.map((label) => ({ label })));
+    expect(event).toMatchObject({
+      type: 'question',
+      questions: [
+        {
+          question: 'Where should legacy-crm go? (+ server-2, staging, prod-2)',
+          options: MACHINES.slice(0, 4).map((label) => ({ label })),
+        },
+      ],
+    });
+    // The wire schema is the one installed clients check a card with.
+    expect(
+      AskUserInputSchema.safeParse({ questions: (event as { questions: unknown }).questions })
+        .success
+    ).toBe(true);
+  });
+
+  it('keeps the recommended option among the shown ones', () => {
+    const options = MACHINES.map((label) => ({
+      label,
+      ...(label === 'prod-2' ? { recommended: true } : {}),
+    }));
+    const event = cardOf(options) as {
+      questions: { options: { label: string }[]; question: string }[];
+    };
+    expect(event.questions[0]?.options.map((o) => o.label)).toEqual([
+      'prod-2',
+      'host-1',
+      'prod-1',
+      'server-1',
+    ]);
+    expect(event.questions[0]?.question).toContain('edge-hel');
+  });
+
+  it('stays within the longest question, and says how many names did not fit', () => {
+    const options = Array.from({ length: 12 }, (_, i) => ({ label: `${'n'.repeat(80)}${i}` }));
+    const event = cardOf(options, 'q'.repeat(300)) as { questions: { question: string }[] };
+    expect(event.questions[0]?.question.length).toBeLessThanOrEqual(500);
+    expect(event.questions[0]?.question).toMatch(/\(\+ n+4, n+5, \d+ more\)$/);
+  });
+
+  it('control: thirteen options, and two of one name, are still refused', () => {
+    expect(cardOf(Array.from({ length: 13 }, (_, i) => ({ label: `m${i}` })))).toBeNull();
+    expect(cardOf([...MACHINES, 'host-1'].map((label) => ({ label })))).toBeNull();
   });
 });

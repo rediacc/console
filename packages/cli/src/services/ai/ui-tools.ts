@@ -35,6 +35,7 @@ import {
   AI_QUESTION_OPTIONS_MIN,
   AI_QUESTION_TEXT_MAX,
   AI_QUESTIONS_MAX,
+  type AiQuestion,
   AskUserInputSchema,
 } from '@rediacc/shared/ai/question';
 import { AI_PLAN_TOOL, AI_PRESENT_TOOL, AI_SUGGEST_TOOL } from '@rediacc/shared/ai/suggestion';
@@ -73,7 +74,7 @@ export const ASK_USER_RULE =
   'For a decision between options call ask_user; always ask, never assume, before a choice that can lose data.';
 
 const ASK_USER_DESCRIPTION =
-  'Asks the user one to four multiple-choice questions as a card with numbered options, a free-text answer and Skip, and pauses the turn until the answers arrive as the result of this call. Use it rather than asking in prose whenever the next step needs a decision between options, and always before a choice that can lose data (a delete, an overwrite, a restore over live data, which repo or machine a destructive command targets). Each question has a short header (a few words), the question, two to four options with a label and an optional description, optional multiSelect, and an optional recommended flag on the option to suggest. Runs nothing.';
+  'Asks the user one to four multiple-choice questions as a card with numbered options, a free-text answer and Skip, and pauses the turn until the answers arrive as the result of this call. Use it rather than asking in prose whenever the next step needs a decision between options, and always before a choice that can lose data (a delete, an overwrite, a restore over live data, which repo or machine a destructive command targets). Each question has a short header (a few words), the question, two to twelve options with a label and an optional description (the card shows four and names the rest), optional multiSelect, and an optional recommended flag on the option to suggest. Runs nothing.';
 
 /** What `ask_user` answers within its own step; the turn stops before the model reads it. */
 const ASKED = { status: 'question_asked' } as const;
@@ -106,11 +107,17 @@ const AskedOptionSchema = z.strictObject({
   recommended: z.boolean().optional(),
 });
 
+/**
+ * The most options the model may give one question. A card holds {@link AI_QUESTION_OPTIONS_MAX}, which
+ * installed clients check, so {@link cardQuestionOf} names the others in the question.
+ */
+const ASKED_OPTIONS_MAX = 12;
+
 const AskedQuestionSchema = z
   .strictObject({
     header: z.string().trim().min(1).max(AI_QUESTION_HEADER_MAX),
     question: z.string().trim().min(1).max(AI_QUESTION_TEXT_MAX),
-    options: z.array(AskedOptionSchema).min(AI_QUESTION_OPTIONS_MIN).max(AI_QUESTION_OPTIONS_MAX),
+    options: z.array(AskedOptionSchema).min(AI_QUESTION_OPTIONS_MIN).max(ASKED_OPTIONS_MAX),
     multiSelect: z.boolean().optional(),
   })
   .refine((q) => new Set(q.options.map((o) => o.label)).size === q.options.length, {
@@ -181,6 +188,38 @@ export function uiEventOf(
   return cardEventOf(part);
 }
 
+/** The names of `labels` that fit in `room` characters after a question, and the number of the others. */
+function alsoNamed(labels: readonly string[], room: number): string {
+  for (let shown = labels.length; shown > 0; shown--) {
+    const more = labels.length - shown;
+    const text = ` (+ ${labels.slice(0, shown).join(', ')}${more > 0 ? `, ${more} more` : ''})`;
+    if (text.length <= room) return text;
+  }
+  const count = ` (+ ${labels.length} more)`;
+  return count.length <= room ? count : '';
+}
+
+/** The question a card shows: its first options, the recommended one among them, and the others by name. */
+function cardQuestionOf(asked: z.infer<typeof AskedQuestionSchema>): AiQuestion {
+  if (asked.options.length <= AI_QUESTION_OPTIONS_MAX) return asked;
+  const first = asked.options.filter((o) => o.recommended === true);
+  const ordered = [...first, ...asked.options.filter((o) => o.recommended !== true)];
+  const others = ordered.slice(AI_QUESTION_OPTIONS_MAX).map((o) => o.label);
+  return {
+    ...asked,
+    question: `${asked.question}${alsoNamed(others, AI_QUESTION_TEXT_MAX - asked.question.length)}`,
+    options: ordered.slice(0, AI_QUESTION_OPTIONS_MAX),
+  };
+}
+
+/** The questions of an `ask_user` call: a card as it is, or the model's longer lists made to fit one. */
+function questionsOf(input: unknown): AiQuestion[] | null {
+  const card = AskUserInputSchema.safeParse(input);
+  if (card.success) return card.data.questions;
+  const asked = ModelAskUserInputSchema.safeParse(input);
+  return asked.success ? asked.data.questions.map(cardQuestionOf) : null;
+}
+
 /** The event of a `plan`, `present` or `ask_user` call, or null for another name or an input outside its schema. */
 function cardEventOf(part: {
   toolCallId: string;
@@ -200,10 +239,8 @@ function cardEventOf(part: {
       : null;
   }
   if (part.toolName === ASK_USER_TOOL) {
-    const parsed = AskUserInputSchema.safeParse(part.input);
-    return parsed.success
-      ? { type: 'question', toolCallId: part.toolCallId, questions: parsed.data.questions }
-      : null;
+    const questions = questionsOf(part.input);
+    return questions ? { type: 'question', toolCallId: part.toolCallId, questions } : null;
   }
   return null;
 }
