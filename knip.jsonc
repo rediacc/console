@@ -61,6 +61,8 @@
         "scripts/lib/pins/drivers/npm-steps.ts",
         // Run BY PATH by hand (`npx tsx scripts/ci-runner/path-trace.ts --gate <id> --write`): the PLAN-ciquick-cpu derivation tool, which no npm script names (the package.json key budget is shrink-only) and which only .ci/rediacc_ci/tests/test_path_trace*.py and trace-honest.ts reach. trace-honest.ts needs no entry here since 7b14bcfe49 made it the `run:` of check:ci-gate-paths-honest, which knip already reads.
         "scripts/ci-runner/path-trace.ts",
+        // Run BY PATH by hand (`npx tsx scripts/dev/ciquick_schedule.ts <ranking-inputs.json> --receipt <receipt.json>`): the replay of a recorded ci:quick run through the real pool, which no npm script names (the package.json key budget is shrink-only).
+        "scripts/dev/ciquick_schedule.ts",
         // Run BY PATH (`npx tsx scripts/ci-runner/verify-changed.ts --changed`), the one verify command .claude/commands/r-writers.md names; no npm script carries it (the package.json key budget is shrink-only). Its controls are named by `check:ci-runner-selftest`, which makes them an entry on their own.
         "scripts/ci-runner/verify-changed.ts",
         // scripts/ci-runner/trace-ledger.ts is the data module path-trace.ts writes by path (LEDGER_REL) and .ci/rediacc_ci/tests/test_path_trace.py reads; no TypeScript import reaches it.
