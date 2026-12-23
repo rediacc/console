@@ -108,6 +108,8 @@ const JOB_BUDGET_CAPS = [
   { job: 'Renet embed assets', budgetMin: 15 },
   // #641f4f0e (2026-10-06, deferral DEFAULT executed): main-only, it promotes the whole edge channel (1,123 objects and growing) where a PR promotes its own (69); main measured 11.2-14.6 min for a month, then cancelled twice at 15.7 (run 37394654719).
   { job: 'Validate Promotion', budgetMin: 20 },
+  // Provisional like its row in check-lane-budget.ts (#9f92c43e, expires there 2026-12-30): the weekly trace rotation runs a third of the gates under strace; its timeout-minutes in ci.yml is 45.
+  { job: 'Trace rotation', budgetMin: 45 },
 ];
 
 /** The one-line reason recorded for a job that ended failed, timed out, stuck or cancelled. */
