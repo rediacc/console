@@ -11980,7 +11980,7 @@
   {
     "id": "search-3047",
     "content": "2. انسخ التطبيق وبياناته",
-    "body": "لا يتوقف التطبيق إلا أثناء نسخ صورته. rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app شغّل التطبيق مجدداً بالأمر rdc repo up my-app، وهو آخر أمر أعلاه. لا تتضمن النسخة التغييرات اللاحقة. وللنقل النهائي، نفّذ أول أمرين مرة أخرى واترك التطبيق متوقفاً؛ تُحدّث النسخة الثانية الصورة. للحالات الأقدم، نزّل النسخ الاحتياطية المستضافة أيضاً. يعرض rdc backup manifests المعرّفات: rdc backup manifests my-app mkdir /mnt/usb/snapshot-1 rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id> لا يتضمن اسم الملف اللقطة. استخدم لكل واحدة مجلداً منفصلاً موجوداً، لأن التنزيل الثاني إلى المجلد نفسه يحل محل الأول. الرمز المميز والخيارات موضحة في تنزيل النسخ الاحتياطية.",
+    "body": "لا يتوقف التطبيق إلا أثناء نسخ صورته. rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app شغّل التطبيق مجدداً بالأمر rdc repo up my-app، وهو آخر أمر أعلاه. النسخة هي server-1/my-app.latest.<time>.img على القرص، ولا تتضمن التغييرات اللاحقة. وللنقل النهائي، نفّذ أول أمرين مرة أخرى واترك التطبيق متوقفاً. يكتب كل تشغيل ملفاً خاصاً به. ومع --update يرسل الفروق فقط، وتحل النسخة الجديدة محل الأقدم. للحالات الأقدم، نزّل النسخ الاحتياطية المستضافة أيضاً. يعرض rdc backup manifests المعرّفات: rdc backup manifests my-app rdc backup download my-app --store --to /mnt/usb --at <snapshot-id> تحصل كل لقطة على ملف خاص بها، my-app.latest.<snapshot>.img، فيتسع لها كلها مجلد واحد. الرمز المميز والخيارات موضحة في تنزيل النسخ الاحتياطية.",
     "excerpt": "لا يتوقف التطبيق إلا أثناء نسخ صورته. rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app شغّل التطبيق مجدداً با...",
     "category": "Documentation",
     "page": "/ar/docs/leaving-rediacc",
@@ -11992,8 +11992,8 @@
   {
     "id": "search-3048",
     "content": "3. افتح النسخة دون Rediacc",
-    "body": "الصورة قرص LUKS قياسي بنظام ملفات ext4. على أي خادم Linux فيه cryptsetup، افتحها وأدخل بيانات الاعتماد من الخطوة 1: sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app sudo mkdir -p /mnt/my-app /srv/my-app sudo mount /dev/mapper/my-app /mnt/my-app sudo cp -a /mnt/my-app/. /srv/my-app/ sudo umount /mnt/my-app sudo cryptsetup close my-app يحافظ cp -a على مالكي الملفات، وهو ما تحتاجه قواعد البيانات. توجد الصورة المنزّلة مع --store مباشرةً في المجلد المحدد في --to، دون مجلد الجهاز.",
-    "excerpt": "الصورة قرص LUKS قياسي بنظام ملفات ext4. على أي خادم Linux فيه cryptsetup، افتحها وأدخل بيانات الاعتماد من الخطوة 1: sudo cryptsetup open /mnt/usb/serv...",
+    "body": "الصورة قرص Linux قياسي مشفّر. على أي خادم Linux فيه cryptsetup، افتح أحدث ملف وأدخل بيانات الاعتماد من الخطوة 1: sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app sudo mkdir -p /mnt/my-app /srv/my-app sudo mount /dev/mapper/my-app /mnt/my-app sudo cp -a /mnt/my-app/. /srv/my-app/ sudo umount /mnt/my-app sudo cryptsetup close my-app يحافظ cp -a على مالكي الملفات، وهو ما تحتاجه قواعد البيانات. توجد الصورة المنزّلة مع --store مباشرةً في المجلد المحدد في --to، دون مجلد الجهاز.",
+    "excerpt": "الصورة قرص Linux قياسي مشفّر. على أي خادم Linux فيه cryptsetup، افتح أحدث ملف وأدخل بيانات الاعتماد من الخطوة 1: sudo cryptsetup open /mnt/usb/server-...",
     "category": "Documentation",
     "page": "/ar/docs/leaving-rediacc",
     "fragment": "3-open-the-copy-without-rediacc",
@@ -12004,7 +12004,7 @@
   {
     "id": "search-3049",
     "content": "4. شغّله باستخدام Docker العادي",
-    "body": "عدّل ملف compose أولاً: أضف ports: لكل خدمة يجب الوصول إليها. كان وكيل Rediacc يتولى ذلك من قبل. استبدل المتغيرات التي يضبطها Rediacc، مثل SERVICE_IP وDB_IP وغيرها من أسماء <SERVICE>_IP، وكذلك REDIACC_*. استخدم اسم الخدمة للاتصال و0.0.0.0 للاستماع. استبدل كل متغير REDIACC_SECRET_<KEY> وكل مسار تحت /var/run/rediacc بملف .env أو ملف سر خاص بالتطبيق. انقل وحدات التخزين المسماة. توجد بياناتها في .rediacc/docker/data/volumes/<volume>/_data. نفّذ يدوياً ما تفعله up() في Rediaccfile قبل تشغيل الحاويات. cd /srv/my-app docker compose config docker compose up -d اقرأ مخرجات docker compose config قبل التشغيل. فهي تحذّر من كل متغير غير مضبوط. ومع ذلك يبدأ Compose ويستخدم قيمة فارغة، حتى لسر منسي. تظل أسماء الخدمات تعمل بين الحاويات. بعد ذلك وجّه النطاق إلى الخادم الجديد، مع وكيل عكسي من اختيارك لـ HTTPS.",
+    "body": "عدّل ملف compose أولاً: أضف ports: لكل خدمة يجب الوصول إليها. كان وكيل Rediacc يتولى ذلك من قبل. استبدل المتغيرات التي يضبطها Rediacc، مثل SERVICE_IP وDB_IP وغيرها من أسماء <SERVICE>_IP، وكذلك REDIACC_*. استخدم اسم الخدمة للاتصال و0.0.0.0 للاستماع. استبدل كل متغير REDIACC_SECRET_<KEY> وكل مسار ملف يوفّره Rediacc ضمن secrets: بملف .env أو ملف سر خاص بالتطبيق. انقل وحدات التخزين المسماة. توجد بياناتها في .rediacc/docker/data/volumes/<volume>/_data. نفّذ يدوياً ما تفعله up() في Rediaccfile قبل تشغيل الحاويات. cd /srv/my-app docker compose config docker compose up -d اقرأ مخرجات docker compose config قبل التشغيل. فهي تحذّر من كل متغير غير مضبوط. ومع ذلك يبدأ Compose ويستخدم قيمة فارغة، حتى لسر منسي. تظل أسماء الخدمات تعمل بين الحاويات. بعد ذلك وجّه النطاق إلى الخادم الجديد، مع وكيل عكسي من اختيارك لـ HTTPS.",
     "excerpt": "عدّل ملف compose أولاً: أضف ports: لكل خدمة يجب الوصول إليها. كان وكيل Rediacc يتولى ذلك من قبل. استبدل المتغيرات التي يضبطها Rediacc، مثل SERVICE_IP...",
     "category": "Documentation",
     "page": "/ar/docs/leaving-rediacc",

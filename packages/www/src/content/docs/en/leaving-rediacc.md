@@ -15,12 +15,18 @@ proofs:
   - id: image-download
     ref: packages/cli/src/services/backup-image/transfer.ts#runDownload
     hash: '0fd1def422dd'
-  - id: image-format
-    ref: private/renet/pkg/luks/luks.go#Device.formatArgs
-    hash: '3a960a951ce9'
-  - id: compose-ports
-    ref: private/renet/pkg/compose/wrapper.go#Wrapper.StripPortMappings
-    hash: 'd65ef74ef576'
+  - id: machine-copy-name
+    ref: packages/cli/src/services/backup-image/machine-image-files.ts#pathsAt
+    hash: '6f537ef45197'
+  - id: store-copy-name
+    ref: packages/cli/src/services/backup-image/store-image-files.ts#storeImageName
+    hash: '8d628daa137c'
+  - id: standard-disk
+    ref: packages/cli/src/services/backup-image/store-image-files.ts#assertImageOrAbsent
+    hash: '930e8b4778ab'
+  - id: secret-delivery
+    ref: packages/shared/src/config-schema/secrets-schema.ts#SecretEntrySchema
+    hash: 'f06092d12ebc'
   - id: drop-window
     ref: private/account/src/services/backup-retention-on-drop.service.ts#DROP_RETENTION_DAYS
     hash: '601fdea2ef92'
@@ -57,7 +63,7 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 
 ## 2. Copy the application and its data
 
-<!-- proof: image-download -->
+<!-- proof: image-download, machine-copy-name, store-copy-name -->
 
 The application is stopped only while its image is copied.
 
@@ -67,27 +73,26 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-Start the application again with `rdc repo up my-app`, the last command above. Changes made after the copy are not in it. For the final move, run the first two commands once more and leave the application stopped; the second copy updates the image.
+Start the application again with `rdc repo up my-app`, the last command above. The copy is `server-1/my-app.latest.<time>.img` on the drive, and changes made after it are not in it. For the final move, run the first two commands once more and leave the application stopped. Each run writes a file of its own. With `--update` it sends only the differences, and the new copy replaces the older one.
 
 For older states, download hosted backups as well. `rdc backup manifests` lists the ids:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-The file name does not contain the snapshot. Use a separate, existing folder for each one, because a second download into the same folder replaces the first. The token and the options are on [Backup Download](/en/docs/backup-download).
+Each snapshot gets a file of its own, `my-app.latest.<snapshot>.img`, so one folder can hold them all. The token and the options are on [Backup Download](/en/docs/backup-download).
 
 ## 3. Open the copy without Rediacc
 
-<!-- proof: image-format -->
+<!-- proof: standard-disk -->
 
-The image is a standard LUKS disk with an ext4 file system. On any Linux server with `cryptsetup`, open it and enter the credential from step 1:
+The image is a standard encrypted Linux disk. On any Linux server with `cryptsetup`, open the newest file and enter the credential from step 1:
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -99,13 +104,13 @@ sudo cryptsetup close my-app
 
 ## 4. Start it with ordinary Docker
 
-<!-- proof: compose-ports -->
+<!-- proof: secret-delivery -->
 
 Change the compose file first:
 
 1. Add `ports:` for each service that must be reachable. Rediacc's proxy did this before.
 2. Replace the variables Rediacc sets, such as `SERVICE_IP`, `DB_IP` and other `<SERVICE>_IP` names, and `REDIACC_*`. Use the service name to connect and `0.0.0.0` to listen.
-3. Replace each `REDIACC_SECRET_<KEY>` variable and each path under `/var/run/rediacc` with the application's own `.env` or secret file.
+3. Replace each `REDIACC_SECRET_<KEY>` variable and, under `secrets:`, each file path that Rediacc provides with the application's own `.env` or secret file.
 4. Move named volumes. Their data is in `.rediacc/docker/data/volumes/<volume>/_data`.
 5. Run by hand what `up()` in the Rediaccfile does before it starts the containers.
 

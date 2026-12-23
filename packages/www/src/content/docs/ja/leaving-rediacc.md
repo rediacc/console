@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: ja
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-上の最後のコマンド`rdc repo up my-app`でアプリケーションを再び起動します。その後の変更はコピーに含まれません。最終的な移行では、最初の2つのコマンドをもう一度実行し、アプリケーションは停止したままにします。2回目のコピーでイメージが更新されます。
+上の最後のコマンド`rdc repo up my-app`でアプリケーションを再び起動します。コピーはドライブ上の`server-1/my-app.latest.<time>.img`で、その後の変更は含まれません。最終的な移行では、最初の2つのコマンドをもう一度実行し、アプリケーションは停止したままにします。実行のたびに別のファイルが作られます。`--update`を付けると差分だけが送られ、新しいコピーが古いコピーに置き換わります。
 
 以前の状態が必要な場合は、ホスト型バックアップもダウンロードします。IDは`rdc backup manifests`で確認できます。
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-ファイル名にはスナップショットが含まれません。同じフォルダーに2回目のダウンロードをすると最初のものが置き換わるため、スナップショットごとに別の既存のフォルダーを使ってください。トークンとオプションは[バックアップのダウンロード](/ja/docs/backup-download)にあります。
+スナップショットごとに別のファイル`my-app.latest.<snapshot>.img`が作られるため、1つのフォルダーにすべて保存できます。トークンとオプションは[バックアップのダウンロード](/ja/docs/backup-download)にあります。
 
 ## 3. Rediaccなしでコピーを開く
 
-イメージは、ext4ファイルシステムを持つ標準的なLUKSディスクです。`cryptsetup`のある任意のLinuxサーバーで開き、手順1の認証情報を入力します。
+イメージは、標準的な暗号化Linuxディスクです。`cryptsetup`のある任意のLinuxサーバーで最新のファイルを開き、手順1の認証情報を入力します。
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ sudo cryptsetup close my-app
 
 1. 外部から接続するサービスに`ports:`を追加します。これまではRediaccのプロキシが担っていました。
 2. Rediaccが設定する変数（`SERVICE_IP`、`DB_IP`などの`<SERVICE>_IP`、`REDIACC_*`）を置き換えます。接続にはサービス名、待ち受けには`0.0.0.0`を使います。
-3. 変数`REDIACC_SECRET_<KEY>`と`/var/run/rediacc`以下のパスを、アプリケーション自身の`.env`またはシークレットファイルに置き換えます。
+3. 変数`REDIACC_SECRET_<KEY>`と、`secrets:`でRediaccが提供する各ファイルのパスを、アプリケーション自身の`.env`またはシークレットファイルに置き換えます。
 4. 名前付きボリュームを移します。データは`.rediacc/docker/data/volumes/<volume>/_data`にあります。
 5. Rediaccfileの`up()`がコンテナの起動前に行う処理を、手動で実行します。
 

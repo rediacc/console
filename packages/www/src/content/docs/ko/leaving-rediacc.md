@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: ko
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-위의 마지막 명령인 `rdc repo up my-app`으로 애플리케이션을 다시 시작합니다. 이후의 변경 사항은 사본에 없습니다. 최종 이전 때는 처음 두 명령을 한 번 더 실행하고 애플리케이션을 중지된 상태로 둡니다. 두 번째 복사가 이미지를 갱신합니다.
+위의 마지막 명령인 `rdc repo up my-app`으로 애플리케이션을 다시 시작합니다. 사본은 드라이브의 `server-1/my-app.latest.<time>.img`이며, 이후의 변경 사항은 들어 있지 않습니다. 최종 이전 때는 처음 두 명령을 한 번 더 실행하고 애플리케이션을 중지된 상태로 둡니다. 실행할 때마다 별도의 파일이 만들어집니다. `--update`를 사용하면 차이만 전송되고 새 사본이 이전 사본을 대체합니다.
 
 이전 상태가 필요하면 호스팅 백업도 다운로드합니다. ID는 `rdc backup manifests`로 확인합니다.
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-파일 이름에는 스냅샷이 들어 있지 않습니다. 같은 폴더에 두 번째로 다운로드하면 첫 번째가 대체되므로, 스냅샷마다 이미 있는 별도 폴더를 사용하세요. 토큰과 옵션은 [백업 다운로드](/ko/docs/backup-download)에 있습니다.
+스냅샷마다 별도의 파일 `my-app.latest.<snapshot>.img`이 만들어지므로 한 폴더에 모두 둘 수 있습니다. 토큰과 옵션은 [백업 다운로드](/ko/docs/backup-download)에 있습니다.
 
 ## 3. Rediacc 없이 사본 열기
 
-이미지는 ext4 파일 시스템이 있는 표준 LUKS 디스크입니다. `cryptsetup`이 있는 아무 Linux 서버에서나 열고 1단계의 자격 증명을 입력합니다.
+이미지는 표준 암호화 Linux 디스크입니다. `cryptsetup`이 있는 아무 Linux 서버에서나 가장 최근 파일을 열고 1단계의 자격 증명을 입력합니다.
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ sudo cryptsetup close my-app
 
 1. 외부에서 접근해야 하는 서비스마다 `ports:`를 추가합니다. 전에는 Rediacc의 프록시가 이 일을 했습니다.
 2. Rediacc가 설정하는 변수인 `SERVICE_IP`, `DB_IP` 같은 `<SERVICE>_IP` 이름과 `REDIACC_*`를 바꿉니다. 연결에는 서비스 이름을, 수신에는 `0.0.0.0`을 사용합니다.
-3. `REDIACC_SECRET_<KEY>` 변수와 `/var/run/rediacc` 아래의 경로를 애플리케이션 자체의 `.env` 또는 시크릿 파일로 바꿉니다.
+3. `REDIACC_SECRET_<KEY>` 변수와 `secrets:` 아래에서 Rediacc가 제공하는 각 파일 경로를 애플리케이션 자체의 `.env` 또는 시크릿 파일로 바꿉니다.
 4. 이름 있는 볼륨을 옮깁니다. 데이터는 `.rediacc/docker/data/volumes/<volume>/_data`에 있습니다.
 5. Rediaccfile의 `up()`이 컨테이너를 시작하기 전에 하는 일을 직접 실행합니다.
 

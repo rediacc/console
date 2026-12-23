@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: fr
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-Relancez l'application avec `rdc repo up my-app`, la dernière commande ci-dessus. Les modifications ultérieures ne figurent pas dans la copie. Pour le déménagement définitif, exécutez encore une fois les deux premières commandes et laissez l'application arrêtée ; la seconde copie met l'image à jour.
+Relancez l'application avec `rdc repo up my-app`, la dernière commande ci-dessus. La copie est `server-1/my-app.latest.<time>.img` sur le disque, et les modifications ultérieures n'y figurent pas. Pour le déménagement définitif, exécutez encore une fois les deux premières commandes et laissez l'application arrêtée. Chaque exécution écrit son propre fichier. Avec `--update`, elle n'envoie que les différences, et la nouvelle copie remplace l'ancienne.
 
 Pour des états plus anciens, téléchargez aussi les sauvegardes hébergées. `rdc backup manifests` affiche les identifiants :
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-Le nom du fichier ne contient pas l'instantané. Utilisez pour chacun un dossier distinct et déjà créé, car un second téléchargement dans le même dossier remplace le premier. Le jeton et les options sont décrits dans [Téléchargement de sauvegarde](/fr/docs/backup-download).
+Chaque instantané reçoit son propre fichier, `my-app.latest.<snapshot>.img` ; un seul dossier peut donc tous les contenir. Le jeton et les options sont décrits dans [Téléchargement de sauvegarde](/fr/docs/backup-download).
 
 ## 3. Ouvrir la copie sans Rediacc
 
-L'image est un disque LUKS standard avec un système de fichiers ext4. Sur n'importe quel serveur Linux doté de `cryptsetup`, ouvrez-la et saisissez l'identifiant de l'étape 1 :
+L'image est un disque Linux chiffré standard. Sur n'importe quel serveur Linux doté de `cryptsetup`, ouvrez le fichier le plus récent et saisissez l'identifiant de l'étape 1 :
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ Adaptez d'abord le fichier compose :
 
 1. Ajoutez `ports:` à chaque service qui doit être joignable. Le proxy de Rediacc s'en chargeait jusqu'ici.
 2. Remplacez les variables définies par Rediacc, comme `SERVICE_IP`, `DB_IP` et les autres noms `<SERVICE>_IP`, ainsi que `REDIACC_*`. Utilisez le nom du service pour se connecter et `0.0.0.0` pour écouter.
-3. Remplacez chaque variable `REDIACC_SECRET_<KEY>` et chaque chemin sous `/var/run/rediacc` par un `.env` ou un fichier de secret propre à l'application.
+3. Remplacez chaque variable `REDIACC_SECRET_<KEY>` et, sous `secrets:`, chaque chemin de fichier fourni par Rediacc par un `.env` ou un fichier de secret propre à l'application.
 4. Déplacez les volumes nommés. Leurs données se trouvent dans `.rediacc/docker/data/volumes/<volume>/_data`.
 5. Exécutez à la main ce que `up()` fait dans le Rediaccfile avant de démarrer les conteneurs.
 

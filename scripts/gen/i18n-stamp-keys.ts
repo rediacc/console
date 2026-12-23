@@ -138,6 +138,7 @@ function isCommandLine(value: string): boolean {
 /** A value byte-identical to English is acceptable only where translating it is wrong. */
 export function identicalAllowed(key: string, value: string): boolean {
   if (/\.(id|slug)$/.test(key)) return true; // anchors and URL slugs stay byte-identical
+  if (/\.legend\.\d+\.tone$/.test(key)) return true; // the colour role a diagram's legend reads, a name of the visual kit
   // A site path stays byte-identical, but only a value that is one: a lowercase slug path (`/blog/x`), never a sentence or a capitalised word like `/Methodology`.
   if (key.endsWith('.methodologyHref') && /^\/[a-z0-9][a-z0-9\-/]*$/.test(value)) return true;
   // A command typed as it stands is the same in every language.

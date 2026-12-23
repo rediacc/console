@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: de
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-Starten Sie die Anwendung mit `rdc repo up my-app` wieder, dem letzten Befehl oben. Spätere Änderungen sind nicht in der Kopie. Für den endgültigen Umzug führen Sie die ersten beiden Befehle noch einmal aus und lassen die Anwendung gestoppt; die zweite Kopie aktualisiert das Image.
+Starten Sie die Anwendung mit `rdc repo up my-app` wieder, dem letzten Befehl oben. Die Kopie liegt als `server-1/my-app.latest.<time>.img` auf dem Laufwerk; spätere Änderungen sind nicht darin. Für den endgültigen Umzug führen Sie die ersten beiden Befehle noch einmal aus und lassen die Anwendung gestoppt. Jeder Lauf schreibt eine eigene Datei. Mit `--update` überträgt er nur die Unterschiede, und die neue Kopie ersetzt die ältere.
 
 Für ältere Stände laden Sie auch gehostete Backups herunter. Die IDs zeigt der Befehl `rdc backup manifests`:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-Der Dateiname enthält den Snapshot nicht. Verwenden Sie für jeden einen eigenen, vorhandenen Ordner, denn ein zweiter Download in denselben Ordner ersetzt den ersten. Token und Optionen stehen unter [Backup-Download](/de/docs/backup-download).
+Jeder Snapshot bekommt eine eigene Datei, `my-app.latest.<snapshot>.img`, sodass ein Ordner alle aufnimmt. Token und Optionen stehen unter [Backup-Download](/de/docs/backup-download).
 
 ## 3. Die Kopie ohne Rediacc öffnen
 
-Das Image ist eine gewöhnliche LUKS-Festplatte mit dem Dateisystem ext4. Öffnen Sie es auf einem beliebigen Linux-Server mit `cryptsetup` und geben Sie das Credential aus Schritt 1 ein:
+Das Image ist eine gewöhnliche verschlüsselte Linux-Festplatte. Öffnen Sie die neueste Datei auf einem beliebigen Linux-Server mit `cryptsetup` und geben Sie das Credential aus Schritt 1 ein:
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ Passen Sie zuerst die Compose-Datei an:
 
 1. Ergänzen Sie `ports:` für jeden Dienst, der erreichbar sein muss. Das hat bisher der Proxy von Rediacc übernommen.
 2. Ersetzen Sie die Variablen, die Rediacc setzt, etwa `SERVICE_IP`, `DB_IP` und andere Namen der Form `<SERVICE>_IP` sowie `REDIACC_*`. Nehmen Sie zum Verbinden den Dienstnamen und zum Lauschen `0.0.0.0`.
-3. Ersetzen Sie jede Variable `REDIACC_SECRET_<KEY>` und jeden Pfad unter `/var/run/rediacc` durch eine eigene `.env` oder Secret-Datei der Anwendung.
+3. Ersetzen Sie jede Variable `REDIACC_SECRET_<KEY>` und unter `secrets:` jeden Dateipfad, den Rediacc bereitstellt, durch eine eigene `.env` oder Secret-Datei der Anwendung.
 4. Ziehen Sie benannte Volumes um. Ihre Daten liegen in `.rediacc/docker/data/volumes/<volume>/_data`.
 5. Führen Sie von Hand aus, was `up()` im Rediaccfile vor dem Start der Container erledigt.
 

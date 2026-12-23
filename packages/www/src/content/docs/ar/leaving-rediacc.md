@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: ar
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-شغّل التطبيق مجدداً بالأمر `rdc repo up my-app`، وهو آخر أمر أعلاه. لا تتضمن النسخة التغييرات اللاحقة. وللنقل النهائي، نفّذ أول أمرين مرة أخرى واترك التطبيق متوقفاً؛ تُحدّث النسخة الثانية الصورة.
+شغّل التطبيق مجدداً بالأمر `rdc repo up my-app`، وهو آخر أمر أعلاه. النسخة هي `server-1/my-app.latest.<time>.img` على القرص، ولا تتضمن التغييرات اللاحقة. وللنقل النهائي، نفّذ أول أمرين مرة أخرى واترك التطبيق متوقفاً. يكتب كل تشغيل ملفاً خاصاً به. ومع `--update` يرسل الفروق فقط، وتحل النسخة الجديدة محل الأقدم.
 
 للحالات الأقدم، نزّل النسخ الاحتياطية المستضافة أيضاً. يعرض `rdc backup manifests` المعرّفات:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-لا يتضمن اسم الملف اللقطة. استخدم لكل واحدة مجلداً منفصلاً موجوداً، لأن التنزيل الثاني إلى المجلد نفسه يحل محل الأول. الرمز المميز والخيارات موضحة في [تنزيل النسخ الاحتياطية](/ar/docs/backup-download).
+تحصل كل لقطة على ملف خاص بها، `my-app.latest.<snapshot>.img`، فيتسع لها كلها مجلد واحد. الرمز المميز والخيارات موضحة في [تنزيل النسخ الاحتياطية](/ar/docs/backup-download).
 
 ## 3. افتح النسخة دون Rediacc
 
-الصورة قرص LUKS قياسي بنظام ملفات ext4. على أي خادم Linux فيه `cryptsetup`، افتحها وأدخل بيانات الاعتماد من الخطوة 1:
+الصورة قرص Linux قياسي مشفّر. على أي خادم Linux فيه `cryptsetup`، افتح أحدث ملف وأدخل بيانات الاعتماد من الخطوة 1:
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ sudo cryptsetup close my-app
 
 1. أضف `ports:` لكل خدمة يجب الوصول إليها. كان وكيل Rediacc يتولى ذلك من قبل.
 2. استبدل المتغيرات التي يضبطها Rediacc، مثل `SERVICE_IP` و`DB_IP` وغيرها من أسماء `<SERVICE>_IP`، وكذلك `REDIACC_*`. استخدم اسم الخدمة للاتصال و`0.0.0.0` للاستماع.
-3. استبدل كل متغير `REDIACC_SECRET_<KEY>` وكل مسار تحت `/var/run/rediacc` بملف `.env` أو ملف سر خاص بالتطبيق.
+3. استبدل كل متغير `REDIACC_SECRET_<KEY>` وكل مسار ملف يوفّره Rediacc ضمن `secrets:` بملف `.env` أو ملف سر خاص بالتطبيق.
 4. انقل وحدات التخزين المسماة. توجد بياناتها في `.rediacc/docker/data/volumes/<volume>/_data`.
 5. نفّذ يدوياً ما تفعله `up()` في Rediaccfile قبل تشغيل الحاويات.
 

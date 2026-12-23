@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: tr
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-Uygulamayı yukarıdaki son komut olan `rdc repo up my-app` ile yeniden başlatın. Sonraki değişiklikler kopyada yoktur. Kesin taşıma için ilk iki komutu bir kez daha çalıştırın ve uygulamayı durmuş bırakın; ikinci kopya imajı günceller.
+Uygulamayı yukarıdaki son komut olan `rdc repo up my-app` ile yeniden başlatın. Kopya, sürücüdeki `server-1/my-app.latest.<time>.img` dosyasıdır ve sonraki değişiklikleri içermez. Kesin taşıma için ilk iki komutu bir kez daha çalıştırın ve uygulamayı durmuş bırakın. Her çalıştırma kendi dosyasını yazar. `--update` ile yalnızca farklar gönderilir ve yeni kopya eskisinin yerini alır.
 
 Daha eski durumlar için barındırılan yedekleri de indirin. Kimlikleri `rdc backup manifests` listeler:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-Dosya adı anlık görüntüyü içermez. Her biri için ayrı ve var olan bir klasör kullanın, çünkü aynı klasöre yapılan ikinci indirme ilkinin yerini alır. Belirteç ve seçenekler [Yedek İndirme](/tr/docs/backup-download) sayfasındadır.
+Her anlık görüntü kendi dosyasını alır: `my-app.latest.<snapshot>.img`. Bu yüzden hepsi tek bir klasörde durabilir. Belirteç ve seçenekler [Yedek İndirme](/tr/docs/backup-download) sayfasındadır.
 
 ## 3. Kopyayı Rediacc olmadan açın
 
-İmaj, ext4 dosya sistemli standart bir LUKS diskidir. `cryptsetup` bulunan herhangi bir Linux sunucusunda açın ve 1. adımdaki kimlik bilgisini girin:
+İmaj, standart bir şifreli Linux diskidir. `cryptsetup` bulunan herhangi bir Linux sunucusunda en yeni dosyayı açın ve 1. adımdaki kimlik bilgisini girin:
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ sudo cryptsetup close my-app
 
 1. Erişilmesi gereken her servise `ports:` ekleyin. Bunu daha önce Rediacc'in proxy'si yapıyordu.
 2. Rediacc'in ayarladığı değişkenleri değiştirin: `SERVICE_IP`, `DB_IP` ve diğer `<SERVICE>_IP` adları ile `REDIACC_*`. Bağlanmak için servis adını, dinlemek için `0.0.0.0` kullanın.
-3. Her `REDIACC_SECRET_<KEY>` değişkenini ve `/var/run/rediacc` altındaki her yolu, uygulamanın kendi `.env` veya gizli değer dosyasıyla değiştirin.
+3. Her `REDIACC_SECRET_<KEY>` değişkenini ve `secrets:` altında Rediacc'in sağladığı her dosya yolunu, uygulamanın kendi `.env` veya gizli değer dosyasıyla değiştirin.
 4. Adlandırılmış birimleri taşıyın. Verileri `.rediacc/docker/data/volumes/<volume>/_data` içindedir.
 5. Rediaccfile içindeki `up()` işlevinin konteynerleri başlatmadan önce yaptıklarını elle çalıştırın.
 

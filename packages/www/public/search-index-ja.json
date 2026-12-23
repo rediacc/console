@@ -11980,7 +11980,7 @@
   {
     "id": "search-17607",
     "content": "2. アプリケーションとデータをコピーする",
-    "body": "アプリケーションが停止するのは、イメージをコピーしている間だけです。 rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app 上の最後のコマンドrdc repo up my-appでアプリケーションを再び起動します。その後の変更はコピーに含まれません。最終的な移行では、最初の2つのコマンドをもう一度実行し、アプリケーションは停止したままにします。2回目のコピーでイメージが更新されます。 以前の状態が必要な場合は、ホスト型バックアップもダウンロードします。IDはrdc backup manifestsで確認できます。 rdc backup manifests my-app mkdir /mnt/usb/snapshot-1 rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id> ファイル名にはスナップショットが含まれません。同じフォルダーに2回目のダウンロードをすると最初のものが置き換わるため、スナップショットごとに別の既存のフォルダーを使ってください。トークンとオプションはバックアップのダウンロードにあります。",
+    "body": "アプリケーションが停止するのは、イメージをコピーしている間だけです。 rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app 上の最後のコマンドrdc repo up my-appでアプリケーションを再び起動します。コピーはドライブ上のserver-1/my-app.latest.<time>.imgで、その後の変更は含まれません。最終的な移行では、最初の2つのコマンドをもう一度実行し、アプリケーションは停止したままにします。実行のたびに別のファイルが作られます。--updateを付けると差分だけが送られ、新しいコピーが古いコピーに置き換わります。 以前の状態が必要な場合は、ホスト型バックアップもダウンロードします。IDはrdc backup manifestsで確認できます。 rdc backup manifests my-app rdc backup download my-app --store --to /mnt/usb --at <snapshot-id> スナップショットごとに別のファイルmy-app.latest.<snapshot>.imgが作られるため、1つのフォルダーにすべて保存できます。トークンとオプションはバックアップのダウンロードにあります。",
     "excerpt": "アプリケーションが停止するのは、イメージをコピーしている間だけです。 rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app 上の最後のコマンドrdc repo up my-a...",
     "category": "Documentation",
     "page": "/ja/docs/leaving-rediacc",
@@ -11992,8 +11992,8 @@
   {
     "id": "search-17608",
     "content": "3. Rediaccなしでコピーを開く",
-    "body": "イメージは、ext4ファイルシステムを持つ標準的なLUKSディスクです。cryptsetupのある任意のLinuxサーバーで開き、手順1の認証情報を入力します。 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app sudo mkdir -p /mnt/my-app /srv/my-app sudo mount /dev/mapper/my-app /mnt/my-app sudo cp -a /mnt/my-app/. /srv/my-app/ sudo umount /mnt/my-app sudo cryptsetup close my-app cp -aは、データベースに必要なファイルの所有者を保ちます。--storeで取得したイメージは、マシンのフォルダーなしで、--toに指定したフォルダーに直接置かれます。",
-    "excerpt": "イメージは、ext4ファイルシステムを持つ標準的なLUKSディスクです。cryptsetupのある任意のLinuxサーバーで開き、手順1の認証情報を入力します。 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app sudo...",
+    "body": "イメージは、標準的な暗号化Linuxディスクです。cryptsetupのある任意のLinuxサーバーで最新のファイルを開き、手順1の認証情報を入力します。 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app sudo mkdir -p /mnt/my-app /srv/my-app sudo mount /dev/mapper/my-app /mnt/my-app sudo cp -a /mnt/my-app/. /srv/my-app/ sudo umount /mnt/my-app sudo cryptsetup close my-app cp -aは、データベースに必要なファイルの所有者を保ちます。--storeで取得したイメージは、マシンのフォルダーなしで、--toに指定したフォルダーに直接置かれます。",
+    "excerpt": "イメージは、標準的な暗号化Linuxディスクです。cryptsetupのある任意のLinuxサーバーで最新のファイルを開き、手順1の認証情報を入力します。 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app s...",
     "category": "Documentation",
     "page": "/ja/docs/leaving-rediacc",
     "fragment": "3-open-the-copy-without-rediacc",
@@ -12004,7 +12004,7 @@
   {
     "id": "search-17609",
     "content": "4. 通常のDockerで起動する",
-    "body": "先にcomposeファイルを変更します。 外部から接続するサービスにports:を追加します。これまではRediaccのプロキシが担っていました。 Rediaccが設定する変数（SERVICE_IP、DB_IPなどの<SERVICE>_IP、REDIACC_*）を置き換えます。接続にはサービス名、待ち受けには0.0.0.0を使います。 変数REDIACC_SECRET_<KEY>と/var/run/rediacc以下のパスを、アプリケーション自身の.envまたはシークレットファイルに置き換えます。 名前付きボリュームを移します。データは.rediacc/docker/data/volumes/<volume>/_dataにあります。 Rediaccfileのup()がコンテナの起動前に行う処理を、手動で実行します。 cd /srv/my-app docker compose config docker compose up -d 起動前にdocker compose configの出力を確認します。設定されていない変数ごとに警告が表示されます。Composeはそれでも起動し、忘れたシークレットにも空の値を使います。 コンテナ間のサービス名はそのまま使えます。その後、HTTPS用に任意のリバースプロキシを用意し、ドメインを新しいサーバーに向けます。",
+    "body": "先にcomposeファイルを変更します。 外部から接続するサービスにports:を追加します。これまではRediaccのプロキシが担っていました。 Rediaccが設定する変数（SERVICE_IP、DB_IPなどの<SERVICE>_IP、REDIACC_*）を置き換えます。接続にはサービス名、待ち受けには0.0.0.0を使います。 変数REDIACC_SECRET_<KEY>と、secrets:でRediaccが提供する各ファイルのパスを、アプリケーション自身の.envまたはシークレットファイルに置き換えます。 名前付きボリュームを移します。データは.rediacc/docker/data/volumes/<volume>/_dataにあります。 Rediaccfileのup()がコンテナの起動前に行う処理を、手動で実行します。 cd /srv/my-app docker compose config docker compose up -d 起動前にdocker compose configの出力を確認します。設定されていない変数ごとに警告が表示されます。Composeはそれでも起動し、忘れたシークレットにも空の値を使います。 コンテナ間のサービス名はそのまま使えます。その後、HTTPS用に任意のリバースプロキシを用意し、ドメインを新しいサーバーに向けます。",
     "excerpt": "先にcomposeファイルを変更します。 外部から接続するサービスにports:を追加します。これまではRediaccのプロキシが担っていました。 Rediaccが設定する変数（SERVICE_IP、DB_IPなどの<SERVICE>_IP、REDIACC_*）を置き換えます。接続にはサービス名、待...",
     "category": "Documentation",
     "page": "/ja/docs/leaving-rediacc",

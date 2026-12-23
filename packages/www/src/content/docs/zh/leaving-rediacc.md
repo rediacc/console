@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: zh
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-用上面的最后一条命令 `rdc repo up my-app` 重新启动应用。此后的变更不在副本中。最终迁移时，再次运行前两条命令，并让应用保持停止；第二次复制会更新镜像。
+用上面的最后一条命令 `rdc repo up my-app` 重新启动应用。副本是硬盘上的 `server-1/my-app.latest.<time>.img`，不包含此后的变更。最终迁移时，再次运行前两条命令，并让应用保持停止。每次运行都会写入一个单独的文件。使用 `--update` 时只传输差异，新副本会取代旧副本。
 
 如需更早的状态，请同时下载托管备份。`rdc backup manifests` 会列出 ID：
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-文件名不包含快照信息。请为每个快照使用单独的、已存在的文件夹，因为再次下载到同一文件夹会替换前一个。令牌和选项见[备份下载](/zh/docs/backup-download)。
+每个快照都有自己的文件 `my-app.latest.<snapshot>.img`，因此一个文件夹就能存放全部快照。令牌和选项见[备份下载](/zh/docs/backup-download)。
 
 ## 3. 不用 Rediacc 打开副本
 
-镜像是带有 ext4 文件系统的标准 LUKS 磁盘。在任意装有 `cryptsetup` 的 Linux 服务器上打开它，并输入第 1 步中的凭证：
+镜像是标准的加密 Linux 磁盘。在任意装有 `cryptsetup` 的 Linux 服务器上打开最新的文件，并输入第 1 步中的凭证：
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ sudo cryptsetup close my-app
 
 1. 为每个需要对外访问的服务添加 `ports:`。此前由 Rediacc 的代理负责。
 2. 替换由 Rediacc 设置的变量，例如 `SERVICE_IP`、`DB_IP` 等 `<SERVICE>_IP` 名称，以及 `REDIACC_*`。连接时使用服务名，监听时使用 `0.0.0.0`。
-3. 把每个 `REDIACC_SECRET_<KEY>` 变量和 `/var/run/rediacc` 下的每个路径替换为应用自己的 `.env` 或机密文件。
+3. 把每个 `REDIACC_SECRET_<KEY>` 变量以及 `secrets:` 下由 Rediacc 提供的每个文件路径替换为应用自己的 `.env` 或机密文件。
 4. 迁移命名卷。其数据位于 `.rediacc/docker/data/volumes/<volume>/_data`。
 5. 手动执行 Rediaccfile 中 `up()` 在启动容器之前所做的操作。
 

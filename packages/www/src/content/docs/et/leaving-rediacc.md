@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: et
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-Käivita rakendus uuesti käsuga `rdc repo up my-app`, mis on ülal viimane käsk. Hilisemaid muudatusi koopias pole. Lõplikuks kolimiseks käivita kaks esimest käsku veel kord ja jäta rakendus seisma; teine koopia uuendab tõmmist.
+Käivita rakendus uuesti käsuga `rdc repo up my-app`, mis on ülal viimane käsk. Koopia on kettal failina `server-1/my-app.latest.<time>.img` ja hilisemaid muudatusi selles pole. Lõplikuks kolimiseks käivita kaks esimest käsku veel kord ja jäta rakendus seisma. Iga käivitus kirjutab oma faili. Valikuga `--update` saadetakse ainult erinevused ja uus koopia asendab vanema.
 
 Varasemate seisude jaoks laadi alla ka majutatud varukoopiad. Tunnuseid näitab `rdc backup manifests`:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-Failinimi ei sisalda hetktõmmist. Kasuta igaühe jaoks eraldi olemasolevat kausta, sest teine allalaadimine samasse kausta asendab esimese. Token ja valikud on lehel [Varukoopia allalaadimine](/et/docs/backup-download).
+Iga hetktõmmis saab oma faili, `my-app.latest.<snapshot>.img`, nii et kõik mahuvad ühte kausta. Token ja valikud on lehel [Varukoopia allalaadimine](/et/docs/backup-download).
 
 ## 3. Ava koopia ilma Rediaccita
 
-Tõmmis on tavaline LUKS-ketas ext4 failisüsteemiga. Ava see mis tahes Linuxi serveris, kus on `cryptsetup`, ja sisesta sammu 1 mandaat:
+Tõmmis on tavaline krüpteeritud Linuxi ketas. Ava uusim fail mis tahes Linuxi serveris, kus on `cryptsetup`, ja sisesta sammu 1 mandaat:
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ Kohanda kõigepealt compose-faili:
 
 1. Lisa `ports:` igale teenusele, mis peab olema kättesaadav. Seni tegi seda Rediacci puhverserver.
 2. Asenda muutujad, mille määrab Rediacc, näiteks `SERVICE_IP`, `DB_IP` ja muud nimed kujul `<SERVICE>_IP` ning `REDIACC_*`. Kasuta ühendumiseks teenuse nime ja kuulamiseks aadressi `0.0.0.0`.
-3. Asenda iga muutuja `REDIACC_SECRET_<KEY>` ja iga tee kataloogis `/var/run/rediacc` rakenduse enda `.env`- või saladusefailiga.
+3. Asenda iga muutuja `REDIACC_SECRET_<KEY>` ja jaotises `secrets:` iga failitee, mille annab Rediacc, rakenduse enda `.env`- või saladusefailiga.
 4. Vii üle nimega köited. Nende andmed on kataloogis `.rediacc/docker/data/volumes/<volume>/_data`.
 5. Tee käsitsi see, mida `up()` Rediaccfile'is enne konteinerite käivitamist teeb.
 

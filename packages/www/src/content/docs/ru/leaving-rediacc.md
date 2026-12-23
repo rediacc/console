@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: ru
-sourceHash: "7cb85d2daf4d1ec1"
+sourceHash: "7f95abe92940acee"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -43,25 +43,24 @@ rdc backup download my-app@server-1 --to /mnt/usb
 rdc repo up my-app
 ```
 
-Снова запустите приложение командой `rdc repo up my-app`, она последняя в списке выше. Более поздних изменений в копии нет. Для окончательного переезда выполните первые две команды ещё раз и не запускайте приложение; вторая копия обновит образ.
+Снова запустите приложение командой `rdc repo up my-app`, она последняя в списке выше. Копия лежит на диске как `server-1/my-app.latest.<time>.img`, более поздних изменений в ней нет. Для окончательного переезда выполните первые две команды ещё раз и не запускайте приложение. Каждый запуск создаёт отдельный файл. С `--update` передаются только различия, и новая копия заменяет старую.
 
 Для более ранних состояний скачайте и размещённые у Rediacc копии. Идентификаторы показывает `rdc backup manifests`:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup manifests my-app
-mkdir /mnt/usb/snapshot-1
-rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 
-В имени файла нет снимка. Используйте для каждого отдельную, уже созданную папку, потому что второе скачивание в ту же папку заменяет первое. Токен и параметры описаны на странице [Скачивание резервных копий](/ru/docs/backup-download).
+Каждый снимок получает отдельный файл `my-app.latest.<snapshot>.img`, поэтому все они помещаются в одну папку. Токен и параметры описаны на странице [Скачивание резервных копий](/ru/docs/backup-download).
 
 ## 3. Откройте копию без Rediacc
 
-Образ представляет собой обычный диск LUKS с файловой системой ext4. На любом сервере Linux с `cryptsetup` откройте его и введите учётные данные из шага 1:
+Образ представляет собой обычный зашифрованный диск Linux. На любом сервере Linux с `cryptsetup` откройте самый новый файл и введите учётные данные из шага 1:
 
 ```bash
-sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app
 sudo mkdir -p /mnt/my-app /srv/my-app
 sudo mount /dev/mapper/my-app /mnt/my-app
 sudo cp -a /mnt/my-app/. /srv/my-app/
@@ -77,7 +76,7 @@ sudo cryptsetup close my-app
 
 1. Добавьте `ports:` каждому сервису, который должен быть доступен. Раньше это делал прокси Rediacc.
 2. Замените переменные, которые задаёт Rediacc: `SERVICE_IP`, `DB_IP` и другие имена вида `<SERVICE>_IP`, а также `REDIACC_*`. Для подключения используйте имя сервиса, для прослушивания `0.0.0.0`.
-3. Замените каждую переменную `REDIACC_SECRET_<KEY>` и каждый путь в `/var/run/rediacc` собственным файлом `.env` или файлом секрета приложения.
+3. Замените каждую переменную `REDIACC_SECRET_<KEY>` и каждый путь к файлу, который Rediacc предоставляет в разделе `secrets:`, собственным файлом `.env` или файлом секрета приложения.
 4. Перенесите именованные тома. Их данные лежат в `.rediacc/docker/data/volumes/<volume>/_data`.
 5. Выполните вручную то, что `up()` в Rediaccfile делает перед запуском контейнеров.
 

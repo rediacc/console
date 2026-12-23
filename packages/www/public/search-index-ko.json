@@ -11980,7 +11980,7 @@
   {
     "id": "search-19687",
     "content": "2. 애플리케이션과 데이터 복사",
-    "body": "애플리케이션은 이미지를 복사하는 동안에만 중지됩니다. rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app 위의 마지막 명령인 rdc repo up my-app으로 애플리케이션을 다시 시작합니다. 이후의 변경 사항은 사본에 없습니다. 최종 이전 때는 처음 두 명령을 한 번 더 실행하고 애플리케이션을 중지된 상태로 둡니다. 두 번째 복사가 이미지를 갱신합니다. 이전 상태가 필요하면 호스팅 백업도 다운로드합니다. ID는 rdc backup manifests로 확인합니다. rdc backup manifests my-app mkdir /mnt/usb/snapshot-1 rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id> 파일 이름에는 스냅샷이 들어 있지 않습니다. 같은 폴더에 두 번째로 다운로드하면 첫 번째가 대체되므로, 스냅샷마다 이미 있는 별도 폴더를 사용하세요. 토큰과 옵션은 백업 다운로드에 있습니다.",
+    "body": "애플리케이션은 이미지를 복사하는 동안에만 중지됩니다. rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app 위의 마지막 명령인 rdc repo up my-app으로 애플리케이션을 다시 시작합니다. 사본은 드라이브의 server-1/my-app.latest.<time>.img이며, 이후의 변경 사항은 들어 있지 않습니다. 최종 이전 때는 처음 두 명령을 한 번 더 실행하고 애플리케이션을 중지된 상태로 둡니다. 실행할 때마다 별도의 파일이 만들어집니다. --update를 사용하면 차이만 전송되고 새 사본이 이전 사본을 대체합니다. 이전 상태가 필요하면 호스팅 백업도 다운로드합니다. ID는 rdc backup manifests로 확인합니다. rdc backup manifests my-app rdc backup download my-app --store --to /mnt/usb --at <snapshot-id> 스냅샷마다 별도의 파일 my-app.latest.<snapshot>.img이 만들어지므로 한 폴더에 모두 둘 수 있습니다. 토큰과 옵션은 백업 다운로드에 있습니다.",
     "excerpt": "애플리케이션은 이미지를 복사하는 동안에만 중지됩니다. rdc repo down my-app rdc backup download my-app@server-1 --to /mnt/usb rdc repo up my-app 위의 마지막 명령인 rdc repo up my-app으...",
     "category": "Documentation",
     "page": "/ko/docs/leaving-rediacc",
@@ -11992,8 +11992,8 @@
   {
     "id": "search-19688",
     "content": "3. Rediacc 없이 사본 열기",
-    "body": "이미지는 ext4 파일 시스템이 있는 표준 LUKS 디스크입니다. cryptsetup이 있는 아무 Linux 서버에서나 열고 1단계의 자격 증명을 입력합니다. sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app sudo mkdir -p /mnt/my-app /srv/my-app sudo mount /dev/mapper/my-app /mnt/my-app sudo cp -a /mnt/my-app/. /srv/my-app/ sudo umount /mnt/my-app sudo cryptsetup close my-app cp -a는 데이터베이스에 필요한 파일 소유자를 유지합니다. --store로 가져온 이미지는 머신 폴더 없이 --to로 지정한 폴더에 바로 있습니다.",
-    "excerpt": "이미지는 ext4 파일 시스템이 있는 표준 LUKS 디스크입니다. cryptsetup이 있는 아무 Linux 서버에서나 열고 1단계의 자격 증명을 입력합니다. sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-a...",
+    "body": "이미지는 표준 암호화 Linux 디스크입니다. cryptsetup이 있는 아무 Linux 서버에서나 가장 최근 파일을 열고 1단계의 자격 증명을 입력합니다. sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app sudo mkdir -p /mnt/my-app /srv/my-app sudo mount /dev/mapper/my-app /mnt/my-app sudo cp -a /mnt/my-app/. /srv/my-app/ sudo umount /mnt/my-app sudo cryptsetup close my-app cp -a는 데이터베이스에 필요한 파일 소유자를 유지합니다. --store로 가져온 이미지는 머신 폴더 없이 --to로 지정한 폴더에 바로 있습니다.",
+    "excerpt": "이미지는 표준 암호화 Linux 디스크입니다. cryptsetup이 있는 아무 Linux 서버에서나 가장 최근 파일을 열고 1단계의 자격 증명을 입력합니다. sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.im...",
     "category": "Documentation",
     "page": "/ko/docs/leaving-rediacc",
     "fragment": "3-open-the-copy-without-rediacc",
@@ -12004,7 +12004,7 @@
   {
     "id": "search-19689",
     "content": "4. 일반 Docker로 시작",
-    "body": "먼저 compose 파일을 바꿉니다. 외부에서 접근해야 하는 서비스마다 ports:를 추가합니다. 전에는 Rediacc의 프록시가 이 일을 했습니다. Rediacc가 설정하는 변수인 SERVICE_IP, DB_IP 같은 <SERVICE>_IP 이름과 REDIACC_*를 바꿉니다. 연결에는 서비스 이름을, 수신에는 0.0.0.0을 사용합니다. REDIACC_SECRET_<KEY> 변수와 /var/run/rediacc 아래의 경로를 애플리케이션 자체의 .env 또는 시크릿 파일로 바꿉니다. 이름 있는 볼륨을 옮깁니다. 데이터는 .rediacc/docker/data/volumes/<volume>/_data에 있습니다. Rediaccfile의 up()이 컨테이너를 시작하기 전에 하는 일을 직접 실행합니다. cd /srv/my-app docker compose config docker compose up -d 시작하기 전에 docker compose config의 출력을 읽으세요. 설정되지 않은 변수마다 경고합니다. Compose는 그래도 시작하며, 빠뜨린 시크릿에도 빈 값을 사용합니다. 컨테이너 사이의 서비스 이름은 그대로 작동합니다. 그런 다음 HTTPS용으로 원하는 리버스 프록시를 두고 도메인을 새 서버로 연결합니다.",
+    "body": "먼저 compose 파일을 바꿉니다. 외부에서 접근해야 하는 서비스마다 ports:를 추가합니다. 전에는 Rediacc의 프록시가 이 일을 했습니다. Rediacc가 설정하는 변수인 SERVICE_IP, DB_IP 같은 <SERVICE>_IP 이름과 REDIACC_*를 바꿉니다. 연결에는 서비스 이름을, 수신에는 0.0.0.0을 사용합니다. REDIACC_SECRET_<KEY> 변수와 secrets: 아래에서 Rediacc가 제공하는 각 파일 경로를 애플리케이션 자체의 .env 또는 시크릿 파일로 바꿉니다. 이름 있는 볼륨을 옮깁니다. 데이터는 .rediacc/docker/data/volumes/<volume>/_data에 있습니다. Rediaccfile의 up()이 컨테이너를 시작하기 전에 하는 일을 직접 실행합니다. cd /srv/my-app docker compose config docker compose up -d 시작하기 전에 docker compose config의 출력을 읽으세요. 설정되지 않은 변수마다 경고합니다. Compose는 그래도 시작하며, 빠뜨린 시크릿에도 빈 값을 사용합니다. 컨테이너 사이의 서비스 이름은 그대로 작동합니다. 그런 다음 HTTPS용으로 원하는 리버스 프록시를 두고 도메인을 새 서버로 연결합니다.",
     "excerpt": "먼저 compose 파일을 바꿉니다. 외부에서 접근해야 하는 서비스마다 ports:를 추가합니다. 전에는 Rediacc의 프록시가 이 일을 했습니다. Rediacc가 설정하는 변수인 SERVICE_IP, DB_IP 같은 <SERVICE>_IP 이름과 REDIACC_*를...",
     "category": "Documentation",
     "page": "/ko/docs/leaving-rediacc",
