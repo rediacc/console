@@ -145,6 +145,15 @@ export interface Ticket {
   lastCheckedAt?: string;
 }
 
+/**
+ * Whether the job is followed through a proxy: the ticket names the proxy's URL, as the client that
+ * started it wrote it. A `proxy` ticket with no URL is the executor's own record of a served job;
+ * the executor reaches that machine itself, over SSH.
+ */
+export function followedByProxy(ticket: Pick<Ticket, 'via'>): boolean {
+  return ticket.via?.kind === 'proxy' && Boolean(ticket.via.url);
+}
+
 export interface TicketInput extends Partial<Omit<TicketEvent, 'v' | 'ts' | 'kind' | 'requestId'>> {
   [extra: string]: unknown;
 }

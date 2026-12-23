@@ -288,7 +288,7 @@ export function recordTicket(
   }
 }
 
-/** Note a followed job's terminal state on its ticket. */
+/** Note a followed job's terminal state on its ticket, and acknowledge it: this run shows the end, so no later command announces it. */
 export function recordTicketFinished(
   ticket: TicketStore | undefined,
   requestId: string,
@@ -299,4 +299,5 @@ export function recordTicketFinished(
     ...(status.exitCode === undefined ? {} : { exitCode: status.exitCode }),
     ...(status.finishedAt ? { finishedAt: status.finishedAt } : {}),
   });
+  recordTicket(ticket, 'acknowledged', requestId, {});
 }

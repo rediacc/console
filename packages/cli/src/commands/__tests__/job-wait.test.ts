@@ -164,7 +164,10 @@ describe('rdc job wait', () => {
 
   it('a proxy ticket is refused until J6 supplies followProxy', async () => {
     store.append('starting', 'req-2', { machine: 'm2' });
-    store.append('started', 'req-2', { jobId: 'j9-aaaaaaaa', via: { kind: 'proxy' } });
+    store.append('started', 'req-2', {
+      jobId: 'j9-aaaaaaaa',
+      via: { kind: 'proxy', url: 'https://executor.test/' },
+    });
     const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     await run('wait', 'j9-aaaaaaaa');
@@ -199,5 +202,30 @@ describe('rdc job wait', () => {
     expect(store.find('abc:hostinger:1')).toBeUndefined();
     exit.mockRestore();
     err.mockRestore();
+  });
+
+  it("follows the executor's own ticket of a served job over SSH, and exits with the job's code", async () => {
+    // A served `-b` start writes `via: proxy` with no URL on the executor, which has no proxy to ask.
+    const followProxy = vi.fn(() => Promise.resolve(undefined));
+    holder.deps = { ...(holder.deps as JobWaitDeps), followProxy };
+    store.append('started', 'req-1', { jobId: JOB_ID, via: { kind: 'proxy' } });
+    await run('wait', JOB_ID);
+    expect(followProxy).not.toHaveBeenCalled();
+    expect(follow).toHaveBeenCalledTimes(1);
+    expect(process.exitCode ?? 0).toBe(0);
+    expect(out.success).toHaveBeenCalled();
+    expect(store.pending()).toHaveLength(0);
+  });
+
+  it('control: a ticket naming its proxy is still followed through it', async () => {
+    const followProxy = vi.fn(() => Promise.resolve(jobStatus({})));
+    holder.deps = { ...(holder.deps as JobWaitDeps), followProxy };
+    store.append('started', 'req-1', {
+      jobId: JOB_ID,
+      via: { kind: 'proxy', url: 'https://executor.test/' },
+    });
+    await run('wait', JOB_ID);
+    expect(followProxy).toHaveBeenCalledTimes(1);
+    expect(follow).not.toHaveBeenCalled();
   });
 });

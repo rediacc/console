@@ -23,7 +23,12 @@ import {
 } from './run-job.js';
 import { liveStepRunnerDeps } from './run-job-live.js';
 import { dueSteps, getStepDefinition } from './steps.js';
-import { isTerminalTicketState, type Ticket, type TicketStore } from './ticket-store.js';
+import {
+  followedByProxy,
+  isTerminalTicketState,
+  type Ticket,
+  type TicketStore,
+} from './ticket-store.js';
 
 /** Opaque to this module: whatever `withConnection` hands to follow and readStatus. */
 type WaitConnection = unknown;
@@ -142,7 +147,7 @@ export async function waitForJob(
     const steps = await settleSteps(store, current, { state: current.state }, deps);
     return { kind: 'finished', status, exitCode: exitCodeFor(status), steps };
   }
-  if (current.via?.kind === 'proxy' && !deps.followProxy) return { kind: 'proxy-unsupported' };
+  if (followedByProxy(current) && !deps.followProxy) return { kind: 'proxy-unsupported' };
 
   const seen = createStepObservationCollector();
   const onEvent: WaitOptions['onEvent'] = (event, line) => {
@@ -150,7 +155,7 @@ export async function waitForJob(
     options.onEvent(event, line);
   };
   const { result: status, timedOut } = await withWaitSignal(options, (signal) =>
-    current.via?.kind === 'proxy'
+    followedByProxy(current)
       ? (deps.followProxy as NonNullable<JobWaitDeps['followProxy']>)(current, signal)
       : followOverSsh(store, current, jobId, deps, onEvent, signal)
   );
@@ -177,7 +182,7 @@ async function finishWait(
     finishedAt: status.finished_at,
   });
   // A follow that resumed past line 0 missed the earlier events, so its markers are unknown: a marker step then falls back to the terminal state (stepIsDue).
-  const sawWholeStream = current.via?.kind !== 'proxy' && current.lastSeenLine === 0;
+  const sawWholeStream = !followedByProxy(current) && current.lastSeenLine === 0;
   const steps = await settleSteps(
     store,
     { ...current, state: status.state },
