@@ -280,13 +280,17 @@ function resolveSpecifier(spec: string, fromUrl: string): string | null {
   return null;
 }
 
+/** The types a browser runs (the JavaScript MIME types of the HTML standard, and modules), in any letter case. */
+const RUNS_AS_SCRIPT =
+  /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/i;
+
 /** Bytes of the page's inline scripts. A `type` that is not JavaScript (JSON-LD, llms.txt) is data and is not counted. */
-function inlineScriptBytes(html: string): number {
+export function inlineScriptBytes(html: string): number {
   let total = 0;
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-    const type = /\btype\s*=\s*["']?([^"'\s>]+)/.exec(m[1])?.[1];
-    if (/\bsrc\s*=/.test(m[1]) || (type && !/^(module|(text|application)\/javascript)$/.test(type)))
-      continue;
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    // An attribute starts after a blank or a quote, so `data-src` and `data-type` are neither `src` nor `type`.
+    const type = /(?<![\w-])type\s*=\s*["']?([^"'\s>]+)/i.exec(m[1])?.[1];
+    if (/(?<![\w-])src\s*=/i.test(m[1]) || (type && !RUNS_AS_SCRIPT.test(type))) continue;
     total += Buffer.byteLength(m[2]);
   }
   return total;
@@ -300,7 +304,9 @@ export function measurePage(dist: string, pageRel: string): BundleMeasurement {
   //   `src="..."`            classic scripts
   //   `component-url="..."`  the island's component chunk
   //   `renderer-url="..."`   the client renderer (React) the island boots with
-  for (const m of html.matchAll(/(?:src|component-url|renderer-url)\s*=\s*"([^"]+\.m?js)"/g)) {
+  for (const m of html.matchAll(
+    /(?<![\w-])(?:src|component-url|renderer-url)\s*=\s*"([^"]+\.m?js)"/g
+  )) {
     if (m[1].startsWith('/')) entries.add(m[1]);
   }
   // Inline module scripts import their chunks by URL. An inline `import()` is a deferred
@@ -785,6 +791,19 @@ function selftest(): boolean {
       measured: sol.measured.map((p) => [p.label, p.eagerBytes]),
       over: verdict.over.map((p) => p.label),
     })
+  );
+  const inline = (attributes: string) => inlineScriptBytes(`<script${attributes}>12345</script>`);
+  const counted = ['', ' type=""', ' type="Module"', ' TYPE=text/ECMAScript', ' data-src="/a.js"'];
+  const skipped = [
+    ' src="/a.js"',
+    ' SRC=/a.js',
+    ' type="application/ld+json"',
+    ' type="text/plain"',
+  ];
+  check(
+    'CONTROL: an inline script counts in every spelling a browser runs, data-src included; an external one and data do not',
+    counted.every((a) => inline(a) === 5) && skipped.every((a) => inline(a) === 0),
+    JSON.stringify([...counted, ...skipped].map((a) => [a, inline(a)]))
   );
   pricingPage(2_000);
   const pricingOver = evaluateBudgets(measureBudgetedPages(sdist, ['en']).measured, 100_000).over;
