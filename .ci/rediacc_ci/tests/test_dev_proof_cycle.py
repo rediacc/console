@@ -63,6 +63,12 @@ def commit(root, name, text="x\n"):
 
 
 @pytest.fixture(autouse=True)
+def _no_agent_shell(monkeypatch):
+    """The children a test starts are the cycle's own: an agent's shell around pytest would make each of them another agent's (`_foreign`)."""
+    monkeypatch.delenv(proof_cycle.AGENT_ENV, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def own_lock_dir(tmp_path, monkeypatch):
     """Every test takes the proof-tree lock in its own runtime directory, never the user's."""
     runtime = tmp_path / "runtime"
@@ -2319,6 +2325,30 @@ def test_control_a_stopped_process_leaves_the_rc_alone(repo, fake):
         assert not [line for line in out if line.startswith("not stopped:")]
     finally:
         _reap(*started)
+
+
+@pytest.mark.parametrize("mark", [False, True], ids=["another-agent", "control-the-cycle"])
+def test_a_process_another_agent_started_in_the_tree_survives_the_cleanup(fake, monkeypatch, mark):
+    """2026-12-23: a cycle's end stopped a bench runner's browsers. An agent's shell without the cycle's mark is not the cycle's; with the mark it is stopped."""
+    tree = fake.tree
+    tree.mkdir(exist_ok=True)
+    monkeypatch.setenv(proof_cycle.AGENT_ENV, "1")
+    env = proof_cycle._env(tree) if mark else dict(os.environ)
+    child = subprocess.Popen(["tail", "-f", "/dev/null"], cwd=tree, env=env, start_new_session=True)
+    time.sleep(0.3)
+    lines: list[str] = []
+    try:
+        assert proof_cycle.stop_started(str(tree), set(), proof_cycle.Runners(), lines.append) == []
+        if mark:
+            assert child.wait(timeout=10) == -signal.SIGTERM
+            assert [line.split(":")[0] for line in lines] == ["stopped"]
+        else:
+            assert child.poll() is None
+            assert [line.split(":")[0] for line in lines] == [
+                "left alone, another agent started it"
+            ]
+    finally:
+        _reap(child)
 
 
 def test_a_group_with_a_member_outside_the_new_set_is_not_signalled_as_a_group(fake):

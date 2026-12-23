@@ -372,6 +372,10 @@ def accepted_by_tick(main, boxes):
     return out
 
 
+# Set in every shell an agent session opens, and inherited by what it starts.
+AGENT_ENV = "CLAUDECODE"
+
+
 def _env(tree):
     """The child environment of every module and drill the cycle runs in the proof tree: its own `.ci` and root, and `vm_check.PROOF_CYCLE_ENV`, so the dev gateway vm:check's A0 starts stays up for the cycle's next vm:check run; the cycle stops it with everything else it started there (`stop_started`)."""
     env = dict(os.environ)
@@ -2137,9 +2141,26 @@ def _own_group(pid, new):
     return group if _group_members(group) <= set(new) else None
 
 
+def _foreign(pid):
+    """Whether another agent's shell started `pid`: its environment names an agent session (`AGENT_ENV`) and lacks the mark `_env` gives every child of a cycle. A process that carries neither, or whose environment cannot be read, is not foreign, so a stray of the cycle is still stopped."""
+    try:
+        raw = pathlib.Path("/proc/%d/environ" % pid).read_bytes()
+    except OSError:
+        return False
+    names = {item.partition(b"=")[0].decode("utf-8", "replace") for item in raw.split(b"\0")}
+    return AGENT_ENV in names and vm_check.PROOF_CYCLE_ENV not in names
+
+
 def stop_started(tree, before, runners, emit):
-    """Stop every process now living in `tree` that was not in `before` (a set of pids): its process group when every member of the group is new, else the process alone. One `stopped: <pid> <cmd>` line each; SIGKILL after STOP_GRACE_SECONDS. A process in `before` is never signalled. Returns the `(pid, cmd)` pairs still alive afterwards, each also emitted as a `not stopped:` line."""
-    new = [pid for pid in _rows_in(tree, runners) if pid not in before]
+    """Stop every process now living in `tree` that was not in `before` (a set of pids) and that no other agent started (`_foreign`; on 2026-12-23 the end of a cycle stopped the browsers of a bench runner, whose spec then read as failed): its process group when every member of the group is new, else the process alone. One `stopped: <pid> <cmd>` line each; SIGKILL after STOP_GRACE_SECONDS. A process in `before` is never signalled. Returns the `(pid, cmd)` pairs still alive afterwards, each also emitted as a `not stopped:` line."""
+    new = []
+    for pid in _rows_in(tree, runners):
+        if pid in before:
+            continue
+        if _foreign(pid):
+            emit("left alone, another agent started it: %d %s" % (pid, _cmdline(pid)))
+        else:
+            new.append(pid)
     if not new:
         return []
     targets = []
