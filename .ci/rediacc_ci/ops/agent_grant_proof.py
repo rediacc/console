@@ -77,6 +77,8 @@ REASON_KEY = "key_rotated"
 KEY_GRANTS = 2
 LABEL = "live-proof %s"
 CAUGHT_SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+# The server takes five sign-in steps a minute from one address (private/account/src/routes/auth.ts `authLimit`), and two members with two-factor need more, so the second one waits for a new window.
+SIGN_IN_WINDOW_S = 65
 # A policy save whose answer never came may still land; the restore waits this long before it reads.
 SETTLE_S = 15
 RESTORE_ATTEMPTS = 3
@@ -1156,6 +1158,23 @@ def access_env(env: Mapping[str, str]) -> dict[str, str]:
     return child
 
 
+def _member_seat(
+    server: str,
+    member: Mapping[str, str],
+    region: str,
+    sleep: Callable[[float], None] = time.sleep,
+) -> Seat:
+    """The second member, signed in once the owner's sign-in steps have left the server's window."""
+    log.step("waiting %d s, so the second sign-in keeps the server's limit" % SIGN_IN_WINDOW_S)
+    sleep(SIGN_IN_WINDOW_S)
+    return Seat(
+        _sign_in(server, member, region, "the member"),
+        member["code"],
+        "member",
+        member[login_bench.EMAIL_ENV],
+    )
+
+
 def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
     """Every refusal that needs no request first, then the allowlist, the sign-ins and the store lookup."""
     target = login_bench.target_for(region)
@@ -1200,12 +1219,7 @@ def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
     refuse_foreign_store(bench_store.list_orgs(owner.account), state, store_id)
     seat = None
     if member is not None:
-        seat = Seat(
-            _sign_in(target.server, member, region, "the member"),
-            member["code"],
-            "member",
-            member[login_bench.EMAIL_ENV],
-        )
+        seat = _member_seat(target.server, member, region)
     return Bench(region, state["orgId"], store_id, owner, Mcp(target.server), member=seat)
 
 

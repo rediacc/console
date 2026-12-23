@@ -965,3 +965,14 @@ def test_a_newer_envelope_is_never_told_to_reseed():
 @pytest.mark.parametrize(("version", "has_wrap"), [(5, False), (5, True), (4, True), (6, True)])
 def test_a_wrapped_or_current_envelope_is_no_fault(version: int, has_wrap: bool):
     assert _envelope_fault(version, 5, has_wrap) is None
+
+
+def test_the_second_sign_in_waits_for_a_new_window(monkeypatch):
+    """Five sign-in steps a minute are allowed from one address; the member's come after the wait, never inside it."""
+    order: list[object] = []
+    monkeypatch.setattr(agp, "_sign_in", lambda *_a: order.append("sign-in") or object())
+    member = {"code": "c", agp.login_bench.EMAIL_ENV: "m@example.test"}
+    seat = agp._member_seat("https://bench.example.test", member, "eu", sleep=order.append)
+    assert order == [agp.SIGN_IN_WINDOW_S, "sign-in"]
+    assert agp.SIGN_IN_WINDOW_S > 60
+    assert seat.code == "c"
