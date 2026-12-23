@@ -1596,6 +1596,7 @@ export async function quickCloneSelftest(
       `CONTROL: a failure that is not a vanished entry must throw at once, got ${other || 'no error'}`
     );
     // The install record is the copy's own, while a package file stays linked.
+    // tree-write: safe the only caller passes os.tmpdir(), and the folder is removed below
     const ownRoot = fs.mkdtempSync(path.join(tmpDir, 'own-record-'));
     const from = path.join(ownRoot, 'from');
     const to = path.join(ownRoot, 'to');

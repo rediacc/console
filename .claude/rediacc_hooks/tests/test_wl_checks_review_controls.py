@@ -13,18 +13,20 @@ import textwrap
 import types
 
 import pytest
-import wl_bgsweep
 import wl_checks
-import wl_hints
-import wl_liveness
-import wl_prscope
-import wl_roster
-import wl_schedred
-import wl_stack
-import wl_storestatus
 import wl_writersnow
 
 from rediacc_hooks.tests import wlfix
+
+# The copies the hook itself uses: another test in the same worker may have imported these modules afresh, and a stand-in set on that second copy reaches nothing.
+wl_bgsweep = wl_checks.wl_bgsweep
+wl_hints = wl_checks.wl_hints
+wl_liveness = wl_checks.wl_liveness
+wl_prscope = wl_checks.wl_prscope
+wl_roster = wl_checks.wl_roster
+wl_schedred = wl_checks.wl_schedred
+wl_stack = wl_checks.wl_stack
+wl_storestatus = wl_checks.wl_storestatus
 
 SOURCE = (wlfix.STOP_DIR / "wl_checks.py").read_text(encoding="utf-8")
 

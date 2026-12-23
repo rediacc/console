@@ -192,7 +192,10 @@ try {
   );
   const closed = new Promise<void>((resolve) => child.on('close', () => resolve()));
   const dog = setTimeout(() => child.kill('SIGKILL'), 60_000);
-  await new Promise((r) => setTimeout(r, 2500));
+  // Killed once the run has started its gates, however long the start takes on a loaded machine.
+  const started = () =>
+    fs.existsSync(events) && fs.readFileSync(events, 'utf8').includes('"ev":"run-start"');
+  for (let i = 0; i < 300 && !started(); i++) await new Promise((r) => setTimeout(r, 100));
   // Only this run's broker: its parent is the runner child.
   const kids = spawnSync('pgrep', ['-P', String(child.pid)], { encoding: 'utf8' }).stdout.split(
     '\n'

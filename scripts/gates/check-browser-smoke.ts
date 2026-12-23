@@ -302,10 +302,16 @@ function builtTexts(): string[] {
     readdirSync(path.join(DIST, folder), { recursive: true, encoding: 'utf8' })
       .filter((file) => name.test(file))
       .map((file) => readFileSync(path.join(DIST, folder, file), 'utf8'));
-  return [
-    ...['assets', 'scripts', 'styles'].flatMap((folder) => under(folder, /\.(?:m?js|css)$/)),
-    ...under('en', /\.html$/),
-  ];
+  const code = ['assets', 'scripts', 'styles'].flatMap((folder) =>
+    under(folder, /\.(?:m?js|css)$/)
+  );
+  const pages = under('en', /\.html$/);
+  if (code.length === 0 || pages.length === 0) {
+    throw new Error(
+      `VACUOUS: ${DIST} holds ${code.length} script(s) and stylesheet(s) and ${pages.length} English page(s), so nothing would be read. Build the site first: npm run build -w @rediacc/www`
+    );
+  }
+  return [...code, ...pages];
 }
 
 interface Finding {
