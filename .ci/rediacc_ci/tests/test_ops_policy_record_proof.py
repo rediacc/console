@@ -46,7 +46,9 @@ class FakeBench:
         }
 
     def child(self, request: dict) -> dict:
-        mode, config = request["mode"], request.get("configId", "")
+        mode = request["mode"]
+        # A request that drops its config id must fail here, never be stored under an empty one.
+        config = request["configId"] if mode in {"create", "push", "read"} else ""
         if mode == "configs":
             return {"configs": [{"configId": c, "teamId": None} for c in self.ports]}
         if mode == "create":
@@ -293,3 +295,9 @@ def test_the_region_prefix_is_read_from_the_code_the_server_sends() -> None:
     )
     assert "body?.code === 'grant_region_mismatch'" in source
     assert "said.includes('grant_region_mismatch')" not in source
+
+
+@pytest.mark.parametrize("mode", ["create", "push", "read"])
+def test_the_fake_child_refuses_a_request_without_a_config_id(mode: str) -> None:
+    with pytest.raises(KeyError, match="configId"):
+        FakeBench().child({"mode": mode, "port": 1})

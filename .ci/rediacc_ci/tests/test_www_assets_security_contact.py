@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import datetime
+from typing import TYPE_CHECKING
+
 import pytest
 
 from rediacc_ci import paths
+
+if TYPE_CHECKING:
+    import pathlib
 
 COPIES = (
     (".ci", "rediacc_ci", "release", "local.py"),
@@ -30,3 +36,23 @@ def test_the_site_ships_a_security_contact() -> None:
     )
     assert "Contact:" in text
     assert "Expires:" in text
+    expires = next(
+        line.removeprefix("Expires:").strip()
+        for line in text.splitlines()
+        if line.startswith("Expires:")
+    )
+    assert datetime.datetime.fromisoformat(expires) > datetime.datetime.now(datetime.UTC), (
+        "the security contact expired at %s" % expires
+    )
+
+
+def test_an_expired_security_contact_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    contact = tmp_path / "security.txt"
+    contact.write_text(
+        "Contact: mailto:a@example.com\nExpires: 2000-01-01T00:00:00.000Z\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(paths, "from_root", lambda *_parts: contact)
+    with pytest.raises(AssertionError, match="expired"):
+        test_the_site_ships_a_security_contact()

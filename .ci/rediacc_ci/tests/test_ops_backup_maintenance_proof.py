@@ -5,12 +5,16 @@ from __future__ import annotations
 import datetime
 import json
 import re
+from typing import TYPE_CHECKING
 
 import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.ops import backup_maintenance_proof as bmp
 from rediacc_ci.proof import live_tier as LT
+
+if TYPE_CHECKING:
+    import pathlib
 
 NOW = datetime.datetime(2026, 12, 22, 12, 30, tzinfo=datetime.UTC)
 SUB = "sub-00000000"
@@ -180,22 +184,36 @@ def test_every_clause_is_listed_when_all_fail() -> None:
     assert len(failed) == 3, failed
 
 
-def test_the_phases_are_the_account_services() -> None:
+def _account_service() -> str:
     source = paths.from_root("private/account/src/services/backup-gc.service.ts")
-    block = re.search(
-        r"const STORE_PHASES = \[(.*?)\] as const", source.read_text("utf-8"), re.DOTALL
-    )
+    assert source.is_file(), "%s is missing: git submodule update --init private/account" % source
+    return source.read_text("utf-8")
+
+
+def test_the_phases_are_the_account_services() -> None:
+    block = re.search(r"const STORE_PHASES = \[(.*?)\] as const", _account_service(), re.DOTALL)
     assert block
     assert tuple(re.findall(r"'([a-z-]+)'", block.group(1))) == bmp.STORE_PHASES
 
 
 def test_the_names_are_the_account_services() -> None:
-    source = paths.from_root("private/account/src/services/backup-gc.service.ts")
-    text = source.read_text("utf-8")
+    text = _account_service()
     assert "const BACKUP_MAINTENANCE_RUN_EVENT = '%s'" % bmp.RUN_EVENT in text
     union = re.search(r"type PhaseTurn = ([^;]+);", text)
     assert union
     assert set(re.findall(r"'([A-Za-z]+)'", union.group(1))) == {*bmp.SERVED, *bmp.UNSERVED}
+
+
+def test_a_missing_account_tree_names_the_command_that_fetches_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    monkeypatch.setattr(paths, "from_root", lambda *_parts: tmp_path / "absent.ts")
+    for check in (
+        test_the_phases_are_the_account_services,
+        test_the_names_are_the_account_services,
+    ):
+        with pytest.raises(AssertionError, match="git submodule update --init private/account"):
+            check()
 
 
 def test_the_read_is_one_select_over_fixed_names() -> None:
