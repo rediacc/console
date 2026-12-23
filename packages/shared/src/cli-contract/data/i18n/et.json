@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "Jäta vahele kohaliku tõmmise võrdlus allalaadimisel salvestatud sha256-ga",
   "commands.backup.upload.optionTo": "Masin, mis tõmmise vastu võtab",
   "commands.backup.upload.optionUp": "Käivita hoidla pärast registreerimist",
+  "commands.backup.upload.originUnknown": "Konto ei tunne selle tõmmise päritolu {{name}}, seega loetakse selle litsents uueks tööks. Kui tõmmis pärineb selle konfiguratsiooni muust repositooriumist, nimeta see valikuga --from-repo <name>.",
   "commands.backup.upload.resuming": "Jätkan pooleliolevat üleslaadimist hoidlasse {{guid}} masinas {{machine}}",
   "commands.backup.upload.retrying": "Proovin üleslaadimist uuesti pärast edastustõrget: {{error}}",
   "commands.backup.usage.description": "Näita varukoopia salvestuskvooti, salvestatud baite ja kasutust hoidla kohta",

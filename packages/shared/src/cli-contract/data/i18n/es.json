@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "Omitir la comparación de la imagen local con el sha256 registrado al descargarla",
   "commands.backup.upload.optionTo": "Máquina que recibe la imagen",
   "commands.backup.upload.optionUp": "Iniciar el repositorio una vez registrado",
+  "commands.backup.upload.originUnknown": "La cuenta no conoce {{name}}, el origen de esta imagen, así que su licencia cuenta como trabajo nuevo. Si la imagen procede de otro repositorio de esta configuración, indíquelo con --from-repo <name>.",
   "commands.backup.upload.resuming": "Reanudando la subida pendiente a {{guid}} en {{machine}}",
   "commands.backup.upload.retrying": "Reintentando la subida tras un fallo de transferencia: {{error}}",
   "commands.backup.usage.description": "Mostrar la cuota de almacenamiento de copias de seguridad, los bytes almacenados y el uso por repositorio",

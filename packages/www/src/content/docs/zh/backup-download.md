@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "3e9ec3ec5851a66f"
+sourceHash: "dbd1b58315d9c180"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,6 +63,8 @@ rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as 
 ```
 
 `rdc backup upload` 会把下载的镜像发送到机器上，并将其注册为新仓库。传输中断后可以续传，机器在放置镜像之前会检查 sha256，并确认镜像是有效的加密仓库。镜像旁的状态文件提供凭证，如果文件丢失，可以用 `--from-repo <name>` 指定持有凭证的仓库。其他参数：`--as <name>` 为仓库命名，`--datastore <name>` 选择数据存储，`--up` 启动它，`--bwlimit` 和 `--retries` 与下载相同，`--skip-verify` 跳过 sha256 比较。
+
+上传的镜像带回的是客户自己的数据。它的首个许可证从不因机器数量而等待，即使仓库在几天后启动，或从使用同一配置的另一台计算机启动。如果账户不认识镜像所复制自的仓库，许可证按新工作计算，`rdc` 会在传输前说明。如果较旧的 `rdc` 在首个许可证之前更改了配置，来源信息会丢失，许可证随后按新工作计算：应先更新使用该配置的每个 `rdc`。
 
 ## 过期的传输快照
 

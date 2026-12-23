@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "3e9ec3ec5851a66f"
+sourceHash: "dbd1b58315d9c180"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,6 +63,8 @@ rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as 
 ```
 
 `rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib enne tõmmise paigutamist sha256 ja veendub, et tõmmis on kehtiv krüpteeritud hoidla. Olekufail tõmmise kõrval annab mandaadi või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.
+
+Üles laaditud tõmmis toob tagasi kliendi enda andmed. Selle esimene litsents ei oota kunagi masinate arvu tõttu, isegi kui hoidla käivitub päevi hiljem või teisest sama konfiguratsiooniga arvutist. Kui konto ei tunne hoidlat, millest tõmmis kopeeriti, loetakse litsents uueks tööks ja `rdc` ütleb seda enne ülekannet. Vanem `rdc`, mis muudab konfiguratsiooni enne seda esimest litsentsi, kaotab päritolu ja litsents loetakse siis uueks tööks: kõigepealt tuleb uuendada iga `rdc`, mis seda konfiguratsiooni kasutab.
 
 ## Aegunud ülekande hetktõmmised
 

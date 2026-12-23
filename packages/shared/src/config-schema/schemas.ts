@@ -101,6 +101,8 @@ const RepoRecordSchema = z.object({
   credential: z.string().optional(),
   grandGuid: z.string().optional(),
   parentGuid: z.string().optional(),
+  // The repository an uploaded image was copied from. Written by `backup upload`, gone with the first licence (services/account/restored-copy.ts).
+  restoredFrom: z.string().optional(),
   // Marks a fork read-only (refuses to mount on the machine). Producer: `repo fork --immutable`. The machine-side mirror is authoritative.
   immutable: z.boolean().optional(),
   sshPrivateKey: z.string().optional(),

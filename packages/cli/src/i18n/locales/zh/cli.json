@@ -488,6 +488,7 @@
         "optionSkipVerify": "跳过本地镜像与下载时记录的 sha256 的比对",
         "hashing": "正在计算 {{image}} 的哈希...",
         "resuming": "正在续传 {{machine}} 上 {{guid}} 的待处理上传",
+        "originUnknown": "账户不认识此镜像的来源 {{name}}，因此其许可证按新工作计算。如果镜像来自此配置中的其他仓库，请用 --from-repo <name> 指定。",
         "retrying": "传输失败，正在重试上传：{{error}}",
         "done": "已将 {{name}} 作为 {{guid}} 上传到 {{machine}}"
       },

@@ -53,6 +53,8 @@ export interface SourceRepo {
   credential?: string;
   grandGuid: string | null;
   guid: string;
+  /** The source is an uploaded copy that has no licence yet: the repository it was copied from. */
+  restoredFrom?: string;
 }
 
 export interface RegisterEntry {
@@ -62,6 +64,8 @@ export interface RegisterEntry {
   guid: string;
   machine: string;
   lineage: string | null;
+  /** The repository the image was copied from; its first licence is a restore of that one. */
+  restoredFrom: string;
   credential?: string;
   datastore?: string;
 }
@@ -79,6 +83,7 @@ export interface UploadDeps {
   sleep(ms: number): Promise<void>;
   now(): Date;
   write(text: string): void;
+  warn?(text: string): void;
   progress?(text: string): void;
   /** Tripped by Ctrl-C: the rsync stops, the import session is quit and the pending upload stays resumable. */
   signal?: AbortSignal;
@@ -86,6 +91,8 @@ export interface UploadDeps {
   datastorePath?(machine: string, datastore?: string): Promise<string>;
   /** The decision on the target name (the grand guard, with the ops-VM exemption). */
   assertCreate?(name: string, machine: string): Promise<void>;
+  /** Whether the account knows the repository the image was copied from; undefined when nobody can say. Throws the refusal that new work would get. */
+  knowsOrigin?(machine: string, sourceGuid: string): Promise<boolean | undefined>;
   /** `--up`: start the registered repo. */
   deploy?(name: string, machine: string): Promise<void>;
 }
@@ -103,6 +110,8 @@ export interface UploadOptions {
   config: string;
   output?: 'human' | 'json';
 }
+
+const originOf = (source: SourceRepo): string => source.restoredFrom ?? source.guid;
 
 function siblingPaths(image: string): { state: string; lock: string } {
   const stem = image.endsWith('.img') ? image.slice(0, -'.img'.length) : image;
@@ -323,6 +332,7 @@ async function registerUpload(
       guid,
       machine: o.to,
       lineage: source.grandGuid ?? source.guid,
+      restoredFrom: originOf(source),
       credential: source.credential,
       datastore: o.datastore,
     });
@@ -342,6 +352,9 @@ export async function runUpload(o: UploadOptions, d: UploadDeps): Promise<{ exit
   const plan = planUpload(o, d);
   const { name, statePath } = plan;
   await d.assertCreate?.(name, o.to);
+  if ((await d.knowsOrigin?.(o.to, originOf(plan.source))) === false) {
+    d.warn?.(t('commands.backup.upload.originUnknown', { name: plan.source.name }));
+  }
   await d.assertRsyncCapable();
 
   acquireLocalLock(plan.lock);

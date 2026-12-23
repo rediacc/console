@@ -55,6 +55,7 @@ const REPO_RECORD_KEYS = [
   'credential',
   'grandGuid',
   'parentGuid',
+  'restoredFrom',
   'immutable',
   'sshPrivateKey',
   'sshPublicKey',

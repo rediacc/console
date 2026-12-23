@@ -72,6 +72,7 @@ export const RepositoryConfigSchema = z.object({
   networkId: z.number().int().optional(),
   grandGuid: z.string().optional(),
   parentGuid: z.string().optional(),
+  restoredFrom: z.string().optional(),
   sshPrivateKey: z.string().optional(),
   sshPublicKey: z.string().optional(),
   secrets: z.record(SecretKeySchema, SecretEntrySchema).optional(),

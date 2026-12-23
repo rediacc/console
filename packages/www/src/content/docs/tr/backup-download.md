@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "3e9ec3ec5851a66f"
+sourceHash: "dbd1b58315d9c180"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,6 +63,8 @@ rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as 
 ```
 
 `rdc backup upload`, indirilmiş bir imajı bir makineye gönderir ve onu yeni bir depo olarak kaydeder. Aktarım kesintiden sonra devam eder ve makine, imajı yerleştirmeden önce sha256'yı denetler ve imajın geçerli bir şifreli depo olduğunu doğrular. İmajın yanındaki durum dosyası kimlik bilgisini sağlar; dosya kaybolduysa kimlik bilgisini taşıyan depoyu `--from-repo <name>` adlandırır. Diğer bayraklar: `--as <name>` depoyu adlandırır, `--datastore <name>` veri deposunu seçer, `--up` depoyu başlatır, `--bwlimit` ve `--retries` indirmeyle aynıdır, `--skip-verify` sha256 karşılaştırmasını atlar.
+
+Yüklenen bir imaj, müşterinin kendi verilerini geri getirir. Depo günler sonra veya aynı yapılandırmaya sahip başka bir bilgisayardan başlatılsa bile ilk lisansı makine sayısı yüzünden hiçbir zaman beklemez. Hesap, imajın kopyalandığı depoyu tanımıyorsa lisans yeni iş sayılır ve `rdc` bunu aktarımdan önce bildirir. Bu ilk lisanstan önce yapılandırmayı değiştiren daha eski bir `rdc` kaynağı düşürür ve lisans o zaman yeni iş sayılır: önce yapılandırmayı kullanan her `rdc` güncellenmelidir.
 
 ## Eski aktarım anlık görüntüleri
 

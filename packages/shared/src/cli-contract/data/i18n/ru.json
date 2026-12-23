@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "Не сравнивать локальный образ с sha256, записанным при скачивании",
   "commands.backup.upload.optionTo": "Машина, которая принимает образ",
   "commands.backup.upload.optionUp": "Запустить репозиторий после регистрации",
+  "commands.backup.upload.originUnknown": "Учётная запись не знает {{name}}, источник этого образа, поэтому его лицензия считается новой работой. Если образ получен из другого репозитория этой конфигурации, укажите его через --from-repo <name>.",
   "commands.backup.upload.resuming": "Возобновление незавершённой загрузки в {{guid}} на {{machine}}",
   "commands.backup.upload.retrying": "Повторная попытка загрузки после сбоя передачи: {{error}}",
   "commands.backup.usage.description": "Показать квоту хранилища резервных копий, сохраненные байты и использование по репозиториям",

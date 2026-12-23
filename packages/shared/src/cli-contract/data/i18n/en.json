@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "Skip comparing the local image with the sha256 recorded when it was downloaded",
   "commands.backup.upload.optionTo": "Machine that receives the image",
   "commands.backup.upload.optionUp": "Start the repository once it is registered",
+  "commands.backup.upload.originUnknown": "The account does not know {{name}}, the origin of this image, so its license counts as new work. If the image comes from another repository of this config, name that one with --from-repo <name>.",
   "commands.backup.upload.resuming": "Resuming the pending upload into {{guid}} on {{machine}}",
   "commands.backup.upload.retrying": "Retrying the upload after a transfer failure: {{error}}",
   "commands.backup.usage.description": "Show backup storage quota, stored bytes, and per-repo usage",

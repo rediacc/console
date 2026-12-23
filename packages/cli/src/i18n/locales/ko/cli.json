@@ -488,6 +488,7 @@
         "optionSkipVerify": "로컬 이미지와 다운로드 때 기록한 sha256의 비교를 건너뜀",
         "hashing": "{{image}} 해시 계산 중...",
         "resuming": "{{machine}}의 {{guid}}로 보내던 대기 중인 업로드를 이어서 진행합니다",
+        "originUnknown": "계정이 이 이미지의 원본인 {{name}}을(를) 알지 못하므로 라이선스는 새 작업으로 계산됩니다. 이미지가 이 구성의 다른 저장소에서 온 것이라면 --from-repo <name>으로 지정하세요.",
         "retrying": "전송에 실패하여 업로드를 다시 시도합니다: {{error}}",
         "done": "{{name}}을(를) {{machine}}에 {{guid}}(으)로 업로드했습니다"
       },

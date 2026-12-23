@@ -54,10 +54,12 @@ import {
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
+import { outputService } from '../services/core/output.js';
 import { writeStderr, writeStdout } from '../services/core/request-context.js';
 import { opsExecutorService } from '../services/executor/ops-executor.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../services/renet/renet-provisioner.js';
+import { knowsOrigin } from '../services/repo-migrate-license.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
@@ -180,6 +182,7 @@ interface ListedRepo {
   tag: string;
   guid: string;
   grandGuid: string | null;
+  restoredFrom?: string;
   credential?: string;
   networkId?: number;
   isGrand: boolean;
@@ -195,6 +198,7 @@ async function listedRepos(): Promise<ListedRepo[]> {
       tag: config.tag ?? keyTag ?? DEFAULT_IMAGE_TAG,
       guid: config.repositoryGuid,
       grandGuid: config.grandGuid ?? null,
+      restoredFrom: config.restoredFrom,
       credential: config.credential,
       networkId: config.networkId,
       isGrand: !config.grandGuid || config.grandGuid === config.repositoryGuid,
@@ -331,6 +335,7 @@ function sourceOf(r: ListedRepo): SourceRepo {
     credential: r.credential,
     grandGuid: r.grandGuid,
     guid: r.guid,
+    restoredFrom: r.restoredFrom,
   };
 }
 
@@ -346,6 +351,7 @@ async function registerUploaded(entry: RegisterEntry): Promise<void> {
   await configService.addRepository(compositeKey(entry.name, entry.tag), {
     repositoryGuid: entry.guid,
     ...(entry.lineage ? { grandGuid: entry.lineage } : {}),
+    restoredFrom: entry.restoredFrom,
     tag: entry.tag,
     // The image bytes are the source's ciphertext, so the copy unlocks with the source's credential under its new GUID.
     credential: entry.credential,
@@ -423,6 +429,8 @@ export async function realUploadDeps(
         ...(opts.datastore ? { datastore: opts.datastore } : {}),
       });
     },
+    knowsOrigin,
+    warn: (text) => outputService.warn(text),
     deploy: (name, machine) => postPushDeploy(name, machine, { debug: opts.debug }),
   };
 }

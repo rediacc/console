@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "ローカルのイメージとダウンロード時に記録した sha256 との比較を省略する",
   "commands.backup.upload.optionTo": "イメージを受け取るマシン",
   "commands.backup.upload.optionUp": "登録後にリポジトリを起動する",
+  "commands.backup.upload.originUnknown": "アカウントはこのイメージの元である {{name}} を認識していないため、そのライセンスは新しい作業として数えられます。イメージがこの設定の別のリポジトリのものである場合は、--from-repo <name> で指定してください。",
   "commands.backup.upload.resuming": "{{machine}} 上の {{guid}} への保留中のアップロードを再開します",
   "commands.backup.upload.retrying": "転送に失敗したためアップロードを再試行します: {{error}}",
   "commands.backup.usage.description": "バックアップストレージのクォータ、保存済みバイト数、リポジトリごとの使用量を表示する",

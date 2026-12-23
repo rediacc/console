@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "3e9ec3ec5851a66f"
+sourceHash: "dbd1b58315d9c180"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,6 +63,8 @@ rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as 
 ```
 
 `rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et confirme que l'image est un dépôt chiffré valide avant de la placer. Le fichier d'état situé à côté de l'image fournit l'identifiant, ou `--from-repo <name>` désigne le dépôt qui le fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.
+
+Une image envoyée ramène les données propres du client. Sa première licence n'attend jamais à cause du nombre de machines, même si le dépôt démarre des jours plus tard ou depuis un autre ordinateur avec la même configuration. Si le compte ne connaît pas le dépôt dont l'image a été copiée, la licence compte comme un nouveau travail, et `rdc` le signale avant le transfert. Un `rdc` plus ancien qui modifie la configuration avant cette première licence perd l'origine, et la licence compte alors comme un nouveau travail : mettre d'abord à jour chaque `rdc` qui utilise la configuration.
 
 ## Instantanés de transfert périmés
 

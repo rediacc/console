@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "跳过本地镜像与下载时记录的 sha256 的比对",
   "commands.backup.upload.optionTo": "接收镜像的机器",
   "commands.backup.upload.optionUp": "注册完成后启动该仓库",
+  "commands.backup.upload.originUnknown": "账户不认识此镜像的来源 {{name}}，因此其许可证按新工作计算。如果镜像来自此配置中的其他仓库，请用 --from-repo <name> 指定。",
   "commands.backup.upload.resuming": "正在续传 {{machine}} 上 {{guid}} 的待处理上传",
   "commands.backup.upload.retrying": "传输失败，正在重试上传：{{error}}",
   "commands.backup.usage.description": "显示备份存储配额、已存储字节数和各仓库的使用情况",

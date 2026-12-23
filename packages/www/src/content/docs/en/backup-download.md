@@ -62,6 +62,8 @@ rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as 
 
 `rdc backup upload` sends a downloaded image to a machine and registers it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and confirms the image is a valid encrypted repository before placing it. The state file beside the image supplies the credential, or `--from-repo <name>` names the repository that does when the file is lost. Other flags: `--as <name>` names the repository, `--datastore <name>` picks the datastore, `--up` starts it, `--bwlimit` and `--retries` match download, and `--skip-verify` skips the sha256 comparison.
 
+An uploaded image is the customer's own data coming back. Its first license never waits for the number of machines, even when the repository starts days later or from another computer with the same config. If the account does not know the repository the image was copied from, the license counts as new work, and `rdc` says so before the transfer. An older `rdc` that changes the config before that first license drops the origin, and the license then counts as new work: update every `rdc` that uses the config first.
+
 ## Stale transfer snapshots
 
 A transfer killed hard can leave its snapshot behind. `rdc machine prune <machine>` removes it (`--dry-run` lists first).

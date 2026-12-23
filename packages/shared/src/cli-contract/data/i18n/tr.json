@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "Yerel imajı indirilirken kaydedilen sha256 ile karşılaştırmayı atla",
   "commands.backup.upload.optionTo": "İmajı alacak makine",
   "commands.backup.upload.optionUp": "Depoyu kaydedildikten sonra başlat",
+  "commands.backup.upload.originUnknown": "Hesap, bu imajın kaynağı olan {{name}} deposunu tanımıyor; bu nedenle lisansı yeni iş sayılır. İmaj bu yapılandırmadaki başka bir depodan geliyorsa onu --from-repo <name> ile belirtin.",
   "commands.backup.upload.resuming": "{{machine}} üzerindeki {{guid}} için bekleyen yükleme sürdürülüyor",
   "commands.backup.upload.retrying": "Aktarım hatasından sonra yükleme yeniden deneniyor: {{error}}",
   "commands.backup.usage.description": "Yedek depolama kotasını, saklanan bayt sayısını ve depo başına kullanımı göster",

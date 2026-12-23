@@ -488,6 +488,7 @@
         "optionSkipVerify": "Salta il confronto dell'immagine locale con lo sha256 registrato durante il download",
         "hashing": "Calcolo dell'hash di {{image}}...",
         "resuming": "Ripresa dell'upload in sospeso verso {{guid}} su {{machine}}",
+        "originUnknown": "L'account non conosce {{name}}, l'origine di questa immagine, quindi la sua licenza conta come nuovo lavoro. Se l'immagine proviene da un altro repository di questa configurazione, indicarlo con --from-repo <name>.",
         "retrying": "Nuovo tentativo di upload dopo un errore di trasferimento: {{error}}",
         "done": "{{name}} caricato su {{machine}} come {{guid}}"
       },

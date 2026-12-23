@@ -36,6 +36,7 @@ import type {
 import { agentMark, machineRefusal, warnOverPlan } from './licensed-machines.js';
 import { rememberMachineCode } from './machine-codes.js';
 import type { MachinesOverPlan } from './machine-view.js';
+import { forgetOrigins, requestOf } from './restored-copy.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
 /** The failure text of a repo on the machine that the config does not track; the summary reports these as skipped, not failed. */
@@ -442,6 +443,7 @@ async function runRepoLicenseBatch(
     );
   }
 
+  const copies = new Map(localRepos.map((entry) => [entry.config.repositoryGuid, entry]));
   const body = await accountServerFetch<{
     results: {
       repositoryGuid: string;
@@ -470,6 +472,7 @@ async function runRepoLicenseBatch(
           luksUuid: repo.luksUuid,
           storageFingerprint: repo.storageFingerprint,
           datastoreId: repo.datastoreId,
+          ...requestOf(copies.get(repo.repositoryGuid)),
           currentRefreshRecommendedAt: forceReissue ? undefined : repo.currentRefreshRecommendedAt,
           currentHardExpiresAt: forceReissue ? undefined : repo.currentHardExpiresAt,
         };
@@ -497,6 +500,8 @@ async function runRepoLicenseBatch(
     failures,
     datastoreIdByGuid
   );
+
+  await forgetOrigins(copies, body.results);
 
   const validCount = issued + refreshed + unchanged;
   const recovered = requiredGuid

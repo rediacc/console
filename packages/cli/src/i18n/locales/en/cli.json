@@ -2586,6 +2586,7 @@
         "optionSkipVerify": "Skip comparing the local image with the sha256 recorded when it was downloaded",
         "hashing": "Hashing {{image}}...",
         "resuming": "Resuming the pending upload into {{guid}} on {{machine}}",
+        "originUnknown": "The account does not know {{name}}, the origin of this image, so its license counts as new work. If the image comes from another repository of this config, name that one with --from-repo <name>.",
         "retrying": "Retrying the upload after a transfer failure: {{error}}",
         "done": "Uploaded {{name}} to {{machine}} as {{guid}}"
       },

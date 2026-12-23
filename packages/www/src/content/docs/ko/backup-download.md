@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "3e9ec3ec5851a66f"
+sourceHash: "dbd1b58315d9c180"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,6 +63,8 @@ rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as 
 ```
 
 `rdc backup upload`는 다운로드한 이미지를 머신으로 보내고 새 리포지토리로 등록합니다. 전송은 중단 뒤에도 재개되며, 머신은 이미지를 놓기 전에 sha256을 확인하고 이미지가 유효한 암호화 리포지토리인지 확인합니다. 자격 증명은 이미지 옆의 상태 파일이 제공하며, 파일을 잃었다면 `--from-repo <name>`이 자격 증명을 가진 리포지토리를 지정합니다. 다른 플래그: `--as <name>`은 리포지토리 이름을 정하고, `--datastore <name>`은 데이터스토어를 고르고, `--up`은 시작하고, `--bwlimit`와 `--retries`는 다운로드와 같으며, `--skip-verify`는 sha256 비교를 건너뜁니다.
+
+업로드한 이미지는 고객 자신의 데이터를 되돌립니다. 리포지토리가 며칠 뒤에 시작되거나 같은 구성을 가진 다른 컴퓨터에서 시작되더라도 첫 라이선스는 머신 수 때문에 기다리지 않습니다. 이미지를 복사한 원본 리포지토리를 계정이 알지 못하면 라이선스는 새 작업으로 계산되며, `rdc`가 전송 전에 이를 알립니다. 이 첫 라이선스 전에 구버전 `rdc`가 구성을 변경하면 원본 정보가 사라지고 라이선스는 새 작업으로 계산됩니다. 그 구성을 사용하는 모든 `rdc`를 먼저 업데이트해야 합니다.
 
 ## 오래된 전송 스냅샷
 

@@ -488,6 +488,7 @@
         "optionSkipVerify": "Yerel imajı indirilirken kaydedilen sha256 ile karşılaştırmayı atla",
         "hashing": "{{image}} karması hesaplanıyor...",
         "resuming": "{{machine}} üzerindeki {{guid}} için bekleyen yükleme sürdürülüyor",
+        "originUnknown": "Hesap, bu imajın kaynağı olan {{name}} deposunu tanımıyor; bu nedenle lisansı yeni iş sayılır. İmaj bu yapılandırmadaki başka bir depodan geliyorsa onu --from-repo <name> ile belirtin.",
         "retrying": "Aktarım hatasından sonra yükleme yeniden deneniyor: {{error}}",
         "done": "{{name}}, {{machine}} makinesine {{guid}} olarak yüklendi"
       },

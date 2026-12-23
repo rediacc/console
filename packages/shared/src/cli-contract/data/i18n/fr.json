@@ -489,6 +489,7 @@
   "commands.backup.upload.optionSkipVerify": "Ignorer la comparaison de l'image locale avec le sha256 enregistré lors du téléchargement",
   "commands.backup.upload.optionTo": "Machine qui reçoit l'image",
   "commands.backup.upload.optionUp": "Démarrer le dépôt une fois enregistré",
+  "commands.backup.upload.originUnknown": "Le compte ne connaît pas {{name}}, l'origine de cette image : sa licence compte donc comme un nouveau travail. Si l'image provient d'un autre dépôt de cette configuration, indiquez-le avec --from-repo <name>.",
   "commands.backup.upload.resuming": "Reprise de l'envoi en attente vers {{guid}} sur {{machine}}",
   "commands.backup.upload.retrying": "Nouvelle tentative d'envoi après un échec de transfert : {{error}}",
   "commands.backup.usage.description": "Afficher le quota de stockage des sauvegardes, les octets stockés et l'usage par dépôt",

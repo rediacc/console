@@ -132,6 +132,31 @@ export async function assertMayMoveTo(
   }
 }
 
+/**
+ * Ask whether an image copied from `sourceGuid` comes back as own data, before its first byte is sent. False: the
+ * account does not know its origin, so its licence is new work, and the refusal that work would get is thrown here.
+ * Undefined when the server does not answer.
+ */
+export async function askOwnData(
+  machineName: string,
+  code: string,
+  sourceGuid: string
+): Promise<boolean | undefined> {
+  try {
+    const answer = await accountServerFetch<{ ownData?: boolean }>(
+      `${LICENSES}/machines/${encodeURIComponent(code)}/new-work?repository=${sourceGuid}&restore=1`
+    );
+    return answer.ownData;
+  } catch (error) {
+    const { code: refusal, details } = error as {
+      code?: string;
+      details?: Record<string, unknown>;
+    };
+    if (machineRefusal(refusal, details, machineName)) rethrowForMachine(error, machineName);
+    return undefined;
+  }
+}
+
 /** What stays to be said about a machine that left the settings but not the plan. */
 function placeKept(name: string, error: unknown): string {
   const { code } = error as { code?: string };

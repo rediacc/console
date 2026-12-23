@@ -29,7 +29,7 @@ import {
   scanRemoteRepoLicenses,
 } from './account/license-machine.js';
 import type { RemoteRepoLicenseScanEntry } from './account/license-types.js';
-import { assertMayMoveTo } from './account/licensed-machines.js';
+import { askOwnData, assertMayMoveTo } from './account/licensed-machines.js';
 import { getSubscriptionTokenState } from './account/subscription-auth.js';
 import { authorizeSubscriptionViaDeviceCode } from './account/subscription-device-auth.js';
 import { configService } from './config/config-resources.js';
@@ -83,6 +83,13 @@ export async function assertTargetTakesRepo(to: string, repositoryGuid: string):
   if (getSubscriptionTokenState().kind !== 'ready') return;
   const code = await readMachineCode(to).catch(() => undefined);
   if (code) await assertMayMoveTo(to, code, repositoryGuid);
+}
+
+/** Whether the account knows the repository an image was copied from; undefined when nobody can say. */
+export async function knowsOrigin(to: string, sourceGuid: string): Promise<boolean | undefined> {
+  if (getSubscriptionTokenState().kind !== 'ready') return undefined;
+  const code = await readMachineCode(to).catch(() => undefined);
+  return code ? askOwnData(to, code, sourceGuid) : undefined;
 }
 
 async function readMachineCode(machineName: string): Promise<string> {

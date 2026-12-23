@@ -488,6 +488,7 @@
         "optionSkipVerify": "Jäta vahele kohaliku tõmmise võrdlus allalaadimisel salvestatud sha256-ga",
         "hashing": "Arvutan räsi: {{image}}...",
         "resuming": "Jätkan pooleliolevat üleslaadimist hoidlasse {{guid}} masinas {{machine}}",
+        "originUnknown": "Konto ei tunne selle tõmmise päritolu {{name}}, seega loetakse selle litsents uueks tööks. Kui tõmmis pärineb selle konfiguratsiooni muust repositooriumist, nimeta see valikuga --from-repo <name>.",
         "retrying": "Proovin üleslaadimist uuesti pärast edastustõrget: {{error}}",
         "done": "{{name}} laaditi masinasse {{machine}} üles kui {{guid}}"
       },

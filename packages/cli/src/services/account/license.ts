@@ -32,6 +32,7 @@ import type {
 import { agentMark, rethrowForMachine, warnOverPlan } from './licensed-machines.js';
 import { rememberMachineCode } from './machine-codes.js';
 import type { MachinesOverPlan } from './machine-view.js';
+import { forgetOrigin, requestOf, restoredCopy } from './restored-copy.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
 export { refreshRepoLicensesBatch } from './license-batch.js';
@@ -205,6 +206,7 @@ export function issueRepoLicense(
     sftpConfigForMachine(machine, sshPrivateKey, machineName),
     async (sftp) => {
       const machineId = await readRemoteMachineId(sftp, remoteRenetPath);
+      const copy = await restoredCopy(params.repositoryGuid);
 
       const { license, cpuCeiling, overPlan } = await activateRepoOrHint(machineName, {
         machineId,
@@ -218,6 +220,7 @@ export function issueRepoLicense(
         cpuCount: params.cpuCount,
         purpose: params.purpose === 'restore' ? 'restore' : 'new',
         restoredFrom: params.restoredFrom,
+        ...requestOf(copy),
         ...agentMark(),
       });
       warnCpuCeiling(cpuCeiling);
@@ -226,6 +229,7 @@ export function issueRepoLicense(
       // The blob must land in the population renet reads for THIS datastore,
       // which is the same identity that was just stamped into the payload.
       await writeRepoLicense(machineName, params.repositoryGuid, license, params.datastoreId);
+      await forgetOrigin(copy);
       return true;
     }
   );

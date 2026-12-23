@@ -52,6 +52,7 @@ interface SourceRepo {
   credential: string;
   grandGuid: string | null;
   guid: string;
+  restoredFrom?: string;
 }
 interface UploadDeps {
   assertRsyncCapable(): Promise<void>;
@@ -71,7 +72,10 @@ interface UploadDeps {
     guid: string;
     machine: string;
     lineage: string | null;
+    restoredFrom: string;
   }): Promise<void>;
+  knowsOrigin?(machine: string, sourceGuid: string): Promise<boolean | undefined>;
+  warn?(text: string): void;
   sleep(ms: number): Promise<void>;
   now(): Date;
   write(text: string): void;
@@ -213,6 +217,56 @@ afterEach(() => {
 });
 
 describe('runUpload', () => {
+  it('registers the image with the repository it was copied from', async () => {
+    const { runUpload } = await load();
+    const origins: string[] = [];
+    const register: UploadDeps['register'] = (e) => {
+      origins.push(e.restoredFrom);
+      return Promise.resolve();
+    };
+    await runUpload(opts(seedState('complete')), deps({ register }));
+    // A copy of a copy that never got a licence names the first origin, the one the account knows.
+    const copy = { ...sourceRepo, restoredFrom: 'g-0' };
+    await runUpload(opts(seedState('complete')), deps({ register, findRepoByGuid: () => copy }));
+    expect(origins).toEqual(['g-1', 'g-0']);
+  });
+
+  it('says before the transfer that an image of unknown origin counts as new work', async () => {
+    const { runUpload } = await load();
+    const asked: string[] = [];
+    for (const answer of [false, true, undefined]) {
+      const warnings: string[] = [];
+      events = [];
+      await runUpload(
+        opts(seedState('complete')),
+        deps({
+          knowsOrigin: (machine, guid) => {
+            asked.push(`${machine} ${guid}`);
+            return Promise.resolve(answer);
+          },
+          warn: (text) => {
+            warnings.push(text);
+            events.push('warned');
+          },
+        })
+      );
+      expect(warnings).toHaveLength(answer === false ? 1 : 0);
+      if (answer === false) {
+        expect(warnings[0]).toContain('--from-repo');
+        expect(events[0]).toBe('warned');
+      }
+      expect(events).toContain('register:fresh-guid');
+    }
+    expect(asked).toEqual(Array(3).fill('hostinger2 g-1'));
+  });
+
+  it('sends no byte when that new work would be refused', async () => {
+    const { runUpload } = await load();
+    const refused = deps({ knowsOrigin: () => Promise.reject(new Error('over the plan')) });
+    await expect(runUpload(opts(seedState('complete')), refused)).rejects.toThrow('over the plan');
+    expect(events).toEqual([]);
+  });
+
   it('refuses an incomplete state as not usable', async () => {
     const m = await load();
     const image = seedState('incomplete');

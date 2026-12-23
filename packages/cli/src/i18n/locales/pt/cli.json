@@ -488,6 +488,7 @@
         "optionSkipVerify": "Ignorar a comparação da imagem local com o sha256 registado no download",
         "hashing": "A calcular o hash de {{image}}...",
         "resuming": "A retomar o envio pendente para {{guid}} em {{machine}}",
+        "originUnknown": "A conta não conhece {{name}}, a origem desta imagem, por isso a licença conta como trabalho novo. Se a imagem vier de outro repositório desta configuração, indique-o com --from-repo <name>.",
         "retrying": "A tentar novamente o envio após uma falha de transferência: {{error}}",
         "done": "{{name}} enviado para {{machine}} como {{guid}}"
       },

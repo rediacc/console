@@ -488,6 +488,7 @@
         "optionSkipVerify": "Vergleich des lokalen Images mit dem beim Download gespeicherten sha256 überspringen",
         "hashing": "{{image}} wird gehasht...",
         "resuming": "Der ausstehende Upload nach {{guid}} auf {{machine}} wird fortgesetzt",
+        "originUnknown": "Das Konto kennt {{name}}, den Ursprung dieses Images, nicht. Seine Lizenz zählt deshalb als neue Arbeit. Stammt das Image aus einem anderen Repository dieser Konfiguration, dieses mit --from-repo <name> angeben.",
         "retrying": "Neuer Versuch für den Upload nach einem Übertragungsfehler: {{error}}",
         "done": "{{name}} auf {{machine}} als {{guid}} hochgeladen"
       },
