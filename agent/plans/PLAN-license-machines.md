@@ -26,7 +26,7 @@ Sources: `/tmp/cyber-work/enterprise-price/licence-rules.md` (round 3) and `/tmp
 | # | Rule text | Now, after the legal file |
 |---|---|---|
 | W1 | A sixth new machine is refused | Refused for new work only. Restoring own data passes on any machine, whatever the numbers say |
-| W2 | A removed machine gets no renewals, "its backups will stop" | Nothing stops. Its valid licenses serve on, and from day 7 the machine returns by itself with its next renewal or backup and counts again. The dialog says that instead |
+| W2 | A removed machine gets no renewals, "its backups will stop" | Nothing stops. Its licenses renew on (lead, 2026-12-23), so the hosted backups of its copies never pause, and from day 7 the machine returns by itself with its next renewal or backup and counts again. The dialog says that instead |
 | W3 | First notice when the machine starts to count | One notice more, on day 5 of a new machine that will be extra |
 | W4 | Day 30 comes without exception | The customer can dispute the count. From the message on nothing waits and no day passes, until a person has answered |
 | W5 | Push of a backup to the customer's own machine needs a valid license | It goes on with an ended license |
@@ -198,7 +198,7 @@ Tests: judge = machine-rule.test.ts (pure, boundary to the second); server = lic
 | B13 | Enterprise with an order number of 300 new machines | 300 allowed | judge, onprem |
 | B14 | Two new machines ask for the last free place in the same moment | Exactly one passes | server |
 | B15 | Two machines turn 8 days old in the same moment with one place left | The one licensed first is covered, the other is extra | judge |
-| B16 | Machine removed, place taken by another, removed machine asks for a renewal on day 3 | Refused with "removed on"; its apps run, its hosted backups go on, a push goes on (N12, N13) (changed) | server, renet |
+| B16 | Machine removed, place taken by another, removed machine asks for a renewal on day 3 | Renewed, and due again on its return day (day 7 after the removal) at the latest. It stays removed and uncounted until then; new work waits with "removed on". Still in use on day 7, it renews, is back and counts; switched off by then, it stays removed. A restore onto it works, of the very app whose license it holds too (lead, 2026-12-23: only new work waits; replaces "refused") (N7, N12, N13) (changed) | server, renet |
 | B17 | Removed machine asks on day 7 | Added again by the renewal itself; counts at once, not new; the owner gets a mail (changed) | server |
 | B18 | Removed machine was the only machine | Subscription stays active; other machines' backups unaffected | server |
 | B19 | Removal with a token of another team | Refused | server |

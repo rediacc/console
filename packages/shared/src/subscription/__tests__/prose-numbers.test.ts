@@ -117,8 +117,8 @@ describe('check-rule-registry control: a doc sentence saying "up to 4 machines" 
     '../../../../../scripts/gates/check-rule-registry.ts'
   );
   const FILE = 'subscription-licensing-slots.md';
-  const RIGHT = `A license covers up to ${MACHINES_PER_LICENSE} machines that run your apps`;
-  const STALE = 'A license covers up to 4 machines that run your apps';
+  const RIGHT = `A license covers up to ${MACHINES_PER_LICENSE} machines that run the customer's apps`;
+  const STALE = "A license covers up to 4 machines that run the customer's apps";
 
   it('passes the real English page and fails the planted one, on the machine rule', async () => {
     const gate = (await import(/* @vite-ignore */ GATE)) as Gate;
