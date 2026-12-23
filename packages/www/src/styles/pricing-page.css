@@ -2125,7 +2125,8 @@
     line-height: 1.3;
   }
 
-  /* The link leaves the VAT box its room before it is there, so its words never break anew. */
+  /* The link leaves the VAT box its room before it is there, so its words never break anew. The box waits for the
+     visitor's country, so the room is kept where it never comes too: two lines fit the row's 44 px either way. */
   .si-foot-row .si-helper-link {
     max-width: calc(100% - 9.5rem - var(--space-3));
   }

@@ -43,5 +43,9 @@ describe('the plan heading of the price calculator', () => {
     );
     expect(source).toMatch(/<h3 class="pc-tier" data-pc-tier><\/h3>/);
     expect(source).toMatch(/\.pc-tier:empty\s*\{\s*display:\s*none;/);
+    // `:empty` misses a blank, so the script writes the heading once only, with the estimate's words.
+    expect(source.match(/tierEl\.\w+ = .*/g)).toEqual([
+      'tierEl.textContent = fill(labels.estimate, {',
+    ]);
   });
 });

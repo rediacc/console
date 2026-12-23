@@ -1,7 +1,7 @@
 /**
  * Lets the keyboard scroll a table or code block that is wider than its place: such a block becomes a tab stop, named
  * after its caption or the heading above it. A block that fits is no tab stop, not even the ones the syntax
- * highlighter marks in the HTML. The focus ring is in public/styles/main.css.
+ * highlighter marks in the HTML; what an author set by hand stays. The focus ring is in public/styles/main.css.
  */
 (() => {
   // A table may scroll by itself or inside a box of its own; a box that has a role already looks after itself.
@@ -15,17 +15,25 @@
     return above.at(-1)?.textContent.trim() ?? '';
   };
 
-  // A table keeps its role, and its caption is its name already. The others have no role a name could belong to.
+  // Only what is missing is added, and `data-scroll-focus` lists it, so a name, a role or a tab stop of the author's own
+  // stays as it is. A table keeps its role, and its caption is its name already.
   const mark = (block) => {
-    block.dataset.scrollFocus = '';
-    block.tabIndex = 0;
-    if (block.localName !== 'table') block.setAttribute('role', 'group');
-    if (!block.querySelector(':scope > caption')) block.setAttribute('aria-label', nameOf(block));
+    const added = [];
+    const add = (name, value) => {
+      if (block.hasAttribute(name)) return;
+      block.setAttribute(name, value);
+      added.push(name);
+    };
+    add('tabindex', '0');
+    if (block.localName !== 'table') add('role', 'group');
+    if (!block.hasAttribute('aria-labelledby') && !block.querySelector(':scope > caption'))
+      add('aria-label', nameOf(block));
+    block.dataset.scrollFocus = added.join(' ');
   };
   const unmark = (block) => {
+    for (const name of block.dataset.scrollFocus.split(' ').filter(Boolean))
+      block.removeAttribute(name);
     delete block.dataset.scrollFocus;
-    block.removeAttribute('aria-label');
-    if (block.localName !== 'table') block.removeAttribute('role');
   };
 
   const update = (block) => {
@@ -35,7 +43,8 @@
       /auto|scroll/.test(getComputedStyle(block).overflowX);
     if (scrolls && !marked) mark(block);
     if (!scrolls && marked) unmark(block);
-    if (!scrolls) block.removeAttribute('tabindex');
+    // The highlighter makes every code block a tab stop, whether it scrolls or not.
+    if (!scrolls && block.matches('pre.astro-code')) block.removeAttribute('tabindex');
   };
 
   const resized = new ResizeObserver((entries) => {

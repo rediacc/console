@@ -66,7 +66,8 @@ const STRUCTURE_ROUTES = [
 ];
 
 /** Pages with tables and code blocks wider than a phone, read at that width by `scrollFocusFindings`. */
-const SCROLL_ROUTES = ['/en/install', '/en/docs/rdc-cheat-sheet', '/en/docs/quick-start'];
+const CHEAT_SHEET = '/en/docs/rdc-cheat-sheet';
+const SCROLL_ROUTES = ['/en/install', CHEAT_SHEET, '/en/docs/quick-start'];
 
 /**
  * Open the language menu and wait for its options, instead of counting once.
@@ -100,8 +101,9 @@ async function openLangMenu(
 
 /**
  * Six axe rules, checked without axe (it is installed for the account e2e tests only): `empty-heading`,
- * `heading-order` over the headings a screen reader meets, `label-content-name-mismatch` for the buttons in `named`,
- * `link-in-text-block` as "a plain link in an article or legal text is underlined", `label` for sliders, and
+ * `heading-order` over the headings a screen reader meets, `label-content-name-mismatch` for the language button
+ * and the two docs buttons (upper and lower case are one word to axe, so they are here), `link-in-text-block` as "a link
+ * that looks like the words around it is underlined in an article or legal text", with or without a class, `label` for sliders, and
  * `landmark-unique` for sections. One line per problem.
  */
 async function structureFindings(page: import('playwright').Page): Promise<string[]> {
@@ -125,10 +127,18 @@ async function structureFindings(page: import('playwright').Page): Promise<strin
     })),
     links: [
       ...document.querySelectorAll(
-        ':is(.article-content, .legal-body) :is(p, li, td) a[href]:not([class], .legal-related-links a)'
+        ':is(.article-content, .legal-body) :is(p, li, td) a[href]:not(.legal-related-links a)'
       ),
     ]
-      .filter((a) => (a.textContent ?? '').trim() !== '')
+      .filter((a) => {
+        // A button or a pill has a box of its own, which sets it apart without a line.
+        const s = getComputedStyle(a);
+        const plain =
+          s.display === 'inline' &&
+          s.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+          s.borderStyle === 'none';
+        return plain && (a.textContent ?? '').trim() !== '';
+      })
       .map((a) => ({
         text: (a.textContent ?? '').trim(),
         underlined: getComputedStyle(a).textDecorationLine.includes('underline'),
@@ -175,21 +185,27 @@ async function scrollFocusFindings(
 ): Promise<{ found: string[]; seen: number }> {
   const read = async () => {
     const blocks = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('main :is(pre, table, div:has(> table))')].map(
-        (b) => ({
-          what: `${b.localName} "${(b.textContent ?? '').trim().slice(0, 30)}"`,
-          scrolls:
-            b.scrollWidth > b.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(b).overflowX),
-          stop: b.tabIndex >= 0,
-          named:
-            Boolean(b.getAttribute('aria-label')) || b.querySelector(':scope > caption') !== null,
-        })
-      )
+      // The script's own choice of blocks: a box with a role of its author's looks after itself.
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          'main :is(pre, table, div:is(:not([role]), [data-scroll-focus]):has(> table))'
+        ),
+      ].map((b) => ({
+        what: `${b.localName} "${(b.textContent ?? '').trim().slice(0, 30)}"`,
+        scrolls:
+          b.scrollWidth > b.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(b).overflowX),
+        stop: b.tabIndex >= 0,
+        // A tab stop the script or the highlighter made, not one an author set.
+        made: b.matches('pre.astro-code, [data-scroll-focus]'),
+        named:
+          Boolean(b.getAttribute('aria-label') ?? b.getAttribute('aria-labelledby')) ||
+          b.querySelector(':scope > caption') !== null,
+      }))
     );
     const found = blocks.flatMap((b) => {
       if (b.scrolls && !b.stop) return [`scrolls but is no tab stop: ${b.what}`];
       if (b.scrolls && !b.named) return [`a tab stop without a name: ${b.what}`];
-      return !b.scrolls && b.stop ? [`fits but is a tab stop: ${b.what}`] : [];
+      return !b.scrolls && b.stop && b.made ? [`fits but is a tab stop: ${b.what}`] : [];
     });
     return { found, seen: blocks.filter((b) => b.scrolls).length };
   };
@@ -200,6 +216,52 @@ async function scrollFocusFindings(
     result = await read();
   }
   return result;
+}
+
+/** The relative luminance (WCAG) of a computed `rgb(...)` colour. */
+function luminance(color: string): number {
+  const [r, g, b] = (color.match(/[\d.]+/g) ?? []).map((n) => {
+    const c = Number(n) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * The cheat sheet's cards stay light in the dark theme, where the article's own rules once left their table heads dark on
+ * black and the header's link unreadable. `seen` counts what was read: nothing means the page was not the cheat sheet.
+ */
+async function cheatSheetFindings(
+  page: import('playwright').Page
+): Promise<{ found: string[]; seen: number }> {
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await page.waitForTimeout(400);
+  const read = await page.evaluate(() => ({
+    heads: [...document.querySelectorAll('.cs-cards th')].map((th) => ({
+      text: (th.textContent ?? '').trim(),
+      ink: getComputedStyle(th).color,
+      ground: getComputedStyle(th).backgroundColor,
+    })),
+    links: [...document.querySelectorAll('.cs-cards section:first-child p a')].map((a) => ({
+      text: (a.textContent ?? '').trim(),
+      same: getComputedStyle(a).color === getComputedStyle(a.closest('p') ?? a).color,
+    })),
+  }));
+  const { links } = read;
+  const heads = read.heads.map(({ text, ink, ground }) => {
+    const [a, b] = [luminance(ink), luminance(ground)];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    return { text, ratio: Math.round(ratio * 100) / 100 };
+  });
+  const dark = heads.filter((h) => !(h.ratio >= 4.5));
+  const found = links
+    .filter((l) => !l.same)
+    .map((l) => `the header's link "${l.text}" is not in the text's colour`);
+  if (dark.length > 0)
+    found.push(`${dark.length} table head(s) under 4.5:1, "${dark[0].text}" has ${dark[0].ratio}`);
+  return { found, seen: Math.min(heads.length, links.length) };
 }
 
 interface Finding {
@@ -415,6 +477,11 @@ async function main(): Promise<void> {
           .catch(() => undefined);
         const { found, seen } = await scrollFocusFindings(page);
         if (seen === 0) found.push('no table or code block scrolls here at 390px: was it read?');
+        if (route === CHEAT_SHEET) {
+          const sheet = await cheatSheetFindings(page);
+          if (sheet.seen === 0) found.push('no table head or header link of the cheat sheet read');
+          found.push(...sheet.found);
+        }
         for (const detail of found) findings.push({ route, kind: 'a11y', detail });
         structureChecked++;
       } catch (e) {
@@ -508,9 +575,21 @@ async function main(): Promise<void> {
           1,
         ],
         [
+          'a bare link with a class in running text',
+          await lines(article('<p>see <a class="note" href="/x">this</a></p>')),
+          1,
+        ],
+        [
+          'nothing for a name in other letters',
+          await lines(
+            '<button class="docs-search-trigger" aria-label="search DOCS">Search docs</button>'
+          ),
+          0,
+        ],
+        [
           'nothing on a sound page',
           await lines(
-            `<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2><h5 hidden></h5>${button('Sprache auswählen: Deutsch')}<button class="docs-copy-page-md" title="Copy the page">Copy</button>${article('<h2><a href="/x">x</a></h2><p><a href="/x" style="text-decoration:underline">this</a> <a class="btn" href="/x">b</a></p>')}`
+            `<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2><h5 hidden></h5>${button('Sprache auswählen: Deutsch')}<button class="docs-copy-page-md" title="Copy the page">Copy</button>${article('<h2><a href="/x">x</a></h2><p><a href="/x" style="text-decoration:underline">this</a> <a class="btn" href="/x" style="display:inline-block">b</a></p>')}`
           ),
           0,
         ],
@@ -537,9 +616,70 @@ async function main(): Promise<void> {
       );
       a11yCases.push([
         'a tab stop on a block that fits',
-        await scrolling('<pre tabindex="0">fits</pre>'),
+        await scrolling('<pre class="astro-code" tabindex="0">fits</pre>'),
         1,
       ]);
+      a11yCases.push(
+        [
+          'nothing for a tab stop its author set',
+          await scrolling('<pre tabindex="0">fits</pre>'),
+          0,
+        ],
+        [
+          'nothing for a box with a role of its own',
+          await scrolling(
+            '<div role="region" style="overflow-x:auto;width:50px"><table><tr><td><p style="width:200px">a</p></td></tr></table></div>'
+          ),
+          0,
+        ]
+      );
+      // The real script, on a wide and then a narrow content: what the author wrote is there before, during and after.
+      const kept = async (attributes: string) => {
+        await faults.setContent(
+          `<main><h2>Above</h2><pre ${attributes} style="overflow-x:auto;width:90px">${'wide '.repeat(30)}</pre></main>`
+        );
+        const state = () =>
+          faults.evaluate(() => {
+            const pre = document.querySelector('pre') as HTMLElement;
+            return ['tabindex', 'role', 'aria-label'].map((n) => pre.getAttribute(n)).join('|');
+          });
+        await faults.addScriptTag({ path: path.join(DIST, 'scripts/scroll-focus.js') });
+        await faults.evaluate(() => document.dispatchEvent(new Event('DOMContentLoaded')));
+        const wide = await state();
+        await faults.evaluate(() => {
+          const pre = document.querySelector('pre') as HTMLElement;
+          pre.textContent = 'fits';
+          pre.style.width = '300px';
+        });
+        await faults.waitForTimeout(200);
+        return `${wide} > ${await state()}`;
+      };
+      for (const [what, attributes, expected] of [
+        ['a block without attributes gets three and loses them', '', '0|group|Above > ||'],
+        [
+          "the author's own name, role and tab stop stay",
+          'tabindex="0" role="figure" aria-label="Prices"',
+          '0|figure|Prices > 0|figure|Prices',
+        ],
+        [
+          "the highlighter's tab stop goes where the block fits",
+          'class="astro-code" tabindex="0"',
+          '0|group|Above > ||',
+        ],
+      ]) {
+        const got = await kept(attributes);
+        a11yCases.push([what, got === expected ? [] : [got], 0]);
+      }
+      const sheet = async (head: string, link: string) => {
+        await faults.setContent(
+          `<div class="cs-cards"><section><p style="color:rgb(186, 230, 253)">see <a href="/x" style="color:${link}">b</a></p></section><table><tr><th style="color:rgb(26, 26, 46);background:${head}">Command</th></tr></table></div>`
+        );
+        return (await cheatSheetFindings(faults)).found;
+      };
+      a11yCases.push(
+        ['a dark cheat sheet head and link', await sheet('rgb(20, 20, 20)', 'rgb(80, 100, 40)'), 2],
+        ['nothing on a readable cheat sheet', await sheet('rgb(248, 250, 252)', 'inherit'), 0]
+      );
       await faults.close();
       const a11yOk = a11yCases.every(([, found, expected]) => found.length === expected);
       for (const [name, found, expected] of a11yCases)
