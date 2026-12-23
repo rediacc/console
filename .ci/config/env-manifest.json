@@ -1501,6 +1501,7 @@
       "NET_SRC",
       "ONBOARD_NOTICE",
       "ONLY_IN_EXPLICIT",
+      "ONPREM_VM",
       "OPS_HEALTH_LOCK_HANDOFF",
       "PQ_CROSSLANG_WRITE",
       "PQ_KAT_FIXTURES",
@@ -3622,6 +3623,9 @@
         "PYTHONPATH",
         "RELEASES_BASE_URL"
       ],
+      ".ci/rediacc_ci/testrun/onprem_stack.py": [
+        "ONPREM_VM"
+      ],
       ".ci/rediacc_ci/testrun/rdc_update.py": [
         "RDC_BINARY"
       ],
@@ -4359,6 +4363,9 @@
       ],
       ".ci/rediacc_ci/tests/test_testrun_e2e.py": [
         "RENET_DATA_DIR"
+      ],
+      ".ci/rediacc_ci/tests/test_testrun_onprem_scenarios.py": [
+        "HOME"
       ],
       ".ci/rediacc_ci/tests/test_testrun_start_account.py": [
         "PATH"
