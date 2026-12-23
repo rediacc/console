@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "Preview generated units without deploying",
   "commands.backup.schedule.optionForce": "Proceed even if a backup is currently running (new unit applies on next tick; running invocation keeps its old unit)",
   "commands.backup.schedule.optionResetFailed": "Clear failed state on touched services after a successful deploy (off by default, preserves failure signal)",
+  "commands.backup.schedule.sliceAfterChange": "The repository change is done, but the backup schedule on {{machine}} was not updated. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. To update the schedule, run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "Backup schedule deployed to {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit must be a rate such as 100Mbps or 12.5M, got \"{{value}}\".",
   "commands.backup.snapshot.completed": "Snapshot stored for {{name}}",

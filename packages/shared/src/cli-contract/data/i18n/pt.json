@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "Pré-visualizar as unidades geradas sem implementar",
   "commands.backup.schedule.optionForce": "Prosseguir mesmo que uma cópia de segurança esteja em curso (a nova unidade aplica-se no próximo ciclo; a invocação em curso mantém a unidade antiga)",
   "commands.backup.schedule.optionResetFailed": "Limpar estado falhado nos serviços afetados após uma implementação bem-sucedida (desativado por predefinição, preserva o sinal de falha)",
+  "commands.backup.schedule.sliceAfterChange": "A alteração do repositório foi concluída, mas o agendamento de backups em {{machine}} não foi atualizado. Este comando foi executado no executor alojado, que só tem a parte da configuração indicada pelo comando, e o agendamento também precisa de {{missing}}. Para atualizá-lo, execute isto num computador com o rdc, sem --proxy: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "O agendamento de backups em {{machine}} não foi implementado e nada mudou na máquina. Este comando foi executado no executor alojado, que só tem a parte da configuração indicada pelo comando, e o agendamento também precisa de {{missing}}. Execute-o num computador com o rdc, sem --proxy: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "Agendamento de cópia de segurança implementado em {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit deve ser uma taxa como 100Mbps ou 12.5M, mas foi recebido \"{{value}}\".",
   "commands.backup.snapshot.completed": "Snapshot guardado para {{name}}",

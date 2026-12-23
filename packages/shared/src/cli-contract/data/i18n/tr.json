@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "Dağıtmadan oluşturulan birimleri önizle",
   "commands.backup.schedule.optionForce": "Şu anda bir yedekleme çalışıyor olsa bile devam et (yeni birim sonraki tetiklemede uygulanır; çalışan işlem eski birimini korur)",
   "commands.backup.schedule.optionResetFailed": "Başarılı dağıtım sonrası etkilenen servislerin failed durumunu temizle (varsayılan kapalı, hata sinyalini korur)",
+  "commands.backup.schedule.sliceAfterChange": "Depo değişikliği tamamlandı, ancak {{machine}} üzerindeki yedekleme zamanlaması güncellenmedi. Bu komut barındırılan yürütücüde çalıştı; yürütücüde yapılandırmanın yalnızca komutta adı geçen bölümü bulunur, zamanlama için ise şunlar da gerekir: {{missing}}. Zamanlamayı güncellemek için rdc kurulu bir bilgisayarda, --proxy olmadan şunu çalıştırın: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "{{machine}} üzerindeki yedekleme zamanlaması dağıtılmadı ve makinede hiçbir şey değişmedi. Bu komut barındırılan yürütücüde çalıştı; yürütücüde yapılandırmanın yalnızca komutta adı geçen bölümü bulunur, zamanlama için ise şunlar da gerekir: {{missing}}. rdc kurulu bir bilgisayarda, --proxy olmadan şunu çalıştırın: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "Yedekleme zamanlaması {{machine}} makinesine dağıtıldı",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit 100Mbps veya 12.5M gibi bir hız olmalıdır, \"{{value}}\" verildi.",
   "commands.backup.snapshot.completed": "{{name}} için anlık görüntü kaydedildi",

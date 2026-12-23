@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "معاينة الوحدات المُولَّدة دون نشرها",
   "commands.backup.schedule.optionForce": "المتابعة حتى إن كانت هناك نسخة احتياطية قيد التشغيل (تنطبق الوحدة الجديدة عند النبضة التالية للمؤقت؛ يحتفظ التنفيذ الجاري بوحدته القديمة)",
   "commands.backup.schedule.optionResetFailed": "مسح حالة الفشل للخدمات المُعدَّلة بعد نشر ناجح (معطّل افتراضيًا، يحافظ على إشارة الفشل)",
+  "commands.backup.schedule.sliceAfterChange": "اكتمل تغيير المستودع، لكن جدول النسخ الاحتياطي على {{machine}} لم يُحدَّث. نُفّذ هذا الأمر على المنفّذ المستضاف الذي لا يملك سوى الجزء المذكور في الأمر من التكوين، بينما يحتاج الجدول أيضًا إلى {{missing}}. لتحديث الجدول، شغّل الأمر التالي على جهاز كمبيوتر مثبّت عليه rdc، بدون --proxy: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "لم يُنشر جدول النسخ الاحتياطي على {{machine}} ولم يتغيّر شيء على الجهاز. نُفّذ هذا الأمر على المنفّذ المستضاف الذي لا يملك سوى الجزء المذكور في الأمر من التكوين، بينما يحتاج الجدول أيضًا إلى {{missing}}. شغّل الأمر التالي على جهاز كمبيوتر مثبّت عليه rdc، بدون --proxy: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "تم نشر جدول النسخ الاحتياطي على {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "يجب أن يكون --bwlimit سرعة مثل 100Mbps أو 12.5M، لكن القيمة المُدخلة هي \"{{value}}\".",
   "commands.backup.snapshot.completed": "تم حفظ اللقطة لـ \"{{name}}\"",

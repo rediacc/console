@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "Visualizza le unità generate senza distribuirle",
   "commands.backup.schedule.optionForce": "Procedi anche se un backup è in esecuzione (la nuova unità si applica al prossimo tick; l'invocazione in corso mantiene la vecchia unità)",
   "commands.backup.schedule.optionResetFailed": "Cancella lo stato di errore sui servizi modificati dopo una distribuzione riuscita (disabilitato per default, preserva il segnale di errore)",
+  "commands.backup.schedule.sliceAfterChange": "La modifica del repository è completata, ma la pianificazione dei backup su {{machine}} non è stata aggiornata. Questo comando è stato eseguito sull'executor ospitato, che ha solo la parte della configurazione indicata dal comando, mentre la pianificazione richiede anche {{missing}}. Per aggiornarla, esegui questo su un computer con rdc, senza --proxy: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "La pianificazione dei backup su {{machine}} non è stata distribuita e sulla macchina non è cambiato nulla. Questo comando è stato eseguito sull'executor ospitato, che ha solo la parte della configurazione indicata dal comando, mentre la pianificazione richiede anche {{missing}}. Eseguilo su un computer con rdc, senza --proxy: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "Programmazione backup distribuita su {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit deve essere una velocità come 100Mbps o 12.5M, ricevuto \"{{value}}\".",
   "commands.backup.snapshot.completed": "Snapshot salvato per {{name}}",

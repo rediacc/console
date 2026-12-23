@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "预览生成的单元而不部署",
   "commands.backup.schedule.optionForce": "即使当前有备份正在运行也继续执行（新单元在下次定时器触发时生效；正在运行的调用保留其旧单元）",
   "commands.backup.schedule.optionResetFailed": "部署成功后清除已修改服务的 failed 状态（默认关闭，保留故障信号）",
+  "commands.backup.schedule.sliceAfterChange": "仓库更改已完成，但 {{machine}} 上的备份计划未更新。此命令在托管执行器上运行，执行器只持有命令所涉及的那部分配置，而备份计划还需要 {{missing}}。要更新备份计划，请在装有 rdc 的电脑上运行以下命令，不要加 --proxy：rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "{{machine}} 上的备份计划未部署，机器上没有任何更改。此命令在托管执行器上运行，执行器只持有命令所涉及的那部分配置，而备份计划还需要 {{missing}}。请在装有 rdc 的电脑上运行以下命令，不要加 --proxy：rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "已将备份计划部署到 {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit 必须是 100Mbps 或 12.5M 这样的速率，当前为 \"{{value}}\"。",
   "commands.backup.snapshot.completed": "已保存 {{name}} 的快照",

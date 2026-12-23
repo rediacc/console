@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "Näitab genereeritud üksusi ilma neid juurutamata",
   "commands.backup.schedule.optionForce": "Jätkab ka siis, kui varukoopia on parasjagu käimas (uus üksus rakendub järgmisel käivitumisel; käiv käivitus kasutab vana üksust)",
   "commands.backup.schedule.optionResetFailed": "Tühjendab puudutatud teenustel ebaõnnestunud oleku pärast edukat juurutamist (vaikimisi väljas, säilitab ebaõnnestumise signaali)",
+  "commands.backup.schedule.sliceAfterChange": "Repositooriumi muudatus on tehtud, kuid masina {{machine}} varundusgraafikut ei uuendatud. See käsk töötas hostitud täitjas, millel on ainult käsus nimetatud osa konfiguratsioonist, kuid graafik vajab ka järgmist: {{missing}}. Graafiku uuendamiseks käivitage arvutis, kus on rdc, ilma valikuta --proxy: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "Masina {{machine}} varundusgraafikut ei juurutatud ja masinas ei muutunud midagi. See käsk töötas hostitud täitjas, millel on ainult käsus nimetatud osa konfiguratsioonist, kuid graafik vajab ka järgmist: {{missing}}. Käivitage arvutis, kus on rdc, ilma valikuta --proxy: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "Varukoopia ajakava juurutatud masinasse {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit peab olema kiirus, näiteks 100Mbps või 12.5M, aga saadi \"{{value}}\".",
   "commands.backup.snapshot.completed": "Hetktõmmis salvestatud hoidlale {{name}}",

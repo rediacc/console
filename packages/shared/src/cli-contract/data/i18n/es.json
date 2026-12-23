@@ -344,6 +344,8 @@
   "commands.backup.schedule.optionDryRun": "Previsualizar unidades generadas sin desplegar",
   "commands.backup.schedule.optionForce": "Continuar aunque haya una copia de seguridad en ejecución (la nueva unidad se aplica en el siguiente tick del temporizador; la ejecución en curso conserva su unidad anterior)",
   "commands.backup.schedule.optionResetFailed": "Borrar el estado de fallo en los servicios modificados tras un despliegue exitoso (desactivado por defecto, preserva la señal de fallo)",
+  "commands.backup.schedule.sliceAfterChange": "El cambio en el repositorio está hecho, pero la programación de copias de seguridad de {{machine}} no se actualizó. Este comando se ejecutó en el ejecutor alojado, que solo tiene la parte de la configuración que nombra el comando, y la programación también necesita {{missing}}. Para actualizarla, ejecuta esto en un ordenador con rdc, sin --proxy: rdc backup schedule -m {{machine}}",
+  "commands.backup.schedule.sliceRefused": "La programación de copias de seguridad de {{machine}} no se desplegó y nada cambió en la máquina. Este comando se ejecutó en el ejecutor alojado, que solo tiene la parte de la configuración que nombra el comando, y la programación también necesita {{missing}}. Ejecútalo en un ordenador con rdc, sin --proxy: rdc backup schedule -m {{machine}}",
   "commands.backup.schedule.success": "Programación de respaldos desplegada en {{machine}}",
   "commands.backup.snapshot.bwlimitInvalid": "--bwlimit debe ser una velocidad como 100Mbps o 12.5M, y se recibió \"{{value}}\".",
   "commands.backup.snapshot.completed": "Instantánea guardada para {{name}}",
