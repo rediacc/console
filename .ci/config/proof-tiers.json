@@ -497,7 +497,7 @@
         "hostinger": {
           "config": "eu-bench",
           "machines": ["hostinger"],
-          "protected": {"repos": ["cloud", "mail"], "restart_window": ["02:00", "06:00"], "time_zone": "Europe/Berlin"}
+          "protected": {"repos": ["cloud", "mail", "nextcloud"], "restart_window": ["02:00", "06:00"], "time_zone": "Europe/Berlin"}
         },
         "vm": {"config": "dev", "machines": ["ops-worker"]}
       },

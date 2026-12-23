@@ -13,11 +13,11 @@ NOON = datetime.datetime(2026, 12, 22, 11, 0, tzinfo=datetime.UTC)
 NIGHT = datetime.datetime(2026, 12, 22, 2, 0, tzinfo=datetime.UTC)  # 03:00 in Berlin
 RDC = ["./rdc.sh", "--config", "eu-bench"]
 RESTART = [*RDC, "machine", "restart-services", "hostinger", "--include-docker"]
-ONE = "rdc machine restart-services hostinger --repo nextcloud"
+ONE = "rdc machine restart-services hostinger --repo gitlab"
 
 
 @pytest.mark.parametrize("now", [NOON, NIGHT])
-@pytest.mark.parametrize("repo", ["mail", "cloud"])
+@pytest.mark.parametrize("repo", ["mail", "cloud", "nextcloud"])
 @pytest.mark.parametrize(
     "shape",
     [
@@ -46,7 +46,7 @@ def test_a_protected_repository_is_refused_at_any_hour(shape, repo, now):
             "connect",
             "hostinger",
             "-c",
-            "systemctl restart docker; rdc machine restart-services hostinger --repo nextcloud",
+            "systemctl restart docker; rdc machine restart-services hostinger --repo gitlab",
         ],
         [
             *RDC,
@@ -54,7 +54,7 @@ def test_a_protected_repository_is_refused_at_any_hour(shape, repo, now):
             "connect",
             "hostinger",
             "-c",
-            "rdc machine restart-services hostinger && rdc repo up x --repo nextcloud",
+            "rdc machine restart-services hostinger && rdc repo up x --repo gitlab",
         ],
         # Review f328165c.1: a command inside the single-repository one.
         [*RDC, "term", "connect", "hostinger", "-c", ONE + " $(systemctl restart docker)"],
@@ -73,7 +73,7 @@ def test_control_what_touches_neither_runs_at_noon():
     for argv in (
         [*RDC, "machine", "status", "hostinger", "-o", "json"],
         [*RDC, "repo", "fork", "gr11@hostinger", "--tag", "t"],
-        [*RDC, "machine", "restart-services", "hostinger", "--repo", "nextcloud"],
+        [*RDC, "machine", "restart-services", "hostinger", "--repo", "gitlab"],
         ["curl", "https://bench-eu.rediacc.cloud/health", "--config", "eu-bench"],
         ["./rdc.sh", "--config", "dev", "machine", "restart-services", "hd12", "--include-docker"],
         ["./rdc.sh", "--config", "dev", "repo", "fork", "mail@hd12"],
@@ -130,7 +130,8 @@ def test_the_committed_list_names_both_repositories():
     entry = json.loads((paths.repo_root() / P.MAP_REL).read_text())["tiers"]["live"]["targets"][
         "hostinger"
     ]
-    assert set(entry["protected"]["repos"]) >= {"mail", "cloud"}
+    # The cloud of the operator is the repository `nextcloud`, served at cloud.rediacc.io.
+    assert set(entry["protected"]["repos"]) >= {"mail", "cloud", "nextcloud"}
     assert entry["protected"]["restart_window"] == ["02:00", "06:00"]
 
 
