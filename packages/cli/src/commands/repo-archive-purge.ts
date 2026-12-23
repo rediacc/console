@@ -29,17 +29,23 @@ function archivedRef(record: ArchivedRepository): string {
   return record.tag && record.tag !== 'latest' ? `${record.name}:${record.tag}` : record.name;
 }
 
-/**
- * Refuse an agent. Inside an executor request the executor has already judged the caller, a person's security-key tap
- * included (command-reversibility), so nothing is judged twice.
- */
-export function assertPersonPurges(command: string): void {
-  if (currentRequestContext() !== undefined || !isAgentEnvironment()) return;
-  throw new CliExitError(
+/** The refusal of a purge no person has confirmed, naming the command a person runs instead. */
+export function purgeRefusal(command: string): CliExitError {
+  return new CliExitError(
     ERROR_CODES.PERMISSION_DENIED,
     t('commands.repo.admin.archive.purge.agentRefused', { command }),
     { details: ['AGENT_BLOCKED'] }
   );
+}
+
+/**
+ * Refuse an agent. Inside an executor request the executor has already judged this command: its row in
+ * command-reversibility takes a person's security-key tap, and an agent grant is refused by its severity
+ * (guards/mcp-irreversible.ts), so nothing is judged twice. A command without that row must not rely on it.
+ */
+export function assertPersonPurges(command: string): void {
+  if (currentRequestContext() !== undefined || !isAgentEnvironment()) return;
+  throw purgeRefusal(command);
 }
 
 /** The question before every archived record goes. */

@@ -49,6 +49,9 @@ vi.mock('../../utils/errors.js', async (importOriginal) => ({
 }));
 
 const { registerPruneCommand } = await import('../config-prune-cmd.js');
+const { createOutputState, runInRequestContext } = await import(
+  '../../services/core/request-context.js'
+);
 
 async function prune(...args: string[]): Promise<void> {
   const config = new Command('config').exitOverride();
@@ -79,6 +82,19 @@ describe('config prune --purge-archived', () => {
     mocks.agent = true;
     await expect(prune('--purge-archived')).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
     expect(mocks.applied).toBe(0);
+  });
+
+  it('is refused inside an executor request, where it would take a click only, and names the purge command', async () => {
+    const context = { output: createOutputState(), stdout: [], stderr: [] };
+    await expect(
+      runInRequestContext(context, () => prune('--purge-archived'))
+    ).rejects.toMatchObject({
+      code: 'PERMISSION_DENIED',
+      message: expect.stringContaining('rdc repo admin archive purge --all'),
+    });
+    expect(mocks.applied).toBe(0);
+    await runInRequestContext(context, () => prune());
+    expect(mocks.applied).toBe(1);
   });
 
   it('a dry run and a prune without the flag ask nothing, for an agent too', async () => {
