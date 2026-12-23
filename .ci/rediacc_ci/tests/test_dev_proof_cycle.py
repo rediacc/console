@@ -3031,6 +3031,24 @@ def test_an_allowlist_block_raises_one_item_naming_the_allowlist(repo):
     assert item.count("--add") == 1
 
 
+def test_an_allowlist_block_the_routine_command_clears_runs_the_boxes(repo):
+    """2026-12-23: the address had rotated, the command that adds it was named in an item, and no box ran. The control above keeps the item for a block the command does not clear."""
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.preflights[None] = (1, ALLOWLIST_CAUSE, proof_cycle.ALLOWLIST_PREFLIGHT)
+
+    def allow(_tree):
+        fake.log("bench-preflight")
+        fake.preflights.pop(None)
+        return 0
+
+    fake.bench_preflight = allow
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert fake.kinds().count("bench-preflight") == 1
+    assert "record" in fake.kinds()
+    assert not item_lines(out)
+
+
 def test_control_green_preflights_run_every_box_and_raise_nothing(repo):
     fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
     rc, out = cycle(repo, fake, targets=["hostinger"])

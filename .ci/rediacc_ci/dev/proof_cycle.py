@@ -1349,6 +1349,10 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
         if pre_red:
             return
         rc, cause, fix = ctx.runners.preflight(ctx.tree, ctx.main, target, machine)
+        if rc != 0 and fix == ALLOWLIST_PREFLIGHT:
+            # This machine's address rotates nightly, and the fix is one routine command. Run it and ask once more: on 2026-12-23 a night cycle ended with its bench boxes unrun for want of it.
+            ctx.runners.bench_preflight(ctx.tree)
+            rc, cause, fix = ctx.runners.preflight(ctx.tree, ctx.main, target, machine)
         if rc != 0:
             pre_red.append((cause, fix))
 
