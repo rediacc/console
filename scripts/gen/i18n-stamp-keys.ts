@@ -45,6 +45,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { CLI_CONTRACT } from '../../packages/shared/src/cli-contract/data/contract.generated.js';
 import { flattenAndHash } from '../lib/crc32.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 
@@ -72,13 +73,69 @@ export function flattenValues(node: unknown, prefix = '', out: Record<string, st
 const PLACEHOLDER = /\{\{[^}]*\}\}/g;
 const placeholders = (s: string) => (s.match(PLACEHOLDER) ?? []).sort().join('\u0000');
 
+const COMMANDS = new Map(CLI_CONTRACT.commands.map((c) => [c.pathKey, c]));
+
+/** The program-wide flags of packages/cli/src/cli.ts, which the contract's commands do not list: flag to "takes a value". */
+const GLOBAL_FLAGS = new Map(
+  Object.entries({
+    '-o': true,
+    '--output': true,
+    '--config': true,
+    '-l': true,
+    '--lang': true,
+    '-q': false,
+    '--quiet': false,
+    '-y': false,
+    '--yes': false,
+    '--confirm-grand': true,
+    '--fields': true,
+    '--proxy': true,
+    '--license-region': true,
+    '--accept-terms': false,
+    '--allow-stored-key': false,
+    '-b': false,
+    '--background': false,
+  })
+);
+
+/**
+ * Whether a value parses as one `rdc` command line of the CLI contract: a known command, known
+ * flags, no more arguments than it takes, and no word closed by sentence punctuation. A sentence
+ * that merely opens with a command is prose and needs a translation.
+ */
+function isCommandLine(value: string): boolean {
+  const words = value.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+  if (words[0] !== 'rdc' || words.some((w) => /[\p{L}\p{N}>][.,;:!?]$/u.test(w))) return false;
+  let end = words.length;
+  while (end > 1 && !COMMANDS.has(words.slice(1, end).join(' '))) end--;
+  const command = COMMANDS.get(words.slice(1, end).join(' '));
+  if (!command) return false;
+  let args = 0;
+  for (let i = end; i < words.length; i++) {
+    const word = words[i];
+    if (word === '--') break;
+    if (!word.startsWith('-')) {
+      args++;
+      continue;
+    }
+    const [flag, inline] = word.split('=', 2);
+    const option = command.options.find(
+      (o) => flag === `--${o.long}` || (o.short !== undefined && flag === `-${o.short}`)
+    );
+    const valueTaking = option ? option.valueTaking : GLOBAL_FLAGS.get(flag);
+    if (valueTaking === undefined) return false;
+    if (valueTaking && inline === undefined) i++;
+  }
+  return command.positionals.some((p) => p.variadic) || args <= command.positionals.length;
+}
+
 /** A value byte-identical to English is acceptable only where translating it is wrong. */
 export function identicalAllowed(key: string, value: string): boolean {
   if (/\.(id|slug)$/.test(key)) return true; // anchors and URL slugs stay byte-identical
   // A site path stays byte-identical, but only a value that is one: a lowercase slug path (`/blog/x`), never a sentence or a capitalised word like `/Methodology`.
   if (key.endsWith('.methodologyHref') && /^\/[a-z0-9][a-z0-9\-/]*$/.test(value)) return true;
   // A command typed as it stands is the same in every language.
-  if (key.endsWith('.command') && /^rdc [a-z]/.test(value)) return true;
+  if (key.endsWith('.command') && isCommandLine(value)) return true;
   return !/\p{L}/u.test(value); // numbers, symbols, punctuation only
 }
 

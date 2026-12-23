@@ -21,6 +21,7 @@ import path from 'node:path';
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import {
   gitHeadValues,
+  identicalAllowed,
   type Ledger,
   planStamps,
   run,
@@ -201,6 +202,25 @@ try {
     fail(`an rdc command: stamped ${JSON.stringify(cmd.stamp)}`);
   if (probe(cmd.refused.map((r) => r.key).join() !== 'p.x.command,p.note'))
     fail(`prose about rdc: refused ${JSON.stringify(cmd.refused)}`);
+
+  // 5ca99975.2: a sentence that opens with a real command is prose too; only a value that parses as a command line is one.
+  const parsed: Record<string, boolean> = {
+    'rdc repo fork gitlab --tag upgrade --up': true,
+    'rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up': true,
+    'rdc server install server-1 --domain accounts.example.com --bundle ./bundle': true,
+    'rdc term connect app:debug -c "docker ps"': true,
+    'rdc repo fork shop --tag fix --up -o json': true,
+    'rdc repo list is how you start': false,
+    'rdc repo list --help shows the repositories': false,
+    'rdc repo fork gitlab, then delete it.': false,
+    'rdc repo list.': false,
+    'rdc is the command line tool': false,
+    'rdc repo list --no-such-flag': false,
+  };
+  for (const [value, want] of Object.entries(parsed)) {
+    if (probe(identicalAllowed('p.command', value) !== want))
+      fail(`command line ${JSON.stringify(value)}: allowed=${!want}, want ${want}`);
+  }
 
   // (6) control: the scope assertion must reject the pre-dot matcher `k.startsWith(p)`,
   // which treats `legalNotes.c` as under `legal`. Real planner first, then the mutant.
