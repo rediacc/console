@@ -115,6 +115,7 @@ export function cleanText(text: string, commandName = '', inputs?: CommandInputs
   // `-psecret`: the value sits directly behind the short option.
   const attached = words.filter((word) => /^-[^-]./.test(word)).map((word) => word.slice(2));
   const parts = [...words, ...attached].flatMap((word) => word.split(/[^\p{L}\p{N}_]+/u));
+  // A whole typed value goes from two characters on: `on` or `ai` may be the name of a customer or a project, and a sentence with a word too few is the smaller loss.
   const whole = removeAll(removeAll(text, values, 2), [...words, ...attached], 3);
   return removeAll(scrubText(whole, { homeDir: homedir() }), parts, 3);
 }

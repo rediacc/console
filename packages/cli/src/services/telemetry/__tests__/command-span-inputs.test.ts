@@ -88,6 +88,13 @@ describe('cleanText', () => {
     expect(text).toContain('code 3');
   });
 
+  it('removes a typed value of two characters as a word, and leaves longer words whole', () => {
+    const typed = { args: ['ai'], options: {} };
+    expect(cleanText('no route to AI: the mail daemon failed', 'repo up', typed)).toBe(
+      'no route to <input>: the mail daemon failed'
+    );
+  });
+
   it('scrubs secrets and addresses that nobody typed', () => {
     const text = cleanText(
       'token=abc123 for a.person@example.com at https://u:p@host.example.com/x',
