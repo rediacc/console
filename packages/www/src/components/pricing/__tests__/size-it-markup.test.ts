@@ -171,6 +171,24 @@ describe('the markup', () => {
     expect(css).toMatch(/\.si-foot\[data-elsewhere\][^{]*\{\s*visibility: hidden;/);
   });
 
+  // 2026-12-22 on bench: "Show prices with VAT" stood across the panel's bottom border.
+  it('from 64rem the VAT box is placed from the whole panel, and on a phone it never takes a second row', () => {
+    const css = source('../../../styles/pricing-page.css');
+    const wide = css.slice(css.indexOf('/* The VAT box below is placed from the whole panel'));
+    // No positioned box between the VAT box and .si-right.
+    expect(wide).toMatch(/^[^}]*\.si-foot \{\s*position: static;\s*\}/);
+    expect(wide).toMatch(/\.si-elsewhere \{\s*inset: auto;/);
+    expect(wide).toMatch(
+      /\.si-vat \{\s*position: absolute;\s*top: calc\(100% \+ var\(--space-4\)\);/
+    );
+    // The note then stands where the foot starts, so it comes before the helper.
+    expect(block.indexOf('class="si-elsewhere"')).toBeLessThan(block.indexOf('class="si-helper"'));
+    const row = /\.si-foot-row \{\s*display: flex;[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(row).toContain('min-height: 2.75rem;');
+    expect(row).not.toContain('flex-wrap');
+    expect(css).toMatch(/\.si-foot-row \.si-helper-link \{\s*max-width: calc\(100% - 9\.5rem/);
+  });
+
   it("a typical team's figures say so beside the sliders, out of the flow, and once aloud", () => {
     const css = source('../../../styles/pricing-page.css');
     expect(block).toContain('<p class="si-example">{text.example}</p>');

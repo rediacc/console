@@ -2090,9 +2090,10 @@
     display: block;
   }
 
+  /* One row, never two: a long VAT label breaks inside the row's 44 px, so its arrival moves nothing below. */
   .si-foot-row {
     display: flex;
-    flex-wrap: wrap;
+    min-height: 2.75rem;
     align-items: center;
     justify-content: space-between;
     column-gap: var(--space-3);
@@ -2118,7 +2119,15 @@
 
   /* Small enough to share the link's line on a 375 px phone. */
   .si-vat {
+    flex: none;
+    max-width: 9.5rem;
     font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  /* The link leaves the VAT box its room before it is there, so its words never break anew. */
+  .si-foot-row .si-helper-link {
+    max-width: calc(100% - 9.5rem - var(--space-3));
   }
 }
 
@@ -2237,6 +2246,17 @@
   .si-right {
     position: relative;
     align-self: stretch;
+  }
+
+  /* The VAT box below is placed from the whole panel (.si-right), so nothing between them may be a positioned box; the
+     note then stands where the foot starts, out of the flow, as wide as the foot. */
+  .si-foot {
+    position: static;
+  }
+
+  .si-elsewhere {
+    inset: auto;
+    max-width: calc(100% - 2 * (1px + var(--space-5)));
   }
 
   /* The VAT box stands at the end of the switch's row, which nothing else uses. */
