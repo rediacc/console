@@ -8138,8 +8138,8 @@
   {
     "id": "search-10989",
     "content": "14.4 logout",
-    "body": "Kustutab salvestatud tellimuse tokeni rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "Kustutab salvestatud tellimuse tokeni rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "Logib selles seadmes välja: eemaldab salvestatud sisselogimise ja tühistab selle kontoserveris rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "Logib selles seadmes välja: eemaldab salvestatud sisselogimise ja tühistab selle kontoserveris rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/et/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-10999",
     "content": "17.1 enable",
-    "body": "Seo see konfiguratsioon kaugega krüpteeritud salvestusega rdc vault enable [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --machine-secret <id> | Registreeri ilma brauserita portaalis loodud selle ID-ga masinasaladusega; saladus ise tuleb muutujast REDIACC_MACHINE_SECRET, torustatud stdin-ist või peidetud sisestuskupast, mitte kunagi käsurealt | Ei | - | | --api-url <url> | Kontoserveri URL | Ei | - | | --force | Asenda erinev kohalik sisu serveri koopiaga ilma kinnituseta | Ei | - | | --reseal | Pitseeri selle seadme koopia uuesti ja kirjuta see ilma kinnituseta serveris oleva vanema ümbriku peale | Ei | - | | --config-id <id> | Ühenda selle hoidla olemasoleva konfiguratsiooniga uue kirje loomise asemel | Ei | - | | --name <name> | Nimi, mille all konfiguratsioon hoidlas registreeritakse (vaikimisi: kohaliku konfiguratsiooni nimi) | Ei | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Seo see konfiguratsioon kaugega krüpteeritud salvestusega rdc vault enable [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --machine-secret <id> | Registreeri ilma brauserita portaalis loodud selle ID-ga masinasaladusega; saladus ise tuleb muutujast REDIACC_MACHINE_SECRET, torustatud stdin-ist või peidetud sisestuskupast, mitte kunagi käsurealt | Ei | - | | --api-url <url> | Kontoserveri URL | Ei | - | | --force | Asenda erinev kohalik sisu serveri koopiaga ilma kinnituseta | Ei | - | | --reseal | Pitseeri selle seadme koopia uuesti ja kirjuta see ilma kinnituseta serveris oleva vanema ümbriku peale | Ei | - | | --config-id <id> | Ühenda selle hoidla olemasoleva konfiguratsiooniga uue kirje loomise asemel | Ei | - | | --name <name> | Nimi, mille all konfiguratsioon hoidlas registreeritakse (vaikimisi: kohaliku konfiguratsiooni nimi). Koos valikuga --config-id saab selle nime valitud konfiguratsioon | Ei | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Seo see konfiguratsioon kaugega krüpteeritud salvestusega rdc vault enable [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|--------...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-11161",
     "content": "1. **Kohene pilverändamine**",
-    "body": "Tööajal kloonitakse kohapealsed teenused pilve koos kõigi andmete ja konfiguratsioonidega 100 TB andmeid sünkroniseeritakse 9 minutiga, edastades ainult muutunud osad tänu Rediaccile",
-    "excerpt": "Tööajal kloonitakse kohapealsed teenused pilve koos kõigi andmete ja konfiguratsioonidega 100 TB andmeid sünkroniseeritakse 9 minutiga, edastades ainu...",
+    "body": "Tööajal kloonitakse kohapealsed teenused pilve koos kõigi andmete ja konfiguratsioonidega",
+    "excerpt": "Tööajal kloonitakse kohapealsed teenused pilve koos kõigi andmete ja konfiguratsioonidega",
     "category": "Documentation",
     "page": "/et/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

@@ -8138,8 +8138,8 @@
   {
     "id": "search-25479",
     "content": "14.4 logout",
-    "body": "Kayıtlı abonelik jetonunu temizle rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "Kayıtlı abonelik jetonunu temizle rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "Bu cihazda oturumu kapatır: kayıtlı oturumu siler ve hesap sunucusunda iptal eder rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "Bu cihazda oturumu kapatır: kayıtlı oturumu siler ve hesap sunucusunda iptal eder rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-25489",
     "content": "17.1 enable",
-    "body": "Bu yapılandırmayı uzak şifreli depolamaya bağla rdc vault enable [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --machine-secret <id> | Portalda oluşturulan bu kimliğe ait makine sırrıyla tarayıcısız kayıt ol; sırrın kendisi REDIACC_MACHINE_SECRET, borulanmış stdin veya gizli bir istem üzerinden gelir, asla komut satırından gelmez | Hayır | - | | --api-url <url> | Hesap sunucusu URL'si | Hayır | - | | --force | Farklı olan yerel içeriği onay almadan sunucu kopyasıyla değiştir | Hayır | - | | --reseal | Sunucudaki eski zarfın üzerine bu cihazın kopyasını onay sormadan yeniden mühürleyip yaz | Hayır | - | | --config-id <id> | Yeni kayıt oluşturmak yerine depodaki bu mevcut yapılandırmaya bağlan | Hayır | - | | --name <name> | Yapılandırmanın depoda kaydedileceği ad (varsayılan: yerel yapılandırmanın adı) | Hayır | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Bu yapılandırmayı uzak şifreli depolamaya bağla rdc vault enable [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --machine-secret <id> | Portalda oluşturulan bu kimliğe ait makine sırrıyla tarayıcısız kayıt ol; sırrın kendisi REDIACC_MACHINE_SECRET, borulanmış stdin veya gizli bir istem üzerinden gelir, asla komut satırından gelmez | Hayır | - | | --api-url <url> | Hesap sunucusu URL'si | Hayır | - | | --force | Farklı olan yerel içeriği onay almadan sunucu kopyasıyla değiştir | Hayır | - | | --reseal | Sunucudaki eski zarfın üzerine bu cihazın kopyasını onay sormadan yeniden mühürleyip yaz | Hayır | - | | --config-id <id> | Yeni kayıt oluşturmak yerine depodaki bu mevcut yapılandırmaya bağlan | Hayır | - | | --name <name> | Yapılandırmanın depoda kaydedileceği ad (varsayılan: yerel yapılandırmanın adı). --config-id ile birlikte verilirse o yapılandırma bu adı alır | Hayır | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Bu yapılandırmayı uzak şifreli depolamaya bağla rdc vault enable [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|--------...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-25651",
     "content": "1. **Anında Buluta Geçiş**",
-    "body": "Mesai saatleri sırasında şirket içi hizmetler tüm veriler ve yapılandırmalarla buluta kopyalanır Rediacc sayesinde sadece değişen parçalar aktarılarak 100 TB veri 9 dakikada senkronize edilir",
-    "excerpt": "Mesai saatleri sırasında şirket içi hizmetler tüm veriler ve yapılandırmalarla buluta kopyalanır Rediacc sayesinde sadece değişen parçalar aktarılarak...",
+    "body": "Mesai saatleri sırasında şirket içi hizmetler tüm veriler ve yapılandırmalarla buluta kopyalanır",
+    "excerpt": "Mesai saatleri sırasında şirket içi hizmetler tüm veriler ve yapılandırmalarla buluta kopyalanır",
     "category": "Documentation",
     "page": "/tr/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

@@ -8138,8 +8138,8 @@
   {
     "id": "search-4779",
     "content": "14.4 logout",
-    "body": "Gespeichertes Abonnement-Token löschen rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "Gespeichertes Abonnement-Token löschen rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "Auf diesem Gerät abmelden: die gespeicherte Anmeldung entfernen und auf dem Kontoserver widerrufen rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "Auf diesem Gerät abmelden: die gespeicherte Anmeldung entfernen und auf dem Kontoserver widerrufen rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/de/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-4789",
     "content": "17.1 enable",
-    "body": "Diese Konfiguration mit verschlüsseltem Remote-Speicher verknüpfen rdc vault enable [options] | Option | Beschreibung | Erforderlich | Standard | |------|-------------|----------|---------| | --machine-secret <id> | Headless mit dem im Portal erzeugten Maschinengeheimnis dieser ID anmelden (kein Browser); das Geheimnis selbst kommt aus REDIACC_MACHINE_SECRET, per Pipe aus stdin oder aus einer verdeckten Eingabeaufforderung, nie von der Kommandozeile | Nein | - | | --api-url <url> | Account-Server-URL | Nein | - | | --force | Abweichenden lokalen Inhalt ohne Bestätigung durch die Serverkopie ersetzen | Nein | - | | --reseal | Die Kopie dieses Geräts ohne Rückfrage neu versiegeln und über einen älteren Umschlag auf dem Server schreiben | Nein | - | | --config-id <id> | An diese bestehende Config des Speichers anhängen, statt einen neuen Eintrag anzulegen | Nein | - | | --name <name> | Name, unter dem die Konfiguration im Speicher registriert wird (Standard: der Name der lokalen Konfiguration) | Nein | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Diese Konfiguration mit verschlüsseltem Remote-Speicher verknüpfen rdc vault enable [options] | Option | Beschreibung | Erforderlich | Standard | |------|-------------|----------|---------| | --machine-secret <id> | Headless mit dem im Portal erzeugten Maschinengeheimnis dieser ID anmelden (kein Browser); das Geheimnis selbst kommt aus REDIACC_MACHINE_SECRET, per Pipe aus stdin oder aus einer verdeckten Eingabeaufforderung, nie von der Kommandozeile | Nein | - | | --api-url <url> | Account-Server-URL | Nein | - | | --force | Abweichenden lokalen Inhalt ohne Bestätigung durch die Serverkopie ersetzen | Nein | - | | --reseal | Die Kopie dieses Geräts ohne Rückfrage neu versiegeln und über einen älteren Umschlag auf dem Server schreiben | Nein | - | | --config-id <id> | An diese bestehende Config des Speichers anhängen, statt einen neuen Eintrag anzulegen | Nein | - | | --name <name> | Name, unter dem die Konfiguration im Speicher registriert wird (Standard: der Name der lokalen Konfiguration). Mit --config-id erhält jene Konfiguration diesen Namen | Nein | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Diese Konfiguration mit verschlüsseltem Remote-Speicher verknüpfen rdc vault enable [options] | Option | Beschreibung | Erforderlich | Standard | |---...",
     "category": "Documentation",
     "page": "/de/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-4951",
     "content": "1. **Sofortige Cloud-Migration**",
-    "body": "Während der Bürozeiten werden On-Premise-Dienste mit allen Daten und Konfigurationen in die Cloud geklont. 100 TB Daten werden in 9 Minuten synchronisiert, indem dank Rediacc nur die geänderten Teile übertragen werden",
-    "excerpt": "Während der Bürozeiten werden On-Premise-Dienste mit allen Daten und Konfigurationen in die Cloud geklont. 100 TB Daten werden in 9 Minuten synchronis...",
+    "body": "Während der Bürozeiten werden On-Premise-Dienste mit allen Daten und Konfigurationen in die Cloud geklont.",
+    "excerpt": "Während der Bürozeiten werden On-Premise-Dienste mit allen Daten und Konfigurationen in die Cloud geklont.",
     "category": "Documentation",
     "page": "/de/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

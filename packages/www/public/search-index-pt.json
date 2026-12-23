@@ -8138,8 +8138,8 @@
   {
     "id": "search-21339",
     "content": "14.4 logout",
-    "body": "Apagar token de subscrição armazenado rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "Apagar token de subscrição armazenado rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "Terminar sessão neste dispositivo: remover o início de sessão guardado e revogá-lo no servidor de contas rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "Terminar sessão neste dispositivo: remover o início de sessão guardado e revogá-lo no servidor de contas rdc auth logout <a id=\"cli-local-auth-token\">...",
     "category": "Documentation",
     "page": "/pt/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-21349",
     "content": "17.1 enable",
-    "body": "Ligar esta configuração ao armazenamento encriptado remoto rdc vault enable [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | --machine-secret <id> | Registar sem browser com o segredo de máquina deste id, criado no portal; o segredo vem de REDIACC_MACHINE_SECRET, de stdin em pipe ou de um prompt oculto, nunca da linha de comando | Não | - | | --api-url <url> | URL do servidor de conta | Não | - | | --force | Substituir o conteúdo local divergente pela cópia do servidor sem confirmação | Não | - | | --reseal | Selar de novo a cópia deste dispositivo por cima de um envelope antigo no servidor, sem confirmação | Não | - | | --config-id <id> | Associar a esta configuração existente do armazenamento em vez de criar uma nova entrada | Não | - | | --name <name> | Nome sob o qual a configuração é registada no armazenamento (predefinição: o nome da configuração local) | Não | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Ligar esta configuração ao armazenamento encriptado remoto rdc vault enable [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | --machine-secret <id> | Registar sem browser com o segredo de máquina deste id, criado no portal; o segredo vem de REDIACC_MACHINE_SECRET, de stdin em pipe ou de um prompt oculto, nunca da linha de comando | Não | - | | --api-url <url> | URL do servidor de conta | Não | - | | --force | Substituir o conteúdo local divergente pela cópia do servidor sem confirmação | Não | - | | --reseal | Selar de novo a cópia deste dispositivo por cima de um envelope antigo no servidor, sem confirmação | Não | - | | --config-id <id> | Associar a esta configuração existente do armazenamento em vez de criar uma nova entrada | Não | - | | --name <name> | Nome sob o qual a configuração é registada no armazenamento (predefinição: o nome da configuração local). Com --config-id, é essa configuração que recebe este nome | Não | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Ligar esta configuração ao armazenamento encriptado remoto rdc vault enable [options] | Flag | Descrição | Obrigatório | Predefinição | |------|------...",
     "category": "Documentation",
     "page": "/pt/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-21511",
     "content": "1. **Migração Instantânea para Cloud**",
-    "body": "Durante o horário de escritório, os serviços on-premise são clonados para a cloud com todos os dados e configurações 100 TB de dados são sincronizados em 9 minutos transferindo apenas as partes alteradas graças à Rediacc",
-    "excerpt": "Durante o horário de escritório, os serviços on-premise são clonados para a cloud com todos os dados e configurações 100 TB de dados são sincronizados...",
+    "body": "Durante o horário de escritório, os serviços on-premise são clonados para a cloud com todos os dados e configurações",
+    "excerpt": "Durante o horário de escritório, os serviços on-premise são clonados para a cloud com todos os dados e configurações",
     "category": "Documentation",
     "page": "/pt/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

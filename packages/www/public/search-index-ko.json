@@ -8138,8 +8138,8 @@
   {
     "id": "search-19269",
     "content": "14.4 logout",
-    "body": "저장된 구독 토큰을 지웁니다 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "저장된 구독 토큰을 지웁니다 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "이 기기에서 로그아웃합니다. 저장된 로그인을 지우고 계정 서버에서도 취소합니다 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "이 기기에서 로그아웃합니다. 저장된 로그인을 지우고 계정 서버에서도 취소합니다 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-19279",
     "content": "17.1 enable",
-    "body": "이 설정을 원격 암호화 스토리지에 연결합니다 rdc vault enable [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | --machine-secret <id> | 포털에서 만든 이 ID의 머신 시크릿으로 브라우저 없이 등록합니다. 시크릿 자체는 REDIACC_MACHINE_SECRET, 파이프로 들어온 stdin 또는 숨김 입력 프롬프트에서 읽으며, 명령줄로는 받지 않습니다 | 아니오 | - | | --api-url <url> | 계정 서버 URL | 아니오 | - | | --force | 확인 없이 다른 로컬 내용을 서버 사본으로 교체합니다 | 아니오 | - | | --reseal | 확인 없이 이 기기의 사본을 다시 봉인해 서버의 이전 엔벨로프를 덮어쓰기 | 아니오 | - | | --config-id <id> | 새 항목을 만드는 대신 저장소에 있는 이 기존 설정에 연결합니다 | 아니오 | - | | --name <name> | 스토어에 등록할 설정 이름 (기본값: 로컬 설정 이름) | 아니오 | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "이 설정을 원격 암호화 스토리지에 연결합니다 rdc vault enable [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | --machine-secret <id> | 포털에서 만든 이 ID의 머신 시크릿으로 브라우저 없이 등록합니다. 시크릿 자체는 REDIACC_MACHINE_SECRET, 파이프로 들어온 stdin 또는 숨김 입력 프롬프트에서 읽으며, 명령줄로는 받지 않습니다 | 아니오 | - | | --api-url <url> | 계정 서버 URL | 아니오 | - | | --force | 확인 없이 다른 로컬 내용을 서버 사본으로 교체합니다 | 아니오 | - | | --reseal | 확인 없이 이 기기의 사본을 다시 봉인해 서버의 이전 엔벨로프를 덮어쓰기 | 아니오 | - | | --config-id <id> | 새 항목을 만드는 대신 저장소에 있는 이 기존 설정에 연결합니다 | 아니오 | - | | --name <name> | 스토어에 등록할 설정 이름 (기본값: 로컬 설정 이름). --config-id와 함께 쓰면 해당 설정에 이 이름이 지정됩니다 | 아니오 | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "이 설정을 원격 암호화 스토리지에 연결합니다 rdc vault enable [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | --machine-secret <id> | 포털에서...",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-19441",
     "content": "1. **즉각적인 클라우드 마이그레이션**",
-    "body": "업무 시간 동안 온프레미스 서비스를 모든 데이터와 설정을 포함하여 클라우드로 복제했습니다. Rediacc 덕분에 변경된 부분만 전송하여 100TB 데이터를 9분 만에 동기화했습니다.",
-    "excerpt": "업무 시간 동안 온프레미스 서비스를 모든 데이터와 설정을 포함하여 클라우드로 복제했습니다. Rediacc 덕분에 변경된 부분만 전송하여 100TB 데이터를 9분 만에 동기화했습니다.",
+    "body": "업무 시간 동안 온프레미스 서비스를 모든 데이터와 설정을 포함하여 클라우드로 복제했습니다.",
+    "excerpt": "업무 시간 동안 온프레미스 서비스를 모든 데이터와 설정을 포함하여 클라우드로 복제했습니다.",
     "category": "Documentation",
     "page": "/ko/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

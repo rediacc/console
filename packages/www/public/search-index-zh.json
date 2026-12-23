@@ -8138,8 +8138,8 @@
   {
     "id": "search-27549",
     "content": "14.4 logout",
-    "body": "清除已存储的订阅令牌 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "清除已存储的订阅令牌 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "在此设备上退出登录：删除已保存的登录，并在账户服务器上将其吊销 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "在此设备上退出登录：删除已保存的登录，并在账户服务器上将其吊销 rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-27559",
     "content": "17.1 enable",
-    "body": "将此配置链接到远程加密存储 rdc vault enable [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --machine-secret <id> | 使用在门户中创建的此 ID 的机器密钥进行无浏览器注册；密钥本身从 REDIACC_MACHINE_SECRET、管道传入的 stdin 或隐藏的终端提示读取，绝不从命令行传入 | 否 | - | | --api-url <url> | 账户服务器URL | 否 | - | | --force | 无需确认，直接用服务器副本替换不同的本地内容 | 否 | - | | --reseal | 无需确认，重新封装此设备的副本并覆盖服务器上的旧信封 | 否 | - | | --config-id <id> | 连接到存储中已有的这份配置，而不是新建条目 | 否 | - | | --name <name> | 该配置在存储中登记的名称(默认：本地配置名) | 否 | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "将此配置链接到远程加密存储 rdc vault enable [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --machine-secret <id> | 使用在门户中创建的此 ID 的机器密钥进行无浏览器注册；密钥本身从 REDIACC_MACHINE_SECRET、管道传入的 stdin 或隐藏的终端提示读取，绝不从命令行传入 | 否 | - | | --api-url <url> | 账户服务器URL | 否 | - | | --force | 无需确认，直接用服务器副本替换不同的本地内容 | 否 | - | | --reseal | 无需确认，重新封装此设备的副本并覆盖服务器上的旧信封 | 否 | - | | --config-id <id> | 连接到存储中已有的这份配置，而不是新建条目 | 否 | - | | --name <name> | 该配置在存储中登记的名称(默认：本地配置名)。与 --config-id 一起使用时，该配置将采用此名称 | 否 | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "将此配置链接到远程加密存储 rdc vault enable [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --machine-secret <id> | 使用在门户中创建的此 ID 的机...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-27721",
     "content": "1. **即时云迁移**",
-    "body": "在办公时间，本地服务将克隆到云以及所有数据和配置 借助 Rediacc，通过传输仅更改的部分，100 TB 数据在 9 分钟内同步",
-    "excerpt": "在办公时间，本地服务将克隆到云以及所有数据和配置 借助 Rediacc，通过传输仅更改的部分，100 TB 数据在 9 分钟内同步",
+    "body": "在办公时间，本地服务将克隆到云以及所有数据和配置",
+    "excerpt": "在办公时间，本地服务将克隆到云以及所有数据和配置",
     "category": "Documentation",
     "page": "/zh/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

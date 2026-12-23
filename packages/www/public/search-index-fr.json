@@ -8138,8 +8138,8 @@
   {
     "id": "search-13059",
     "content": "14.4 logout",
-    "body": "Supprimer le jeton d'abonnement stocké rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "Supprimer le jeton d'abonnement stocké rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "Se déconnecter sur cet appareil : supprimer la connexion enregistrée et la révoquer sur le serveur de comptes rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "Se déconnecter sur cet appareil : supprimer la connexion enregistrée et la révoquer sur le serveur de comptes rdc auth logout <a id=\"cli-local-auth-to...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-13069",
     "content": "17.1 enable",
-    "body": "Lier cette configuration au stockage distant chiffré rdc vault enable [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --machine-secret <id> | S'inscrire sans navigateur avec le secret machine de cet identifiant, créé dans le portail ; le secret lui-même vient de REDIACC_MACHINE_SECRET, de stdin en tube ou d'une invite masquée, jamais de la ligne de commande | Non | - | | --api-url <url> | URL du serveur de compte | Non | - | | --force | Remplacer le contenu local différent par la copie du serveur sans confirmation | Non | - | | --reseal | Resceller la copie de cet appareil par-dessus une ancienne enveloppe du serveur, sans confirmation | Non | - | | --config-id <id> | Rattacher à cette configuration existante du stockage au lieu de créer une nouvelle entrée | Non | - | | --name <name> | Nom sous lequel la configuration est enregistrée dans le stockage (par défaut : le nom de la configuration locale) | Non | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Lier cette configuration au stockage distant chiffré rdc vault enable [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --machine-secret <id> | S'inscrire sans navigateur avec le secret machine de cet identifiant, créé dans le portail ; le secret lui-même vient de REDIACC_MACHINE_SECRET, de stdin en tube ou d'une invite masquée, jamais de la ligne de commande | Non | - | | --api-url <url> | URL du serveur de compte | Non | - | | --force | Remplacer le contenu local différent par la copie du serveur sans confirmation | Non | - | | --reseal | Resceller la copie de cet appareil par-dessus une ancienne enveloppe du serveur, sans confirmation | Non | - | | --config-id <id> | Rattacher à cette configuration existante du stockage au lieu de créer une nouvelle entrée | Non | - | | --name <name> | Nom sous lequel la configuration est enregistrée dans le stockage (par défaut : le nom de la configuration locale). Avec --config-id, cette configuration-là reçoit ce nom | Non | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Lier cette configuration au stockage distant chiffré rdc vault enable [options] | Option | Libellé | Requis | Défaut | |------|-------------|---------...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-13231",
     "content": "1. **Migration instantanée vers le cloud**",
-    "body": "Pendant les heures de bureau, les services sur site sont clonés dans le cloud avec toutes les données et configurations 100 To de données sont synchronisés en 9 minutes en transférant uniquement les pièces modifiées grâce à Rediacc",
-    "excerpt": "Pendant les heures de bureau, les services sur site sont clonés dans le cloud avec toutes les données et configurations 100 To de données sont synchro...",
+    "body": "Pendant les heures de bureau, les services sur site sont clonés dans le cloud avec toutes les données et configurations",
+    "excerpt": "Pendant les heures de bureau, les services sur site sont clonés dans le cloud avec toutes les données et configurations",
     "category": "Documentation",
     "page": "/fr/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

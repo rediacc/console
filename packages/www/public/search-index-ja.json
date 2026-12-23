@@ -8138,8 +8138,8 @@
   {
     "id": "search-17199",
     "content": "14.4 logout",
-    "body": "保存されたサブスクリプショントークンを削除する rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "保存されたサブスクリプショントークンを削除する rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "このデバイスでログアウトします。保存されたログインを削除し、アカウントサーバーでも失効させます rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "このデバイスでログアウトします。保存されたログインを削除し、アカウントサーバーでも失効させます rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-17209",
     "content": "17.1 enable",
-    "body": "この設定をリモート暗号化ストレージにリンク rdc vault enable [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --machine-secret <id> | ポータルで作成したこの ID のマシンシークレットでブラウザなしで登録します。シークレット本体は REDIACC_MACHINE_SECRET、パイプ経由の stdin、または非表示のプロンプトから読み取り、コマンドラインからは受け取りません | いいえ | - | | --api-url <url> | アカウントサーバーURL | いいえ | - | | --force | 確認なしでローカルの相違内容をサーバーのコピーで置き換える | いいえ | - | | --reseal | 確認なしで、このデバイスのコピーを再封印してサーバー上の古いエンベロープを置き換える | いいえ | - | | --config-id <id> | 新しいエントリを作らず、ストア内のこの既存の設定に接続する | いいえ | - | | --name <name> | ストアに登録する設定の名前(既定: ローカルの設定名) | いいえ | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "この設定をリモート暗号化ストレージにリンク rdc vault enable [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --machine-secret <id> | ポータルで作成したこの ID のマシンシークレットでブラウザなしで登録します。シークレット本体は REDIACC_MACHINE_SECRET、パイプ経由の stdin、または非表示のプロンプトから読み取り、コマンドラインからは受け取りません | いいえ | - | | --api-url <url> | アカウントサーバーURL | いいえ | - | | --force | 確認なしでローカルの相違内容をサーバーのコピーで置き換える | いいえ | - | | --reseal | 確認なしで、このデバイスのコピーを再封印してサーバー上の古いエンベロープを置き換える | いいえ | - | | --config-id <id> | 新しいエントリを作らず、ストア内のこの既存の設定に接続する | いいえ | - | | --name <name> | ストアに登録する設定の名前(既定: ローカルの設定名)。--config-id と併用すると、指定した設定にこの名前が付きます | いいえ | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "この設定をリモート暗号化ストレージにリンク rdc vault enable [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --machine-secret <id> | ポータルで...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-17371",
     "content": "1. **インスタントクラウド移行**",
-    "body": "営業時間中、オンプレミス サービスは すべてのデータと構成とともにクラウドに複製されます Rediacc のおかげで 変更された部分のみを転送することで、100 TB のデータが 9 分で同期されます",
-    "excerpt": "営業時間中、オンプレミス サービスは すべてのデータと構成とともにクラウドに複製されます Rediacc のおかげで 変更された部分のみを転送することで、100 TB のデータが 9 分で同期されます",
+    "body": "営業時間中、オンプレミス サービスは すべてのデータと構成とともにクラウドに複製されます",
+    "excerpt": "営業時間中、オンプレミス サービスは すべてのデータと構成とともにクラウドに複製されます",
     "category": "Documentation",
     "page": "/ja/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",

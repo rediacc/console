@@ -8138,8 +8138,8 @@
   {
     "id": "search-6849",
     "content": "14.4 logout",
-    "body": "Clear stored subscription token rdc auth logout <a id=\"cli-local-auth-token\"></a>",
-    "excerpt": "Clear stored subscription token rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "body": "Sign out on this device: remove the stored login and revoke it on the account server rdc auth logout <a id=\"cli-local-auth-token\"></a>",
+    "excerpt": "Sign out on this device: remove the stored login and revoke it on the account server rdc auth logout <a id=\"cli-local-auth-token\"></a>",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
     "fragment": "144-logout",
@@ -8258,7 +8258,7 @@
   {
     "id": "search-6859",
     "content": "17.1 enable",
-    "body": "Link this config to remote encrypted storage rdc vault enable [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --machine-secret <id> | Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line | No | - | | --api-url <url> | Account server URL | No | - | | --force | Replace differing local content with the server copy without confirmation | No | - | | --reseal | Re-seal this device's copy over an older envelope on the server without confirmation | No | - | | --config-id <id> | Attach to this existing config of the store instead of creating a new entry | No | - | | --name <name> | Name the config is registered under in the store (default: the local config name) | No | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Link this config to remote encrypted storage rdc vault enable [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --machine-secret <id> | Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line | No | - | | --api-url <url> | Account server URL | No | - | | --force | Replace differing local content with the server copy without confirmation | No | - | | --reseal | Re-seal this device's copy over an older envelope on the server without confirmation | No | - | | --config-id <id> | Attach to this existing config of the store instead of creating a new entry | No | - | | --name <name> | Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name | No | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Link this config to remote encrypted storage rdc vault enable [options] | Flag | Description | Required | Default | |------|-------------|----------|-...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -10123,8 +10123,8 @@
   {
     "id": "search-7021",
     "content": "1. **Instant Cloud Migration**",
-    "body": "During office hours, on-premise services are cloned to the cloud with all data and configurations 100 TB of data is synchronized in 9 minutes by transferring only the changed parts thanks to Rediacc",
-    "excerpt": "During office hours, on-premise services are cloned to the cloud with all data and configurations 100 TB of data is synchronized in 9 minutes by trans...",
+    "body": "During office hours, on-premise services are cloned to the cloud with all data and configurations",
+    "excerpt": "During office hours, on-premise services are cloned to the cloud with all data and configurations",
     "category": "Documentation",
     "page": "/en/docs/dynamic-resource-scaling",
     "fragment": "1-instant-cloud-migration",
