@@ -1,6 +1,7 @@
 /**
  * A turn that goes in circles ends in words (operator ruling of 2026-12-23): after the same call was
- * refused twice, or made three times with any answer, the next step may call no tool. The baseline of
+ * refused twice the next step may call no tool. A call made three times with an answer gets a hint
+ * first, since the work may be going well (scenario W7). The baseline of
  * 2026-12-22 made one refused restore 12 times, a refused read 12 times and one job_wait 11 times.
  */
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
@@ -21,7 +22,11 @@ const USAGE = {
 };
 
 /** A turn whose model makes the calls of `next` for as long as it may, and speaks once it may not. */
-async function turn(next: (step: number) => Call, answer: unknown, obeys = true) {
+async function turn(
+  next: (step: number) => Call,
+  answer: unknown,
+  { obeys = true, words = 'It keeps failing because of X.' } = {}
+) {
   let ran = 0;
   const tools: ToolSet = Object.fromEntries(
     ['restore', 'job_wait', 'read'].map((name) => [
@@ -42,7 +47,7 @@ async function turn(next: (step: number) => Call, answer: unknown, obeys = true)
       const parts = speaks
         ? [
             { type: 'text-start', id: 't' },
-            { type: 'text-delta', id: 't', delta: 'It keeps failing because of X.' },
+            { type: 'text-delta', id: 't', delta: words },
             { type: 'text-end', id: 't' },
           ]
         : [
@@ -75,6 +80,7 @@ async function turn(next: (step: number) => Call, answer: unknown, obeys = true)
 }
 
 const REFUSED = { status: 'refused', code: 'AI_REPEAT_REPLAYED', reason: 'already ran' };
+const NOTE = 'Note from the executor';
 const same =
   (name: string): (() => Call) =>
   () => ({ name, input: { a: 1 } });
@@ -88,14 +94,35 @@ describe('a turn that repeats itself', () => {
     expect(requests.at(-1)?.tools).toEqual(requests[0]?.tools);
   });
 
-  it('reports a job that is still running after waiting three times', async () => {
-    const { ran, text } = await turn(same('job_wait'), {
-      status: 'ok',
-      exitCode: 0,
-      output: 'running',
-    });
-    expect(ran).toBe(3);
-    expect(text).not.toBe('');
+  it('hints after three reads of a running job, and has it reported after four', async () => {
+    const running = { status: 'ok', exitCode: 0, output: 'running' };
+    const { ran, text, requests } = await turn(same('job_wait'), running);
+    expect(ran).toBe(4);
+    expect(text).toBe('It keeps failing because of X.');
+    // The hint comes with the tools still allowed; the order to speak follows it.
+    const notes = requests.map((r) => JSON.stringify(r.prompt).split(NOTE).length - 1);
+    expect(notes).toEqual([0, 0, 0, 1, 2]);
+    expect(requests[3]?.toolChoice).toEqual({ type: 'auto' });
+  });
+
+  it('gives the hint once, and lets a turn that moves on go on', async () => {
+    const onward = (step: number): Call => ({ name: 'read', input: { page: Math.max(3, step) } });
+    const { ran, requests } = await turn(onward, { status: 'ok', exitCode: 0, output: 'x' });
+    expect(ran).toBe(MAX_TOOL_STEPS);
+    expect(JSON.stringify(requests.at(-1)?.prompt).split(NOTE)).toHaveLength(2);
+  });
+
+  it.each([
+    ['a raw tool call', '<|tool_call>call:restore{a:1}<tool_call|>'],
+    ['nothing', ''],
+  ])('says itself why it stopped when the model writes %s', async (_what, words) => {
+    const { text } = await turn(same('restore'), REFUSED, { words });
+    expect(text).toBe('Stopped: the same command was refused twice.');
+  });
+
+  it('keeps the words around a raw tool call', async () => {
+    const words = 'The backup is locked. <|tool_call>call:restore{a:1}<tool_call|>';
+    expect((await turn(same('restore'), REFUSED, { words })).text).toBe('The backup is locked.');
   });
 
   it('counts the input whatever the order of its keys', async () => {
@@ -107,7 +134,7 @@ describe('a turn that repeats itself', () => {
   });
 
   it('ends even when the model calls the tool again regardless', async () => {
-    const { ran } = await turn(same('restore'), REFUSED, false);
+    const { ran } = await turn(same('restore'), REFUSED, { obeys: false });
     expect(ran).toBeLessThanOrEqual(3);
   });
 

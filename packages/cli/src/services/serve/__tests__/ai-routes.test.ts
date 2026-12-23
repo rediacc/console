@@ -638,7 +638,7 @@ describe('POST /v1/ai/chat', () => {
     expect(/Today is \w+ \d{4}-\d{2}-\d{2}, (UTC[^ "\\]*)/.exec(asked)?.[1]).toBe(said);
   });
 
-  it('ends a turn that makes one identical call three times with words', async () => {
+  it('ends a turn that makes one identical call again and again with words', async () => {
     const mock: MockLanguageModelV4 = new MockLanguageModelV4({
       doStream: (options) =>
         Promise.resolve(
@@ -649,8 +649,8 @@ describe('POST /v1/ai/chat', () => {
     });
     const response = await chat(app(withAi('m'), { chat: { createModel: () => mock } }));
     const events = aiEvents(await lines(response));
-    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(3);
-    expect(mock.doStreamCalls).toHaveLength(4);
+    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(4);
+    expect(mock.doStreamCalls).toHaveLength(5);
     expect(events).toContainEqual({ type: 'text_delta', text: 'It is still the same.' });
     expect(events.at(-1)).toMatchObject({ type: 'finish', reason: 'stop' });
   });

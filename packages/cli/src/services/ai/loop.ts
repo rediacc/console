@@ -46,7 +46,7 @@ import { ASK_FORM_RULE } from './form-guidance.js';
 import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
-import { choiceAfter, stopOnRepeat } from './repeat-stop.js';
+import { afterRepeats, repeatStateOf, spokenOf } from './repeat-stop.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
@@ -236,6 +236,9 @@ class TurnFold {
   private failedCalls = 0;
   /** When the model call in flight started: the turn's start, then each step's. */
   private callStartedAt = Date.now();
+  /** Set for a step that has to speak (repeat-stop.ts): its text is held to the step's end and shown through this. */
+  speaks: ((text: string) => string) | null = null;
+  private held = '';
   /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
   private readonly wrote = new Set<true>();
   /** The reply's text so far, for the unverified-facts guard. */
@@ -260,10 +263,11 @@ class TurnFold {
         this.callStartedAt = Date.now();
         break;
       case 'text-start':
-        this.textStart();
+        if (!this.speaks) this.textStart();
         break;
       case 'text-delta':
-        this.textDelta(String(part.text));
+        if (this.speaks) this.held += String(part.text);
+        else this.textDelta(String(part.text));
         break;
       case 'tool-call':
         this.toolCall(part);
@@ -287,6 +291,7 @@ class TurnFold {
         });
         break;
       case 'finish-step':
+        this.release();
         this.steps += 1;
         this.lastStepReason = String((part.finishReason as unknown) ?? '');
         this.modelCall('ok', part);
@@ -333,6 +338,16 @@ class TurnFold {
   thrown(error: unknown): void {
     if (this.failedCalls === 0) this.modelCall('error');
     this.input.emit(errorEvent(error));
+  }
+
+  /** Show what a step that had to speak said, or why the turn stopped. */
+  private release(): void {
+    if (!this.speaks) return;
+    const text = this.speaks(this.held);
+    this.speaks = null;
+    this.held = '';
+    this.textStart();
+    this.textDelta(text);
   }
 
   /** Two text blocks of one turn (before and after a tool step) used to run together mid-sentence. */
@@ -563,10 +578,11 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       messages: prompt.messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       // A turn that goes in circles has to speak (repeat-stop.ts).
-      prepareStep: ({ messages, steps }) => ({
-        messages: clearConsumedToolResults(messages, cleared),
-        ...choiceAfter(steps),
-      }),
+      prepareStep: ({ messages, steps }) => {
+        const state = repeatStateOf(steps);
+        fold.speaks = state === 'speak' ? (text) => spokenOf(text, steps) : null;
+        return afterRepeats(state, clearConsumedToolResults(messages, cleared));
+      },
       tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
       stopWhen: [
         isStepCount(MAX_TOOL_STEPS),
@@ -574,7 +590,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
         stopOnQuestion,
         stopOnGuardQuestion(input.askedByExecutor ?? (() => false)),
         stopOnForm,
-        stopOnRepeat,
+        ({ steps }) => repeatStateOf(steps) === 'end',
       ],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),
