@@ -8,7 +8,10 @@
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_ACCOUNT_EGRESS_HOST,
+  WK_BENCH_ORIGIN,
+} from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const GUID = '11111111-1111-4111-8111-111111111111';
@@ -116,8 +119,13 @@ beforeEach(() => {
   warnMock.mockReset();
   fetchMock.mockReset().mockImplementation(() => Promise.resolve(answers.shift() ?? json({})));
   vi.stubGlobal('fetch', fetchMock);
+  // The proxy Worker hands every container its account server's public address (workers/proxy executorEnv).
+  vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', WK_BENCH_ORIGIN);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 function lastRequest(): { url: URL; init: RequestInit; body: unknown } {
   const call = fetchMock.mock.calls.at(-1) as [string, RequestInit] | undefined;

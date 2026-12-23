@@ -13,6 +13,7 @@
  * than this config's, since which of them renet picks is not the CLI's to know.
  */
 
+import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { ValidationError } from '../../utils/errors.js';
@@ -50,9 +51,30 @@ function originOf(url: string): string | undefined {
 /** The renet function param that holds a session verb to this config's account server (the verb's `--expect-account-server`). */
 const EXPECT_ACCOUNT_SERVER_PARAM = 'expect_account_server';
 
-/** The active config's account-server origin, the one every licence a backup verb presents must name. */
+/** Whether a URL names the host the hosted executor calls its account server on, which exists only inside the container. */
+function isEgressUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === WK_ACCOUNT_EGRESS_HOST;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The active config's PUBLIC account-server origin: the one licences and deployed backup units name, and the only one
+ * that may be compared with them or written to a machine.
+ *
+ * Inside the hosted executor the server URL is the container's internal egress name, so the origin comes from
+ * REDIACC_ACCOUNT_PUBLIC_URL, which the proxy Worker sets from its own ACCOUNT_URL when it starts the container
+ * (workers/proxy/src/org-executor-support.ts `executorEnv`): no request reaches it. The variable counts there only, so
+ * it cannot rename the account server of a computer or a daemon. Unset, or naming the internal host, it answers
+ * undefined and every comparison refuses.
+ */
 export function expectedAccountServerOrigin(): string | undefined {
-  return originOf(getSubscriptionServerUrl());
+  const url = getSubscriptionServerUrl();
+  if (!isEgressUrl(url)) return originOf(url);
+  const publicUrl = process.env.REDIACC_ACCOUNT_PUBLIC_URL?.trim() ?? '';
+  return isEgressUrl(publicUrl) ? undefined : originOf(publicUrl);
 }
 
 /**
@@ -154,9 +176,8 @@ export async function assertBackupStoreUniverse(
   const repositoryGuid = (await configService.getRepository(repoName))?.repositoryGuid;
   if (!repositoryGuid || !GUID_PATTERN.test(repositoryGuid)) return;
 
-  const serverUrl = getSubscriptionServerUrl();
-  // A server URL that does not parse still gates: it matches no licence origin, so any installed licence refuses.
-  const expected = originOf(serverUrl) ?? serverUrl;
+  // A server URL that does not parse, or an executor told no public address, still gates: the raw URL matches no licence origin, so any installed licence refuses.
+  const expected = expectedAccountServerOrigin() ?? getSubscriptionServerUrl();
   const installed = await readInstalledLicenseOrigins(sftp, repositoryGuid);
   if (installed === undefined) {
     throw new ValidationError(

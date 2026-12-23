@@ -181,6 +181,7 @@ describe('the executor environment (B1)', () => {
       REDIACC_REGION: 'eu',
       REDIACC_EXECUTOR_ORG_ID: ORG,
       REDIACC_EXECUTOR_TARGET: executorTarget(env()),
+      REDIACC_ACCOUNT_PUBLIC_URL: ACCOUNT_URL,
     });
     expect(JSON.stringify(vars)).not.toContain(ISSUED);
   });

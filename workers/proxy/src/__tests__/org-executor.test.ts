@@ -69,6 +69,17 @@ describe('start', () => {
     expect(executorEnv({ REGION: '' }, ORG).REDIACC_REGION).toBe('eu');
   });
 
+  it("names the account server's public address from the Worker's own ACCOUNT_URL, and nothing when it has none", () => {
+    // The container calls account.internal; what it compares and writes to a machine is the public address.
+    const url = 'https://bench-eu.example.test';
+    expect(executorEnv({ ACCOUNT_URL: url }, ORG)).toMatchObject({
+      REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
+      REDIACC_ACCOUNT_PUBLIC_URL: url,
+    });
+    expect(executorEnv({}, ORG)).not.toHaveProperty('REDIACC_ACCOUNT_PUBLIC_URL');
+    expect(executorEnv({ ACCOUNT_URL: ' ' }, ORG)).not.toHaveProperty('REDIACC_ACCOUNT_PUBLIC_URL');
+  });
+
   it('names the executor target from REGION and ENVIRONMENT, and hands over the identity key when held', () => {
     expect(executorTarget({ REGION: 'us', ENVIRONMENT: 'edge' })).toBe('us');
     expect(executorTarget({ REGION: 'asia', ENVIRONMENT: 'bench' })).toBe('bench-asia');

@@ -20,6 +20,7 @@ Each level has a distinct owner: this invocation > this shell/CI job > the persi
 |---|---|---|
 | `REDIACC_CONFIG` | Selects the active config name (`--config` flag wins). Default `rediacc`. | `services/config/config-name.ts` |
 | `REDIACC_ACCOUNT_SERVER` | Account-server URL override for this invocation/job. The one connectivity env var. | `services/account/subscription-auth.ts` |
+| `REDIACC_ACCOUNT_PUBLIC_URL` | The public address of the account server a container executor (`rdc serve --mode container`) calls through its internal egress name: licences and deployed backup units are compared with it, and units are written with it. Set by the proxy Worker from its own `ACCOUNT_URL`; read only while `REDIACC_ACCOUNT_SERVER` names the egress host. | `services/backup/backup-store-universe.ts` |
 | `REDIACC_UPDATE_CHANNEL` | Release-channel override (config field `account.updateChannel` is the persisted value). | `services/update/updater.ts`, telemetry |
 | `REDIACC_REGION` | Region label (`eu`, `us`, `asia`) the container executor (`rdc serve --mode container`) puts on its telemetry as `rediacc.region`; set by the proxy Worker in the container env. Unset reports no region. | `services/telemetry/container-telemetry.ts` |
 | `REDIACC_EXECUTOR_TARGET` | The deployed target (`eu`, `bench-eu`, ...) a container executor signs its session offers for; set by the proxy Worker from its `REGION` and `ENVIRONMENT`. Unset is `dev`. | `services/serve/identity.ts` |

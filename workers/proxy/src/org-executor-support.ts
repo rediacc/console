@@ -76,6 +76,8 @@ export interface OrgExecutorEnv {
   EXECUTOR_CAPACITY: DurableObjectNamespace<ExecutorCapacity>;
   /** The account Worker's `ExecutorIssuer`, called only by `recordEgressUnreachable` at the threshold. Without it a report never relocates. */
   ISSUER?: Pick<ExecutorIssuerRpc, 'relocate'>;
+  /** The public address of the account Worker this proxy serves, handed to the executor as REDIACC_ACCOUNT_PUBLIC_URL. */
+  ACCOUNT_URL?: string;
   /** Region label, handed to the executor as REDIACC_REGION; `eu` when unset or empty. */
   REGION?: string;
   /** The deploy environment (`bench`, `edge`, `production`); the reachability drill acts only on `bench` (src/drill.ts). */
@@ -156,22 +158,26 @@ export function executorTarget(env: Pick<OrgExecutorEnv, 'REGION' | 'ENVIRONMENT
 }
 
 /**
- * The environment `rdc serve --mode container` boots with: these five names, and the identity key
- * when the Worker holds one.
+ * The environment `rdc serve --mode container` boots with: these five names, the account server's public
+ * address when the Worker is configured with one, and the identity key when the Worker holds one.
  *
  * REDIACC_TOKEN is the placeholder that authenticates nothing; the egress swaps it for the org's issued token, so no real token ever enters the container. REDIACC_EXECUTOR_TARGET and REDIACC_EXECUTOR_IDENTITY_KEY are what the executor signs its session offers as and with (packages/cli/src/services/serve/identity.ts).
+ *
+ * REDIACC_ACCOUNT_SERVER is where the container CALLS the account server, a name that exists only behind the egress intercept. REDIACC_ACCOUNT_PUBLIC_URL is what it compares licences and deployed backup units with, and writes into units (packages/cli/src/services/backup/backup-store-universe.ts). It is this Worker's own configuration, fixed at the container's start, so no request chooses it.
  */
 export function executorEnv(
-  env: Pick<OrgExecutorEnv, 'REGION' | 'ENVIRONMENT' | 'EXECUTOR_IDENTITY_KEY'>,
+  env: Pick<OrgExecutorEnv, 'ACCOUNT_URL' | 'REGION' | 'ENVIRONMENT' | 'EXECUTOR_IDENTITY_KEY'>,
   orgId: string
 ): Record<string, string> {
   const identityKey = env.EXECUTOR_IDENTITY_KEY?.trim();
+  const publicUrl = env.ACCOUNT_URL?.trim();
   return {
     REDIACC_TOKEN: EXECUTOR_TOKEN_PLACEHOLDER,
     REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
     REDIACC_REGION: env.REGION === undefined || env.REGION === '' ? DEFAULT_REGION : env.REGION,
     REDIACC_EXECUTOR_ORG_ID: orgId,
     REDIACC_EXECUTOR_TARGET: executorTarget(env),
+    ...(publicUrl ? { REDIACC_ACCOUNT_PUBLIC_URL: publicUrl } : {}),
     ...(identityKey ? { REDIACC_EXECUTOR_IDENTITY_KEY: identityKey } : {}),
   };
 }
