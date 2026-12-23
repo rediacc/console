@@ -983,7 +983,6 @@
           "description": "現在の設定に SSH キーを設定する",
           "invalidKey": "ファイルに有効な SSH 秘密キーが含まれていません",
           "keyNotFound": "SSH キーファイルが見つかりません: {{path}}",
-          "optionEmbed": "パスを保存する代わりにキーの内容を設定に埋め込む",
           "optionKey": "SSH 秘密キーファイルのパス",
           "success": "SSH キーを設定しました"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "リポジトリ内のリモートサブディレクトリパス",
     "renetPath": "Rediacc サーバーエージェントのバイナリへのパス (デフォルト: PATH の renet)",
     "repoRef": "リポジトリ ref: 名前、または 名前:タグ、任意で @machine を付加（例: shop、shop:test）",
-    "resetHome": "リポジトリごとのホームオーバーレイをリセットして初期状態にする",
     "searchInField": "{{field}}で検索",
     "searchRepos": "リポジトリ名でフィルター",
     "serverUrl": "アカウントサーバーURL",

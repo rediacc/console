@@ -76,7 +76,6 @@ Each repo has its own SSH key. All repo-level connections (term, VS Code, sync) 
 - **Per-repo TMPDIR**: Isolated temp directory, no shared `/tmp`
 - **Docker access**: Repo's `.envrc` auto-loaded for per-repo Docker socket
 - **VS Code**: Each repo gets its own server installation — multiple repos simultaneously
-- Use `--reset-home` on `rdc term` to clear per-repo home state
 
 ## Terminology
 

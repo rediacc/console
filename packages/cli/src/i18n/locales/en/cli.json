@@ -309,7 +309,6 @@
           "descriptionShort": "Set SSH key for the current config",
           "description": "Set SSH key for the current config",
           "optionKey": "Path to SSH private key file",
-          "optionEmbed": "Embed key content in config instead of storing path",
           "success": "SSH key configured",
           "invalidKey": "File does not contain a valid SSH private key",
           "keyNotFound": "SSH key file not found: {{path}}"
@@ -4760,7 +4759,6 @@
     "remotePath": "Remote subdirectory path within repository",
     "renetPath": "Path to the Rediacc server agent binary (default: renet in PATH)",
     "repoRef": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)",
-    "resetHome": "Reset per-repo home overlay for a fresh start",
     "searchInField": "Search in {{field}}",
     "searchRepos": "Filter repositories by name",
     "serverUrl": "Account server URL",

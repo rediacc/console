@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3860,
-    "sourceCommit": "d3ad0355edcb0e71d542bba9911d100284e3a518"
+    "keyCount": 3858,
+    "sourceCommit": "f881f209c2328af52b2b1334d3b6a7549c72725c"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -867,7 +867,6 @@
     "commands.config.ssh.set.descriptionShort": "bd888824",
     "commands.config.ssh.set.invalidKey": "2b1da4ad",
     "commands.config.ssh.set.keyNotFound": "34114e04",
-    "commands.config.ssh.set.optionEmbed": "dc18e9f7",
     "commands.config.ssh.set.optionKey": "8adae26f",
     "commands.config.ssh.set.success": "f3f53ee6",
     "commands.config.ssh.show.description": "0e4ae98e",
@@ -3817,7 +3816,6 @@
     "options.remotePath": "43ce68ce",
     "options.renetPath": "029796c9",
     "options.repoRef": "c9547a2a",
-    "options.resetHome": "9efb02f8",
     "options.searchInField": "b09508a0",
     "options.searchRepos": "7fac9e62",
     "options.serverUrl": "a3435115",

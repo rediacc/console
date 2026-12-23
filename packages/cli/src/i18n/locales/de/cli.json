@@ -983,7 +983,6 @@
           "description": "SSH-Schlüssel für die aktuelle Konfiguration festlegen",
           "invalidKey": "Die Datei enthält keinen gültigen privaten SSH-Schlüssel",
           "keyNotFound": "SSH-Schlüsseldatei nicht gefunden: {{path}}",
-          "optionEmbed": "Schlüsselinhalt in der Konfiguration einbetten statt Pfad zu speichern",
           "optionKey": "Pfad zur privaten SSH-Schlüsseldatei",
           "success": "SSH-Schlüssel konfiguriert"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "Remote-Unterverzeichnis-Pfad innerhalb des Repository",
     "renetPath": "Pfad zur Binärdatei des Rediacc-Server-Agenten (Standard: renet in PATH)",
     "repoRef": "Repository-Referenz: Name, oder name:tag, optional mit @machine (z. B. shop oder shop:test)",
-    "resetHome": "Per-Repo Home-Overlay für einen Neustart zurücksetzen",
     "searchInField": "Suchen in {{field}}",
     "searchRepos": "Repositories nach Name filtern",
     "serverUrl": "Account-Server-URL",

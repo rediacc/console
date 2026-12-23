@@ -91,7 +91,6 @@ Open a shell on a machine, or inside a repository with its Docker set up.
 
 - `-c, --command <cmd>`: Execute a command instead of interactive shell
 - `--external`: Force launching in external terminal window
-- `--reset-home`: Reset per-repo home overlay for a fresh start
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
@@ -2150,7 +2149,6 @@ Set SSH key for the current config
 **Options:**
 
 - `--key <path>`: Path to SSH private key file
-- `--embed`: Embed key content in config instead of storing path
 
 ### rdc config ssh show
 

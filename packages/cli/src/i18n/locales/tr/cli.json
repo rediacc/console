@@ -983,7 +983,6 @@
           "description": "Geçerli yapılandırma için SSH anahtarını ayarla",
           "invalidKey": "Dosya geçerli bir SSH özel anahtarı içermiyor",
           "keyNotFound": "SSH anahtar dosyası bulunamadı: {{path}}",
-          "optionEmbed": "Yol saklamak yerine anahtar içeriğini yapılandırmaya göm",
           "optionKey": "SSH özel anahtar dosyasının yolu",
           "success": "SSH anahtarı yapılandırıldı"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "Depo içinde uzak alt dizin yolu",
     "renetPath": "Rediacc sunucu ajanı ikili dosyasının yolu (varsayılan: PATH'te renet)",
     "repoRef": "Depo referansı: ad, veya ad:etiket, isteğe bağlı olarak @makine ile (örn. shop veya shop:test)",
-    "resetHome": "Temiz bir başlangıç için repo bazlı home katmanını sıfırla",
     "searchInField": "{{field}} içinde ara",
     "searchRepos": "Depoları ada göre filtreleyin",
     "serverUrl": "Hesap sunucusu URL'si",

@@ -983,7 +983,6 @@
           "description": "Définir la clé SSH pour la configuration actuelle",
           "invalidKey": "Le fichier ne contient pas de clé SSH privée valide",
           "keyNotFound": "Fichier de clé SSH introuvable : {{path}}",
-          "optionEmbed": "Intégrer le contenu de la clé dans la configuration au lieu de stocker le chemin",
           "optionKey": "Chemin vers le fichier de clé SSH privée",
           "success": "Clé SSH configurée"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "Chemin du sous-répertoire distant dans le dépôt",
     "renetPath": "Chemin vers le binaire de l'agent serveur Rediacc (par défaut : renet dans PATH)",
     "repoRef": "Réf de dépôt : nom, ou nom:tag, éventuellement avec @machine (par exemple shop ou shop:test)",
-    "resetHome": "Réinitialiser la couche de répertoire personnel par dépôt pour un nouveau départ",
     "searchInField": "Rechercher dans {{field}}",
     "searchRepos": "Filtrer les dépôts par nom",
     "serverUrl": "URL du serveur de compte",

@@ -57,8 +57,6 @@ export interface TermConnectOptions {
   command?: string;
   /** Force an external terminal window. */
   external?: boolean;
-  /** Clear the per-repo home overlay for a fresh start. */
-  resetHome?: boolean;
 }
 
 /** `export K='v'; ` for each non-secret variable of the connection environment. */
@@ -549,7 +547,6 @@ ${t('help.examples')}
     .argument('<target>', t('options.connectTarget'))
     .option('-c, --command <cmd>', t('options.command'))
     .option('--external', t('options.external'))
-    .option('--reset-home', t('options.resetHome'))
     .action(async (target: string, options: TermConnectOptions) => {
       try {
         await connectTerminal(target, options);

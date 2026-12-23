@@ -983,7 +983,6 @@
           "description": "Määra SSH-võti praeguse konfiguratsiooni jaoks",
           "invalidKey": "Fail ei sisalda kehtivat SSH-privaatvõtit",
           "keyNotFound": "SSH-võtmefaili ei leitud: {{path}}",
-          "optionEmbed": "Manusta võtme sisu konfiguratsiooni tee asemel",
           "optionKey": "Tee SSH-privaatvõtme failini",
           "success": "SSH-võti seadistatud"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "Kaugrepositorioumi alamsektsioon",
     "renetPath": "Tee Rediacci serveriagendi binaarini (vaikimisi: renet PATH-is)",
     "repoRef": "Hoidla viide: nimi, või nimi:silt, valikuliselt koos @machine-ga (nt shop või shop:test)",
-    "resetHome": "Lähtesta repo-spetsiifiline koduülekihte värsket algust",
     "searchInField": "Otsi väljalt {{field}}",
     "searchRepos": "Filtreeri repositooriumeid nime järgi",
     "serverUrl": "Kontoserveri URL",

@@ -77,7 +77,6 @@ export function registerSSHCommands(config: Command, program: Command): void {
     .summary(t('commands.config.ssh.set.descriptionShort'))
     .description(t('commands.config.ssh.set.description'))
     .requiredOption('--key <path>', t('commands.config.ssh.set.optionKey'))
-    .option('--embed', t('commands.config.ssh.set.optionEmbed'))
     .action(async (options) => {
       try {
         const keyPath: string = options.key;

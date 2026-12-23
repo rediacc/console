@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'dec4bb1671a6f8c2';
+export const CLI_CONTRACT_VERSION = 'e1f8c03721146ed4';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "dec4bb1671a6f8c2",
+  "version": "e1f8c03721146ed4",
   "languages": [
     "ar",
     "de",
@@ -7022,17 +7022,6 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.config.ssh.set.optionKey",
           "label": "Path to SSH private key file"
-        },
-        {
-          "flags": "--embed",
-          "long": "embed",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.ssh.set.optionEmbed",
-          "label": "Embed key content in config instead of storing path"
         }
       ],
       "positionals": [],
@@ -21990,17 +21979,6 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.external",
           "label": "Force launching in external terminal window"
-        },
-        {
-          "flags": "--reset-home",
-          "long": "reset-home",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.resetHome",
-          "label": "Reset per-repo home overlay for a fresh start"
         }
       ],
       "positionals": [

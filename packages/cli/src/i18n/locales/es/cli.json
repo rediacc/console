@@ -983,7 +983,6 @@
           "description": "Establecer clave SSH para la configuración actual",
           "invalidKey": "El archivo no contiene una clave SSH privada válida",
           "keyNotFound": "Archivo de clave SSH no encontrado: {{path}}",
-          "optionEmbed": "Incrustar el contenido de la clave en la configuración en lugar de almacenar la ruta",
           "optionKey": "Ruta al archivo de clave SSH privada",
           "success": "Clave SSH configurada"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "Ruta de subdirectorio remoto dentro del repositorio",
     "renetPath": "Ruta al binario del agente de servidor de Rediacc (predeterminado: renet en PATH)",
     "repoRef": "Referencia de repositorio: nombre, o nombre:etiqueta, opcionalmente con @machine (por ejemplo shop o shop:test)",
-    "resetHome": "Restablecer la capa de inicio por repositorio para empezar de nuevo",
     "searchInField": "Buscar en {{field}}",
     "searchRepos": "Filtrar repositorios por nombre",
     "serverUrl": "URL del servidor de cuenta",

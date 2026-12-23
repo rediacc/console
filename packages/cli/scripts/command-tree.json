@@ -5710,12 +5710,6 @@
                   "descriptionKey": "commands.config.ssh.set.optionKey",
                   "mandatory": true,
                   "defaultValue": null
-                },
-                {
-                  "flags": "--embed",
-                  "descriptionKey": "commands.config.ssh.set.optionEmbed",
-                  "mandatory": false,
-                  "defaultValue": null
                 }
               ],
               "arguments": [],
@@ -7082,12 +7076,6 @@
             {
               "flags": "--external",
               "descriptionKey": "options.external",
-              "mandatory": false,
-              "defaultValue": null
-            },
-            {
-              "flags": "--reset-home",
-              "descriptionKey": "options.resetHome",
               "mandatory": false,
               "defaultValue": null
             }

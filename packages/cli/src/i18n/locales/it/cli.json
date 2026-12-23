@@ -983,7 +983,6 @@
           "description": "Imposta la chiave SSH per la configurazione corrente",
           "invalidKey": "Il file non contiene una chiave privata SSH valida",
           "keyNotFound": "File della chiave SSH non trovato: {{path}}",
-          "optionEmbed": "Incorpora il contenuto della chiave nella configurazione invece di memorizzare il percorso",
           "optionKey": "Percorso del file della chiave privata SSH",
           "success": "Chiave SSH configurata"
         },
@@ -4843,7 +4842,6 @@
     "remotePath": "Percorso della sottodirectory remota nel repository",
     "renetPath": "Percorso del binario dell'agente server di Rediacc (predefinito: renet nel PATH)",
     "repoRef": "Riferimento di repository: nome, oppure nome:tag, opzionalmente con @macchina (es. shop oppure shop:test)",
-    "resetHome": "Reimposta l'overlay home per-repo per un avvio pulito",
     "searchInField": "Cerca nel campo {{field}}",
     "searchRepos": "Filtra i repository per nome",
     "serverUrl": "URL del server account",
