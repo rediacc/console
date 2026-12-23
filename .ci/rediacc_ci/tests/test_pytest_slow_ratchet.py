@@ -833,7 +833,9 @@ def test_a_slow_test_with_no_re_time_sample_still_names_its_load_basis(tmp_path,
 # THE CLOCK (2026-12-23): ci:quick read 15 untouched tests over the limit while the board's 65 W held the performance cores at 3.0 of 5.0 GHz.
 
 
-def _clocked_run(path: pathlib.Path, cpu: float, share: object, wall: float = 30.0) -> pathlib.Path:
+def _clocked_run(
+    path: pathlib.Path, cpu: float, share: float | None, wall: float = 30.0
+) -> pathlib.Path:
     junit = _cpu_run(path, cpu, wall)
     wait = quiet.Wait(quiet=False, waited_s=0.0, busy=9.0, limit=2.0)
     quiet.write_load(junit, 9.0, 2.0, wait, share)
