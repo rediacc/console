@@ -5,6 +5,7 @@
  */
 
 import path from 'node:path';
+import { WK_RUNTIME_DIR } from '@rediacc/shared/config/well-known.generated';
 import { parse } from 'yaml';
 import type { AcceptanceCheck } from './accept.js';
 import { slug, uniqueNames } from './names.js';
@@ -414,7 +415,7 @@ class Rewriter {
 }
 
 /** The repository's own secrets directory as a compose file writes it (docs: repositories-secrets). */
-const SECRETS_DIR = '/var/run/rediacc/net-${REDIACC_NETWORK_ID}/secrets/';
+const SECRETS_DIR = `${WK_RUNTIME_DIR}/net-\${REDIACC_NETWORK_ID}/secrets/`;
 
 /** The socket of the repository's own Docker daemon, the one socket a repository may mount. */
 const OWN_SOCKET = '${DOCKER_SOCKET}';

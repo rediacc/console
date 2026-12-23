@@ -168,7 +168,7 @@
         "block_rebase_over_foreign_dirt": 393,
         "block_renet_untested_push": 440,
         "block_review_file_shell_write": 1756,
-        "block_roundlog_truncate": 2093,
+        "block_roundlog_truncate": 2162,
         "block_second_branch": 204,
         "block_second_open_pr": 541,
         "block_self_matching_pgrep": 266,

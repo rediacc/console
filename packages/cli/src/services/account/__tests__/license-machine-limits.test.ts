@@ -3,6 +3,7 @@
  * holds as proof of a renewal, prints the notice of a renewal that went over the machine limit, and answers a machine
  * past the monthly limit of different machines from the refusal's details.
  */
+import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -79,7 +80,7 @@ const MONTHLY_DETAILS = {
   perLicense: 5,
   licenses: 2,
   resetsAt: '2027-02-01T00:00:00.000Z',
-  addLicensesUrl: 'https://www.rediacc.com/account/subscription',
+  addLicensesUrl: `${WK_SITE_ORIGIN}/account/subscription`,
 };
 
 describe('the batch and the licence the machine holds', () => {

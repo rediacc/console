@@ -18,27 +18,35 @@ function run(script: string, stdin: string) {
 }
 
 describe('mldsa-pubkey script', () => {
-  it('prints the public key of a seed, also through a symlink in a path with a space', async () => {
-    const seed = generateMldsaSeed();
-    const expected = (await importMldsaSeed(seed)).publicKeyBase64;
-    const direct = run(SCRIPT, seed);
-    expect(direct.status).toBe(0);
-    expect(direct.stdout.trim()).toBe(expected);
-    const dir = mkdtempSync(path.join(tmpdir(), 'mldsa pubkey '));
-    const link = path.join(dir, 'link.ts');
-    symlinkSync(SCRIPT, link);
-    const linked = run(link, seed);
-    expect(linked.status).toBe(0);
-    expect(linked.stdout.trim()).toBe(expected);
-  }, SCRIPT_RUNS_MS);
+  it(
+    'prints the public key of a seed, also through a symlink in a path with a space',
+    async () => {
+      const seed = generateMldsaSeed();
+      const expected = (await importMldsaSeed(seed)).publicKeyBase64;
+      const direct = run(SCRIPT, seed);
+      expect(direct.status).toBe(0);
+      expect(direct.stdout.trim()).toBe(expected);
+      const dir = mkdtempSync(path.join(tmpdir(), 'mldsa pubkey '));
+      const link = path.join(dir, 'link.ts');
+      symlinkSync(SCRIPT, link);
+      const linked = run(link, seed);
+      expect(linked.status).toBe(0);
+      expect(linked.stdout.trim()).toBe(expected);
+    },
+    SCRIPT_RUNS_MS
+  );
 
-  it('exits 2 on an empty or invalid seed and never echoes the input', () => {
-    const empty = run(SCRIPT, '');
-    expect(empty.status).toBe(2);
-    expect(empty.stdout).toBe('');
-    const bad = run(SCRIPT, 'c2VjcmV0LXNlZWQtdmFsdWU=');
-    expect(bad.status).toBe(2);
-    expect(bad.stdout).toBe('');
-    expect(bad.stderr).not.toContain('c2VjcmV0LXNlZWQtdmFsdWU=');
-  }, SCRIPT_RUNS_MS);
+  it(
+    'exits 2 on an empty or invalid seed and never echoes the input',
+    () => {
+      const empty = run(SCRIPT, '');
+      expect(empty.status).toBe(2);
+      expect(empty.stdout).toBe('');
+      const bad = run(SCRIPT, 'c2VjcmV0LXNlZWQtdmFsdWU=');
+      expect(bad.status).toBe(2);
+      expect(bad.stdout).toBe('');
+      expect(bad.stderr).not.toContain('c2VjcmV0LXNlZWQtdmFsdWU=');
+    },
+    SCRIPT_RUNS_MS
+  );
 });

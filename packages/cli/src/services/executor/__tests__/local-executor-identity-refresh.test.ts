@@ -4,6 +4,7 @@
  * server left six commit images on a test machine that no config recorded.
  */
 
+import { WK_ACCOUNT_DEV_PORT } from '@rediacc/shared/config/well-known.generated';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { state, mockExecStreaming, mockRefresh, mockWarn } = vi.hoisted(() => {
@@ -108,7 +109,7 @@ vi.mock('../../core/audit.js', () => ({ auditService: { recordOperation: vi.fn()
 
 const { localExecutorService } = await import('../local-executor.js');
 
-const REFUSAL = "skipped: issued by http://localhost:4800, not this config's account server";
+const REFUSAL = `skipped: issued by http://localhost:${WK_ACCOUNT_DEV_PORT}, not this config's account server`;
 
 function commit() {
   return localExecutorService.execute({

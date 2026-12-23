@@ -8,6 +8,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import protected as P
+from rediacc_ci.well_known import BENCH_ORIGIN, DATASTORE_PATH
 
 NOON = datetime.datetime(2026, 12, 22, 11, 0, tzinfo=datetime.UTC)
 NIGHT = datetime.datetime(2026, 12, 22, 2, 0, tzinfo=datetime.UTC)  # 03:00 in Berlin
@@ -25,7 +26,7 @@ ONE = "rdc machine restart-services hostinger --repo gitlab"
         ["repo", "exec", "%s:pre-cve@hostinger", "--", "id"],
         ["repo", "backup", "%s", "-m", "hostinger"],
         ["machine", "restart-services", "hostinger", "--repo", "%s"],
-        ["term", "connect", "hostinger", "-c", "ls /mnt/rediacc/mounts/%s"],
+        ["term", "connect", "hostinger", "-c", "ls " + DATASTORE_PATH + "/mounts/%s"],
     ],
 )
 def test_a_protected_repository_is_refused_at_any_hour(shape, repo, now):
@@ -74,7 +75,7 @@ def test_control_what_touches_neither_runs_at_noon():
         [*RDC, "machine", "status", "hostinger", "-o", "json"],
         [*RDC, "repo", "fork", "gr11@hostinger", "--tag", "t"],
         [*RDC, "machine", "restart-services", "hostinger", "--repo", "gitlab"],
-        ["curl", "https://bench-eu.rediacc.cloud/health", "--config", "eu-bench"],
+        ["curl", BENCH_ORIGIN + "/health", "--config", "eu-bench"],
         ["./rdc.sh", "--config", "dev", "machine", "restart-services", "hd12", "--include-docker"],
         ["./rdc.sh", "--config", "dev", "repo", "fork", "mail@hd12"],
     ):

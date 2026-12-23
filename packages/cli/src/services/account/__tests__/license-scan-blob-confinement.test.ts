@@ -7,9 +7,11 @@
  * job writes, and not onto the machine as the licence to install (that is the server's new one). The reads run for real
  * here, through a fake executor and a fake connection, so the blob takes the path renet's answer takes.
  */
+
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const executeMock = vi.hoisted(() => vi.fn());
@@ -198,7 +200,7 @@ describe("the scan's currentLicense stays between renet and the account server",
     expect(Object.keys(scanCall?.[0].commandKind.args)).toEqual(['datastore']);
     // The licence is read as root over the held connection, on every attached datastore.
     expect(execMock.mock.calls.map(([command]) => command)).toContain(
-      "sudo -n 'renet' repository license-scan --datastore '/mnt/rediacc' --all-datastores --with-license --output json"
+      `sudo -n 'renet' repository license-scan --datastore '${WK_DATASTORE_PATH}' --all-datastores --with-license --output json`
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, request] = fetchMock.mock.calls[0];
@@ -367,7 +369,7 @@ describe("the scan's currentLicense stays between renet and the account server",
         {
           functionName: 'license-scan',
           machineName: 'hostinger',
-          commandKind: { name: 'license-scan', args: { datastore: '/mnt/rediacc' } },
+          commandKind: { name: 'license-scan', args: { datastore: WK_DATASTORE_PATH } },
           captureOutput: true,
         },
         []

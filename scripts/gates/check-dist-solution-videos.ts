@@ -1,4 +1,9 @@
 #!/usr/bin/env tsx
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
 /**
  * No BUILT www page may point a solution video at the site itself.
  *
@@ -29,11 +34,7 @@
  * slow: true
  * ---- end gate ----
  */
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import process from 'node:process';
+import { WK_MEDIA_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
@@ -78,7 +79,7 @@ function controls(): ControlCase[] {
     ],
     [
       'SILENT: the CDN form is the correct one and counts toward the vacuity floor',
-      '<video src="https://media.rediacc.com/videos/solutions/en/home.mp4">',
+      `<video src="${WK_MEDIA_ORIGIN}/videos/solutions/en/home.mp4">`,
       '',
       true,
     ],
@@ -109,7 +110,7 @@ function controls(): ControlCase[] {
  */
 function distControls(): ControlCase[] {
   if (process.env.SOLUTION_VIDEOS_DIST !== undefined) return [];
-  const good = '<video src="https://media.rediacc.com/videos/solutions/en/home.mp4">';
+  const good = `<video src="${WK_MEDIA_ORIGIN}/videos/solutions/en/home.mp4">`;
   const run = (html: string, opts: { pages?: number; shipFile?: boolean } = {}) => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'solution-videos-dist-'));
     try {
@@ -203,7 +204,7 @@ function main(): void {
     what: 'site-relative solution-video reference(s) in the build',
     limit: 40,
     remedy: [
-      '\nA production page must name the CDN (media.rediacc.com/videos/solutions/...). The',
+      `\nA production page must name the CDN (${WK_MEDIA_ORIGIN}/videos/solutions/...). The`,
       'site-relative path exists only under `astro dev` (packages/www/src/utils/solution-video.ts,',
       'growthServes). Delete any copy in packages/www/public under assets/videos/solutions and rebuild.',
     ],

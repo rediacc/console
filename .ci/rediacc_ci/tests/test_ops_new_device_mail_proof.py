@@ -15,6 +15,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.ops import login_bench
 from rediacc_ci.ops import new_device_mail_proof as ndm
+from rediacc_ci.well_known import SITE_ORIGIN
 
 EMAIL = "member@bench.example"
 PASSWORD = "member-password-value"  # nosec - fixture
@@ -111,7 +112,11 @@ def _notice_block() -> str:
         ),
         ("html-footer-links", ">Help</a>", ">Support</a>"),
         ("html-footer-links", "/account/settings/notifications", "/account/settings"),
-        ("html-footer-links", 'href="https://www.rediacc.com', 'href="http://www.rediacc.com'),
+        (
+            "html-footer-links",
+            'href="' + SITE_ORIGIN,
+            'href="' + SITE_ORIGIN.replace("https:", "http:"),
+        ),
     ],
 )
 def test_an_html_clause_fails_alone(clause: str, old: str, new: str) -> None:
