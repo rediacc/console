@@ -307,6 +307,27 @@ describe('a target this turn created (control)', () => {
     expect(runs.map((r) => r.prepared.entry.pathKey)).toEqual(['repo fork', 'repo up']);
   });
 
+  it('a page that was only open names no fork to delete; an attached fork is named', async () => {
+    const sent = (data: object) => said([`Delete it.\n${JSON.stringify(data)}`]);
+    const open = recorder();
+    const asked = await runAiTool(
+      contextOf(open.run, sent({ page: '/account/console/repos/shop:a' })),
+      spec('repo_delete'),
+      { ref: 'shop:a' },
+      nextCall()
+    );
+    expect(asked).toMatchObject({ status: 'refused' });
+    expect(open.runs).toHaveLength(0);
+    const chip = { kind: 'repo', ref: { repo: 'shop:a', machine: 'm1' }, page: '/x' };
+    const named = await runAiTool(
+      contextOf(recorder().run, sent({ context: chip, contexts: [chip] })),
+      spec('repo_delete'),
+      { ref: 'shop:a' },
+      nextCall()
+    );
+    expect((named as { code?: string }).code ?? '').not.toMatch(/^AI_TARGET_/);
+  });
+
   describe('a name a call creates', () => {
     const restore = (as: string) => ({
       'artifact-ref': 'shop@m1',

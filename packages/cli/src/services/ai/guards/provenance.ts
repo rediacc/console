@@ -29,6 +29,7 @@ import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resol
 import { flattenRepositories } from '../../config/resource-state.js';
 import { normalisedRef, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
+import { wordsOf } from './said-words.js';
 
 /** The code of a call whose target the user has not named; nothing ran. */
 export const AI_TARGET_NOT_NAMED = 'AI_TARGET_NOT_NAMED';
@@ -210,7 +211,7 @@ function otherTargetOf(call: GuardCall): { name: string; kind: string; all: stri
 function provenanceCheck(call: GuardCall): GuardStop | null {
   const { facts } = call;
   if (facts.turnId === null || call.risk === 'safe') return null;
-  const words = [...facts.userTexts, ...facts.answers];
+  const words = [...facts.userTexts.map(wordsOf), ...facts.answers];
   const repo = call.target.repo?.name;
   if (repo !== undefined) return repoStop(call, repo, words);
   const other = otherTargetOf(call);
