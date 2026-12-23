@@ -24,8 +24,8 @@
 # (peer-range, engine-floor) or an expiry at most 30 days out. Minor holds
 # are outside the clock.
 
-# @types/node major must match Node engine version (24.x)
-@types/node  # BLOCKER: v25+ targets Node 25 APIs; our engines field and CI runners are on Node 24
+# @types/node major must match the Node engine floor of the root and its workspaces (24.x)
+@types/node  # BLOCKER: v25+ describes Node 25 APIs, while the root and packages/cli still support Node 24.15 (engines.node); private/account and private/ai-lab require Node 26 and are already on the 26 line
 
 
 i18next  # BLOCKER: the 27.x major changes the runtime API under three i18n trees (packages/www, packages/cli, private/account/web) and their 13 locales; it moves as its own change, run against the i18n gates and a live portal session

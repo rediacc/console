@@ -34,6 +34,17 @@
       "pinVersion": "*"
     },
     {
+      "label": "Pin @types/node to the Node 26 line where Node 26 is required",
+      "packages": [
+        "@rediacc/account",
+        "@rediacc/ai-lab"
+      ],
+      "dependencies": [
+        "@types/node"
+      ],
+      "pinVersion": "^26.6.12"
+    },
+    {
       "label": "Pin @types/node to latest",
       "packages": [
         "**"
