@@ -90,7 +90,7 @@ class Context:
         return value
 
     def token(self, name: str) -> str:
-        """The token whose file the env names (`executor`, `enroll` or `other`)."""
+        """The token whose file the env names: `caller` (a person of the stack's org, with the login scopes; what an `rdc` call carries), `executor` (the daemon's own, for a second `rdc serve`), `enroll`, or `other` (a caller of another org)."""
         return self.secret("ONPREM_%s_TOKEN_FILE" % name.upper())
 
     def remember(self, value: str) -> None:

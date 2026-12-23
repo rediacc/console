@@ -8,12 +8,13 @@
 
   1. RustFS, the config blob store, in its own container (`rediacc-onprem-rustfs`) on host port 9100 when free, else a free port (`--rustfs-port N` fixes it, and a busy fixed port is refused naming its holder; `ONPREM_RUSTFS_PORT` carries the choice). A RustFS that already answers on the chosen port is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
   2. The account server on the ON-PREMISE entry, as the `rediacc-server-onprem:dev` image (default; `rediacc_ci.ops.build_server onprem` builds it) or from source with `--from-source` (`tsx src/entry/on-premise.ts`, for fast iteration), with `TEST_MODE` on. The on-premise route factory mounts the `/test/*` seams under TEST_MODE (`private/account/src/routes/test-mount.ts`), so step 3 seeds the on-premise entry itself; `--entry node --from-source` runs the full-route entry (`src/entry/node.ts`) instead, for comparing the two. Seeding against a server that 404s a seam (an image built before the seams were mounted) is refused naming the seam.
-  3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store`, which makes a store with one org-level config (an agent grant is cut with the policy key of the org-level config, so a store without one refuses every grant) and returns the machine secret that enrolls a headless host (D46). Three tokens come out: the daemon's own `proxy:exec` token, an enrolment token, and the `proxy:exec` token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
+  3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store`, which makes a store with one org-level config (an agent grant is cut with the policy key of the org-level config, so a store without one refuses every grant) and returns the machine secret that enrolls a headless host (D46). Four tokens come out: the daemon's own, with the scopes the hosted issuer mints (`EXECUTOR_TOKEN_SCOPES`, read from the account server's source); the CALLER's, which stands for a person and carries the login base scopes, so it can ask for a licence, plus `proxy:exec` to speak to the daemon; an enrolment token; and the caller's token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
+     The licence chain comes next (`testrun/onprem_license.py`). The stack signs with an Ed25519 pair it made at step 2, asks the bench for a one-day delegation certificate for it, judges the answer by renet's rules, and drops it into the running server's inbox. It waits until here because applying it moves the first org's subscription to the certificate's id, which another seeding would undo. An unmodified release renet then accepts the licences of the stack's own org and refuses those of the second one. The private half exists in the environment of the account server only, never in a file. A bench that does not answer or refuses fails the run by name. `--entry node` has no certificate loader, so that stack says it signs no licence renet accepts and names `ONPREM_LICENCE_CERT_ID=none`.
   4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` uses the bridge and the first worker of the ops fleet, reached with the fleet's own login and staging key. A fleet that already runs is used as it is; only when one of the two is absent does `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) start it, and only the VMs that were absent are recorded.
   5. The daemon's config: a named local config enrolled with `rdc vault enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), then the stack's machine and its SSH key added to it. The key travels into the store, so that call names `--allow-stored-key`: without it the CLI refuses the push with exit 2.
   6. `rdc serve --mode daemon` on 127.0.0.1 (Design 9) with the executor token, answering `/v1/server-info` as `daemon`.
 
-`.onprem/stack.env` names every URL, port, file and config name a suite needs, one `KEY=value` per line. It carries no secret: tokens are files under `.onprem/` (mode 0600) and the env file names the paths.
+`.onprem/stack.env` names every URL, port, file and config name a suite needs, one `KEY=value` per line. It carries no secret: tokens are files under `.onprem/` (mode 0600) and the env file names the paths. `down` and a failed `up` delete every one of them: the tokens, the machine's key pair and the certificate.
 
 EVERY START IS UNDONE ON FAILURE. A step that raises tears down everything recorded so far (process groups by `killpg`, containers by `docker rm -f`, RustFS by `docker compose stop`) and the failure exits 1; `down` does the same from the state file, so a run killed halfway is still cleaned by the next `down`. A VM is stopped only when this stack started it: it was absent when `up` read the fleet, and its libvirt domain uuid is still the one recorded then. The whole-fleet `ops down` is never run (2026-12-22: it destroyed six VMs another run was working on). `up` over a state file that still records resources refuses and names `down`, and a port that already answers is refused before anything starts, as `start_account` refuses it.
 """
@@ -26,6 +27,7 @@ import http.client
 import json
 import os
 import pathlib
+import re
 import secrets
 import shutil
 import signal
@@ -35,13 +37,14 @@ import subprocess
 import sys
 import time
 import urllib.parse
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import account, account_lifecycle, resource_lock
 from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
 from rediacc_ci.drills import vm_ssh, wire
-from rediacc_ci.testrun import start_account
+from rediacc_ci.testrun import onprem_license, start_account
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
@@ -73,8 +76,17 @@ VM_ABSENT = "not found"
 LOG_TAIL = 600
 EMAIL = "onprem-stack@rediacc.io"
 OTHER_EMAIL = "onprem-other-org@rediacc.io"
-# An executor refuses a write it cannot record, so its token carries the audit scope beside proxy:exec.
-EXECUTOR_SCOPES = ["proxy:exec", "audit:write"]
+# Where the account server keeps the scopes of an executor's token and of a person's login; the stack reads them there instead of keeping a copy.
+EXECUTOR_SCOPES_SOURCE = "private/account/src/services/executor-issuer.service.ts"
+LOGIN_SCOPES_SOURCE = "packages/shared/src/subscription/login-scopes.ts"
+# What a caller needs beyond its login to be served by an executor.
+PROXY_SCOPE = "proxy:exec"
+QUOTED = re.compile(r"'([^']+)'")
+LINE_COMMENT = re.compile(r"//[^\n]*")
+# The certificate folder under the state directory, and the same folder inside the image's container.
+LICENCE_DIR = "licence"
+CONTAINER_LICENCE_DIR = "/data/" + LICENCE_DIR
+INBOX_TRIES = 30
 ENTRIES = ("on-premise", "node")
 MACHINE_KINDS = ("container", "vm")
 HEALTH_TRIES = 60
@@ -88,6 +100,33 @@ USAGE = (
 
 class StackError(Exception):
     """The stack cannot be brought up or down; the message names why."""
+
+
+@dataclasses.dataclass(frozen=True)
+class TokenScopes:
+    executor: list[str]
+    caller: list[str]
+
+
+@dataclasses.dataclass(frozen=True)
+class Chain:
+    """What the licence chain needs before anything starts: the bench credentials and the production public key."""
+
+    credentials: onprem_license.Credentials
+    production_key: str
+
+
+def scopes_of(root: pathlib.Path, source: str, name: str) -> list[str]:
+    """The scope literals of the exported constant `name` of a TypeScript source; an unreadable file or an empty list is refused, never read as "no scopes"."""
+    try:
+        text = (root / source).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise StackError("%s cannot be read: %s" % (source, exc.strerror or exc)) from None
+    found = re.search(r"export const %s\b[^=]*=(.*?);" % name, text, re.DOTALL)
+    scopes = QUOTED.findall(LINE_COMMENT.sub("", found.group(1))) if found else []
+    if not scopes:
+        raise StackError("%s names no scopes in %s" % (source, name))
+    return scopes
 
 
 @dataclasses.dataclass
@@ -138,6 +177,11 @@ class Layout:
     @property
     def ssh_key(self) -> pathlib.Path:
         return self.dir / "machine_key"
+
+    @property
+    def licence_dir(self) -> pathlib.Path:
+        """The delegation certificate and the account server's inbox for it."""
+        return self.dir / LICENCE_DIR
 
     def token_file(self, name: str) -> pathlib.Path:
         return self.dir / ("%s.token" % name)
@@ -443,15 +487,34 @@ class Runtime:
         )
 
     def keys(self) -> dict[str, str]:
+        """Fresh pairs for every stack, never the ambient `ACCOUNT_ED25519_*` one: a run started under a profile that binds the production pair must not sign with it."""
         try:
-            return start_account.server_keys()
-        except start_account.LegError as exc:
+            return start_account.generate_keys()
+        except (start_account.LegError, OSError) as exc:
             raise StackError(str(exc)) from None
+
+    def token_scopes(self, root: pathlib.Path) -> TokenScopes:
+        executor = scopes_of(root, EXECUTOR_SCOPES_SOURCE, "EXECUTOR_TOKEN_SCOPES")
+        login = scopes_of(root, LOGIN_SCOPES_SOURCE, "LOGIN_BASE_SCOPES")
+        audit = scopes_of(root, LOGIN_SCOPES_SOURCE, "LOGIN_AUDIT_SCOPE")
+        return TokenScopes(executor, [PROXY_SCOPE, *login, *audit])
+
+    def licence_credentials(self) -> onprem_license.Credentials:
+        return onprem_license.read_credentials()
+
+    def production_key(self, root: pathlib.Path) -> str:
+        return onprem_license.production_key(root)
+
+    def bench_post(self, path: str, body: dict, bearer: str) -> onprem_license.Answer:
+        return onprem_license.bench_post(path, body, bearer)
+
+    def signature_holds(self, public_key: str, payload: str, signature: str) -> bool:
+        return onprem_license.signature_holds(public_key, payload, signature)
 
 
 @dataclasses.dataclass
 class Seeded:
-    """What seeding produced: the three tokens, and the machine secret that enrolls the daemon's host."""
+    """What seeding produced: the tokens the stack itself uses, and the machine secret that enrolls the daemon's host."""
 
     executor: str
     enroll: str
@@ -465,6 +528,9 @@ class Stack:
         self.layout = layout
         self.rt = runtime or Runtime()
         self.portal = 0
+        # Set by `up` on the on-premise entry; None is a server with no licence chain.
+        self.chain: Chain | None = None
+        self.signing_key = ""
         self.state: dict[str, list] = {"groups": [], "containers": [], "compose": [], "vms": []}
 
     # ── state file ──────────────────────────────────────────────────────────
@@ -542,12 +608,31 @@ class Stack:
                 failures.append("compose %s: %s" % (" ".join(services), done.stderr.strip()))
                 left_compose.insert(0, services)
         left_vms = self.stop_vms(failures)
+        # Last, and whatever else failed: a piece that did not stop keeps no key on disk.
+        failures.extend(self.delete_key_files())
         self.state["groups"], self.state["containers"], self.state["compose"] = (
             left_groups,
             left_containers,
             left_compose,
         )
         self.state["vms"] = left_vms
+        return failures
+
+    def delete_key_files(self) -> list[str]:
+        """Delete the tokens, the machine's key pair and the certificate folder; the failures, one per path."""
+        failures: list[str] = []
+        key = self.layout.ssh_key
+        for path in (*self.layout.dir.glob("*.token"), key, key.with_name(key.name + ".pub")):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError as exc:
+                failures.append("key file %s: %s" % (path, exc))
+        try:
+            shutil.rmtree(self.layout.licence_dir)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            failures.append("certificate folder %s: %s" % (self.layout.licence_dir, exc))
         return failures
 
     def stop_vms(self, failures: list[str]) -> list[dict]:
@@ -596,7 +681,8 @@ class Stack:
 
     def down(self) -> int:
         had = self.load()
-        failures = self.teardown() if had else []
+        # Without a state file there is nothing to stop, but a run killed early may have left a key.
+        failures = self.teardown()
         self.forget_or_keep(failures)
         if failures:
             for line in failures:
@@ -641,6 +727,14 @@ class Stack:
                     ),
                 )
             )
+        if opts.entry == "on-premise":
+            # Read before anything starts: a stack that cannot have a licence chain is refused at once.
+            try:
+                self.chain = Chain(
+                    self.rt.licence_credentials(), self.rt.production_key(self.layout.root)
+                )
+            except onprem_license.LicenceError as exc:
+                raise StackError(str(exc)) from None
         self.layout.dir.mkdir(parents=True, exist_ok=True)
         try:
             env = self.start_all(opts)
@@ -658,6 +752,7 @@ class Stack:
         self.start_rustfs(opts)
         account_url = self.start_account(opts)
         seeded = self.seed(opts)
+        licence = self.install_certificate(opts)
         machine = self.start_machine(opts)
         self.enroll(account_url, seeded, machine)
         daemon_url = self.start_daemon(opts, account_url, seeded.executor)
@@ -680,6 +775,7 @@ class Stack:
             "ONPREM_OTHER_EMAIL": OTHER_EMAIL,
             "ONPREM_EXECUTOR_TOKEN_FILE": str(self.layout.token_file("executor")),
             "ONPREM_ENROLL_TOKEN_FILE": str(self.layout.token_file("enroll")),
+            "ONPREM_CALLER_TOKEN_FILE": str(self.layout.token_file("caller")),
             "ONPREM_OTHER_TOKEN_FILE": str(self.layout.token_file("other")),
             "ONPREM_MACHINE_SECRET_ID": seeded.machine_secret_id,
             "ONPREM_MACHINE_SECRET_FILE": str(self.layout.token_file("machine-secret")),
@@ -687,6 +783,7 @@ class Stack:
             "ONPREM_STATE_FILE": str(self.layout.state_file),
             "ONPREM_MACHINES": opts.machines,
             "ONPREM_MACHINE_NAME": MACHINE_NAME,
+            **licence,
             **machine,
         }
 
@@ -699,6 +796,7 @@ class Stack:
 
     def account_env(self, opts: Options) -> dict[str, str]:
         keys = self.rt.keys()
+        self.signing_key = keys["edPub"]
         for stale in self.layout.dir.glob("account.db*"):
             stale.unlink()
         env = {
@@ -729,6 +827,14 @@ class Stack:
         }
         if opts.entry == "on-premise":
             env["ON_PREMISE_MODE"] = "true"
+        if self.chain is not None:
+            # The key the server checks a certificate against, and where it keeps the one in force; its inbox is the folder beside that file.
+            env["UPSTREAM_PUBLIC_KEY"] = self.chain.production_key
+            env["DELEGATION_CERT_PATH"] = str(self.layout.licence_dir / onprem_license.CERT_NAME)
+            # A folder an earlier run left would answer for this one: its `applied.json` reads as this certificate's.
+            with contextlib.suppress(FileNotFoundError):
+                shutil.rmtree(self.layout.licence_dir)
+            onprem_license.make_inbox(self.layout.licence_dir)
         return env
 
     def start_account(self, opts: Options) -> str:
@@ -763,6 +869,7 @@ class Stack:
                     "PUBLIC_SITE_URL",
                     "EXECUTOR_URL",
                     "ADVISORY_TICK_MS",
+                    "UPSTREAM_PUBLIC_KEY",
                 }
             ]
             # The port is PUBLISHED on loopback rather than sharing the host network: on Docker Desktop a host-network container binds inside the VM, so the stack's own health check never reached it (measured 2026-11-24, `curl 127.0.0.1:4910` refused while the server answered inside the container). The blob store is reached by its container name over a link: its own port is published on the host's loopback, which on Linux no container can reach (measured 2026-12-22, the config seed answered 500).
@@ -774,6 +881,9 @@ class Stack:
             argv += ["-e", "ACCOUNT_BACKEND=127.0.0.1:%d" % port]
             argv += ["--link", RUSTFS_CONTAINER]
             argv += ["-v", "%s:/data" % self.layout.dir, "-e", "DATABASE_PATH=/data/account.db"]
+            if self.chain is not None:
+                cert = "%s/%s" % (CONTAINER_LICENCE_DIR, onprem_license.CERT_NAME)
+                argv += ["-e", "DELEGATION_CERT_PATH=" + cert]
             argv += ["-e", "CONFIG_R2_ENDPOINT=http://%s:9000" % RUSTFS_CONTAINER]
             for name in passthrough:
                 argv += ["-e", name]
@@ -815,14 +925,23 @@ class Stack:
     def seed(self, opts: Options) -> Seeded:
         log.step("Seeding the account server...")
         port = opts.account_port
-        executor, enroll = self.rt.seed(
-            port, EMAIL, {"onprem-executor": EXECUTOR_SCOPES, "onprem-enroll": ["config:enroll"]}
+        scopes = self.rt.token_scopes(self.layout.root)
+        executor, caller, enroll = self.rt.seed(
+            port,
+            EMAIL,
+            {
+                "onprem-executor": scopes.executor,
+                "onprem-caller": scopes.caller,
+                "onprem-enroll": ["config:enroll"],
+            },
         )
-        (other,) = self.rt.seed(port, OTHER_EMAIL, {"onprem-other": EXECUTOR_SCOPES})
+        # The second org's token is a caller's too, so the daemon's refusal of it is about the org and nothing else.
+        (other,) = self.rt.seed(port, OTHER_EMAIL, {"onprem-other": scopes.caller})
         store = self.rt.seed_store(port, EMAIL)
         # A suite that needs a second device enrols it with the same machine secret, so it is a file like the tokens.
         for name, token in (
             ("executor", executor),
+            ("caller", caller),
             ("enroll", enroll),
             ("other", other),
             ("machine-secret", str(store["machineSecret"])),
@@ -834,6 +953,76 @@ class Stack:
         return Seeded(
             executor, enroll, other, str(store["machineSecretId"]), str(store["machineSecret"])
         )
+
+    def install_certificate(self, opts: Options) -> dict[str, str]:
+        """Give the running account server a one-day certificate for the key it signs with, and return the env lines that name it."""
+        if self.chain is None:
+            log.warn(
+                "the %s entry holds no delegation certificate: no licence this stack signs is accepted by a release renet"
+                % opts.entry
+            )
+            return {"ONPREM_LICENCE_CERT_ID": "none"}
+        log.step("Asking the bench for a one-day delegation certificate...")
+        credentials, root = self.chain.credentials, self.chain.production_key
+        cert_id = ""
+        try:
+            cert_id, signed = onprem_license.request(
+                self.rt.bench_post, credentials, self.signing_key
+            )
+            until = onprem_license.check(
+                signed,
+                root,
+                credentials.subscription_id,
+                self.signing_key,
+                datetime.now(UTC),
+                self.rt.signature_holds,
+            )
+        except onprem_license.LicenceError as exc:
+            raise StackError(
+                "certificate %s: %s" % (cert_id, exc) if cert_id else str(exc)
+            ) from None
+        log.info(
+            "certificate %s runs until %s; `%s revoke` frees the test subscription for the next `up`"
+            % (cert_id, until, onprem_license.ACCOUNT_TOOL)
+        )
+        onprem_license.drop(self.layout.licence_dir, signed)
+        self.wait_applied(opts, cert_id)
+        return {
+            "ONPREM_LICENCE_CERT_ID": cert_id,
+            "ONPREM_LICENCE_SUBSCRIPTION_ID": credentials.subscription_id,
+            "ONPREM_LICENCE_VALID_UNTIL": until,
+        }
+
+    def wait_applied(self, opts: Options, cert_id: str) -> None:
+        """Wait for the account server's inbox to take the certificate; it polls every two seconds."""
+        for _ in range(INBOX_TRIES):
+            said = onprem_license.answered(self.layout.licence_dir)
+            if said == "applied":
+                return
+            if said == "rejected":
+                raise StackError(
+                    "the account server refused certificate %s: %s"
+                    % (cert_id, self.inbox_refusal(opts))
+                )
+            self.rt.sleep(HEALTH_INTERVAL)
+        raise StackError(
+            "the account server did not answer certificate %s within %ds"
+            % (cert_id, int(INBOX_TRIES * HEALTH_INTERVAL))
+        )
+
+    def inbox_refusal(self, opts: Options) -> str:
+        """`reason: detail` of the server's refusal. The image writes the file as root and private to it, so it is read inside the container."""
+        path = self.layout.licence_dir / onprem_license.INBOX_NAME / "rejected.json"
+        if opts.from_source:
+            text = path.read_text(encoding="utf-8")
+        else:
+            inside = "%s/%s/rejected.json" % (CONTAINER_LICENCE_DIR, onprem_license.INBOX_NAME)
+            text = self.rt.run(["docker", "exec", ACCOUNT_CONTAINER, "cat", inside]).stdout
+        try:
+            answer = json.loads(text)
+            return "%s: %s" % (answer["reason"], answer["detail"])
+        except (ValueError, KeyError, TypeError):
+            return "its refusal could not be read: %s" % text[:200]
 
     def start_machine(self, opts: Options) -> dict[str, str]:
         if opts.machines == "vm":

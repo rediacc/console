@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import os
@@ -13,15 +14,30 @@ import subprocess
 import sys
 import time
 import types
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.core import ops_fleet, resource_lock
+from rediacc_ci.release import renet_key_gate
+from rediacc_ci.testrun import onprem_license
 from rediacc_ci.testrun import onprem_stack as mod
 
 TOKEN_VALUE = "rdc_secret_token_value"
 MACHINE_SECRET = "machine-secret-value-xyz"
 RECOVERY_CODE = "RC1-recovery-code-value"
+DELEGATION_BEARER = "rdt_delegation_bearer_value"
+SUBSCRIPTION = "0b7e0e64-6d2b-4a7e-9a55-1f6f0f5c1a01"
+
+
+def _public(seed: int) -> str:
+    """A well-formed public key that nobody holds the private half of."""
+    return base64.b64encode(renet_key_gate.SPKI_ED25519_HEADER + bytes([seed]) * 32).decode()
+
+
+ROOT_KEY, STACK_KEY = _public(1), _public(2)
+SIGNING_HALF = "the-private-half-of-the-stack"
 
 
 class FakeRuntime(mod.Runtime):
@@ -47,6 +63,13 @@ class FakeRuntime(mod.Runtime):
         self.uuids = 0
         self.locks = 0
         self.exit_status: int | None = None
+        # The bench and the account server's certificate inbox. `bench_answer` replaces the issued certificate, `inbox` is the server's verdict ("" never answers).
+        self.credentials_error = ""
+        self.bench_answer: onprem_license.Answer | None = None
+        self.asked: list[tuple[str, dict, str]] = []
+        self.cert_fields: dict[str, object] = {}
+        self.inbox = "applied"
+        self.inbox_dir: pathlib.Path | None = None
 
     def boot(self, *ids: int, status: str = "running") -> FakeRuntime:
         for vm in ids:
@@ -128,7 +151,46 @@ class FakeRuntime(mod.Runtime):
         return 200, "{}"
 
     def sleep(self, _seconds: float) -> None:
-        return
+        """The account server's poll of its inbox."""
+        new = self.inbox_dir / "new.json" if self.inbox_dir else None
+        if new is not None and new.exists() and self.inbox:
+            new.rename(new.with_name("%s.json" % self.inbox))
+
+    def token_scopes(self, _root: pathlib.Path) -> mod.TokenScopes:
+        return super().token_scopes(paths.repo_root())
+
+    def licence_credentials(self) -> onprem_license.Credentials:
+        if self.credentials_error:
+            raise onprem_license.LicenceError(self.credentials_error)
+        return onprem_license.Credentials(DELEGATION_BEARER, SUBSCRIPTION)
+
+    def production_key(self, root: pathlib.Path) -> str:
+        self.inbox_dir = mod.Layout(root).licence_dir / "cert-inbox"
+        return ROOT_KEY
+
+    def bench_post(self, path: str, body: dict, bearer: str) -> onprem_license.Answer:
+        self.asked.append((path, body, bearer))
+        if self.bench_answer is not None:
+            return self.bench_answer
+        now = datetime.now(UTC)
+        fields = {
+            "subscriptionId": body["subscriptionId"],
+            "delegatedPublicKey": body["delegatedPublicKey"],
+            "validFrom": now.isoformat(),
+            "validUntil": (now + timedelta(days=1)).isoformat(),
+            **self.cert_fields,
+        }
+        signed = {
+            "payload": base64.b64encode(json.dumps(fields).encode()).decode(),
+            "signature": "c2ln",
+            "publicKeyId": renet_key_gate.key_fingerprint(ROOT_KEY),
+        }
+        return onprem_license.Answer(
+            201, {"id": "cert-1", "cert": signed, "autoRenewToken": "a-renew-bearer"}
+        )
+
+    def signature_holds(self, _key: str, _payload: str, _signature: str) -> bool:
+        return self.fail != "signature"
 
     def seed(self, _port: int, email: str, wanted: dict[str, list[str]]) -> list[str]:
         if self.fail == "seed":
@@ -160,7 +222,7 @@ class FakeRuntime(mod.Runtime):
         return "docker container account-config-rustfs" if port in self.answering else ""
 
     def keys(self) -> dict[str, str]:
-        return {"edPriv": "a", "edPub": "b", "xPriv": "c", "xPub": "d"}
+        return {"edPriv": SIGNING_HALF, "edPub": STACK_KEY, "xPriv": "c", "xPub": "d"}
 
 
 @pytest.fixture
@@ -170,6 +232,11 @@ def layout(tmp_path: pathlib.Path) -> mod.Layout:
 
 def _up(layout: mod.Layout, rt: FakeRuntime, *extra: str) -> int:
     return mod.main(["up", "--from-source", *extra], runtime=rt, root=layout.root)
+
+
+def _env_of(layout: mod.Layout) -> dict[str, str]:
+    lines = layout.env_file.read_text(encoding="utf-8").splitlines()
+    return dict(line.split("=", 1) for line in lines)
 
 
 def test_up_writes_an_env_file_naming_every_piece_and_no_secret(layout: mod.Layout) -> None:
@@ -767,6 +834,51 @@ def test_each_user_is_seeded_once_for_all_its_tokens(layout: mod.Layout) -> None
     assert rt.scopes["onprem-executor"] == ["proxy:exec", "audit:write"]
 
 
+def test_the_executor_scopes_are_the_account_servers_own() -> None:
+    """Parity: the daemon's token carries what the hosted issuer mints (`EXECUTOR_TOKEN_SCOPES`), read from its source. A scope added there reaches the stack, and this list then has to be looked at."""
+    assert mod.Runtime().token_scopes(paths.repo_root()).executor == ["proxy:exec", "audit:write"]
+
+
+def test_the_caller_carries_the_login_scopes_and_the_executor_does_not(layout: mod.Layout) -> None:
+    """`repo create` and `repo fork` ask `/licenses/activate-repo` for a licence, which needs `license:activate`: a person's login holds it, an executor's token never does."""
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    caller = rt.scopes["onprem-caller"]
+    for scope in (
+        "license:activate",
+        "license:read",
+        "subscription:read",
+        "backup:read",
+        "config:enroll",
+        "campaign:redeem",
+        "audit:write",
+        "proxy:exec",
+    ):
+        assert scope in caller, scope
+    assert "license:activate" not in rt.scopes["onprem-executor"]
+    # Another org's caller holds the same scopes, so a refusal is about its org.
+    assert rt.scopes["onprem-other"] == caller
+    env = _env_of(layout)
+    held = pathlib.Path(env["ONPREM_CALLER_TOKEN_FILE"]).read_text(encoding="utf-8").strip()
+    assert held == TOKEN_VALUE + "-onprem-caller"
+    daemon = next(e for a, e in rt.groups if "serve" in a)
+    assert daemon["REDIACC_TOKEN"] == TOKEN_VALUE + "-onprem-executor"
+
+
+def test_a_scope_list_that_cannot_be_read_fails_by_name(tmp_path: pathlib.Path) -> None:
+    with pytest.raises(mod.StackError, match="cannot be read"):
+        mod.Runtime().token_scopes(tmp_path)
+    source = tmp_path / mod.EXECUTOR_SCOPES_SOURCE
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        "export const LISTED: readonly S[] = [\n  'a:b', // not 'c:d'\n  'e:f-g',\n];",
+        encoding="utf-8",
+    )
+    assert mod.scopes_of(tmp_path, mod.EXECUTOR_SCOPES_SOURCE, "LISTED") == ["a:b", "e:f-g"]
+    with pytest.raises(mod.StackError, match="EXECUTOR_TOKEN_SCOPES"):
+        mod.Runtime().token_scopes(tmp_path)
+
+
 def test_the_account_server_pulls_no_production_feed(layout: mod.Layout) -> None:
     """The server's default advisory tick reads the hosted production feed at start; the image gets the switch by name."""
     rt = FakeRuntime()
@@ -831,8 +943,10 @@ def test_a_daemon_that_exits_fails_at_once_with_its_log(
         def http_get(self, url: str, *rest) -> tuple[int, str]:
             return (0, "") if url.endswith("/v1/server-info") else super().http_get(url, *rest)
 
-        def sleep(self, _seconds: float) -> None:
-            raise AssertionError("waited for a daemon that had already exited")
+        def sleep(self, seconds: float) -> None:
+            if self.exit_status is not None:
+                raise AssertionError("waited for a daemon that had already exited")
+            super().sleep(seconds)
 
     assert _up(layout, Dead()) == 1
     said = capsys.readouterr()
@@ -988,3 +1102,241 @@ def test_a_missing_config_home_is_fine(tmp_path: pathlib.Path) -> None:
     rt = _NoOpRuntime()
     mod.Stack(mod.Layout(tmp_path), rt).enroll("http://127.0.0.1:1", _seeded(), _machine())
     assert rt.runs
+
+
+# ── the licence chain ───────────────────────────────────────────────────────
+
+
+def _files_holding(layout: mod.Layout, secret: str) -> list[str]:
+    return [
+        str(p.relative_to(layout.dir))
+        for p in layout.dir.rglob("*")
+        if p.is_file() and secret in p.read_text(encoding="utf-8", errors="replace")
+    ]
+
+
+@pytest.mark.parametrize("image", [False, True])
+def test_the_stack_signs_with_its_own_key_under_a_certificate_of_the_bench(
+    layout: mod.Layout, image: bool
+) -> None:
+    rt = FakeRuntime()
+    assert (mod.main(["up"], runtime=rt, root=layout.root) if image else _up(layout, rt)) == 0
+    assert rt.asked == [
+        (
+            onprem_license.ISSUE_PATH,
+            {"subscriptionId": SUBSCRIPTION, "delegatedPublicKey": STACK_KEY, "validDays": 1},
+            DELEGATION_BEARER,
+        )
+    ]
+    if image:
+        argv, server = next(
+            (a, e) for a, e in rt.runs if a[:2] == ["docker", "run"] and mod.IMAGE in a
+        )
+        assert "DELEGATION_CERT_PATH=/data/licence/delegation-cert.json" in argv
+        assert "UPSTREAM_PUBLIC_KEY" in argv
+        assert SIGNING_HALF not in " ".join(argv)
+    else:
+        server = next(e for a, e in rt.groups if "tsx" in a)
+        assert server["DELEGATION_CERT_PATH"] == str(layout.licence_dir / "delegation-cert.json")
+    assert server is not None
+    assert server["ACCOUNT_ED25519_PRIVATE_KEY"] == SIGNING_HALF
+    assert server["ACCOUNT_ED25519_PUBLIC_KEY"] == STACK_KEY
+    assert server["UPSTREAM_PUBLIC_KEY"] == ROOT_KEY
+    env = _env_of(layout)
+    assert env["ONPREM_LICENCE_SUBSCRIPTION_ID"] == SUBSCRIPTION
+    assert env["ONPREM_LICENCE_CERT_ID"] == "cert-1"
+    # The private half and both bearers are in no file, and the bench's bearer is in no child's environment or argv.
+    for secret in (SIGNING_HALF, DELEGATION_BEARER, "a-renew-bearer"):
+        assert _files_holding(layout, secret) == []
+    for argv, child in [*rt.runs, *rt.groups]:
+        assert DELEGATION_BEARER not in " ".join(argv)
+        assert DELEGATION_BEARER not in (child or {}).values()
+
+
+def test_the_certificate_is_applied_after_the_seeding_and_before_the_daemon(
+    layout: mod.Layout,
+) -> None:
+    """Adoption moves the ROOT org's subscription to the certificate's id; `/test/ensure-subscription` would replace it again, and the daemon reads its organization at start."""
+    seen: list[str] = []
+
+    class Ordered(FakeRuntime):
+        def seed(self, *args) -> list[str]:
+            seen.append("seed")
+            return super().seed(*args)
+
+        def bench_post(self, *args) -> onprem_license.Answer:
+            seen.append("certificate")
+            return super().bench_post(*args)
+
+        def spawn_group(self, argv, env, *rest) -> int:
+            seen.append("daemon" if "serve" in argv else "account")
+            return super().spawn_group(argv, env, *rest)
+
+    assert _up(layout, Ordered()) == 0
+    assert seen == ["account", "seed", "seed", "certificate", "daemon"]
+
+
+@pytest.mark.parametrize(
+    ("answer", "said"),
+    [
+        (onprem_license.Answer(0, {}, "TimeoutError"), "bench did not answer"),
+        (onprem_license.Answer(403, {"error": "Token subscription mismatch"}), "HTTP 403"),
+        (
+            onprem_license.Answer(
+                409, {"code": "DELEGATION_CERT_ALREADY_ACTIVE", "existingCertId": "old-1"}
+            ),
+            "revoke",
+        ),
+    ],
+)
+def test_a_bench_that_does_not_issue_fails_the_run_and_leaves_no_key(
+    layout: mod.Layout,
+    capsys: pytest.CaptureFixture[str],
+    answer: onprem_license.Answer,
+    said: str,
+) -> None:
+    rt = FakeRuntime()
+    rt.bench_answer = answer
+    assert _up(layout, rt) == 1
+    out = capsys.readouterr()
+    assert said in out.out + out.err
+    assert not any("serve" in argv for argv, _ in rt.groups)
+    assert len(rt.killed) == len(rt.groups)
+    assert _key_files(layout) == []
+
+
+@pytest.mark.parametrize(
+    ("fields", "said"),
+    [
+        ({"subscriptionId": "another"}, "names subscription another"),
+        ({"validUntil": "2026-01-01T00:00:00+00:00"}, "expired at"),
+        ({"delegatedPublicKey": ROOT_KEY}, "delegates to key"),
+    ],
+)
+def test_a_certificate_renet_would_refuse_never_reaches_the_server(
+    layout: mod.Layout,
+    capsys: pytest.CaptureFixture[str],
+    fields: dict[str, object],
+    said: str,
+) -> None:
+    rt = FakeRuntime()
+    rt.cert_fields = fields
+    assert _up(layout, rt) == 1
+    out = capsys.readouterr()
+    assert said in out.out + out.err
+    assert "cert-1" in out.out + out.err
+
+
+def test_missing_credentials_start_nothing(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rt = FakeRuntime()
+    rt.credentials_error = "the secret store holds no ONPREM_DELEGATION_TOKEN"
+    assert _up(layout, rt) == 1
+    out = capsys.readouterr()
+    assert "ONPREM_DELEGATION_TOKEN" in out.out + out.err
+    assert rt.groups == []
+    assert rt.runs == []
+    assert not rt.rustfs_started
+
+
+@pytest.mark.parametrize(("inbox", "said"), [("rejected", "refused"), ("", "did not answer")])
+def test_a_server_that_does_not_apply_the_certificate_fails_the_run(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str], inbox: str, said: str
+) -> None:
+    rt = FakeRuntime()
+    rt.inbox = inbox
+    assert _up(layout, rt) == 1
+    out = capsys.readouterr()
+    assert said in out.out + out.err
+    assert _key_files(layout) == []
+
+
+def test_a_refusal_the_image_wrote_as_root_is_read_inside_the_container(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Rooted(FakeRuntime):
+        def run(self, argv, env=None, cwd=None, timeout=600) -> subprocess.CompletedProcess:
+            done = super().run(argv, env, cwd, timeout)
+            if argv[:2] == ["docker", "exec"]:
+                assert argv[-1] == "/data/licence/cert-inbox/rejected.json"
+                done.stdout = json.dumps({"reason": "wrong-key", "detail": "the detail"})
+            return done
+
+    real = pathlib.Path.read_text
+
+    def read_text(self: pathlib.Path, *args: str, **kwargs: str) -> str:
+        if self.name == "rejected.json":
+            raise PermissionError
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(pathlib.Path, "read_text", read_text)
+    rt = Rooted()
+    rt.inbox = "rejected"
+    assert mod.main(["up"], runtime=rt, root=layout.root) == 1
+    out = capsys.readouterr()
+    assert "wrong-key: the detail" in out.out + out.err
+
+
+def test_an_answer_an_earlier_run_left_is_not_this_runs(layout: mod.Layout) -> None:
+    stale = layout.licence_dir / "cert-inbox" / "applied.json"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}", encoding="utf-8")
+    rt = FakeRuntime()
+    rt.inbox = ""
+    assert _up(layout, rt) == 1
+
+
+def _key_files(layout: mod.Layout) -> list[str]:
+    """Every file of the run that holds a token, a key or the certificate."""
+    names = [*layout.dir.glob("*.token"), *layout.dir.glob("machine_key*"), layout.licence_dir]
+    return [str(p) for p in names if p.exists()]
+
+
+def test_down_leaves_no_key_file(layout: mod.Layout) -> None:
+    rt = FakeRuntime()
+    assert mod.main(["up"], runtime=rt, root=layout.root) == 0
+    assert len(_key_files(layout)) > 5
+    assert _down(layout, rt) == 0
+    assert _key_files(layout) == []
+    # The container whose environment held the private half is gone with it.
+    assert ["docker", "rm", "-f", "-v", mod.ACCOUNT_CONTAINER] in [a for a, _ in rt.runs]
+
+
+def test_a_key_file_that_will_not_go_fails_down_and_the_next_one_retries(
+    layout: mod.Layout, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    with monkeypatch.context() as patched:
+
+        def denied(*_unused: object, **_kw: object) -> None:
+            raise PermissionError("denied")
+
+        patched.setattr(mod.shutil, "rmtree", denied)
+        assert _down(layout, rt) == 1
+    said = capsys.readouterr()
+    assert str(layout.licence_dir) in said.out + said.err
+    assert _down(layout, rt) == 0
+    assert _key_files(layout) == []
+
+
+def test_the_node_entry_says_aloud_that_it_has_no_licence_chain(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The hosted route set has no certificate loader, so no licence it signs can chain; it is a comparison target only."""
+    rt = FakeRuntime()
+    assert _up(layout, rt, "--entry", "node") == 0
+    assert rt.asked == []
+    assert _env_of(layout)["ONPREM_LICENCE_CERT_ID"] == "none"
+    out = capsys.readouterr()
+    assert "no licence" in out.out + out.err
+
+
+def test_the_signing_key_is_never_the_ambient_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A run started under a profile that binds the account pair must not sign with it."""
+    monkeypatch.setenv("ACCOUNT_ED25519_PRIVATE_KEY", "ambient-private")
+    monkeypatch.setenv("ACCOUNT_ED25519_PUBLIC_KEY", "ambient-public")
+    keys = mod.Runtime().keys()
+    assert keys["edPriv"] != "ambient-private"
+    assert keys["edPub"] != "ambient-public"
