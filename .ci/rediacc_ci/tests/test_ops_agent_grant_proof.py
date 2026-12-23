@@ -10,8 +10,10 @@ import json
 import os
 import re
 import signal
+import stat
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Any, cast
 
@@ -81,6 +83,53 @@ class FakeBench:
         self.fail_mode: str | None = None
         self.elevations = 0
         self.cancelled: list[str] = []
+        # The owner's passkeys by id: the run's own, and one nobody here holds when `foreign`.
+        self.passkeys: set[str] = set()
+        self.separate_key = False
+        self.lose_enrolment_answer = False
+        self.member_opens = True
+        self.pending_key: str | None = None
+        self.sealed = False
+        self.passkey_path = os.path.join(tempfile.mkdtemp(), "bench-store", "eu-run-passkey.json")
+
+    def key_mode(self, request: dict) -> dict:
+        mode = request["mode"]
+        if mode == "key-check":
+            if self.separate_key:
+                return {"way": "separate", "bound": None}
+            return {"way": "tap" if self.passkeys else "code", "bound": None}
+        if mode == "passkey-new":
+            return {"credentialId": "run-key", "jwk": {"d": "PRIVATE"}}
+        key = request["passkey"]["credentialId"]
+        if mode == "passkey-add":
+            assert request["code"] == "123456"
+            assert os.path.exists(self.passkey_path), "the key is on disk before the server has it"
+            if self.passkeys:
+                raise agp.ProofError("PUT /configs/slots/passkey answered HTTP 403")
+            self.passkeys.add(key)
+            if self.lose_enrolment_answer:
+                raise agp.ProofError("terminated by signal 15", rc=143)
+            return {"added": True}
+        held = key in self.passkeys
+        self.passkeys.discard(key)
+        return {"removed": held}
+
+    def member_mode(self, user: str, request: dict) -> dict:
+        mode = request["mode"]
+        if mode == "member-seal":
+            assert user == "owner-id"
+            assert request["userId"] == "member-id"
+            assert request["spki"] == self.pending_key
+            self.sealed = True
+            return {"sealed": True}
+        assert user == "member-id"
+        assert "member-id" in self.members
+        if mode == "member-key":
+            self.pending_key = "SPKI"
+            return {"spki": "SPKI"}
+        assert self.sealed
+        self.member_opens = True
+        return {"accepted": True}
 
     def write_policy(self, document: dict) -> None:
         self.policy = copy.deepcopy(document)
@@ -139,6 +188,15 @@ class FakeBench:
                 "policy": self.record(),
                 "team": None,
             }
+        if request["mode"].startswith(("key-", "passkey-")):
+            assert user == "owner-id"
+            return self.key_mode(request)
+        if request["mode"].startswith("member-"):
+            return self.member_mode(user, request)
+        if request["mode"] == "probe" and user == "member-id":
+            if not self.member_opens:
+                raise agp.ProofError("the recovery code does not open the store")
+            return {"opens": True}
         if request["mode"] == "mint":
             if user not in self.members:
                 raise agp.ProofError(
@@ -159,6 +217,8 @@ class FakeBench:
                 "leafCount": self.leaves,
             }
         if request["mode"] == "rotate":
+            if request["passkey"]["credentialId"] not in self.passkeys:
+                raise agp.ProofError("POST begin answered HTTP 403 CONSOLE_APPROVAL_REQUIRED")
             live = [g for g in self.grants.values() if g["revokedAt"] is None]
             if self.rotation_cascades:
                 for g in live:
@@ -208,13 +268,24 @@ class FakeAccount:
         self.server = SERVER
         self.deletes: list[str] = []
 
-    def post(self, route: str) -> tuple[int, dict]:
+    def post(self, route: str, body: dict | None = None) -> tuple[int, dict]:
+        if route == agp.STORE_MEMBERS_API:
+            assert self.user == "owner-id"
+            assert body == {"storeId": STORE, "targetUserId": "member-id"}
+            self.bench.events.append("invite")
+            if "member-id" in self.bench.members:
+                return 409, {}
+            self.bench.members.add("member-id")
+            self.bench.member_opens = self.bench.sealed = False
+            return 201, {}
         change = re.match(r"^/account/api/v1/portal/org/security/changes/([^/]+)/cancel$", route)
         assert change, route
         self.bench.cancelled.append(change.group(1))
         return 200, {}
 
     def get(self, route: str) -> tuple[int, dict]:
+        if route == "%s?storeId=%s" % (agp.STORE_MEMBERS_API, STORE):
+            return 200, {"members": [{"userId": u} for u in sorted(self.bench.members)]}
         if route.startswith("/account/api/v1/portal/org/members?"):
             # Two pages, so a reader of the first page only misses the member.
             if "cursor=next" in route:
@@ -272,6 +343,9 @@ def bench_of(fake: FakeBench, *, member: bool = True) -> agp.Bench:
         sleep=fake.sleep,
         member=seat,
         elevate=fake.elevate,
+        owner_code=lambda: "123456",
+        member_email=MEMBER_EMAIL,
+        passkey_path=fake.passkey_path,
     )
 
 
@@ -331,11 +405,214 @@ def test_cascade_fails_when_one_behaviour_breaks(switch: str, needle: str) -> No
         agp.cascade(bench_of(fake))
 
 
-def test_cascade_fails_when_the_member_is_no_longer_in_the_store() -> None:
+# ── the two legs, the passkey and the member ─────────────────────────────
+
+
+def _verdicts(capsys: pytest.CaptureFixture[str]) -> dict[str, str]:
+    said = capsys.readouterr()
+    return dict(
+        re.findall(r"verdict: (member|key) leg (PROVEN|FAILED|NOT RUN)", said.out + said.err)
+    )
+
+
+def test_a_member_who_left_the_store_is_invited_again_and_the_cascade_holds() -> None:
     fake = FakeBench()
     fake.members.discard("member-id")
-    with pytest.raises(agp.ProofError, match="HTTP 403"):
+    agp.cascade(bench_of(fake))
+    joined = [e for e in fake.events if e == "invite" or e.startswith("member-")]
+    assert joined == ["invite", "member-key", "member-seal", "member-accept"]
+    assert fake.events.index("member-accept") < fake.events.index("remove-member")
+
+
+def test_a_member_whose_code_no_longer_opens_the_store_is_joined_afresh() -> None:
+    fake = FakeBench()
+    fake.member_opens = False
+    agp.invite(bench_of(fake))
+    assert fake.events[-6:] == [
+        "remove-member",
+        "invite",
+        "member-key",
+        "member-seal",
+        "member-accept",
+        "probe",
+    ]
+    fake.events.clear()
+    agp.invite(bench_of(fake))
+    assert "invite" not in fake.events, "a member who opens the store is left alone"
+
+
+def test_a_member_outside_the_org_is_named_before_anything_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = FakeBench()
+    bench = bench_of(fake)
+    monkeypatch.setattr(bench, "member_email", "nobody@example.com")
+    with pytest.raises(agp.ProofError, match="not in the agent org") as caught:
+        agp.cascade(bench)
+    assert caught.value.rc == 2
+    assert fake.passkeys == set()
+    assert "policy-save" not in fake.events
+
+
+@pytest.mark.parametrize(
+    ("leg", "absent", "present"),
+    [("member", "rotate", "remove-member"), ("key", "remove-member", "rotate")],
+)
+def test_one_leg_runs_alone_with_its_own_verdict(
+    capsys: pytest.CaptureFixture[str], leg: str, absent: str, present: str
+) -> None:
+    fake = FakeBench()
+    agp.cascade(bench_of(fake, member=leg == "member"), (leg,))
+    assert absent not in fake.events
+    assert present in fake.events
+    assert _verdicts(capsys) == {leg: "PROVEN"}
+
+
+def test_a_proven_member_leg_keeps_its_verdict_when_the_key_leg_fails(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    fake = FakeBench()
+    fake.rotation_cascades = False
+    with pytest.raises(agp.ProofError):
         agp.cascade(bench_of(fake))
+    assert _verdicts(capsys) == {"member": "PROVEN", "key": "FAILED"}
+
+
+@pytest.mark.parametrize(
+    ("breaks", "needle"),
+    [
+        ({"passkeys": {"somebody-elses"}}, "already holds a passkey in another store"),
+        ({"separate_key": True}, "requires a separate approval key"),
+        ({"fail_mode": "passkey-add"}, "passkey-add"),
+        ({"fail_mode": "member-seal"}, "member-seal"),
+        ({"machines": [{"name": "hostinger", "address": "10.0.0.1"}]}, "real machines"),
+    ],
+)
+def test_whatever_can_stop_the_run_stops_it_before_the_member_is_removed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], breaks: dict, needle: str
+) -> None:
+    fake = FakeBench()
+    fake.members.discard("member-id")
+    for name, value in breaks.items():
+        setattr(fake, name, value)
+    assert _cascade_main(monkeypatch, fake) != 0
+    said = capsys.readouterr()
+    assert needle in said.err
+    assert said.err.count("leg NOT RUN") == 2
+    for change in ("remove-member", "policy-save", "mint", "rotate"):
+        assert change not in fake.events
+    assert "run-key" not in fake.passkeys
+
+
+@pytest.mark.parametrize(
+    "breaks",
+    [
+        {},
+        {"fail_mode": "rotate"},
+        {"rotation_cascades": False},
+        {"removal_cascades": False},
+        {"lose_enrolment_answer": True},
+    ],
+)
+def test_the_runs_passkey_is_gone_on_every_exit(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], breaks: dict
+) -> None:
+    fake = FakeBench()
+    for name, value in breaks.items():
+        setattr(fake, name, value)
+    assert (_cascade_main(monkeypatch, fake) == 0) == (not breaks)
+    assert fake.passkeys == set()
+    assert not os.path.exists(fake.passkey_path)
+    said = capsys.readouterr()
+    assert "the run's passkey was removed" in said.out + said.err
+    assert "PRIVATE" not in said.out + said.err
+
+
+def test_a_passkey_that_cannot_be_removed_fails_the_run_and_the_next_one_removes_it(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeBench()
+    fake.fail_mode = "passkey-remove"
+    assert _cascade_main(monkeypatch, fake) == 1
+    assert "may still be enrolled" in capsys.readouterr().err
+    assert fake.passkeys == {"run-key"}
+    assert stat.S_IMODE(os.stat(fake.passkey_path).st_mode) == 0o600
+    fake.fail_mode = None
+    agp.check(bench_of(fake), (agp.KEY_LEG,))
+    assert fake.passkeys == set()
+    assert not os.path.exists(fake.passkey_path)
+
+
+def test_a_passkey_record_of_another_store_is_never_dropped() -> None:
+    fake = FakeBench()
+    agp.write_passkey(fake.passkey_path, "another-store", {"credentialId": "x"})
+    with pytest.raises(agp.ProofError, match="look at it first"):
+        agp.cascade(bench_of(fake), (agp.KEY_LEG,))
+    assert os.path.exists(fake.passkey_path)
+
+
+def test_check_changes_nothing() -> None:
+    fake = FakeBench()
+    fake.members.discard("member-id")
+    agp.check(bench_of(fake, member=False))
+    assert fake.events == ["policy-read", "key-check"]
+    assert fake.passkeys == set()
+
+
+def test_the_elevation_is_renewed_in_a_new_window_right_before_the_key_change() -> None:
+    fake = FakeBench()
+    agp.cascade(bench_of(fake, member=False), (agp.KEY_LEG,))
+    assert fake.elevations == 1
+    assert agp.SIGN_IN_WINDOW_S in fake.slept
+
+
+def _authenticator(program: str) -> dict:
+    """Run the portal child's software authenticator alone under node."""
+    ts = agp.PORTAL_TS
+    body = ts[ts.index("// AUTHENTICATOR-BEGIN") : ts.index("// AUTHENTICATOR-END")]
+    source = "const nodeCrypto = require('node:crypto');\n" + body + program
+    done = subprocess.run(["node", "-e", source], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+def test_the_assertion_is_a_real_signature_over_the_servers_challenge() -> None:
+    """Checked with node's own ES256 verify against the public key inside the registration, never against the private key."""
+    out = _authenticator("""
+const origin = 'https://bench-eu.example.test';
+const key = newPasskey();
+const reg = registerPasskey(key, { challenge: 'cmVn', rp: { id: 'example.test' } }, origin);
+const att = Buffer.from(reg.response.attestationObject, 'base64url');
+const cose = att.subarray(-77);
+const jwk = { kty: 'EC', crv: 'P-256', x: b64u(cose.subarray(10, 42)), y: b64u(cose.subarray(45)) };
+const ask = { challenge: 'YXNr', rpId: 'example.test', allowCredentials: [{ id: key.credentialId }] };
+const got = signWithPasskey(key, ask, origin).response;
+const raw = (v) => Buffer.from(v, 'base64url');
+const over = (client) => nodeCrypto.verify('sha256', Buffer.concat([raw(got.authenticatorData), sha256(client)]),
+  nodeCrypto.createPublicKey({ key: jwk, format: 'jwk' }), raw(got.signature));
+const refused = (fn) => { try { fn(); return false; } catch { return true; } };
+console.log(JSON.stringify({
+  good: over(raw(got.clientDataJSON)), other: over(Buffer.from('{}')),
+  client: JSON.parse(raw(got.clientDataJSON)),
+  foreignSite: refused(() => signWithPasskey(key, { ...ask, rpId: 'other.test' }, origin)),
+  notAsked: refused(() => signWithPasskey(key, { ...ask, allowCredentials: [] }, origin)),
+}));
+""")
+    assert out["good"] is True
+    assert out["other"] is False
+    assert out["client"]["challenge"] == "YXNr"
+    assert out["client"]["type"] == "webauthn.get"
+    assert out["foreignSite"] is True
+    assert out["notAsked"] is True
+
+
+def test_the_key_change_sends_a_tap_for_its_begin_and_for_its_complete() -> None:
+    ts = agp.PORTAL_TS
+    rotate = ts[ts.index("async function rotate(") : ts.index("async function probe(")]
+    assert "tap(ctx, req.passkey, 'vault rotate-key begin')" in rotate
+    assert (
+        "tap(ctx, req.passkey, 'vault rotate-key complete', { rotationId: snapshot.rotationId })"
+        in rotate
+    )
 
 
 # ── the member's temporary rule ──────────────────────────────────────────
@@ -364,6 +641,11 @@ def test_the_rule_is_saved_before_the_members_mint_and_out_before_the_key_change
     order = [e for e in fake.events if e != "policy-decide"]
     assert order == [
         "policy-read",
+        "key-check",
+        "probe",
+        "passkey-new",
+        "passkey-add",
+        "policy-read",
         "policy-save",
         "mint",
         "remove-member",
@@ -374,6 +656,7 @@ def test_the_rule_is_saved_before_the_members_mint_and_out_before_the_key_change
         "mint",
         "rotate",
         "probe",
+        "passkey-remove",
     ]
     assert fake.policy == WRITTEN
 
@@ -439,7 +722,8 @@ def test_the_restore_works_after_the_removal_and_a_key_change() -> None:
     bench = bench_of(fake)
     bench.allow_member()
     fake.members.discard("member-id")
-    bench.ask("rotate")
+    bench.enrol_passkey()
+    bench.ask("rotate", passkey={"credentialId": "run-key"})
     assert fake.policy != WRITTEN
     bench.restore_policy()
     assert fake.policy == WRITTEN
@@ -743,8 +1027,14 @@ def test_reexec_refuses_another_benchs_profile_and_runs_its_own(
 
 
 def test_parse_args_maps_each_bench_config_to_its_region() -> None:
-    assert agp.parse_args(["rehydrate", "--config", "eu-bench"]) == ("rehydrate", "eu")
-    assert agp.parse_args(["cascade", "--config", "us-bench"]) == ("cascade", "us")
+    assert agp.parse_args(["rehydrate", "--config", "eu-bench"]) == (
+        "rehydrate",
+        "eu",
+        agp.LEGS,
+    )
+    assert agp.parse_args(["cascade", "--config", "us-bench"]) == ("cascade", "us", agp.LEGS)
+    key = agp.parse_args(["cascade", "--config", "us-bench", "--leg", "key"])
+    assert key == ("cascade", "us", ("key",))
 
 
 @pytest.mark.parametrize(
@@ -755,6 +1045,9 @@ def test_parse_args_maps_each_bench_config_to_its_region() -> None:
         ["revoke", "--config", "eu-bench"],
         ["rehydrate", "--config", "rediacc"],
         ["cascade", "--server", "eu-bench"],
+        ["cascade", "--config", "eu-bench", "--leg", "both"],
+        ["cascade", "--config", "eu-bench", "--leg"],
+        ["rehydrate", "--config", "eu-bench", "--leg", "key"],
     ],
 )
 def test_parse_args_refuses_anything_else(argv: list[str]) -> None:
@@ -902,9 +1195,10 @@ def test_each_registry_check_runs_its_verb_on_the_bench_config(check_id: str, ve
     assert "account" in check.surfaces
     (run,) = LT.expand(check, "bench")
     assert run.argv == ("python3", "-m", agp.SELF, verb, "--config", "eu-bench")
-    assert agp.parse_args(run.argv[3:]) == (verb, "eu")
+    # Both legs: a run of one leg can never stand for the check.
+    assert agp.parse_args(run.argv[3:]) == (verb, "eu", agp.LEGS)
     (us,) = LT.expand(check, "bench", region="us")
-    assert agp.parse_args(us.argv[3:]) == (verb, "us")
+    assert agp.parse_args(us.argv[3:]) == (verb, "us", agp.LEGS)
     assert run.step.timeout_s > agp.IDLE_WAIT_S
 
 

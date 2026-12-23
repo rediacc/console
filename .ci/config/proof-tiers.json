@@ -574,7 +574,7 @@
           "targets": ["bench"],
           "surfaces": ["account", "account-worker"],
           "deploy": "bench-cache",
-          "what": "rediacc_ci.ops.agent_grant_proof cascade: a second bench member's grant is refused and reads member_removed once the store owner removes that member from the store, and two grants of the owner are refused and read key_rotated once the owner changes the store key the way the key change wizard does, after which the stored recovery code still opens the store",
+          "what": "rediacc_ci.ops.agent_grant_proof cascade: a second bench member's grant is refused and reads member_removed once the store owner removes that member from the store, and two grants of the owner are refused and read key_rotated once the owner changes the store key the way the key change wizard does, each step approved with a passkey the run enrols on the owner and removes again, after which the stored recovery code still opens the store",
           "steps": [
             {"id": "cascade", "argv": ["python3", "-m", "rediacc_ci.ops.agent_grant_proof", "cascade", "--config", "{config}"], "timeout_s": 2400}
           ]

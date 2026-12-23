@@ -1,7 +1,9 @@
 """The live proof of agent grants on a bench (agent/plans/PLAN-rmcp-agent-grants.md, boxes LB-eu and LB-cascade).
 
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.agent_grant_proof rehydrate --config eu-bench
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.agent_grant_proof cascade --config eu-bench
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.agent_grant_proof cascade --config eu-bench [--leg member|key]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.agent_grant_proof check --config eu-bench [--leg member|key]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.agent_grant_proof invite --config eu-bench
 
 The registry checks `agent-grant-rehydrate` and `agent-grant-cascade` (.ci/config/proof-tiers.json `tiers.live.checks`) run these verbs through `rediacc_ci.ops.live_proof record`, which fills `--config` with the bench's rdc config (`eu-bench`, or `us-bench` and `asia-bench` for a `--region` run); the config names the bench region and nothing else.
 
@@ -9,10 +11,16 @@ WHAT IS PROVED, against today's design. A grant is cut the way the portal cuts i
 
   rehydrate (LB-eu): a read-only grant opens (`machine_list` answers) and its row lists a non-zero `leafCount` (a slice, never a content-key wrap); the container is left idle for IDLE_WAIT_S, a minute past its two-minute `sleepAfter` (workers/proxy/src/org-executor.ts), and the next call opens again, so the session was rebuilt from `S` and the wrapped slice alone; the holder revokes the grant (`DELETE /agent-grants/<id>`), the next call is refused (the bare 401 the Worker gives a grant that no longer resolves), and the row reads revoked with reason `user_revoked`.
 
-  cascade (LB-cascade), two legs, each ending in refused calls and rows revoked with the cascade's reason:
+  cascade (LB-cascade), two legs, both by default or one with `--leg`, each with its own verdict line (PROVEN, FAILED, NOT RUN), each ending in refused calls and rows revoked with the cascade's reason:
     policy: a plain member runs nothing without a rule, so before the member's grant is minted the owner saves one that admits that member to `machine list` alone (THE POLICY below), and puts the policy back once the member leg is judged.
-    member: a grant of a second bench member (the BENCH_GRANT_MEMBER_* values: a member of the agent org and of its store, with its own recovery slot, its own password and TOTP) opens; the store owner removes that member from the store (`DELETE /configs/members/<userId>`); the member's grant is refused and reads `member_removed`. The member stays removed: the next run needs it joined to the store again through the portal's Members invite, and until then its mint is refused and the run fails at that step.
+    member: a grant of a second bench member (the BENCH_GRANT_MEMBER_* values: a member of the agent org and of its store, with its own recovery slot, its own password and TOTP) opens; the store owner removes that member from the store (`DELETE /configs/members/<userId>`); the member's grant is refused and reads `member_removed`. The member stays removed, and the next run invites them again (THE MEMBER below).
     key: two grants of the owner open; the owner changes the store key the way the key change wizard does (private/account/web/src/components/config/keys/key-change-client.ts: every config, every archived version and every policy record re-encrypted under a new CEK, the new CEK sealed to every member key, the owner's recovery slot re-wrapped under the new server secret); `POST /configs/key-change/complete` reports at least those two grants ended, both are refused and read `key_rotated`, and the stored recovery code still opens the store afterwards.
+
+THE PASSKEY. The server admits a key change only with a passkey assertion over exactly that change (`X-Console-Approval`), and no switch here or there avoids it. The run enrols a passkey of its own on the owner, approves the begin, the complete and the passkey's own removal with it, and removes it at the end of the key leg or, when the run stops earlier, in the cleanup. The passkey is a software authenticator inside PORTAL_TS (a real P-256 key and real signatures over the server's challenges). The enrolment is the product's own for a person who holds no passkey on any store: an authenticator code and an answer of their member key. A person who holds one can add or remove a passkey only by tapping it, so an owner whose passkey this run does not have stops the run (exit 2) before any change; `bench_store provision` leaves the owner in that state, since it throws its setup passkey away. The enrolment signs the owner's other browser sessions out and mails the owner and the org's admins, as it does for everybody. The private key is kept in `.ci/cache/bench-store/<region>-run-passkey.json` (mode 0600) from before the enrolment until the removal, so the next run or `check` removes a passkey that a SIGKILL left.
+
+THE MEMBER. The member leg needs the second member in the store. `cascade` and `invite` join them when they are not, the way the portal does (the owner's invitation, the member's key, the owner's seal, the member's accept), under the recovery code already stored for them, so no stored value changes. They must be in the agent org already.
+
+BEFORE A LEG. The machines, the owner's way to a passkey, the invitation and the enrolment all come before the member is removed or a key changes; `check` runs those reads alone.
 
 THE POLICY. The rule goes into the org-level policy record as the member's own user rule, the way the portal's Permissions page saves one: the document is read, decrypted, changed, sealed under the store key as the next version and sent with `PUT /configs/<id>/policy`. No plaintext mirror (step-up minimum, AI modes) is sent, so neither changes. The changed document is judged with the executor's own evaluation before it is saved: the member and the owner must both be admitted, else the run stops there. A save the server holds for a second approver or for 24 hours is cancelled and stops the run before any mint or removal. After the removal the record is read again and must still admit the member, so the refusal proved is the grant's; a POLICY_DENIED answer passes no expectation. The policy is put back right after the member leg and, when the run stops earlier, in the cleanup (a failure, SIGTERM, SIGINT and SIGHUP included). The restore opens the store afresh, so it works after a member removal and a key change; it writes the earlier document back, or takes out only the member's rule when somebody else changed the record meanwhile, reads the result back and prints the outcome. Record versions only grow. The server has no route that deletes a policy record, so a store that had NONE keeps one afterwards: the document that decides as no record did (`no_policy_equivalent`: owners and admins run everything, members nothing, a grand-repo change stays refused).
 
@@ -20,9 +28,9 @@ WHICH STORE. The one of the agent bench org that `.ci/cache/bench-store/<region>
 
 WHERE IT RUNS. The bench login user (the `bench-login-<region>` profile; the run re-executes under it as rediacc_ci.ops.bench_store does) signs in with its password and TOTP, accepts the current Terms, and elevates through the reauth mail (`login_bench.elevate`): grant creation, member removal and a key change all need a two-factor, elevated session. The store is the agent bench org's (`.ci/cache/bench-store/<region>.json`, written by `bench_store provision`), opened with BENCH_STORE_RECOVERY_CODE. The portal half (unlock, cut, wrap, key change) runs in a `tsx` child in private/account/e2e, where `@rediacc/shared` resolves: its program is PORTAL_TS below, its secrets reach it through its environment and stdin only, and it answers one JSON line. Another session using the agent org's executor during the idle wait keeps the container awake, and the rehydrate leg then proves only a held session.
 
-Every grant this run creates is revoked before it exits, a failed run and a SIGTERM, SIGINT or SIGHUP included; a revoke that fails exits 1 and names the grant, and only a SIGKILL, which no process can catch, leaves a minted grant live and the member's rule saved. Ids are printed cut to 8 characters; no bearer, secret, code, cookie or seed is printed.
+Every grant this run creates is revoked before it exits, a failed run and a SIGTERM, SIGINT or SIGHUP included; a revoke that fails exits 1 and names the grant, and only a SIGKILL, which no process can catch, leaves a minted grant live, the member's rule saved and the passkey enrolled. Ids are printed cut to 8 characters; no bearer, secret, code, cookie or seed is printed.
 
-Exit 0: every expectation held, every grant was revoked and the policy was put back. 1: an expectation failed, a step was refused, or a cleanup revoke or the policy restore failed. 128+N: killed by signal N after the cleanup ran. 2: a refusal before anything ran (usage, a missing value, no agent store recorded).
+Exit 0: every expectation held, every grant was revoked, the policy was put back and the run's passkey was removed. 1: an expectation failed, a step was refused, or a cleanup revoke, the policy restore or the passkey's removal failed. 128+N: killed by signal N after the cleanup ran. 2: a refusal before a leg changed anything (usage, a missing value, no agent store recorded, an owner whose passkey this run does not hold).
 """
 
 from __future__ import annotations
@@ -48,10 +56,13 @@ from rediacc_ci.ops import bench_preflight, bench_store, login_bench
 from rediacc_ci.ops.login_bench import LoginError
 
 SELF = "rediacc_ci.ops.agent_grant_proof"
-VERBS = ("rehydrate", "cascade")
+VERBS = ("rehydrate", "cascade", "invite", "check")
+# The two legs of `cascade`, in the order they run.
+MEMBER_LEG, KEY_LEG = LEGS = ("member", "key")
 API = "/account/api/v1"
 GRANTS_API = API + "/agent-grants"
-MEMBERS_API = API + "/configs/members/"
+STORE_MEMBERS_API = API + "/configs/members"
+MEMBERS_API = STORE_MEMBERS_API + "/"
 # A read-only proxy tool the default scope admits: it reads the grant's config and contacts no machine.
 TOOL = "machine_list"
 # The command that tool runs, as a policy rule names it: the one command the member's temporary rule admits.
@@ -61,9 +72,11 @@ IDLE_WAIT_S = 180
 HTTP_TIMEOUT_S = 90
 CHILD_TIMEOUT_S = 1500
 HTTP_OK = 200
+HTTP_CREATED = 201
 HTTP_UNAUTHORIZED = 401
 HTTP_NOT_FOUND = 404
 ARGC = 3
+ARGC_LEG = 5
 # A process killed by signal N exits 128+N by the shell's convention.
 EXIT_SIGNAL_BASE = 128
 GRANT_ENDED_PREFIX = "REDIACC_GRANT_"
@@ -96,6 +109,8 @@ MEMBER_NAMES = (
     "BENCH_GRANT_MEMBER_TOTP_SEED",
     "BENCH_GRANT_MEMBER_RECOVERY_CODE",
 )
+# The run's passkey, kept in the ignored bench-store cache from before its enrolment until its removal: without its key nothing could remove it after a SIGKILL.
+PASSKEY_FILE = "%s-run-passkey.json"
 # The portal child's own variables; every secret rides its environment, never argv.
 CHILD_ORIGIN_ENV = "AGP_ORIGIN"
 CHILD_ORG_ENV = "AGP_ORG_ID"
@@ -107,10 +122,17 @@ CHILD_CODE_ENV = "AGP_RECOVERY_CODE"
 PORTAL_TS = r"""
 import {
   cutSliceKeys, decryptPolicyRecord, deriveAgentIntentKey, deriveAuthTag, derivePolicyKey,
-  deriveRecoverySlotSecret, deriveWrappingKey, encryptPolicyRecord, ENVELOPE_VERSION,
-  formatAgentBearer, fromBase64, hashAuthTag, importAesKey, newAgentGrantSecret, randomBytes,
-  runSlicePolicyKey, toBase64, unwrapCekForSlot, unwrapConfigKey, wrapSliceForAgentGrant,
+  deriveRecoverySlotSecret, deriveWrappingKey, encryptPolicyRecord, ENVELOPE_VERSION, exportAesKey,
+  formatAgentBearer, fromBase64, generateMemberKeyPair, hashAuthTag, importAesKey,
+  importMemberPublicKey, memberKeySlotRef, newAgentGrantSecret, newRecoverySlotParams, openCekSeal,
+  randomBytes, runSlicePolicyKey, sealCekToMember, toBase64, unwrapCekForSlot, unwrapConfigKey,
+  unwrapMemberPrivateKey, wrapCekForSlot, wrapMemberPrivateKey, wrapSliceForAgentGrant,
 } from '@rediacc/shared/config-crypto';
+import * as nodeCrypto from 'node:crypto';
+import { hashedStepDigest } from '@rediacc/shared/advisory';
+import {
+  KEY_CHANGE_APPROVAL_HEADER, KEY_CHANGE_STEP_HEADER, keyChangeStep, stepHeaderValue,
+} from '@rediacc/shared/approval';
 import {
   distributeNewCek, generateCek, generateServerSecret, reencryptConfig, rotatedConfigKey,
 } from '@rediacc/shared/config-crypto/rotation';
@@ -127,7 +149,7 @@ const need = (name: string): string => {
 const cut8 = (s: string) => String(s).slice(0, 8);
 
 class Refused extends Error {
-  constructor(message: string, readonly newServerToken?: string) { super(message); }
+  constructor(message: string, readonly newServerToken?: string, readonly code?: string) { super(message); }
 }
 
 interface Ctx { origin: string; orgId: string; storeId: string; cookies: string; code: string }
@@ -143,7 +165,7 @@ async function call(ctx: Ctx, step: string, path: string, init: Any = {}): Promi
   if (!res.ok) {
     const named = typeof body?.code === 'string' ? ` ${body.code}` : '';
     const said = typeof body?.error === 'string' ? `: ${body.error.slice(0, 160)}` : '';
-    throw new Refused(`${step} answered HTTP ${res.status}${named}${said}`, body?.newServerToken);
+    throw new Refused(`${step} answered HTTP ${res.status}${named}${said}`, body?.newServerToken, body?.code);
   }
   return body;
 }
@@ -190,7 +212,7 @@ async function unlock(ctx: Ctx): Promise<Any> {
   const cek = await unwrapCekForSlot(boot.wrappedCek, slotSecret, fromBase64(boot.serverSecret));
   const chain = new Chain(ctx, boot.token);
   const session = await chain.spend('POST /configs/session', '/configs/session', { method: 'POST' });
-  return { cek, chain, session, slot: { method: 'recovery', kdfParams: boot.kdfParams, slotSecret } };
+  return { cek, chain, session, serverSecret: fromBase64(boot.serverSecret), slot: { method: 'recovery', kdfParams: boot.kdfParams, slotSecret } };
 }
 
 // Plain JS on purpose (no annotations): the test runs this function alone under node.
@@ -205,6 +227,207 @@ function envelopeFault(version, current, hasWrap, config) {
   return `config_envelope_newer: config ${config} is stored as envelope v${version}, newer than the v${current} this client reads; update this client, do not reseed`;
 }
 // ENVELOPE-FAULT-END
+
+// A software WebAuthn authenticator: a real P-256 key, a real attested credential and real signatures over the server's challenges, which the server verifies like any passkey's. Plain JS on purpose (no annotations): the tests run it alone under node.
+// AUTHENTICATOR-BEGIN
+const b64u = (bytes) => Buffer.from(bytes).toString('base64url');
+const sha256 = (bytes) => nodeCrypto.createHash('sha256').update(bytes).digest();
+
+function newPasskey() {
+  const { privateKey } = nodeCrypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  return { credentialId: b64u(nodeCrypto.randomBytes(16)), jwk: privateKey.export({ format: 'jwk' }) };
+}
+
+/** The relying party's hash, refused for a site it does not belong to, as a browser refuses it. */
+function rpIdHash(rpId, origin) {
+  const host = new URL(origin).hostname;
+  if (!rpId || (host !== rpId && !host.endsWith(`.${rpId}`))) throw new Error(`passkey: ${rpId} is not the site ${host}`);
+  return sha256(Buffer.from(rpId));
+}
+
+const clientData = (type, challenge, origin) =>
+  Buffer.from(JSON.stringify({ type, challenge, origin, crossOrigin: false }));
+
+/** The answer to the server's registration options (attestation `none`, ES256, user verified). */
+function registerPasskey(passkey, options, origin) {
+  const id = Buffer.from(passkey.credentialId, 'base64url');
+  const coord = (v) => Buffer.from(v, 'base64url');
+  const cose = Buffer.concat([
+    Buffer.from('a5010203262001215820', 'hex'), coord(passkey.jwk.x),
+    Buffer.from('225820', 'hex'), coord(passkey.jwk.y),
+  ]);
+  const authData = Buffer.concat([
+    rpIdHash(options.rp.id, origin), Buffer.from([0x45, 0, 0, 0, 0]), Buffer.alloc(16),
+    Buffer.from([0, id.length]), id, cose,
+  ]);
+  const text = (t) => Buffer.concat([Buffer.from([0x60 + t.length]), Buffer.from(t)]);
+  const attestation = Buffer.concat([
+    Buffer.from([0xa3]), text('fmt'), text('none'), text('attStmt'), Buffer.from([0xa0]),
+    text('authData'), Buffer.from([0x58, authData.length]), authData,
+  ]);
+  return {
+    id: passkey.credentialId, rawId: passkey.credentialId, type: 'public-key',
+    response: {
+      clientDataJSON: b64u(clientData('webauthn.create', options.challenge, origin)),
+      attestationObject: b64u(attestation), transports: ['internal'],
+    },
+    clientExtensionResults: {},
+  };
+}
+
+/** The assertion over the server's challenge; refused when the server does not ask for this passkey. The counter stays 0, as a synced passkey's does. */
+function signWithPasskey(passkey, options, origin) {
+  if (!(options.allowCredentials ?? []).some((c) => c.id === passkey.credentialId)) {
+    throw new Error('passkey: the server does not accept this passkey for the approval');
+  }
+  const authData = Buffer.concat([rpIdHash(options.rpId, origin), Buffer.from([0x05, 0, 0, 0, 0])]);
+  const client = clientData('webauthn.get', options.challenge, origin);
+  const key = nodeCrypto.createPrivateKey({ key: passkey.jwk, format: 'jwk' });
+  return {
+    id: passkey.credentialId, rawId: passkey.credentialId, type: 'public-key',
+    response: {
+      clientDataJSON: b64u(client), authenticatorData: b64u(authData),
+      signature: b64u(nodeCrypto.sign('sha256', Buffer.concat([authData, sha256(client)]), key)),
+    },
+    clientExtensionResults: {},
+  };
+}
+// AUTHENTICATOR-END
+
+const postJson = (body: Any) => ({ method: 'POST', body: JSON.stringify(body) });
+const storeQuery = (ctx: Ctx) => `?storeId=${encodeURIComponent(ctx.storeId)}`;
+
+/** The keyed wire step of one key change (web/src/api/config.ts keyChangeApprovalStep with no config open): every slot is a readable target, so the key hashes nothing. */
+const stepOf = (ctx: Ctx, path: Any, targets: Any): Promise<Any> => keyChangeStep(
+  path, { storeId: ctx.storeId, ...targets }, { key: randomBytes(32), configId: ctx.storeId, configKeyVersion: 1 },
+);
+const OPTIONS = '/configs/key-change-approvals/options';
+
+/** The headers of one approved change: the server's challenge for exactly this change, signed by the passkey (useKeyChangeTap.tsx requestTap). */
+async function tap(ctx: Ctx, passkey: Any, path: string, targets: Any = {}): Promise<Any> {
+  const step = await stepOf(ctx, path, targets);
+  const asked = await call(ctx, `POST ${OPTIONS} (${path})`, OPTIONS, postJson(step));
+  const assertion = signWithPasskey(passkey, asked.options, ctx.origin);
+  return {
+    [KEY_CHANGE_STEP_HEADER]: stepHeaderValue(step),
+    [KEY_CHANGE_APPROVAL_HEADER]: b64u(Buffer.from(JSON.stringify({ assertion, nonce: asked.nonce }))),
+  };
+}
+
+/** The caller's member key as `slot` opens it (web/src/lib/config-session/member-keys.ts openMemberKey). */
+async function openMemberKey(ctx: Ctx, slot: Any, extractable = false): Promise<Any> {
+  const mine = await call(ctx, 'GET /configs/keys/me', `/configs/keys/me${storeQuery(ctx)}`);
+  const slotRef = memberKeySlotRef(slot.kdfParams);
+  const wrap = mine.wraps.find((w: Any) => w.slotRef === slotRef);
+  if (!mine.memberKey || !wrap) throw new Error('member_key_missing: the recovery code opens no member key in this store');
+  const privateKey = await unwrapMemberPrivateKey(wrap.wrappedPrivateKey, slot.slotSecret,
+    { storeId: ctx.storeId, userId: mine.userId, slotRef, generation: mine.memberKey.generation }, extractable);
+  return { mine, privateKey };
+}
+
+/** How the caller could add a passkey now, asked of the server; it changes nothing. `code`: they hold none, so an authenticator code and the member key prove it. `tap`: only a passkey they already hold approves it. */
+async function keyCheck(ctx: Ctx): Promise<Any> {
+  const slots = await call(ctx, 'GET /configs/slots', `/configs/slots${storeQuery(ctx)}`);
+  const bound = slots.boundPasskey?.credentialId ?? null;
+  const keys = await call(ctx, 'GET /configs/passkey/approval-key', `/configs/passkey/approval-key${storeQuery(ctx)}`);
+  if (keys.requireSeparateApprovalKey) return { way: 'separate', bound };
+  try {
+    await call(ctx, `POST ${OPTIONS}`, OPTIONS, postJson(await stepOf(ctx, 'vault slot add', { method: 'passkey' })));
+    return { way: 'tap', bound };
+  } catch (err) {
+    if (!(err instanceof Refused) || err.code !== 'FIRST_KEY_PROOF_REQUIRED') throw err;
+  }
+  await openMemberKey(ctx, (await unlock(ctx)).slot);
+  return { way: 'code', bound };
+}
+
+/** Enrol the run's passkey the way a member with none does (useKeyChangeTap.tsx sendWithCode, member-keys.ts proveWithMemberKey). Its slot secret is random and dropped: the run never unlocks with it. */
+async function passkeyAdd(ctx: Ctx, req: Any): Promise<Any> {
+  const { storeId } = ctx;
+  const { cek, slot, serverSecret } = await unlock(ctx);
+  const { mine, privateKey } = await openMemberKey(ctx, slot, true);
+  const kdfParams: Any = { method: 'passkey', credentialId: req.passkey.credentialId };
+  const slotSecret = randomBytes(32);
+  const memberKeyWrap = await wrapMemberPrivateKey(privateKey, slotSecret, {
+    storeId, userId: mine.userId, slotRef: memberKeySlotRef(kdfParams), generation: mine.memberKey.generation });
+  const wrappedCek = await wrapCekForSlot(cek, slotSecret, serverSecret);
+  const options = await call(ctx, 'POST /configs/passkey/register', '/configs/passkey/register', { method: 'POST' });
+  const registrationResponse = registerPasskey(req.passkey, options, ctx.origin);
+  const step = await stepOf(ctx, 'vault slot add', { method: 'passkey' });
+  const asked = await call(ctx, `POST ${OPTIONS}`, OPTIONS, postJson({ ...step, proof: 'member-key' }));
+  const shared = await crypto.subtle.deriveBits(
+    { name: 'X25519', public: await importMemberPublicKey(asked.serverPublicKey) } as Any, privateKey, 256);
+  const message = ['rediacc-first-key-proof-v1', await hashedStepDigest(step), asked.nonce, storeId, mine.userId,
+    mine.memberKey.spki, String(mine.memberKey.generation), String(mine.cekGeneration)].join('\0');
+  const answer = b64u(nodeCrypto.createHmac('sha256', Buffer.from(shared)).update(message).digest());
+  await call(ctx, 'PUT /configs/slots/passkey', '/configs/slots/passkey', {
+    method: 'PUT', headers: { [KEY_CHANGE_STEP_HEADER]: stepHeaderValue(step) },
+    body: JSON.stringify({ storeId, kdfParams, wrappedCek, memberKeyWrap, registrationResponse,
+      firstKeyProof: { code: req.code, nonce: asked.nonce, answer } }),
+  });
+  return { added: true };
+}
+
+/** Remove the run's passkey, approved by itself; a store that does not hold it is left alone. */
+async function passkeyRemove(ctx: Ctx, req: Any): Promise<Any> {
+  const holds = async () => {
+    const now = await call(ctx, 'GET /configs/slots', `/configs/slots${storeQuery(ctx)}`);
+    return now.boundPasskey?.credentialId === req.passkey.credentialId ? now : null;
+  };
+  const held = await holds();
+  if (!held) return { removed: false };
+  const headers = await tap(ctx, req.passkey, 'vault slot remove', { method: 'passkey' });
+  const path = held.slots.some((s: Any) => s.method === 'passkey') ? '/configs/slots/passkey' : '/configs/passkey';
+  await call(ctx, `DELETE ${path}`, `${path}${storeQuery(ctx)}`, { method: 'DELETE', headers });
+  if (await holds()) throw new Error('the passkey is still bound after its removal');
+  return { removed: true };
+}
+
+/** The invited member's side, first half (ConfigMemberAccept.tsx registerKey): a member key wrapped under their stored recovery code. */
+async function memberKey(ctx: Ctx): Promise<Any> {
+  const mine = await call(ctx, 'GET /configs/keys/me', `/configs/keys/me${storeQuery(ctx)}`);
+  const pair = await generateMemberKeyPair();
+  const kdfParams = newRecoverySlotParams();
+  const slotRef = memberKeySlotRef(kdfParams);
+  const wrappedPrivateKey = await wrapMemberPrivateKey(pair.privateKey,
+    await deriveRecoverySlotSecret(ctx.code, kdfParams), { storeId: ctx.storeId, userId: mine.userId, slotRef, generation: 1 });
+  await call(ctx, 'PUT /configs/keys/me', '/configs/keys/me', { method: 'PUT',
+    body: JSON.stringify({ storeId: ctx.storeId, spki: pair.spki, wraps: [{ method: 'recovery', slotRef, wrappedPrivateKey }] }) });
+  return { spki: pair.spki };
+}
+
+/** The owner's side: the store key sealed to exactly the member key the member registered. */
+async function memberSeal(ctx: Ctx, req: Any): Promise<Any> {
+  const { cek, session } = await unlock(ctx);
+  const { members } = await call(ctx, 'GET /configs/keys/members', `/configs/keys/members${storeQuery(ctx)}`);
+  const member = members.find((m: Any) => m.userId === req.userId);
+  if (!member || member.spki !== req.spki) throw new Error('the store lists another member key than the member registered');
+  const at = { cekGeneration: session.cekGeneration, memberKeyGeneration: member.generation };
+  const raw = await exportAesKey(cek);
+  let sealedCek: string;
+  try { sealedCek = await sealCekToMember(raw, member.spki, { storeId: ctx.storeId, userId: member.userId, ...at }); } finally { raw.fill(0); }
+  await call(ctx, 'POST /configs/keys/seals', '/configs/keys/seals', postJson({ targetUserId: member.userId, ...at, sealedCek }));
+  return { sealed: true };
+}
+
+/** The invited member's side, second half (openWithRecovery): open the seal, store the recovery slot. */
+async function memberAccept(ctx: Ctx): Promise<Any> {
+  const { storeId } = ctx;
+  const listed = await call(ctx, 'GET /configs/keys/me', `/configs/keys/me${storeQuery(ctx)}`);
+  const ref = listed.wraps.find((w: Any) => w.method === 'recovery')?.slotRef;
+  if (!ref || !listed.seal) throw new Error('no seal waits for the member');
+  const kdfParams: Any = { method: 'recovery', algorithm: 'HKDF-SHA256', salt: ref.slice('recovery:'.length) };
+  const slotSecret = await deriveRecoverySlotSecret(ctx.code, kdfParams);
+  const { mine, privateKey } = await openMemberKey(ctx, { kdfParams, slotSecret });
+  const raw = await openCekSeal(mine.seal.sealedCek, privateKey, { storeId, userId: mine.userId,
+    cekGeneration: mine.seal.cekGeneration, memberKeyGeneration: mine.seal.memberKeyGeneration });
+  const { serverSecret } = await call(ctx, 'GET /configs/store-secret', `/configs/store-secret${storeQuery(ctx)}`);
+  let wrappedCek: string;
+  try { wrappedCek = await wrapCekForSlot(await importAesKey(raw), slotSecret, fromBase64(serverSecret)); } finally { raw.fill(0); }
+  await call(ctx, 'POST /configs/members/accept', '/configs/members/accept',
+    postJson({ storeId, slots: [{ method: 'recovery', kdfParams, wrappedCek }] }));
+  return { accepted: true };
+}
 
 async function mint(ctx: Ctx, req: Any): Promise<Any> {
   const storeId = ctx.storeId;
@@ -277,9 +500,11 @@ async function mint(ctx: Ctx, req: Any): Promise<Any> {
   }
 }
 
-async function rotate(ctx: Ctx): Promise<Any> {
+async function rotate(ctx: Ctx, req: Any): Promise<Any> {
   const storeId = ctx.storeId;
-  const snapshot = await call(ctx, 'POST /configs/key-change/begin', '/configs/key-change/begin', { method: 'POST' });
+  const snapshot = await call(ctx, 'POST /configs/key-change/begin', '/configs/key-change/begin', {
+    method: 'POST', headers: await tap(ctx, req.passkey, 'vault rotate-key begin'),
+  });
   const generation: number = snapshot.cekGeneration;
   const { cek: oldCek, chain, session, slot } = await unlock(ctx);
   const sdkDerivedForPush = await importAesKey(fromBase64(session.sdk_derived));
@@ -335,6 +560,7 @@ async function rotate(ctx: Ctx): Promise<Any> {
   });
   const result = await call(ctx, 'POST /configs/key-change/complete', '/configs/key-change/complete', {
     method: 'POST',
+    headers: await tap(ctx, req.passkey, 'vault rotate-key complete', { rotationId: snapshot.rotationId }),
     body: JSON.stringify({ rotationId: snapshot.rotationId, configs, history, policies,
       slots: distributed.slots, seals: distributed.seals, serverSecret: toBase64(newServerSecret) }),
   });
@@ -422,7 +648,9 @@ async function main(): Promise<void> {
   for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
   const req = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
   const modes: Record<string, (c: Ctx, r: Any) => Promise<Any>> = {
-    mint, rotate, probe,
+    mint, rotate, probe, 'key-check': keyCheck, 'passkey-new': async () => newPasskey(),
+    'passkey-add': passkeyAdd, 'passkey-remove': passkeyRemove,
+    'member-key': memberKey, 'member-seal': memberSeal, 'member-accept': memberAccept,
     'policy-read': policyRead, 'policy-save': policySave, 'policy-decide': policyDecide,
   };
   const run = modes[req.mode];
@@ -482,12 +710,27 @@ def cut(value: object) -> str:
 
 
 def usage() -> str:
-    return "usage: agent_grant_proof %s --config <bench config>" % "|".join(VERBS)
+    return "usage: agent_grant_proof %s --config <bench config> [--leg %s (cascade, check)]" % (
+        "|".join(VERBS),
+        "|".join(LEGS),
+    )
 
 
-def parse_args(argv: Sequence[str]) -> tuple[str, str]:
-    """(verb, region) from `<verb> --config <name>`; a ProofError (rc 2) for anything else."""
+class Args(typing.NamedTuple):
+    verb: str
+    region: str
+    legs: tuple[str, ...] = LEGS
+
+
+def parse_args(argv: Sequence[str]) -> Args:
+    """`<verb> --config <name>`, and for `cascade` and `check` an optional `--leg member|key`; a ProofError (rc 2) for anything else."""
     args = list(argv)
+    legs = LEGS
+    if len(args) == ARGC_LEG and args[0] in ("cascade", "check") and args[3] == "--leg":
+        if args[4] not in LEGS:
+            raise ProofError(usage(), rc=2)
+        legs = (args[4],)
+        args = args[:ARGC]
     if len(args) != ARGC or args[0] not in VERBS or args[1] != "--config":
         raise ProofError(usage(), rc=2)
     by_config = {config: region for region, config in login_bench.REGION_CONFIGS.items()}
@@ -496,7 +739,7 @@ def parse_args(argv: Sequence[str]) -> tuple[str, str]:
         raise ProofError(
             "%s names no bench config (one of %s)" % (args[2], ", ".join(sorted(by_config))), rc=2
         )
-    return args[0], region
+    return Args(args[0], region, legs)
 
 
 def mcp_url(server: str, grant_id: str) -> str:
@@ -681,6 +924,45 @@ def refuse_foreign_store(orgs: Sequence[dict], state: Mapping[str, object], stor
         )
 
 
+# ── the run's passkey ────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass
+class RunPasskey:
+    """The passkey this run enrols on the owner. `key` is its private half, `answered` whether the enrolment's outcome is known."""
+
+    key: dict = dataclasses.field(repr=False)
+    answered: bool = False
+
+
+def write_passkey(path: str, store_id: str, key: dict) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump({"storeId": store_id, "passkey": key}, fh)
+
+
+def read_passkey(path: str, store_id: str) -> dict | None:
+    """The passkey an earlier run left recorded for this store, None when there is none; a ProofError (rc 2) for a record of another store or an unreadable one, which is never dropped."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            record = json.load(fh)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        record = None
+    if not isinstance(record, dict) or record.get("storeId") != store_id:
+        raise ProofError("%s holds no passkey of this store; look at it first" % path, rc=2)
+    return record["passkey"]
+
+
+# Why the owner cannot get a passkey for this run, by the server's own answer (PORTAL_TS keyCheck).
+NO_PASSKEY_WAY = {
+    "tap": "the bench owner already holds a passkey%s, and the server lets another one in, or the old one out, only with a tap of a passkey already held. This run does not hold it, so it cannot approve a key change",
+    "separate": "the organization requires a separate approval key%s, which this run does not enrol",
+}
+
+
 class Mcp:
     """`tools/call` on the bench MCP Worker under one grant's bearer."""
 
@@ -797,6 +1079,11 @@ class Bench:
     member: Seat | None = None
     elevate: Callable[[Seat, str], None] = _elevate
     policy: PolicyEdit | None = None
+    # A fresh authenticator code of the owner, which the enrolment spends.
+    owner_code: Callable[[], str] | None = None
+    member_email: str = dataclasses.field(default="", repr=False)
+    passkey_path: str = ""
+    passkey: RunPasskey | None = None
     minted: list[tuple[Seat, Grant]] = dataclasses.field(default_factory=list)
     ended: set[str] = dataclasses.field(default_factory=set)
 
@@ -862,8 +1149,7 @@ class Bench:
         """Save the rule that lets the member run COMMAND, recording first what the restore needs."""
         if self.member is None:
             raise ProofError("no member to write a rule for")
-        found = self.ask("policy-read", survey=True)
-        refuse_real_machines(found.get("machines"))
+        found = self.ask("policy-read")
         members = self.org_members()
         wanted = self.member.email.strip().lower()
         member = next((m for m in members if str(m.get("email")).lower() == wanted), None)
@@ -996,6 +1282,129 @@ class Bench:
             return True
         return False
 
+    def survey(self) -> None:
+        """Refuse a store that holds a real machine, before anything in it changes."""
+        refuse_real_machines(self.ask("policy-read", survey=True).get("machines"))
+
+    def check_key_leg(self) -> None:
+        """A ProofError unless the owner can enrol a passkey for this run; one an earlier run left is removed first."""
+        left = read_passkey(self.passkey_path, self.store_id)
+        if left is not None:
+            log.warn("an earlier run left its passkey behind: removing it")
+            self.passkey = RunPasskey(left, answered=True)
+            self.remove_passkey()
+        state = self.ask("key-check")
+        way, bound = state.get("way"), state.get("bound")
+        if way != "code":
+            where = " in this store" if bound else " in another store" if way == "tap" else ""
+            why = NO_PASSKEY_WAY.get(str(way), "the server names no way to add a passkey%s")
+            raise ProofError(
+                "the key leg cannot run: %s; nothing was changed" % (why % where), rc=2
+            )
+        log.success(
+            "the owner holds no passkey, so this run can enrol one with an authenticator code"
+        )
+
+    def enrol_passkey(self) -> None:
+        if self.owner_code is None:
+            raise ProofError("no authenticator code to enrol a passkey with")
+        key = self.ask("passkey-new")
+        write_passkey(self.passkey_path, self.store_id, key)
+        self.passkey = RunPasskey(key)
+        self.ask("passkey-add", passkey=key, code=self.owner_code())
+        self.passkey.answered = True
+        log.step("enrolled a passkey for this run on the bench owner")
+
+    def remove_passkey(self) -> None:
+        """Remove the run's passkey and print the outcome; a ProofError when it could not be. Safe to repeat."""
+        held = self.passkey
+        if held is None:
+            return
+        if not held.answered:
+            self.sleep(SETTLE_S)
+        try:
+            answer = self.ask("passkey-remove", passkey=held.key)
+        except ProofError as exc:
+            if REAUTH_TEXT not in str(exc):
+                raise
+            self.elevate(self.owner, self.region)
+            answer = self.ask("passkey-remove", passkey=held.key)
+        self.passkey = None
+        os.unlink(self.passkey_path)
+        log.success(
+            "the run's passkey was removed from the bench owner"
+            if answer.get("removed")
+            else "the store holds no passkey of this run"
+        )
+
+    def passkey_left(self) -> bool:
+        """The cleanup's removal: True when the passkey may still be enrolled (the failure is logged)."""
+        try:
+            self.remove_passkey()
+        except (ProofError, LoginError, OSError, LookupError, TypeError, AttributeError) as exc:
+            log.error(
+                "cleanup: removing the run's passkey failed: %s" % (exc or type(exc).__name__)
+            )
+            return True
+        return False
+
+    def member_id(self) -> str:
+        """The second member's user id in the agent org; a ProofError when they are not in it."""
+        wanted = self.member_email.strip().lower()
+        for person in self.org_members():
+            if wanted and str(person.get("email")).lower() == wanted:
+                return str(person["userId"])
+        raise ProofError(
+            "the second bench member is not in the agent org; invite them on the portal's "
+            "organization members page first (this tool joins them to the store only)",
+            rc=2,
+        )
+
+    def in_store(self, user_id: str) -> bool:
+        status, answer = self.owner.account.get(
+            "%s?storeId=%s" % (STORE_MEMBERS_API, quote(self.store_id))
+        )
+        if status != HTTP_OK or not isinstance(answer.get("members"), list):
+            raise ProofError("GET /configs/members answered HTTP %d" % status)
+        return any(m.get("userId") == user_id for m in answer["members"])
+
+    def remove_member(self, user_id: str) -> None:
+        status, _ = self.owner.account.delete(
+            "%s%s?storeId=%s" % (MEMBERS_API, quote(user_id, safe=""), quote(self.store_id))
+        )
+        if status != HTTP_OK:
+            raise ProofError("DELETE /configs/members/%s answered HTTP %d" % (cut(user_id), status))
+
+    def of_member(self, mode: str) -> dict:
+        if self.member is None:
+            raise ProofError("no second member is signed in")
+        return self.child(self.member, self.org_id, self.store_id, {"mode": mode})
+
+    def join_member(self) -> None:
+        """The second member in the store with a slot their stored recovery code opens: nothing to do when it does, else a fresh invitation, the owner's seal and the member's accept."""
+        user_id = self.member_id()
+        if self.in_store(user_id):
+            try:
+                self.of_member("probe")
+            except ProofError as exc:
+                log.warn(
+                    "the member's recovery code does not open the store (%s): inviting again" % exc
+                )
+                self.remove_member(user_id)
+            else:
+                log.success("the second member is in the store and opens it")
+                return
+        status, _ = self.owner.account.post(
+            STORE_MEMBERS_API, {"storeId": self.store_id, "targetUserId": user_id}
+        )
+        if status != HTTP_CREATED:
+            raise ProofError("POST /configs/members answered HTTP %d" % status)
+        spki = self.of_member("member-key").get("spki")
+        self.ask("member-seal", userId=user_id, spki=spki)
+        self.of_member("member-accept")
+        self.of_member("probe")
+        log.success("the second member was invited, accepted and opens the store")
+
     def expect_call(self, grant: Grant, wanted: str, when: str) -> None:
         outcome, why = self.mcp.call(grant)
         if outcome != wanted:
@@ -1073,29 +1482,36 @@ def _member_user_id(bench: Bench, grant: Grant) -> str:
     return user_id
 
 
-def cascade(bench: Bench) -> None:
+def _require_member(bench: Bench) -> None:
     if bench.member is None:
         raise ProofError(
             "the member leg needs a second bench member (%s)" % ", ".join(MEMBER_NAMES), rc=2
         )
+
+
+def member_leg(bench: Bench) -> None:
+    _require_member(bench)
     bench.allow_member()
-    member_grant = bench.mint(bench.member, "agent-grant-cascade member")
+    member_grant = bench.mint(typing.cast("Seat", bench.member), "agent-grant-cascade member")
     bench.expect_call(member_grant, OPENED, "the member's grant")
-    user_id = _member_user_id(bench, member_grant)
-    status, _ = bench.owner.account.delete(
-        "%s%s?storeId=%s" % (MEMBERS_API, quote(user_id, safe=""), quote(bench.store_id))
-    )
-    if status != HTTP_OK:
-        raise ProofError("DELETE /configs/members/%s answered HTTP %d" % (cut(user_id), status))
+    bench.remove_member(_member_user_id(bench, member_grant))
     bench.expect_call(member_grant, REFUSED, "after the member was removed")
     bench.expect_row(member_grant, REASON_MEMBER)
     bench.expect_rule_stands()
     bench.restore_policy()
 
+
+def key_leg(bench: Bench) -> None:
+    if bench.passkey is None:
+        raise ProofError("no passkey was enrolled to approve the key change")
     grants = [bench.mint(bench.owner, "agent-grant-cascade key %d" % n) for n in range(KEY_GRANTS)]
     for grant in grants:
         bench.expect_call(grant, OPENED, "before the key change")
-    answer = bench.child(bench.owner, bench.org_id, bench.store_id, {"mode": "rotate"})
+    # An elevation that ends between the change's begin and its complete would leave a pending change that blocks the next one.
+    log.step("waiting %d s, so a fresh elevation keeps the server's limit" % SIGN_IN_WINDOW_S)
+    bench.sleep(SIGN_IN_WINDOW_S)
+    bench.elevate(bench.owner, bench.region)
+    answer = bench.ask("rotate", passkey=bench.passkey.key)
     ended = answer.get("agentGrantsEnded")
     if not isinstance(ended, int) or isinstance(ended, bool) or ended < len(grants):
         raise ProofError(
@@ -1108,13 +1524,58 @@ def cascade(bench: Bench) -> None:
     for grant in grants:
         bench.expect_call(grant, REFUSED, "after the key change")
         bench.expect_row(grant, REASON_KEY)
-    opened = bench.child(bench.owner, bench.org_id, bench.store_id, {"mode": "probe"})
-    if opened.get("opens") is not True:
+    if bench.ask("probe").get("opens") is not True:
         raise ProofError("the stored recovery code no longer opens the store after the key change")
-    log.success(
-        "the stored recovery code still opens the store at generation %s"
-        % opened.get("cekGeneration")
-    )
+    log.success("the stored recovery code still opens the store")
+    bench.remove_passkey()
+
+
+def prepare(bench: Bench, legs: Sequence[str]) -> None:
+    """Everything that can stop the run, before a leg removes or changes anything: the machines, the owner's way to a passkey, the member's place in the store, and last the enrolment itself."""
+    if MEMBER_LEG in legs:
+        _require_member(bench)
+    bench.survey()
+    if KEY_LEG in legs:
+        bench.check_key_leg()
+    if MEMBER_LEG in legs:
+        bench.join_member()
+    if KEY_LEG in legs:
+        bench.enrol_passkey()
+
+
+def cascade(bench: Bench, legs: Sequence[str] = LEGS) -> None:
+    """The legs in order, stopping at the first that fails; one verdict line per leg whatever happens."""
+    verdicts = dict.fromkeys(legs, "NOT RUN")
+    try:
+        prepare(bench, legs)
+        for leg in legs:
+            verdicts[leg] = "FAILED"
+            (member_leg if leg == MEMBER_LEG else key_leg)(bench)
+            verdicts[leg] = "PROVEN"
+    finally:
+        for leg, verdict in verdicts.items():
+            (log.success if verdict == "PROVEN" else log.error)(
+                "verdict: %s leg %s" % (leg, verdict)
+            )
+
+
+def invite(bench: Bench) -> None:
+    _require_member(bench)
+    bench.survey()
+    bench.join_member()
+
+
+def check(bench: Bench, legs: Sequence[str] = LEGS) -> None:
+    """What a cascade would meet. The only change it can make is to finish removing a passkey an earlier run left."""
+    bench.survey()
+    if MEMBER_LEG in legs:
+        inside = bench.in_store(bench.member_id())
+        log.success(
+            "the second member is in the agent org and %s"
+            % ("in the store" if inside else "not in the store; cascade and invite join them")
+        )
+    if KEY_LEG in legs:
+        bench.check_key_leg()
 
 
 # ── entry ────────────────────────────────────────────────────────────────
@@ -1175,7 +1636,15 @@ def _member_seat(
     )
 
 
-def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
+def _owner_code(seed: str) -> str:
+    """A code of the owner's authenticator no sign-in on this host has spent."""
+    with login_bench.root_login_lock() as held:
+        code, window = login_bench.unspent_code(seed, held, time.time, time.sleep)
+        held.record(seed, window)
+        return code
+
+
+def open_bench(verb: str, region: str, env: Mapping[str, str], legs: Sequence[str] = LEGS) -> Bench:
     """Every refusal that needs no request first, then the allowlist, the sign-ins and the store lookup."""
     target = login_bench.target_for(region)
     values = login_bench.read_values(env, region)
@@ -1194,11 +1663,11 @@ def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
             "rediacc_ci.ops.bench_store provision --region %s` records one" % (region, region),
             rc=2,
         )
-    member = member_values(env) if verb == "cascade" else None
-    if verb == "cascade" and member is None:
+    wanted = verb == "invite" or (verb in ("cascade", "check") and MEMBER_LEG in legs)
+    member = member_values(env) if wanted else None
+    if wanted and member is None:
         raise ProofError(
-            "the cascade's member leg needs a second bench member: %s" % ", ".join(MEMBER_NAMES),
-            rc=2,
+            "the member leg needs a second bench member: %s" % ", ".join(MEMBER_NAMES), rc=2
         )
     subprocess.run(
         [sys.executable, "-m", "rediacc_ci.ops.bench_access", "add-current"],
@@ -1218,9 +1687,19 @@ def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
         )
     refuse_foreign_store(bench_store.list_orgs(owner.account), state, store_id)
     seat = None
-    if member is not None:
+    if member is not None and verb != "check":
         seat = _member_seat(target.server, member, region)
-    return Bench(region, state["orgId"], store_id, owner, Mcp(target.server), member=seat)
+    return Bench(
+        region,
+        state["orgId"],
+        store_id,
+        owner,
+        Mcp(target.server),
+        member=seat,
+        owner_code=lambda: _owner_code(values[login_bench.TOTP_SEED_ENV]),
+        member_email=member[login_bench.EMAIL_ENV] if member else "",
+        passkey_path=os.path.join(bench_store.state_dir(), PASSKEY_FILE % region),
+    )
 
 
 def _reexec(argv: Sequence[str], region: str) -> int | None:
@@ -1285,15 +1764,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench = None
     rc = 0
     left: list[str] = []
-    policy_left = False
+    policy_left = passkey_left = False
     previous = {sig: signal.signal(sig, _terminated) for sig in CAUGHT_SIGNALS}
     try:
-        verb, region = parse_args(args)
+        verb, region, legs = parse_args(args)
         rebound = _reexec(args, region)
         if rebound is not None:
             return rebound
-        bench = open_bench(verb, region, os.environ)
-        (rehydrate if verb == "rehydrate" else cascade)(bench)
+        bench = open_bench(verb, region, os.environ, legs)
+        if verb == "rehydrate":
+            rehydrate(bench)
+        elif verb == "invite":
+            invite(bench)
+        else:
+            (cascade if verb == "cascade" else check)(bench, legs)
     except (ProofError, LoginError) as exc:
         log.error(str(exc))
         rc = exc.rc
@@ -1304,6 +1788,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if bench is not None:
                 policy_left = bench.policy_left()
                 left = bench.cleanup()
+                passkey_left = bench.passkey_left()
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
@@ -1311,6 +1796,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         log.error(
             "agent-grant %s: the member's temporary rule may still be in the %s agent store's "
             "policy; remove it on the portal's Permissions page" % (verb, region)
+        )
+        rc = rc or 1
+    if passkey_left:
+        log.error(
+            "agent-grant %s: the run's passkey may still be enrolled on the %s bench owner. Its key "
+            "is kept in %s, so `check --leg key` removes it; do not delete that file"
+            % (verb, region, bench.passkey_path if bench else "")
         )
         rc = rc or 1
     if left:
@@ -1321,7 +1813,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return rc or 1
     if rc:
         return rc
-    log.success("agent-grant %s held on the %s bench" % (verb, region))
+    only = "" if legs == LEGS else " (%s leg only)" % legs[0]
+    log.success("agent-grant %s%s held on the %s bench" % (verb, only, region))
     return 0
 
 
