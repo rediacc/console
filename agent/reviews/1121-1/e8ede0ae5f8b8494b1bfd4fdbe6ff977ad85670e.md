@@ -22,10 +22,10 @@ Body-Sig: b3b6c5fcc6c518cf
 Anchor: in-diff
 Claim: inlineScriptBytes skips any inline script whose type is not exactly module, text/javascript or application/javascript (case-sensitive), so an inline <script type="text/ecmascript"> or type="text/JavaScript" runs in the browser but is never charged to the pricing ceiling, and the gate still exits 0.
 Class: other
-Resolution: open
+Resolution: fixed 90f68a7a37491a650c08fc045fcc6a5952c53ff7 | d778be9d 2026-12-23T01:28:47Z
 
 ### e8ede0ae.2 [low] scripts/gates/check-client-bundle-budget.ts:288
 Anchor: in-diff
 Claim: The test /\bsrc\s*=/ also matches a data-src attribute (the hyphen is a word boundary), so an inline script carrying data-src="..." is treated as external and its body is left out of inlineBytes.
 Class: other
-Resolution: open
+Resolution: fixed 90f68a7a37491a650c08fc045fcc6a5952c53ff7 | d778be9d 2026-12-23T01:28:48Z

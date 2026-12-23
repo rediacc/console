@@ -22,7 +22,7 @@ Body-Sig: 7a4cfd9fe9941e0e
 Anchor: in-diff
 Claim: The grandNames filter keeps repos where `!repo.grand` holds, so the grant names the non-grand repos while the comment and commit say it names the grand repos; grand-repo changes stay refused with AGENT_OPT_IN_MISSING, so the S0 scenario is not repaired.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | sim/src/world.ts:186 repo.grand is the name of the parent a fork came from, so a repo without it IS a grand repo and the filter keeps the grands, as the comment says | d778be9d 2026-12-23T02:10:25Z
 
 ### 04fef6e0.2 [medium] sim/src/__tests__/toolhost-grant.test.ts:18
 Anchor: in-diff
