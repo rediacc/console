@@ -8,12 +8,19 @@
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
+import { grandTagsOf } from '../config/config-resources-resolve.js';
 import { flattenRepositories } from '../config/resource-state.js';
 
 const SOURCE =
   'the saved config; no machine was asked. For the live state (running, mounted, size) name a machine.';
 
 const isSet = (value: unknown): boolean => value !== undefined && value !== '';
+
+/** The original of a family goes by its bare name (`shop`, not `shop:latest`), a fork by name and tag. */
+function shownName(key: string, grandTags: ReturnType<typeof grandTagsOf>): string {
+  const [family = key, tag] = key.split(':');
+  return tag !== undefined && grandTags[family] === tag ? family : key;
+}
 
 /** The JSON of `repo list` without a place, or null for every other call. */
 export function configAnswer(
@@ -22,11 +29,13 @@ export function configAnswer(
 ): string | null {
   if (pathKey !== 'repo list' || !config) return null;
   if (isSet(params.machine) || isSet(params.datastore)) return null;
-  const repos = flattenRepositories(config.resources?.repositories, undefined);
+  const families = config.resources?.repositories;
+  const repos = flattenRepositories(families, undefined);
+  const grandTags = grandTagsOf(families);
   const datastores = config.resources?.datastores ?? {};
   const repositories = Object.entries(repos)
-    .map(([name, record]) => ({
-      name,
+    .map(([key, record]) => ({
+      name: shownName(key, grandTags),
       machine: machineOfPlacement(record.placement, datastores).machine ?? '',
       kind: record.grandGuid && record.grandGuid !== record.repositoryGuid ? 'fork' : 'original',
     }))

@@ -101,7 +101,9 @@ it('lists every repository with its machine, and asks no machine', async () => {
   expect(runs).toHaveLength(0);
   expect(answer).toMatchObject({ status: 'ok', exitCode: 0 });
   const { output } = answer as { output: string };
-  expect(output).toMatch(/shop:latest|shop\b/);
+  // The original goes by its bare name, as everywhere else in the chat; a fork keeps its tag.
+  expect(output).toMatch(/^shop\t/m);
+  expect(output).not.toContain('shop:latest');
   expect(output).toContain('shop:trial');
   expect(output).toContain('fork');
   expect(output).toContain('m1');
