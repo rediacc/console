@@ -160,7 +160,10 @@ def _marked(env: Mapping[str, str]) -> bool:
 
 
 def is_agent(env: Mapping[str, str], proc_root: str = "/proc", pid: int | None = None) -> bool:
-    """True when ENV or the exec-time environment of this process or an ancestor carries an agent marker (packages/cli/src/utils/process-ancestry.ts). The walk ends at the first process it cannot read, as the CLI's does."""
+    """True when ENV or the exec-time environment of this process or an ancestor carries an agent marker (packages/cli/src/utils/process-ancestry.ts), or when the ancestry cannot be followed to its top.
+
+    Stricter than the CLI's walk, which ends at the first process it cannot read: this tool reads every credential at once. The environment of another user's process (a root `sshd` or `login`) is closed to it, and says nothing, so the walk goes on past it by `stat`, which every user may read. A `stat` that cannot be read leaves the rest of the chain unknown, and unknown is refused.
+    """
     if _marked(env):
         return True
     current = os.getpid() if pid is None else pid
@@ -169,15 +172,18 @@ def is_agent(env: Mapping[str, str], proc_root: str = "/proc", pid: int | None =
             return False
         base = pathlib.Path(proc_root) / str(current)
         try:
-            raw = (base / "environ").read_bytes().decode("utf-8", "replace")
             stat = (base / "stat").read_text(encoding="utf-8", errors="replace")
             parent = int(stat[stat.rindex(")") + 2 :].split()[1])
         except (OSError, ValueError, IndexError):
-            return False
+            return True
+        try:
+            raw = (base / "environ").read_bytes().decode("utf-8", "replace")
+        except OSError:
+            raw = ""
         if _marked(dict(item.split("=", 1) for item in raw.split("\0") if "=" in item)):
             return True
         current = parent
-    return False
+    return True
 
 
 def redact(text: str, values: list[str]) -> str:

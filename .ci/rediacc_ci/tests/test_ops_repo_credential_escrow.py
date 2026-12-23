@@ -112,6 +112,24 @@ def test_a_person_s_shell_is_not_an_agent(tmp_path):
     assert not escrow.is_agent({"PATH": "/bin"}, root, 50)
 
 
+def test_an_ancestor_with_a_closed_environment_does_not_end_the_walk(tmp_path):
+    root = _proc(tmp_path, [(50, 40, []), (40, 30, []), (30, 1, ["CLAUDECODE=1"])])
+    (tmp_path / "40" / "environ").unlink()
+    assert escrow.is_agent({}, root, 50)
+
+
+def test_a_person_below_another_user_s_process_is_still_a_person(tmp_path):
+    root = _proc(tmp_path, [(50, 40, []), (40, 1, [])])
+    (tmp_path / "40" / "environ").unlink()
+    assert not escrow.is_agent({}, root, 50)
+
+
+def test_an_ancestry_that_cannot_be_followed_is_refused(tmp_path):
+    root = _proc(tmp_path, [(50, 40, []), (40, 1, [])])
+    (tmp_path / "40" / "stat").unlink()
+    assert escrow.is_agent({}, root, 50)
+
+
 def test_the_markers_are_the_cli_s():
     source = (paths.repo_root() / "packages/cli/src/utils/agent-guard.ts").read_text()
     found = re.search(r"AGENT_ENV_VARS = \[([^\]]*)\]", source)
