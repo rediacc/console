@@ -322,3 +322,33 @@ def test_a_load_probe_that_raises_is_named_and_withholds_nothing(tmp_path, capsy
     assert "the host load probe failed" in capsys.readouterr().err
     assert K.ready_unstaffed(cap)["lanes"] == ALL_LANES
     assert "host load unknown: OSError: no /proc here" in WN.lane_order(cap)
+
+
+# ---- effort `proof` asks for the hand-run checks alone (operator order 2026-12-23) ----
+
+
+def proof_model(items=(), live_ids=()):
+    """`model` with the live-target rows `capacity` reads from the same survey and items."""
+    targets = WN.live_targets(SURVEY, set(), list(items), ME8, NOW, live_ids)
+    return {**model(items=items, live_ids=live_ids), "targets": targets}
+
+
+def test_the_drills_nobody_runs_are_owed_at_proof():
+    """On 2026-12-23 about 255 hand-run checks stood still at `proof`, and the operator had to ask for them again and again."""
+    assert WN.drills_owed(proof_model()) == ["bench", "hostinger"]
+    row = {"target": "vm", "startable": 3, "drill": 3, "state": "unstaffed"}
+    assert WN.drills_owed({"targets": [row], "live": 0}) == ["vm"]
+
+
+@pytest.mark.parametrize(
+    ("drill", "state"),
+    [(0, "unstaffed"), (3, "staffed"), (3, "held")],
+)
+def test_control_proof_cycle_work_and_a_staffed_or_held_target_owe_no_drill(drill, state):
+    row = {"target": "vm", "startable": 3, "drill": drill, "state": state}
+    assert WN.drills_owed({"targets": [row], "live": 0}) == []
+
+
+def test_a_runner_on_the_target_staffs_its_drill_lane_too():
+    runner = item("r1", "runner:bench hand-run checks", ">", worker="w1")
+    assert WN.drills_owed(proof_model(items=[runner], live_ids=("w1",))) == ["hostinger"]

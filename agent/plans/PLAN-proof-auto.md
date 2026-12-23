@@ -17,6 +17,7 @@ Measured 2026-12-18 to 2026-12-22 with `scripts/dev/proof_stats.py`: 16 cycles, 
 ## Rulings
 
 - R1 (ASKED:2026-12-22T09:54Z) A third effort level, `proof`, sits between `on` and `off`. At `proof` owed proof runs start by themselves and the hook asks for no writer, runner, survey or backlog work; the FLOOR still blocks except its staffing checks. It replaces the two-level ruling and the separate switch of 09:07Z.
+  (corrected 2026-12-23T18:23Z, operator order in chat: "plan should be directly implemented") The hand-run checks of open plan steps are asked for at `proof` too, through `/r-drill`: they prove landed work, no proof run collects them, and they start no writer, survey or worktree.
 - R2 (operator order) `/pause` in any checkout stops proofs, a running one included. No automatic run starts a writer, a new worktree or a survey, wipes production or hostinger data, or loosens a check.
 - R3 (ASKED:2026-12-22T09:07Z) A VM proof is reused when the engine's source identity and the Go toolchain are unchanged.
 - R4 (ASKED:2026-12-22T09:07Z) Unattended ticks wait for the next landing batch or session.

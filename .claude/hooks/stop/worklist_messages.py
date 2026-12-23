@@ -3568,6 +3568,15 @@ V_READY_UNSTAFFED = (
     "merge phase stand this down; a target that cannot run now takes a checkable hold.\n%(order)s"
 )
 
+# At effort `proof`: the hand-run checks nobody runs (operator order 2026-12-23).
+V_DRILLS_OWED = (
+    "HAND-RUN CHECKS WAIT: %(targets)s. Open plan steps there need a manual check on the real "
+    "target and nobody runs them. Follow .claude/commands/r-drill.md now (`/r-drill %(args)s`): "
+    "one runner per target, tracked as a `runner:<target>` item. No code writer, no survey round "
+    "and no worktree is asked for at this level. A target that cannot run takes "
+    "`runner-hold:<target> until:<clause> -- <reason>`."
+)
+
 # Appended to a STATE.md demand the concurrency-saturated wait KEPT because compaction is imminent.
 N_CONC_WAIT_COMPACTION = (
     "(Kept although every queued item waits on a live plan: the context is in its last band before "

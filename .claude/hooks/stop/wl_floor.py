@@ -19,7 +19,7 @@ FLOOR = frozenset(
         "roster-dead",
         "unread-reports",
         "wake-timer",
-        # Ready work never idles (operator ruling ASKED:2026-12-04, item #57610e77): an unstaffed live target, a free startable cluster or a free lane (a hand-run check or a read-only lane, `wl_writersnow.lanes_ready`) blocks at every level until it is staffed or held. Only the `proof` level, a pause (effort `off` with a `pause:` note), the landing tree, the merge phase and a roster that cannot count stand it down, each in the check itself.
+        # Ready work never idles (operator ruling ASKED:2026-12-04, item #57610e77): an unstaffed live target, a free startable cluster or a free lane (a hand-run check or a read-only lane, `wl_writersnow.lanes_ready`) blocks at every level until it is staffed or held. At the `proof` level only the hand-run checks nobody runs block (`wl_checks.staffing_demand`). A pause (effort `off` with a `pause:` note), the landing tree, the merge phase and a roster that cannot count stand it down, each in the check itself.
         "ready-unstaffed",
         # A hold this session placed that starves ready work (operator request 2026-12-08T05:52Z, wl_starve): an hour old, its release condition moved by nothing, startable work behind it. It orders /unblock; the `proof` level, a pause, the landing tree, the merge phase and an /unblock run of the last 20 minutes stand it down, each in the check itself.
         "starving-hold",

@@ -2952,6 +2952,17 @@ def staffing_subject(cap) -> dict[str, list[str]]:
     }
 
 
+def drills_owed(cap) -> list[str]:
+    """The live targets, in LIVE_TARGETS order, whose hand-run checks nobody runs: a startable hand drill of the survey on a target neither staffed nor held, or a free `drill-<target>` lane of such a target. What the hook still asks for at effort `proof` (operator order 2026-12-23): those checks prove landed work and start no writer."""
+    lanes = {ln["id"] for ln in lanes_ready(cap)}
+    return [
+        t["target"]
+        for t in (cap or {}).get("targets") or ()
+        if t["state"] in UNSTAFFED_STATES
+        and (t.get("drill", 0) > 0 or DRILL_LANE % t["target"] in lanes)
+    ]
+
+
 def staffing_order(cap, me8=None) -> str:
     """The one staffing order, shared by the Stop hook's `ready-unstaffed` check and the survey verb (`wl_survey.staffing_order` renders a compiled model through it), so both print the same bytes for the same facts.
 

@@ -9332,6 +9332,31 @@ def staffing_text(cap, me8):
     return M.V_READY_UNSTAFFED % {"who": me8, "order": order}
 
 
+def staffing_demand(cap, level, note, me8) -> dict | None:
+    """What `ready-unstaffed` asks for at this effort level: `{"text", "subject", "targets"}`, or None. At `on` (and a plain `off`) everything `ready_unstaffed` names; at `proof` the hand-run checks nobody runs and nothing else (`wl_effort.asks_for_drills`); at a pause nothing."""
+    import wl_writersnow
+
+    if wl_effort.asks_for_drills(level):
+        owed = wl_writersnow.drills_owed(cap) if (cap or {}).get("live") is not None else []
+        if not owed:
+            return None
+        return {
+            "text": M.V_DRILLS_OWED % {"targets": ", ".join(owed), "args": " ".join(owed)},
+            "subject": ["drill:%s" % t for t in owed],
+            "targets": True,
+        }
+    ready = ready_unstaffed(cap)
+    if wl_effort.starts_nothing(level, note) or not any(ready.values()):
+        return None
+    return {
+        "text": staffing_text(cap, me8),
+        "subject": ["target:%s" % t for t in ready["targets"]]
+        + ["cluster:%s" % c for c in ready["clusters"]]
+        + ["lane:%s" % ln for ln in ready["lanes"]],
+        "targets": bool(ready["targets"]),
+    }
+
+
 @R.segment("store-freshness")
 def _stop_store_freshness(ns):
     """Segment "store-freshness" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
@@ -9480,19 +9505,20 @@ def _stop_store_freshness(ns):
     # ---- READY WORK NEVER IDLES (operator ruling ASKED:2026-12-04, item #57610e77): `ready-unstaffed`, a FLOOR key (wl_floor), so it blocks at every effort level. It fires while the capacity model above shows a live target with startable boxes that is neither staffed nor held (`wl_writersnow.unstaffed`, a released hold included), a free startable cluster the host's memory has room for, or a free hand-run or read-only lane the host has room for (`wl_writersnow.lanes_ready`: under 16 live agents, the 1-minute load at or below the CPU count, 15% of the memory available; operator ruling 2026-12-18); the text is `staffing_text`. It took STAFF RUNNERS and REFILL from `writers-now-due`, which keeps the clock and the survey refresh. Stood down by the landing tree and the merge phase (no capacity is read there), by a roster that cannot count, and by a pause (effort `off` with a `pause:` note); effort `off` without that note still blocks. The latch keeps an unchanged set of targets and clusters from holding every stop: it surfaces again after 30 minutes or when the set changes.
     try:
         _ru_cfg = ns.get("_cfg")
-        _ru = ready_unstaffed(_wn_cap)
-        if (_ru["targets"] or _ru["clusters"] or _ru["lanes"]) and not wl_effort.starts_nothing(
-            getattr(_ru_cfg, "effort", None), (getattr(_ru_cfg, "notes", None) or {}).get("effort")
-        ):
+        _ru_ask = staffing_demand(
+            _wn_cap,
+            getattr(_ru_cfg, "effort", None),
+            (getattr(_ru_cfg, "notes", None) or {}).get("effort"),
+            me8,
+        )
+        if _ru_ask:
             # The verdict segment keeps this key under the concurrency wait while it names a live target (`wait_keeps`).
-            ns["_ru_targets_owed"] = bool(_ru["targets"])
+            ns["_ru_targets_owed"] = _ru_ask["targets"]
             vadd(
                 "ready-unstaffed",
                 False,
-                staffing_text(_wn_cap, me8),
-                subject=["target:%s" % t for t in _ru["targets"]]
-                + ["cluster:%s" % c for c in _ru["clusters"]]
-                + ["lane:%s" % ln for ln in _ru["lanes"]],
+                _ru_ask["text"],
+                subject=_ru_ask["subject"],
                 latch_min=30,
             )
     except Exception as exc:

@@ -79,6 +79,9 @@ def test_a_level_that_starts_nothing_is_a_pause_or_proof():
     assert E.starts_nothing("off", PAUSE)
     assert not E.starts_nothing("off", None)
     assert not E.starts_nothing("on", None)
+    # The one demand left at `proof` is the hand-run checks (operator order 2026-12-23).
+    assert E.asks_for_drills("proof")
+    assert not any(E.asks_for_drills(level) for level in ("on", "off", None))
     # `proof` is no pause: the hook still runs and the FLOOR still blocks.
     assert not E.paused("proof", PAUSE)
 
@@ -314,6 +317,29 @@ def test_regression_three_released_holds_block_and_the_text_names_the_three_item
         "targets": [],
         "lanes": [],
     }
+
+
+def test_at_proof_only_the_hand_run_checks_are_asked_for():
+    """Operator order 2026-12-23: the hand-run checks of landed work are asked for at `proof` too; a code cluster and the proof cycle's own boxes are not."""
+    drills = [{**TARGET, "drill": 2}, {**TARGET, "target": "vm", "drill": 0}]
+    got = K.staffing_demand(cap(targets=drills), "proof", None, "deadbeef")
+    assert got is not None
+    assert got["subject"] == ["drill:bench"]
+    assert got["targets"] is True
+    assert "/r-drill bench" in got["text"]
+    assert "CL-A" not in got["text"]
+    # CONTROL: no hand-run check, a blind roster and no model ask nothing at `proof`.
+    assert K.staffing_demand(cap(targets=[drills[1]]), "proof", None, "deadbeef") is None
+    assert K.staffing_demand(cap(targets=drills, live=None), "proof", None, "deadbeef") is None
+    assert K.staffing_demand(None, "proof", None, "deadbeef") is None
+
+
+def test_control_on_asks_for_everything_and_a_pause_for_nothing():
+    model = cap(targets=[{**TARGET, "drill": 2}])
+    got = K.staffing_demand(model, "on", None, "deadbeef")
+    assert got is not None
+    assert got["subject"] == ["target:bench", "cluster:CL-A"]
+    assert K.staffing_demand(model, "off", PAUSE, "deadbeef") is None
 
 
 # ---- through the real Stop hook ------------------------------------------------------------------

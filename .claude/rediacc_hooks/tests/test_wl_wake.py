@@ -247,12 +247,24 @@ def test_wk10b_ready_unstaffed_work_tightens_the_sleep_at_every_level_but_a_paus
         _queue_at(tmp_path, level)
         assert wake._writers_now_due_in(ME, tmp_path) == wake.READY_WAKE_MIN, level
     assert wake.READY_WAKE_MIN < wake.WAKE_DEFAULT_MIN
-    # A pause and the `proof` level stand the staffing down, so the timer does not ask and keeps the plain sleep.
-    for level in ("off -- pause: an operator restart", "proof"):
-        del asked[:]
-        _queue_at(tmp_path, level)
-        assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN), level
-        assert asked == [], level
+    # A pause stands the staffing down, so the timer does not ask and keeps the plain sleep.
+    del asked[:]
+    _queue_at(tmp_path, "off -- pause: an operator restart")
+    assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
+    assert asked == []
+    # `proof` asks for the hand-run checks alone (operator order 2026-12-23).
+    _queue_at(tmp_path, "proof")
+    for owed, want in ((True, wake.READY_WAKE_MIN), (False, float(wake.WAKE_DEFAULT_MIN))):
+        kinds: list[bool] = []
+        monkeypatch.setattr(
+            wake,
+            "_ready_unstaffed",
+            lambda _me, _root, drills=False, kinds=kinds, owed=owed: (kinds.append(drills), owed)[
+                1
+            ],
+        )
+        assert wake._writers_now_due_in(ME, tmp_path) == want
+        assert kinds == [True]
     # CONTROL: with nothing ready the level decides as before.
     monkeypatch.setattr(wake, "_ready_unstaffed", lambda _me, _root: False)
     _queue_at(tmp_path, "off")

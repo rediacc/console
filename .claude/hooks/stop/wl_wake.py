@@ -549,7 +549,7 @@ def landed_unticked_line(me: str, root=None) -> str:
 READY_WAKE_MIN = 5.0
 
 
-def _ready_unstaffed(me: str, root) -> bool:
+def _ready_unstaffed(me: str, root, drills: bool = False) -> bool:
     """True when this session's newest survey shows ready work nobody holds: a live target with startable boxes that is neither staffed nor held, or a free startable cluster the host's memory has room for. The `ready-unstaffed` check's own reading (wl_checks.ready_unstaffed) without the roster, which a timer cannot count: no worker is known live, so a runner item counts only while it moved recently, and the timer errs toward waking early. A read that fails is False, with the exception named on stderr."""
     try:
         import wl_core as C
@@ -566,6 +566,8 @@ def _ready_unstaffed(me: str, root) -> bool:
             lambda: W.promoted_done_sigs(root),
             open_sigs=lambda: W.promoted_open_sigs(root),
         )
+        if drills:
+            return bool(W.drills_owed(cap))
         subject = W.staffing_subject(cap)
         return bool(subject["targets"] or subject["clusters"])
     except Exception as exc:
@@ -591,6 +593,9 @@ def _writers_now_due_in(me: str, root=None) -> float:
         root = pathlib.Path(root) if root else pathlib.Path(__file__).resolve().parents[3]
         cfg = wl_planqueue.settings_for(root)[0]
         level = cfg.effort
+        if wl_effort.asks_for_drills(level):
+            owed = _ready_unstaffed(me, root, drills=True)
+            return READY_WAKE_MIN if owed else float(WAKE_DEFAULT_MIN)
         if wl_effort.starts_nothing(level, (cfg.notes or {}).get("effort")):
             return float(WAKE_DEFAULT_MIN)
         if _ready_unstaffed(me, root):
