@@ -105,6 +105,8 @@ export const CommandRequestSchema = z.object({
    * not follow it. Absent means the served window (the job is followed).
    */
   background: z.boolean().optional(),
+  /** The client runs for an AI agent: a machine the command adds to the plan is the agent's own, not the person's. */
+  agent: z.boolean().optional(),
 });
 
 type CommandRequest = z.infer<typeof CommandRequestSchema>;

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: ja
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ rdc server status accounts.example.com
 
 サーバーは[リモートMCPエンドポイント](/ja/docs/ai-agents-mcp-remote)も`/mcp`の下でホストします。そのため、エージェントは`mcp.<region>.rediacc.cloud`のアドレスではなく、サーバー自身のドメインの`/mcp/g/<grantId>`に接続します。ここではクラウドと同じハンドラーが、サーバー自身のデータベースを使って動作し、グラントごとに1分あたり60回の呼び出しと5件の同時呼び出しという同じ上限が適用されます。
 
-ツールの呼び出しは、組織が管理するデーモンで実行されます。デーモンは`rdc serve --mode daemon`で起動し、`REDIACC_TOKEN`には`proxy:exec`スコープのトークンを設定します（[プロキシとエグゼキューター](/ja/docs/proxy-and-executor)を参照）。サーバーは`EXECUTOR_URL`設定を通じて、または1つのインストールで複数の組織を扱う場合は組織に保存されたエグゼキューターのURLを通じて、デーモンに接続します。URLはHTTPSか、ループバックアドレス宛てのHTTPに限られ、保存されたCA証明書でデーモンの証明書をピン留めします。使えるデーモンがない組織には`EXECUTOR_NOT_MAPPED`または`EXECUTOR_ENDPOINT_REFUSED`が返り、他の組織のデーモンに接続されることはありません。
+ツールの呼び出しは、組織が管理するデーモンで実行されます。デーモンは`rdc serve --mode daemon`で起動し、`REDIACC_TOKEN`にはオーナーまたは管理者が作成した、`proxy:exec`と`audit:write`スコープのトークンを設定します（[プロキシとエグゼキューター](/ja/docs/proxy-and-executor)を参照）。サーバーは`EXECUTOR_URL`設定を通じて、または1つのインストールで複数の組織を扱う場合は組織に保存されたエグゼキューターのURLを通じて、デーモンに接続します。URLはHTTPSか、ループバックアドレス宛てのHTTPに限られ、保存されたCA証明書でデーモンの証明書をピン留めします。使えるデーモンがない組織には`EXECUTOR_NOT_MAPPED`または`EXECUTOR_ENDPOINT_REFUSED`が返り、他の組織のデーモンに接続されることはありません。コマンドに必要なライセンスは、そのコマンドを呼び出した本人の名前で発行されます。
 
 クラウドとの違いは次のとおりです。
 

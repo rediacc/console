@@ -60,6 +60,7 @@ const TEMPLATE_FILES = [
   'account-lifecycle.ts',
   // Added 2026-12-17 (operator decisions 2026-12-17): the repository transfer mails and the soft landing notices.
   'abuse.ts',
+  'machines.ts',
   // Added 2026-12-19 (PLAN-post-quantum PQ16): the customer notice before the post-quantum release, on disk since its plan and never listed.
   'pq-cutover.ts',
   // Added 2026-12-20 (finding #9df48377): the system alert and sales digest mails, which `email.service.ts` used to wrap in a page of its own.

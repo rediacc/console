@@ -32,7 +32,9 @@ One lapsed repository does not block the others on the same machine.
 | The subscription lapsed, is suspended or is past its grace period | Billing. Renewal resumes once the subscription is active |
 | The delegation certificate is expired or revoked | Renew the certificate on the on-premise server |
 | The machine no longer matches and the 40-day grace has passed | Reissue from the current machine |
-| On a plan provided at no charge, the renewal would put the organization over its machine limit, and the 30 days after its paid plan ended have passed (`RENEWAL_OVER_MACHINE_LIMIT`) | Remove a machine no longer in use, wait for an idle slot to free up 5 hours after its last activity, or choose a paid plan. On a paid plan this renewal is never refused |
+| The machine was removed from the account less than 7 days ago | Undo the removal within 24 hours, or wait: from day 7 it renews again and then counts |
+
+A renewal is never refused because of the number of machines.
 
 A refused renewal leaves the installed license untouched, and the machine keeps running on it until it hard-expires.
 
@@ -49,5 +51,5 @@ The `backups` column reads `BLOCKED` with the reason, and the same text is print
 ## Related
 
 - [What each operation needs](/en/docs/subscription-licensing-operations)
-- [Machine slots and clusters](/en/docs/subscription-licensing-slots)
+- [Machines and clusters](/en/docs/subscription-licensing-slots)
 - [License Chain & Delegation](/en/docs/license-chain)

@@ -71,18 +71,11 @@ export function buildReport(options: BuildOptions): FeedbackReport {
 export interface AuthDeps {
   tokenReady: () => boolean;
   freeBlob: () => FreeBlob | undefined;
-  machineId: () => Promise<string>;
-}
-
-async function defaultMachineId(): Promise<string> {
-  const { readLocalMachineId } = await import('../account/client-machine-id.js');
-  return readLocalMachineId();
 }
 
 const defaultAuthDeps: AuthDeps = {
   tokenReady: () => getSubscriptionTokenState().kind === 'ready',
   freeBlob: () => findInstalledFreeBlob(),
-  machineId: defaultMachineId,
 };
 
 /** The refusal when neither route is available; its `next` names the login and the free licence. */
@@ -98,12 +91,23 @@ function noCredentialError(): CliExitError {
   });
 }
 
-/** Token when logged in, else an installed FREE blob with this machine's id, else a refusal. */
-export async function resolveFeedbackAuth(deps: AuthDeps = defaultAuthDeps): Promise<FeedbackAuth> {
-  if (deps.tokenReady()) return { kind: 'token' };
+/** The code of the machine a FREE licence was issued for, as its payload names it. */
+function machineOf(license: FreeBlob): string {
+  const payload = JSON.parse(Buffer.from(license.payload, 'base64').toString('utf8')) as {
+    machineId?: unknown;
+  };
+  return typeof payload.machineId === 'string' ? payload.machineId : '';
+}
+
+/** Token when logged in, else an installed FREE blob with the code of its machine, else a refusal. */
+export function resolveFeedbackAuth(deps: AuthDeps = defaultAuthDeps): Promise<FeedbackAuth> {
+  if (deps.tokenReady()) return Promise.resolve({ kind: 'token' });
   const license = deps.freeBlob();
-  if (!license) throw noCredentialError();
-  return { kind: 'free', credential: { license, machineId: await deps.machineId() } };
+  if (!license) return Promise.reject(noCredentialError());
+  return Promise.resolve({
+    kind: 'free',
+    credential: { license, machineId: machineOf(license) },
+  });
 }
 
 /** The exact object sent: the report alone for a token, the report plus the credential fields for a blob. */

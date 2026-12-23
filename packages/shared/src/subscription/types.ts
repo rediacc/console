@@ -128,7 +128,7 @@ export interface RepoLicense {
   version: RepoLicenseVersion;
   subscriptionId: string;
   machineId: string;
-  clientMachineId: string;
+  clientMachineId?: string;
   repositoryGuid: string;
   grandGuid: string;
   kind: RepoLicenseKind;
@@ -216,7 +216,12 @@ export interface DelegationCert {
   version: 1;
   subscriptionId: string;
   planCode: PlanCode;
+  /** The machines the own server covers at the same time. */
   maxMachines: number;
+  /** The new machines it allows at once; absent on a certificate from before this field, which follows the plan. */
+  maxNewMachines?: number;
+  /** The licenses sold, which scale the limits the certificate does not carry itself. */
+  licenses?: number;
   maxRepositorySizeGb: number;
   maxRepoLicenseIssuancesPerMonth: number;
   /**

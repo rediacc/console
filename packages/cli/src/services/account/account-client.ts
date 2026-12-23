@@ -12,7 +12,6 @@ import {
   openResponse,
   sealRequest,
 } from '@rediacc/shared/e2e';
-import { LEGAL_URLS } from '@rediacc/shared/legal';
 import {
   ACCOUNT_API_PREFIX,
   executorAccountPath,
@@ -38,6 +37,12 @@ import {
   getSubscriptionTokenState,
   normalizeServerUrl,
 } from './subscription-auth.js';
+import {
+  TERMS_ACCEPTANCE_REQUIRED,
+  TERMS_NOTICE_HEADER,
+  termsRequiredError,
+  warnUpcomingTerms,
+} from './terms-answers.js';
 import { ensureRebound } from './token-ip-rebind.js';
 
 export {
@@ -225,7 +230,9 @@ export async function accountServerFetch<T = unknown>(
   options: AccountFetchOptions = {}
 ): Promise<T> {
   const principal = currentExecutorPrincipal();
-  if (principal) return executorRouteFetch<T>(path, options, principal);
+  if (principal && !(principal.unlistedIsOwn && !isExecutorRoute(path, options.method))) {
+    return executorRouteFetch<T>(path, options, principal);
+  }
   // Resolve the token once, so the rebind and the retry use the SAME token as the refused request (stored, REDIACC_TOKEN, or options.token).
   const token = options.noAuth ? undefined : (options.token ?? resolveStoredToken());
   const serverUrl = options.serverUrl ?? resolveServerUrl();
@@ -302,10 +309,11 @@ async function accountServerFetchOnce<T>(
   path: string,
   options: AccountFetchOptions,
   token: string | undefined,
-  serverUrl: string
+  serverUrl: string,
+  more: Record<string, string> = {}
 ): Promise<T> {
   const method = options.method ?? DEFAULT_HTTP_METHOD;
-  const headers = innerHeaders(token, options.body !== undefined);
+  const headers = { ...innerHeaders(token, options.body !== undefined), ...more };
 
   // Encrypt the request
   const { serverKey, keyId, send } = await tunnelTransport(options, serverUrl);
@@ -407,8 +415,18 @@ function executorRouteTarget(method: string, path: string): { url: string; pathn
   return { url: `${executorAccountPath(inner)}${query ? `?${query}` : ''}`, pathname };
 }
 
+function isExecutorRoute(path: string, method = DEFAULT_HTTP_METHOD): boolean {
+  try {
+    executorRouteTarget(method.toUpperCase(), path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * One account call inside a container-mode dispatch. The proxy egress refuses the sealed tunnel, so a call the executor
+ * One account call inside a dispatch that acts for its caller. A daemon's call (`sealed`) takes the same route through
+ * the tunnel, like every other call it makes. In container mode the proxy egress refuses the sealed tunnel, so a call the executor
  * route table lists goes plain to `/account/api/v1/proxy/account/<inner>` with the placeholder bearer the egress swaps and
  * the principal's token id in `X-Rediacc-On-Behalf-Of`. An unlisted call, or a principal with no token id, throws by name
  * before any network. The response is settled exactly as a tunnel response is, so callers branch alike on both paths.
@@ -427,8 +445,17 @@ async function executorRouteFetch<T>(
   }
   const token = options.noAuth ? undefined : (options.token ?? resolveStoredToken());
   const serverUrl = options.serverUrl ?? resolveServerUrl();
-  const headers = innerHeaders(token, options.body !== undefined);
-  headers[ON_BEHALF_OF_HEADER] = principal.tokenId;
+  const onBehalf = { [ON_BEHALF_OF_HEADER]: principal.tokenId };
+  if (principal.sealed) {
+    return accountServerFetchOnce<T>(
+      target.url,
+      { ...options, method },
+      token,
+      serverUrl,
+      onBehalf
+    );
+  }
+  const headers = { ...innerHeaders(token, options.body !== undefined), ...onBehalf };
   const send = options.fetchImpl ?? fetch;
   const resp = await send(`${serverUrl}${target.url}`, {
     method,
@@ -449,7 +476,7 @@ function throwInnerStatusError(
     throw createAccountError(deadlineMessage(call, unknown), status, ACCOUNT_DEADLINE);
   }
   if (status === 403 && parsed.code === TERMS_ACCEPTANCE_REQUIRED) {
-    throw termsRequiredError(parsed);
+    throw termsRequiredError(mergedFields(parsed));
   }
   const orgSession = orgSessionRefusalError(parsed, status);
   if (orgSession) throw orgSession;
@@ -540,67 +567,6 @@ function orgTwoFactorRefusalError(
 
 /** The code an on-prem server answers with (503) while it runs on the free tier after refusing its cert at boot. */
 const DELEGATION_CERT_REFUSED = 'DELEGATION_CERT_REFUSED';
-
-/** The server's refusal code when the account (or an anonymous FREE request) has not accepted the current Terms. */
-const TERMS_ACCEPTANCE_REQUIRED = 'TERMS_ACCEPTANCE_REQUIRED';
-/** The response header a server adds while a newer Terms version is announced but not yet in force. */
-const TERMS_NOTICE_HEADER = 'x-rediacc-terms';
-
-/** Whether this process already printed the upcoming-Terms notice. */
-let termsNoticeShown = false;
-
-/** Test seam: forget that the upcoming-Terms notice was printed. */
-export function resetTermsNoticeForTests(): void {
-  termsNoticeShown = false;
-}
-
-/** Parse `upcoming=<v>; effective=<d>; url=<u>` into its fields. */
-function parseTermsNotice(header: string): { upcoming?: string; effective?: string; url?: string } {
-  const fields: Record<string, string> = {};
-  for (const part of header.split(';')) {
-    const eq = part.indexOf('=');
-    if (eq > 0) fields[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-  }
-  return fields;
-}
-
-/** Print the upcoming-Terms notice on stderr, once per process. It never refuses anything. */
-function warnUpcomingTerms(header: string | null): void {
-  if (termsNoticeShown || !header) return;
-  const { upcoming, effective, url } = parseTermsNotice(header);
-  if (!upcoming) return;
-  termsNoticeShown = true;
-  writeStderr(
-    `${t('errors.terms.upcoming', { version: upcoming, effective: effective ?? '', url: url ?? '' })}\n`
-  );
-}
-
-/**
- * The refusal as one validation-class line with the URL to accept at. No prompt is ever opened:
- * a token call cannot accept for the account, and an anonymous FREE call is answered by the
- * acceptance flow before the request, so a refusal here means the cached acceptance went stale.
- */
-function termsRequiredError(parsed: { details?: Record<string, unknown> }): ValidationError {
-  const details = mergedFields(parsed);
-  // A refusal without a document URL still names where the Terms are.
-  const url = typeof details.url === 'string' && details.url ? details.url : LEGAL_URLS.terms;
-  const acceptUrl = typeof details.acceptUrl === 'string' ? details.acceptUrl : '';
-  const flag = typeof details.flag === 'string' ? details.flag : undefined;
-  const env = typeof details.env === 'string' ? details.env : undefined;
-  let message: string;
-  if (flag && env) {
-    message = t('errors.terms.requiredFree', { url, flag, env });
-  } else if (acceptUrl) {
-    message = t('errors.terms.requiredAccept', { url, acceptUrl });
-  } else {
-    message = t('errors.terms.required', { url });
-  }
-  return Object.assign(new ValidationError(message), {
-    status: 403,
-    code: TERMS_ACCEPTANCE_REQUIRED,
-    details,
-  });
-}
 
 const NON_JSON_SNIPPET_MAX = 120;
 

@@ -22,6 +22,7 @@ import { targetFloor } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
+import { RESTORE_TEST_PREFIX } from '../services/executor/repo-license-context.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
@@ -95,7 +96,7 @@ async function indexedImageBytes(lineage: string, snapshotId: string): Promise<n
 }
 
 function copyName(): string {
-  return `restoretest-${randomBytes(4).toString('hex')}`;
+  return `${RESTORE_TEST_PREFIX}${randomBytes(4).toString('hex')}`;
 }
 
 /** Delete the copy, and only the copy. A failure is said by name, since a stranded copy is a whole image on the datastore. */
@@ -105,7 +106,7 @@ async function deleteCopy(
   source: { key: string; guid: string },
   copyGuid: string
 ): Promise<'deleted' | 'failed'> {
-  if (copyGuid === source.guid || name === source.key || !name.startsWith('restoretest-')) {
+  if (copyGuid === source.guid || name === source.key || !name.startsWith(RESTORE_TEST_PREFIX)) {
     // Unreachable by construction; refusing here is what keeps a future edit from turning this into a delete of the source.
     throw new Error(`restore-test refuses to delete "${name}": it is not the throwaway copy`);
   }

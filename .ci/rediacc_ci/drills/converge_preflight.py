@@ -429,7 +429,7 @@ class _LiveU2:
         """Point the symlink at the current renet and run `rdc machine setup`: the provision upload, then the converge pass whose preflight is under test. The summary is read from the setup's own output."""
         self.point_symlink(self.new_bin)
         self._clear_provision_cache()
-        setup = self.crdc("machine", "setup", self.ctx.machine, timeout=1800)
+        setup = self.crdc("machine", "setup", self.ctx.machine, "--yes", timeout=1800)
         if not self.check("rdc machine setup uploads the current renet", setup.rc == 0, setup):
             return False
         text = setup.out + "\n" + setup.err
@@ -573,7 +573,7 @@ class _LiveU2:
             if gone.rc != 0:
                 left.append("U2 grand %s not deleted (rc=%d)" % (self.parent, gone.rc))
         revert = self.ctx.rdc(
-            "machine", "setup", self.ctx.machine, refuse=False, timeout=1800, extra_env={}
+            "machine", "setup", self.ctx.machine, "--yes", refuse=False, timeout=1800, extra_env={}
         )
         if revert.rc != 0:
             left.append(

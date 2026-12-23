@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: ko
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ docker compose up -d
 | 항목 | 종료 후 |
 |---|---|
 | 실행 중인 애플리케이션 | 계속 실행되고 다시 시작할 수 있습니다. [각 작업에 필요한 것](/ko/docs/subscription-licensing-operations) 참고 |
-| 라이선스 갱신 | 무료 플랜 한도를 넘는 머신은 30일 동안 계속됩니다 |
+| 라이선스 갱신 | 머신 수와 관계없이 계속됩니다 |
 | 호스팅 백업 | 새로 만들지 않습니다. 복원과 다운로드는 30일 동안 가능하고, 그 뒤 백업이 삭제됩니다. 안내 이메일이 옵니다 |
 | 직접 소유한 버킷의 백업 | 파일은 버킷에 남지만, 열려 있는 Rediacc 계정으로만 읽을 수 있습니다. 2단계처럼 `--from <store-id>`를 붙여 다운로드하세요 |
 | 닫은 계정 | 소유자가 30일 동안 복원할 수 있습니다. 그 뒤 구성 스토리지를 포함해 계정과 데이터가 삭제됩니다 |

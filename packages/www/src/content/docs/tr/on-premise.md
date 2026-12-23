@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: tr
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ Alan adı sonradan değişirse mevcut passkey'ler kullanılamaz hale gelir. Üye
 
 Sunucu, [uzak MCP uç noktasını](/tr/docs/ai-agents-mcp-remote) da `/mcp` altında barındırır. Bu yüzden bir ajan, `mcp.<region>.rediacc.cloud` adresi yerine sunucunun kendi alan adındaki `/mcp/g/<grantId>` adresine bağlanır. Burada bulutla aynı işleyici, sunucunun kendi veritabanı üzerinde ve her grant için dakikada 60 çağrı ile aynı anda 5 çağrı sınırıyla çalışır.
 
-Araç çağrıları, kuruluşun denetlediği bir daemon üzerinde çalışır. Daemon `rdc serve --mode daemon` ile başlatılır ve `REDIACC_TOKEN`, `proxy:exec` kapsamlı bir token'a ayarlanır (bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)). Sunucu ona `EXECUTOR_URL` ayarı üzerinden ya da bir kurulum birden çok kuruluşa hizmet veriyorsa kuruluşta saklanan yürütücü URL'si üzerinden ulaşır. URL HTTPS olmalıdır, HTTP yalnızca loopback adresine izin verilir ve saklanan bir CA sertifikası daemon'un sertifikasını sabitler. Kullanılabilir daemon'u olmayan bir kuruluş `EXECUTOR_NOT_MAPPED` veya `EXECUTOR_ENDPOINT_REFUSED` alır, başka bir kuruluşun daemon'unu asla almaz.
+Araç çağrıları, kuruluşun denetlediği bir daemon üzerinde çalışır. Daemon `rdc serve --mode daemon` ile başlatılır ve `REDIACC_TOKEN`, bir sahip veya yöneticinin oluşturduğu, `proxy:exec` ve `audit:write` kapsamlı bir token'a ayarlanır (bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)). Sunucu ona `EXECUTOR_URL` ayarı üzerinden ya da bir kurulum birden çok kuruluşa hizmet veriyorsa kuruluşta saklanan yürütücü URL'si üzerinden ulaşır. URL HTTPS olmalıdır, HTTP yalnızca loopback adresine izin verilir ve saklanan bir CA sertifikası daemon'un sertifikasını sabitler. Kullanılabilir daemon'u olmayan bir kuruluş `EXECUTOR_NOT_MAPPED` veya `EXECUTOR_ENDPOINT_REFUSED` alır, başka bir kuruluşun daemon'unu asla almaz. Bir komutun ihtiyaç duyduğu lisans, komutu çağıran kişinin adına verilir.
 
 Buluttan farkları:
 

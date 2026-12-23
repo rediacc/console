@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: ko
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 
 명령 서비스는 `rdc serve`로 서버로 시작한 CLI이며, 두 가지 배치 중 하나입니다.
 
-- **`--mode daemon`**은 조직이 통제하는 호스트에서 실행되며 다른 CLI와 마찬가지로 등록합니다([등록과 동기화](/en/docs/config-storage-sync) 참고). SSH는 조직의 네트워크를 떠나지 않으며 어떤 Rediacc 시스템도 시크릿을 보지 못합니다. `REDIACC_TOKEN`에는 `proxy:exec` 범위를 가진 계정 토큰을 설정해야 하며, `--host`로 달리 지정하지 않으면 `127.0.0.1`에서 수신합니다. 루프백이 아닌 주소는 `--tls-cert`와 `--tls-key`를 지정하지 않으면 거부됩니다. 둘을 지정하면 데몬이 HTTPS로 서비스하므로 베어러 토큰이 암호화되지 않은 채 네트워크를 지나는 일은 없습니다.
+- **`--mode daemon`**은 조직이 통제하는 호스트에서 실행되며 다른 CLI와 마찬가지로 등록합니다([등록과 동기화](/en/docs/config-storage-sync) 참고). SSH는 조직의 네트워크를 떠나지 않으며 어떤 Rediacc 시스템도 시크릿을 보지 못합니다. `REDIACC_TOKEN`에는 소유자나 관리자가 만든, `proxy:exec` 및 `audit:write` 범위를 가진 계정 토큰을 설정해야 하며, `--host`로 달리 지정하지 않으면 `127.0.0.1`에서 수신합니다. 루프백이 아닌 주소는 `--tls-cert`와 `--tls-key`를 지정하지 않으면 거부됩니다. 둘을 지정하면 데몬이 HTTPS로 서비스하므로 베어러 토큰이 암호화되지 않은 채 네트워크를 지나는 일은 없습니다.
 - **`--mode container`**는 리전마다 호스팅되는, 조직 키로 구분된 컨테이너에서 실행됩니다. 구성 키를 보유하지 않으며 각 명령에 필요한 것만 받습니다.
 
 ## 호스팅 세션

@@ -340,14 +340,21 @@ class Runtime:
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
 
-    def seed(self, port: int, email: str, wanted: dict[str, list[str]]) -> list[str]:
-        """The API tokens of `email`, one per name and scopes of `wanted`, minted through the account server's TEST_MODE seams on one subscription: `/test/ensure-subscription` replaces the user's subscription, so seeding a user twice leaves the first tokens with none."""
+    def seed(
+        self,
+        port: int,
+        email: str,
+        wanted: dict[str, list[str]],
+        numbers: dict[str, int] | None = None,
+    ) -> list[str]:
+        """The API tokens of `email`, one per name and scopes of `wanted`, minted through the account server's TEST_MODE seams on one subscription: `/test/ensure-subscription` replaces the user's subscription, so seeding a user twice leaves the first tokens with none. `numbers` are an order's machine numbers for that subscription."""
         (name, scopes), *others = wanted.items()
         opts = start_account.Options()
         opts.port = str(port)
         opts.email = email
         opts.name = name
         opts.scopes = ",".join(scopes)
+        opts.numbers = numbers or {}
         api = start_account.Api(str(port), "/account/api/v1")
         try:
             token, subscription = start_account.seed_and_mint(api, opts)
@@ -987,9 +994,12 @@ class Stack:
         )
         onprem_license.drop(self.layout.licence_dir, signed)
         self.wait_applied(opts, cert_id)
+        machines, new = onprem_license.machine_numbers(signed)
         return {
             "ONPREM_LICENCE_CERT_ID": cert_id,
             "ONPREM_LICENCE_SUBSCRIPTION_ID": credentials.subscription_id,
+            "ONPREM_LICENCE_MACHINES": str(machines or ""),
+            "ONPREM_LICENCE_NEW_MACHINES": str(new or ""),
             "ONPREM_LICENCE_VALID_UNTIL": until,
         }
 

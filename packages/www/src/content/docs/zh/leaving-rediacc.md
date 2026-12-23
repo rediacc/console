@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: zh
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ docker compose up -d
 | 内容 | 结束后 |
 |---|---|
 | 运行中的应用 | 继续运行，也可以重启。参见[每种操作需要什么](/zh/docs/subscription-licensing-operations) |
-| 许可证续期 | 超出免费方案上限的机器会继续续期 30 天 |
+| 许可证续期 | 继续，与机器数量无关 |
 | 托管备份 | 不再生成新备份。30 天内仍可恢复和下载，之后备份会被删除。期间会发送提醒邮件 |
 | 你自己存储桶中的备份 | 文件保留在存储桶中，但只有未关闭的 Rediacc 账户才能读取。请按第 2 步加上 `--from <store-id>` 下载 |
 | 已关闭的账户 | 所有者可在 30 天内恢复。之后账户及其数据会被删除，包括配置存储 |

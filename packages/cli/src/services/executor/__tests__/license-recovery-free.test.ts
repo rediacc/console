@@ -37,11 +37,6 @@ vi.mock('../../account/license.js', () => ({
   refreshRepoLicensesBatch: m.refreshBatch,
   refreshRepoLicenseIdentity: m.refreshIdentity,
 }));
-vi.mock('../../account/license-preflight.js', () => ({
-  isMachineSlotLimitError: () => false,
-  machineSlotLimitMessage: vi.fn(),
-  readMachineSlotStatus: vi.fn(),
-}));
 vi.mock('../../account/license-refresh-state.js', () => ({
   isRefreshDue: m.isRefreshDue,
   markRefreshAttempted: m.markRefreshAttempted,

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: fr
-sourceHash: "5df87def49a5710e"
+sourceHash: "ac7a6def364a92ab"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,6 +24,8 @@ Une licence de dépôt lie un dépôt à une machine et à un abonnement. Les op
 
 Les signatures, la liaison à la machine et la liaison au dépôt sont imposées à chaque niveau. Seules les fenêtres de temps sont assouplies pour l'exploitation : une licence expirée ne peut donc jamais empêcher un dépôt de tourner ni de s'arrêter.
 
+Une machine au-delà de la limite de l'offre n'accepte aucun nouveau travail ; ce qui tourne continue. Voir [Machines et clusters](/fr/docs/subscription-licensing-slots).
+
 ## Après la fin d'un abonnement
 
 Les dépôts en marche continuent de fonctionner. Deux règles s'appliquent à tout le reste :
@@ -39,7 +41,7 @@ La validation a lieu sur la machine : les commandes en cours n'ont donc besoin d
 
 ## Déplacer une VM
 
-L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Sur une offre fournie gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Les dépôts continuent de tourner sans étape manuelle, et pendant ces 40 jours la machine déplacée compte comme la même machine pour la [limite mensuelle de machines différentes](/fr/docs/subscription-licensing-slots#different-machines-in-a-month). Vérifiez avec `rdc machine status <machine> --system --licenses`.
+L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Sur une offre fournie gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Les dépôts continuent de tourner sans étape manuelle, et pendant ces 40 jours la machine déplacée compte comme la même machine dans le [nombre de machines](/fr/docs/subscription-licensing-slots). Vérifiez avec `rdc machine status <machine> --system --licenses`.
 
 ## Reprise après des échecs
 

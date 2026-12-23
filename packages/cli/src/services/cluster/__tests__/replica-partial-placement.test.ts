@@ -1,25 +1,12 @@
-/**
- * The pre-flight is only worth having if the placement path actually reaches it,
- * so this file tests the WIRING rather than the check: it replaces the pre-flight
- * with one that refuses everything, and asserts that a replica-set placement stops
- * before recording anything or starting a job.
- *
- * The unit behaviour of the check itself lives in
- * services/__tests__/license-preflight.test.ts.
- */
+/** A replica placement that stops part-way says what is placed, what is not, and what to run next. */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockAssertSlots, mockRun, mockRecord } = vi.hoisted(() => ({
-  mockAssertSlots: vi.fn(),
+const { mockRun, mockRecord } = vi.hoisted(() => ({
   mockRun: vi.fn(),
   mockRecord: vi.fn(),
 }));
 
-vi.mock('../../account/license-preflight.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../account/license-preflight.js')>()),
-  assertMachineSlotsAvailable: mockAssertSlots,
-}));
 vi.mock('../cluster-job.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../cluster-job.js')>()),
   runClusterPhase: mockRun,
@@ -54,28 +41,11 @@ const base = {
   port: 5432,
 };
 
-describe('replica placement asks for machine slots first', () => {
+describe('a replica placement that stops part-way', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockAssertSlots.mockResolvedValue(undefined);
     mockRecord.mockResolvedValue(undefined);
     mockRun.mockResolvedValue({ result: { success: true }, pending: true, unfinished: [] });
-  });
-
-  it('counts the DISTINCT nodes the round-robin reaches, not the replica count', async () => {
-    // Three replicas over two nodes touch two machines, so two slots. Charging three would refuse a placement that fits.
-    await replicateRepo({ ...base, replicas: 3 });
-
-    expect(mockAssertSlots).toHaveBeenCalledWith({ machineCount: 2 });
-  });
-
-  it('refuses before anything is recorded or started, so a refused placement changes nothing', async () => {
-    mockAssertSlots.mockRejectedValue(new Error('Maximum machines (5) reached'));
-
-    await expect(replicateRepo({ ...base, replicas: 3 })).rejects.toThrow(/Maximum machines/);
-
-    expect(mockRecord).not.toHaveBeenCalled();
-    expect(mockRun).not.toHaveBeenCalled();
   });
 
   it('reports the partial state when the first job fails', async () => {

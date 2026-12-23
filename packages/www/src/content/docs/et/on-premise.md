@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: et
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ Kui domeen hiljem muutub, ei saa olemasolevaid passkey'sid enam kasutada. Liikme
 
 Server majutab ka [kaug-MCP lõpp-punkti](/et/docs/ai-agents-mcp-remote) aadressil `/mcp`, nii et agent ühendub serveri enda domeenil aadressiga `/mcp/g/<grantId>`, mitte aadressiga `mcp.<region>.rediacc.cloud`. Siin töötab sama käsitleja nagu pilves, serveri enda andmebaasil ja samade piirangutega: 60 kutset minutis ja 5 samaaegset kutset loa kohta.
 
-Tööriistakutsed töötavad organisatsiooni hallataval daemonil, mis käivitatakse käsuga `rdc serve --mode daemon` ning mille `REDIACC_TOKEN` on tunnus skoobiga `proxy:exec` (vaata [Proxy ja käitaja](/et/docs/proxy-and-executor)). Server jõuab selleni seadistuse `EXECUTOR_URL` kaudu või organisatsiooni juurde salvestatud käitaja URL-i kaudu, kui üks paigaldus teenindab mitut organisatsiooni. URL peab olema HTTPS või HTTP ainult loopback-aadressile ning salvestatud CA sertifikaat kinnitab daemoni sertifikaadi. Organisatsioon, millel pole kasutatavat daemonit, saab vastuseks `EXECUTOR_NOT_MAPPED` või `EXECUTOR_ENDPOINT_REFUSED`, mitte kunagi mõne teise organisatsiooni daemoni.
+Tööriistakutsed töötavad organisatsiooni hallataval daemonil, mis käivitatakse käsuga `rdc serve --mode daemon` ning mille `REDIACC_TOKEN` on tunnus skoopidega `proxy:exec` ja `audit:write`, mille on loonud omanik või administraator (vaata [Proxy ja käitaja](/et/docs/proxy-and-executor)). Server jõuab selleni seadistuse `EXECUTOR_URL` kaudu või organisatsiooni juurde salvestatud käitaja URL-i kaudu, kui üks paigaldus teenindab mitut organisatsiooni. URL peab olema HTTPS või HTTP ainult loopback-aadressile ning salvestatud CA sertifikaat kinnitab daemoni sertifikaadi. Organisatsioon, millel pole kasutatavat daemonit, saab vastuseks `EXECUTOR_NOT_MAPPED` või `EXECUTOR_ENDPOINT_REFUSED`, mitte kunagi mõne teise organisatsiooni daemoni. Litsents, mida käsk vajab, väljastatakse selle inimese nimel, kes käsu käivitas.
 
 Erinevused pilvest:
 

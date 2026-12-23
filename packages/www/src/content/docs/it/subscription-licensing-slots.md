@@ -1,40 +1,49 @@
 ---
-title: "Slot delle macchine e cluster"
-description: "Come le licenze flottanti rivendicano e rilasciano gli slot delle macchine, quante macchine diverse copre una licenza in un mese, in cosa l'emissione differisce dal rinnovo e come vengono misurati i cluster."
+title: "Macchine e cluster"
+description: "Quante macchine copre una licenza, perché una macchina nuova è gratuita per i primi 7 giorni, cosa succede oltre il limite e come si contano i cluster."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: it
-sourceHash: "2ac19ebd64b49ce5"
+sourceHash: "d4975d0bb19faddc"
 sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
-# Slot delle macchine e cluster
+# Macchine e cluster
 
-Ogni licenza flottante copre una macchina alla volta. Il server account tiene traccia di quali macchine detengono uno slot e rifiuta di aggiungere capacità oltre l'abbonamento. Il numero di licenze per piano è nella [pagina dei prezzi](/it/pricing).
+Una licenza copre fino a 5 macchine che eseguono le tue app, tutte nello stesso momento. Una macchina che aggiungi è gratuita per i primi 7 giorni.
 
-## Come viene detenuto uno slot
+## Come si conta una macchina
 
-Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive. Ognuna di queste operazioni fa ripartire le 5 ore, dopodiché lo slot si rilascia da solo. Un aggiornamento della licenza che non cambia nulla, perché ogni licenza sulla macchina è ancora valida, non detiene alcuno slot. Al di fuori di quei momenti un server in esecuzione non detiene alcuno slot, e continua a funzionare in ogni caso. Un solo slot può quindi servire più macchine in un mese, una alla volta, entro il limite mensile descritto più sotto.
+- Una macchina conta dall'ottavo giorno dopo la sua prima licenza di app, finché ne possiede una valida.
+- Puoi avere contemporaneamente tante macchine nuove quante ne copre il tuo piano, e mai più di 100 salvo diversa indicazione nel tuo ordine. Il nuovo lavoro su una macchina in più viene rifiutato e non viene creato nulla. Il ripristino dei tuoi dati lì funziona comunque; se il tuo `rdc` è vecchio, aggiornalo prima.
+- Una macchina si riconosce dall'identità del suo hardware e del suo sistema. Una macchina spostata su nuovo hardware resta la stessa per 40 giorni, o 72 ore su un piano gratuito che non ha mai pagato. Un sistema reinstallato è una macchina nuova.
+- Una macchina che conserva solo una copia inviata e mai avviata non conta.
 
-Il tetto deriva dall'abbonamento, quindi un numero negoziato ha effetto non appena viene impostato. Il piano Gratuito ha 1 slot, Professional, gratuito se hai i requisiti, ne ha 3, e un piano a pagamento ha uno slot per ogni licenza flottante.
+| Piano | Macchine coperte | Macchine nuove alla volta |
+|---|---|---|
+| Account gratuito | 2 | 2 |
+| Professional, gratuito se hai i requisiti | 3 (1 fino al completamento dell'approvazione) | 3 (1) |
+| Professional | 5 per licenza | lo stesso numero |
+| Business | 5 per licenza | lo stesso numero, al massimo 100 |
+| Enterprise | 5 per licenza, o il numero dell'ordine | 100, o il numero dell'ordine |
 
-### Macchine diverse in un mese
+## Rimuovere una macchina
 
-Dal 17 gennaio 2027, quando entra in vigore la versione 2026-12-18 dei Termini di servizio, ogni licenza copre fino a 5 macchine diverse in un mese solare (UTC), una alla volta. Su un piano fornito senza costi il valore è 3 per slot di macchina: 3 macchine al mese sul piano Gratuito, 9 su Professional senza costi e 3 finché Professional senza costi funziona con limiti provvisori. I valori sono condivisi sull'intero abbonamento e un Modulo d'Ordine può fissare un valore diverso.
+Rimuovi una macchina che non usi più e il suo posto si libera subito. Ciò che vi è in esecuzione continua. Se dopo 7 giorni è ancora in uso, torna da sola con il prossimo rinnovo o backup e conta di nuovo. Un proprietario o un amministratore può rimuovere una macchina e annullare la rimozione entro 24 ore. Nei primi 7 giorni può rimuoverla anche chi l'ha aggiunta.
 
-- Viene rifiutata solo la concessione della licenza a una macchina non ancora conteggiata in quel mese. Rinnovi, backup e lavoro su una macchina già conteggiata in quel mese non vengono mai rifiutati.
-- Un server spostato su nuovo hardware entro i 40 giorni di tolleranza di [Spostare una VM](/it/docs/subscription-licensing-operations#moving-a-vm) conta come la stessa macchina.
+## Oltre il limite
 
-## L'emissione blocca, il rinnovo no
+| Quando | Cosa attende | Cosa continua |
+|---|---|---|
+| Dal giorno in cui una macchina conta e il piano è pieno | Il nuovo lavoro sulle macchine in eccesso: creare, copiare, spostare qui un'app, ripristinare per prova | App in esecuzione, riavvii, rinnovi, backup |
+| Dopo 30 giorni | Lo stesso lavoro su tutte le macchine | Lo stesso, e lo spostamento di un'app su una macchina coperta |
+| Ripristinare i tuoi dati | Non attende mai. Se il tuo `rdc` è vecchio, aggiornalo prima | Funziona su ogni macchina |
+| Di nuovo entro il piano | Niente | Tutto, subito |
 
-- **L'emissione di una nuova licenza si ferma al tetto.** Con ogni slot occupato, creare, copiare, spostare o ripristinare un server su una macchina che non detiene alcuno slot fallisce con `MAX_MACHINES_REACHED` e non viene creato nulla. Torna a funzionare appena uno slot si libera o vengono aggiunte licenze.
-- **Su un piano a pagamento, il rinnovo di una licenza esistente non si ferma mai.** Una macchina che rinnova mentre ogni slot è occupato continua a funzionare, sia che la macchina si rinnovi da sola sia che `rdc` la rinnovi per lei, e il suo slot viene segnalato come oltre il limite. La segnalazione compare nel portale in Settings > Usage > Machine slots e in `rdc plan status`, e scompare quando la macchina rientra nel limite. I backup continuano.
-- **Su un piano fornito senza costi, un rinnovo oltre il limite viene rifiutato** con `RENEWAL_OVER_MACHINE_LIMIT`, tranne nei 30 giorni successivi alla fine di un piano a pagamento. La licenza installata resta al suo posto, e la macchina continua a funzionare con essa finché non scade definitivamente.
-
-Su un piano a pagamento, una macchina che rinnova una licenza che già detiene non è nuova capacità, e rifiutarla fermerebbe i backup su un'infrastruttura già pagata.
+Le macchine in eccesso sono le ultime aggiunte, salvo che un proprietario o un amministratore ne scelga altre. Il proprietario riceve un'email il giorno 5 di una macchina nuova che sarà in eccesso, il giorno del superamento e dopo 7 e 23 giorni. Se il conteggio sembra sbagliato, rispondi all'email: una persona lo controlla e i 30 giorni si fermano.
 
 ## Emissioni mensili di licenze di repository
 
@@ -44,11 +53,10 @@ La pagina di utilizzo del portale e `rdc plan status -m <machine>` mostrano il c
 
 Il clustering fa parte di un accordo Enterprise, con un partner locale certificato o direttamente con Rediacc. Non è un'opzione self-service.
 
-1. **Un nodo è una macchina.** Un cluster non ha un'identità di licenza. Ogni nodo conta come una macchina autonoma.
-2. **Nessun pooling.** Un nodo rivendica il proprio slot la prima volta che vi viene collocato un repository, con la stessa conservazione di 5 ore.
-3. **Costruire è gratuito, collocare misura.** Creare il cluster, unire i nodi e avviare il piano di controllo non usano slot. La misurazione parte quando un repository arriva su un nodo.
-4. **Il fork di un cluster misura di nuovo.** Ogni repository di un cluster clonato ottiene la propria licenza al primo utilizzo. Migrare un repository tra macchine ne conserva la licenza.
-5. **Il rinnovo resta morbido.** Un cluster cresciuto oltre il proprio numero continua a funzionare e riporta i nodi oltre il limite. Aggiungere un nodo si ferma comunque al tetto.
+1. **Un nodo è una macchina.** Il cluster in sé non si conta.
+2. **Costruirlo è gratis.** Un nodo conta appena vi si colloca un'app, e i suoi primi 7 giorni sono gratuiti come per ogni macchina.
+3. **Un fork di cluster su nodi esistenti** non aggiunge macchine.
+4. **Ridurre un cluster** o distruggerlo libera i posti dei suoi nodi.
 
 Il numero di attivazioni per i cluster si concorda nell'ordine. Vedi [Contatti](/it/contact) per avviare quella conversazione.
 

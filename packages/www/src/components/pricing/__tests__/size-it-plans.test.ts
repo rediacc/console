@@ -4,9 +4,9 @@
  * up, whatever the others show.
  */
 import {
+  FREE_ACCOUNT_MACHINES,
   getPlanBaseLimits,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  MACHINES_PER_LICENSE,
   PLAN_CAPS,
   PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
@@ -56,12 +56,12 @@ const cheaperByMonth = (counts: SizeItCounts) =>
   model.offers.some((offer) => priceOf(counts, [offer])[0] < priceOf(counts)[0]);
 
 describe('what each plan holds (from the constants)', () => {
-  it('reads the monthly rule, the license ranges and the plan caps', () => {
+  it('reads the machine rule, the license ranges and the plan caps', () => {
     expect(model.offers).toEqual([
       {
         plan: 'community',
         maxLicenses: 1,
-        machinesPerLicense: MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+        machinesPerLicense: FREE_ACCOUNT_MACHINES,
         appsPerLicense: PLAN_CAPS.COMMUNITY.maxRepositories,
         people: PLAN_CAPS.COMMUNITY.maxUsers,
         size: PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb,
@@ -69,7 +69,7 @@ describe('what each plan holds (from the constants)', () => {
       {
         plan: 'professional',
         maxLicenses: PLAN_FLOATING_LICENCES.PROFESSIONAL.max,
-        machinesPerLicense: MONTHLY_MACHINES_PER_LICENSE,
+        machinesPerLicense: MACHINES_PER_LICENSE,
         appsPerLicense: PLAN_CAPS.PROFESSIONAL.maxRepositories,
         people: PLAN_CAPS.PROFESSIONAL.maxUsers,
         size: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
@@ -77,7 +77,7 @@ describe('what each plan holds (from the constants)', () => {
       {
         plan: 'business',
         maxLicenses: PLAN_FLOATING_LICENCES.BUSINESS.max,
-        machinesPerLicense: MONTHLY_MACHINES_PER_LICENSE,
+        machinesPerLicense: MACHINES_PER_LICENSE,
         appsPerLicense: PLAN_CAPS.BUSINESS.maxRepositories,
         people: null,
         size: PLAN_LIMITS.BUSINESS.maxRepositorySizeGb,
@@ -93,9 +93,9 @@ describe('what each plan holds (from the constants)', () => {
 });
 
 describe('the plan and licenses at every boundary', () => {
-  it('machines: 3 free, then a license for every 5, Professional to 25, Business to 195, then Enterprise', () => {
-    expect(landsOn({ machines: 3 })).toEqual(['community', 0]);
-    expect(landsOn({ machines: 4 })).toEqual(['professional', 1]);
+  it('machines: 2 free, then a license for every 5, Professional to 25, Business to 195, then Enterprise', () => {
+    expect(landsOn({ machines: 2 })).toEqual(['community', 0]);
+    expect(landsOn({ machines: 3 })).toEqual(['professional', 1]);
     expect(landsOn({ machines: 5 })).toEqual(['professional', 1]);
     expect(landsOn({ machines: 6 })).toEqual(['professional', 2]);
     expect(landsOn({ machines: 12 })).toEqual(['professional', 3]);

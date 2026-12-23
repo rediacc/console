@@ -8079,6 +8079,77 @@
           "subcommands": []
         },
         {
+          "name": "machines",
+          "descriptionKey": "commands.plan.machines.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "descriptionKey": "commands.plan.machines.list.description",
+              "options": [],
+              "arguments": [],
+              "subcommands": []
+            },
+            {
+              "name": "remove",
+              "descriptionKey": "commands.plan.machines.remove.description",
+              "options": [
+                {
+                  "flags": "-y, --yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "machine",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "undo",
+              "descriptionKey": "commands.plan.machines.undo.description",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "machine",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "extra",
+              "descriptionKey": "commands.plan.machines.extra.description",
+              "options": [
+                {
+                  "flags": "--off",
+                  "descriptionKey": "commands.plan.machines.extra.optionOff",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "machine",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
+        },
+        {
           "name": "retire",
           "descriptionKey": "commands.plan.retire.description",
           "options": [

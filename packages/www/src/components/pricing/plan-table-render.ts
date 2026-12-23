@@ -8,8 +8,7 @@ import {
   type ColumnId,
   creditsPerUsd,
   type Fact,
-  MONTHLY_RULE,
-  monthlyRuleStart,
+  machineRuleParams,
   type RetentionPart,
   type RowId,
   SERVICE_TERMS,
@@ -260,16 +259,8 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
   const labels: Record<RowId, () => RowText> = {
     machines: () => ({
       label: t(`${R}.machines.label`),
-      // A pointer: the full rule (the hours, the monthly count) is the machines band under the table.
-      tip: t(`${R}.machines.tip`),
-    }),
-    monthlyMachines: () => ({
-      label: t(`${R}.monthlyMachines.label`),
-      tip: t(`${R}.monthlyMachines.tip`, {
-        date: f.date(monthlyRuleStart()),
-        perLicense: f.number(MONTHLY_RULE.perLicense),
-        perSlot: f.number(MONTHLY_RULE.perSlot),
-      }),
+      // A pointer: the full rule is the machines band under the table.
+      tip: t(`${R}.machines.tip`, machineRuleParams(f.number)),
     }),
     repositories: () => ({
       label: t(`${R}.repositories.label`),

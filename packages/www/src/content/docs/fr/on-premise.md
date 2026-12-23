@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: fr
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ Changer de domaine par la suite rend les passkeys existantes inutilisables. Les 
 
 Le serveur héberge aussi le [point d'accès MCP distant](/fr/docs/ai-agents-mcp-remote) sous `/mcp` : un agent se connecte donc à `/mcp/g/<grantId>` sur le domaine du serveur lui-même, et non à une adresse `mcp.<region>.rediacc.cloud`. Le même gestionnaire que dans le cloud s'exécute ici, sur la base de données du serveur, avec les mêmes limites de 60 appels par minute et 5 appels simultanés par autorisation.
 
-Les appels d'outils s'exécutent sur un daemon que l'organisation contrôle, lancé avec `rdc serve --mode daemon` et `REDIACC_TOKEN` défini avec un jeton disposant de la portée `proxy:exec` (voir [Proxy et exécuteur](/fr/docs/proxy-and-executor)). Le serveur l'atteint via le paramètre `EXECUTOR_URL`, ou via une URL d'exécuteur enregistrée sur l'organisation lorsqu'une installation en dessert plusieurs. L'URL doit être en HTTPS, ou en HTTP vers une adresse de bouclage uniquement, et un certificat d'autorité enregistré épingle le certificat du daemon. Une organisation sans daemon utilisable reçoit `EXECUTOR_NOT_MAPPED` ou `EXECUTOR_ENDPOINT_REFUSED`, jamais le daemon d'une autre organisation.
+Les appels d'outils s'exécutent sur un daemon que l'organisation contrôle, lancé avec `rdc serve --mode daemon` et `REDIACC_TOKEN` défini avec un jeton disposant des portées `proxy:exec` et `audit:write`, créé par un propriétaire ou un administrateur (voir [Proxy et exécuteur](/fr/docs/proxy-and-executor)). Le serveur l'atteint via le paramètre `EXECUTOR_URL`, ou via une URL d'exécuteur enregistrée sur l'organisation lorsqu'une installation en dessert plusieurs. L'URL doit être en HTTPS, ou en HTTP vers une adresse de bouclage uniquement, et un certificat d'autorité enregistré épingle le certificat du daemon. Une organisation sans daemon utilisable reçoit `EXECUTOR_NOT_MAPPED` ou `EXECUTOR_ENDPOINT_REFUSED`, jamais le daemon d'une autre organisation. La licence dont une commande a besoin est émise au nom de la personne qui l'a appelée.
 
 Différences avec le cloud :
 

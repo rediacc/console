@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: ko
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 세션 아래에는 이벤트 기록이 있습니다. 유형 필터, 각 이벤트의 출처와 행위자, 전체 기록을 보는 **View details**가 있습니다.
 
 기록에는 두 가지 범위가 있습니다. Personal은 구성원 본인의 이벤트만 보여 줍니다. Organization은 소유자와 관리자에게 모든 구성원의 이벤트를 보여 주며, 범위 선택기로 현재 팀이나 모든 팀으로 좁힐 수 있습니다.
+
+`rdc`는 머신에서 실행한 명령을 이 기록에 추가합니다. 이런 이벤트에는 머신과 앱의 이름, 명령, 그 결과, 실패한 경우 오류 문구가 들어 있습니다. 보관 기간은 3개월입니다. [직접 운영하는 계정 서버](/ko/docs/on-premise)에서는 그 서버의 다른 이벤트와 같은 기간 동안 보관됩니다.
 
 ## 계정 설정
 

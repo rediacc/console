@@ -60,7 +60,7 @@ describe('matchExecutorRoute controls: calls outside the table match nothing', (
       'POST',
       `/account/api/v1/backups/lineages/${LINEAGE}/purge/cancel`,
     ],
-    ['a machine id that is not 64 hex', 'POST', '/account/api/v1/licenses/machines/m-1/deactivate'],
+    ['a machine id that is not 64 hex', 'POST', '/account/api/v1/licenses/machines/m-1/remove'],
     [
       'an upper-case retire GUID',
       'POST',
@@ -211,10 +211,28 @@ const SERVED: [string, string, string, string][] = [
     'backups/lineages/:lineage/orphan',
   ],
   [
-    'machine deprovision deactivate',
+    'machine remove and deprovision',
     'POST',
-    `/account/api/v1/licenses/machines/${MACHINE}/deactivate`,
-    'licenses/machines/:machine/deactivate',
+    `/account/api/v1/licenses/machines/${MACHINE}/remove`,
+    'licenses/machines/:machine/remove',
+  ],
+  [
+    'repo migrate, asked before the first byte is copied',
+    'GET',
+    `/account/api/v1/licenses/machines/${MACHINE}/new-work?repository=${UUID}`,
+    'licenses/machines/:machine/new-work',
+  ],
+  [
+    'machine removal undone',
+    'POST',
+    `/account/api/v1/licenses/machines/${MACHINE}/undo-removal`,
+    'licenses/machines/:machine/undo-removal',
+  ],
+  [
+    'machine chosen as extra',
+    'POST',
+    `/account/api/v1/licenses/machines/${MACHINE}/extra`,
+    'licenses/machines/:machine/extra',
   ],
   [
     'restore size lookup',
@@ -281,10 +299,11 @@ describe('matchExecutorRoute: admitted query sets', () => {
       (route) => [route.method, route.inner, route.query] as const
     )
   )('%s %s admits exactly its own names', (method, inner, names) => {
+    const path = inner.replace(':machine', MACHINE);
     const all = new URLSearchParams(names.map((name) => [name, '1']));
-    expect(matchExecutorRoute(method, inner, all)?.inner).toBe(inner);
+    expect(matchExecutorRoute(method, path, all)?.inner).toBe(inner);
     all.append('teamId', 'x');
-    expect(matchExecutorRoute(method, inner, all)).toBeUndefined();
+    expect(matchExecutorRoute(method, path, all)).toBeUndefined();
   });
 
   it('a repeated admitted name is refused', () => {

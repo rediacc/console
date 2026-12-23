@@ -16,15 +16,18 @@
  * mirrored in SERVICE_TERMS below with the path each one comes from.
  */
 import { CREDIT_USD } from '@rediacc/shared/ai-credits';
-import { LEGAL_DOCUMENTS } from '@rediacc/shared/legal/documents.generated';
 import type { FeatureFlags, PlanCode } from '@rediacc/shared/subscription';
 import {
+  FREE_ACCOUNT_MACHINES,
+  FREE_PROFESSIONAL_MACHINES,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   getPlanBaseLimits,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINES_AT_ONCE_MAX,
+  OVER_LIMIT_ALL_MACHINES_DAYS,
+  REMOVED_MACHINE_RETURN_DAYS,
 } from '@rediacc/shared/subscription/constants';
-import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 
@@ -81,10 +84,9 @@ export const FOLD_PAID_GROUP: readonly ColumnId[] = [
   'enterprise',
 ] as const;
 
-/** The seven visible rows, in order. */
+/** The six visible rows, in order. */
 export const MAIN_ROWS = [
   'machines',
-  'monthlyMachines',
   'repositories',
   'repoSize',
   'setups',
@@ -136,21 +138,16 @@ export const SERVICE_TERMS = {
    * rulings win over SUBSCRIPTION_CONFIG.gracePeriodDays (3), which is the offline check-in
    * grace of a client, not a billing term.
    *
-   * After a paid plan ends (private/account/src/services/subscription.service.ts): `softLandingDays` is
-   * SOFT_LANDING_DAYS, the days a machine renewal over the Free plan's limit still passes; `repoLicenseAfterEndDays` is
+   * After a paid plan ends (private/account/src/services/subscription.service.ts): `repoLicenseAfterEndDays` is
    * the hard expiry of a repository license issued on the paid plan, the plan's end plus 60 days
    * (computeRepoLicenseWindows), which is how long resizing and expanding keep working without a new license.
-   * `copyLicenseDays` is the longest a copy's (fork's) repository license lasts before it must renew (the same
-   * function: forks get 7 days), so a copy whose renewal is refused loses its current license within it. Both come from
-   * LICENSE_RULE_VALUES (generated from the account source and held to it by check-rule-registry), never typed here.
+   * Renewals never stop because of the number of machines, so no window for them stands here.
    */
   lapse: {
     invoiceDueDays: 14,
     unpaidGraceDays: 7,
     hostedRestoreDays: 30,
-    softLandingDays: LICENSE_RULE_VALUES.softLandingDays,
     repoLicenseAfterEndDays: 60,
-    copyLicenseDays: LICENSE_RULE_VALUES.copyLicenseDays,
   },
   /**
    * Repository ownership (PLAN-free-tier-org-binding.md R1, R2, R15, R19; private/account repository-binding.service.ts): a repository is bound to the organization that first licensed it, and no free organization takes one bound to another.
@@ -161,26 +158,35 @@ export const SERVICE_TERMS = {
 } as const;
 
 /**
- * The monthly rule (MONTHLY_MACHINES_PER_LICENSE, MONTHLY_MACHINES_PER_SLOT_NO_CHARGE) is enforced from the effective
- * date of the Terms version that introduced it, as private/account/src/services/monthly-machines.ts reads it
- * (MONTHLY_MACHINES_TERMS_VERSION, with the same published fallback).
+ * The machine rule's figures (PLAN-license-machines.md): machines a license covers at the same time, the days a new
+ * machine is free, the most new machines at once, the days until new work waits on every machine over the limit, the
+ * days until a removed machine that is still in use counts again, and what the two plans without a license cover.
  */
-const MONTHLY_RULE_TERMS_VERSION = '2026-12-18';
-const MONTHLY_RULE_FALLBACK = '2027-01-17';
+export const MACHINE_RULE = {
+  perLicense: MACHINES_PER_LICENSE,
+  newDays: NEW_MACHINE_FREE_DAYS,
+  newMax: NEW_MACHINES_AT_ONCE_MAX,
+  overDays: OVER_LIMIT_ALL_MACHINES_DAYS,
+  returnDays: REMOVED_MACHINE_RETURN_DAYS,
+  freeAccount: FREE_ACCOUNT_MACHINES,
+  freeProfessional: FREE_PROFESSIONAL_MACHINES,
+} as const;
 
-/** The UTC date (YYYY-MM-DD) from which the monthly rule is enforced. */
-export function monthlyRuleStart(): string {
-  const version = LEGAL_DOCUMENTS['terms-of-service']?.versions.find(
-    (v) => v.version === MONTHLY_RULE_TERMS_VERSION
-  );
-  return version?.effective ?? MONTHLY_RULE_FALLBACK;
+/** The rule's figures as the texts' placeholders ({{perLicense}}, {{newDays}}, ...), in the page's number format. */
+export function machineRuleParams(number: (n: number) => string) {
+  return {
+    perLicense: number(MACHINE_RULE.perLicense),
+    newDays: number(MACHINE_RULE.newDays),
+    newMax: number(MACHINE_RULE.newMax),
+    overDays: number(MACHINE_RULE.overDays),
+    returnDays: number(MACHINE_RULE.returnDays),
+    freeAccount: number(MACHINE_RULE.freeAccount),
+    freePro: number(MACHINE_RULE.freeProfessional),
+  };
 }
 
-/** The monthly rule's figures: per license (paid), per machine slot (no charge), and its start date. */
-export const MONTHLY_RULE = {
-  perLicense: MONTHLY_MACHINES_PER_LICENSE,
-  perSlot: MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
-} as const;
+/** The machines the largest self-serve size covers; more is Enterprise. */
+export const SELF_SERVE_MACHINES = PLAN_LIMIT_TABLE.BUSINESS.machines?.max ?? 0;
 
 /** Identity rows, from PLAN_FEATURES (PLAN-identity-sso.md R2: OIDC, domains and JIT from Professional; enforcement, SCIM and group mapping from Business). */
 export const MERGED_FLAGS = {
@@ -216,7 +222,6 @@ export type FoldSection = 'usage' | 'byo' | 'backup' | 'console' | 'access' | 's
 export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> = {
   usage: [
     'machines',
-    'monthlyMachines',
     'repositories',
     'repoSize',
     'setups',
@@ -318,7 +323,7 @@ export const FREE_LICENSE_FACTS = {
 export function freeProfessionalFacts() {
   const base = getPlanBaseLimits('PROFESSIONAL', 'free-eligible');
   return {
-    machines: PLAN_LIMIT_TABLE.PROFESSIONAL.freeEligibleActivations ?? 1,
+    machines: FREE_PROFESSIONAL_MACHINES,
     users: base.maxUsers ?? 0,
     specialUsers: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
     repositories: base.maxRepositories ?? 0,

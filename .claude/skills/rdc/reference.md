@@ -2694,6 +2694,30 @@ Show subscription, and license state for a machine.
 - `-m, --machine <name>`: Machine name
 - `--all`: Also list the licenses of deleted repositories and of repositories not in this config
 
+### rdc plan machines list
+
+List the machines of the plan: which are new, covered, over the plan or removed.
+
+### rdc plan machines remove <machine>
+
+Remove a machine from the plan. Its place is free at once and what runs on it keeps running. The machine stays in the settings. An owner or admin can remove any machine; whoever added one can give it back while it is new.
+
+**Options:**
+
+- `-y, --yes`: Skip confirmation prompt
+
+### rdc plan machines undo <machine>
+
+Undo the removal of a machine. This works for a short time after the removal; the list shows until when.
+
+### rdc plan machines extra <machine>
+
+Choose which machine counts as the extra one while more machines run than the plan covers. New work waits there. Without a choice, the machines added last count as extra.
+
+**Options:**
+
+- `--off`: Take the choice back
+
 ### rdc plan retire [guid]
 
 Retire the license of a repository that is gone, so it leaves the license counts and notices.

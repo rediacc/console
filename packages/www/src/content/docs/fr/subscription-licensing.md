@@ -1,13 +1,13 @@
 ---
 title: "Abonnement et licences"
-description: "Comment les offres, les emplacements de machine et les licences de dépôt s'articulent, et comment vérifier et actualiser les licences depuis la CLI."
+description: "Comment les offres, les machines et les licences de dépôt s'articulent, et comment vérifier et actualiser les licences depuis la CLI."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: fr
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ Les licences déterminent combien de machines un abonnement couvre et si un dép
 
 ## Deux types de limite
 
-- **Les licences flottantes** comptent les machines actives simultanément. Une machine détient un emplacement tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle une licence, et pendant les 5 heures qui suivent ; un rafraîchissement de licence qui ne change rien n'en détient aucun. À partir du 17 janvier 2027, chaque licence couvre jusqu'à 5 machines différentes par mois civil (UTC) ; sur une offre fournie gratuitement, ce chiffre est de 3 par emplacement de machine. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots).
+- **Les licences** couvrent des machines : jusqu'à 5 en même temps chacune. Une machine que vous ajoutez est gratuite pendant ses 7 premiers jours. Voir [Machines et clusters](/fr/docs/subscription-licensing-slots).
 - **Les licences de dépôt** sont des fichiers signés qui autorisent un dépôt sur une machine. Elles portent les limites de l'offre et une expiration. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations).
 
-Les limites des offres proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences flottantes et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table. Chaque licence flottante active une machine à la fois.
+Les limites des offres proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences flottantes et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table.
 
-| Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine |
+| Offre | Licences flottantes | Machines | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine |
 |---|---|---|---|---|---|---|---|
-| Licence gratuite | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Gratuit | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sans limite | Sans limite | Sans limite |
+| Licence gratuite | 1 | Sans limite de nombre | 3 | 0 | 1 | 1 | 16 |
+| Gratuit | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 5 par licence | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 5 par licence | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 5 par licence | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sans limite | Sans limite | Sans limite |
 
 La taille du dépôt et les configurations par mois d'Enterprise sont des valeurs par défaut qu'un devis Enterprise peut relever.
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement fonctionne aussi. Limitez le token aux opérations dont l'automatisation a besoin. Voir [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet) pour la répartition entre le poste de travail et le serveur.
+
+<a id="license-check"></a>
+
+## Ce qu'envoie le contrôle de licence
+
+`rdc` demande une licence au serveur de comptes quand une application est créée, copiée, déplacée ou restaurée. La machine la renouvelle elle-même, tous les 30 jours environ, ou tous les 7 jours pour une copie. Les applications en marche n'ont jamais besoin de ce contact.
+
+| Envoyé | But | Conservé |
+|---|---|---|
+| Un code de machine : une empreinte de l'identifiant du matériel, de l'identifiant du système et des adresses des cartes réseau | Lier la licence à la machine et compter les machines | 13 mois après la dernière utilisation |
+| Le nombre de CPU | Vérifier la taille de machine de l'offre | 400 jours |
+| Les identifiants de l'application et de son original, s'il s'agit d'un original ou d'une copie, et la taille demandée | Émettre la bonne licence | Les identifiants de l'application aussi longtemps que son historique de licences, le reste 400 jours |
+| L'identifiant du stockage | Y lier la licence | 400 jours |
+| Pour les applications qui ne tiennent pas sur un seul disque chiffré, comme Kubernetes : le type, la taille, l'heure de modification et les droits d'accès du stockage. Sinon, l'identifiant du disque chiffré | Repérer une licence utilisée ailleurs | Non conservé |
+| Le compte connecté | Savoir qui l'a demandée | 400 jours |
+| Si le travail est nouveau ou une restauration, et de quelle application | Une restauration n'attend jamais | Non conservé |
+| Si `rdc` s'exécute pour un agent IA | La machine est enregistrée comme celle de l'agent | Aussi longtemps que la machine |
+| Lors d'un renouvellement, la licence actuelle ou ses dates | Justifier le renouvellement et ignorer ce qui n'est pas encore dû | Non conservé |
+| La version de `rdc` | Refuser les versions trop anciennes | Non conservé. Avec une Free License, 3 ans avec l'acceptation |
+| Pour une Free License seulement, l'acceptation des Conditions | Preuve | 3 ans |
+
+L'adresse IP n'est pas enregistrée avec une licence. Pour une Free License, une empreinte de cette adresse, calculée avec une clé, est conservée 72 heures.
+
+Une demande de licence ne contient ni les noms des machines et des applications ni le contenu des fichiers. Séparément, `rdc` écrit le [journal d'activité](/fr/docs/account-security-activity) de votre organisation : les noms de la machine et de l'application, la commande, son résultat et un texte d'erreur, conservés trois mois. Avec [votre propre serveur de comptes](/fr/docs/on-premise), les machines ne parlent qu'à ce serveur.
 
 ## Essai et repli sur l'offre Gratuit
 
@@ -78,7 +102,7 @@ L'onglet Essais des paramètres du compte (**/account/eval-licenses**) liste les
 
 ## Voir aussi
 
-- [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots)
+- [Machines et clusters](/fr/docs/subscription-licensing-slots)
 - [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations)
 - [Renouvellement des licences sur les machines](/fr/docs/subscription-licensing-renewal)
 - [Chaîne de licences et délégation](/fr/docs/license-chain)

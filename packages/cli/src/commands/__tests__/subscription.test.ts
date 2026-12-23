@@ -3,6 +3,10 @@ import {
   WK_ACCOUNT_DEV_PORT,
 } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  planMachine,
+  planMachines,
+} from '../../services/account/__tests__/plan-machines-fixture.js';
 import { installJobDeps } from './job-deps.js';
 
 const {
@@ -266,11 +270,11 @@ describe('subscription command helpers', () => {
       teamName: 'Platform',
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: {
-        active: 1,
-        max: 2,
-        machines: [{ machineId: 'machine-1234567890ab', lastSeenAt: '2026-03-12T00:00:00Z' }],
-      },
+      machines: planMachines({
+        counted: 1,
+        covered: 2,
+        machines: [planMachine('machine-1234567890ab')],
+      }),
       repoLicenseIssuances: {
         used: 400,
         limit: 500,
@@ -669,7 +673,7 @@ describe('subscription command helpers', () => {
       teamName: 'Platform',
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: { active: 1, max: 2, machines: [] },
+      machines: planMachines({ counted: 1, covered: 2 }),
       repoLicenseIssuances: {
         used: 1,
         limit: 500,
@@ -692,39 +696,31 @@ describe('subscription command helpers', () => {
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
   });
 
-  it('the account status names the different machines this month and the machines over the limit', async () => {
-    mockFetchLicenseReportOrThrow.mockResolvedValue({
+  it('the account status names the machines the plan covers, and warns while there are more', async () => {
+    const over = {
       planCode: 'BUSINESS',
       status: 'active',
-      machineSlots: {
-        active: 3,
-        max: 2,
-        machines: [
-          { machineId: 'm1', lastSeenAt: '2026-12-21T00:00:00Z' },
-          { machineId: 'm2', lastSeenAt: '2026-12-21T00:00:00Z' },
-          { machineId: 'm3', lastSeenAt: '2026-12-21T00:00:00Z', overLimit: true },
-        ],
-      },
-      monthlyMachines: {
-        monthKey: '2026-12',
-        licensedThisMonth: 7,
-        limitThisMonth: 10,
-        lastMonth: 4,
-        activeAtOnce: 3,
-        activeLimit: 2,
-        enforced: false,
-        enforcementDate: '2027-01-17',
-      },
+      machines: planMachines({
+        counted: 6,
+        covered: 5,
+        newMachines: 2,
+        extra: 1,
+        overSince: '2026-12-20T00:00:00.000Z',
+        allWaitFrom: '2027-01-19T00:00:00.000Z',
+      }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: { recent: [], totalTrackedRepos: 0 },
-    });
-
+    };
+    mockFetchLicenseReportOrThrow.mockResolvedValue(over);
     await executeAccountRefresh();
+    expect(mockOutputReport).toHaveBeenCalledWith('commands.plan.status.machines:6:5:2');
+    expect(mockOutputWarn.mock.calls.flat().join()).toContain('warnings.machinesOverPlanFrom');
 
-    expect(mockOutputReport).toHaveBeenCalledWith(
-      'commands.plan.status.remoteMonthlyMachines:7:10'
-    );
-    expect(mockOutputWarn).toHaveBeenCalledWith('commands.plan.status.overLimitSummary:1');
+    // Control: within the plan nothing is warned about.
+    mockOutputWarn.mockClear();
+    mockFetchLicenseReportOrThrow.mockResolvedValue({ ...over, machines: planMachines() });
+    await executeAccountRefresh();
+    expect(mockOutputWarn).not.toHaveBeenCalled();
   });
 
   it('refresh with no flags fails when the account report cannot be read', async () => {
@@ -777,7 +773,7 @@ describe('subscription command helpers', () => {
     mockFetchLicenseReportOrThrow.mockResolvedValue({
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: { recent: [], totalTrackedRepos: 0 },
     });

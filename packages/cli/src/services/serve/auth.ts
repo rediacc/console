@@ -54,6 +54,8 @@ export interface IntrospectionResponse {
   tokenId?: string;
   /** ISO instant the presented token expires; absent for a token with no expiry. */
   expiresAt?: string;
+  /** A customer's own server: its daemon names the caller on account calls. */
+  callerRoutes?: boolean;
 }
 
 export interface AuthVerifierOptions {
@@ -332,10 +334,20 @@ export class AuthVerifier {
       orgRole: normalizeRole(body.orgRole),
       // Carried into the audit event as onBehalfOfTokenId, so the account server attributes the command to THIS token's user rather than to the executor's own audit credential. Without it every proxied command is logged against the executor fleet, not the person who ran it.
       tokenId: body.tokenId,
-      // The account server's own leg token alone carries it (account routes/console-executor.ts).
-      ...(body.scopes.includes(ATTEST_SCOPE) ? { attested: true as const } : {}),
+      ...saidByTheServer(body),
     };
   }
+}
+
+/** What only the account server can say of a caller. */
+function saidByTheServer(
+  body: IntrospectionResponse
+): Pick<SessionPrincipal, 'attested' | 'callerRoutes'> {
+  return {
+    // The account server's own leg token alone carries it (account routes/console-executor.ts).
+    ...(body.scopes?.includes(ATTEST_SCOPE) ? { attested: true } : {}),
+    ...(body.callerRoutes === true ? { callerRoutes: true } : {}),
+  };
 }
 
 /**

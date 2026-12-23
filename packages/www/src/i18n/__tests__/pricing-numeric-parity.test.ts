@@ -1,9 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  FREE_ACCOUNT_MACHINES,
+  FREE_PROFESSIONAL_MACHINES,
+  FREE_PROFESSIONAL_PROVISIONAL_MACHINES,
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINES_AT_ONCE_MAX,
 } from '@rediacc/shared/subscription/constants';
 import { byCodeUnit, numbers, numberValues } from '@rediacc/shared/subscription/prose-numbers';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +15,11 @@ import { describe, expect, it } from 'vitest';
 // carry the same numbers as English. Prose is free to differ; digits are not.
 const dir = fileURLToPath(new URL('../translations/', import.meta.url));
 interface Pricing {
-  technicalSummary: { values: Record<string, Record<string, string>> };
+  plans: { enterprise: { description: string } };
+  technicalSummary: {
+    values: Record<string, Record<string, string>>;
+    metrics: { key: string; tooltip: string }[];
+  };
   ui: { price: { orYearlySave: string } };
   faq: { items: { answer: string }[] };
 }
@@ -99,67 +106,57 @@ describe('pricing numeric facts match English', () => {
 });
 
 /**
- * The monthly machine rule in every language's FAQ and docs (operator rulings 2026-12-21): so many different machines a
- * month per license, and fewer per machine slot at no charge. The FAQ takes both figures as placeholders, whose values
- * plan-table-labels.test.ts holds to the constants; the docs type them, so their figures are compared here.
+ * The machine rule in every language (PLAN-license-machines.md): the pricing page takes the figures as placeholders,
+ * whose values plan-table-labels.test.ts holds to the constants; the docs page types them, so they are compared here.
  */
-describe('the monthly machine rule in every language', () => {
+describe('the machine rule in every language', () => {
   const languages = ['en.json', ...locales].map((file) => file.slice(0, 2));
   const docsDir = fileURLToPath(new URL('../../content/docs/', import.meta.url));
-  const doc = (language: string, page: string) =>
-    readFileSync(`${docsDir}${language}/${page}`, 'utf8');
-  const free = MONTHLY_MACHINES_PER_SLOT_NO_CHARGE;
+  const page = (language: string) =>
+    readFileSync(`${docsDir}${language}/subscription-licensing-slots.md`, 'utf8');
+  const answers = (language: string) =>
+    load(`${language}.json`).pages.pricing.faq.items.map((item) => item.answer);
 
-  /** The paragraphs of a page that state the rule: each names the calendar month's zone and the per-license figure's date. */
-  const rule = (text: string) =>
+  /** The plan table of the docs page: the figures of the free account's and free Professional's rows. */
+  const rows = (text: string) =>
     text
       .split('\n')
-      .filter((line) => /[(（]UTC[)）]/.test(line) && numberValues(line).includes(2027));
+      .filter((line) => line.startsWith('| ') && !line.includes('---'))
+      .map(numberValues);
 
-  /** The FAQ answers of a language that state the per-slot figure. */
-  const slotAnswers = (language: string) =>
-    load(`${language}.json`)
-      .pages.pricing.faq.items.map((item) => item.answer)
-      .filter((answer) => answer.includes('{{perSlot}}'));
-
-  /** Each docs page that states the rule, with the machine figures its statement carries, in order of size. */
-  const STATED: [page: string, figures: number[]][] = [
-    ['subscription-licensing.md', [MONTHLY_MACHINES_PER_LICENSE, free]],
-    [
-      'subscription-licensing-slots.md',
-      // Per license, per slot, then the Free plan, free Professional and free Professional while provisional.
-      [MONTHLY_MACHINES_PER_LICENSE, free, free, free * FREE_PROFESSIONAL_MACHINES_AT_ONCE, free],
-    ],
-  ];
-
-  /** The figures missing from a statement, or the retired figure of 2 per slot in it; empty when it is right. */
-  function faults(line: string, figures: number[]): string[] {
-    const left = numberValues(line);
-    const out: string[] = [];
-    for (const figure of figures) {
-      const i = left.indexOf(figure);
-      if (i === -1) out.push(`${figure} is missing`);
-      else left.splice(i, 1);
+  it.each(languages)('%s: the docs page states the figures of the constants', (language) => {
+    const text = page(language);
+    const all = numberValues(text);
+    for (const figure of [MACHINES_PER_LICENSE, NEW_MACHINE_FREE_DAYS, NEW_MACHINES_AT_ONCE_MAX]) {
+      expect(all, `${figure}`).toContain(figure);
     }
-    if (left.includes(2)) out.push('2 is left');
-    return out;
-  }
-
-  describe.each(languages)('%s', (language) => {
-    it.each(STATED)('%s states the figures of the constants and no 2', (page, figures) => {
-      const lines = rule(doc(language, page));
-      expect(lines, `the statement on ${language}/${page}`).toHaveLength(1);
-      expect(faults(lines[0], figures)).toEqual([]);
-      // Control: the same statement at the retired figure of 2 per slot, in this language's own words, is refused.
-      const retired = lines[0].replaceAll(/(?<!\d)3(?!\d)/g, '2');
-      expect(faults(retired, figures)).toContain('2 is left');
-    });
-
-    it('the FAQ states both figures once, through the placeholders, and types none', () => {
-      const answers = slotAnswers(language);
-      expect(answers).toHaveLength(1);
-      expect(answers[0]).toContain('{{perLicense}}');
-      expect(numberValues(answers[0])).toEqual([]);
-    });
+    expect(rows(text)).toContainEqual([FREE_ACCOUNT_MACHINES, FREE_ACCOUNT_MACHINES]);
+    // Free Professional: "3 (1 until the approval is complete) | 3 (1)".
+    const row = new RegExp(
+      `\\| ${FREE_PROFESSIONAL_MACHINES} ?\\(${FREE_PROFESSIONAL_PROVISIONAL_MACHINES}\\) \\|$`,
+      'm'
+    );
+    expect(text).toMatch(row);
+    // The retired rule named its start date.
+    expect(all).not.toContain(2027);
   });
+
+  it.each(languages)('%s: the pricing page types none of them', (language) => {
+    const stated = answers(language).filter((answer) => answer.includes('{{newDays}}'));
+    expect(stated).toHaveLength(1);
+    for (const token of ['{{perLicense}}', '{{newMax}}', '{{returnDays}}']) {
+      expect(stated[0]).toContain(token);
+    }
+    expect(numberValues(stated[0])).toEqual([]);
+  });
+
+  it.each(languages)(
+    '%s: the two texts no page fills type the figure of the constant',
+    (language) => {
+      const { plans, technicalSummary } = load(`${language}.json`).pages.pricing;
+      const licenses = technicalSummary.metrics.find((metric) => metric.key === 'floatingLicenses');
+      expect(numberValues(plans.enterprise.description)).toContain(MACHINES_PER_LICENSE);
+      expect(numberValues(licenses?.tooltip ?? '')).toContain(MACHINES_PER_LICENSE);
+    }
+  );
 });

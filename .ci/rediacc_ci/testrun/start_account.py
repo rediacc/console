@@ -76,6 +76,8 @@ class Options:
         self.plan = "PROFESSIONAL"
         self.name = "e2e-cluster-licensing"
         self.scopes = ",".join(SCOPES)
+        # Numbers an order names (`orderMachines`, `orderNewMachines`), so that a few machines can meet the limits.
+        self.numbers: dict[str, int] = {}
         # The host the published account server URL names; the server itself is always probed and seeded on 127.0.0.1.
         self.advertise_host = "127.0.0.1"
         # Delta 8: print a freshly minted ED25519 pair as `export` lines and start nothing.
@@ -387,7 +389,9 @@ def seed_and_mint(api: Api, opts: Options) -> tuple[str, str]:
     if not 200 <= code < 300:
         raise LegError(f"/test/ensure-login failed with HTTP {code} (is TEST_MODE on?)")
     code, _ = api.call(
-        "POST", "/test/ensure-subscription", {"email": opts.email, "planCode": opts.plan}
+        "POST",
+        "/test/ensure-subscription",
+        {"email": opts.email, "planCode": opts.plan, **opts.numbers},
     )
     if not 200 <= code < 300:
         raise LegError(f"/test/ensure-subscription failed with HTTP {code}")

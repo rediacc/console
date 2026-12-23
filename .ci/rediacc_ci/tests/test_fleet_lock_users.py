@@ -252,6 +252,7 @@ def _license_fake(calls: list[str]) -> Any:
         setattr(fake, name, lambda name=name: calls.append(name))
     for name in ("preflight_vms", "preflight_ssh", "preflight_ceph", "preflight_agent_overrides"):
         setattr(fake, name, lambda name=name: calls.append(name))
+    fake.machine_legs = types.SimpleNamespace(preflight=lambda: calls.append("machine_legs"))
     fake.setup_sandbox = lambda: (_ for _ in ()).throw(SystemExit(5))
     return fake
 
@@ -263,6 +264,7 @@ PREFLIGHTS = [
     "preflight_ssh",
     "preflight_ceph",
     "preflight_agent_overrides",
+    "machine_legs",
 ]
 
 

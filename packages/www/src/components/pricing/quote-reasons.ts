@@ -40,8 +40,6 @@ export function pricedOnRequest(resolution: {
 export function canStartOnBusiness(tier: string, reasons: readonly QuoteReason[]): boolean {
   const against = reasons.filter((reason) => reason.tier === 'BUSINESS' && reason.dimension);
   return (
-    tier === 'ENTERPRISE' &&
-    against.length > 0 &&
-    against.every((r) => r.dimension === 'machines' || r.dimension === 'monthlyMachines')
+    tier === 'ENTERPRISE' && against.length > 0 && against.every((r) => r.dimension === 'machines')
   );
 }

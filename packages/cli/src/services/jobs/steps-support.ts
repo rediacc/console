@@ -52,9 +52,10 @@ export interface PlannedStep {
 
 /** Drops one member record; only removeMachine's MachineNotFoundError is benign, any other failure leaves the record behind and must surface. */
 export async function removeMemberRecord(member: string): Promise<void> {
-  const { configService, MachineNotFoundError } = await import('../config/config-resources.js');
+  const { MachineNotFoundError } = await import('../config/config-resources.js');
+  const { removeMachineAndPlace } = await import('../account/licensed-machines.js');
   try {
-    await configService.removeMachine(member);
+    await removeMachineAndPlace(member);
   } catch (error) {
     if (!(error instanceof MachineNotFoundError)) throw error;
   }

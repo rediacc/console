@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: de
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ Ein abgelaufenes Repository blockiert die anderen auf derselben Maschine nicht.
 | Das Abonnement ist ausgelaufen, ausgesetzt oder über die Kulanzfrist hinaus | Abrechnung. Die Erneuerung läuft weiter, sobald das Abonnement aktiv ist |
 | Das Delegierungszertifikat ist abgelaufen oder widerrufen | Das Zertifikat auf dem On-Premise-Server erneuern |
 | Die Maschine passt nicht mehr, und die 40-tägige Kulanz ist verstrichen | Von der aktuellen Maschine neu ausstellen |
-| Bei einem kostenlos bereitgestellten Tarif würde die Erneuerung die Organisation über ihr Maschinenlimit bringen, und die 30 Tage nach dem Ende ihres kostenpflichtigen Tarifs sind vorbei (`RENEWAL_OVER_MACHINE_LIMIT`) | Entfernen Sie eine Maschine, die Sie nicht mehr nutzen, warten Sie, bis ein ungenutzter Slot 5 Stunden nach seiner letzten Aktivität frei wird, oder wählen Sie einen kostenpflichtigen Tarif. Bei einem kostenpflichtigen Tarif wird diese Erneuerung nie abgelehnt |
+| Die Maschine wurde vor weniger als 7 Tagen aus dem Konto entfernt | Das Entfernen innerhalb von 24 Stunden rückgängig machen oder warten: Ab Tag 7 erneuert sie wieder und zählt dann |
+
+Eine Erneuerung wird nie wegen der Zahl der Maschinen abgelehnt.
 
 Eine abgelehnte Erneuerung lässt die installierte Lizenz unberührt, und die Maschine läuft damit weiter, bis sie hart abläuft.
 
@@ -51,5 +53,5 @@ Die Spalte `backups` zeigt `BLOCKED` mit dem Grund, und derselbe Text wird unter
 ## Verwandte Themen
 
 - [Was jede Operation braucht](/de/docs/subscription-licensing-operations)
-- [Maschinen-Slots und Cluster](/de/docs/subscription-licensing-slots)
+- [Maschinen und Cluster](/de/docs/subscription-licensing-slots)
 - [Lizenzkette & Delegierung](/de/docs/license-chain)

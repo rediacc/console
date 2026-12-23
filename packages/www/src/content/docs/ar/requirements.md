@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: ar
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 3. **تخزين مشترك.** يوزع مخزن البيانات على عنقود Ceph خارجي بياناته على أقراص وأجهزة كثيرة. يحمله جهاز واحد في كل مرة، وينقله `rdc datastore attach <datastore> --to <machine>` إلى جهاز آخر، فيمكن لجهاز آخر أن يتولى تخزين جهاز تعطل (ويعزل `--force` الحامل الذي لم يتخلَّ عنه بشكل سليم). راجع [استخدام Ceph لتخزين مشترك](/ar/docs/setup-datastore#استخدام-ceph-لتخزين-مشترك).
 4. **العناقيد.** ينشئ `rdc cluster create` عنقود Kubernetes (k3s). ومع وجود وحدات تخزينه على Ceph، ينسخ `rdc cluster fork` و`rdc cluster migrate` عنقوداً كاملاً يعمل أو ينقلانه إلى أجهزة أخرى على تخزين Ceph نفسه. راجع [Kubernetes](/ar/docs/kubernetes) و[عناقيد Kubernetes](/ar/docs/kubernetes-clusters).
 
-يستخدم كل جهاز في العنقود ترخيصاً عائماً واحداً. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots#العناقيد).
+تُحتسب كل عقدة في العنقود جهازاً واحداً. راجع [الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots#العناقيد).
 
 ## الأجهزة الافتراضية المحلية
 

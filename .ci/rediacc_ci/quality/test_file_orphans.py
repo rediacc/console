@@ -359,7 +359,7 @@ DRILL_LEG_EXEMPT = {
             "the CI drill job has no ops VM, so the leg is opt-in (`--legs x`) and runs by hand"
         ),
     },
-    "license": dict.fromkeys(("a", "b", "c", "d", "e", "f"), _LICENSE_DRILL_BLOCKER),
+    "license": dict.fromkeys(tuple("abcdefghi"), _LICENSE_DRILL_BLOCKER),
 }
 
 

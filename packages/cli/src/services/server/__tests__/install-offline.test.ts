@@ -119,7 +119,7 @@ describe('an offline install from a bundle', () => {
     const fake = await offlineFake({ preflight: { renet: '0' } }, boxCert());
     await install(fake, { cert: '/certs/box.json' });
     const load = fake.calls.findIndex((c) => c === 'ssh m1 proxy-load');
-    const setup = fake.calls.indexOf('rdc machine setup m1 --offline');
+    const setup = fake.calls.indexOf('rdc machine setup m1 --yes --offline');
     expect(load).toBeGreaterThan(-1);
     expect(setup).toBeGreaterThan(load);
     expect(fake.uploads).toHaveLength(1);

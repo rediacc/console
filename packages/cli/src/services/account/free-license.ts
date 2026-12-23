@@ -35,7 +35,6 @@ import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { accountServerFetch } from './account-client.js';
 import { assertActiveConfigExists } from './active-config-guard.js';
-import { readLocalMachineId } from './client-machine-id.js';
 import { readRemoteMachineId, writeRepoLicense } from './license-machine.js';
 import {
   getConfiguredServerUrl,
@@ -255,10 +254,7 @@ export async function issueFreeRepoLicense(
     sharedSftp,
     sftpConfigForMachine(machine, sshPrivateKey, machineName),
     async (sftp) => {
-      const [machineId, clientMachineId] = await Promise.all([
-        readRemoteMachineId(sftp, remoteRenetPath),
-        readLocalMachineId(),
-      ]);
+      const machineId = await readRemoteMachineId(sftp, remoteRenetPath);
       const { license, signupUrl } = await accountServerFetch<{
         license: unknown;
         signupUrl?: string;
@@ -268,7 +264,6 @@ export async function issueFreeRepoLicense(
         serverUrl: freeLicenseServerUrl(),
         body: {
           machineId,
-          clientMachineId,
           repositoryGuid: params.repositoryGuid,
           grandGuid: params.grandGuid,
           kind: params.kind,

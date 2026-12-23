@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { handleError } from '../utils/errors.js';
+import { registerPlanMachinesCommands } from './plan-machines.js';
 import { sensitiveArgument } from './sensitive-argument.js';
 import {
   executeMachineStatus,
@@ -11,7 +12,7 @@ import { executeSubscriptionRedeem } from './subscription-redeem.js';
 import { executeSubscriptionRetire } from './subscription-retire.js';
 import { executeSubscriptionUpgrade } from './subscription-upgrade.js';
 
-/** `rdc plan status|refresh|retire|redeem`: the plan, its machine slots and the repository licences. */
+/** `rdc plan status|machines|refresh|retire|redeem`: the plan, its machines and the repository licences. */
 export function registerPlanCommands(program: Command): void {
   const plan = program
     .command('plan')
@@ -38,6 +39,8 @@ export function registerPlanCommands(program: Command): void {
         handleError(error);
       }
     });
+
+  registerPlanMachinesCommands(plan);
 
   // plan retire <guid> [--force] | --expired [--apply]; -y/--yes is the global option (the single-GUID prompt).
   plan

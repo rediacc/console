@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: fr
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ Un client léger envoie l'identifiant de la commande (son chemin dans le contrat
 
 Le service de commandes est la CLI démarrée comme serveur avec `rdc serve`, selon l'un de deux emplacements :
 
-- **`--mode daemon`** s'exécute sur un hôte que l'organisation contrôle et s'enrôle comme n'importe quelle CLI (voir [Enrôlement et synchronisation](/fr/docs/config-storage-sync)). Le SSH ne quitte jamais le réseau de l'organisation, et aucun système de Rediacc ne voit de secret. Il exige `REDIACC_TOKEN` défini avec un jeton de compte disposant de la portée `proxy:exec`, et il écoute sur `127.0.0.1` sauf si `--host` en décide autrement. Une adresse autre que de bouclage est refusée, sauf si `--tls-cert` et `--tls-key` sont fournis : le daemon sert alors du HTTPS, si bien que les jetons porteurs ne traversent jamais un réseau en clair.
+- **`--mode daemon`** s'exécute sur un hôte que l'organisation contrôle et s'enrôle comme n'importe quelle CLI (voir [Enrôlement et synchronisation](/fr/docs/config-storage-sync)). Le SSH ne quitte jamais le réseau de l'organisation, et aucun système de Rediacc ne voit de secret. Il exige `REDIACC_TOKEN` défini avec un jeton de compte disposant des portées `proxy:exec` et `audit:write`, créé par un propriétaire ou un administrateur, et il écoute sur `127.0.0.1` sauf si `--host` en décide autrement. Une adresse autre que de bouclage est refusée, sauf si `--tls-cert` et `--tls-key` sont fournis : le daemon sert alors du HTTPS, si bien que les jetons porteurs ne traversent jamais un réseau en clair.
 - **`--mode container`** s'exécute dans un conteneur à clé d'organisation hébergé par région. Il ne détient aucune clé de configuration et ne reçoit que ce dont chaque commande a besoin.
 
 ## Sessions hébergées

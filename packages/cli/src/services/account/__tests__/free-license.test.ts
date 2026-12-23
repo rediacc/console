@@ -67,9 +67,6 @@ vi.mock('../license-machine.js', () => ({
   readRemoteMachineId: vi.fn().mockResolvedValue('a'.repeat(64)),
   writeRepoLicense: m.writeRepoLicense,
 }));
-vi.mock('../client-machine-id.js', () => ({
-  readLocalMachineId: vi.fn().mockResolvedValue('b'.repeat(64)),
-}));
 vi.mock('../../machine/machine-connection.js', () => ({
   sftpConfigForMachine: () => ({}),
   withSharedOrPooledSftp: (sftp: unknown, _cfg: unknown, fn: (s: unknown) => unknown) => fn(sftp),
@@ -238,7 +235,6 @@ describe('issueFreeRepoLicense', () => {
       serverUrl: 'https://acct.example',
       body: {
         machineId: 'a'.repeat(64),
-        clientMachineId: 'b'.repeat(64),
         repositoryGuid: GUID,
         kind: 'grand',
         requestedSizeGb: 2,

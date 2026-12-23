@@ -23,8 +23,14 @@ import {
   resolveLicenseAuthority,
 } from './account/free-license.js';
 import { refreshRepoLicenseIdentity } from './account/license.js';
-import { DEFAULT_DATASTORE, scanRemoteRepoLicenses } from './account/license-machine.js';
+import {
+  DEFAULT_DATASTORE,
+  readRemoteMachineId,
+  scanRemoteRepoLicenses,
+} from './account/license-machine.js';
 import type { RemoteRepoLicenseScanEntry } from './account/license-types.js';
+import { assertMayMoveTo } from './account/licensed-machines.js';
+import { getSubscriptionTokenState } from './account/subscription-auth.js';
 import { authorizeSubscriptionViaDeviceCode } from './account/subscription-device-auth.js';
 import { configService } from './config/config-resources.js';
 import { isRenetFlagUnsupported } from './executor/job-client.js';
@@ -66,6 +72,25 @@ async function scanLandedImage(
   } catch (error) {
     if (isScanUnsupported(error)) return undefined;
     throw error;
+  }
+}
+
+/**
+ * Ask the account server whether the app may move to `to`, before a byte is copied (PLAN-license-machines N23). A target
+ * whose code cannot be read is not asked about: the license after the copy decides.
+ */
+export async function assertTargetTakesRepo(to: string, repositoryGuid: string): Promise<void> {
+  if (getSubscriptionTokenState().kind !== 'ready') return;
+  const code = await readMachineCode(to).catch(() => undefined);
+  if (code) await assertMayMoveTo(to, code, repositoryGuid);
+}
+
+async function readMachineCode(machineName: string): Promise<string> {
+  const lease = await machineConnections.acquire(machineName);
+  try {
+    return await readRemoteMachineId(lease.sftp);
+  } finally {
+    lease.release();
   }
 }
 

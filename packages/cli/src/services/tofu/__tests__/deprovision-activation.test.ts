@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
 const h = vi.hoisted(() => ({
   tokenKind: 'ready',
   readId: vi.fn(),
@@ -7,6 +8,7 @@ const h = vi.hoisted(() => ({
   warn: vi.fn(),
   destroy: vi.fn(),
   order: [] as string[],
+  known: {} as { machineCode?: string; earlierCodes?: string[] },
 }));
 
 vi.mock('node:fs', () => ({ existsSync: () => true }));
@@ -14,6 +16,7 @@ vi.mock('../../account/account-client.js', () => ({ accountServerFetch: h.fetch 
 vi.mock('../../account/license-machine.js', () => ({ readRemoteMachineId: h.readId }));
 vi.mock('../../account/subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({ kind: h.tokenKind }),
+  getSubscriptionServerUrl: () => 'https://account.example.org',
 }));
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
@@ -23,6 +26,7 @@ vi.mock('../../config/config-resources.js', () => ({
       machines: { box: { ip: '1.2.3.4', user: 'u', port: 22 } },
     }),
     removeMachine: vi.fn(),
+    getCurrent: async () => ({ state: { machines: { box: h.known } } }),
   },
 }));
 vi.mock('../../core/output.js', () => ({
@@ -47,21 +51,23 @@ vi.mock('../executor.js', () => ({
   },
 }));
 
+import { planMachine, planMachines } from '../../account/__tests__/plan-machines-fixture.js';
 import { destroyCloudMachine } from '../provision.js';
 
 const ID = 'b'.repeat(64);
 
-describe('destroyCloudMachine releases the account activation slot', () => {
+describe('destroyCloudMachine frees the place in the plan', () => {
   beforeEach(() => {
     h.tokenKind = 'ready';
     h.order.length = 0;
+    h.known = {};
     h.readId.mockReset().mockImplementation(() => {
       h.order.push('read');
       return Promise.resolve(ID);
     });
     h.fetch.mockReset().mockImplementation(() => {
       h.order.push('fetch');
-      return Promise.resolve({ machineId: ID, deactivated: true });
+      return Promise.resolve(planMachines({ machines: [planMachine(ID, { state: 'removed' })] }));
     });
     h.destroy.mockReset().mockImplementation(() => {
       h.order.push('destroy');
@@ -70,11 +76,12 @@ describe('destroyCloudMachine releases the account activation slot', () => {
     h.warn.mockClear();
   });
 
-  it('reads the id before destroy and deactivates after it', async () => {
+  it('reads the code before destroy and removes the machine after it', async () => {
     await destroyCloudMachine('box');
     expect(h.order).toEqual(['read', 'destroy', 'fetch']);
-    expect(h.fetch).toHaveBeenCalledWith(`/account/api/v1/licenses/machines/${ID}/deactivate`, {
+    expect(h.fetch).toHaveBeenCalledWith(`/account/api/v1/licenses/machines/${ID}/remove`, {
       method: 'POST',
+      body: {},
     });
     expect(h.warn).not.toHaveBeenCalled();
   });
@@ -107,7 +114,30 @@ describe('destroyCloudMachine releases the account activation slot', () => {
     expect(String(h.warn.mock.calls[0][0])).toContain('boom');
   });
 
-  it('skips the call when the id cannot be read', async () => {
+  it('uses the codes in the settings when the machine no longer answers, the earlier one too', async () => {
+    h.readId.mockRejectedValue(new Error('ssh down'));
+    h.known = { machineCode: 'c'.repeat(64), earlierCodes: ['d'.repeat(64)] };
+    await destroyCloudMachine('box');
+    expect(h.fetch.mock.calls.map(([path]) => path)).toEqual(
+      ['c', 'd'].map((c) => `/account/api/v1/licenses/machines/${c.repeat(64)}/remove`)
+    );
+  });
+
+  it('a failed destroy without --force leaves the machine counted (N40)', async () => {
+    h.destroy.mockRejectedValue(new Error('provider down'));
+    await expect(destroyCloudMachine('box')).rejects.toThrow('provider down');
+    expect(h.fetch).not.toHaveBeenCalled();
+  });
+
+  it('says who can remove it when this login may not', async () => {
+    h.fetch.mockRejectedValue(
+      Object.assign(new Error('no'), { status: 403, code: 'MACHINE_ADMIN_REQUIRED' })
+    );
+    await destroyCloudMachine('box');
+    expect(String(h.warn.mock.calls[0]?.[0])).toContain('only an owner or admin');
+  });
+
+  it('asks nothing when no code is known', async () => {
     h.readId.mockRejectedValue(new Error('ssh down'));
     await destroyCloudMachine('box');
     expect(h.fetch).not.toHaveBeenCalled();

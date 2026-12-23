@@ -20,6 +20,9 @@ import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { usesTagAsProvisioningTarget } from '../renet/renet-license-contract.js';
 
+/** How `backup verify --restore-test` names its throwaway copy, which is new work and no return of own data. */
+export const RESTORE_TEST_PREFIX = 'restoretest-';
+
 export interface RepoLicenseContext {
   repositoryGuid: string;
   grandGuid?: string;

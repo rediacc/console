@@ -2951,7 +2951,16 @@ def test_run_provision_runs_machine_setup_when_the_remote_hash_differs(tmp_path,
     assert rc == 0, detail
     setup = [a for a in world.argvs if "setup" in a]
     assert setup == [
-        ["./rdc.sh", "--config", "eu-bench", "machine", "setup", "hostinger", "--no-converge"]
+        [
+            "./rdc.sh",
+            "--config",
+            "eu-bench",
+            "machine",
+            "setup",
+            "hostinger",
+            "--yes",
+            "--no-converge",
+        ]
     ]
     assert "now the proof tree's %s" % local[:12] in detail
     assert not any("restart-services" in " ".join(a) for a in world.argvs)

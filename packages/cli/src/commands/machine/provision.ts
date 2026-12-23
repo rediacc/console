@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
+import { confirmLicenseContact } from '../../services/account/license-contact.js';
 import { createCloudMachine, destroyCloudMachine } from '../../services/tofu/index.js';
 import { handleError } from '../../utils/errors.js';
 
@@ -61,6 +62,7 @@ export function registerCloudCommands(machine: Command, _program: Command): void
     .option('--debug', t('options.debug'))
     .action(async (name: string, options) => {
       try {
+        await confirmLicenseContact();
         await createCloudMachine(name, options.provider, {
           region: options.region,
           instanceType: options.type,

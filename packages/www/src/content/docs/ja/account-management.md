@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ja
-sourceHash: "5587de381f4c51b2"
+sourceHash: "0bdbbdb107da03a9"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -23,15 +23,15 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## プランの上限
 
-各プランは、サブスクリプションに含まれるフローティングライセンスの数と、そこから決まる上限を定めます。フローティングライセンス1つで、一度にマシン1台を有効化できます。マシンの数え方は、[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
+各プランは、サブスクリプションに含まれるフローティングライセンスの数と、そこから決まる上限を定めます。1つのライセンスで最大5台のマシンを対象とします。マシンの数え方は、[マシンとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
 
-| プラン | フローティングライセンス | ライセンスあたりのマシン数 | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU |
+| プラン | フローティングライセンス | マシン | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU |
 |---|---|---|---|---|---|---|---|
-| 無料ライセンス | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| 無料 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
+| 無料ライセンス | 1 | 台数の制限なし | 3 | 0 | 1 | 1 | 16 |
+| 無料 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | ライセンスあたり5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1～{{limit:BUSINESS.floatingMax}} | ライセンスあたり5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | ライセンスあたり5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
 
 Enterpriseのリポジトリサイズと月あたりのセットアップ数はデフォルト値で、Enterpriseのお見積もりで引き上げることができます。
 

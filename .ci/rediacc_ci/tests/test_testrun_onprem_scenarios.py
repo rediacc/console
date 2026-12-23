@@ -82,7 +82,7 @@ class FakeRuntime(onprem_stack.Runtime):
 
 @pytest.fixture
 def stack_env(tmp_path: pathlib.Path) -> pathlib.Path:
-    for name, value in (("executor", TOKEN), ("other", OTHER)):
+    for name, value in (("executor", TOKEN), ("caller", TOKEN), ("other", OTHER)):
         (tmp_path / ("%s.token" % name)).write_text(value + "\n", encoding="utf-8")
     values = {
         "ONPREM_ACCOUNT_URL": "http://127.0.0.1:4910",
@@ -92,6 +92,7 @@ def stack_env(tmp_path: pathlib.Path) -> pathlib.Path:
         "ONPREM_CONFIG_NAME": "onprem-stack",
         "ONPREM_MACHINE_NAME": "onprem-1",
         "ONPREM_EXECUTOR_TOKEN_FILE": str(tmp_path / "executor.token"),
+        "ONPREM_CALLER_TOKEN_FILE": str(tmp_path / "caller.token"),
         "ONPREM_OTHER_TOKEN_FILE": str(tmp_path / "other.token"),
     }
     path = tmp_path / "stack.env"

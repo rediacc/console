@@ -281,6 +281,22 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     CLICK,
     'Provision VM cluster locally. Changes state that its inverse command restores.'
   ),
+  'plan machines extra': row(
+    'R local tool',
+    CLICK,
+    'Choose which machine counts as the extra one. Changes state that its inverse command restores.'
+  ),
+  'plan machines list': row('R local tool', FREE, 'List the machines of the plan. Reads only.'),
+  'plan machines remove': row(
+    'R local tool',
+    CLICK,
+    'Take a machine off the plan. Changes state that its inverse command restores.'
+  ),
+  'plan machines undo': row(
+    'R local tool',
+    CLICK,
+    'Take the removal of a machine back. Changes state that its inverse command restores.'
+  ),
   'plan redeem': row(
     'R local tool',
     CLICK,

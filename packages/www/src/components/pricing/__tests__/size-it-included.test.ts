@@ -115,15 +115,15 @@ describe('the sentence', () => {
   });
 
   it('the free account: one person', () => {
-    expect(line({ size: 10, apps: 5 })).toBe('Free up to 3 machines, for one person.');
+    expect(line({ size: 10, apps: 5 })).toBe('Free up to 2 machines, for one person.');
     // The page opens on this one.
-    expect(line({})).toBe('Free up to 3 machines, 10 GB per app and 5 apps, for one person.');
+    expect(line({})).toBe('Free up to 2 machines, 10 GB per app and 5 apps, for one person.');
     // Its user limit is what makes "for one person" true.
     expect(model.offers[0].people).toBe(1);
   });
 
   it('a size with no room left says so; a quoted one has no sentence', () => {
-    expect(line({ machines: 3, size: 10, apps: 5 })).toBe(included.full);
+    expect(line({ machines: 2, size: 10, apps: 5 })).toBe(included.full);
     expect(line({ machines: 5, people: 25, size: 100, apps: 100 })).toBe(included.full);
     expect(line({ machines: 196 })).toBe('');
   });

@@ -576,6 +576,8 @@ def _phase_0(state: _State) -> None:
         log.warn("Machine '%s' already registered (continuing)" % state.machine_name)
 
     log.step("Provisioning renet on worker")
+    # Nobody answers the question about the license contact here; REDIACC_YES shows it and goes on.
+    os.environ["REDIACC_YES"] = "1"
     _strict(["rdc", "machine", "setup", state.machine_name])
 
     # Pre-clean any debris from prior runs so create does not conflict. This is the SAME function the EXIT trap runs, called directly.

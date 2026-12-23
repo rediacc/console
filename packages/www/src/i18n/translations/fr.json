@@ -2,7 +2,7 @@
   "announcement": {
     "enabled": false,
     "link": "/account/",
-    "text": "Créez un compte gratuit : des dépôts jusqu'à 10 GB sur une machine."
+    "text": "Créez un compte gratuit : des dépôts jusqu'à 10 GB sur deux machines."
   },
   "beforeAfter": {
     "after": {
@@ -1924,7 +1924,7 @@
           "rows": [
             {
               "traditional": "Tarif par utilisateur : la facture grossit à chaque embauche",
-              "rediacc": "Tarif par licence flottante : un décompte des machines qui créent ou copient des serveurs, pas des personnes. La page des tarifs détaille les offres et les prix"
+              "rediacc": "Tarif par licence, qui couvre {{perLicense}} machines, pas selon les personnes. La page des tarifs détaille les offres et les prix"
             },
             {
               "traditional": "Les sauvegardes restent dans le cloud de l'éditeur, dans son format",
@@ -1942,7 +1942,7 @@
         },
         "comparison": {
           "title": "Rediacc face aux éditeurs de sauvegarde établis",
-          "description": "Les éditeurs établis protègent aussi les sauvegardes contre la suppression, et la plupart d'entre eux tournent sur des serveurs que vous possédez. La différence de Rediacc tient au modèle de prix (une licence flottante compte les machines ; seuls les forfaits Free et Professional limitent aussi les utilisateurs) et à la restauration d'une application entière sous forme de nouvelle copie. Les cellules proviennent de la documentation de chaque éditeur, listée sous Sources.",
+          "description": "Les éditeurs établis protègent aussi les sauvegardes contre la suppression, et la plupart d'entre eux tournent sur des serveurs que vous possédez. La différence de Rediacc tient au modèle de prix (une licence couvre {{perLicense}} machines ; seuls les forfaits Free et Professional limitent aussi les utilisateurs) et à la restauration d'une application entière sous forme de nouvelle copie. Les cellules proviennent de la documentation de chaque éditeur, listée sous Sources.",
           "capabilityLabel": "Capacité",
           "features": [
             {
@@ -1980,7 +1980,7 @@
           "line": "Protégez les données de l'entreprise sur des serveurs qui vous appartiennent. Les sauvegardes ne sortent que chiffrées, et les clés restent chez vous."
         },
         "meta": {
-          "description": "Sauvegardez et restaurez vos systèmes métier sur vos propres serveurs. Tarif par licence flottante, pas par utilisateur. Sauvegardes chiffrées, clés chez vous.",
+          "description": "Sauvegardez et restaurez vos systèmes métier sur vos propres serveurs. Tarif selon les machines, pas par utilisateur. Sauvegardes chiffrées, clés chez vous.",
           "keywords": "PDG, coûts d'infrastructure, auto-hébergé, protection des données, verrouillage fournisseur, tarification prévisible, continuité d'activité, PME",
           "title": "Dirigeants : coûts prévisibles, matériel à vous | Rediacc"
         },
@@ -2110,7 +2110,7 @@
         },
         "hero": {
           "title": "Une infrastructure qui vous appartient. Une reprise que vous pouvez répéter.",
-          "line": "Une protection auto-hébergée sur vos propres machines, facturée par licence flottante (un décompte de machines, pas de personnes). Des restaurations que vous pouvez répéter sur une machine de rechange."
+          "line": "Une protection auto-hébergée sur vos propres machines, facturée selon les machines, pas les personnes. Des restaurations que vous pouvez répéter sur une machine de rechange."
         },
         "meta": {
           "description": "Sauvegarde sur votre matériel : sauvegardes incrémentielles chiffrées, exercices de restauration sur une machine de rechange, copie pour changer de fournisseur.",
@@ -2162,7 +2162,7 @@
           "rows": [
             {
               "traditional": "Licence par utilisateur : les coûts suivent la taille de l'équipe",
-              "rediacc": "Tarif par licence flottante, un décompte des machines qui créent ou copient des serveurs, pas par utilisateur"
+              "rediacc": "Tarif par licence, qui couvre {{perLicense}} machines, pas par utilisateur"
             },
             {
               "traditional": "Reprise : restauration depuis une sauvegarde cloud",
@@ -2503,7 +2503,7 @@
         },
         "why": {
           "cheaper": "{{plan}} conviendrait si {{conditions}}.",
-          "beyondFree": "Vos valeurs dépassent ce que couvre Professional, gratuit si vous êtes éligible : 3 machines actives simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts et 100 GB par application.",
+          "beyondFree": "Vos valeurs dépassent ce que couvre Professional, gratuit si vous êtes éligible : {{freePro}} machines, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts et 100 GB par application.",
           "headroom": "Il vous faudrait {{next}} si {{conditions}}.",
           "and": "et",
           "or": "ou",
@@ -2514,12 +2514,11 @@
             "size": "votre plus grosse application restait sous {{n}} GB",
             "users": "{{n}} personnes au plus avaient besoin d’un accès",
             "repositories": "vous n’aviez pas plus de {{n}} dépôts",
-            "machines": "{{n}} machines au plus étaient actives simultanément",
+            "machines": "vous utilisiez {{n}} machines au plus",
             "cpus": "aucune machine n’avait plus de {{n}} CPU",
             "setups": "vous ne faisiez pas plus de {{n}} mises en place de serveurs par mois",
             "usersOne": "une seule personne avait besoin d’un accès",
-            "machinesOne": "une seule machine était active à la fois",
-            "monthlyMachines": "vous ne travailliez pas sur plus de {{n}} machines par mois"
+            "machinesOne": "vous n'utilisiez qu'une seule machine"
           },
           "grow": {
             "size": "une application dépasse {{n}} GB",
@@ -2530,7 +2529,7 @@
           "needMoreSpecial": "Besoin de plus ? Professional est gratuit pour l’enseignement, l’open source et l’usage non commercial : 2 utilisateurs (10 pour les projets d’enseignement et open source), 25 dépôts, 100 GB.",
           "freeProMiss": {
             "users": "Professional gratuit couvre jusqu’à {{limit}} utilisateurs ; il vous en faut {{n}}.",
-            "machines": "Professional gratuit couvre jusqu'à {{limit}} machines par mois ; il vous en faut {{n}}.",
+            "machines": "Professional gratuit couvre jusqu'à {{limit}} machines ; il vous en faut {{n}}.",
             "repositories": "Professional gratuit couvre jusqu’à {{limit}} dépôts ; il vous en faut {{n}}.",
             "cpus": "Professional gratuit couvre les machines jusqu’à {{limit}} CPU ; la vôtre en a {{n}}.",
             "size": "Professional gratuit couvre les apps jusqu’à {{limit}} GB ; la vôtre est plus grande."
@@ -2538,14 +2537,14 @@
         },
         "before": {
           "heading": "Avant de décider",
-          "smaller": "Vous pouvez commencer plus petit : Business couvre jusqu'à {{machines}} machines par mois.",
+          "smaller": "Vous pouvez commencer plus petit : Business couvre jusqu'à {{machines}} machines.",
           "held": "Le tarif catalogue est garanti 30 jours à compter du jour de votre devis."
         },
         "result": {
           "enterprise": {
             "rate": "{{price}} par licence et par an",
             "net": "pour les entreprises, hors TVA",
-            "covers": "{{n}} licences couvrent jusqu'à {{machines}} machines par mois, {{n}} simultanément. À pleine utilisation, cela fait environ {{price}} par machine et par mois.",
+            "covers": "{{n}} licences couvrent jusqu'à {{machines}} machines. À pleine utilisation, cela fait environ {{price}} par machine et par mois.",
             "year": "Tarif catalogue pour l'année : environ {{price}}, {{vat}}.",
             "onRequest": "À cette taille, le prix est fixé dans votre offre. Le tarif catalogue commence à {{price}} par licence et par an, avant remise sur volume.",
             "support": "Assistance standard aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée",
@@ -2602,7 +2601,7 @@
           "professionalFree": "Particuliers, enseignement, open source, usage non commercial et petites organisations",
           "professional": "Petites équipes qui exploitent quelques machines de production",
           "business": "Équipes en croissance qui ont besoin d'applications plus grandes, de plus de machines et d'une authentification unique obligatoire",
-          "enterprise": "{{n}} licences ou plus : des machines qui travaillent en même temps, pas des serveurs possédés. Auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc."
+          "enterprise": "Plus de {{n}} machines. Auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc."
         },
         "priceNote": {
           "free": "{{name}}, renouvelée toutes les {{hours}} heures",
@@ -2629,7 +2628,7 @@
             "education": "Projets d'enseignement et open source",
             "companies": "Entreprises de moins de 50 personnes, avec moins de 500 000 USD de chiffre d'affaires et de financements sur les 12 derniers mois, entreprises individuelles comprises",
             "limits": "{{users}} utilisateurs ({{specialUsers}} pour l'enseignement et l'open source), {{machinesAtOnce}}",
-            "machinesAtOnce": "{{machines}} machines actives simultanément",
+            "machinesAtOnce": "jusqu'à {{machines}} machines",
             "onePerCompany": "Un seul par entreprise : les collègues rejoignent l'organisation de l'entreprise"
           },
           "machinesTip": "Certaines approbations commencent avec 1 machine ; les {{machines}} machines sont accordées sous 14 jours.",
@@ -2668,8 +2667,8 @@
         },
         "rows": {
           "machines": {
-            "label": "Machines actives simultanément",
-            "tip": "Les machines qui travaillent pour Rediacc en même temps, pas les machines que vous possédez. À la limite, les nouvelles créations, copies, déplacements et restaurations sont refusés, et non mis en file d'attente, jusqu'à ce qu'une licence se libère ou que vous ajoutiez des licences. La façon dont les machines sont comptées est expliquée juste sous le tableau."
+            "label": "Machines couvertes",
+            "tip": "Chaque licence couvre {{perLicense}} machines qui font tourner vos applications, toutes en même temps. Une machine que vous ajoutez est gratuite pendant ses {{newDays}} premiers jours, autant à la fois que votre forfait en couvre. Les détails se trouvent juste sous le tableau."
           },
           "repositories": {
             "label": "Applications (dépôts)",
@@ -2773,10 +2772,6 @@
           "checkpoints": {
             "label": "Points de contrôle (rdc repo commit)",
             "tip": "Un point de contrôle enregistre toute l'application (code, base de données, fichiers) : vous ou un agent IA pouvez voir ce qui a changé et revenir en arrière sur une nouvelle copie. Les points de contrôle ne comptent pas dans votre limite d'applications."
-          },
-          "monthlyMachines": {
-            "label": "Machines différentes par licence et par mois",
-            "tip": "À partir du {{date}}. Une licence couvre une machine à la fois et jusqu'à {{perLicense}} machines différentes par mois civil (UTC) ; les forfaits gratuits couvrent {{perSlot}} par emplacement de machine. Une machine compte pour le mois lorsqu'un nouveau serveur, une copie, un déplacement ou une restauration y est mis sous licence."
           }
         },
         "values": {
@@ -2835,7 +2830,7 @@
           "hostedQuoteDefault": "Hébergé par Rediacc, fixé dans votre devis (par défaut {{size}})"
         },
         "trustLine": {
-          "noLicense": "Les licences comptent les machines actives, pas chaque serveur en marche",
+          "noLicense": "Une licence couvre {{perLicense}} machines",
           "cancel": "Forfait mensuel résiliable à tout moment",
           "keepRunning": "Vos applications tournent même si vous ne payez plus"
         },
@@ -2859,7 +2854,7 @@
           "one": "1 licence, facturée à l'année",
           "many": "{{n}} licences, facturées à l'année",
           "over": "plus de {{n}}",
-          "machines": "Machines par mois : {{limit}} max. Votre taille : {{n}}.",
+          "machines": "Machines : {{limit}} max. Votre taille : {{n}}.",
           "people": "Utilisateurs inclus : {{limit}}. Votre taille : {{n}}.",
           "size": "Applications jusqu'à {{limit}}. Votre taille : {{n}}.",
           "apps": "Applications : {{limit}} max. Votre taille : {{n}}.",
@@ -2869,11 +2864,13 @@
         }
       },
       "machinesBand": {
-        "heading": "Une licence couvre plusieurs machines, une à la fois.",
-        "body": "Une machine compte tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les {{hours}} heures qui suivent ; une vérification de licence qui ne change rien ne compte pas. Les serveurs qui continuent simplement de tourner entre-temps ne sont pas comptés. À partir du {{date}}, une licence couvre en outre au plus {{perLicense}} machines différentes par mois civil (UTC), une à la fois, et les forfaits gratuits {{perSlot}} par emplacement de machine. À la limite, les nouvelles créations, copies, déplacements et restaurations sont refusés, et non mis en file d'attente, jusqu'à ce qu'une licence se libère ou que vous ajoutiez des licences. Les curseurs de taille ci-dessus comptent le minimum de licences pour les machines que vous exploitez, en travaillant sur une à la fois.",
+        "heading": "Une licence couvre {{perLicense}} machines, toutes en même temps.",
+        "body": "Une machine que vous ajoutez est gratuite pendant ses {{newDays}} premiers jours : un court test, un déménagement ou un remplacement ne demande donc pas de licence supplémentaire. Vous pouvez avoir en même temps autant de nouvelles machines que votre forfait en couvre, au plus {{newMax}} sauf indication contraire de votre commande.",
+        "over": "Dès le jour suivant, la machine compte. Si vous utilisez alors plus de machines que votre forfait n'en couvre, rien de ce qui tourne ne s'arrête et les sauvegardes continuent. Le nouveau travail attend sur les machines en trop, puis après {{overDays}} jours sur toutes, jusqu'à ce que vous en retiriez une ou ajoutiez une licence. Les machines en trop sont les dernières ajoutées, sauf si vous en choisissez d'autres. Restaurer vos propres données fonctionne toujours.",
         "machine": "Machine n° {{n}}",
+        "newMachine": "Nouvelle, {{newDays}} jours gratuits",
         "license": "= 1 licence",
-        "figureLabel": "Trois machines, chacune occupée à un moment différent, se partagent une licence.",
+        "figureLabel": "{{perLicense}} machines partagent une licence. Une nouvelle machine de plus est gratuite pendant ses {{newDays}} premiers jours.",
         "link": "Comment les machines sont comptées"
       },
       "tabs": {
@@ -2887,12 +2884,12 @@
         "yourSize": "Votre taille",
         "machines": {
           "label": "Machines exploitées",
-          "helper": "Plusieurs machines en même temps : une licence chacune.",
+          "helper": "Une nouvelle machine est gratuite pendant ses {{newDays}} premiers jours.",
           "helperLink": "Comment les machines sont comptées",
           "valueOne": "1 machine",
           "valueMany": "{{n}} machines",
           "valueMore": "plus de {{n}} machines",
-          "tip": "Un ordinateur ou une machine virtuelle qui exécute Rediacc."
+          "tip": "Un ordinateur ou une machine virtuelle qui fait tourner vos applications avec Rediacc."
         },
         "people": {
           "label": "Personnes qui utilisent Rediacc",
@@ -2956,9 +2953,9 @@
         "overShort": ">{{n}}",
         "orMoreShort": "{{n}}+",
         "licenses": {
-          "one": "1 licence : jusqu'à {{perLicense}} machines par mois, une à la fois.",
-          "many": "{{n}} licences : jusqu'à {{machines}} machines par mois, {{n}} simultanément.",
-          "free": "Jusqu'à {{perSlot}} machines par mois, une à la fois."
+          "one": "1 licence couvre jusqu'à {{perLicense}} machines.",
+          "many": "{{n}} licences couvrent jusqu'à {{machines}} machines.",
+          "free": "Jusqu'à {{freeAccount}} machines."
         },
         "example": "Exemple : une équipe type",
         "elsewhere": {
@@ -2972,33 +2969,23 @@
         "items": [
           {
             "id": "machines",
-            "answer": "Une licence couvre les machines qui travaillent pour Rediacc, pas chaque serveur que vous possédez : une machine à la fois, et jusqu'à {{perLicense}} machines différentes par mois. La règle complète figure juste sous le tableau des forfaits. Chaque machine physique ou virtuelle compte une fois, les copies faites dessus ne comptent pas séparément, et chaque nœud d'un cluster compte comme une machine à part entière dès qu'une application et ses données y sont placées.",
+            "answer": "Une licence couvre jusqu'à {{perLicense}} machines qui font tourner vos applications, toutes en même temps : {{exampleMachines}} machines demandent {{exampleLicenses}} licences. Votre nombre d'applications peut aussi augmenter ce total, car chaque licence en contient un nombre fixe. Une machine que vous ajoutez est gratuite pendant ses {{newDays}} premiers jours, autant à la fois que votre forfait en couvre et au plus {{newMax}} sauf indication contraire de votre commande. Chaque machine physique ou virtuelle compte une fois, les copies qu'elle contient ne comptent pas, et chaque nœud de cluster compte comme une machine dès qu'une application y tourne. Retirez une machine que vous n'utilisez plus et sa place est libre aussitôt ; si elle sert encore après {{returnDays}} jours, elle revient d'elle-même et compte à nouveau.",
             "linkLabel": "Comment les machines sont comptées",
             "question": "Comment les machines sont-elles comptées ?"
           },
           {
-            "id": "licenses",
-            "answer": "Au moins une pour chaque tranche de {{perLicense}} machines différentes sur lesquelles vous travaillez au cours d'un mois, et une pour chaque machine qui travaille pour Rediacc en même temps. Un nouveau travail sur {{exampleMachines}} machines différentes au cours d'un même mois nécessite au moins {{exampleLicenses}} licences, à raison d'une machine à la fois ; travailler sur plusieurs d'entre elles en même temps demande une licence pour chacune. La limite mensuelle s'applique à partir du {{date}}. Le nombre de vos applications peut aussi augmenter le total, car chaque licence comprend un nombre fixe de dépôts. Professional propose de 1 à 5 licences et Business de 1 à 39.",
-            "question": "Combien de licences me faut-il pour mes machines ?"
-          },
-          {
             "id": "limit",
-            "answer": "Les nouvelles créations, copies, déplacements et restaurations sont refusés, et non mis en file d'attente, jusqu'à ce qu'une licence se libère ou que vous ajoutiez des licences. Sur un forfait payant, les serveurs déjà en marche continuent de renouveler leurs licences, les sauvegardes se poursuivent, et vous êtes informé que vous dépassez la limite. Sur un forfait gratuit, un renouvellement au-delà de la limite est refusé, sauf pendant les {{softDays}} jours qui suivent la fin d'un forfait payant.",
-            "question": "Que se passe-t-il à la limite de machines ?"
-          },
-          {
-            "id": "monthly",
-            "answer": "À partir du {{date}}, chaque licence couvre jusqu'à {{perLicense}} machines différentes par mois civil (UTC), une à la fois, y compris sur Enterprise sauf mention contraire dans la commande. Les forfaits gratuits couvrent {{perSlot}} par emplacement de machine : {{freeMonthly}} sur le Compte gratuit et {{freeProMonthly}} sur Professional gratuit. Seule la mise sous licence d'une machine pas encore comptée ce mois-là est refusée, jamais les renouvellements, les sauvegardes ou le travail sur une machine déjà comptée.",
-            "question": "Y a-t-il une limite mensuelle de machines ?"
+            "answer": "Rien de ce qui tourne ne s'arrête, les licences se renouvellent et les sauvegardes continuent. Restaurer vos propres données fonctionne toujours, sur n'importe quelle machine. Le nouveau travail (créer, copier, amener une application, restaurer pour un test) attend sur les machines en trop, puis après {{overDays}} jours sur toutes, jusqu'à ce que vous retiriez des machines ou ajoutiez une licence. Déplacer une application vers une machine couverte fonctionne toujours. Les machines en trop sont les dernières ajoutées, sauf si vous en choisissez d'autres. Nous vous écrivons avant qu'une nouvelle machine compte comme étant en trop, et avant la fin des {{overDays}} jours.",
+            "question": "Et si j'utilise plus de machines que mon forfait n'en couvre ?"
           },
           {
             "id": "hardware",
-            "answer": "Elle compte comme la même machine. Ses licences continuent de fonctionner pendant {{graceDays}} jours ({{freeGraceHours}} heures sur un forfait gratuit qui n'a jamais été payé), et la prochaine connexion de contrôle les transfère vers le nouveau matériel.",
+            "answer": "Elle compte comme la même machine. Ses licences continuent de fonctionner pendant {{graceDays}} jours ({{freeGraceHours}} heures sur un forfait gratuit qui n'a jamais été payé), et la prochaine connexion de contrôle les transfère vers le nouveau matériel. Un système réinstallé est une nouvelle machine.",
             "question": "Et si mon hébergeur déplace ma machine ?"
           },
           {
             "id": "shop",
-            "answer": "Rien pour commencer : le Compte gratuit coûte {{zero}}, ne demande aucune coordonnée de paiement et couvre une machine et un utilisateur. Si votre boutique est une entreprise de moins de 50 personnes, avec moins de 500 000 USD de chiffre d'affaires et de financements sur les 12 derniers mois, Professional est gratuit aussi, un seul par entreprise. Sinon, Professional coûte {{proMonthly}} par licence et par mois ou {{proAnnual}} par licence et par an, plus TVA le cas échéant, et une licence couvre cette machine unique.",
+            "answer": "Rien pour commencer : le Compte gratuit coûte {{zero}}, ne demande aucune coordonnée de paiement et couvre {{freeAccount}} machines et un utilisateur. Si votre boutique est une entreprise de moins de 50 personnes, avec moins de 500 000 USD de chiffre d'affaires et de financements sur les 12 derniers mois, Professional est gratuit aussi, un seul par entreprise. Sinon, Professional coûte {{proMonthly}} par licence et par mois ou {{proAnnual}} par licence et par an, plus TVA le cas échéant, et une licence couvre jusqu'à {{perLicense}} machines.",
             "question": "J'ai une boutique sur un serveur. Combien vais-je payer ?"
           },
           {
@@ -3009,7 +2996,7 @@
           {
             "id": "programmes",
             "question": "Quelle différence entre Professional gratuit et le programme Start-up ?",
-            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers (usage personnel ou non commercial), à l'enseignement, à l'open source et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD, entreprises individuelles comprises (hors secteur public). Un seul par entreprise : les collègues rejoignent l'organisation de l'entreprise, tandis que les projets d'enseignement et open source font une demande par projet. L'éligibilité fait l'objet d'une demande dans le compte, Rediacc répond sous 24 heures et le forfait est renouvelé tous les 12 mois. Le forfait a ses propres limites : 3 machines actives simultanément, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Certaines approbations commencent avec 1 machine ; les 3 complètes suivent sous 14 jours. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de remise sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois. Une personne examine chaque candidature. Après les 24 mois, le forfait continue au prix catalogue, avec un avis du nouveau prix avant sa première facture, et il peut être modifié ou résilié d'ici là."
+            "answer": "Professional gratuit ne coûte rien. Il s'adresse aux particuliers (usage personnel ou non commercial), à l'enseignement, à l'open source et aux organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD, entreprises individuelles comprises (hors secteur public). Un seul par entreprise : les collègues rejoignent l'organisation de l'entreprise, tandis que les projets d'enseignement et open source font une demande par projet. L'éligibilité fait l'objet d'une demande dans le compte, Rediacc répond sous 24 heures et le forfait est renouvelé tous les 12 mois. Le forfait a ses propres limites : {{freePro}} machines, 2 utilisateurs (10 pour les projets d'enseignement et open source), 25 dépôts, 500 mises en place par mois et 25 GB de stockage de sauvegarde hébergé par Rediacc. Certaines approbations commencent avec 1 machine ; les 3 complètes suivent sous 14 jours. Le programme Start-up s'adresse aux entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de remise sur Professional ou Business payant, avec toutes leurs limites, pendant 24 mois. Une personne examine chaque candidature. Après les 24 mois, le forfait continue au prix catalogue, avec un avis du nouveau prix avant sa première facture, et il peut être modifié ou résilié d'ici là."
           },
           {
             "id": "billing",
@@ -3024,7 +3011,7 @@
           {
             "id": "cancel",
             "question": "Que se passe-t-il si j'annule ?",
-            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Vos applications continuent de tourner, les sauvegardes hébergées par Rediacc disposent de 30 jours pour s'arrêter en douceur, et les machines au-delà de la limite du nouveau forfait continuent de renouveler leurs licences pendant 30 jours.",
+            "answer": "Un forfait payant résilié conserve ses fonctions jusqu'à la fin de la période de facturation, puis le compte passe au forfait Gratuit, ou à Professional gratuit tant que son éligibilité est valide. Vos applications continuent de tourner, les licences continuent de se renouveler et les sauvegardes hébergées par Rediacc disposent de 30 jours pour s'arrêter en douceur. Si vous utilisez plus de machines que le nouveau forfait n'en couvre, le nouveau travail attend que vous en retiriez.",
             "linkLabel": "Ce qui continue de fonctionner si vous arrêtez de payer"
           },
           {
@@ -3035,12 +3022,17 @@
           {
             "id": "enterprise",
             "question": "Que comprend Enterprise ?",
-            "answer": "Enterprise commence à {{enterpriseFrom}} licences, soit {{enterpriseFrom}} machines qui travaillent en même temps, chaque nœud de cluster comptant pour une, et non {{enterpriseFrom}} serveurs possédés. Enterprise s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Le tarif catalogue est de {{enterprisePrice}} par licence et par an, avant remise sur volume. Les conditions sont négociables et les charges de travail s'exécutent sur plusieurs machines. Compris : l'assistance standard par e-mail et sur le web aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée, et 3 places en formation de groupe publique. En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée."
+            "answer": "Enterprise commence à {{enterpriseFrom}} licences, qui couvrent {{enterpriseMachines}} machines, chaque nœud de cluster comptant pour une. Enterprise s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Le tarif catalogue est de {{enterprisePrice}} par licence et par an, avant remise sur volume. Les conditions sont négociables et les charges de travail s'exécutent sur plusieurs machines. Compris : l'assistance standard par e-mail et sur le web aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée, et 3 places en formation de groupe publique. En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée."
           },
           {
             "id": "servers",
             "question": "Rediacc fonctionne-t-il sur mes propres serveurs, même hors ligne ?",
             "answer": "Oui. Rediacc fonctionne sur tout serveur Linux prenant en charge btrfs (un système de stockage open source intégré à Linux) : serveurs physiques, machines virtuelles et serveurs cloud (AWS, Azure, GCP, Hetzner, OVH, etc.). Le serveur de comptes et de licences de Rediacc peut aussi fonctionner dans vos locaux sans connexion internet, renouvelé avec un fichier de licence signé apporté à la main ; la ligne Validité du fichier de licence indique la durée d'un renouvellement pour chaque forfait."
+          },
+          {
+            "id": "contact",
+            "question": "Le logiciel contacte-t-il Rediacc ?",
+            "answer": "Oui, pour obtenir et renouveler des licences : quand vous créez, copiez, déplacez ou restaurez une application, et tous les 30 jours environ (tous les 7 jours pour une copie). Les applications en marche n'en ont jamais besoin. Vous pouvez aussi exploiter votre propre serveur de comptes, avec ou sans accès à internet."
           }
         ]
       },
@@ -3071,7 +3063,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 licences flottantes ou plus. Auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc.",
+          "description": "40 licences ou plus, chacune pour 5 machines. Auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc.",
           "name": "Enterprise"
         },
         "community": {
@@ -3156,13 +3148,13 @@
           },
           {
             "key": "floatingLicenses",
-            "label": "Licences flottantes",
-            "tooltip": "Combien de machines peuvent être actives simultanément. Une machine compte tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les 5 heures qui suivent. Chaque licence flottante couvre une machine à la fois, et jusqu'à 5 machines différentes par mois civil (UTC). Professional propose de 1 à 5 licences et Business de 1 à 39."
+            "label": "Licences",
+            "tooltip": "Nombre de licences que le forfait propose. Chacune couvre jusqu'à 5 machines en même temps. Professional propose 1 à 5 licences et Business 1 à 39."
           },
           {
             "key": "jobsPerMonth",
             "label": "Configurations par mois",
-            "tooltip": "Nombre de nouvelles configurations serveur comptabilisées sur un mois calendaire. Créer un serveur ou en copier un existant compte chacun pour une unité. C'est une licence par machine : chaque configuration attribue 1 licence flottante."
+            "tooltip": "Nombre de nouvelles configurations serveur comptabilisées sur un mois calendaire. Créer un serveur ou en copier un existant compte chacun pour une unité."
           },
           {
             "key": "usersTeams",
@@ -3223,12 +3215,12 @@
             "body": "Les sauvegardes hébergées par Rediacc ne prennent plus de nouvelles copies mais restent restaurables et téléchargeables pendant {{days}} jours, avec des e-mails de rappel. Les sauvegardes dans votre propre stockage ne sont pas concernées."
           },
           {
-            "title": "Les renouvellements continuent pendant {{days}} jours.",
-            "body": "Après la fin d'un forfait payant, les machines au-delà de la limite du forfait Gratuit continuent de renouveler leurs licences pendant {{days}} jours : le temps d'en retirer quelques-unes ou de choisir à nouveau un forfait payant."
+            "title": "Les renouvellements continuent.",
+            "body": "Chaque machine continue de renouveler ses licences, même si vous en utilisez plus que le forfait gratuit n'en couvre."
           },
           {
-            "title": "Jour {{day}} : les serveurs en marche tournent toujours.",
-            "body": "À partir de ce moment, un renouvellement au-delà de la limite du forfait Gratuit est refusé. Le serveur continue de tourner et peut être redémarré ; une fois sa licence expirée (sous {{copyDays}} jours pour une copie), ses sauvegardes s'arrêtent jusqu'à ce qu'il ait de nouveau une licence."
+            "title": "Seul le nouveau travail attend.",
+            "body": "Si vous utilisez plus de machines que le forfait gratuit n'en couvre, le nouveau travail attend sur les machines en trop, puis après {{overDays}} jours sur toutes. Ce qui tourne continue de tourner et peut être redémarré, et restaurer vos propres données fonctionne."
           }
         ],
         "footer": "Seule la création ou la copie de serveurs nécessite un forfait actif.",
@@ -3245,6 +3237,8 @@
         },
         "perLicense": "par licence",
         "taxDisclaimer": "Prix en USD, hors taxes et droits applicables.",
+        "licenseContact": "Le logiciel contacte Rediacc pour obtenir et renouveler ses licences : quand vous créez, copiez, déplacez ou restaurez une application, et tous les 30 jours environ (tous les 7 jours pour une copie). Les applications en marche n'ont jamais besoin de ce contact. Vous pouvez aussi exploiter votre propre serveur de comptes, avec ou sans accès à internet.",
+        "licenseContactLink": "Ce qui est envoyé, et quand",
         "vat": {
           "included": "Les prix incluent, à titre indicatif, une TVA de {{rate}} % pour {{country}}. Une entreprise avec un numéro de TVA valide peut ne rien devoir.",
           "label": "Afficher les prix TTC"
@@ -3278,7 +3272,7 @@
         },
         "price": {
           "label": "Prix catalogue. La TVA peut s'ajouter. Votre serveur n'est pas inclus.",
-          "rediacc": "Professional : {{monthly}} par mois ou {{annual}} par an et par licence, pour une machine à la fois et des applications jusqu'à {{proSize}} Go. Le Compte gratuit accepte les applications jusqu'à {{freeSize}} Go et n'a pas de sauvegarde hébergée : il sauvegarde vers votre propre stockage S3, ou vous copiez les applications vers un autre de vos serveurs. La Licence gratuite n'a aucun stockage de sauvegarde."
+          "rediacc": "Professional : {{monthly}} par mois ou {{annual}} par an et par licence, qui couvre {{perLicense}} machines, et des applications jusqu'à {{proSize}} Go. Le Compte gratuit accepte les applications jusqu'à {{freeSize}} Go et n'a pas de sauvegarde hébergée : il sauvegarde vers votre propre stockage S3, ou vous copiez les applications vers un autre de vos serveurs. La Licence gratuite n'a aucun stockage de sauvegarde."
         },
         "vm": {
           "heading": "Aujourd'hui sur des machines virtuelles ?",

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: et
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ sudo renet license renew
 | Tellimus on aegunud, peatatud või ületanud armuaja | Arveldus. Uuendus jätkub, kui tellimus on aktiivne |
 | Delegeerimissertifikaat on aegunud või tühistatud | Uuenda sertifikaat kohapealses serveris |
 | Masin enam ei ühti ja 40-päevane armuaeg on möödas | Anna uuesti välja praegusest masinast |
-| Tasuta pakutaval paketil viiks uuendus organisatsiooni üle tema masinapiirangu ja 30 päeva pärast tema tasulise paketi lõppu on möödas (`RENEWAL_OVER_MACHINE_LIMIT`) | Eemalda masin, mida sa enam ei kasuta, oota, kuni jõude pesa vabaneb 5 tundi pärast viimast tegevust, või vali tasuline pakett. Tasulisel paketil seda uuendust kunagi tagasi ei lükata |
+| Masin eemaldati kontolt vähem kui 7 päeva tagasi | Võta eemaldamine 24 tunni jooksul tagasi või oota: alates 7. päevast see uueneb jälle ja läheb siis arvesse |
+
+Uuendust ei lükata kunagi tagasi masinate arvu tõttu.
 
 Tagasi lükatud uuendus jätab paigaldatud litsentsi puutumata ja masin töötab sellega edasi, kuni see lõplikult aegub.
 
@@ -51,5 +53,5 @@ Veerus `backups` on `BLOCKED` koos põhjusega ja sama tekst prinditakse tabeli a
 ## Seotud
 
 - [Mida iga toiming vajab](/et/docs/subscription-licensing-operations)
-- [Masinaslotid ja klastrid](/et/docs/subscription-licensing-slots)
+- [Masinad ja klastrid](/et/docs/subscription-licensing-slots)
 - [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)

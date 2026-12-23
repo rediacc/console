@@ -20,7 +20,10 @@ import {
 import type { PricingBasis } from './types.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** A machine that has renewed before may renew this much late (a nightly job) without leaving the count in between. */
+/**
+ * A renewal that comes this much late (a nightly job) does not end the time a subscription is over its number. The
+ * machine itself stops counting on the day its license was due.
+ */
 const RENEWAL_LATENESS_MS = DAY_MS;
 
 const iso = (ms: number): string => new Date(ms).toISOString();
@@ -72,7 +75,7 @@ export interface MachineFacts {
   addedAt: string;
   /** The end of its free days; null for a machine that never had any (a return, a renewal without a record). */
   newUntil: string | null;
-  /** `machineLicensedUntil` of the license due last. */
+  /** When the last of its licenses was due for renewal. */
   licensedUntil: string;
   removedAt: string | null;
   /** The customer chose this one to be the extra machine. */
@@ -94,8 +97,12 @@ export interface MachineRuleInput {
   now: number;
   /** Since when the subscription is over its number, as last stored. */
   overSince: string | null;
-  /** Set while support checks a disputed count: nothing waits and no day passes. */
-  pausedAt: string | null;
+  /** When the owner's first mail about it was sent, moved on by every day a dispute was open; null before it is sent. */
+  notifiedAt: string | null;
+  /** The reminder before the last day was sent. */
+  reminded: boolean;
+  /** Since when the customer disputes the count, until a person has answered: nothing waits and no day passes. */
+  disputedAt: string | null;
 }
 
 export interface MachineJudgement {
@@ -105,16 +112,14 @@ export interface MachineJudgement {
   extra: number;
   newMachines: number;
   over: boolean;
-  /** To be stored: the start of being over, or null within the plan. */
+  /** To be stored: the start of being over. Kept for a day when only a late renewal brought the count down. */
   overSince: string | null;
-  /** When new work starts to wait on every machine; null within the plan and while paused. */
+  /**
+   * When new work starts to wait on every machine: OVER_LIMIT_ALL_MACHINES_DAYS after the owner's first mail. Null
+   * within the plan, before that mail is sent, and while the count is disputed.
+   */
   allWaitFrom: string | null;
   allWait: boolean;
-}
-
-/** Until when a license keeps its machine in the count. `renewed`: this machine has renewed a license before. */
-export function machineLicensedUntil(renewalDueAt: string, renewed: boolean): string {
-  return iso(Date.parse(renewalDueAt) + (renewed ? RENEWAL_LATENESS_MS : 0));
 }
 
 /** The state of a machine before the plan's number is applied. */
@@ -134,6 +139,17 @@ function byPlace(a: MachineFacts, b: MachineFacts): number {
   );
 }
 
+/** The stored start while a late renewal alone keeps the subscription within its number, else null. */
+function keptSince(input: MachineRuleInput): string | null {
+  const recently = input.now - RENEWAL_LATENESS_MS;
+  const inUse = input.machines.filter(
+    (m) =>
+      recently < Date.parse(m.licensedUntil) &&
+      phaseOf({ ...m, licensedUntil: iso(input.now + DAY_MS) }, input.now) === 'counted'
+  );
+  return inUse.length > input.limits.covered ? input.overSince : null;
+}
+
 /** Judge every machine of a subscription at `now`. */
 export function judgeMachines(input: MachineRuleInput): MachineJudgement {
   const { now, limits } = input;
@@ -145,11 +161,11 @@ export function judgeMachines(input: MachineRuleInput): MachineJudgement {
   const covered = new Set(counted.slice(0, limits.covered).map((m) => m.id));
   const placeOf = (m: MachineFacts) => (covered.has(m.id) ? 'covered' : 'extra');
   const over = counted.length > limits.covered;
-  const overSince = over ? (input.overSince ?? iso(now)) : null;
+  const overSince = over ? (input.overSince ?? iso(now)) : keptSince(input);
   const allWaitFrom =
-    overSince === null || input.pausedAt !== null
+    !over || input.notifiedAt === null || input.disputedAt !== null
       ? null
-      : iso(Date.parse(overSince) + OVER_LIMIT_ALL_MACHINES_DAYS * DAY_MS);
+      : iso(Date.parse(input.notifiedAt) + OVER_LIMIT_ALL_MACHINES_DAYS * DAY_MS);
   return {
     machines: uses.map(({ machine, use }) => ({
       id: machine.id,
@@ -161,7 +177,7 @@ export function judgeMachines(input: MachineRuleInput): MachineJudgement {
     over,
     overSince,
     allWaitFrom,
-    allWait: allWaitFrom !== null && now >= Date.parse(allWaitFrom),
+    allWait: allWaitFrom !== null && input.reminded && now >= Date.parse(allWaitFrom),
   };
 }
 
@@ -208,26 +224,36 @@ function firstNewUntil(machines: readonly MachineFacts[], now: number): string |
   return ends.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
 }
 
+/** Still barred after its removal: until when. */
+function barredUntil(machine: MachineFacts | undefined, now: number): string | null {
+  if (!machine?.removedAt) return null;
+  const returns = Date.parse(machine.removedAt) + REMOVED_MACHINE_RETURN_DAYS * DAY_MS;
+  return now < returns ? iso(returns) : null;
+}
+
 /**
  * Whether a create, copy, move or test restore must wait on a machine: null when it may start. `machineId` is the
  * record's id, or null for a machine the subscription has no record of. The first reason that applies is the answer.
+ * `move`: an app of this subscription changes machines. Onto a covered machine that always passes, since it can only
+ * bring the count down.
  */
 export function judgeNewWork(
   input: MachineRuleInput,
-  machineId: number | null
+  machineId: number | null,
+  move = false
 ): NewWorkRefusal | null {
   const { now } = input;
   const known = input.machines.find((m) => m.id === machineId);
-  if (known?.removedAt) {
-    const returns = Date.parse(known.removedAt) + REMOVED_MACHINE_RETURN_DAYS * DAY_MS;
-    if (now < returns) return { reason: 'removed', from: iso(returns) };
-  }
+  const barred = barredUntil(known, now);
+  if (barred !== null) return { reason: 'removed', from: barred };
   const target = onceLicensed(known, now);
   const others = input.machines.filter((m) => m !== known);
   const judged = judgeMachines({ ...input, machines: [...others, target] });
-  if (judged.allWait) return { reason: 'account-over', from: judged.allWaitFrom };
   const state = judged.machines.find((m) => m.id === target.id)?.state;
-  if (state === 'extra' && input.pausedAt === null) return { reason: 'extra', from: null };
+  if (judged.allWait && !(move && state === 'covered')) {
+    return { reason: 'account-over', from: judged.allWaitFrom };
+  }
+  if (state === 'extra' && input.disputedAt === null) return { reason: 'extra', from: null };
   const addsNew = state === 'new' && (!known || phaseOf(known, now) !== 'new');
   if (addsNew && judged.newMachines > input.limits.newAtOnce) {
     return { reason: 'too-many-new', from: firstNewUntil(others, now) };

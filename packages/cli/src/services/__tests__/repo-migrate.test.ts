@@ -28,9 +28,15 @@ const h = vi.hoisted(() => ({
   order: [] as string[],
   /** When set, the target-licence install throws this. */
   licenseError: null as Error | null,
+  targetRefusal: null as Error | null,
+  contactRefusal: null as Error | null,
 }));
 
 vi.mock('../repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn((to: string, guid: string) => {
+    h.order.push(`asked:${guid}@${to}`);
+    return h.targetRefusal ? Promise.reject(h.targetRefusal) : Promise.resolve();
+  }),
   ensureTargetRepoLicense: vi.fn((repoKey: string, to: string) => {
     h.order.push(`license:${repoKey}@${to}`);
     return h.licenseError ? Promise.reject(h.licenseError) : Promise.resolve();
@@ -96,7 +102,14 @@ vi.mock('../repo/repo-key-deployment.js', () => ({
 }));
 
 vi.mock('../../commands/repo-backup.js', () => ({
-  autoProvisionTarget: vi.fn().mockResolvedValue(undefined),
+  autoProvisionTarget: vi.fn(() => {
+    h.order.push('provision');
+    return Promise.resolve();
+  }),
+  confirmContactOfNewTarget: vi.fn((to: string) => {
+    h.order.push(`contact:${to}`);
+    return h.contactRefusal ? Promise.reject(h.contactRefusal) : Promise.resolve();
+  }),
   buildPushParams: () => ({ params: {} }),
 }));
 
@@ -159,6 +172,8 @@ beforeEach(() => {
   h.deletedRepos = [];
   h.order = [];
   h.licenseError = null;
+  h.targetRefusal = null;
+  h.contactRefusal = null;
   // Re-establish defaults each test: clearAllMocks() wipes call history but NOT implementations, so a per-test getCurrent/resolveRepoRef override would leak.
   vi.mocked(configService.getCurrent).mockResolvedValue(null);
   vi.mocked(resolveRepoRef).mockResolvedValue({
@@ -262,6 +277,31 @@ describe('repo migrate — source disposition (R3)', () => {
 
   it('retains the source under --keep-source', async () => {
     await migrateRepo('shop', { to: 'm2', keepSource: true });
+    expect(h.deletedRepos).toHaveLength(0);
+  });
+});
+
+describe('repo migrate --provision: the license contact (N32)', () => {
+  it('asks before the server is created, and a no creates none', async () => {
+    await migrateRepo('shop', { to: 'm2', provision: 'hetzner' });
+    expect(h.order.slice(0, 2)).toEqual(['contact:m2', 'provision']);
+    h.order.length = 0;
+    h.contactRefusal = new Error('declined');
+    await expect(migrateRepo('shop', { to: 'm2', provision: 'hetzner' })).rejects.toThrow(
+      'declined'
+    );
+    expect(h.order).toEqual(['contact:m2']);
+  });
+});
+
+describe('repo migrate: a target the plan does not take (N23)', () => {
+  it('is refused before a byte is copied, and nothing has changed', async () => {
+    h.targetRefusal = new Error('m2 is over your plan');
+    await expect(migrateRepo('shop', { to: 'm2' })).rejects.toThrow('m2 is over your plan');
+    expect(h.order.filter((step) => !step.startsWith('repository_list'))).toEqual([
+      expect.stringMatching(/^asked:.+@m2$/),
+    ]);
+    expect(h.written).toBeUndefined();
     expect(h.deletedRepos).toHaveLength(0);
   });
 });

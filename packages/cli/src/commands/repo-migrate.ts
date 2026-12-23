@@ -24,7 +24,10 @@ import { getExecutor, isBackgroundRequested } from '../services/executor/executo
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
+import {
+  assertTargetTakesRepo,
+  ensureTargetRepoLicense,
+} from '../services/repo-migrate-license.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -32,7 +35,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 import { formatStepDuration } from '../utils/timeline.js';
 import { assertBwlimit, bwlimitParam } from './bwlimit-param.js';
-import { autoProvisionTarget, buildPushParams } from './repo-backup.js';
+import { autoProvisionTarget, buildPushParams, confirmContactOfNewTarget } from './repo-backup.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
 import { runMigrateJob } from './repo-migrate-job.js';
@@ -369,6 +372,7 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
   }
 
   if (provision) {
+    await confirmContactOfNewTarget(to);
     await withSpinner(
       t('commands.repo.migrate.provisioning', {
         machine: to,
@@ -392,6 +396,7 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
 
   if (from !== to) {
     await assertNotMountedOnTarget(repoKey, repoConfig.repositoryGuid, to);
+    await assertTargetTakesRepo(to, repoConfig.repositoryGuid);
   }
 
   if (hasForks(name, family)) {

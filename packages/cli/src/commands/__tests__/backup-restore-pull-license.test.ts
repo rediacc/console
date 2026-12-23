@@ -182,6 +182,8 @@ describe('backup restore (pull route) licenses the minted GUID before backup_pul
     expect(params.repositoryGuid).toBe(mintedGuid());
     expect(params.repositoryGuid).not.toBe(SOURCE_GUID);
     expect(params.requestedSizeGb).toBe(7);
+    // Own data coming back, told by its origin: the minted GUID says nothing about it.
+    expect(params).toMatchObject({ purpose: 'restore', restoredFrom: SOURCE_GUID });
     // Measured on the SOURCE machine, for the SOURCE image.
     expect(mockMeasure).toHaveBeenCalledWith({ name: 'm1' }, SOURCE_GUID, [undefined, '/mnt/m1']);
     const pullAt = fnCalls().indexOf('backup_pull');

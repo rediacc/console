@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: de
-sourceHash: "5df87def49a5710e"
+sourceHash: "ac7a6def364a92ab"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,6 +24,8 @@ Eine Repository-Lizenz bindet ein Repository an eine Maschine und ein Abonnement
 
 Signaturen, Maschinenbindung und Repository-Bindung werden auf jeder Stufe durchgesetzt. Nur die Zeitfenster werden für Operate gelockert, sodass eine abgelaufene Lizenz nie verhindern kann, dass ein Repository läuft oder herunterfährt.
 
+Eine Maschine über dem Limit des Tarifs nimmt keine neue Arbeit an; was läuft, läuft weiter. Siehe [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
+
 ## Nach dem Ende eines Abonnements
 
 Laufende Repositories funktionieren weiter. Für alles andere gelten zwei Regeln:
@@ -39,7 +41,7 @@ Die Validierung geschieht auf der Maschine, sodass laufende Befehle keine Verbin
 
 ## Eine VM verschieben
 
-Eine Maschinen-ID leitet sich aus Hardware-Kennungen ab und ändert sich, wenn ein Anbieter eine VM migriert. Eine Lizenz wird noch 40 Tage akzeptiert, nachdem ihre Maschinen-ID nicht mehr passt, und die nächste Aktualisierung bindet sie an die neue ID. Bei einem kostenlos bereitgestellten Tarif einer Organisation, die nie bezahlt hat, beträgt diese Frist 72 Stunden. Repositories laufen ohne manuellen Schritt weiter, und innerhalb dieser 40 Tage zählt die verschobene Maschine für das [Monatslimit verschiedener Maschinen](/de/docs/subscription-licensing-slots#different-machines-in-a-month) als dieselbe Maschine. Prüfen Sie es mit `rdc machine status <machine> --system --licenses`.
+Eine Maschinen-ID leitet sich aus Hardware-Kennungen ab und ändert sich, wenn ein Anbieter eine VM migriert. Eine Lizenz wird noch 40 Tage akzeptiert, nachdem ihre Maschinen-ID nicht mehr passt, und die nächste Aktualisierung bindet sie an die neue ID. Bei einem kostenlos bereitgestellten Tarif einer Organisation, die nie bezahlt hat, beträgt diese Frist 72 Stunden. Repositories laufen ohne manuellen Schritt weiter, und innerhalb dieser 40 Tage zählt die verschobene Maschine für die [Zahl der Maschinen](/de/docs/subscription-licensing-slots) als dieselbe Maschine. Prüfen Sie es mit `rdc machine status <machine> --system --licenses`.
 
 ## Wiederherstellung nach Fehlern
 

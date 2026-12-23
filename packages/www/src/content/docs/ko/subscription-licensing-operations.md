@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: ko
-sourceHash: "5df87def49a5710e"
+sourceHash: "ac7a6def364a92ab"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,6 +24,8 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 서명, 머신 바인딩, 리포지토리 바인딩은 모든 수준에서 강제됩니다. 운영 수준에서는 시간 창만 완화되므로, 만료된 라이선스가 리포지토리의 실행이나 종료를 막는 일은 없습니다.
 
+플랜 한도를 넘은 머신에서는 새 작업을 할 수 없지만, 실행 중인 것은 계속 실행됩니다. [머신과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
+
 ## 구독이 끝난 뒤
 
 실행 중인 리포지토리는 계속 동작합니다. 그 밖의 모든 것에는 두 가지 규칙이 적용됩니다.
@@ -39,7 +41,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## VM 이동
 
-머신 ID는 하드웨어 식별자에서 파생되며 공급자가 VM을 마이그레이션하면 바뀝니다. 라이선스는 머신 ID가 더 이상 일치하지 않아도 40일 동안 받아들여지고, 다음 갱신이 새 ID에 묶습니다. 한 번도 결제한 적이 없는 조직의 무료로 제공되는 플랜에서는 이 유예 기간이 72시간입니다. 리포지토리는 수동 단계 없이 계속 실행되며, 이 40일 동안 옮겨진 머신은 [한 달 동안의 서로 다른 머신 한도](/en/docs/subscription-licensing-slots#different-machines-in-a-month)에서 같은 머신으로 집계됩니다. `rdc machine status <machine> --system --licenses`로 확인하세요.
+머신 ID는 하드웨어 식별자에서 파생되며 공급자가 VM을 마이그레이션하면 바뀝니다. 라이선스는 머신 ID가 더 이상 일치하지 않아도 40일 동안 받아들여지고, 다음 갱신이 새 ID에 묶습니다. 한 번도 결제한 적이 없는 조직의 무료로 제공되는 플랜에서는 이 유예 기간이 72시간입니다. 리포지토리는 수동 단계 없이 계속 실행되며, 이 40일 동안 옮겨진 머신은 [머신 수](/en/docs/subscription-licensing-slots)에서 같은 머신으로 집계됩니다. `rdc machine status <machine> --system --licenses`로 확인하세요.
 
 ## 실패에서 복구
 

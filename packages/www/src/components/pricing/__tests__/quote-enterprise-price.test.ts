@@ -84,7 +84,7 @@ describe('the Enterprise price in the quote section', () => {
       headline: '$900 per license a year',
       net: 'for businesses, without VAT',
       covers:
-        '60 licenses cover up to 300 machines a month, 60 at once. At full use that is about $15 per machine a month.',
+        '60 licenses cover up to 300 machines. At full use that is about $15 per machine a month.',
       year: 'List price for the year: about $54,000, plus VAT where applicable.',
     });
   });

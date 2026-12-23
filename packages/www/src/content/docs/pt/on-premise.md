@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: pt
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ O `rdc server upgrade` faz fork do repositório como ponto de reversão, coloca 
 
 O servidor também aloja o [endpoint MCP remoto](/pt/docs/ai-agents-mcp-remote) em `/mcp`, pelo que um agente se liga a `/mcp/g/<grantId>` no domínio do próprio servidor, em vez de um endereço `mcp.<region>.rediacc.cloud`. Aqui corre o mesmo handler que na cloud, sobre a base de dados do próprio servidor e com os mesmos limites de 60 chamadas por minuto e 5 em curso por concessão.
 
-As chamadas de ferramentas executam-se num daemon controlado pela organização, iniciado com `rdc serve --mode daemon` e com `REDIACC_TOKEN` definido com um token com o âmbito `proxy:exec` (consulte [Proxy e Executor](/pt/docs/proxy-and-executor)). O servidor chega a ele pela definição `EXECUTOR_URL` ou por um URL de executor guardado na organização, quando uma instalação serve várias. O URL tem de ser HTTPS, ou HTTP apenas para um endereço de loopback, e um certificado de CA guardado fixa o certificado do daemon. Uma organização sem um daemon utilizável recebe `EXECUTOR_NOT_MAPPED` ou `EXECUTOR_ENDPOINT_REFUSED`, nunca o daemon de outra organização.
+As chamadas de ferramentas executam-se num daemon controlado pela organização, iniciado com `rdc serve --mode daemon` e com `REDIACC_TOKEN` definido com um token com os âmbitos `proxy:exec` e `audit:write`, criado por um proprietário ou administrador (consulte [Proxy e Executor](/pt/docs/proxy-and-executor)). O servidor chega a ele pela definição `EXECUTOR_URL` ou por um URL de executor guardado na organização, quando uma instalação serve várias. O URL tem de ser HTTPS, ou HTTP apenas para um endereço de loopback, e um certificado de CA guardado fixa o certificado do daemon. Uma organização sem um daemon utilizável recebe `EXECUTOR_NOT_MAPPED` ou `EXECUTOR_ENDPOINT_REFUSED`, nunca o daemon de outra organização. A licença de que um comando precisa é emitida em nome da pessoa que o chamou.
 
 Diferenças em relação à cloud:
 

@@ -1,12 +1,16 @@
 ---
 title: "Subscription & Licensing"
-description: "How plans, machine slots and repository licenses fit together, and how to check and refresh licensing from the CLI."
+description: "How plans, machines and repository licenses fit together, and how to check and refresh licensing from the CLI."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: en
+proofs:
+  - id: license-request
+    ref: private/account/src/types/subscription.ts#issueRepoLicenseSchema
+    hash: 'd323340c6e8e'
 ---
 
 # Subscription & Licensing
@@ -15,23 +19,23 @@ Licensing decides how many machines a subscription covers and whether a reposito
 
 ## Two kinds of limit
 
-- **Floating licenses** count machines active at once. A machine holds a slot while it creates, copies, moves or restores a server, or renews a license, and for 5 hours after; a license refresh that changes nothing holds none. From January 17, 2027, each license covers up to 5 different machines in a calendar month (UTC); on a plan provided at no charge the figure is 3 per machine slot. See [Machine slots and clusters](/en/docs/subscription-licensing-slots).
+- **Licenses** cover machines: up to 5 at the same time each. A new machine is free for its first 7 days. See [Machines and clusters](/en/docs/subscription-licensing-slots).
 - **Repository licenses** are signed files that authorize one repository on one machine. They carry the plan limits and an expiry. See [What each operation needs](/en/docs/subscription-licensing-operations).
 
-Plan limits come from one table in the shared package, and the floating-licence and team cells of the [pricing page](/en/pricing) are held to the same table by a test. Each floating license activates one machine at a time.
+Plan limits come from one table in the shared package, and the floating-licence and team cells of the [pricing page](/en/pricing) are held to the same table by a test.
 
 <!-- >>> gen-docs: plan-limits -->
 <!-- The plan limits, rendered from the one plan-limit table in packages/shared/src/subscription/plan-limit-table.ts. -->
 
 Scans: the plan-limit table in `packages/shared/src/subscription/plan-limit-table.ts`, one row per plan.
 
-| Plan | Floating licences | Machines per licence | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine |
+| Plan | Floating licences | Machines | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine |
 |---|---|---|---|---|---|---|---|
-| Free license | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Free | 1 | 1 | 10 | 100 | 1 | 5 | 16 |
-| Professional | 1 to 5 | 1 | 100 | 2000 | 25 | 100 | 32 |
-| Business | 1 to 39 | 1 | 500 | 5000 | No limit | 250 | 64 |
-| Enterprise | 40 and up | 1 | 1024 | 15000 | No limit | No limit | No limit |
+| Free license | 1 | Any number | 3 | 0 | 1 | 1 | 16 |
+| Free | 1 | 2 | 10 | 100 | 1 | 5 | 16 |
+| Professional | 1 to 5 | 5 per license | 100 | 2000 | 25 | 100 | 32 |
+| Business | 1 to 39 | 5 per license | 500 | 5000 | No limit | 250 | 64 |
+| Enterprise | 40 and up | 5 per license | 1024 | 15000 | No limit | No limit | No limit |
 
 The Enterprise repository size and setups per month are defaults that an Enterprise quote can raise.
 
@@ -53,6 +57,32 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Setting `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` in the environment works as well. Scope the token to the operations the automation needs. See [The CLI and the server agent](/en/docs/rdc-vs-renet) for the workstation and server split.
+
+<a id="license-check"></a>
+
+## What the license check sends
+
+<!-- proof: license-request -->
+
+`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or every 7 days for a copy. Apps that run never need this contact.
+
+| Sent | Purpose | Kept |
+|---|---|---|
+| A machine code: a hash of the hardware ID, the system ID and the network card addresses | Tie the license to the machine and count machines | 13 months after the last use |
+| The number of CPUs | Check the plan's machine size | 400 days |
+| The IDs of the app and its original, whether it is an original or a copy, and the size asked for | Issue the right license | The app IDs as long as the license history of the app, the rest 400 days |
+| The ID of the storage | Tie the license to it | 400 days |
+| For apps that are not one encrypted disk, such as Kubernetes: the type, size, change time and access rights of the storage. Otherwise the ID of the encrypted disk | Notice a license used elsewhere | Not kept |
+| The signed-in account | Know who asked | 400 days |
+| Whether the work is new or a restore, and of which app | A restore never waits | Not kept |
+| Whether `rdc` runs for an AI agent | The machine is recorded as the agent's | As long as the machine |
+| At a renewal, the current license or its dates | Prove the renewal and skip what is not due | Not kept |
+| The version of `rdc` | Refuse versions that are too old | Not kept. With a Free License 3 years, together with the acceptance |
+| For a Free License only, the acceptance of the Terms | Proof | 3 years |
+
+The IP address is not stored with a license. For a Free License, a keyed hash of it is kept for 72 hours.
+
+A license request does not contain the names of machines and apps or the content of files. Separately, `rdc` writes the organization's [activity log](/en/docs/account-security-activity): the names of the machine and the app, the command, its result and an error text, kept for three months. With [an own account server](/en/docs/on-premise), machines talk only to that server.
 
 ## Trial and the Free plan fallback
 
@@ -85,7 +115,7 @@ The Trials tab of the account settings (**/account/eval-licenses**) lists evalua
 
 ## Related
 
-- [Machine slots and clusters](/en/docs/subscription-licensing-slots)
+- [Machines and clusters](/en/docs/subscription-licensing-slots)
 - [What each operation needs](/en/docs/subscription-licensing-operations)
 - [License renewal on machines](/en/docs/subscription-licensing-renewal)
 - [License Chain & Delegation](/en/docs/license-chain)

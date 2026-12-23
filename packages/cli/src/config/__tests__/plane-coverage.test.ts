@@ -173,8 +173,9 @@ describe('command plane coverage', () => {
     // 258 -> 259, other 61 -> 62: `plan upgrade` opens the portal Subscription page and reaches no machine (PLAN-pricing-billing-upgrade BU3).
     // 259 -> 260, machine 133 -> 134: `machine enrol` logs in to the machine once and installs the trust line (PLAN-machine-access-approvals MA15).
     // 260 -> 261, machine 134 -> 135: `repo import-check` reads a source machine over SSH with one fixed script (PLAN-comparison-import CM4).
-    expect(COMMANDS.length).toBe(261);
-    expect(counts).toEqual({ config: 64, machine: 135, other: 62 });
+    // 261 -> 265, other 62 -> 66: `plan machines list|remove|undo|extra` ask the account server and reach no machine (PLAN-license-machines LM6).
+    expect(COMMANDS.length).toBe(265);
+    expect(counts).toEqual({ config: 64, machine: 135, other: 66 });
   });
 
   it('records the interactive commands', () => {

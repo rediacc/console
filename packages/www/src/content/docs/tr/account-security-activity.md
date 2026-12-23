@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: tr
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ Kişisel güvenliği iki portal sayfası kapsar: Activity, kimin neyi nereden ya
 Oturumların altında olay geçmişi yer alır: tür filtresi, her olayın kaynağı ve gerçekleştireni ile tam kayıt için **View details** bağlantısı bulunur.
 
 Geçmişin iki kapsamı vardır. Personal yalnızca üyenin kendi olaylarını gösterir. Organization ise sahip ve yöneticilere tüm üyelerin olaylarını gösterir; kapsam seçici bunu mevcut ekibe ya da tüm ekiplere daraltır.
+
+`rdc`, makinelerdeki komutlarını bu geçmişe ekler. Böyle bir olay makinenin ve uygulamanın adını, komutu, sonucunu ve bir hatadan sonra hata metnini içerir. Üç ay saklanır. [Kendi hesap sunucunuzda](/tr/docs/on-premise) bu olaylar, sunucunun diğer olayları kadar süre saklanır.
 
 ## Hesap ayarları
 

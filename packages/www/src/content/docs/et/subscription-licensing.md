@@ -1,13 +1,13 @@
 ---
 title: Tellimus ja litsentsid
-description: "Kuidas plaanid, masinapesad ja hoidla litsentsid kokku sobivad ning kuidas litsentsimist CLI-st kontrollida ja värskendada."
+description: "Kuidas plaanid, masinad ja hoidla litsentsid kokku sobivad ning kuidas litsentsimist CLI-st kontrollida ja värskendada."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: et
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ Litsentsimine otsustab, mitu masinat tellimus katab ja kas hoidlat tohib luua, s
 
 ## Kaks piirangu liiki
 
-- **Ujuvlitsentsid** loevad korraga aktiivseid masinaid. Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab litsentsi, ning 5 tundi pärast seda; litsentsi värskendus, mis midagi ei muuda, pesa ei hoia. Alates 17. jaanuarist 2027 katab iga litsents kalendrikuus (UTC) kuni 5 erinevat masinat; tasuta pakutaval paketil on see arv 3 masinapesa kohta. Vaata [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots).
+- **Litsentsid** katavad masinaid: igaüks kuni 5 samal ajal. Lisatud masin on esimesed 7 päeva tasuta. Vaata [Masinad ja klastrid](/et/docs/subscription-licensing-slots).
 - **Hoidla litsentsid** on allkirjastatud failid, mis volitavad ühte hoidlat ühes masinas. Need kannavad plaani piiranguid ja aegumist. Vaata [Mida iga toiming vajab](/et/docs/subscription-licensing-operations).
 
-Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et [hinnalehe](/et/pricing) ujuvlitsentside ja meeskondade lahtrid vastavad samale tabelile. Iga ujuvlitsents aktiveerib korraga ühe masina.
+Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et [hinnalehe](/et/pricing) ujuvlitsentside ja meeskondade lahtrid vastavad samale tabelile.
 
-| Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta |
+| Pakett | Ujuvlitsentsid | Masinad | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta |
 |---|---|---|---|---|---|---|---|
-| Tasuta litsents | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Tasuta | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguta | Piiranguta | Piiranguta |
+| Tasuta litsents | 1 | Piiramata arv | 3 | 0 | 1 | 1 | 16 |
+| Tasuta | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 5 litsentsi kohta | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 5 litsentsi kohta | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 5 litsentsi kohta | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguta | Piiranguta | Piiranguta |
 
 Enterprise paketi hoidla suurus ja seadistusi kuus on vaikeväärtused, mida Enterprise pakkumine saab tõsta.
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskkonnas. Ulata token toiminguteks, mida automatiseering vajab. Töökoha ja serveri jaotuse kohta vaata [CLI ja serveriagent](/et/docs/rdc-vs-renet).
+
+<a id="license-check"></a>
+
+## Mida litsentsikontroll saadab
+
+`rdc` küsib kontoserverilt litsentsi, kui rakendus luuakse, kopeeritakse, teisaldatakse või taastatakse. Masin uuendab seda ise, umbes iga 30 päeva järel või koopia puhul iga 7 päeva järel. Töötavad rakendused seda ühendust ei vaja.
+
+| Saadetakse | Eesmärk | Säilitatakse |
+|---|---|---|
+| Masina kood: räsi riistvara ID-st, süsteemi ID-st ja võrgukaartide aadressidest | Siduda litsents masinaga ja lugeda masinaid | 13 kuud pärast viimast kasutust |
+| CPU-de arv | Kontrollida paketi masinasuurust | 400 päeva |
+| Rakenduse ja selle originaali ID, kas tegu on originaali või koopiaga, ning soovitud suurus | Väljastada õige litsents | Rakenduse ID-d sama kaua kui rakenduse litsentsiajalugu, ülejäänu 400 päeva |
+| Salvestuse ID | Siduda litsents sellega | 400 päeva |
+| Rakendustel, mis ei ole üks krüptitud ketas, näiteks Kubernetes: salvestuse tüüp, suurus, muutmisaeg ja pääsuõigused. Muidu krüptitud ketta ID | Märgata mujal kasutatavat litsentsi | Ei säilitata |
+| Sisse logitud konto | Teada, kes küsis | 400 päeva |
+| Kas töö on uus või taastamine ja millise rakenduse oma | Taastamine ei oota kunagi | Ei säilitata |
+| Kas `rdc` töötab tehisintellekti agendi jaoks | Masin märgitakse agendi omaks | Sama kaua kui masin |
+| Uuendamisel praegune litsents või selle kuupäevad | Tõendada uuendamist ja jätta vahele see, mille aeg pole käes | Ei säilitata |
+| `rdc` versioon | Keelduda liiga vanadest versioonidest | Ei säilitata. Free License puhul 3 aastat koos nõustumisega |
+| Ainult Free License puhul nõustumine tingimustega | Tõend | 3 aastat |
+
+IP-aadressi litsentsiga ei salvestata. Free License puhul säilitatakse selle võtmega räsi 72 tundi.
+
+Litsentsipäring ei sisalda masinate ja rakenduste nimesid ega failide sisu. Eraldi kirjutab `rdc` teie organisatsiooni [tegevuslogi](/et/docs/account-security-activity): masina ja rakenduse nimi, käsk, selle tulemus ja veatekst, mida säilitatakse kolm kuud. [Oma kontoserveri](/et/docs/on-premise) puhul suhtlevad masinad ainult selle serveriga.
 
 ## Prooviperiood ja tasuta paketi tagavara
 
@@ -78,7 +102,7 @@ Konto seadete vahekaart Trials (**/account/eval-licenses**) loetleb organisatsio
 
 ## Seotud
 
-- [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots)
+- [Masinad ja klastrid](/et/docs/subscription-licensing-slots)
 - [Mida iga toiming vajab](/et/docs/subscription-licensing-operations)
 - [Litsentsi uuendamine masinates](/et/docs/subscription-licensing-renewal)
 - [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)

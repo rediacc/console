@@ -10,7 +10,6 @@ import {
   judgeNewWork,
   type MachineFacts,
   type MachineRuleInput,
-  machineLicensedUntil,
   machineLimitsOf,
 } from '../machine-rule.js';
 
@@ -46,7 +45,9 @@ function input(machines: MachineFacts[], over: Partial<MachineRuleInput> = {}): 
     limits: { covered: 5, newAtOnce: 5 },
     now: NOW,
     overSince: null,
-    pausedAt: null,
+    notifiedAt: null,
+    reminded: true,
+    disputedAt: null,
     ...over,
   };
 }
@@ -153,16 +154,25 @@ describe('judgeMachines', () => {
     expect(judgeMachines(input([...old(5), dead])).over).toBe(false);
   });
 
-  it('N20: only a machine that has renewed gets a day for a late renewal', () => {
-    const due = at(NOW);
-    expect(machineLicensedUntil(due, false)).toBe(at(NOW));
-    expect(machineLicensedUntil(due, true)).toBe(at(NOW + DAY));
-    const late = machine(6, 40, { licensedUntil: machineLicensedUntil(due, true) });
+  it('N20: a machine stops counting when its license is due; a renewal a day late does not restart the 30 days', () => {
+    const late = machine(6, 40, { licensedUntil: at(NOW) });
     const since = at(NOW - 20 * DAY);
     const judged = (now: number) =>
-      judgeMachines(input([...old(5), late], { now, overSince: since }));
+      judgeMachines(input([...old(5), late], { now, overSince: since, notifiedAt: since }));
+    expect(judged(NOW - 1000)).toMatchObject({ over: true, overSince: since });
+    // At the due date nothing waits any more, and the start is remembered for a day.
+    expect(judged(NOW)).toMatchObject({
+      over: false,
+      extra: 0,
+      overSince: since,
+      allWaitFrom: null,
+    });
     expect(judged(NOW + DAY - 1000).overSince).toBe(since);
     expect(judged(NOW + DAY).overSince).toBeNull();
+    // Only lateness is forgiven: a removal ends it at once, and nothing starts by it.
+    const removed = { ...late, licensedUntil: at(NOW + DAY), removedAt: at(NOW) };
+    expect(judgeMachines(input([...old(5), removed], { overSince: since })).overSince).toBeNull();
+    expect(judgeMachines(input([...old(5), late])).overSince).toBeNull();
   });
 
   it('B15: of two machines the one added first is covered; at the same moment the lower number', () => {
@@ -196,16 +206,27 @@ describe('judgeMachines', () => {
 
   it('keeps the start of being over, and forgets it once back within the plan', () => {
     const since = at(NOW - 12 * DAY);
-    expect(judgeMachines(input(old(6), { overSince: since }))).toMatchObject({
+    expect(judgeMachines(input(old(6), { overSince: since, notifiedAt: since }))).toMatchObject({
       overSince: since,
       allWaitFrom: at(NOW + 18 * DAY),
       allWait: false,
     });
-    expect(judgeMachines(input(old(5), { overSince: since }))).toMatchObject({
+    expect(judgeMachines(input(old(5), { overSince: since, notifiedAt: since }))).toMatchObject({
       overSince: null,
       allWaitFrom: null,
       allWait: false,
     });
+  });
+
+  it('N53: the 30 days run from the mail, not from the overrun, and never without it', () => {
+    const overSince = at(NOW - 90 * DAY);
+    const judged = (notifiedAt: string | null, reminded = true) =>
+      judgeMachines(input(old(6), { overSince, notifiedAt, reminded }));
+    expect(judged(null)).toMatchObject({ over: true, allWaitFrom: null, allWait: false });
+    expect(judged(at(NOW - 30 * DAY + 1000)).allWait).toBe(false);
+    expect(judged(at(NOW - 30 * DAY)).allWait).toBe(true);
+    // N54: without the reminder the day does not come.
+    expect(judged(at(NOW - 40 * DAY), false).allWait).toBe(false);
   });
 
   it('B22: neither a new month, a new year nor daylight saving changes a day of 24 hours', () => {
@@ -235,7 +256,8 @@ describe('judgeNewWork', () => {
   });
 
   it('B6 B7: waits everywhere at 30 days exactly, not a second earlier', () => {
-    const since = (ms: number) => input([...old(6), ...fresh(1)], { overSince: at(NOW - ms) });
+    const since = (ms: number) =>
+      input([...old(6), ...fresh(1)], { overSince: at(NOW - ms), notifiedAt: at(NOW - ms) });
     expect(refusal(since(30 * DAY - 1000), 1)).toBeNull();
     for (const id of [1, 6, 1001, null]) {
       expect(judgeNewWork(since(30 * DAY), id)).toEqual({ reason: 'account-over', from: at(NOW) });
@@ -244,9 +266,10 @@ describe('judgeNewWork', () => {
 
   it('B10: back within the plan it passes at once', () => {
     const since = at(NOW - 90 * DAY);
-    expect(refusal(input(old(6), { overSince: since }), 1)).toBe('account-over');
+    const over = { overSince: since, notifiedAt: since };
+    expect(refusal(input(old(6), over), 1)).toBe('account-over');
     const ten = { covered: 10, newAtOnce: 10 };
-    expect(refusal(input(old(6), { overSince: since, limits: ten }), 6)).toBeNull();
+    expect(refusal(input(old(6), { ...over, limits: ten }), 6)).toBeNull();
   });
 
   it('B11: one new machine too many is refused with the date the oldest stops being new', () => {
@@ -288,9 +311,23 @@ describe('judgeNewWork', () => {
     expect(refusal(input(last), 6)).toBe('extra');
   });
 
-  it('N21: while support has stopped the clock nothing waits and no day passes', () => {
+  it('N55 N56: after day 30 an app may move onto a covered machine, and onto no other', () => {
     const since = at(NOW - 40 * DAY);
-    const paused = input(old(6), { overSince: since, pausedAt: at(NOW - 15 * DAY) });
+    const over = input([...old(6), ...fresh(1)], { overSince: since, notifiedAt: since });
+    expect(judgeNewWork(over, 1, true)).toBeNull();
+    for (const id of [6, 1001, null]) {
+      expect(judgeNewWork(over, id, true)?.reason, String(id)).toBe('account-over');
+    }
+    // Before day 30 a move is new work like any other.
+    const early = { ...over, notifiedAt: at(NOW - DAY) };
+    expect(judgeNewWork(early, 6, true)?.reason).toBe('extra');
+    expect(judgeNewWork(early, 1001, true)).toBeNull();
+  });
+
+  it('N21: while the count is disputed nothing waits', () => {
+    const since = at(NOW - 40 * DAY);
+    const disputedAt = at(NOW - 15 * DAY);
+    const paused = input(old(6), { overSince: since, notifiedAt: since, disputedAt });
     expect(judgeMachines(paused)).toMatchObject({ allWait: false, allWaitFrom: null, over: true });
     expect(refusal(paused, 6)).toBeNull();
     expect(refusal(paused, 1)).toBeNull();

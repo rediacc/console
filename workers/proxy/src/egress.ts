@@ -145,9 +145,24 @@ export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
     query: NO_QUERY,
   },
   {
+    method: 'GET',
+    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/new-work$/,
+    query: ['repository'],
+  },
+  {
+    method: 'POST',
+    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/remove$/,
+    query: NO_QUERY,
+  },
+  {
     method: 'POST',
     pattern:
-      /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/deactivate$/,
+      /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/undo-removal$/,
+    query: NO_QUERY,
+  },
+  {
+    method: 'POST',
+    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/extra$/,
     query: NO_QUERY,
   },
   {

@@ -9,6 +9,7 @@
  * runCommandJob seam.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { planMachines } from '../../services/account/__tests__/plan-machines-fixture.js';
 import { installJobDeps } from './job-deps.js';
 
 vi.mock('../../i18n/index.js', () => ({
@@ -58,9 +59,6 @@ vi.mock('../../services/machine/machine-connection.js', async (orig) => ({
 vi.mock('../../services/account/account-client.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   accountServerFetch: m.accountFetch,
-}));
-vi.mock('../../services/account/client-machine-id.js', () => ({
-  readLocalMachineId: () => Promise.resolve('b'.repeat(64)),
 }));
 vi.mock('../../utils/repo-target.js', () => ({ resolveRepoRef: m.resolveRepoRef }));
 vi.mock('../../utils/repo-executor.js', () => ({
@@ -132,7 +130,7 @@ beforeEach(() => {
     teamName: 'team',
     planCode: 'pro',
     status: 'active',
-    machineSlots: { active: 1, max: 3, machines: [] },
+    machines: planMachines({ counted: 1, covered: 3 }),
     repoLicenseIssuances: {},
     repoLicenses: { recent: [] },
   });

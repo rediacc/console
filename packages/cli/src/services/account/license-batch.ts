@@ -13,20 +13,14 @@ import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
-import { readLocalMachineId } from './client-machine-id.js';
 import { type CpuCeilingStatus, warnCpuCeiling } from './license-cpu.js';
 import {
-  clusterIdFor,
   DEFAULT_DATASTORE,
-  type HeldLicenseEntry,
-  readHeldLicenses,
   readRemoteMachineId,
   scanRemoteLicenseStatuses,
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
-import type { MachineOverLimit } from './license-machine-limit.js';
-import { monthlyMachinesRefusal, warnMachineOverLimit } from './license-machine-limit.js';
 import {
   configAccountOrigin,
   freeLicensesToAdopt,
@@ -39,6 +33,9 @@ import type {
   RepoBatchRecoveryFailureMode,
   RepoBatchRefreshResult,
 } from './license-types.js';
+import { agentMark, machineRefusal, warnOverPlan } from './licensed-machines.js';
+import { rememberMachineCode } from './machine-codes.js';
+import type { MachinesOverPlan } from './machine-view.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
 /** The failure text of a repo on the machine that the config does not track; the summary reports these as skipped, not failed. */
@@ -139,13 +136,13 @@ async function applySingleBatchRefreshResult(
   if (result.status === 'unchanged') {
     return { issued: 0, refreshed: 0, unchanged: 1, failed: 0 };
   }
-  // A per-repository refusal of the abuse controls carries its code when the server sends one; the hint follows it. The monthly machine limit's refusal is answered in full from its details instead.
-  const monthly = monthlyMachinesRefusal(result.code, result.details);
+  // A per-repository refusal of the abuse controls carries its code when the server sends one; the hint follows it. A refusal of the machine rule is answered in the CLI's words instead.
+  const refused = machineRefusal(result.code, result.details, machineName);
   const hint = abuseRefusalHint(result.code, result.details);
   const error = result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR;
   failures.push({
     repositoryGuid: result.repositoryGuid,
-    error: monthly ?? (hint ? `${error} ${hint}` : error),
+    error: refused ?? (hint ? `${error} ${hint}` : error),
   });
   return { issued: 0, refreshed: 0, unchanged: 0, failed: 1 };
 }
@@ -403,32 +400,6 @@ function remoteScan(
   return scanned ? Promise.resolve(scanned) : scanRemoteRepoLicenses(machineName, datastore);
 }
 
-/** One repository's key among the held licences: a datastore fork keeps the guid, so the guid alone names two repositories. */
-function heldLicenseKey(repo: { repositoryGuid: string; datastoreId?: string }): string {
-  return `${repo.datastoreId ?? ''}/${repo.repositoryGuid}`;
-}
-
-/**
- * The signed licences the batch sends as proof, read only when a repository it sends holds one, which its hard expiry
- * date tells: renet reports that date on every licence it can return (applyCurrentLicense). A read that fails costs
- * the proof and not the refresh: the account server then judges the request as it judges one from an older CLI.
- */
-async function heldLicensesFor(
-  sftp: SFTPClient,
-  datastore: string,
-  remoteRenetPath: string | undefined,
-  repos: RemoteRepoLicenseScanEntry[]
-): Promise<Map<string, HeldLicenseEntry['currentLicense']>> {
-  if (!repos.some((repo) => repo.currentHardExpiresAt)) return new Map();
-  try {
-    const held = await readHeldLicenses(sftp, datastore, remoteRenetPath);
-    return new Map(held.map((entry) => [heldLicenseKey(entry), entry.currentLicense]));
-  } catch (error) {
-    telemetryService.trackError(error, { operation: 'license.read_held_licenses' });
-    return new Map();
-  }
-}
-
 /**
  * Scan, batch-refresh and install repo licenses over an established connection.
  * With `requiredGuid` (the repo renet refused) the batch only counts as a
@@ -446,9 +417,8 @@ async function runRepoLicenseBatch(
   adoptOrigin: boolean
 ): Promise<RepoBatchRefreshResult> {
   const datastore = machine.datastore ?? DEFAULT_DATASTORE;
-  const [machineId, clientMachineId, remoteRepos, localRepos, licenseStatuses] = await Promise.all([
+  const [machineId, remoteRepos, localRepos, licenseStatuses] = await Promise.all([
     readRemoteMachineId(sftp, remoteRenetPath),
-    readLocalMachineId(),
     remoteScan(machineName, datastore, scanned),
     configService.listRepositories().catch((err: unknown) => {
       telemetryService.trackError(err, {
@@ -472,8 +442,6 @@ async function runRepoLicenseBatch(
     );
   }
 
-  const heldLicenses = await heldLicensesFor(sftp, datastore, remoteRenetPath, knownRemoteRepos);
-
   const body = await accountServerFetch<{
     results: {
       repositoryGuid: string;
@@ -484,19 +452,17 @@ async function runRepoLicenseBatch(
       details?: Record<string, unknown>;
     }[];
     cpuCeiling?: CpuCeilingStatus;
-    overLimit?: MachineOverLimit;
+    overPlan?: MachinesOverPlan;
   }>('/account/api/v1/licenses/activate-repo-batch', {
     method: 'POST',
     body: {
       machineId,
-      clientMachineId,
-      clusterId: clusterIdFor(machine),
       cpuCount: knownRemoteRepos.find((repo) => repo.cpuCount !== undefined)?.cpuCount,
+      ...agentMark(),
       repos: knownRemoteRepos.map((repo) => {
         const forceReissue = forceReissueGuids.has(repo.repositoryGuid);
         return {
           machineId,
-          clientMachineId,
           repositoryGuid: repo.repositoryGuid,
           grandGuid: repo.grandGuid,
           kind: repo.kind,
@@ -504,19 +470,16 @@ async function runRepoLicenseBatch(
           luksUuid: repo.luksUuid,
           storageFingerprint: repo.storageFingerprint,
           datastoreId: repo.datastoreId,
-          clusterId: clusterIdFor(machine),
           currentRefreshRecommendedAt: forceReissue ? undefined : repo.currentRefreshRecommendedAt,
           currentHardExpiresAt: forceReissue ? undefined : repo.currentHardExpiresAt,
-          // The licence the machine holds, as proof it held it: a due licence then renews as a renewal instead of
-          // counting as a new machine (operator ruling 2026-12-21). Sent with a forced reissue too; the server judges it.
-          currentLicense: heldLicenses.get(heldLicenseKey(repo)),
         };
       }),
     },
   });
 
   warnCpuCeiling(body.cpuCeiling);
-  warnMachineOverLimit(body.overLimit);
+  warnOverPlan(body.overPlan);
+  await rememberMachineCode(machineName, machineId);
 
   // Each blob goes back to the population its repo was scanned from. Two repos in a batch can legitimately carry the SAME guid on one machine (a same-node datastore fork does not remint guids), which is exactly why the store is scoped by datastore and why this map is keyed the way the server keys its results.
   const datastoreIdByGuid = new Map(
@@ -561,6 +524,6 @@ async function runRepoLicenseBatch(
     failures,
     recoveryFailureMode,
     serverErrorSample,
-    ...(body.overLimit ? { overLimit: body.overLimit } : {}),
+    ...(body.overPlan ? { overPlan: body.overPlan } : {}),
   };
 }

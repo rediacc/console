@@ -38,7 +38,7 @@ def test_a_protected_repository_is_refused_at_any_hour(shape, repo, now):
     "argv",
     [
         RESTART,
-        [*RDC, "machine", "setup", "hostinger", "--no-converge"],
+        [*RDC, "machine", "setup", "hostinger", "--yes", "--no-converge"],
         [*RDC, "term", "connect", "hostinger", "-c", "sudo systemctl restart docker"],
         # Review 7596468a.2: a single-repository restart beside it does not open the day for the full one.
         [

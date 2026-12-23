@@ -8,7 +8,6 @@ import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
-import { readLocalMachineId } from './client-machine-id.js';
 import {
   CPU_CEILING_EXCEEDED,
   type CpuCeilingStatus,
@@ -16,7 +15,6 @@ import {
   warnCpuCeiling,
 } from './license-cpu.js';
 import {
-  clusterIdFor,
   DEFAULT_DATASTORE,
   measureRepoSizeGb,
   readRemoteMachineId,
@@ -24,7 +22,6 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
-import { monthlyMachinesRefusal } from './license-machine-limit.js';
 import { freeLicensesToAdopt, reposWithForeignLicenseOrigin } from './license-origin.js';
 import { abuseRefusalHint } from './license-refusal.js';
 import type {
@@ -32,6 +29,9 @@ import type {
   RuntimeRepoLicenseStatus,
   SubscriptionLicenseReport,
 } from './license-types.js';
+import { agentMark, rethrowForMachine, warnOverPlan } from './licensed-machines.js';
+import { rememberMachineCode } from './machine-codes.js';
+import type { MachinesOverPlan } from './machine-view.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
 export { refreshRepoLicensesBatch } from './license-batch.js';
@@ -157,15 +157,13 @@ export function readMachineActivationStatus(
         return null;
       }
 
-      const activation = report.machineSlots.machines.find(
-        (entry) => entry.machineId === machineId
-      );
+      const activation = report.machines.machines.find((entry) => entry.machineId === machineId);
       return {
         machineId,
         active: Boolean(activation),
         lastSeenAt: activation?.lastSeenAt,
-        activeCount: report.machineSlots.active,
-        maxCount: report.machineSlots.max,
+        activeCount: report.machines.counted,
+        maxCount: report.machines.covered,
       };
     }
   );
@@ -191,6 +189,10 @@ export function issueRepoLicense(
     storageFingerprint?: string;
     datastoreId?: string;
     cpuCount?: number;
+    /** `restore`: own data comes back, which never waits. Everything else is new work, or a license already held. */
+    purpose?: 'new' | 'restore';
+    /** The repository a restore copied, when the restored record carries no lineage. */
+    restoredFrom?: string;
   },
   remoteRenetPath?: string,
   sharedSftp?: SFTPClient
@@ -202,15 +204,10 @@ export function issueRepoLicense(
     sharedSftp,
     sftpConfigForMachine(machine, sshPrivateKey, machineName),
     async (sftp) => {
-      const [machineId, clientMachineId] = await Promise.all([
-        readRemoteMachineId(sftp, remoteRenetPath),
-        readLocalMachineId(),
-      ]);
-      if (!machineId || !clientMachineId) return false;
+      const machineId = await readRemoteMachineId(sftp, remoteRenetPath);
 
-      const { license, cpuCeiling } = await activateRepoOrHint({
+      const { license, cpuCeiling, overPlan } = await activateRepoOrHint(machineName, {
         machineId,
-        clientMachineId,
         repositoryGuid: params.repositoryGuid,
         grandGuid: params.grandGuid,
         kind: params.kind,
@@ -218,10 +215,14 @@ export function issueRepoLicense(
         luksUuid: params.luksUuid,
         storageFingerprint: params.storageFingerprint,
         datastoreId: params.datastoreId,
-        clusterId: clusterIdFor(machine),
         cpuCount: params.cpuCount,
+        purpose: params.purpose === 'restore' ? 'restore' : 'new',
+        restoredFrom: params.restoredFrom,
+        ...agentMark(),
       });
       warnCpuCeiling(cpuCeiling);
+      warnOverPlan(overPlan);
+      await rememberMachineCode(machineName, machineId);
       // The blob must land in the population renet reads for THIS datastore,
       // which is the same identity that was just stamped into the payload.
       await writeRepoLicense(machineName, params.repositoryGuid, license, params.datastoreId);
@@ -240,26 +241,27 @@ function licenseRefusalHint(
   return abuseRefusalHint(code, details);
 }
 
-/** POST /licenses/activate-repo; a cap refusal (repository count, CPU ceiling) or an abuse-control refusal is rethrown with one hint line appended. */
+interface IssuedLicense {
+  license: unknown;
+  cpuCeiling?: CpuCeilingStatus;
+  overPlan?: MachinesOverPlan;
+}
+
+/** POST /licenses/activate-repo; a refusal of the machine rule is answered in the CLI's words; a cap refusal (repository count, CPU ceiling) or an abuse-control refusal is rethrown with one hint line appended. */
 async function activateRepoOrHint(
+  machineName: string,
   body: Record<string, unknown>
-): Promise<{ license: unknown; cpuCeiling?: CpuCeilingStatus }> {
+): Promise<IssuedLicense> {
   try {
-    return await accountServerFetch<{
-      license: unknown;
-      cpuCeiling?: CpuCeilingStatus;
-    }>('/account/api/v1/licenses/activate-repo', { method: 'POST', body });
+    return await accountServerFetch<IssuedLicense>('/account/api/v1/licenses/activate-repo', {
+      method: 'POST',
+      body,
+    });
   } catch (error) {
     const { code, details } = error as { code?: string; details?: Record<string, unknown> };
-    // The monthly machine limit's refusal is answered in full from its details; every other refusal keeps the server's text and gains a hint.
-    const monthly = monthlyMachinesRefusal(code, details);
-    if (error instanceof Error && monthly) {
-      error.message = monthly;
-      throw error;
-    }
     const hint = licenseRefusalHint(code, details);
     if (error instanceof Error && hint) error.message = `${error.message}\n${hint}`;
-    throw error;
+    return rethrowForMachine(error, machineName);
   }
 }
 

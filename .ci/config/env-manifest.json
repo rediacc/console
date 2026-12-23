@@ -2269,6 +2269,9 @@
       ".ci/rediacc_ci/deploy/resolve_www_deploy_target.py": [
         "*name"
       ],
+      ".ci/rediacc_ci/deploy/served_everywhere.py": [
+        "REDIACC_BWS_PROFILES"
+      ],
       ".ci/rediacc_ci/deploy/set_account_worker_secrets.py": [
         "*key_name",
         "*name",
@@ -2499,6 +2502,11 @@
         "REDIACC_ALLOW_CLUSTER_OPS",
         "REDIACC_ALLOW_GRAND_REPO",
         "VM_NET_BASE"
+      ],
+      ".ci/rediacc_ci/drills/license_machines.py": [
+        "CONFIG_R2_ACCESS_KEY_ID",
+        "CONFIG_R2_SECRET_ACCESS_KEY",
+        "RUSTFS_PORT"
       ],
       ".ci/rediacc_ci/drills/transfer.py": [
         "DRILL_EXPECT_NO_KEYRING"
@@ -2844,6 +2852,9 @@
         "REDIACC_BWS_PROFILES",
         "ROOT_EMAIL",
         "XDG_CACHE_HOME"
+      ],
+      ".ci/rediacc_ci/ops/machine_dates.py": [
+        "REDIACC_BWS_PROFILES"
       ],
       ".ci/rediacc_ci/ops/mirror_config_store.py": [
         "*dst_name",
@@ -4117,6 +4128,9 @@
       ],
       ".ci/rediacc_ci/tests/test_drills_lib.py": [
         "HOME",
+        "PATH"
+      ],
+      ".ci/rediacc_ci/tests/test_drills_license_machines.py": [
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_drills_session_teardown.py": [

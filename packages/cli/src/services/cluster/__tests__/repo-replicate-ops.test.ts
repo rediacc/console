@@ -62,10 +62,6 @@ vi.mock('../../account/license.js', () => ({
     )
   ),
 }));
-vi.mock('../../account/license-preflight.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../account/license-preflight.js')>()),
-  assertMachineSlotsAvailable: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../account/subscription-device-auth.js', () => ({
   authorizeSubscriptionViaDeviceCode: vi.fn(),
 }));

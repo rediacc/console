@@ -34,6 +34,8 @@ import { machineConnections } from '../services/machine/machine-connection.js';
 export async function ensureRestorePullLicense(args: {
   targetName: string;
   targetMachine: string;
+  /** The GUID of the repository the pull copies. */
+  sourceGuid: string;
   source: { machine: string; guid: string; placement?: Placement } | undefined;
 }): Promise<void> {
   const renet = DEFAULTS.CONTEXT.RENET_BINARY;
@@ -49,7 +51,12 @@ export async function ensureRestorePullLicense(args: {
     if (await restoreLicenseAlreadyInstalled(base, lease.machine, renet, lease.sftp)) return;
 
     const requestedSizeGb = args.source ? await sourceImageSizeGb(args.source) : 1;
-    const params = { ...base, requestedSizeGb };
+    const params = {
+      ...base,
+      requestedSizeGb,
+      purpose: 'restore' as const,
+      restoredFrom: args.sourceGuid,
+    };
     const authority = await resolveLicenseAuthority(() =>
       authorizeSubscriptionViaDeviceCode(undefined, {
         interactive: process.stdin.isTTY && process.stdout.isTTY,

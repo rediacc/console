@@ -20,7 +20,7 @@ import type { ForensicsTicket } from '../forensics/client.js';
 import type { AgentGrantHandle } from './agent-grant-session.js';
 import { AuditUnavailableError } from './audit.js';
 import type { BusyCounter } from './busy.js';
-import { type DispatchOutcome, dispatchCommand } from './command-dispatch.js';
+import { callerOf, type DispatchOutcome, dispatchCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { IntentSaveError } from './intent-flush.js';
 import { targetFrom } from './mcp-call-scope.js';
@@ -253,7 +253,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         executor: deps.executor,
         config: handle.config,
         beforeMachineCall: flush,
-        ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
+        ...callerOf(deps.mode, principal),
         caller: {
           userId: principal.userId,
           orgId: principal.orgId,
@@ -262,6 +262,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         requestId,
         ...(call.forensicsTicket ? { forensicsTicket: call.forensicsTicket } : {}),
         ...(run.background ? { background: true } : {}),
+        agent: true,
         onJobStarted: (jobId, machine) => {
           job = { jobId, machine };
           indexed?.job(jobId, machine);

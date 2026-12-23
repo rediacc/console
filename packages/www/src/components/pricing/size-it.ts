@@ -6,8 +6,7 @@
  * This module is pure and imports nothing, so the client scripts carry no plan constants: the page builds a
  * SizeItModel on the server from the shared constants (size-it-model.ts sizeItModel) and hands it over as JSON.
  *
- * The licenses are a minimum: one license works on one machine at a time, so it covers its monthly machines
- * (MONTHLY_MACHINES_PER_LICENSE) one after the other, and a visitor who works on several at once needs one for each.
+ * The licenses are a minimum: one license covers MACHINES_PER_LICENSE machines at the same time.
  * The plan, the licenses and the totals follow the calculator's rules (private/account plan-resolver.ts resolvePlan
  * and selfServePrice): a self-serve plan costs its per-license price times the licenses, monthly or yearly, and the
  * yearly saving is twelve monthly payments less the yearly price. With VAT shown, every figure is the net one times
@@ -46,9 +45,9 @@ export const SIZE_IT_FIELDS = [
 /** What one plan holds. Machines and apps grow with its licenses; people and the app size never do. */
 export interface SizeItOffer {
   plan: Exclude<SizeItPlan, 'enterprise'>;
-  /** The most licenses it sells (1 for the free account, whose one machine slot stands for its license). */
+  /** The most licenses it sells (1 for the free account, whose own number of machines stands for its license's). */
   maxLicenses: number;
-  /** Different machines a month, and apps, per license. */
+  /** Machines at the same time, and apps, per license. */
   machinesPerLicense: number;
   appsPerLicense: number;
   /** The most people it has room for, or null for no user limit. */

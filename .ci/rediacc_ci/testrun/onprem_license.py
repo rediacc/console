@@ -260,6 +260,14 @@ def check(
     return str(cert["validUntil"])
 
 
+def machine_numbers(signed: dict[str, str]) -> tuple[int | None, int | None]:
+    """The machines, and the new machines at once, a certificate that passed `check` allows; None for a number it does not name. Read here, because the image's server keeps the file as root."""
+    cert = json.loads(base64.b64decode(signed["payload"], validate=True))
+    named = [cert.get("maxMachines"), cert.get("maxNewMachines")]
+    machines, new = (n if isinstance(n, int) else None for n in named)
+    return machines, new
+
+
 def make_inbox(folder: pathlib.Path) -> pathlib.Path:
     """The inbox under `folder`, made here so that both directories belong to this user: the image's server runs as root, and what it writes into them can then still be deleted."""
     inbox = folder / INBOX_NAME

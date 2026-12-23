@@ -32,6 +32,7 @@ import {
   type ServerInfo,
 } from '@rediacc/shared/cli-contract/wire';
 import { ExecutorIdentityError } from '@rediacc/shared/config-crypto';
+import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { VERSION } from '../../version.js';
 import type { TicketStore } from '../jobs/ticket-store.js';
 import { annotatePolled } from './job-span.js';
@@ -251,6 +252,7 @@ export class ProxyClient {
       positionals,
       requestId,
       ...(options.background ? { background: true } : {}),
+      ...(isAgentEnvironment() ? { agent: true } : {}),
     } satisfies CommandRequest;
     traceProxyRequest('sent', request);
     // A sealed session holds no key: the run's slice and tail key ride beside each of its requests.

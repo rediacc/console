@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: pt
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ Um thin client envia o identificador do comando (o seu caminho no contrato da CL
 
 O serviço de comandos é a CLI iniciada como servidor com `rdc serve`, numa de duas colocações:
 
-- **`--mode daemon`** corre num anfitrião que a organização controla e inscreve-se como qualquer CLI (consulte [Inscrição e sincronização](/pt/docs/config-storage-sync)). O SSH nunca sai da rede da organização, e nenhum sistema do Rediacc vê um segredo. Precisa de `REDIACC_TOKEN` definido com um token de conta com o âmbito `proxy:exec` e escuta em `127.0.0.1`, a menos que `--host` indique outra coisa. Um endereço que não seja de loopback é recusado, a não ser que sejam indicados `--tls-cert` e `--tls-key`; nesse caso o daemon serve HTTPS, e os tokens de portador nunca atravessam uma rede em claro.
+- **`--mode daemon`** corre num anfitrião que a organização controla e inscreve-se como qualquer CLI (consulte [Inscrição e sincronização](/pt/docs/config-storage-sync)). O SSH nunca sai da rede da organização, e nenhum sistema do Rediacc vê um segredo. Precisa de `REDIACC_TOKEN` definido com um token de conta com os âmbitos `proxy:exec` e `audit:write`, criado por um proprietário ou administrador, e escuta em `127.0.0.1`, a menos que `--host` indique outra coisa. Um endereço que não seja de loopback é recusado, a não ser que sejam indicados `--tls-cert` e `--tls-key`; nesse caso o daemon serve HTTPS, e os tokens de portador nunca atravessam uma rede em claro.
 - **`--mode container`** corre num contentor com chave da organização, alojado por região. Não tem nenhuma chave de configuração e recebe apenas o que cada comando precisa.
 
 ## Sessões alojadas

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: pt
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ Os nomes dos serviços continuam a funcionar entre os contentores. Depois aponte
 | O quê | Depois do fim |
 |---|---|
 | Aplicações em execução | Continuam a funcionar e podem ser reiniciadas. Consulte [O Que Cada Operação Precisa](/pt/docs/subscription-licensing-operations) |
-| Renovações de licenças | Continuam durante 30 dias para as máquinas acima do limite do plano Gratuito |
+| Renovações de licenças | Continuam, seja qual for o número de máquinas |
 | Backups alojados | Não há novos. O restauro e a transferência funcionam durante 30 dias, depois os backups são eliminados. Os lembretes chegam por e-mail |
 | Backups num bucket seu | Os ficheiros ficam no bucket, mas só uma conta Rediacc aberta os consegue ler. Transfira-os como no passo 2, com `--from <store-id>` |
 | Conta fechada | O proprietário pode restaurá-la durante 30 dias. Depois, a conta e os seus dados são eliminados, incluindo o armazenamento de configuração |

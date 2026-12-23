@@ -42,19 +42,18 @@
  */
 import {
   FREE_PROFESSIONAL_LIMITS,
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   freeProfessionalUserCap,
   PLAN_LIMITS,
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
-import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import type { ExtraTexts } from './enterprise-extras';
 import type { EnterpriseTexts } from './enterprise-price';
 import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
-import { MONTHLY_RULE, type RowId } from './plan-table';
+import LicenseContactNote from './LicenseContactNote.astro';
+import { MACHINE_RULE, machineRuleParams, type RowId, SELF_SERVE_MACHINES } from './plan-table';
 import { formattersFor, renderCell } from './plan-table-render';
 import { planUpgradeHref } from './plan-upgrade';
 
@@ -112,15 +111,15 @@ const names = {
 };
 
 /**
- * What free Professional holds for a small organization (3 machines active at once, each slot good for
- * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE machines a month, and 2 users, operator decisions 2026-12-17): the revenue question is asked only when these fit.
+ * What free Professional holds for a small organization (FREE_PROFESSIONAL_MACHINES, and 2 users, operator decision
+ * 2026-12-17): the revenue question is asked only when these fit.
  */
 const FREE_PRO_FIT = {
   users: freeProfessionalUserCap('organization'),
   repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
   cpus: FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine,
   sizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
-  machines: FREE_PROFESSIONAL_MACHINES_AT_ONCE * MONTHLY_RULE.perSlot,
+  machines: MACHINE_RULE.freeProfessional,
 };
 
 /**
@@ -148,14 +147,11 @@ const FREE_PRO_USERS = {
   education: freeProfessionalUserCap('education'),
 };
 
-/** The machines a month Business covers at its largest size. */
-const BUSINESS_MACHINES = PLAN_LIMIT_TABLE.BUSINESS.floatingLicences.max * MONTHLY_RULE.perLicense;
-
 const labels = {
   bands: BANDS,
   freeProFit: FREE_PRO_FIT,
   freeProUsers: FREE_PRO_USERS,
-  machinesPerLicense: MONTHLY_RULE.perLicense,
+  machinesPerLicense: MACHINE_RULE.perLicense,
   // The per-license monthly prices (PLAN_PRICING), for a reply that carries no monthly total (an older account worker).
   monthlyCents: {
     PROFESSIONAL: PLAN_PRICING.PROFESSIONAL.monthlyPriceCents,
@@ -226,7 +222,7 @@ const labels = {
   names,
   why: {
     cheaper: t(`${ns}.why.cheaper`),
-    beyondFree: t(`${ns}.why.beyondFree`),
+    beyondFree: t(`${ns}.why.beyondFree`, machineRuleParams(formattersFor(lang).number)),
     headroom: t(`${ns}.why.headroom`),
     and: t(`${ns}.why.and`),
     or: t(`${ns}.why.or`),
@@ -248,7 +244,6 @@ const labels = {
       users: t(`${ns}.why.cond.users`),
       repositories: t(`${ns}.why.cond.repositories`),
       machines: t(`${ns}.why.cond.machines`),
-      monthlyMachines: t(`${ns}.why.cond.monthlyMachines`),
       usersOne: t(`${ns}.why.cond.usersOne`),
       machinesOne: t(`${ns}.why.cond.machinesOne`),
       cpus: t(`${ns}.why.cond.cpus`),
@@ -409,7 +404,7 @@ const captchaKey = ciMode ? '' : siteKey;
           <div class="pc-block" data-pc-before hidden>
             <p class="pc-block-title">{t(`${ns}.before.heading`)}</p>
             <ul class="pc-limits">
-              <li data-pc-smaller>{t(`${ns}.before.smaller`, { machines: formattersFor(lang).number(BUSINESS_MACHINES) })}</li>
+              <li data-pc-smaller>{t(`${ns}.before.smaller`, { machines: formattersFor(lang).number(SELF_SERVE_MACHINES) })}</li>
               <li><a href="#stop-paying">{t('pages.pricing.trustSection.heading')}</a></li>
               <li>{t(`${ns}.before.held`)}</li>
             </ul>
@@ -447,6 +442,7 @@ const captchaKey = ciMode ? '' : siteKey;
               <label class="pc-check"><input type="checkbox" name="share" data-pc-share /> <span>{t(`${ns}.quote.consentShare`)}</span></label>
               <div data-pc-captcha></div>
               <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.offer.submit`)}</button>
+              <LicenseContactNote lang={lang} />
               <p class="pc-note" data-pc-micro>{t(`${ns}.offer.micro`)}</p>
               <p class="pc-note">{t(`${ns}.offer.privacy`)} <a href={`/${lang}/privacy-policy`}>{t(`${ns}.offer.privacyLink`)}</a></p>
               <p class="pc-status" data-pc-status role="status"></p>
@@ -596,7 +592,6 @@ const captchaKey = ciMode ? '' : siteKey;
   const ACCOUNT_API = `${window.location.origin}/account/api/v1`;
   const LIMIT_CODES = new Set([
     'licence-range',
-    'monthly-machine-cap',
     'user-cap',
     'repo-cap',
     'cpu-ceiling',
@@ -604,7 +599,7 @@ const captchaKey = ciMode ? '' : siteKey;
     'size-cap',
   ]);
   /** Figures behind "More details": a reason on one of these opens it on a paid result. */
-  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'monthlyMachines', 'cpus']);
+  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'cpus']);
   /** The bands that answer the revenue question (under 50 staff): a one-person business is a small company. */
   const SMALL_ORG_BANDS = new Set(['solo', 'micro', 'small']);
   /** The plan one step up, for the "you'd need" line. */
@@ -916,9 +911,6 @@ const captchaKey = ciMode ? '' : siteKey;
       const sameTier = closest
         ? decisive.filter((r) => r.tier === closest.tier && r.pricingBasis === closest.pricingBasis)
         : [];
-      // The licenses follow from the machines a month, so the reason names those and not the license range as well.
-      const monthly = sameTier.some((r) => r.dimension === 'monthlyMachines');
-      const fromCheaper = sameTier.filter((r) => !(monthly && r.dimension === 'machines'));
       // The eligible prospect free Professional could not hold: say so with its limits.
       const freeProMiss = resolution.reasons.some(
         (r) => LIMIT_CODES.has(r.code) && nameKey(r.tier, r.pricingBasis) === 'PROFESSIONAL_FREE'
@@ -930,7 +922,7 @@ const captchaKey = ciMode ? '' : siteKey;
           fill(w.cheaper, {
             plan: planName(nameKey(closest.tier, closest.pricingBasis)),
             conditions: join(
-              fromCheaper.slice(0, 2).map((r) => condition(r.dimension ?? '', r.allowed ?? 0)),
+              sameTier.slice(0, 2).map((r) => condition(r.dimension ?? '', r.allowed ?? 0)),
               w.and
             ),
           })
@@ -972,7 +964,7 @@ const captchaKey = ciMode ? '' : siteKey;
       }
       return {
         text,
-        details: fromCheaper.some((r) => DETAIL_DIMENSIONS.has(r.dimension ?? '')),
+        details: sameTier.some((r) => DETAIL_DIMENSIONS.has(r.dimension ?? '')),
       };
     }
 

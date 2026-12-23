@@ -52,13 +52,14 @@ import {
   WK_BENCH_ORIGIN,
   WK_DATASTORE_PATH,
 } from '@rediacc/shared/config/well-known.generated';
+import { planMachines } from '../../services/account/__tests__/plan-machines-fixture.js';
 import { checkSubscription } from '../doctor-subscription.js';
 
 function base(status: string) {
   return {
     status,
     planCode: 'PROFESSIONAL',
-    machineSlots: { active: 1, max: 3 },
+    machines: planMachines({ counted: 1, covered: 3 }),
     repoLicenses: {
       totalTrackedRepos: 1,
       validCount: 1,
@@ -117,15 +118,18 @@ describe('the doctor plan status check', () => {
     expect(row?.hint).not.toMatch(/billing/i);
   });
 
-  it('points a full machine-slot count at an admin plan change, not self-serve upgrade', async () => {
-    report.current = { ...base('ACTIVE'), machineSlots: { active: 3, max: 3 } };
-    const section = await checkSubscription();
-    const hint = section.checks.find((c) => c.value === '3/3')?.hint;
-    expect(hint).toContain('account owner or Rediacc');
-    expect(hint).not.toMatch(/upgrade/i);
+  it.each([
+    ['covered', {}, 'ok'],
+    ['over the plan', { overSince: '2026-12-20T00:00:00.000Z' }, 'warn'],
+    ['waiting everywhere', { overSince: '2026-12-20T00:00:00.000Z', allWait: true }, 'fail'],
+  ])('the machines of the plan, %s', async (_name, over, status) => {
+    report.current = { ...base('ACTIVE'), machines: planMachines({ counted: 6, ...over }) };
+    const row = (await checkSubscription()).checks.find((c) => c.name === 'Machines');
+    expect(row).toMatchObject({ value: '6 of 5, 0 new', status });
+    expect(row?.hint).toBe(status === 'ok' ? undefined : 'rdc plan machines list');
   });
 
-  it('CONTROL: an active subscription with free slots carries no hint', async () => {
+  it('CONTROL: an active subscription within its plan carries no hint', async () => {
     const section = await checkSubscription();
     expect(section.checks.every((c) => c.hint === undefined)).toBe(true);
   });

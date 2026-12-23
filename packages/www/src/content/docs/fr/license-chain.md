@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "d7b52786d30bb780"
+sourceHash: "e9354eecfbdf3bc5"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Seules les opérations qui valident au niveau complet lisent ou font avancer l'�
 
 ## Comment une licence est émise et renouvelée
 
-Le poste de travail demande une licence en étant authentifié, et le serveur la signe avec le numéro de séquence suivant. Le renouvellement s'exécute depuis la machine, qui ne détient aucun identifiant de compte : la licence installée est elle-même la preuve du droit. Un renouvellement conserve l'identité du dépôt et obtient de nouvelles fenêtres de validité. Sur une offre payante, il n'échoue jamais pour dépassement de la limite de machines, alors qu'une nouvelle émission le peut. Sur une offre fournie gratuitement, un renouvellement au-delà de la limite est refusé, sauf pendant les 30 jours qui suivent la fin d'une offre payante. Voir [Renouvellement des licences sur les machines](/fr/docs/subscription-licensing-renewal).
+Le poste de travail demande une licence en étant authentifié, et le serveur la signe avec le numéro de séquence suivant. Le renouvellement s'exécute depuis la machine, qui ne détient aucun identifiant de compte : la licence installée est elle-même la preuve du droit. Un renouvellement conserve l'identité du dépôt et obtient de nouvelles fenêtres de validité. Un renouvellement n'est jamais refusé à cause du nombre de machines. Voir [Renouvellement des licences sur les machines](/fr/docs/subscription-licensing-renewal).
 
 Un renouvellement peut être refusé avec l'un de ces codes. Un refus laisse la licence installée intacte.
 
@@ -48,7 +48,6 @@ Un renouvellement peut être refusé avec l'un de ces codes. Un refus laisse la 
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Le certificat de délégation joint est invalide, a expiré ou a été révoqué |
 | `LICENSE_IDENTITY_MISMATCH` | La machine n'est pas celle qui est sous licence et la grâce de 40 jours est écoulée |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | L'abonnement demande une intervention |
-| `RENEWAL_OVER_MACHINE_LIMIT` | Sur une offre fournie gratuitement, le renouvellement dépasserait la limite de machines et les 30 jours qui suivent la fin d'une offre payante sont écoulés |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Le dépôt appartient à un autre abonnement |
 | `LICENSE_RENEWAL_FAILED` | Toute autre défaillance |
 

@@ -6,7 +6,7 @@
 // Machine status types from 'renet list all --json'
 // ============================================
 
-export const LIST_TYPES_VERSION = 'v4.0.1-241-g95f12b58';
+export const LIST_TYPES_VERSION = 'v4.0.1-431-ga4d3f541';
 
 /** Storage/memory capacity information */
 export interface DiskInfo {
@@ -179,7 +179,6 @@ export interface LicenseRenewal {
   newKeyId?: string;
   newSequence?: number;
   outcome: string;
-  overLimit: boolean;
   repositoryGuid: string;
 }
 

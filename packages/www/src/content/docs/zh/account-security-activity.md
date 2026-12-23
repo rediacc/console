@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: zh
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 会话下方是事件历史，带有类型筛选器，并显示每个事件的来源和发起者，点击 **View details** 可查看完整记录。
 
 历史记录分为两种范围。“个人”只显示成员自己的事件。“组织”向所有者和管理员显示所有成员的事件，还可以用范围选择器缩小到当前团队或所有团队。
+
+`rdc` 会把它在机器上执行的命令加入这份历史。这类事件包含机器和应用的名称、命令、其结果，失败时还有错误文本，保存三个月。在[你自己的账户服务器](/zh/docs/on-premise)上，这些事件的保存时间与该服务器的其他事件相同。
 
 ## 账户设置
 

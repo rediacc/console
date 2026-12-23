@@ -63,6 +63,9 @@ function channelAnnouncements(): number {
   return h.info.mock.calls.filter((c) => c[0] === 'commands.auth.login.channelSynced').length;
 }
 
+/** Within the plan, so the login has nothing to warn about. */
+const MACHINES = { counted: 1, covered: 5, newMachines: 0, overSince: null };
+
 describe('auth login: the update channel is written after the new token', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -76,7 +79,7 @@ describe('auth login: the update channel is written after the new token', () => 
     h.authorize.mockImplementation(() => {
       h.events.push('device-flow');
       return Promise.resolve({
-        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: [] },
+        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: MACHINES },
         terms: { accepted: true, acceptedVersion: '1', latest: '1', url: 'u' },
       });
     });
@@ -141,7 +144,7 @@ describe('auth login: the update channel is written after the new token', () => 
   describe('the login summary terms line', () => {
     const summaryFor = async (terms: Record<string, unknown>) => {
       h.authorize.mockResolvedValue({
-        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: [] },
+        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: MACHINES },
         terms,
       });
       await runLogin();

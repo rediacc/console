@@ -1181,7 +1181,6 @@
         "renetRsync": "Gömülü rsync",
         "renetVersion": "Sürüm",
         "sshKey": "SSH anahtarı",
-        "subscriptionMachineSlots": "Makine yuvaları",
         "subscriptionRepoLicenses": "Depo lisansları",
         "subscriptionStatus": "Durum",
         "subscriptionToken": "Erişim jetonu",
@@ -1189,7 +1188,9 @@
         "rsync": "rsync",
         "vscode": "Visual Studio Code",
         "remoteSsh": "Remote-SSH eklentisi",
-        "opensshClient": "OpenSSH istemcisi"
+        "opensshClient": "OpenSSH istemcisi",
+        "subscriptionMachines": "Makineler",
+        "machinesValue": "{{covered}} yerden {{counted}} dolu, {{new}} yeni"
       },
       "description": "CLI ortamında tanılama denetimleri çalıştırır: Node.js sürümü, Rediacc sunucu ajanı ikili dosyasının erişilebilirliği, yapılandırma dosyasının geçerliliği, SSH anahtarı durumu ve ağ bağlantısı. Geçti/kaldı göstergeleriyle yapılandırılmış bir sağlık raporu üretir.",
       "descriptionShort": "CLI ortamını ve Rediacc sunucu ajanı entegrasyonunu tanıla",
@@ -1361,7 +1362,6 @@
         "descriptionShort": "Bulutta hazırlanan bir makineyi yok eder ve yapılandırmadan kaldırır",
         "completed": "Makine {{name}} yok edildi ve yapılandırmadan kaldırıldı",
         "confirm": "Bu, \"{{name}}\" makinesini ve tüm verilerini kalıcı olarak yok edecek. Devam edilsin mi?",
-        "deactivateFailed": "{{name}} için hesaptaki etkinleştirme yuvası serbest bırakılamadı: {{reason}}. Yuva, makinede en son lisans verildikten veya yenilendikten {{slotHoldHours}} saat sonra kendiliğinden boşalır.",
         "description": "Bulutta oluşturulan makineyi yok et ve yapılandırmadan kaldır",
         "destroyFailed": "{{name}} için altyapı yok etme başarısız: {{error}}. Yapılandırma kaldırma ile devam ediliyor (--force).",
         "destroying": "{{name}} yok ediliyor...",
@@ -1595,7 +1595,11 @@
         "placementConflictNext": "Önce bu depoları taşıyın veya silin, ya da kaldırmayı zorlayın.",
         "strategiesBound": "\"{{name}}\" makinesi kaldırılamıyor: {{count}} yedekleme stratejisi bağlantısı hâlâ ona başvuruyor: {{strategies}}.",
         "strategiesBoundNext": "Önce stratejilerin bağlantısını kaldırın veya kaldırmayı zorlayın.",
-        "success": "Makine \"{{name}}\" kaldırıldı"
+        "success": "Makine \"{{name}}\" kaldırıldı",
+        "placeNote": "Planınızdaki yeri hemen boşalır ve üzerinde çalışanlar çalışmaya devam eder. {{days}} gün sonra hâlâ kullanılıyorsa kendiliğinden geri gelir ve yeniden sayılır. Bunu {{hours}} saat boyunca geri alabilirsiniz.",
+        "placeFreed": "{{name}} artık planınızda sayılmıyor. {{undo}} tarihine kadar geri al: {{command}}",
+        "placeNeedsAdmin": "{{name}} planınızda hâlâ sayılıyor: onu orada yalnızca bir sahip veya yönetici kaldırabilir: {{url}}",
+        "placeKept": "{{name}} planınızda hâlâ sayılıyor ({{reason}}). Orada kaldırın: {{url}}"
       },
       "restartServices": {
         "completed": "'{{machine}}' üzerindeki renet daemon'ları kurulu ikili dosyayla çalışıyor.",
@@ -1627,7 +1631,11 @@
         "failed": "Makine \"{{machine}}\" kurulumu başarısız: {{error}}",
         "noConvergeOption": "Hâlâ eski runtime düzeninde çalışan depo daemon'larını yeniden başlatma (REDIACC_SKIP_RUNTIME_CONVERGE=1 ile aynı)",
         "starting": "Makine \"{{machine}}\" ayarlanıyor...",
-        "offlineOption": "İzole (air-gapped) kurulum: paket yöneticisine hiç başvurulmaz; makinede docker, compose eklentisi ve temel araçlar zaten bulunmalıdır"
+        "offlineOption": "İzole (air-gapped) kurulum: paket yöneticisine hiç başvurulmaz; makinede docker, compose eklentisi ve temel araçlar zaten bulunmalıdır",
+        "contactNotice": "Bu makine, lisans almak ve yenilemek için {{server}} ile iletişim kurar. Yaklaşık 30 günde bir, kopyalar için 7 günde bir, bir makine kodu, CPU sayısını ve uygulama kimliklerini gönderir. Çalışan uygulamaların bu iletişime ihtiyacı yoktur. Ayrıntılar: {{url}}.",
+        "contactQuestion": "Devam edilsin mi?",
+        "contactNeedsYes": "Hiçbir şey değiştirilmedi. Soru sorulmadan devam etmek için --yes ekleyin.",
+        "contactDeclined": "Makinede hiçbir şey değiştirilmedi."
       },
       "status": {
         "ambiguous": "Birden fazla makine kayıtlı ({{machines}}); gösterilecek olanı belirtin.",
@@ -3234,10 +3242,10 @@
     "subscription": {
       "activation": {
         "status": {
-          "activations": "  Etkinleştirmeler: {{active}}/{{max}}",
-          "active": "  Etkinleştirme: aktif (son görülme {{lastSeenAt}})",
-          "header": "\nMakine etkinleştirme ({{machineName}})",
-          "inactive": "  Etkinleştirme: makine şu anda hesap durumunda aktif değil",
+          "activations": "  Planınızdaki makineler: {{active}} / {{max}}",
+          "active": "  Planınızda (son görülme {{lastSeenAt}})",
+          "header": "\nMakine ({{machineName}})",
+          "inactive": "  Planınızda değil",
           "machineId": "  Makine kimliği: {{machineId}}",
           "unavailable": "  Etkinleştirme: hesap durumu sorgulanamadı"
         }
@@ -3600,8 +3608,7 @@
         "tokenConflict": "--token ve --token-env birlikte kullanılamaz.",
         "tokenOnArgv": "API belirteci komut satırında verilemez (kabuk geçmişinde ve işlem listesinde görünürdü). `--token -` kullanıp belirteci stdin üzerinden gönderin ya da `--token-env <var>` kullanın.",
         "expired": "Yetkilendirme zaman aşımına uğradı. Lütfen tekrar deneyin.",
-        "machines": "Makineler: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} makine, makine sınırının üzerinde: yeni sunucular, kopyalar, taşımalar ve geri yüklemeler bir slot boşalana veya lisans eklenene kadar bekler.",
+        "machines": "Makineler: {{covered}} yerden {{counted}} dolu, {{new}} yeni",
         "noSession": "Hesap sunucusu tarayıcısız oturum açma için oturum döndürmedi.",
         "noSubscription": "Hesapta CLI belirteci oluşturulabilecek bir abonelik yok.",
         "orgChosen": "Bu hesapta birden fazla kuruluş var: etkin aboneliği olan ilk kuruluş \"{{org}}\" kullanılıyor.",
@@ -3660,18 +3667,15 @@
         "business": "Business",
         "enterprise": "Enterprise"
       },
-      "description": "Planı, makine yuvalarını ve depo lisanslarını gösterir, refresh ile lisansları yeniden düzenler ve artık var olmayan depoların lisanslarını kaldırır.",
+      "description": "Planı, makinelerini ve depo lisanslarını gösterir, refresh ile lisansları yeniden verir ve artık var olmayan depoların lisanslarını kullanımdan kaldırır.",
       "status": {
         "description": "Bir makine için aboneliği ve lisans durumunu göster.",
         "descriptionShort": "Aboneliği ve bir makinenin lisans durumunu gösterir",
         "issuanceLimitReached": "Geçerli UTC takvim ayı için aylık depo lisansı verme sınırına ulaşıldı.",
         "issuanceUsageHigh80": "Aylık depo lisansı verimleri mevcut UTC sınırının %80'inin üzerinde.",
         "issuanceUsageHigh95": "Aylık depo lisansı verimleri mevcut UTC sınırının %95'inin üzerinde.",
-        "overLimitSummary": "  {{count}} makine, makine sınırının üzerinde. Lisansları yenilenmeye ve yedeklemeler sürmeye devam ediyor; bir slot boşalana veya lisans eklenene kadar yeni sunucular, kopyalar, taşımalar ve geri yüklemeler reddedilir.",
         "parseFailed": "  Lisans dosyası ayrıştırılamadı",
         "remote": "\nUzak abonelik:",
-        "remoteMachineActivations": "  Makine etkinleştirmeleri: {{active}}/{{max}}",
-        "remoteMonthlyMachines": "  Bu ay farklı makineler (UTC): {{used}}/{{max}}",
         "remotePlan": "  Plan: {{plan}}",
         "remoteRepoLicenseIssuances": "  Yüzen lisans istekleri: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Depo lisansları: {{totalTrackedRepos}} izleniyor, {{validCount}} geçerli, {{refreshRecommendedCount}} yenileme öneriliyor, {{hardExpiredCount}} tamamen süresi dolmuş",
@@ -3695,12 +3699,12 @@
         "noLiveLicences": "  Bu yapılandırmadaki hiçbir deponun henüz lisansı yok.",
         "optionAll": "Silinmiş depoların ve bu yapılandırmada olmayan depoların lisanslarını da listeler",
         "othersHeader": "  Silinmiş ve bilinmeyen lisanslar:",
-        "overLimitCell": "LİMİT AŞILDI",
         "refreshHint": "Yenilemek için: rdc plan refresh",
         "retireHint": "İade edilecek kesin süresi dolmuş lisansları listelemek için: rdc plan retire --expired (--apply iade eder)",
         "whereAbsent": "bu yapılandırmada yok",
         "whereDeleted": "silinmiş",
-        "whereGone": "artık {{machine}} üzerinde değil"
+        "whereGone": "artık {{machine}} üzerinde değil",
+        "machines": "  Makineler: {{covered}} yerden {{counted}} dolu, {{new}} yeni"
       },
       "refresh": {
         "description": "Lisansları hesap sunucusundan yenile.",
@@ -3811,6 +3815,37 @@
         "description": "Kuruluş sahibinin plan, yüzen lisanslar ve süre seçtiği portal Abonelik sayfasını açar. Plan hemen etkinleşir, ardından banka havalesiyle ödenecek bir fatura gelir.",
         "optionNoOpen": "Tarayıcı açmadan bağlantıyı yazdır",
         "message": "Yükseltmek için {{url}} adresini açın. Plan hemen etkinleşir; fatura ardından gelir ve 14 gün içinde vadesi dolar."
+      },
+      "machines": {
+        "descriptionShort": "Planınızın kapsadığı makineleri göster ve değiştir",
+        "description": "Planınızın kapsadığı makineleri gösterir, birini kaldırır, bir kaldırmayı geri alır ve hangi makinenin fazla sayılacağını seçer.",
+        "argMachine": "Makinenin adı, portaldaki etiketi ya da kodunun en az ilk 8 karakteri",
+        "colCode": "Kod",
+        "notFound": "Planınızda \"{{machine}}\" adlı bir makine yok. Listelemek için: rdc plan machines list",
+        "ambiguous": "\"{{machine}}\" birden fazla makineyle eşleşiyor. Şu listedeki koddan daha fazla karakter yazın: rdc plan machines list",
+        "removeConfirm": "{{name}} planınızdan kaldırılsın mı?",
+        "stateNew": "{{until}} tarihine kadar yeni",
+        "stateCovered": "Kapsamda",
+        "stateExtra": "{{since}} tarihinden beri planınızın üzerinde",
+        "stateRemoved": "{{removed}} tarihinde kaldırıldı, {{from}} tarihinden itibaren dönebilir",
+        "stateLapsed": "{{since}} tarihinden beri kullanılmıyor",
+        "list": {
+          "descriptionShort": "Planınızdaki makineleri listele",
+          "description": "Planınızdaki makineleri listeler: hangileri yeni, kapsamda, planın üzerinde ya da kaldırılmış."
+        },
+        "remove": {
+          "descriptionShort": "Bir makineyi planınızdan kaldır",
+          "description": "Bir makineyi planınızdan kaldırır. Yeri hemen boşalır ve üzerinde çalışanlar çalışmaya devam eder. Makine ayarlarınızda kalır. Bir sahip veya yönetici her makineyi kaldırabilir; bir makineyi ekleyen kişi, makine yeniyken onu geri verebilir."
+        },
+        "undo": {
+          "descriptionShort": "Bir makinenin kaldırılmasını geri al",
+          "description": "Bir makinenin kaldırılmasını geri alır. Bu yalnızca kaldırmadan sonra kısa bir süre mümkündür; liste ne zamana kadar olduğunu gösterir."
+        },
+        "extra": {
+          "descriptionShort": "Hangi makinenin fazla sayılacağını seç",
+          "description": "Planınızın kapsadığından fazla makine çalıştırdığınız sürece hangi makinenin fazla sayılacağını seçer. Yeni işler orada bekler. Seçim yapılmazsa en son eklenen makineler fazla sayılır.",
+          "optionOff": "Seçimi geri çek"
+        }
       }
     },
     "notices": {
@@ -4315,11 +4350,9 @@
     "invalidKey": "Geçersiz anahtar. Geçerli anahtarlar: {{keys}}",
     "invalidOutputFormat": "Geçersiz çıktı biçimi \"{{value}}\". İzin verilenler: {{allowed}}",
     "license": {
-      "machineSlotLimit": "Bu yerleştirme {{needed}} makine slotu daha gerektiriyor ve abonelikte {{free}} boş slot var ({{max}} slotun {{active}} tanesi kullanımda). Bir slot, o makinede en son lisans verildikten veya yenilendikten {{slotHoldHours}} saat sonra otomatik olarak veya makine kaldırıldığında hemen serbest kalır. Lisans ekleyin veya planı yükseltin ya da anlaşmalı bir Enterprise veya iş ortağı makine sınırı için satış ekibiyle iletişime geçin.",
-      "nothingProvisioned": "Hiçbir şey provizyonlanmadı: depo oluşturulmadı.",
       "backupStoreMismatch": "Reddedildi: {{machine}} üzerindeki \"{{repo}}\" deposunun lisansı {{installed}} tarafından verilmiş. Bu yedekleme komutu bu yüzden o hesabın yedek deposunu kullanırdı; \"{{config}}\" yapılandırmasının hesap sunucusu olan {{expected}} deposunu değil. Komutu, hesap sunucusu {{installed}} olan yapılandırmayla çalıştırın.",
       "backupStoreUnreadable": "Reddedildi: {{machine}} üzerindeki \"{{repo}}\" deposu için kurulu lisanslar okunamadı, bu yüzden bu yedekleme komutunun hangi hesabın yedek deposunu kullanacağı bilinmiyor. {{machine}} üzerinde parolasız sudo'nun çalıştığını kontrol edin, ardından yeniden deneyin.",
-      "partialPlacement": "Yerleştirme yarıda durdu: {{placed}} makine tamamlandı ({{placedNames}}) ve {{remaining}} makine hiç başlatılmadı ({{remainingNames}}). Hiçbir şey geri alınmadı, bu yüzden tamamlanan makineler depolarını ve slotlarını korur. Bir slot boşaltın veya sınırı artırın, ardından yeniden çalıştırın: {{command}}",
+      "partialPlacement": "Yerleştirme yarıda kaldı: {{placed}} makine tamamlandı ({{placedNames}}), {{remaining}} makine hiç başlatılmadı ({{remainingNames}}). Hiçbir şey geri alınmadı, tamamlanan makineler depolarını korur. Yukarıdaki nedeni giderin, sonra yeniden çalıştırın: {{command}}",
       "preflightTokenNotReady": "Abonelik jetonu hazır değil. Çalıştırın: rdc auth login. {{machine}} üzerindeki dağıtım atlandı.",
       "recoveryFailedNoKnownRepos": "{{machine}} üzerinde depolar bulundu ancak hiçbiri yerel yapılandırmanızda kayıtlı değil. İzlenen depolarınızı `rdc repo list` ile listeleyin, ardından yeniden deneyin.",
       "foreignOriginSkipped": "atlandı: lisansı veren {{licenseOrigin}}, bu yapılandırmanın hesap sunucusu ({{configOrigin}}) değil (--adopt-origin taşır)",
@@ -4329,7 +4362,11 @@
       "orgMismatchGuidance": "Bu depoyu ilk lisanslayan kuruluşu kullanın. O kuruluştan devir içeren ücretli bir lisans, depoyu ücretli kuruluşa taşır. Ardından şunu çalıştırın: rdc plan refresh",
       "clockRollback": "Makinenin saati, lisanslarının en son görüldüğü andan geride kaldığı için lisanslar reddedildi. Saati düzeltin (NTP'yi kontrol edin). Ardından şunu çalıştırın: rdc plan refresh",
       "clockRollbackGuidance": "Makinenin saatini düzeltin (NTP'yi kontrol edin). Ardından şunu çalıştırın: rdc plan refresh",
-      "freeGraceShort": "{{machine}} makinesindeki ücretsiz lisans {{hours}} saatten uzun süredir sunucuyla görüşmedi. Hiç ödeme yapmamış ücretsiz bir kuruluşun ek süresi bu kadardır. Şunu çalıştırın: rdc plan refresh -m {{machine}}"
+      "freeGraceShort": "{{machine}} makinesindeki ücretsiz lisans {{hours}} saatten uzun süredir sunucuyla görüşmedi. Hiç ödeme yapmamış ücretsiz bir kuruluşun ek süresi bu kadardır. Şunu çalıştırın: rdc plan refresh -m {{machine}}",
+      "newMachinesReached": "Zaten {{count}} yeni makineniz var; planınız aynı anda en fazla bu kadarına izin veriyor. Birini kaldırın ya da en eskisinin {{days}} günü dolana, yani {{from}} tarihine kadar bekleyin. Siparişle daha fazlası mümkündür: {{url}}. Kendi verilerinizi geri yüklemek burada yine de çalışır. Hiçbir şey oluşturulmadı.",
+      "machineOverPlan": "{{name}} planınızın üzerinde: {{counted}} makine çalıştırıyorsunuz, planınız {{covered}} makineyi kapsıyor. Yeni işler burada bekler. Bir makineyi kaldırın, fazla makine olarak başka birini seçin ya da lisans ekleyin: {{url}}. Çalışan her şey çalışmaya devam eder.",
+      "accountOverPlan": "Yeni işler {{from}} tarihinden beri tüm makinelerde bekliyor: {{counted}} makine çalıştırıyorsunuz, planınız {{covered}} makineyi kapsıyor. Bir makineyi kaldırın ya da lisans ekleyin: {{url}}. Çalışan her şey çalışmaya devam eder ve kendi verilerinizi geri yükleyebilirsiniz.",
+      "machineRemoved": "{{name}} {{removed}} tarihinde kaldırıldı. Bir sahip veya yönetici bunu {{undo}} tarihine kadar geri alabilir. Aksi halde {{from}} tarihinden itibaren yeniden eklenebilir."
     },
     "freeLicense": {
       "offerPrompt": "Bu komut bir lisans gerektiriyor ve oturum açılmamış. Oturum açmak mı, yoksa ücretsiz bir lisansla devam etmek mi?",
@@ -4411,7 +4448,7 @@
       "noPrivateKey": "\"{{team}}\" takımının yapılandırılmış bir SSH özel anahtarı yok"
     },
     "subscription": {
-      "activationFailed": "Makine etkinleştirme başarısız. Aboneliğinizin aktif olduğundan ve makine yuvasının mevcut olduğundan emin olun.",
+      "activationFailed": "Lisans verilemedi. Aboneliğinizin etkin olduğunu kontrol edin.",
       "notLoggedIn": "Giriş yapılmamış. Elle çalışıyorsanız `rdc auth login` komutunu çalıştırın. Otomasyonda `rdc auth login --token -` (belirteç stdin'den) komutunu çalıştırın veya `REDIACC_TOKEN` değişkenini ayarlayın.",
       "tokenRequired": "Abonelik jetonu gerekli. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc auth login` çalıştırın.",
       "tokenWarning": "Abonelik jetonu bulunamadı. Lisans gerektiren komutlar (repo create, repo fork) başarısız olacak. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc auth login` çalıştırın.",
@@ -4439,8 +4476,6 @@
       "boundElsewhereTransferHint": "Hesap portalında bir devir talep edin: mevcut sahibi onayladığında depo bu kuruluşa ait olur.",
       "lineageMismatchHint": "Bir çatal, çatallandığı deponun sahibi olan kuruluş tarafından lisanslanır. Çatalı orada lisanslayın ya da bu kuruluşta yeni bir depo oluşturun.",
       "freeLimitsSuspendedHint": "Rediacc hesabı incelerken bu kuruluşun ücretsiz limitleri duraklatıldı. Çalışan sistemler çalışmaya devam eder. Destekle iletişime geçin ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
-      "renewalOverMachineLimitHint": "Ücretsiz sağlanan bir planda lisanslar, ücretli bir planın bitişini izleyen {{softLandingDays}} gün dışında yalnızca makine sınırı içinde yenilenir. Artık kullanmadığınız bir makineyi kaldırın, boştaki bir slotun son lisans etkinliğinden {{slotHoldHours}} saat sonra boşalmasını bekleyin ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
-      "monthlyMachineLimit": "Bu lisans bu takvim ayında (UTC) zaten {{used}} farklı makineyi kapsadı; kapsayabileceği en fazla sayı bu ({{max}}). Bu ay henüz sayılmamış bir makineye lisans vermek reddedilir; yenilemeler, yedeklemeler ve zaten sayılmış makinelerdeki çalışmalar sürer. Sayım ayın 1'inde (UTC) yeniden başlar ya da portaldaki Abonelik sayfasından lisans ekleyin: {{url}}",
       "licenseSupersededHint": "Bu depo için başka bir makineye daha yeni bir lisans verildi, bu yüzden bu kopya artık yenilenmiyor. Depo burada çalışacaksa lisansını CLI üzerinden bu makine için yeniden alın."
     },
     "sync": {
@@ -4910,8 +4945,9 @@
     "licenseSignatureRefreshFailed": "renet güncellemesinden sonra {{count}} depo lisansının imzası geçersiz. Çalıştırın: rdc plan refresh -m <machine>",
     "licenseIdentityRefreshFailed": "{{machine}} üzerindeki işlem başarılı oldu, ancak lisans kimliği yenilenemedi: {{reason}}. Düzeltmek için çalıştırın: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}} üzerindeki {{repo}} lisansına dokunulmadı: lisansı {{licenseOrigin}} verdi, bu yapılandırmanın hesap sunucusu ise {{configOrigin}}. Buradan üzerine yazmak yenileme zincirini bozar. Makinenin lisanslarını {{configOrigin}} hesap sunucusuna taşımak için şunu çalıştırın: rdc plan refresh -m {{machine}} --adopt-origin",
-    "machinesOverLimitNotice": "Planınızın makine sınırının üzerindesiniz: {{max}} makineden {{active}} tanesi etkin. Çalışan sunucular ve yedekleri etkilenmez. Bir slot boşalana (bir makinenin son etkinliğinden {{slotHoldHours}} saat sonra) veya lisans ekleyene kadar yeni sunucular, kopyalar, taşımalar ve geri yüklemeler reddedilir: {{url}}.",
-    "secretNameSkipped": "{{name}} gizli değerinin adı geçerli bir ortam değişkeni adı değil; oturum onsuz başlıyor."
+    "secretNameSkipped": "{{name}} gizli değerinin adı geçerli bir ortam değişkeni adı değil; oturum onsuz başlıyor.",
+    "machinesOverPlan": "{{counted}} makine çalıştırıyorsunuz, planınız {{covered}} makineyi kapsıyor. Çalışan her şey çalışmaya devam eder. Yeni işler fazla makinelerde bekler. Bir makineyi kaldırın ya da lisans ekleyin: {{url}}",
+    "machinesOverPlanFrom": "{{counted}} makine çalıştırıyorsunuz, planınız {{covered}} makineyi kapsıyor. Çalışan her şey çalışmaya devam eder. Yeni işler fazla makinelerde, {{from}} tarihinden itibaren ise hepsinde bekler. Bir makineyi kaldırın ya da lisans ekleyin: {{url}}"
   },
   "stack": {
     "proposeNone": "{{repo}} deposunun çalışan konteynerleri hiçbir stack etiketini desteklemiyor.",

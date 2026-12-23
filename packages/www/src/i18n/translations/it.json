@@ -2,7 +2,7 @@
   "announcement": {
     "enabled": false,
     "link": "/account/",
-    "text": "Crea un account gratuito: repository fino a 10 GB su una macchina."
+    "text": "Crea un account gratuito: repository fino a 10 GB su due macchine."
   },
   "beforeAfter": {
     "after": {
@@ -1926,7 +1926,7 @@
           "rows": [
             {
               "traditional": "Prezzo per utente: il conto cresce a ogni assunzione",
-              "rediacc": "Prezzo per licenza flottante: un conteggio delle macchine che creano o copiano server, non delle persone. La pagina dei prezzi elenca piani e costi"
+              "rediacc": "Prezzo per licenza, che copre {{perLicense}} macchine, non in base alle persone. La pagina dei prezzi elenca piani e costi"
             },
             {
               "traditional": "I backup stanno nel cloud del fornitore, nel formato del fornitore",
@@ -1944,7 +1944,7 @@
         },
         "comparison": {
           "title": "Come si pone Rediacc rispetto ai fornitori di backup affermati",
-          "description": "Anche i fornitori affermati proteggono i backup dalla cancellazione, e la maggior parte di loro gira su server di proprietà. La differenza di Rediacc sta nel modello di prezzo (una licenza flottante conta le macchine; solo i piani Free e Professional limitano anche gli utenti) e nel ripristino di un'intera app come nuova copia. Le celle derivano dalla documentazione di ciascun fornitore, elencata sotto Fonti.",
+          "description": "Anche i fornitori affermati proteggono i backup dalla cancellazione, e la maggior parte di loro gira su server di proprietà. La differenza di Rediacc sta nel modello di prezzo (una licenza copre {{perLicense}} macchine; solo i piani Free e Professional limitano anche gli utenti) e nel ripristino di un'intera app come nuova copia. Le celle derivano dalla documentazione di ciascun fornitore, elencata sotto Fonti.",
           "capabilityLabel": "Funzionalità",
           "features": [
             {
@@ -1982,7 +1982,7 @@
           "line": "Proteggi i dati aziendali su server di tua proprietà. I backup escono solo come dati cifrati e le chiavi restano a te."
         },
         "meta": {
-          "description": "Backup e ripristino dei sistemi aziendali su server tuoi. Prezzo per licenza flottante, non per utente. I backup escono cifrati e le chiavi restano a te.",
+          "description": "Backup e ripristino dei sistemi aziendali su server tuoi. Prezzo in base alle macchine, non per utente. I backup escono cifrati e le chiavi restano a te.",
           "keywords": "CEO, costi infrastruttura, self-hosted, protezione dati, vendor lock-in, prezzi prevedibili, continuità operativa, PMI",
           "title": "Per i CEO: costi prevedibili, hardware tuo | Rediacc"
         },
@@ -2112,7 +2112,7 @@
         },
         "hero": {
           "title": "Un'infrastruttura tua. Un ripristino che puoi provare.",
-          "line": "Protezione self-hosted sulle tue macchine, con prezzo per licenza flottante (un conteggio delle macchine, non delle persone). Ripristini che puoi provare su una macchina di riserva."
+          "line": "Protezione self-hosted sulle tue macchine, con prezzo in base alle macchine, non alle persone. Ripristini che puoi provare su una macchina di riserva."
         },
         "meta": {
           "description": "Backup e recovery self-hosted su hardware tuo: backup incrementali cifrati, prove di ripristino su macchina di riserva, comando di copia per cambiare provider.",
@@ -2168,7 +2168,7 @@
           "rows": [
             {
               "traditional": "Licenze per utente: i costi crescono con il team",
-              "rediacc": "Prezzo per licenza flottante, un conteggio delle macchine che creano o copiano server, non per utente"
+              "rediacc": "Prezzo per licenza, che copre {{perLicense}} macchine, non per utente"
             },
             {
               "traditional": "Ripristino: da un backup nel cloud",
@@ -2509,7 +2509,7 @@
         },
         "why": {
           "cheaper": "{{plan}} andrebbe bene se {{conditions}}.",
-          "beyondFree": "I tuoi valori superano ciò che copre Professional, gratuito se hai i requisiti: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository e 100 GB per applicazione.",
+          "beyondFree": "I tuoi valori superano ciò che copre Professional, gratuito se hai i requisiti: {{freePro}} macchine, 2 utenti (10 per progetti di istruzione e open source), 25 repository e 100 GB per applicazione.",
           "headroom": "Ti servirebbe {{next}} se {{conditions}}.",
           "and": "e",
           "or": "o",
@@ -2520,12 +2520,11 @@
             "size": "la tua applicazione più grande restasse entro {{n}} GB",
             "users": "non più di {{n}} persone avessero bisogno di accesso",
             "repositories": "avessi al massimo {{n}} repository",
-            "machines": "non più di {{n}} macchine fossero attive contemporaneamente",
+            "machines": "usassi non più di {{n}} macchine",
             "cpus": "nessuna macchina avesse più di {{n}} CPU",
             "setups": "eseguissi al massimo {{n}} setup di server al mese",
             "usersOne": "solo una persona avesse bisogno di accesso",
-            "machinesOne": "solo una macchina fosse attiva alla volta",
-            "monthlyMachines": "lavorassi su non più di {{n}} macchine al mese"
+            "machinesOne": "usassi una sola macchina"
           },
           "grow": {
             "size": "una singola applicazione superasse {{n}} GB",
@@ -2536,7 +2535,7 @@
           "needMoreSpecial": "Ti serve di più? Professional è gratuito per istruzione, open source e uso non commerciale: 2 utenti (10 per progetti di istruzione e open source), 25 repository, 100 GB.",
           "freeProMiss": {
             "users": "Professional gratuito copre fino a {{limit}} utenti; te ne servono {{n}}.",
-            "machines": "Professional gratuito copre fino a {{limit}} macchine al mese; te ne servono {{n}}.",
+            "machines": "Professional gratuito copre fino a {{limit}} macchine; te ne servono {{n}}.",
             "repositories": "Professional gratuito copre fino a {{limit}} repository; te ne servono {{n}}.",
             "cpus": "Professional gratuito copre macchine fino a {{limit}} CPU; la tua ne ha {{n}}.",
             "size": "Professional gratuito copre app fino a {{limit}} GB; la tua è più grande."
@@ -2544,14 +2543,14 @@
         },
         "before": {
           "heading": "Prima di decidere",
-          "smaller": "Puoi iniziare in piccolo: Business copre fino a {{machines}} macchine al mese.",
+          "smaller": "Puoi iniziare in piccolo: Business copre fino a {{machines}} macchine.",
           "held": "Il prezzo di listino è bloccato per 30 giorni dal giorno del preventivo."
         },
         "result": {
           "enterprise": {
             "rate": "{{price}} per licenza all'anno",
             "net": "per aziende, IVA esclusa",
-            "covers": "{{n}} licenze coprono fino a {{machines}} macchine al mese, {{n}} contemporaneamente. A pieno utilizzo sono circa {{price}} per macchina al mese.",
+            "covers": "{{n}} licenze coprono fino a {{machines}} macchine. A pieno utilizzo sono circa {{price}} per macchina al mese.",
             "year": "Prezzo di listino per l'anno: circa {{price}}, {{vat}}.",
             "onRequest": "A questa dimensione il prezzo è fissato nella tua offerta. Il prezzo di listino parte da {{price}} per licenza all'anno, prima dello sconto volume.",
             "support": "Assistenza standard in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma",
@@ -2608,7 +2607,7 @@
           "professionalFree": "Privati, istruzione, open source, uso non commerciale e piccole organizzazioni",
           "professional": "Piccoli team con alcune macchine in produzione",
           "business": "Team in crescita che hanno bisogno di app più grandi, più macchine e single sign-on obbligatorio",
-          "enterprise": "{{n}} o più licenze: macchine che lavorano nello stesso momento, non server posseduti. Da un partner certificato nel tuo Paese, o direttamente da Rediacc."
+          "enterprise": "Più di {{n}} macchine. Da un partner certificato nel tuo Paese, o direttamente da Rediacc."
         },
         "priceNote": {
           "free": "{{name}}, si rinnova ogni {{hours}} ore",
@@ -2635,7 +2634,7 @@
             "education": "Progetti di istruzione e open source",
             "companies": "Aziende con meno di 50 addetti e meno di 500.000 USD tra ricavi e finanziamenti negli ultimi 12 mesi, ditte individuali incluse",
             "limits": "{{users}} utenti ({{specialUsers}} per istruzione e open source), {{machinesAtOnce}}",
-            "machinesAtOnce": "{{machines}} macchine attive contemporaneamente",
+            "machinesAtOnce": "{{machines}} macchine",
             "onePerCompany": "Uno per azienda: i colleghi entrano nell'organizzazione dell'azienda"
           },
           "machinesTip": "Alcune approvazioni partono con 1 macchina; le {{machines}} complete arrivano entro 14 giorni.",
@@ -2674,8 +2673,8 @@
         },
         "rows": {
           "machines": {
-            "label": "Macchine attive contemporaneamente",
-            "tip": "Macchine che lavorano per Rediacc nello stesso momento, non le macchine che possiedi. Al limite, nuove creazioni, copie, spostamenti e ripristini vengono rifiutati, non messi in coda, finché non si libera una licenza o non aggiungi licenze. Come si contano le macchine è spiegato subito sotto la tabella."
+            "label": "Macchine",
+            "tip": "Ogni licenza copre {{perLicense}} macchine che eseguono le tue app, tutte nello stesso momento. Una macchina che aggiungi è gratuita per i primi {{newDays}} giorni, tante alla volta quante ne copre il tuo piano. I dettagli sono subito sotto la tabella."
           },
           "repositories": {
             "label": "App (repository)",
@@ -2779,10 +2778,6 @@
           "checkpoints": {
             "label": "Checkpoint (rdc repo commit)",
             "tip": "Un checkpoint salva l'intera applicazione (app, database, file), così tu o un agente IA potete vedere cosa è cambiato e tornare indietro su una nuova copia. I checkpoint non contano nel limite delle app."
-          },
-          "monthlyMachines": {
-            "label": "Macchine diverse per licenza al mese",
-            "tip": "Dal {{date}}. Una licenza copre una macchina alla volta e fino a {{perLicense}} macchine diverse per mese di calendario (UTC); i piani gratuiti coprono {{perSlot}} per posto macchina. Una macchina conta per il mese quando su di essa viene concessa la licenza a un nuovo server, una copia, uno spostamento o un ripristino."
           }
         },
         "values": {
@@ -2841,7 +2836,7 @@
           "hostedQuoteDefault": "Ospitato da Rediacc, definito nel preventivo (predefinito: {{size}})"
         },
         "trustLine": {
-          "noLicense": "Le licenze contano le macchine attive, non ogni server in esecuzione",
+          "noLicense": "Una licenza copre {{perLicense}} macchine",
           "cancel": "Disdici il piano mensile quando vuoi",
           "keepRunning": "Le app restano attive se smetti di pagare"
         },
@@ -2865,7 +2860,7 @@
           "one": "1 licenza, fatturata annualmente",
           "many": "{{n}} licenze, fatturate annualmente",
           "over": "oltre {{n}}",
-          "machines": "Macchine al mese: fino a {{limit}}. Per te: {{n}}.",
+          "machines": "Macchine: fino a {{limit}}. Per te: {{n}}.",
           "people": "Utenti inclusi: {{limit}}. Per te: {{n}}.",
           "size": "App fino a {{limit}}. Per te: {{n}}.",
           "apps": "App: fino a {{limit}}. Per te: {{n}}.",
@@ -2875,11 +2870,13 @@
         }
       },
       "machinesBand": {
-        "heading": "Una licenza copre più macchine, una alla volta.",
-        "body": "Una macchina conta mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le {{hours}} ore successive; un controllo della licenza che non cambia nulla non conta. I server che nel frattempo restano semplicemente in esecuzione non vengono contati. Dal {{date}}, una licenza copre inoltre al massimo {{perLicense}} macchine diverse per mese di calendario (UTC), una alla volta, e i piani gratuiti {{perSlot}} per posto macchina. Al limite, nuove creazioni, copie, spostamenti e ripristini vengono rifiutati, non messi in coda, finché non si libera una licenza o non aggiungi licenze. I cursori delle dimensioni qui sopra contano il numero minimo di licenze per le macchine che gestisci, lavorando su una alla volta.",
+        "heading": "Una licenza copre {{perLicense}} macchine, tutte nello stesso momento.",
+        "body": "Una macchina che aggiungi è gratuita per i primi {{newDays}} giorni, quindi un breve test, uno spostamento o una sostituzione non richiede un'altra licenza. Puoi avere contemporaneamente tante macchine nuove quante ne copre il tuo piano, al massimo {{newMax}} salvo diversa indicazione nel tuo ordine.",
+        "over": "Dal giorno dopo la macchina conta. Se allora usi più macchine di quante ne copre il tuo piano, niente di ciò che è in esecuzione si ferma e i backup continuano. Il nuovo lavoro attende sulle macchine in eccesso e, dopo {{overDays}} giorni, su tutte, finché non ne rimuovi una o aggiungi una licenza. In eccesso sono le ultime che hai aggiunto, salvo che tu ne scelga altre. Il ripristino dei tuoi dati funziona sempre.",
         "machine": "Macchina {{n}}",
+        "newMachine": "Nuova, {{newDays}} giorni gratis",
         "license": "= 1 licenza",
-        "figureLabel": "Tre macchine, ciascuna occupata in un momento diverso, condividono una licenza.",
+        "figureLabel": "{{perLicense}} macchine condividono una licenza. Un'altra macchina, nuova, è gratuita per i primi {{newDays}} giorni.",
         "link": "Come si conteggiano le macchine"
       },
       "tabs": {
@@ -2893,12 +2890,12 @@
         "yourSize": "Le tue dimensioni",
         "machines": {
           "label": "Macchine che gestisci",
-          "helper": "Più macchine contemporaneamente: una licenza ciascuna.",
+          "helper": "Una macchina nuova è gratuita per i primi {{newDays}} giorni.",
           "helperLink": "Come si contano le macchine",
           "valueOne": "1 macchina",
           "valueMany": "{{n}} macchine",
           "valueMore": "oltre {{n}} macchine",
-          "tip": "Un computer o una macchina virtuale che esegue Rediacc."
+          "tip": "Un computer o una macchina virtuale che esegue le tue app con Rediacc."
         },
         "people": {
           "label": "Persone che usano Rediacc",
@@ -2962,9 +2959,9 @@
         "overShort": ">{{n}}",
         "orMoreShort": "{{n}}+",
         "licenses": {
-          "one": "1 licenza: fino a {{perLicense}} macchine al mese, una alla volta.",
-          "many": "{{n}} licenze: fino a {{machines}} macchine al mese, {{n}} contemporaneamente.",
-          "free": "Fino a {{perSlot}} macchine al mese, una alla volta."
+          "one": "1 licenza copre fino a {{perLicense}} macchine.",
+          "many": "{{n}} licenze coprono fino a {{machines}} macchine.",
+          "free": "Fino a {{freeAccount}} macchine."
         },
         "example": "Esempio: un team tipico",
         "elsewhere": {
@@ -2978,33 +2975,23 @@
         "items": [
           {
             "id": "machines",
-            "answer": "Una licenza copre le macchine che lavorano per Rediacc, non ogni server che possiedi: una macchina alla volta e fino a {{perLicense}} macchine diverse al mese. La regola completa è subito sotto la tabella dei piani. Ogni macchina fisica o virtuale conta una volta, le copie fatte su di essa non si contano a parte, e ogni nodo di un cluster conta come una macchina a sé dal momento in cui vi vengono messi un'app e i suoi dati.",
+            "answer": "Una licenza copre fino a {{perLicense}} macchine che eseguono le tue app, tutte nello stesso momento: {{exampleMachines}} macchine richiedono {{exampleLicenses}} licenze. Anche il numero di app può aumentare il conto, perché ogni licenza ne contiene un numero fisso. Una macchina che aggiungi è gratuita per i primi {{newDays}} giorni, tante alla volta quante ne copre il tuo piano e al massimo {{newMax}} salvo diversa indicazione nel tuo ordine. Ogni macchina fisica o virtuale conta una volta, le copie al suo interno non contano, e ogni nodo di un cluster conta come macchina appena vi gira un'app. Se rimuovi una macchina che non usi più, il suo posto si libera subito; se dopo {{returnDays}} giorni è ancora in uso, torna da sola e conta di nuovo.",
             "linkLabel": "Come si contano le macchine",
             "question": "Come si conteggiano le macchine?"
           },
           {
-            "id": "licenses",
-            "answer": "Almeno una ogni {{perLicense}} macchine diverse su cui lavori in un mese, e una per ogni macchina che lavora per Rediacc nello stesso momento. Un nuovo lavoro su {{exampleMachines}} macchine diverse in uno stesso mese richiede almeno {{exampleLicenses}} licenze, con una macchina alla volta; per lavorare su più macchine contemporaneamente serve una licenza per ciascuna. Il limite mensile si applica dal {{date}}. Anche il numero delle tue app può far salire il totale, perché ogni licenza include un numero fisso di repository. Professional vende da 1 a 5 licenze e Business da 1 a 39.",
-            "question": "Quante licenze mi servono per le mie macchine?"
-          },
-          {
             "id": "limit",
-            "answer": "Nuove creazioni, copie, spostamenti e ripristini vengono rifiutati, non messi in coda, finché non si libera una licenza o non aggiungi licenze. Su un piano a pagamento, i server già in esecuzione continuano a rinnovare le loro licenze e i backup proseguono, e ti viene comunicato che hai superato il limite. Su un piano gratuito, un rinnovo oltre il limite viene rifiutato, salvo nei {{softDays}} giorni successivi alla fine di un piano a pagamento.",
-            "question": "Cosa succede al limite di macchine?"
-          },
-          {
-            "id": "monthly",
-            "answer": "Dal {{date}}, ogni licenza copre fino a {{perLicense}} macchine diverse per mese di calendario (UTC), una alla volta, anche su Enterprise salvo diversa indicazione nell'ordine. I piani gratuiti coprono {{perSlot}} per posto macchina: {{freeMonthly}} sull'Account gratuito e {{freeProMonthly}} su Professional gratuito. Viene rifiutata solo la licenza per una macchina non ancora contata in quel mese, mai i rinnovi, i backup o il lavoro su una macchina già contata.",
-            "question": "C'è un limite mensile di macchine?"
+            "answer": "Niente di ciò che è in esecuzione si ferma, le licenze continuano a rinnovarsi e i backup continuano. Il ripristino dei tuoi dati funziona sempre, su qualsiasi macchina. Il nuovo lavoro (creare, copiare, spostare qui un'app, ripristinare per prova) attende sulle macchine in eccesso e, dopo {{overDays}} giorni, su tutte, finché non rimuovi macchine o aggiungi una licenza. Spostare un'app su una macchina coperta funziona sempre. In eccesso sono le ultime che hai aggiunto, salvo che tu ne scelga altre. Ti scriviamo prima che una macchina nuova conti come in eccesso e prima che finiscano i {{overDays}} giorni.",
+            "question": "E se uso più macchine di quante ne copre il mio piano?"
           },
           {
             "id": "hardware",
-            "answer": "Conta come la stessa macchina. Le sue licenze continuano a funzionare per {{graceDays}} giorni ({{freeGraceHours}} ore su un piano gratuito che non ha mai pagato) e il controllo successivo le trasferisce sul nuovo hardware.",
+            "answer": "Conta come la stessa macchina. Le sue licenze continuano a funzionare per {{graceDays}} giorni ({{freeGraceHours}} ore su un piano gratuito che non ha mai pagato) e il controllo successivo le trasferisce sul nuovo hardware. Un sistema reinstallato è una macchina nuova.",
             "question": "E se il mio provider di hosting sposta la mia macchina?"
           },
           {
             "id": "shop",
-            "answer": "Niente per iniziare: l'Account gratuito costa {{zero}}, non richiede dati di pagamento e copre una macchina e un utente. Se il tuo negozio è un'azienda con meno di 50 addetti e meno di 500.000 USD tra ricavi e finanziamenti negli ultimi 12 mesi, anche Professional è gratuito, uno per azienda. Altrimenti Professional costa {{proMonthly}} per licenza al mese o {{proAnnual}} per licenza all'anno, più IVA ove applicabile, e una licenza copre quell'unica macchina.",
+            "answer": "Niente per iniziare: l'Account gratuito costa {{zero}}, non richiede dati di pagamento e copre {{freeAccount}} macchine e un utente. Se il tuo negozio è un'azienda con meno di 50 addetti e meno di 500.000 USD tra ricavi e finanziamenti negli ultimi 12 mesi, anche Professional è gratuito, uno per azienda. Altrimenti Professional costa {{proMonthly}} per licenza al mese o {{proAnnual}} per licenza all'anno, più IVA ove applicabile, e una licenza copre fino a {{perLicense}} macchine.",
             "question": "Ho un negozio su un server. Quanto pago?"
           },
           {
@@ -3015,7 +3002,7 @@
           {
             "id": "programmes",
             "question": "Che differenza c'è tra Professional gratuito e il programma Startup?",
-            "answer": "Professional gratuito non costa nulla. È pensato per privati (uso personale o non commerciale), istruzione, open source e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi, ditte individuali incluse (enti pubblici esclusi). Uno per azienda: i colleghi entrano nell'organizzazione dell'azienda, mentre i progetti di istruzione e open source lo richiedono per singolo progetto. L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Il piano ha limiti propri: 3 macchine attive contemporaneamente, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Alcune approvazioni partono con 1 macchina; le 3 complete arrivano entro 14 giorni. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi. Ogni candidatura viene esaminata da una persona. Dopo i 24 mesi il piano continua a prezzo di listino, con un avviso del nuovo prezzo prima della prima fattura, e fino ad allora puoi cambiarlo o disdirlo."
+            "answer": "Professional gratuito non costa nulla. È pensato per privati (uso personale o non commerciale), istruzione, open source e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi, ditte individuali incluse (enti pubblici esclusi). Uno per azienda: i colleghi entrano nell'organizzazione dell'azienda, mentre i progetti di istruzione e open source lo richiedono per singolo progetto. L'idoneità si richiede nell'account, Rediacc risponde entro 24 ore e il piano si rinnova ogni 12 mesi. Il piano ha limiti propri: {{freePro}} macchine, 2 utenti (10 per progetti di istruzione e open source), 25 repository, 500 setup al mese e 25 GB di storage di backup ospitato da Rediacc. Alcune approvazioni partono con 1 macchina; le 3 complete arrivano entro 14 giorni. Il programma Startup è per aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business a pagamento, con tutti i loro limiti, per 24 mesi. Ogni candidatura viene esaminata da una persona. Dopo i 24 mesi il piano continua a prezzo di listino, con un avviso del nuovo prezzo prima della prima fattura, e fino ad allora puoi cambiarlo o disdirlo."
           },
           {
             "id": "billing",
@@ -3030,7 +3017,7 @@
           {
             "id": "cancel",
             "question": "Cosa succede se disdico?",
-            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. Le tue app continuano a funzionare, i backup ospitati da Rediacc hanno 30 giorni per chiudersi gradualmente, e le macchine oltre il limite del nuovo piano continuano a rinnovare le loro licenze per 30 giorni.",
+            "answer": "Se disdici un piano a pagamento, le sue funzionalità restano fino alla fine del periodo di fatturazione, poi l'account passa al piano Gratuito, oppure a Professional gratuito finché i requisiti sono validi. Le tue app continuano a funzionare, le licenze continuano a rinnovarsi e i backup ospitati da Rediacc hanno 30 giorni per chiudersi gradualmente. Se usi più macchine di quante ne copre il nuovo piano, il nuovo lavoro attende finché non ne rimuovi alcune.",
             "linkLabel": "Cosa continua a funzionare se smetti di pagare"
           },
           {
@@ -3041,12 +3028,17 @@
           {
             "id": "enterprise",
             "question": "Cosa include Enterprise?",
-            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, cioè {{enterpriseFrom}} macchine che lavorano nello stesso momento, con ogni nodo di un cluster contato come una, non {{enterpriseFrom}} server posseduti. Enterprise si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. Il prezzo di listino è {{enterprisePrice}} per licenza all'anno, prima dello sconto volume. I termini sono negoziabili e i carichi di lavoro girano su più macchine. Inclusi: assistenza standard via email e web in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma, e 3 posti nella formazione di gruppo pubblica. Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito."
+            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, che coprono {{enterpriseMachines}} macchine, con ogni nodo di un cluster contato come una. Enterprise si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. Il prezzo di listino è {{enterprisePrice}} per licenza all'anno, prima dello sconto volume. I termini sono negoziabili e i carichi di lavoro girano su più macchine. Inclusi: assistenza standard via email e web in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma, e 3 posti nella formazione di gruppo pubblica. Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito."
           },
           {
             "id": "servers",
             "question": "Rediacc funziona sui miei server, anche offline?",
             "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open source integrato in Linux): server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.). Il server account e licenze di Rediacc può anche girare nella tua sede senza connessione a internet, rinnovato con un file di licenza firmato portato a mano; la riga Validità del file di licenza mostra quanto dura un rinnovo su ogni piano."
+          },
+          {
+            "id": "contact",
+            "question": "Il software contatta Rediacc?",
+            "answer": "Sì, per ottenere e rinnovare le licenze: quando crei, copi, sposti o ripristini un'app, e circa ogni 30 giorni (ogni 7 giorni per una copia). Le app in esecuzione non ne hanno mai bisogno. Puoi anche usare un tuo server degli account, con o senza accesso a internet."
           }
         ]
       },
@@ -3077,7 +3069,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 o più licenze Floating. Da un partner certificato nel tuo Paese, o direttamente da Rediacc.",
+          "description": "40 o più licenze, ognuna per 5 macchine. Da un partner certificato nel tuo Paese, o direttamente da Rediacc.",
           "name": "Enterprise"
         },
         "community": {
@@ -3162,13 +3154,13 @@
           },
           {
             "key": "floatingLicenses",
-            "label": "Licenze Floating",
-            "tooltip": "Quante macchine possono essere attive contemporaneamente. Una macchina conta mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive. Ogni licenza Floating copre una macchina alla volta, e fino a 5 macchine diverse per mese di calendario (UTC). Professional vende da 1 a 5 licenze e Business da 1 a 39."
+            "label": "Licenze",
+            "tooltip": "Quante licenze vende il piano. Ognuna copre fino a 5 macchine nello stesso momento. Professional vende da 1 a 5 licenze e Business da 1 a 39."
           },
           {
             "key": "jobsPerMonth",
             "label": "Setup server al mese",
-            "tooltip": "Quante nuove configurazioni server vengono conteggiate in un mese solare. Creare un server o copiarne uno esistente contano ciascuna come una. Si tratta di una licenza per macchina: ogni configurazione rilascia 1 licenza Floating."
+            "tooltip": "Quante nuove configurazioni server vengono conteggiate in un mese solare. Creare un server o copiarne uno esistente contano ciascuna come una."
           },
           {
             "key": "usersTeams",
@@ -3229,12 +3221,12 @@
             "body": "I backup ospitati da Rediacc non creano nuove copie ma restano ripristinabili e scaricabili per {{days}} giorni, con email di promemoria. I backup nel tuo storage non sono interessati."
           },
           {
-            "title": "I rinnovi continuano per {{days}} giorni.",
-            "body": "Dopo la fine di un piano a pagamento, le macchine oltre il limite del piano Gratuito continuano a rinnovare le loro licenze per {{days}} giorni: il tempo di rimuoverne alcune o di scegliere di nuovo un piano a pagamento."
+            "title": "I rinnovi continuano.",
+            "body": "Ogni macchina continua a rinnovare le sue licenze, anche se ne usi più di quante ne copre il piano gratuito."
           },
           {
-            "title": "Giorno {{day}}: i server in esecuzione continuano a funzionare.",
-            "body": "Da quel momento, un rinnovo oltre il limite del piano Gratuito viene rifiutato. Il server continua a funzionare e può essere riavviato; quando la sua licenza scade (per una copia entro {{copyDays}} giorni), i suoi backup si fermano finché non ha di nuovo una licenza."
+            "title": "Attende solo il nuovo lavoro.",
+            "body": "Se usi più macchine di quante ne copre il piano gratuito, il nuovo lavoro attende sulle macchine in eccesso e, dopo {{overDays}} giorni, su tutte. Ciò che è in esecuzione continua e si può riavviare, e il ripristino dei tuoi dati funziona."
           }
         ],
         "footer": "Solo creare o copiare server richiede un piano attivo.",
@@ -3251,6 +3243,8 @@
         },
         "perLicense": "per licenza",
         "taxDisclaimer": "I prezzi sono in USD e non includono imposte e tasse locali.",
+        "licenseContact": "Il software contatta Rediacc per ottenere e rinnovare le sue licenze: quando crei, copi, sposti o ripristini un'app, e circa ogni 30 giorni (ogni 7 giorni per una copia). Le app in esecuzione non hanno mai bisogno di questo contatto. Puoi anche usare un tuo server degli account, con o senza accesso a internet.",
+        "licenseContactLink": "Cosa viene inviato e quando",
         "vat": {
           "included": "I prezzi includono, a titolo di stima, l’IVA al {{rate}} % per {{country}}. Un’azienda con partita IVA valida può non doverla.",
           "label": "Mostra i prezzi con IVA"
@@ -3284,7 +3278,7 @@
         },
         "price": {
           "label": "Prezzo di listino. Può aggiungersi l'IVA. Il tuo server non è incluso.",
-          "rediacc": "Professional: {{monthly}} al mese o {{annual}} all'anno per licenza, per una macchina alla volta e app fino a {{proSize}} GB. L'Account gratuito accetta app fino a {{freeSize}} GB e non include backup ospitato: esegue i backup sul tuo storage S3, oppure copi le app su un altro dei tuoi server. La Licenza gratuita non include storage per i backup."
+          "rediacc": "Professional: {{monthly}} al mese o {{annual}} all'anno per licenza, che copre {{perLicense}} macchine, e app fino a {{proSize}} GB. L'Account gratuito accetta app fino a {{freeSize}} GB e non include backup ospitato: esegue i backup sul tuo storage S3, oppure copi le app su un altro dei tuoi server. La Licenza gratuita non include storage per i backup."
         },
         "vm": {
           "heading": "Oggi su macchine virtuali?",

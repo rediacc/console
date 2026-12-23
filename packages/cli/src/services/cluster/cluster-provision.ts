@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
 import type { ClusterConfig, ClusterPool } from '../../types/index.js';
-import { assertMachineSlotsAvailable } from '../account/license-preflight.js';
+import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import {
   getCluster,
   materializeClusterMachines,
@@ -299,11 +299,6 @@ export async function createCluster(
   const sshUser =
     options.sshUser ?? (isKvmProvider(cluster.provider) ? kvmVmUser() : DEFAULTS.CLOUD.SSH_USER);
 
-  // Slots are claimed per machine at the first repo issuance, so a cluster whose node count exceeds the ceiling provisions fine and then fails one repo at a time, after the VMs exist. Ask before spending anything.
-  await assertMachineSlotsAvailable({
-    machineCount: cluster.pools.reduce((total, pool) => total + pool.count, 0),
-  });
-
   let members: ResolvedMember[];
   if (isKvmProvider(cluster.provider)) {
     const provisioned = await provisionKvmCluster(clusterName, cluster);
@@ -380,7 +375,7 @@ async function removeClusterMachines(clusterName: string, cluster: ClusterConfig
   for (const pool of cluster.pools) {
     for (let i = 1; i <= pool.count; i++) {
       try {
-        await configService.removeMachine(`${clusterName}-${pool.name}-${i}`);
+        await removeMachineAndPlace(`${clusterName}-${pool.name}-${i}`);
       } catch {
         // Member may not have been materialized (partial create).
       }
@@ -453,8 +448,6 @@ export async function scaleCluster(
 
   // Materialize new member machine records before joining (scale-up), or leave records for the operator to prune after draining (scale-down).
   if (targetCount > currentCount) {
-    // Only the added nodes cost slots; the existing ones already hold theirs.
-    await assertMachineSlotsAvailable({ machineCount: targetCount - currentCount });
     await growPool(clusterName, cluster, pool, targetCount, currentCount);
   }
   await scaleK8sPool(clusterName, pool, targetCount, currentCount, options.debug);
@@ -489,7 +482,7 @@ async function removeClusterMembersAbove(
 ): Promise<void> {
   for (let i = currentCount; i > targetCount; i--) {
     try {
-      await configService.removeMachine(`${clusterName}-${poolName}-${i}`);
+      await removeMachineAndPlace(`${clusterName}-${poolName}-${i}`);
     } catch {
       // Member record may not exist; ignore.
     }

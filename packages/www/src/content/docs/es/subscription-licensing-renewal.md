@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: es
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ Un repositorio con la licencia caducada no bloquea a los demás de la misma máq
 | La suscripción venció, está suspendida o ha pasado su periodo de gracia | Facturación. La renovación se reanuda cuando la suscripción está activa |
 | El certificado de delegación ha caducado o se ha revocado | Renueva el certificado en el servidor on-premise |
 | La máquina ya no coincide y ha pasado la gracia de 40 días | Vuelve a emitir desde la máquina actual |
-| En un plan ofrecido sin coste, la renovación dejaría a la organización por encima de su límite de máquinas, y ya han pasado los 30 días posteriores al fin de su plan de pago (`RENEWAL_OVER_MACHINE_LIMIT`) | Quita una máquina que ya no uses, espera a que una plaza inactiva se libere 5 horas después de su última actividad o elige un plan de pago. En un plan de pago esta renovación nunca se rechaza |
+| La máquina se quitó de la cuenta hace menos de 7 días | Deshaz la retirada en un plazo de 24 horas, o espera: desde el día 7 vuelve a renovar y entonces cuenta |
+
+Una renovación nunca se rechaza por el número de máquinas.
 
 Una renovación rechazada deja intacta la licencia instalada, y la máquina sigue funcionando con ella hasta que caduca definitivamente.
 
@@ -51,5 +53,5 @@ La columna `backups` indica `BLOCKED` con el motivo, y el mismo texto se imprime
 ## Relacionado
 
 - [Qué necesita cada operación](/es/docs/subscription-licensing-operations)
-- [Plazas de máquina y clústeres](/es/docs/subscription-licensing-slots)
+- [Máquinas y clústeres](/es/docs/subscription-licensing-slots)
 - [Cadena de licencias y delegación](/es/docs/license-chain)

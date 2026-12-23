@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: zh
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 3. **共享存储。** 位于外部 Ceph 集群上的数据存储把数据分散在许多磁盘和机器上。同一时间由一台机器持有它，`rdc datastore attach <datastore> --to <machine>` 可把它转移到另一台机器，因此出故障机器的存储可以被接管（`--force` 会隔离未能干净交出存储的持有者）。参见[使用 Ceph 作为共享存储](/zh/docs/setup-datastore#使用-ceph-作为共享存储)。
 4. **集群。** `rdc cluster create` 会构建 Kubernetes（k3s）集群。当卷位于 Ceph 上时，`rdc cluster fork` 和 `rdc cluster migrate` 可把整个运行中的集群复制或迁移到使用同一 Ceph 存储的其他机器上。参见 [Kubernetes](/zh/docs/kubernetes) 和 [Kubernetes 集群](/zh/docs/kubernetes-clusters)。
 
-集群中的每台机器占用一份浮动许可证。参见[机器槽位与集群](/zh/docs/subscription-licensing-slots#集群)。
+每个集群节点计为一台机器。参见[机器与集群](/zh/docs/subscription-licensing-slots#集群)。
 
 ## 本地虚拟机
 

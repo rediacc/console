@@ -38,7 +38,7 @@ for ((i = 1; i <= 30; i++)); do
 done
 
 section "Step 2: Provision the server"
-run_cmd "rdc machine setup $M"
+run_cmd "rdc machine setup $M --yes"
 
 pause 2
 

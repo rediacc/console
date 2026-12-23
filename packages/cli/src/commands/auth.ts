@@ -10,6 +10,7 @@ import {
 } from '../services/account/account-client.js';
 import { readAccountPointer } from '../services/account/account-pointer.js';
 import { assertActiveConfigExists } from '../services/account/active-config-guard.js';
+import type { PlanMachines } from '../services/account/machine-view.js';
 import {
   deleteStoredSubscriptionToken,
   getNamedTokenServerUrl,
@@ -251,10 +252,7 @@ async function loginWithToken(token: string, serverUrl: string): Promise<void> {
         orgName?: string;
         planCode?: string;
         status?: string;
-        activeMachineCount?: number;
-        maxMachines?: number;
-        overLimitCount?: number;
-        monthlyMachines?: { licensedThisMonth: number; limitThisMonth: number };
+        machines?: PlanMachines;
         teamId?: string;
         teamName?: string;
       }>('/account/api/v1/licenses/status', { token, serverUrl }),

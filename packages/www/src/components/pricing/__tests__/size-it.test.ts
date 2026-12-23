@@ -230,9 +230,8 @@ describe('the result', () => {
   const freePro = freeProfessionalFacts();
 
   it('the free option shows for a Professional size free Professional can hold, never for another plan', () => {
-    // 3 machine slots, 3 different machines a month each.
     expect(model.freePro).toEqual({
-      machines: 9,
+      machines: freePro.machines,
       people: freePro.specialUsers,
       size: 100,
       apps: freePro.repositories,
@@ -255,7 +254,7 @@ describe('the result', () => {
     // Education and open-source projects have 10 users.
     expect(shows({ people: 10 })).toBe(true);
     expect(shows({ people: 11 })).toBe(false);
-    expect([shows({ machines: 9 }), shows({ machines: 10 })]).toEqual([true, false]);
+    expect([shows({ machines: 3 }), shows({ machines: 4 })]).toEqual([true, false]);
     expect([shows({ size: 100 }), shows({ size: 101 })]).toEqual([true, false]);
     expect([shows({ apps: 25 }), shows({ apps: 26 })]).toEqual([true, false]);
     // The free account is free already.
@@ -453,7 +452,7 @@ describe('the labels', () => {
 
   it('the slider asks for the machines the visitor runs; the table keeps the plan limit', () => {
     expect(sizeIt.machines.label).toBe('Machines you run');
-    expect(table.rows.machines.label).toBe('Machines active at once');
+    expect(table.rows.machines.label).toBe('Machines');
     // The quote form asks no machines or users again.
     expect(calculator.fields).not.toHaveProperty('licenses');
     expect(calculator.fields).not.toHaveProperty('users');
@@ -462,10 +461,10 @@ describe('the labels', () => {
   it('the page glossary calls a running copy of a repository a server, so no slider says "server"', () => {
     for (const field of SIZE_IT_FIELDS) expect(sizeIt[field].label).not.toMatch(/server/i);
     // What the licenses cover is the line under the price; the helper adds only what it does not say.
-    expect(sizeIt.licenses.one).toContain('up to {{perLicense}} machines a month, one at a time');
-    expect(sizeIt.licenses.many).toContain('{{n}} at once');
-    expect(sizeIt.licenses.free).toContain('{{perSlot}}');
-    expect(sizeIt.machines.helper).toBe('Several machines at once need a license each.');
+    expect(sizeIt.licenses.one).toContain('up to {{perLicense}} machines');
+    expect(sizeIt.licenses.many).toContain('up to {{machines}} machines');
+    expect(sizeIt.licenses.free).toContain('{{freeAccount}}');
+    expect(sizeIt.machines.helper).toBe('A new machine is free for its first {{newDays}} days.');
   });
 
   it('the last stop shows ">195" and "500+", and is read out in words', () => {

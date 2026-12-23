@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: tr
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo kont
 3. **Paylaşılan depolama.** Harici bir Ceph kümesindeki datastore, verisini birçok diske ve makineye yayar. Onu aynı anda tek makine tutar ve `rdc datastore attach <datastore> --to <machine>` onu başka bir makineye taşır; böylece arızalanan bir makinenin depolaması devralınabilir (`--force`, onu temiz biçimde bırakmayan bir tutucuyu devre dışı bırakır). Bkz. [Paylaşılan depolama için Ceph kullanma](/en/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Kümeler.** `rdc cluster create` bir Kubernetes (k3s) kümesi oluşturur. Birimleri Ceph üzerindeyse `rdc cluster fork` ve `rdc cluster migrate`, çalışan bir kümenin tamamını aynı Ceph depolamasındaki başka makinelere kopyalar veya taşır. Bkz. [Kubernetes](/en/docs/kubernetes) ve [Kubernetes kümeleri](/en/docs/kubernetes-clusters).
 
-Bir kümedeki her makine bir yüzer lisans kullanır. Bkz. [Makine Slotları ve Kümeler](/en/docs/subscription-licensing-slots#clusters).
+Her küme düğümü bir makine sayılır. Bkz. [Makineler ve Kümeler](/en/docs/subscription-licensing-slots#clusters).
 
 ## Yerel sanal makineler
 

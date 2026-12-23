@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: it
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ La pagina Activity, su **/account/activity**, elenca ogni sessione attiva con il
 Sotto le sessioni c'è la cronologia degli eventi, con un filtro per tipo, l'origine e l'autore di ogni evento e **View details** per il record completo.
 
 La cronologia ha due ambiti. Personal mostra solo gli eventi del membro. Organization mostra gli eventi di tutti i membri a proprietari e admin, e un selettore di ambito la limita al team corrente o la estende a tutti i team.
+
+`rdc` aggiunge a questa cronologia i suoi comandi sulle macchine. Un evento di questo tipo contiene i nomi della macchina e dell'app, il comando, il suo risultato e, dopo un errore, un testo di errore. Viene conservato per tre mesi. Su [un proprio server degli account](/it/docs/on-premise) vengono conservati quanto gli altri suoi eventi.
 
 ## Impostazioni dell'account
 

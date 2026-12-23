@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: et
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ Teenusenimed toimivad konteinerite vahel edasi. Seejärel suuna domeen uude serv
 | Mis | Pärast lõppu |
 |---|---|
 | Töötavad rakendused | Töötavad edasi ja neid saab taaskäivitada. Vaata [Mida iga toiming vajab](/et/docs/subscription-licensing-operations) |
-| Litsentside uuendused | Jätkuvad 30 päeva masinatel, mis ületavad tasuta paketi piiri |
+| Litsentside uuendused | Jätkuvad masinate arvust olenemata |
 | Majutatud varukoopiad | Uusi ei teki. Taastamine ja allalaadimine toimivad 30 päeva, seejärel varukoopiad kustutatakse. Meeldetuletused tulevad e-postiga |
 | Varukoopiad sinu enda bucket'is | Failid jäävad bucket'isse, kuid neid saab lugeda ainult avatud Rediacci kontoga. Laadi need alla nagu sammus 2, valikuga `--from <store-id>` |
 | Suletud konto | Omanik saab selle 30 päeva jooksul taastada. Seejärel kustutatakse konto ja selle andmed, ka konfiguratsioonisalv |

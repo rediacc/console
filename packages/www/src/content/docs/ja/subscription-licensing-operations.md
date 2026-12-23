@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: ja
-sourceHash: "5df87def49a5710e"
+sourceHash: "ac7a6def364a92ab"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,6 +24,8 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 署名、マシンへの結び付け、リポジトリへの結び付けは、すべてのレベルで強制されます。運用では、時間の範囲だけが緩和されるため、期限切れのライセンスが、リポジトリの実行や停止を妨げることはありません。
 
+プランの上限を超えたマシンでは新しい作業はできませんが、稼働中のものは動き続けます。[マシンとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
+
 ## サブスクリプションが終了した後
 
 稼働中のリポジトリは、動作し続けます。それ以外には、2つのルールが適用されます。
@@ -39,7 +41,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## VMの移動
 
-マシンIDは、ハードウェアの識別子から導出され、プロバイダーがVMを移行すると変わります。ライセンスは、マシンIDが一致しなくなってから40日間は、引き続き受け付けられ、次回の更新で、新しいIDに結び付けられます。一度も支払いをしていない組織の、無料で提供されるプランでは、この猶予は72時間です。リポジトリは、手動の操作なしで動作し続け、この40日間、移動したマシンは、[月ごとの異なるマシンの上限](/ja/docs/subscription-licensing-slots#different-machines-in-a-month)では同じマシンとして数えられます。`rdc machine status <machine> --system --licenses`で確認します。
+マシンIDは、ハードウェアの識別子から導出され、プロバイダーがVMを移行すると変わります。ライセンスは、マシンIDが一致しなくなってから40日間は、引き続き受け付けられ、次回の更新で、新しいIDに結び付けられます。一度も支払いをしていない組織の、無料で提供されるプランでは、この猶予は72時間です。リポジトリは、手動の操作なしで動作し続け、この40日間、移動したマシンは、[マシンの台数](/ja/docs/subscription-licensing-slots)では同じマシンとして数えられます。`rdc machine status <machine> --system --licenses`で確認します。
 
 ## 失敗からの復旧
 

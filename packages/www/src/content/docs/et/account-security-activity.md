@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: et
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ Leht Tegevus aadressil **/account/activity** loetleb iga sisselogitud seansi koo
 Seansside all on sündmuste ajalugu tüübifiltri, iga sündmuse allika ja tegijaga ning nupuga **Vaata üksikasju** kogu kirje nägemiseks.
 
 Ajalool on kaks ulatust. Isiklik näitab ainult liikme enda sündmusi. Organisatsioon näitab omanikele ja administraatoritele kõigi liikmete sündmusi ning ulatuse valija piirab need praeguse meeskonna või kõigi meeskondadega.
+
+`rdc` lisab sellesse ajalukku oma käsud masinates. Selline sündmus sisaldab masina ja rakenduse nime, käsku, selle tulemust ja tõrke järel veateksti. Seda säilitatakse kolm kuud. [Oma kontoserveris](/et/docs/on-premise) säilitatakse neid sama kaua kui serveri muid sündmusi.
 
 ## Konto seaded
 

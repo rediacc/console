@@ -1,13 +1,13 @@
 ---
 title: "구독 및 라이선스"
-description: "요금제, 머신 슬롯, 리포지토리 라이선스가 맞물리는 방식과, CLI에서 라이선스를 확인하고 갱신하는 방법."
+description: "요금제, 머신, 리포지토리 라이선스가 맞물리는 방식과, CLI에서 라이선스를 확인하고 갱신하는 방법."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: ko
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## 두 종류의 한도
 
-- **플로팅 라이선스**는 동시에 활성 상태인 머신을 셉니다. 머신은 서버를 생성, 복사, 이동 또는 복원하거나 라이선스를 갱신하는 동안과 그 후 5시간 동안 슬롯을 쥡니다. 아무것도 바뀌지 않는 라이선스 갱신은 슬롯을 쥐지 않습니다. 2027년 1월 17일부터 라이선스 하나는 역월(UTC) 기준으로 한 달에 최대 5대의 서로 다른 머신을 담당하며, 무료로 제공되는 플랜에서는 머신 슬롯당 3대입니다. [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
+- **라이선스**는 머신을 지원하며, 각각 동시에 최대 5대입니다. 추가한 머신은 처음 7일 동안 무료입니다. [머신과 클러스터](/ko/docs/subscription-licensing-slots)를 참고하세요.
 - **리포지토리 라이선스**는 리포지토리 하나를 머신 하나에서 허가하는 서명된 파일입니다. 요금제 한도와 만료를 담고 있습니다. [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)을 참고하세요.
 
-요금제 한도는 공유 패키지의 표 하나에서 나오며, [요금 페이지](/en/pricing)의 플로팅 라이선스와 팀 칸이 같은 표와 일치하는지는 테스트로 확인합니다. 플로팅 라이선스 하나로 한 번에 머신 한 대를 활성화합니다.
+요금제 한도는 공유 패키지의 표 하나에서 나오며, [요금 페이지](/en/pricing)의 플로팅 라이선스와 팀 칸이 같은 표와 일치하는지는 테스트로 확인합니다.
 
-| 플랜 | 플로팅 라이선스 | 라이선스당 머신 수 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU |
+| 플랜 | 플로팅 라이선스 | 머신 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU |
 |---|---|---|---|---|---|---|---|
-| 무료 라이선스 | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| 무료 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 |
+| 무료 라이선스 | 1 | 개수 제한 없음 | 3 | 0 | 1 | 1 | 16 |
+| 무료 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 라이선스당 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1~{{limit:BUSINESS.floatingMax}} | 라이선스당 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 라이선스당 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 |
 
 Enterprise의 리포지토리 크기와 월별 설정 횟수는 기본값이며, Enterprise 견적에서 늘릴 수 있습니다.
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 환경에 `REDIACC_TOKEN`과 `REDIACC_ACCOUNT_SERVER`를 설정하는 것도 동작합니다. 자동화에 필요한 작업으로 토큰의 범위를 정하세요. 워크스테이션과 서버의 역할 분담은 [CLI와 서버 에이전트](/en/docs/rdc-vs-renet)를 참고하세요.
+
+<a id="license-check"></a>
+
+## 라이선스 확인이 보내는 정보
+
+앱을 만들거나 복사, 이동, 복원할 때 `rdc`가 계정 서버에 라이선스를 요청합니다. 머신은 약 30일마다, 사본은 7일마다 스스로 라이선스를 갱신합니다. 실행 중인 앱에는 이 연결이 전혀 필요하지 않습니다.
+
+| 보내는 정보 | 목적 | 보관 기간 |
+|---|---|---|
+| 머신 코드: 하드웨어 ID, 시스템 ID, 네트워크 카드 주소의 해시 | 라이선스를 머신에 연결하고 머신 수를 계산 | 마지막 사용 후 13개월 |
+| CPU 수 | 플랜의 머신 크기 확인 | 400일 |
+| 앱과 원본 앱의 ID, 원본인지 사본인지, 요청한 크기 | 올바른 라이선스 발급 | 앱 ID는 그 앱의 라이선스 기록이 남아 있는 동안, 나머지는 400일 |
+| 스토리지의 ID | 라이선스를 스토리지에 연결 | 400일 |
+| Kubernetes처럼 암호화된 디스크 하나가 아닌 앱: 스토리지의 유형, 크기, 변경 시각, 접근 권한. 그 밖의 앱: 암호화된 디스크의 ID | 다른 곳에서 쓰이는 라이선스 알아차리기 | 보관하지 않음 |
+| 로그인한 계정 | 누가 요청했는지 확인 | 400일 |
+| 새 작업인지 복원인지, 어떤 앱의 것인지 | 복원은 기다리지 않음 | 보관하지 않음 |
+| `rdc`가 AI 에이전트를 위해 실행되는지 여부 | 머신을 에이전트의 것으로 기록 | 머신 기록과 같은 기간 |
+| 갱신할 때 현재 라이선스 또는 그 날짜 | 갱신을 증명하고 아직 때가 되지 않은 것은 건너뛰기 | 보관하지 않음 |
+| `rdc` 버전 | 너무 오래된 버전 거부 | 보관하지 않음. Free License는 동의와 함께 3년 |
+| Free License에만 해당: 약관 동의 | 증빙 | 3년 |
+
+IP 주소는 라이선스와 함께 저장되지 않습니다. Free License의 경우 키로 계산한 IP 주소 해시를 72시간 보관합니다.
+
+라이선스 요청에는 머신과 앱의 이름이나 파일 내용이 들어 있지 않습니다. 이와 별도로 `rdc`는 조직의 [활동 로그](/ko/docs/account-security-activity)에 머신과 앱의 이름, 명령, 그 결과, 오류 문구를 기록하며, 3개월 동안 보관합니다. [직접 운영하는 계정 서버](/ko/docs/on-premise)를 쓰면 머신은 그 서버와만 통신합니다.
 
 ## 체험과 무료 플랜 대체
 
@@ -78,7 +102,7 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## 관련 문서
 
-- [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)
+- [머신과 클러스터](/en/docs/subscription-licensing-slots)
 - [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)
 - [머신의 라이선스 갱신](/en/docs/subscription-licensing-renewal)
 - [라이선스 체인과 위임](/en/docs/license-chain)

@@ -155,6 +155,10 @@ export const StateSchema = z.object({
       z.object({
         lastSeenAt: z.string().optional(),
         renetVersion: z.string().optional(),
+        /** The code the account server knows this machine by, as of its last license. */
+        machineCode: z.string().optional(),
+        /** Its codes before a reinstall. */
+        earlierCodes: z.array(z.string()).optional(),
       })
     )
     .optional(),
@@ -206,6 +210,9 @@ export const StateSchema = z.object({
 
   networkIds: z.object({ next: z.number().int().optional() }).optional(),
   certCache: z.record(z.string(), AcmeCertCacheSchema).optional(),
+
+  /** The account server whose license contact the operator confirmed, asked at the first machine setup. */
+  licenseContact: z.object({ server: z.string(), confirmedAt: z.string() }).optional(),
 
   /**
    * The Terms of Service acceptance the CLI gave for the anonymous Free License

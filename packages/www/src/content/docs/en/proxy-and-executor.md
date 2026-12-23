@@ -30,7 +30,7 @@ A thin client sends the command's identifier (its path in the CLI contract, for 
 
 The command service is the CLI started as a server with `rdc serve`, in one of two placements:
 
-- **`--mode daemon`** runs on a host the organization controls and enrolls like any CLI (see [Enrollment and sync](/en/docs/config-storage-sync)). SSH never leaves the organization's network, and no Rediacc system sees a secret. It needs `REDIACC_TOKEN` set to an account token with the `proxy:exec` scope, and it listens on `127.0.0.1` unless `--host` says otherwise. A non-loopback address is refused unless `--tls-cert` and `--tls-key` are given, in which case the daemon serves HTTPS, so bearer tokens never cross a network in the clear.
+- **`--mode daemon`** runs on a host the organization controls and enrolls like any CLI (see [Enrollment and sync](/en/docs/config-storage-sync)). SSH never leaves the organization's network, and no Rediacc system sees a secret. It needs `REDIACC_TOKEN` set to an account token with the `proxy:exec` and `audit:write` scopes, made by an owner or admin, and it listens on `127.0.0.1` unless `--host` says otherwise. A non-loopback address is refused unless `--tls-cert` and `--tls-key` are given, in which case the daemon serves HTTPS, so bearer tokens never cross a network in the clear.
 - **`--mode container`** runs in an organization-keyed container hosted per region. It holds no config key and receives only what each command needs.
 
 ## Hosted sessions

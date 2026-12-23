@@ -92,7 +92,7 @@ describe('remarkPlanLimits', () => {
   it('resolves a placeholder to the table number', () => {
     expect(planLimitValue('BUSINESS', 'floatingMax')).toBe('39');
     expect(planLimitValue('PROFESSIONAL', 'floatingMax')).toBe('5');
-    expect(planLimitValue('BUSINESS', 'machinesPerLicence')).toBe('1');
+    expect(planLimitValue('BUSINESS', 'machinesMax')).toBe('195');
   });
 
   it('fails the build on an unknown plan or field', () => {

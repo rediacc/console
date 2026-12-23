@@ -11,7 +11,9 @@ import StructuredData from '../StructuredData.astro';
 import SolutionTemplate from './SolutionTemplate.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import { MACHINES_PER_LICENSE } from '@rediacc/shared/subscription/constants';
 import { pageContentFor } from '../../data/market/page-content';
+import { interpolateTree } from '../../utils/legal-tokens';
 import { PERSONA_PAGES, PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
 import { SITE_URL } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
@@ -34,7 +36,11 @@ if (!config) {
 
 const { t, to } = createTranslator(lang);
 const contentPath = `pages.personaPages.${config.contentKey}`;
-const content = pageContentFor(lang, config.contentKey, to(contentPath as any) as Record<string, any>);
+// {{perLicense}} is the machines a license covers (MACHINES_PER_LICENSE); no text types it.
+const catalog = interpolateTree(to(contentPath as any) as Record<string, any>, {
+  perLicense: new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang).format(MACHINES_PER_LICENSE),
+});
+const content = pageContentFor(lang, config.contentKey, catalog);
 
 // The share tags follow the film: a page that shows its video shares its poster and mp4 (BaseLayout `shareVideo`).
 const shareVideo = config.sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;

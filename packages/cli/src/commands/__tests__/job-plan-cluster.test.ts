@@ -12,6 +12,10 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -92,9 +96,6 @@ vi.mock('../../services/renet/machine-bootstrap.js', () => ({
 }));
 vi.mock('../../services/config/network-id-discovery.js', () => ({
   targetFloor: vi.fn().mockResolvedValue(0),
-}));
-vi.mock('../../services/account/license-preflight.js', () => ({
-  assertMachineSlotsAvailable: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../services/core/audit.js', () => ({ auditService: { recordOperation: cfg.audit } }));
 vi.mock('../../services/executor/executor-factory.js', () => ({

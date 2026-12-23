@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: onprem-mcp-mount
     ref: private/account/src/routes/on-premise-index.ts#createOnPremiseRoutes
-    hash: 732bdaa8403e
+    hash: 5c799bdc9789
   - id: onprem-webauthn
     ref: private/account/src/entry/on-premise-env.ts#resolveOnPremiseWebauthn
     hash: '4ed0cd199a6f'
@@ -107,7 +107,7 @@ Changing the domain later makes existing passkeys unusable. Members sign in to c
 
 The server also hosts the [remote MCP endpoint](/en/docs/ai-agents-mcp-remote) under `/mcp`, so an agent connects to `/mcp/g/<grantId>` on the server's own domain instead of a `mcp.<region>.rediacc.cloud` address. The same handler runs here as in the cloud, over the server's own database, with the same limits of 60 calls per minute and 5 calls in flight per grant.
 
-Tool calls run on a daemon the organization controls, started with `rdc serve --mode daemon` and `REDIACC_TOKEN` set to a token with the `proxy:exec` scope (see [Proxy & Executor](/en/docs/proxy-and-executor)). The server reaches it through its `EXECUTOR_URL` setting, or through an executor URL stored on the organization when an install serves several. The URL must be HTTPS, or HTTP to a loopback address only, and a stored CA certificate pins the daemon's certificate. An organization with no usable daemon gets `EXECUTOR_NOT_MAPPED` or `EXECUTOR_ENDPOINT_REFUSED` instead of another organization's daemon.
+Tool calls run on a daemon the organization controls, started with `rdc serve --mode daemon` and `REDIACC_TOKEN` set to a token with the `proxy:exec` and `audit:write` scopes, made by an owner or admin (see [Proxy & Executor](/en/docs/proxy-and-executor)). The server reaches it through its `EXECUTOR_URL` setting, or through an executor URL stored on the organization when an install serves several. The URL must be HTTPS, or HTTP to a loopback address only, and a stored CA certificate pins the daemon's certificate. An organization with no usable daemon gets `EXECUTOR_NOT_MAPPED` or `EXECUTOR_ENDPOINT_REFUSED` instead of another organization's daemon. A license a command needs is issued in the name of the person who called it.
 
 Differences from the cloud:
 

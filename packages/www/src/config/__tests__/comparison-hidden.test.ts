@@ -88,7 +88,10 @@ describe('pages with a comparison table', () => {
           expect(references?.items[ref - 1]?.url, `${lang} ${row.name}`).toMatch(/^https:/);
         expect(row.refs?.at(-1)).toBe(0);
       });
-      expect(JSON.stringify([comparison, references]), lang).not.toMatch(/\{\{|market\./);
+      // PersonaPage.astro fills {{perLicense}}, the one figure of the license rule, before it asks for the content.
+      expect(JSON.stringify([comparison, references]), lang).not.toMatch(
+        /\{\{(?!perLicense\}\})|market\./
+      );
     }
   });
 

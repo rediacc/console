@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: es
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ La página Activity, en **/account/activity**, lista todas las sesiones iniciada
 Debajo de las sesiones está el historial de eventos, con un filtro por tipo, el origen y el autor de cada evento y **View details** para ver el registro completo.
 
 El historial tiene dos ámbitos. Personal muestra solo los eventos del propio miembro. Organization muestra los eventos de todos los miembros a propietarios y administradores, y un selector de ámbito lo limita al equipo actual o lo amplía a todos los equipos.
+
+`rdc` añade a este historial sus comandos en las máquinas. Cada evento contiene los nombres de la máquina y la app, el comando, su resultado y, si falla, un texto de error. Se conserva tres meses. En [un servidor de cuentas propio](/es/docs/on-premise) se conservan tanto tiempo como sus demás eventos.
 
 ## Ajustes de la cuenta
 

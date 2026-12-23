@@ -1,13 +1,13 @@
 ---
 title: Portal-Inventar
-description: Die Inventar-Startseite mit der Nutzungsleiste für Backup-Speicher, Maschinenplätze und KI-Guthaben und einer Statuskarte pro Maschine.
+description: Die Inventar-Startseite mit der Nutzungsleiste für Backup-Speicher, Maschinen und KI-Guthaben und einer Statuskarte pro Maschine.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: de
-sourceHash: "73778dfdcc7a63a1"
+sourceHash: "a7724d3e8b454838"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,7 +20,7 @@ Das Inventar ist die Startseite des Portals unter **/account/dashboard**. Es bea
 Die Leiste über den Karten enthält drei Kacheln in dieser Reihenfolge:
 
 - **Backup-Speicher** zeigt den belegten Backup-Speicherplatz im Verhältnis zum Kontingent des Plans. Melden Maschinen in den letzten 24 Stunden fehlgeschlagene Backups, ergänzt die Kachel die Anzahl und wie viele Maschinen geantwortet haben.
-- **Maschinenplätze** zeigt die belegten Plätze im Verhältnis zur Gesamtzahl des Abonnements. Eine Maschine belegt einen Platz, während auf ihr eine Lizenz ausgestellt oder erneuert wird, und noch 5 Stunden danach. Eine zweite Zeile zählt die verschiedenen Maschinen in diesem Monat (UTC) gegen das Monatslimit und wird kurz davor gelb.
+- **Maschinen** zeigt die genutzten Maschinen im Verhältnis zur Zahl des Tarifs und wie viele davon neu sind.
 - **KI-Guthaben** zeigt das verbleibende Guthaben oder `Mit eigenem Anbieter`, wenn die Organisation einen eigenen Modellanbieter nutzt.
 
 Jede Kachel füllt sich, sobald ihre Antwort eintrifft, sodass eine langsame Antwort die anderen nie blockiert.

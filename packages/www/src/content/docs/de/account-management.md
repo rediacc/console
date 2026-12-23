@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: de
-sourceHash: "5587de381f4c51b2"
+sourceHash: "0bdbbdb107da03a9"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -23,15 +23,15 @@ Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Ad
 
 ## Plangrenzen
 
-Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Floating-Lizenz aktiviert jeweils eine Maschine. Wie eine Maschine gezählt wird, steht unter [Maschinen-Slots und Cluster](/de/docs/subscription-licensing-slots).
+Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Lizenz deckt bis zu 5 Maschinen ab. Wie eine Maschine gezählt wird, steht unter [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
 
-| Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
+| Plan | Floating-Lizenzen | Maschinen | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
 |---|---|---|---|---|---|---|---|
-| Kostenlose Lizenz | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Kostenlos | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 bis {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 bis {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ohne Limit | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | ab {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ohne Limit | Ohne Limit | Ohne Limit |
+| Kostenlose Lizenz | 1 | Beliebig viele | 3 | 0 | 1 | 1 | 16 |
+| Kostenlos | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 bis {{limit:PROFESSIONAL.floatingMax}} | 5 pro Lizenz | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 bis {{limit:BUSINESS.floatingMax}} | 5 pro Lizenz | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ohne Limit | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | ab {{limit:ENTERPRISE.floatingMin}} | 5 pro Lizenz | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ohne Limit | Ohne Limit | Ohne Limit |
 
 Repository-Größe und Setups pro Monat sind bei Enterprise Standardwerte, die ein Enterprise-Angebot erhöhen kann.
 

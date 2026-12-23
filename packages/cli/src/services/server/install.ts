@@ -339,7 +339,7 @@ export class ServerInstall {
       }
       if (this.renetMissing) {
         const offline = this.opts.offline ? ['--offline'] : [];
-        await rdcMust(this.deps, ['machine', 'setup', this.plan.machine, ...offline]);
+        await rdcMust(this.deps, ['machine', 'setup', this.plan.machine, '--yes', ...offline]);
       }
     },
     ai: async () => {

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: pt
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ Um repositório caducado não bloqueia os outros na mesma máquina.
 | A subscrição caducou, está suspensa ou passou o seu período de tolerância | Faturação. A renovação retoma quando a subscrição fica ativa |
 | O certificado de delegação expirou ou foi revogado | Renove o certificado no servidor on-premise |
 | A máquina já não coincide e a tolerância de 40 dias passou | Volte a emitir a partir da máquina atual |
-| Num plano disponibilizado sem custos, a renovação colocaria a organização acima do seu limite de máquinas, e já passaram os 30 dias após o fim do seu plano pago (`RENEWAL_OVER_MACHINE_LIMIT`) | Remova uma máquina que já não utiliza, aguarde que um slot inativo fique livre 5 horas após a sua última atividade, ou escolha um plano pago. Num plano pago, esta renovação nunca é recusada |
+| A máquina foi removida da conta há menos de 7 dias | Anule a remoção no prazo de 24 horas, ou espere: a partir do dia 7 volta a renovar e então conta |
+
+Uma renovação nunca é recusada por causa do número de máquinas.
 
 Uma renovação recusada deixa a licença instalada intacta, e a máquina continua a funcionar com ela até esta expirar em definitivo.
 
@@ -51,5 +53,5 @@ A coluna `backups` mostra `BLOCKED` com o motivo, e o mesmo texto é impresso po
 ## Relacionado
 
 - [O que cada operação precisa](/pt/docs/subscription-licensing-operations)
-- [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots)
+- [Máquinas e clusters](/pt/docs/subscription-licensing-slots)
 - [Cadeia de Licenças e Delegação](/pt/docs/license-chain)

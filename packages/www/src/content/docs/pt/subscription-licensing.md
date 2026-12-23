@@ -1,13 +1,13 @@
 ---
 title: "Subscrição e Licenciamento"
-description: "Como os planos, os slots de máquina e as licenças de repositório se encaixam, e como verificar e atualizar o licenciamento a partir da CLI."
+description: "Como os planos, as máquinas e as licenças de repositório se encaixam, e como verificar e atualizar o licenciamento a partir da CLI."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: pt
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ O licenciamento decide quantas máquinas uma subscrição abrange e se um reposi
 
 ## Dois tipos de limite
 
-- **As licenças flutuantes** contam as máquinas ativas em simultâneo. Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova uma licença, e durante as 5 horas seguintes; uma atualização de licença que não altera nada não detém nenhum. A partir de 17 de janeiro de 2027, cada licença abrange até 5 máquinas diferentes num mês civil (UTC); num plano disponibilizado sem custos, o valor é de 3 por slot de máquina. Consulte [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots).
+- **As licenças** cobrem máquinas: até 5 ao mesmo tempo cada uma. Uma máquina que acrescenta é gratuita nos primeiros 7 dias. Consulte [Máquinas e clusters](/pt/docs/subscription-licensing-slots).
 - **As licenças de repositório** são ficheiros assinados que autorizam um repositório numa máquina. Trazem os limites do plano e uma expiração. Consulte [O que cada operação precisa](/pt/docs/subscription-licensing-operations).
 
-Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste garante que as células de licenças flutuantes e de equipas da [página de preços](/pt/pricing) coincidem com essa mesma tabela. Cada licença flutuante ativa uma máquina de cada vez.
+Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste garante que as células de licenças flutuantes e de equipas da [página de preços](/pt/pricing) coincidem com essa mesma tabela.
 
-| Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina |
+| Plano | Licenças flutuantes | Máquinas | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina |
 |---|---|---|---|---|---|---|---|
-| Licença gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sem limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sem limite | Sem limite | Sem limite |
+| Licença gratuita | 1 | Qualquer número | 3 | 0 | 1 | 1 | 16 |
+| Gratuito | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 5 por licença | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 a {{limit:BUSINESS.floatingMax}} | 5 por licença | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sem limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 5 por licença | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sem limite | Sem limite | Sem limite |
 
 O tamanho do repositório e as configurações por mês do Enterprise são valores predefinidos que um orçamento Enterprise pode aumentar.
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Definir `REDIACC_TOKEN` e `REDIACC_ACCOUNT_SERVER` no ambiente também funciona. Dê ao token o âmbito das operações de que a automação precisa. Consulte [A CLI e o agente do servidor](/pt/docs/rdc-vs-renet) para a divisão entre estação de trabalho e servidor.
+
+<a id="license-check"></a>
+
+## O que a verificação da licença envia
+
+O `rdc` pede uma licença ao servidor de contas quando uma aplicação é criada, copiada, movida ou restaurada. A máquina renova-a por si, aproximadamente a cada 30 dias, ou a cada 7 dias para uma cópia. As aplicações em execução nunca precisam deste contacto.
+
+| Enviado | Finalidade | Conservado |
+|---|---|---|
+| Um código da máquina: um hash do ID de hardware, do ID do sistema e dos endereços das placas de rede | Associar a licença à máquina e contar máquinas | 13 meses após a última utilização |
+| O número de CPUs | Verificar o tamanho de máquina do plano | 400 dias |
+| Os IDs da aplicação e do seu original, se é um original ou uma cópia, e o tamanho pedido | Emitir a licença certa | Os IDs da aplicação enquanto existir o histórico de licenças da aplicação, o resto 400 dias |
+| O ID do armazenamento | Associar-lhe a licença | 400 dias |
+| Em aplicações que não são um único disco encriptado, como o Kubernetes: o tipo, o tamanho, a hora de alteração e os direitos de acesso do armazenamento. Nas restantes, o ID do disco encriptado | Detetar uma licença usada noutro local | Não conservado |
+| A conta com sessão iniciada | Saber quem a pediu | 400 dias |
+| Se o trabalho é novo ou um restauro, e de que aplicação | Um restauro nunca espera | Não conservado |
+| Se o `rdc` está a ser executado para um agente de IA | A máquina fica registada como sendo do agente | Enquanto existir a máquina |
+| Numa renovação, a licença atual ou as suas datas | Comprovar a renovação e ignorar o que ainda não está na altura | Não conservado |
+| A versão do `rdc` | Recusar versões demasiado antigas | Não conservado. Com uma Free License, 3 anos juntamente com a aceitação |
+| Apenas para uma Free License, a aceitação dos Termos | Prova | 3 anos |
+
+O endereço IP não é guardado com uma licença. Para uma Free License, é conservado durante 72 horas um hash dele calculado com uma chave.
+
+Um pedido de licença não contém os nomes de máquinas e aplicações nem o conteúdo dos ficheiros. Em separado, o `rdc` escreve o [registo de atividade](/pt/docs/account-security-activity) da sua organização: os nomes da máquina e da aplicação, o comando, o seu resultado e um texto de erro, conservados durante três meses. Com [o seu próprio servidor de contas](/pt/docs/on-premise), as máquinas só falam com esse servidor.
 
 ## Teste e o recurso ao plano Gratuito
 
@@ -78,7 +102,7 @@ O separador Trials das definições da conta (**/account/eval-licenses**) lista 
 
 ## Relacionado
 
-- [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots)
+- [Máquinas e clusters](/pt/docs/subscription-licensing-slots)
 - [O que cada operação precisa](/pt/docs/subscription-licensing-operations)
 - [Renovação de licenças nas máquinas](/pt/docs/subscription-licensing-renewal)
 - [Cadeia de Licenças e Delegação](/pt/docs/license-chain)

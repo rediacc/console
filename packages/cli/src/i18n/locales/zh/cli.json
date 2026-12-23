@@ -1181,7 +1181,6 @@
         "renetRsync": "内置rsync",
         "renetVersion": "版本",
         "sshKey": "SSH密钥",
-        "subscriptionMachineSlots": "机器槽位",
         "subscriptionRepoLicenses": "仓库许可证",
         "subscriptionStatus": "状态",
         "subscriptionToken": "访问令牌",
@@ -1189,7 +1188,9 @@
         "rsync": "rsync",
         "vscode": "Visual Studio Code",
         "remoteSsh": "Remote-SSH 扩展",
-        "opensshClient": "OpenSSH 客户端"
+        "opensshClient": "OpenSSH 客户端",
+        "subscriptionMachines": "机器",
+        "machinesValue": "{{counted}} / {{covered}}，新机器 {{new}} 台"
       },
       "description": "对 CLI 环境运行诊断检查：Node.js 版本、Rediacc 服务器代理二进制文件是否可用、配置文件是否有效、SSH 密钥状态以及网络连通性。输出带有通过/失败标识的结构化健康报告。",
       "descriptionShort": "诊断 CLI 环境以及与服务器代理的集成",
@@ -1361,7 +1362,6 @@
         "descriptionShort": "销毁云上预配的机器，并从配置中移除",
         "completed": "机器 {{name}} 已销毁并从配置中移除",
         "confirm": "这将永久销毁机器 \"{{name}}\" 及其所有数据。是否继续？",
-        "deactivateFailed": "无法释放 {{name}} 在账户中的激活名额：{{reason}}。名额会在该机器上最后一次签发或续期许可证 {{slotHoldHours}} 小时后自动释放。",
         "description": "销毁云配置的机器并从配置中移除",
         "destroyFailed": "{{name}} 的基础设施销毁失败：{{error}}。继续移除配置 (--force)。",
         "destroying": "正在销毁 {{name}}...",
@@ -1595,7 +1595,11 @@
         "placementConflictNext": "请先迁移或删除这些仓库，或强制执行移除。",
         "strategiesBound": "无法移除机器 \"{{name}}\"：仍有 {{count}} 个备份策略绑定引用它：{{strategies}}。",
         "strategiesBoundNext": "请先解除这些策略的绑定，或强制移除。",
-        "success": "已移除机器 \"{{name}}\""
+        "success": "已移除机器 \"{{name}}\"",
+        "placeNote": "它在套餐中的名额立即释放，其上运行的内容继续运行。如果 {{days}} 天后仍在使用，它会自动恢复并重新计数。您可以在 {{hours}} 小时内撤销。",
+        "placeFreed": "{{name}} 不再计入您的套餐。可在 {{undo}} 之前撤销：{{command}}",
+        "placeNeedsAdmin": "{{name}} 仍计入您的套餐：只有所有者或管理员可以在那里移除它：{{url}}",
+        "placeKept": "{{name}} 仍计入您的套餐（{{reason}}）。请在那里移除：{{url}}"
       },
       "restartServices": {
         "completed": "'{{machine}}' 上的 renet 守护进程已在使用已安装的二进制文件。",
@@ -1627,7 +1631,11 @@
         "failed": "机器 \"{{machine}}\" 设置失败：{{error}}",
         "noConvergeOption": "不重启仍使用旧运行时布局的仓库守护进程（等同于 REDIACC_SKIP_RUNTIME_CONVERGE=1）",
         "starting": "正在设置机器 \"{{machine}}\"...",
-        "offlineOption": "隔离网络（air-gapped）设置：不调用包管理器；机器上必须已具备 docker、其 compose 插件和必要的基础工具"
+        "offlineOption": "隔离网络（air-gapped）设置：不调用包管理器；机器上必须已具备 docker、其 compose 插件和必要的基础工具",
+        "contactNotice": "这台机器将联系 {{server}} 以获取和续期许可证。它会发送机器代码、CPU 数量和应用 ID，大约每 30 天一次，副本每 7 天一次。正在运行的应用不需要此联系。详情：{{url}}。",
+        "contactQuestion": "要继续吗？",
+        "contactNeedsYes": "未更改任何内容。若要不经询问继续，请添加 --yes。",
+        "contactDeclined": "机器上未更改任何内容。"
       },
       "status": {
         "ambiguous": "已注册多台机器（{{machines}}）；请指明要显示的那一台。",
@@ -3234,10 +3242,10 @@
     "subscription": {
       "activation": {
         "status": {
-          "activations": "  激活数：{{active}}/{{max}}",
-          "active": "  激活：已激活（最后活跃 {{lastSeenAt}}）",
-          "header": "\n机器激活（{{machineName}}）",
-          "inactive": "  激活：机器当前在账户状态中未激活",
+          "activations": "  套餐中的机器：{{active}} / {{max}}",
+          "active": "  在您的套餐中（最近出现 {{lastSeenAt}}）",
+          "header": "\n机器（{{machineName}}）",
+          "inactive": "  不在您的套餐中",
           "machineId": "  机器 ID：{{machineId}}",
           "unavailable": "  激活：无法查询账户状态"
         }
@@ -3600,8 +3608,7 @@
         "tokenConflict": "--token 和 --token-env 不能同时使用。",
         "tokenOnArgv": "API 令牌不能通过命令行传入（会留在 shell 历史和进程列表中）。请使用 `--token -` 并通过 stdin 传入令牌，或使用 `--token-env <var>`。",
         "expired": "授权已超时。请重试。",
-        "machines": "机器: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} 台机器超出了机器限额：新建服务器、复制、迁移和恢复将等待，直到有名额空出或添加许可证。",
+        "machines": "机器：{{counted}} / {{covered}}，新机器 {{new}} 台",
         "noSession": "账户服务器没有为免浏览器登录返回会话。",
         "noSubscription": "该账户没有可用于签发 CLI 令牌的订阅。",
         "orgChosen": "此账户有多个组织：使用第一个拥有有效订阅的组织“{{org}}”。",
@@ -3660,18 +3667,15 @@
         "business": "Business",
         "enterprise": "Enterprise"
       },
-      "description": "显示套餐、其机器名额和仓库许可证，用 refresh 重新签发许可证，并注销已不存在的仓库的许可证。",
+      "description": "显示套餐、其机器和仓库许可证，用 refresh 重新签发许可证，并停用已不存在的仓库的许可证。",
       "status": {
         "description": "显示订阅状态以及某台机器的许可证状态。",
         "descriptionShort": "显示订阅信息以及机器的许可证状态",
         "issuanceLimitReached": "当前 UTC 自然月的仓库许可证签发额度已用尽。",
         "issuanceUsageHigh80": "每月仓库许可证签发量已超过当前 UTC 限额的 80%。",
         "issuanceUsageHigh95": "每月仓库许可证签发量已超过当前 UTC 限额的 95%。",
-        "overLimitSummary": "  {{count}} 台机器超出了机器限额。它们的许可证会继续续期，备份也会继续；在有名额空出或添加许可证之前，新建服务器、复制、迁移和恢复都会被拒绝。",
         "parseFailed": "  无法解析许可证文件",
         "remote": "\n远程订阅:",
-        "remoteMachineActivations": "  机器激活: {{active}}/{{max}}",
-        "remoteMonthlyMachines": "  本月不同机器数 (UTC): {{used}}/{{max}}",
         "remotePlan": "  计划: {{plan}}",
         "remoteRepoLicenseIssuances": "  浮动许可证请求: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  仓库许可证: 已跟踪 {{totalTrackedRepos}}，有效 {{validCount}}，建议刷新 {{refreshRecommendedCount}}，彻底过期 {{hardExpiredCount}}",
@@ -3695,12 +3699,12 @@
         "noLiveLicences": "  此配置中的仓库还没有许可证。",
         "optionAll": "同时列出已删除仓库和不在此配置中的仓库的许可证",
         "othersHeader": "  已删除和未知的许可证:",
-        "overLimitCell": "超出上限",
         "refreshHint": "刷新请用:rdc plan refresh",
         "retireHint": "列出待退还的已彻底过期许可证:rdc plan retire --expired (--apply 执行退还)",
         "whereAbsent": "不在此配置中",
         "whereDeleted": "已删除",
-        "whereGone": "已不在 {{machine}} 上"
+        "whereGone": "已不在 {{machine}} 上",
+        "machines": "  机器：{{counted}} / {{covered}}，新机器 {{new}} 台"
       },
       "refresh": {
         "description": "从账户服务器刷新许可证。",
@@ -3811,6 +3815,37 @@
         "description": "打开门户的订阅页面，组织所有者在此选择套餐、浮动许可和期限。套餐立即生效，随后会开具发票，通过银行转账支付。",
         "optionNoOpen": "只输出链接，不打开浏览器",
         "message": "请在 {{url}} 升级。套餐立即生效；发票随后开具，14 天内到期。"
+      },
+      "machines": {
+        "descriptionShort": "查看和更改套餐覆盖的机器",
+        "description": "显示套餐覆盖的机器，移除机器，撤销移除，并选择哪台机器算作超出的机器。",
+        "argMachine": "机器名称、其在门户中的标签，或其代码的至少前 8 个字符",
+        "colCode": "代码",
+        "notFound": "您的套餐中没有机器“{{machine}}”。查看列表：rdc plan machines list",
+        "ambiguous": "“{{machine}}”匹配多台机器。请输入更多代码字符，代码见：rdc plan machines list",
+        "removeConfirm": "要从您的套餐中移除 {{name}} 吗？",
+        "stateNew": "{{until}} 之前为新机器",
+        "stateCovered": "已覆盖",
+        "stateExtra": "自 {{since}} 起超出套餐",
+        "stateRemoved": "已于 {{removed}} 移除，可从 {{from}} 起恢复",
+        "stateLapsed": "自 {{since}} 起未使用",
+        "list": {
+          "descriptionShort": "列出套餐中的机器",
+          "description": "列出套餐中的机器：哪些是新的、已覆盖、超出套餐或已移除。"
+        },
+        "remove": {
+          "descriptionShort": "从套餐中移除机器",
+          "description": "从套餐中移除一台机器。名额立即释放，其上运行的内容继续运行。该机器保留在您的设置中。所有者或管理员可以移除任何机器；添加机器的人可在其仍为新机器时归还。"
+        },
+        "undo": {
+          "descriptionShort": "撤销机器的移除",
+          "description": "撤销机器的移除。只能在移除后的短时间内进行；列表会显示截止时间。"
+        },
+        "extra": {
+          "descriptionShort": "选择哪台机器算作超出的机器",
+          "description": "在您运行的机器多于套餐覆盖数量时，选择哪台机器算作超出的机器。新工作在那里等待。如不选择，最后添加的机器算作超出的机器。",
+          "optionOff": "取消选择"
+        }
       }
     },
     "notices": {
@@ -4315,11 +4350,9 @@
     "invalidKey": "无效的密钥。有效的密钥：{{keys}}",
     "invalidOutputFormat": "输出格式 \"{{value}}\" 无效。允许的值：{{allowed}}",
     "license": {
-      "machineSlotLimit": "此次部署还需要 {{needed}} 个机器名额，而订阅仅剩 {{free}} 个空闲名额（已使用 {{active}} / {{max}}）。名额会在该机器上最后一次签发或续期许可证 {{slotHoldHours}} 小时后自动释放，或在机器被移除时立即释放。可添加许可证或升级套餐，或联系销售洽谈 Enterprise 或合作伙伴的机器限额。",
-      "nothingProvisioned": "未创建任何资源：仓库未被创建。",
       "backupStoreMismatch": "已拒绝：{{machine}} 上的仓库 \"{{repo}}\" 持有 {{installed}} 签发的许可证，因此该备份命令会使用那个账户的备份存储，而不是配置 \"{{config}}\" 的账户服务器 {{expected}} 的存储。请改用账户服务器为 {{installed}} 的配置运行。",
       "backupStoreUnreadable": "已拒绝：无法读取 {{machine}} 上仓库 \"{{repo}}\" 已安装的许可证，因此不清楚该备份命令会使用哪个账户的备份存储。请检查 {{machine}} 上的免密码 sudo 是否可用，然后重试。",
-      "partialPlacement": "部署中途停止：已完成 {{placed}} 台机器（{{placedNames}}），{{remaining}} 台从未启动（{{remainingNames}}）。没有执行任何回滚，因此已完成的机器保留其仓库和名额。请释放名额或提高限制，然后重新运行：{{command}}",
+      "partialPlacement": "部署中途停止：{{placed}} 台机器已完成（{{placedNames}}），{{remaining}} 台尚未开始（{{remainingNames}}）。没有回滚任何内容，因此已完成的机器保留其仓库。请先解决上述原因，然后重新运行：{{command}}",
       "preflightTokenNotReady": "订阅令牌尚未就绪。请运行：rdc auth login。已跳过部署到 {{machine}}。",
       "recoveryFailedNoKnownRepos": "在 {{machine}} 上发现了仓库，但本地配置中未追踪任何仓库。请运行 `rdc repo list` 列出已追踪的仓库，然后重试。",
       "foreignOriginSkipped": "已跳过：由 {{licenseOrigin}} 签发，而非此配置的账户服务器 {{configOrigin}}（--adopt-origin 可迁移）",
@@ -4329,7 +4362,11 @@
       "orgMismatchGuidance": "请使用最先为此仓库授权的组织。带有来自该组织的转移信息的付费许可证，会把仓库移到付费组织。然后运行：rdc plan refresh",
       "clockRollback": "机器时钟早于其许可证上次被看到的时间，因此许可证被拒绝。请校正时钟（检查 NTP）。然后运行：rdc plan refresh",
       "clockRollbackGuidance": "请校正机器时钟（检查 NTP）。然后运行：rdc plan refresh",
-      "freeGraceShort": "{{machine}} 上的免费许可证已超过 {{hours}} 小时没有联系服务器，这是从未付费的免费组织的宽限期。运行：rdc plan refresh -m {{machine}}"
+      "freeGraceShort": "{{machine}} 上的免费许可证已超过 {{hours}} 小时没有联系服务器，这是从未付费的免费组织的宽限期。运行：rdc plan refresh -m {{machine}}",
+      "newMachinesReached": "您已有 {{count}} 台新机器，这是您的套餐同时允许的上限。请移除一台，或等到 {{from}}，届时最早的一台满 {{days}} 天。通过订单可以增加数量：{{url}}。恢复您自己的数据在此仍然可用。未创建任何内容。",
+      "machineOverPlan": "{{name}} 超出您的套餐：您运行着 {{counted}} 台机器，套餐覆盖 {{covered}} 台。新工作在此等待。请移除一台机器、选择另一台作为超出的机器，或添加许可证：{{url}}。正在运行的一切继续运行。",
+      "accountOverPlan": "自 {{from}} 起，新工作在所有机器上等待：您运行着 {{counted}} 台机器，套餐覆盖 {{covered}} 台。请移除一台机器或添加许可证：{{url}}。正在运行的一切继续运行，您也可以恢复自己的数据。",
+      "machineRemoved": "{{name}} 已于 {{removed}} 移除。所有者或管理员可在 {{undo}} 之前撤销。否则可从 {{from}} 起重新添加。"
     },
     "freeLicense": {
       "offerPrompt": "此命令需要许可证，但尚未登录。要登录，还是使用免费许可证继续？",
@@ -4411,7 +4448,7 @@
       "noPrivateKey": "团队 '{{team}}' 没有配置 SSH 私钥"
     },
     "subscription": {
-      "activationFailed": "机器激活失败。请确保您的订阅处于活动状态且机器插槽可用。",
+      "activationFailed": "许可证签发失败。请检查您的订阅是否有效。",
       "notLoggedIn": "未登录。手动操作请运行 `rdc auth login`。自动化场景请运行 `rdc auth login --token -`（令牌通过 stdin），或设置 `REDIACC_TOKEN`。",
       "tokenRequired": "需要订阅令牌。请设置环境变量 REDIACC_TOKEN，或在终端中运行 `rdc auth login`。",
       "tokenWarning": "未找到订阅令牌。需要许可证的命令 (repo create、repo fork) 将失败。请设置环境变量 REDIACC_TOKEN 或在终端中运行 `rdc auth login`。",
@@ -4439,8 +4476,6 @@
       "boundElsewhereTransferHint": "请在账户门户中申请转移：当前所有者批准后，该仓库即归属此组织。",
       "lineageMismatchHint": "分叉的许可证由持有其源仓库的组织签发。请在该组织为分叉取得许可证，或在此组织中创建新仓库。",
       "freeLimitsSuspendedHint": "Rediacc 审核该账户期间，此组织的免费限额已暂停。运行中的系统照常工作。请联系支持团队，或在门户的订阅页面选择付费套餐。",
-      "renewalOverMachineLimitHint": "在免费提供的套餐中，许可证只在机器限额内续期，付费套餐结束后的 {{softLandingDays}} 天内除外。请移除不再使用的机器，等待空闲名额在其最后一次许可证活动 {{slotHoldHours}} 小时后释放，或在门户的订阅页面选择付费套餐。",
-      "monthlyMachineLimit": "此许可证在本自然月（UTC）内已覆盖 {{used}} 台不同的机器，已达其可覆盖的上限（{{max}}）。为本月尚未计入的机器签发许可证会被拒绝；续期、备份以及在已计入机器上的工作会继续。计数在每月 1 日（UTC）重新开始，也可以在门户的订阅页面添加许可证：{{url}}",
       "licenseSupersededHint": "此仓库的较新许可证已签发给另一台机器，因此这份副本不再续期。如果仓库应在此运行，请通过 CLI 在这台机器上重新签发其许可证。"
     },
     "sync": {
@@ -4910,8 +4945,9 @@
     "licenseSignatureRefreshFailed": "renet 更新后，{{count}} 个仓库许可证签名无效。请运行：rdc plan refresh -m <machine>",
     "licenseIdentityRefreshFailed": "{{machine}} 上的操作已成功，但随后刷新许可证标识失败：{{reason}}。如需修复，请运行：rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}} 上 {{repo}} 的许可证保持不变：它由 {{licenseOrigin}} 签发，而此配置的账户服务器是 {{configOrigin}}。从这里覆盖会破坏其续期链。要把该机器的许可证迁移到 {{configOrigin}}，请运行：rdc plan refresh -m {{machine}} --adopt-origin",
-    "machinesOverLimitNotice": "已超出套餐的机器限额：{{max}} 台中有 {{active}} 台机器处于活动状态。正在运行的服务器及其备份不受影响。在有名额空出（机器最后一次活动 {{slotHoldHours}} 小时后）或您添加许可证之前，新建服务器、复制、迁移和恢复都会被拒绝：{{url}}",
-    "secretNameSkipped": "密钥 {{name}} 不是有效的环境变量名，会话将在没有它的情况下启动。"
+    "secretNameSkipped": "密钥 {{name}} 不是有效的环境变量名，会话将在没有它的情况下启动。",
+    "machinesOverPlan": "您运行着 {{counted}} 台机器，套餐覆盖 {{covered}} 台。正在运行的一切继续运行。新工作在超出的机器上等待。请移除一台机器或添加许可证：{{url}}",
+    "machinesOverPlanFrom": "您运行着 {{counted}} 台机器，套餐覆盖 {{covered}} 台。正在运行的一切继续运行。新工作在超出的机器上等待，自 {{from}} 起在所有机器上等待。请移除一台机器或添加许可证：{{url}}"
   },
   "stack": {
     "proposeNone": "{{repo}} 运行中的容器不支持任何技术栈标签。",

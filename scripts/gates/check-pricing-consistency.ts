@@ -21,8 +21,7 @@
  * FREE_PROFESSIONAL_LIMITS, floating-licence ranges against PLAN_FLOATING_LICENCES,
  * and every locale's technicalSummary.values against PLAN_LIMITS. The free Professional user count
  * the English pricing copy types (operator decision 2026-12-17: 2 users, 10 for education and
- * open-source projects) is held to freeProfessionalUserCap, and its machine ceiling (3 machines active at once, operator
- * decision 2026-12-17) to FREE_PROFESSIONAL_MACHINES_AT_ONCE. An Enterprise figure a quote may raise
+ * open-source projects) is held to freeProfessionalUserCap, and the machines it covers to FREE_PROFESSIONAL_MACHINES. An Enterprise figure a quote may raise
  * (ENTERPRISE_QUOTE_RAISABLE, operator decision 2026-12-17) reads `"Set in your quote (default N)"` with N its PLAN_LIMITS
  * value, and Enterprise repositories read "No limit" (the account server enforces no cap). The hero's "from" price and
  * every paid column's yearly price are {{price}} placeholders. The rule prose this gate used to judge, the annual saving
@@ -55,7 +54,7 @@ import { type PlanCode, planDisplayName } from '@rediacc/shared/subscription';
 // The PM1 dimensions are not re-exported by the subscription index (packages/shared/src/subscription/index.ts, outside PM4's Owns, reported to the lead), so they come from the constants module directly.
 import {
   FREE_PROFESSIONAL_LIMITS,
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  FREE_PROFESSIONAL_MACHINES,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   isEnterpriseQuoteRaisable,
   LARGE_MACHINE_PASS,
@@ -69,6 +68,7 @@ import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table'
 import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PAGE_ON_REQUEST_FROM } from '../../packages/www/src/components/pricing/quote-reasons.js';
 import { CATALOG } from '../../private/account/src/pricing/catalog.default.js';
 import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PDF_ON_REQUEST_FROM } from '../../private/account/src/pricing/quote-text.js';
+import { machinesCell } from '../lib/doc-providers.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -402,27 +402,26 @@ function checkFreeProfessionalUsers(src: Sources): Findings {
   return out;
 }
 
-/** A machine count stated as a ceiling at once: "3 machines active at once", "one machine setting up servers at the same time". */
+/** A machine count stated as what a plan covers: "covers 3 machines", "3 machines at the same time", "up to three machines". */
 const MACHINES_AT_ONCE =
-  /\b(\d+|one|two|three|four|five) machines?\b(?= (?:active at once|at once|setting up servers|at the same time))/gi;
+  /(?<=\b(?:covers?|up to) )(\d+|one|two|three|four|five) machines?\b|\b(\d+|one|two|three|four|five) machines?\b(?= (?:at once|at the same time))/gi;
 const WORD_COUNTS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
 /**
- * The free Professional machine ceiling in the English pricing copy (operator decision 2026-12-17: 3 machines active at
- * once, was 1): in every string about free Professional, each machine count stated at once is
- * FREE_PROFESSIONAL_MACHINES_AT_ONCE. A string that states a free Professional ceiling beside another plan's names free
- * Professional's first or alone. Strings with {{machines}} placeholders are filled from the constants.
+ * The machines free Professional covers in the English pricing copy (PLAN-license-machines.md): in every string about
+ * free Professional, each machine count stated as covered is FREE_PROFESSIONAL_MACHINES. A string that states it beside
+ * another plan's names free Professional's first or alone. Strings with {{machines}} placeholders are filled from the constants.
  */
 function checkFreeProfessionalMachines(src: Sources): Findings {
   const out: Findings = [];
   for (const { where, text } of stringsOf(src.en.pages?.pricing, 'pages.pricing')) {
     if (!FREE_PRO_TEXT.test(text)) continue;
     for (const m of text.matchAll(MACHINES_AT_ONCE)) {
-      const raw = m[1].toLowerCase();
+      const raw = (m[1] ?? m[2]).toLowerCase();
       const n = WORD_COUNTS[raw] ?? Number(raw);
-      if (n !== FREE_PROFESSIONAL_MACHINES_AT_ONCE) {
+      if (n !== FREE_PROFESSIONAL_MACHINES) {
         out.push(
-          `en.json ${where}: free Professional "${m[0]}" at once does not match FREE_PROFESSIONAL_MACHINES_AT_ONCE = ${FREE_PROFESSIONAL_MACHINES_AT_ONCE}`
+          `en.json ${where}: free Professional "${m[0]}" does not match FREE_PROFESSIONAL_MACHINES = ${FREE_PROFESSIONAL_MACHINES}`
         );
       }
     }
@@ -603,7 +602,7 @@ function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
       }
     };
     expectText('Floating licences', docLicenceCell(code));
-    expectText('Machines per licence', String(entry.machinesPerLicence));
+    expectText('Machines', machinesCell(entry));
     expectText('Repository size (GB)', String(entry.limits.maxRepositorySizeGb));
     expectText('Setups per month', String(entry.limits.maxRepoLicenseIssuancesPerMonth));
     expectCap('Users', entry.caps.maxUsers, `PLAN_LIMIT_TABLE.${code}.caps.maxUsers`);
@@ -1069,10 +1068,10 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     },
   },
   {
-    rule: 'free Professional machines at once',
+    rule: 'free Professional machines',
     plant: (s) => {
       faqItems(s.en).push({
-        answer: 'Professional is free if you qualify: 1 machine active at once, 25 repositories.',
+        answer: 'Professional is free if you qualify: up to 1 machine, 25 repositories.',
       });
     },
   },
@@ -1080,8 +1079,7 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     rule: 'free Professional machines in words',
     plant: (s) => {
       faqItems(s.en).push({
-        answer:
-          'Free Professional covers one machine setting up servers at the same time, so it would not fit here.',
+        answer: 'Free Professional covers one machine, so it would not fit here.',
       });
     },
   },

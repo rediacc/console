@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "d7b52786d30bb780"
+sourceHash: "e9354eecfbdf3bc5"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Solo le operazioni che convalidano al livello completo leggono o fanno avanzare 
 
 ## Come una licenza viene emessa e rinnovata
 
-La workstation richiede una licenza mentre è autenticata, e il server la firma con il numero di sequenza successivo. Il rinnovo parte dalla macchina, che non possiede credenziali dell'account: la licenza già installata è essa stessa la prova del diritto. Un rinnovo mantiene l'identità del repository e ottiene nuove finestre di validità. Su un piano a pagamento non fallisce mai per il superamento del limite di macchine, mentre una nuova emissione sì. Su un piano fornito senza costi, un rinnovo oltre il limite viene rifiutato, tranne nei 30 giorni successivi alla fine di un piano a pagamento. Vedi [Rinnovo della licenza sulle macchine](/it/docs/subscription-licensing-renewal).
+La workstation richiede una licenza mentre è autenticata, e il server la firma con il numero di sequenza successivo. Il rinnovo parte dalla macchina, che non possiede credenziali dell'account: la licenza già installata è essa stessa la prova del diritto. Un rinnovo mantiene l'identità del repository e ottiene nuove finestre di validità. Un rinnovo non viene mai rifiutato per il numero di macchine. Vedi [Rinnovo della licenza sulle macchine](/it/docs/subscription-licensing-renewal).
 
 Un rinnovo può essere rifiutato con uno di questi codici. Un rifiuto lascia intatta la licenza installata.
 
@@ -48,7 +48,6 @@ Un rinnovo può essere rifiutato con uno di questi codici. Un rifiuto lascia int
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Il certificato di delega allegato non ha superato i controlli, è scaduto o è stato revocato |
 | `LICENSE_IDENTITY_MISMATCH` | La macchina non è quella con licenza e i 40 giorni di tolleranza sono trascorsi |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | L'abbonamento richiede attenzione |
-| `RENEWAL_OVER_MACHINE_LIMIT` | Su un piano fornito senza costi, il rinnovo supererebbe il limite di macchine e i 30 giorni successivi alla fine di un piano a pagamento sono trascorsi |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Il repository appartiene a un altro abbonamento |
 | `LICENSE_RENEWAL_FAILED` | Qualsiasi altro errore |
 

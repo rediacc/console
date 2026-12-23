@@ -1181,7 +1181,6 @@
         "renetRsync": "Manustatud rsync",
         "renetVersion": "Versioon",
         "sshKey": "SSH-võti",
-        "subscriptionMachineSlots": "Masinapaigad",
         "subscriptionRepoLicenses": "Repositooriumi litsentsid",
         "subscriptionStatus": "Olek",
         "subscriptionToken": "Token",
@@ -1189,7 +1188,9 @@
         "rsync": "rsync",
         "vscode": "Visual Studio Code",
         "remoteSsh": "Remote-SSH-laiendus",
-        "opensshClient": "OpenSSH-klient"
+        "opensshClient": "OpenSSH-klient",
+        "subscriptionMachines": "Masinad",
+        "machinesValue": "{{counted}} / {{covered}}, uusi {{new}}"
       },
       "description": "Käivitab diagnostikakontrollid CLI keskkonnas: Node.js versioon, Rediacci serveriagendi binaarfaili kättesaadavus, konfiguratsioonifaili kehtivus, SSH-võtme olek ja võrguühenduvus. Väljastab struktureeritud tervisearuande läbitud/ebaõnnestunud näitajatega.",
       "descriptionShort": "Diagnoosib CLI keskkonda ja Rediacci serveriagendi integratsiooni",
@@ -1361,7 +1362,6 @@
         "descriptionShort": "Hävitab pilves ettevalmistatud masina ja eemaldab konfiguratsioonist",
         "completed": "Masin {{name}} hävitatud ja konfiguratsioonist eemaldatud",
         "confirm": "See hävitab masina \"{{name}}\" ja kõik selle andmed jäädavalt. Jätkad?",
-        "deactivateFailed": "Kontol oleva aktiveerimiskoht masinale {{name}} jäi vabastamata: {{reason}}. Koht vabaneb ise {{slotHoldHours}} tundi pärast seda, kui masinal viimati litsents väljastati või uuendati.",
         "description": "Hävitab pilves ettevalmistatud masina ja eemaldab konfiguratsioonist",
         "destroyFailed": "Infrastruktuuri hävitamine ebaõnnestus masina {{name}} jaoks: {{error}}. Jätkatakse konfiguratsiooni eemaldamisega (--force).",
         "destroying": "{{name}} hävitatakse...",
@@ -1595,7 +1595,11 @@
         "placementConflictNext": "Liiguta või kustuta need hoidlad kõigepealt, või sunni eemaldamist.",
         "strategiesBound": "Masinat \"{{name}}\" ei saa eemaldada: sellele viitab veel {{count}} varundusstrateegia sidumist: {{strategies}}.",
         "strategiesBoundNext": "Lahuta strateegiad esmalt või sunni eemaldamine.",
-        "success": "Masin \"{{name}}\" eemaldatud"
+        "success": "Masin \"{{name}}\" eemaldatud",
+        "placeNote": "Selle koht paketis vabaneb kohe ja mis seal töötab, töötab edasi. Kui masin on {{days}} päeva pärast endiselt kasutuses, tuleb see ise tagasi ja läheb jälle arvesse. Saate selle tagasi võtta {{hours}} tunni jooksul.",
+        "placeFreed": "{{name}} ei lähe enam teie paketis arvesse. Tagasi võtta kuni {{undo}}: {{command}}",
+        "placeNeedsAdmin": "{{name}} läheb endiselt teie paketis arvesse: seal saab selle eemaldada ainult omanik või administraator: {{url}}",
+        "placeKept": "{{name}} läheb endiselt teie paketis arvesse ({{reason}}). Eemaldage see seal: {{url}}"
       },
       "restartServices": {
         "completed": "Masina '{{machine}}' renet'i deemonid kasutavad paigaldatud binaari.",
@@ -1627,7 +1631,11 @@
         "failed": "Masina '{{machine}}' seadistamine ebaõnnestus: {{error}}",
         "noConvergeOption": "Ära taaskäivita hoidla deemoneid, mis on veel vana runtime'i paigutusega (sama mis REDIACC_SKIP_RUNTIME_CONVERGE=1)",
         "starting": "Masina '{{machine}}' seadistamine...",
-        "offlineOption": "Võrguta seadistus: paketihaldurit ei kutsuta; masinas peavad juba olema docker, selle compose'i plugin ja olulisemad tööriistad"
+        "offlineOption": "Võrguta seadistus: paketihaldurit ei kutsuta; masinas peavad juba olema docker, selle compose'i plugin ja olulisemad tööriistad",
+        "contactNotice": "See masin võtab litsentside saamiseks ja uuendamiseks ühendust serveriga {{server}}. Ta saadab masina koodi, oma protsessorite arvu ja rakenduste ID-d, umbes iga 30 päeva järel, koopiate puhul iga 7 päeva järel. Töötavad rakendused seda ühendust ei vaja. Üksikasjad: {{url}}.",
+        "contactQuestion": "Kas jätkata?",
+        "contactNeedsYes": "Midagi ei muudetud. Küsimuseta jätkamiseks lisage --yes.",
+        "contactDeclined": "Masinas ei muudetud midagi."
       },
       "status": {
         "ambiguous": "Registreeritud on rohkem kui üks masin ({{machines}}); nimeta see, mida näidata.",
@@ -3234,10 +3242,10 @@
     "subscription": {
       "activation": {
         "status": {
-          "activations": "  Aktiveerimised: {{active}}/{{max}}",
-          "active": "  Aktiveerimine: aktiivne (viimati nähtud {{lastSeenAt}})",
-          "header": "\nMasina paik ({{machineName}})",
-          "inactive": "  Aktiveerimine: masin pole praegu konto olekus aktiivne",
+          "activations": "  Masinaid teie paketis: {{active}} / {{max}}",
+          "active": "  Teie paketis (viimati nähtud {{lastSeenAt}})",
+          "header": "\nMasin ({{machineName}})",
+          "inactive": "  Ei ole teie paketis",
           "machineId": "  Masina ID: {{machineId}}",
           "unavailable": "  Aktiveerimine: konto olekut ei õnnestunud pärida"
         }
@@ -3600,8 +3608,7 @@
         "tokenConflict": "Valikuid --token ja --token-env ei saa koos kasutada.",
         "tokenOnArgv": "API tokenit ei saa käsureal edastada (see jääks kesta ajalukku ja protsesside loendisse). Kasutage `--token -` ja edastage token stdin-i kaudu või kasutage `--token-env <var>`.",
         "expired": "Autoriseerimine aegus. Palun proovi uuesti.",
-        "machines": "Masinad: {{active}}/{{max}}",
-        "machinesOverLimit": "  Üle masinalimiidi on {{count}} masinat: uued serverid, koopiad, teisaldused ja taastamised ootavad, kuni mõni koht vabaneb või litsentse lisatakse.",
+        "machines": "Masinad: {{counted}} / {{covered}}, uusi {{new}}",
         "noSession": "Kontoserver ei tagastanud brauserita sisselogimiseks seanssi.",
         "noSubscription": "Kontol pole tellimust, mille jaoks CLI tokenit välja anda.",
         "orgChosen": "Kontol on mitu organisatsiooni: kasutatakse \"{{org}}\", esimest aktiivse tellimusega.",
@@ -3660,18 +3667,15 @@
         "business": "Business",
         "enterprise": "Enterprise"
       },
-      "description": "Näitab paketti, selle masinakohti ja hoidlate litsentse, väljastab litsentsid käsuga refresh uuesti ja eemaldab kadunud hoidlate litsentsid.",
+      "description": "Näitab paketti, selle masinaid ja repositooriumide litsentse, väljastab litsentsid käsuga refresh uuesti ja lõpetab kadunud repositooriumide litsentsid.",
       "status": {
         "description": "Näita tellimust ja masina litsentsi olekut.",
         "descriptionShort": "Näita tellimust ja masina litsentsi olekut",
         "issuanceLimitReached": "Praeguse UTC kalendrikuu repositooriumi litsentside igakuine väljastamise limiit saavutatud.",
         "issuanceUsageHigh80": "Igakuised repositooriumi litsentside väljastamised ületavad 80% praegusest UTC limiidist.",
         "issuanceUsageHigh95": "Igakuised repositooriumi litsentside väljastamised ületavad 95% praegusest UTC limiidist.",
-        "overLimitSummary": "  Üle masinalimiidi on {{count}} masinat. Nende litsentsid uuenevad edasi ja varukoopiad jätkuvad; uued serverid, koopiad, teisaldused ja taastamised lükatakse tagasi, kuni mõni koht vabaneb või litsentse lisatakse.",
         "parseFailed": "  Kaugmasina olekut ei õnnestunud lugeda",
         "remote": "\nTellimus:",
-        "remoteMachineActivations": "  Masina paigad: {{active}}/{{max}}",
-        "remoteMonthlyMachines": "  Erinevad masinad sel kuul (UTC): {{used}}/{{max}}",
         "remotePlan": "  Plaan: {{plan}}",
         "remoteRepoLicenseIssuances": "  Igakuised repositooriumi litsentside väljastamised: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Repositooriumi litsentsid: {{totalTrackedRepos}} jälgitavad, {{validCount}} kehtivad, {{refreshRecommendedCount}} soovitav uuendada, {{hardExpiredCount}} lõplikult aegunud",
@@ -3695,12 +3699,12 @@
         "noLiveLicences": "  Selle konfiguratsiooni hoidlatel pole veel litsentsi.",
         "optionAll": "Näitab ka kustutatud hoidlate ja selles konfiguratsioonis puuduvate hoidlate litsentse",
         "othersHeader": "  Kustutatud ja tundmatud litsentsid:",
-        "overLimitCell": "ÜLE PIIRI",
         "refreshHint": "Uuendamiseks: rdc plan refresh",
         "retireHint": "Lõplikult aegunute loetlemiseks tagastamise eel: rdc plan retire --expired (--apply tagastab need)",
         "whereAbsent": "pole selles konfiguratsioonis",
         "whereDeleted": "kustutatud",
-        "whereGone": "pole enam masinas {{machine}}"
+        "whereGone": "pole enam masinas {{machine}}",
+        "machines": "  Masinad: {{counted}} / {{covered}}, uusi {{new}}"
       },
       "refresh": {
         "description": "Värskenda litsentsid kontoserverist.",
@@ -3811,6 +3815,37 @@
         "description": "Avab portaali tellimuse lehe, kus organisatsiooni omanik valib paketi, ujuvlitsentsid ja perioodi. Pakett aktiveerub kohe ja sellele järgneb arve, mis tasutakse pangaülekandega.",
         "optionNoOpen": "Prindi link brauserit avamata",
         "message": "Uuendage aadressil {{url}}. Pakett aktiveerub kohe; arve järgneb ja selle maksetähtaeg on 14 päeva."
+      },
+      "machines": {
+        "descriptionShort": "Teie paketiga kaetud masinate vaatamine ja muutmine",
+        "description": "Näitab teie paketiga kaetud masinaid, eemaldab neist mõne, võtab eemaldamise tagasi ja määrab, milline masin on liigne.",
+        "argMachine": "Masina nimi, selle silt portaalis või vähemalt koodi esimesed 8 märki",
+        "colCode": "Kood",
+        "notFound": "Teie paketis pole masinat \"{{machine}}\". Loendi näeb käsuga: rdc plan machines list",
+        "ambiguous": "\"{{machine}}\" sobib mitme masinaga. Andke rohkem koodi märke, koodid näitab: rdc plan machines list",
+        "removeConfirm": "Kas eemaldada {{name}} teie paketist?",
+        "stateNew": "Uus kuni {{until}}",
+        "stateCovered": "Kaetud",
+        "stateExtra": "Üle paketi alates {{since}}",
+        "stateRemoved": "Eemaldatud {{removed}}, tagasi võimalik alates {{from}}",
+        "stateLapsed": "Pole kasutuses alates {{since}}",
+        "list": {
+          "descriptionShort": "Teie paketi masinate loend",
+          "description": "Loetleb teie paketi masinad: millised on uued, kaetud, üle paketi või eemaldatud."
+        },
+        "remove": {
+          "descriptionShort": "Masina eemaldamine teie paketist",
+          "description": "Eemaldab masina teie paketist. Selle koht vabaneb kohe ja mis seal töötab, töötab edasi. Masin jääb teie seadetesse. Omanik või administraator saab eemaldada iga masina; masina lisaja saab selle tagasi anda, kuni see on uus."
+        },
+        "undo": {
+          "descriptionShort": "Masina eemaldamise tagasivõtmine",
+          "description": "Võtab masina eemaldamise tagasi. See on võimalik ainult lühikest aega pärast eemaldamist; loend näitab, mis ajani."
+        },
+        "extra": {
+          "descriptionShort": "Valik, milline masin on liigne",
+          "description": "Määrab, milline masin on liigne, kuni teil on rohkem masinaid, kui pakett katab. Uus töö ootab seal. Valikuta on liigsed viimati lisatud masinad.",
+          "optionOff": "Valiku tühistamine"
+        }
       }
     },
     "notices": {
@@ -4315,11 +4350,9 @@
     "invalidKey": "Vigane võti. Kehtivad võtmed: {{keys}}",
     "invalidOutputFormat": "Kehtetu väljundvorming \"{{value}}\". Lubatud: {{allowed}}",
     "license": {
-      "machineSlotLimit": "See paigutus vajab veel {{needed}} masinakoht(a) ja tellimusel on vaba {{free}} ({{active}} / {{max}} kasutusel). Koht vabaneb automaatselt {{slotHoldHours}} tundi pärast seda, kui sellel masinal viimati litsents väljastati või uuendati, või kohe, kui masin eemaldatakse. Lisa litsentse või uuenda paketti või võta ühendust müügiga, et leppida kokku Enterprise'i või partneri masinalimiit.",
-      "nothingProvisioned": "Midagi ei loodud: repositooriumi ei loodud.",
       "backupStoreMismatch": "Keeldutud: masinas {{machine}} oleval repositooriumil \"{{repo}}\" on litsents, mille väljastas {{installed}}, seega kasutaks see varundamiskäsk selle konto varunduste salvestust, mitte konfiguratsiooni \"{{config}}\" kontoserveri {{expected}} oma. Käivitage see konfiguratsiooniga, mille kontoserver on {{installed}}.",
       "backupStoreUnreadable": "Keeldutud: masinas {{machine}} oleva repositooriumi \"{{repo}}\" paigaldatud litsentse ei õnnestunud lugeda, seega pole teada, millise konto varunduste salvestust see varundamiskäsk kasutaks. Kontrollige, et paroolita sudo töötab masinas {{machine}}, ja proovige siis uuesti.",
-      "partialPlacement": "Paigutus katkes poole peal: {{placed}} masin(at) lõpetatud ({{placedNames}}) ja {{remaining}} jäi käivitamata ({{remainingNames}}). Midagi ei võetud tagasi, seega lõpetatud masinad säilitavad oma repositooriumid ja kohad. Vabasta koht või tõsta limiiti ning käivita uuesti: {{command}}",
+      "partialPlacement": "Paigutus peatus poolel teel: {{placed}} masinat valmis ({{placedNames}}) ja {{remaining}} jäi alustamata ({{remainingNames}}). Midagi ei võetud tagasi, seega jäävad valmis masinatele nende repositooriumid. Kõrvaldage ülal nimetatud põhjus ja käivitage uuesti: {{command}}",
       "preflightTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc auth login. Juurutamine masinale {{machine}} jäeti vahele.",
       "recoveryFailedNoKnownRepos": "Masinal {{machine}} leiti hoidlaid, kuid ükski neist ei ole sinu kohalikus konfiguratsioonis jälgitud. Kuva jälgitavad hoidlad käsuga `rdc repo list`, seejärel proovi uuesti.",
       "foreignOriginSkipped": "vahele jäetud: väljastas {{licenseOrigin}}, mitte selle konfiguratsiooni kontoserver {{configOrigin}} (--adopt-origin viib selle üle)",
@@ -4329,7 +4362,11 @@
       "orgMismatchGuidance": "Kasutage organisatsiooni, kes selle hoidla esimesena litsentseeris. Tasuline litsents, mis kannab ülekannet sellelt organisatsioonilt, viib hoidla tasulisele organisatsioonile. Seejärel käivitage: rdc plan refresh",
       "clockRollback": "Masina kell jääb maha ajast, mil selle litsentse viimati nähti, seega litsentsid lükatakse tagasi. Parandage kell (kontrollige NTP-d). Seejärel käivitage: rdc plan refresh",
       "clockRollbackGuidance": "Parandage masina kell (kontrollige NTP-d). Seejärel käivitage: rdc plan refresh",
-      "freeGraceShort": "Masina {{machine}} tasuta litsents on olnud serveriga ühenduseta üle {{hours}} tunni. Nii pikk on tasuta organisatsiooni armuaeg, kes pole kunagi maksnud. Käivitage: rdc plan refresh -m {{machine}}"
+      "freeGraceShort": "Masina {{machine}} tasuta litsents on olnud serveriga ühenduseta üle {{hours}} tunni. Nii pikk on tasuta organisatsiooni armuaeg, kes pole kunagi maksnud. Käivitage: rdc plan refresh -m {{machine}}",
+      "newMachinesReached": "Teil on juba {{count}} uut masinat, rohkem teie pakett korraga ei luba. Eemaldage üks või oodake kuni {{from}}, mil vanim saab {{days}} päeva vanaks. Tellimusega on võimalik rohkem: {{url}}. Oma andmete taastamine töötab siin ikkagi. Midagi ei loodud.",
+      "machineOverPlan": "{{name}} ületab teie paketti: teil on {{counted}} masinat ja pakett katab {{covered}}. Uus töö ootab siin. Eemaldage masin, valige liigseks mõni teine või lisage litsents: {{url}}. Kõik, mis töötab, töötab edasi.",
+      "accountOverPlan": "Uus töö ootab kõigis masinates alates {{from}}: teil on {{counted}} masinat ja pakett katab {{covered}}. Eemaldage masin või lisage litsents: {{url}}. Kõik, mis töötab, töötab edasi, ja oma andmeid saate taastada.",
+      "machineRemoved": "{{name}} eemaldati {{removed}}. Omanik või administraator saab selle tagasi võtta kuni {{undo}}. Muidu saab masina uuesti lisada alates {{from}}."
     },
     "freeLicense": {
       "offerPrompt": "See käsk vajab litsentsi, kuid sisselogimist ei leitud. Kas logida sisse või jätkata tasuta litsentsiga?",
@@ -4411,7 +4448,7 @@
       "noPrivateKey": "Meeskonnal '{{team}}' ei ole SSH privaatvõtit seadistatud"
     },
     "subscription": {
-      "activationFailed": "Litsentsi väljastamine ebaõnnestus. Veendu, et su tellimus on aktiivne ja masina slot on saadaval.",
+      "activationFailed": "Litsentsi väljastamine ebaõnnestus. Kontrollige, kas teie tellimus on aktiivne.",
       "notLoggedIn": "Pole sisse logitud. Inimesed peaksid käivitama `rdc auth login`. Automatiseerimine peaks käivitama `rdc auth login --token -` (token stdin-ist) või seadistama `REDIACC_TOKEN`.",
       "tokenRequired": "Tellimuse token on nõutud. Kas seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc auth login` oma terminalis.",
       "tokenWarning": "Tellimuse tokenit ei leitud. Litsentsi nõudvad käsud (repo create, repo fork) ebaõnnestuvad. Seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc auth login` oma terminalis.",
@@ -4439,8 +4476,6 @@
       "boundElsewhereTransferHint": "Taotle üleandmist kontoportaalis: kui praegune omanik selle kinnitab, kuulub hoidla sellele organisatsioonile.",
       "lineageMismatchHint": "Haru litsentsib organisatsioon, millele kuulub hoidla, millest haru loodi. Litsentsi haru seal või loo selles organisatsioonis uus hoidla.",
       "freeLimitsSuspendedHint": "Selle organisatsiooni tasuta piirangud on peatatud, kuni Rediacc kontot üle vaatab. Töötavad süsteemid jätkavad tööd. Võta ühendust toega või vali tasuline pakett portaali lehel Pakett.",
-      "renewalOverMachineLimitHint": "Tasuta pakutaval paketil uuenevad litsentsid ainult masinalimiidi piires, välja arvatud {{softLandingDays}} päeva jooksul pärast tasulise paketi lõppemist. Eemalda masin, mida sa enam ei kasuta, oota, kuni jõude olev koht vabaneb {{slotHoldHours}} tundi pärast viimast litsentsitegevust, või vali tasuline pakett portaali lehel Pakett.",
-      "monthlyMachineLimit": "See litsents on selles kalendrikuus (UTC) juba katnud {{used}} erinevat masinat, mis on suurim arv, mida see katab ({{max}}). Selles kuus veel loendamata masinale litsentsi andmine lükatakse tagasi; uuendused, varukoopiad ja töö juba loendatud masinatel jätkuvad. Loendus algab uuesti kuu 1. kuupäeval (UTC) või lisa litsentse portaali lehel Pakett: {{url}}",
       "licenseSupersededHint": "Selle hoidla uuem litsents väljastati teisele masinale, seega seda koopiat enam ei uuendata. Kui hoidla peab töötama siin, väljasta selle litsents CLI abil sellel masinal uuesti."
     },
     "sync": {
@@ -4910,8 +4945,9 @@
     "licenseSignatureRefreshFailed": "{{count}} hoidla litsentsil(-itsentsidel) on pärast reneti uuendamist kehtetud allkirjad. Käivita: rdc plan refresh -m <machine>",
     "licenseIdentityRefreshFailed": "Toiming masinas {{machine}} õnnestus, kuid selle litsentsi identiteedi värskendamine ebaõnnestus: {{reason}}. Parandamiseks käivita: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "Masina {{machine}} hoidla {{repo}} litsents jäi puutumata: selle väljastas {{licenseOrigin}}, aga selle konfiguratsiooni kontoserver on {{configOrigin}}. Siit ülekirjutamine katkestab litsentsi uuendusahela. Masina litsentside üleviimiseks serverisse {{configOrigin}} käivita: rdc plan refresh -m {{machine}} --adopt-origin",
-    "machinesOverLimitNotice": "Paketi masinalimiit on ületatud: aktiivseid masinaid on {{active}} / {{max}}. Töötavaid servereid ja nende varukoopiaid see ei mõjuta. Uued serverid, koopiad, teisaldused ja taastamised lükatakse tagasi, kuni mõni koht vabaneb ({{slotHoldHours}} tundi pärast masina viimast tegevust) või lisad litsentse: {{url}}.",
-    "secretNameSkipped": "Saladuse {{name}} nimi ei ole kehtiv keskkonnamuutuja nimi; seanss algab ilma selleta."
+    "secretNameSkipped": "Saladuse {{name}} nimi ei ole kehtiv keskkonnamuutuja nimi; seanss algab ilma selleta.",
+    "machinesOverPlan": "Teil on {{counted}} masinat ja pakett katab {{covered}}. Kõik, mis töötab, töötab edasi. Uus töö ootab liigsetes masinates. Eemaldage masin või lisage litsents: {{url}}",
+    "machinesOverPlanFrom": "Teil on {{counted}} masinat ja pakett katab {{covered}}. Kõik, mis töötab, töötab edasi. Uus töö ootab liigsetes masinates ja alates {{from}} kõigis. Eemaldage masin või lisage litsents: {{url}}"
   },
   "stack": {
     "proposeNone": "Hoidla {{repo}} töötavad konteinerid ei toeta ühtegi stack-silti.",

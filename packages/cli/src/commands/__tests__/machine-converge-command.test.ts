@@ -20,6 +20,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getLocalMachine: vi.fn().mockResolvedValue({ ip: '10.0.0.1' }),
   },
 }));
+vi.mock('../../services/account/license-contact.js', () => ({ confirmLicenseContact: vi.fn() }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), error: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn() },
 }));

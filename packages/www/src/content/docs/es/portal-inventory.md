@@ -1,13 +1,13 @@
 ---
 title: Inventario del portal
-description: La página de inicio Inventario, con la franja de uso de almacenamiento de copias, plazas de máquina y créditos de IA, y una tarjeta de estado por máquina.
+description: La página de inicio Inventario, con la franja de uso de almacenamiento de copias, máquinas y créditos de IA, y una tarjeta de estado por máquina.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: es
-sourceHash: "73778dfdcc7a63a1"
+sourceHash: "a7724d3e8b454838"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,7 +20,7 @@ El inventario es la página de inicio del portal, en **/account/dashboard**. Res
 La franja situada sobre las tarjetas tiene tres mosaicos, en este orden:
 
 - **Almacenamiento de copias** muestra el espacio de copias alojado que se usa respecto a la cuota del plan. Si las máquinas informan de copias fallidas en las últimas 24 horas, el mosaico añade el recuento y cuántas máquinas han respondido.
-- **Plazas de máquina** muestra las plazas ocupadas respecto al total de la suscripción. Una máquina ocupa una plaza mientras se emite o renueva una licencia en ella y durante las 5 horas siguientes. Una segunda línea cuenta las máquinas distintas de este mes (UTC) frente al límite mensual y se pone en ámbar al acercarse a él.
+- **Máquinas** muestra las máquinas en uso respecto al número del plan y cuántas son nuevas.
 - **Créditos de IA** muestra los créditos que quedan, o `Con tu propio proveedor` cuando la organización usa su propio proveedor de modelos.
 
 Cada mosaico se rellena cuando llega su respuesta, así que una respuesta lenta nunca bloquea a las demás.

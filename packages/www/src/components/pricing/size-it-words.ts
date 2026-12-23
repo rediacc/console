@@ -35,7 +35,7 @@ export interface SizeItText {
   /** The free option by whom it is open to, and the same aloud. */
   freeFor: Record<FreeFor, string>;
   spokenFree: Record<FreeFor, string>;
-  /** What the licenses cover: machines a month and at once. */
+  /** What the licenses cover: machines, all at the same time. */
   licenses: { one: string; many: string; free: string };
   monthly: string;
   /** Enterprise: the list price per license a year, and whom that price is for. */
@@ -72,7 +72,7 @@ export interface SizeItResult {
   quoted: string;
   /** The free option beside the price ("$0 for education and open source"), with whom it is open to. */
   free: string;
-  /** "5 licenses: up to 25 machines a month, 5 at once." */
+  /** "5 licenses cover up to 25 machines." */
   covers: string;
   sub: string;
   math: string;
@@ -155,7 +155,9 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
     const amount = money(0);
     const dock = fill(text.free, { price: amount });
     const [account] = model.offers;
-    const covers = fill(text.licenses.free, { perSlot: count.format(account.machinesPerLicense) });
+    const covers = fill(text.licenses.free, {
+      freeAccount: count.format(account.machinesPerLicense),
+    });
     return {
       ...EMPTY,
       amount,
@@ -166,7 +168,7 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
     };
   }
 
-  /** One license works on one machine at a time, so as many licenses work on as many at once. */
+  /** What the licenses cover together. */
   function coversLine(plan: SizeItPlan, licenses: number): string {
     const perLicense = model.offers.find((offer) => offer.plan === plan)?.machinesPerLicense ?? 0;
     return fill(licenses === 1 ? text.licenses.one : text.licenses.many, {

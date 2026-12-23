@@ -3578,7 +3578,7 @@ def test_a_worker_without_a_datastore_is_set_up_then_the_grand_is_created(
     assert rc == vm_check.EXIT_VERIFIED, out
     worker = vm_check.OPS_WORKER_NAME
     setups = [c for c in world.rdc_calls() if c[:2] == ["machine", "setup"]]
-    assert setups == [["machine", "setup", worker]], setups
+    assert setups == [["machine", "setup", worker, "--yes"]], setups
     assert len(_creates(world)) == 2
     assert PARENT in world.repos
 
@@ -3592,7 +3592,7 @@ def test_a_stale_config_entry_on_a_worker_without_a_datastore_is_forgotten_set_u
     assert rc == vm_check.EXIT_VERIFIED, out
     assert len(_forgets(world)) == 1
     setups = [c for c in world.rdc_calls() if c[:2] == ["machine", "setup"]]
-    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME]], setups
+    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME, "--yes"]], setups
     assert PARENT in world.repos
 
 
@@ -3699,7 +3699,13 @@ def _subscription(**over: Any) -> dict[str, Any]:
         "expiresAt": None,
         "repoLicenseIssuances": {"used": 12, "limit": 2000},
         "maxActivations": 5,
-        "machineSlots": {"active": 1, "max": 5},
+        "machines": {
+            "covered": 25,
+            "counted": 1,
+            "newMachines": 2,
+            "newAtOnce": 25,
+            "allWait": False,
+        },
     }
     body.update(over)
     return body
@@ -3719,7 +3725,14 @@ def _subscription(**over: Any) -> dict[str, Any]:
         ({"expiresAt": "soon"}, "unreadable expiresAt"),
         ({"repoLicenseIssuances": {"used": 1960, "limit": 2000}}, "1960 of 2000"),
         ({"repoLicenseIssuances": None}, "no repoLicenseIssuances"),
-        ({"machineSlots": {"active": 5, "max": 5}}, "machine slots full (5 of 5)"),
+        (
+            {"machines": {"newMachines": 25, "newAtOnce": 25, "allWait": False}},
+            "no new machine fits (25 of 25)",
+        ),
+        (
+            {"machines": {"covered": 25, "counted": 26, "allWait": True}},
+            "new work waits on all machines",
+        ),
     ],
 )
 def test_subscription_reuse_refusal(over: dict[str, Any], why: str) -> None:
@@ -5884,7 +5897,7 @@ def test_a_missing_renet_binary_is_installed_once_then_the_list_is_read_again(
     rc, out, _receipt = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
     setups = [c for c in world.rdc_calls() if c[:2] == ["machine", "setup"]]
-    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME]], setups
+    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME, "--yes"]], setups
 
 
 def test_a_failed_renet_install_ends_the_list_as_fleet_unavailable(tmp_path: pathlib.Path) -> None:

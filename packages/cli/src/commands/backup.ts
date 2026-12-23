@@ -469,6 +469,7 @@ async function runRestorePull(args: {
     await ensureRestorePullLicense({
       targetName,
       targetMachine,
+      sourceGuid,
       source: args.fromIsMachine
         ? { machine: from, guid: sourceGuid, placement: args.sourcePlacement }
         : undefined,

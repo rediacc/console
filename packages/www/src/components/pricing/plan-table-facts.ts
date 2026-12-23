@@ -18,7 +18,6 @@ import {
   SUBSCRIPTION_CONFIG,
 } from '@rediacc/shared/subscription/constants';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
-import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import {
   COLUMN_DEFS,
   type ColumnId,
@@ -27,8 +26,8 @@ import {
   FOLD_SECTION_ROWS,
   type FoldSection,
   GIB,
+  MACHINE_RULE,
   MERGED_FLAGS,
-  MONTHLY_RULE,
   type RetentionPart,
   type RowId,
   SERVICE_TERMS,
@@ -123,36 +122,11 @@ function machinesFact({ code, isFree, isFreePro }: FactContext): Fact {
       perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine,
     };
   }
-  // Free Professional sells no licences: its machines active at once are the subscription's seeded ceiling
-  // (FREE_PROFESSIONAL_MACHINES_AT_ONCE, operator decision 2026-12-17), and nothing scales with them.
-  if (isFreePro)
-    return {
-      kind: 'count',
-      n: PLAN_LIMIT_TABLE[code].freeEligibleActivations ?? 1,
-    };
-  const range = PLAN_LIMIT_TABLE[code].floatingLicences;
-  if (range.max === null) return { kind: 'atLeast', n: range.min };
-  if (range.min === range.max) return { kind: 'count', n: range.min };
-  return { kind: 'range', min: range.min, max: range.max };
-}
-
-/**
- * Different machines a month (the monthly rule): per license on a paid plan, per machine slot on a plan provided at no
- * charge (the Free account's one slot, free Professional's FREE_PROFESSIONAL_MACHINES_AT_ONCE). The Free license has
- * no subscription, so the rule does not apply to it.
- */
-function monthlyMachinesFact({ code, isFree, isFreePro }: FactContext): Fact {
-  if (isFree) return { kind: 'notApplicable' };
-  if (isFreePro) {
-    return {
-      kind: 'count',
-      n: MONTHLY_RULE.perSlot * (PLAN_LIMIT_TABLE[code].freeEligibleActivations ?? 1),
-    };
-  }
-  if (!PLAN_METADATA[code].paid) {
-    return { kind: 'count', n: MONTHLY_RULE.perSlot * PLAN_LIMIT_TABLE[code].defaultActivations };
-  }
-  return { kind: 'count', n: MONTHLY_RULE.perLicense, perLicense: true };
+  // The free plans sell no licences: each covers its own number of machines. A paid license covers its number, on
+  // Enterprise too unless the order names another.
+  if (isFreePro) return { kind: 'count', n: MACHINE_RULE.freeProfessional };
+  if (!PLAN_METADATA[code].paid) return { kind: 'count', n: MACHINE_RULE.freeAccount };
+  return { kind: 'count', n: MACHINE_RULE.perLicense, perLicense: true };
 }
 
 function repositoriesFact({ column, limits, isFree }: FactContext): Fact {
@@ -340,7 +314,6 @@ function byoAiKeyFact({ code }: FactContext): Fact {
 /** One function per row, each reading the constants for one column. */
 const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   machines: machinesFact,
-  monthlyMachines: monthlyMachinesFact,
   repositories: repositoriesFact,
   repoSize: repoSizeFact,
   setups: setupsFact,

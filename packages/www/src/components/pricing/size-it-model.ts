@@ -9,7 +9,7 @@ import {
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
-import { COLUMN_DEFS, freeProfessionalFacts, MONTHLY_RULE } from './plan-table';
+import { COLUMN_DEFS, freeProfessionalFacts, MACHINE_RULE } from './plan-table';
 import {
   ceilingOf,
   type SizeItCounts,
@@ -54,7 +54,7 @@ function offerOf(plan: SizeItOffer['plan']): SizeItOffer {
   return {
     plan,
     maxLicenses: max,
-    machinesPerLicense: paid ? MONTHLY_RULE.perLicense : MONTHLY_RULE.perSlot,
+    machinesPerLicense: paid ? MACHINE_RULE.perLicense : MACHINE_RULE.freeAccount,
     appsPerLicense: base.maxRepositories,
     people: base.maxUsers,
     size: base.maxRepositorySizeGb,
@@ -94,7 +94,7 @@ export function sizeItModel(): SizeItModel {
       apps: stopsFor('apps', offers),
     },
     freePro: {
-      machines: freePro.machines * MONTHLY_RULE.perSlot,
+      machines: freePro.machines,
       people: freePro.specialUsers,
       size: getPlanBaseLimits('PROFESSIONAL', 'free-eligible').maxRepositorySizeGb,
       apps: freePro.repositories,

@@ -1,13 +1,13 @@
 ---
 title: "Abonelik ve Lisanslama"
-description: "Planların, makine yuvalarının ve depo lisanslarının nasıl bir araya geldiği ve lisanslamanın CLI'dan nasıl denetlenip yenileneceği."
+description: "Planların, makinelerin ve depo lisanslarının nasıl bir araya geldiği ve lisanslamanın CLI'dan nasıl denetlenip yenileneceği."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: tr
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluştur
 
 ## İki tür limit
 
-- **Kayan lisanslar** aynı anda etkin olan makineleri sayar. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da bir lisansı yenilerken ve sonrasındaki 5 saat boyunca bir yuva tutar; hiçbir şeyi değiştirmeyen bir lisans yenilemesi yuva tutmaz. 17 Ocak 2027'den itibaren her lisans bir takvim ayında (UTC) en fazla 5 farklı makineyi kapsar; ücretsiz sağlanan bir planda bu sayı makine yuvası başına 3'tür. Bkz. [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots).
+- **Lisanslar** makineleri kapsar: her biri aynı anda en fazla 5 makine. Eklediğiniz bir makine ilk 7 gün ücretsizdir. Bkz. [Makineler ve kümeler](/en/docs/subscription-licensing-slots).
 - **Depo lisansları**, bir makinedeki bir depoya yetki veren imzalı dosyalardır. Plan limitlerini ve bir son kullanma tarihini taşırlar. Bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
 
-Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/en/pricing) değişken lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular. Her değişken lisans aynı anda bir makineyi etkinleştirir.
+Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/en/pricing) değişken lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular.
 
-| Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU |
+| Plan | Kayan lisanslar | Makineler | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU |
 |---|---|---|---|---|---|---|---|
-| Ücretsiz lisans | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Ücretsiz | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok |
+| Ücretsiz lisans | 1 | Sınırsız sayıda | 3 | 0 | 1 | 1 | 16 |
+| Ücretsiz | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | Lisans başına 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | Lisans başına 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | Lisans başına 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok |
 
 Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükseltebileceği varsayılan değerlerdir.
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. Token'ı otomasyonun ihtiyaç duyduğu işlemlerle kapsamlandırın. İş istasyonu ve sunucu ayrımı için bkz. [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet).
+
+<a id="license-check"></a>
+
+## Lisans denetimi ne gönderir
+
+`rdc`, bir uygulama oluşturulduğunda, kopyalandığında, taşındığında veya geri yüklendiğinde hesap sunucusundan lisans ister. Makine lisansı kendisi yeniler: yaklaşık 30 günde bir, bir kopya için 7 günde bir. Çalışan uygulamalar bu iletişime hiçbir zaman gerek duymaz.
+
+| Gönderilen | Amaç | Saklama süresi |
+|---|---|---|
+| Bir makine kodu: donanım kimliğinin, sistem kimliğinin ve ağ kartı adreslerinin özeti | Lisansı makineye bağlamak ve makineleri saymak | Son kullanımdan sonra 13 ay |
+| CPU sayısı | Planın makine boyutunu denetlemek | 400 gün |
+| Uygulamanın ve aslının kimlikleri, asıl mı kopya mı olduğu ve istenen boyut | Doğru lisansı düzenlemek | Uygulama kimlikleri uygulamanın lisans geçmişi kadar, gerisi 400 gün |
+| Depolamanın kimliği | Lisansı ona bağlamak | 400 gün |
+| Kubernetes gibi tek bir şifreli diskten oluşmayan uygulamalarda depolamanın türü, boyutu, değişiklik zamanı ve erişim hakları. Diğerlerinde şifreli diskin kimliği | Başka yerde kullanılan bir lisansı fark etmek | Saklanmaz |
+| Oturum açılmış hesap | Kimin istediğini bilmek | 400 gün |
+| İşin yeni mi yoksa geri yükleme mi olduğu ve hangi uygulamaya ait olduğu | Geri yükleme hiçbir zaman beklemez | Saklanmaz |
+| `rdc`'nin bir yapay zeka aracısı için çalışıp çalışmadığı | Makine, aracının makinesi olarak kaydedilir | Makine kadar |
+| Yenilemede geçerli lisans veya tarihleri | Yenilemeyi kanıtlamak ve zamanı gelmeyeni atlamak | Saklanmaz |
+| `rdc` sürümü | Çok eski sürümleri reddetmek | Saklanmaz. Free License için onayla birlikte 3 yıl |
+| Yalnızca Free License için Koşulların kabulü | Kanıt | 3 yıl |
+
+IP adresi bir lisansla birlikte saklanmaz. Free License için bu adresin anahtarla üretilmiş özeti 72 saat saklanır.
+
+Lisans isteği makine ve uygulama adlarını veya dosya içeriklerini taşımaz. Bundan ayrı olarak `rdc`, kuruluşunuzun [etkinlik günlüğünü](/tr/docs/account-security-activity) yazar: makinenin ve uygulamanın adı, komut, sonucu ve bir hata metni. Bu kayıtlar üç ay saklanır. [Kendi hesap sunucunuzla](/en/docs/on-premise) makineler yalnızca o sunucuyla konuşur.
 
 ## Deneme ve Ücretsiz plan geri dönüşü
 
@@ -78,7 +102,7 @@ Hesap ayarlarının Trials sekmesi (**/account/eval-licenses**), organizasyona, 
 
 ## İlgili sayfalar
 
-- [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots)
+- [Makineler ve kümeler](/en/docs/subscription-licensing-slots)
 - [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations)
 - [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal)
 - [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)

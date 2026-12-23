@@ -7,7 +7,6 @@
   },
   "account": {
     "source": "private/account/src/services/subscription.service.ts",
-    "softLandingDays": 30,
     "originalRefreshDays": 30,
     "copyLicenseDays": 7
   }

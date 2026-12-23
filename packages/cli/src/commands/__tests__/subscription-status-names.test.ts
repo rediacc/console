@@ -50,6 +50,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
   },
 }));
 
+import {
+  planMachine,
+  planMachines,
+} from '../../services/account/__tests__/plan-machines-fixture.js';
 import { setOutputFormat } from '../../utils/errors.js';
 import { executeSubscriptionStatus } from '../subscription-actions.js';
 
@@ -113,7 +117,7 @@ function statusReport(licenses: unknown[] | undefined) {
   return {
     planCode: 'ENTERPRISE',
     status: 'active',
-    machineSlots: { active: 0, max: 1, machines: [] as unknown[] },
+    machines: planMachines({ counted: 0, covered: 1 }),
     repoLicenseIssuances: { used: 0, limit: 10 },
     repoLicenses: {
       totalTrackedRepos: licenses?.length ?? 0,
@@ -350,24 +354,28 @@ describe('plan status view', () => {
     expect(tables).toHaveLength(0);
   });
 
-  it('renders the machine slots as a table', async () => {
-    const report = statusReport(recent);
-    report.machineSlots = {
-      active: 2,
-      max: 1,
-      machines: [
-        { machineId: 'aaaaaaaaaaaaaaaaaaaa', lastSeenAt: '2026-11-01', overLimit: false },
-        { machineId: 'bbbbbbbbbbbbbbbbbbbb', lastSeenAt: '2026-11-02', overLimit: true },
-      ],
-    };
-    mockReport.mockResolvedValue(report);
+  it('renders the machines as a table, with the state of each', async () => {
+    const [covered, extra] = ['a'.repeat(64), 'b'.repeat(64)];
+    mockReport.mockResolvedValue({
+      ...statusReport(recent),
+      machines: planMachines({
+        overSince: '2026-12-01T10:00:00.000Z',
+        machines: [planMachine(covered), planMachine(extra, { state: 'extra', label: 'web 2' })],
+      }),
+    });
     await executeSubscriptionStatus();
     expect(tables.at(-1)?.rows).toEqual([
-      { machine: 'aaaaaaaaaaaa...', lastSeen: '2026-11-01', state: '-' },
       {
-        machine: 'bbbbbbbbbbbb...',
-        lastSeen: '2026-11-02',
-        state: 'commands.plan.status.overLimitCell',
+        machine: 'aaaaaaaaaaaa',
+        code: 'aaaaaaaaaaaa',
+        lastSeen: '2026-12-20 08:00 UTC',
+        state: 'commands.plan.machines.stateCovered',
+      },
+      {
+        machine: 'web 2',
+        code: 'bbbbbbbbbbbb',
+        lastSeen: '2026-12-20 08:00 UTC',
+        state: expect.stringContaining('commands.plan.machines.stateExtra'),
       },
     ]);
   });

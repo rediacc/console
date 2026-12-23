@@ -1,40 +1,49 @@
 ---
-title: "Slots de Máquina e Clusters"
-description: "Como as licenças flutuantes reivindicam e libertam slots de máquina, quantas máquinas diferentes uma licença abrange num mês, em que a emissão difere da renovação e como os clusters são medidos."
+title: "Máquinas e Clusters"
+description: "Quantas máquinas uma licença cobre, porque é que uma máquina nova é gratuita nos primeiros 7 dias, o que acontece acima do limite e como são contados os clusters."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: pt
-sourceHash: "2ac19ebd64b49ce5"
+sourceHash: "d4975d0bb19faddc"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
-# Slots de Máquina e Clusters
+# Máquinas e Clusters
 
-Cada licença flutuante abrange uma máquina de cada vez. O servidor de contas acompanha as máquinas que detêm um slot e recusa acrescentar capacidade além da subscrição. O número de licenças por plano está na [página de preços](/pt/pricing).
+Uma licença cobre até 5 máquinas que executam as suas aplicações, todas ao mesmo tempo. Uma máquina que acrescenta é gratuita nos primeiros 7 dias.
 
-## Como um slot é mantido
+## Como é contada uma máquina
 
-Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova a licença de um servidor em execução, e durante as 5 horas seguintes. Cada uma dessas operações reinicia as 5 horas, e depois o slot é libertado por si. Uma atualização de licença que não altera nada, porque todas as licenças da máquina continuam válidas, não detém nenhum slot. Fora desses momentos, um servidor em execução não detém nenhum slot, e continua a funcionar em qualquer caso. Um único slot pode, por isso, servir várias máquinas num mês, uma de cada vez, dentro do limite mensal descrito abaixo.
+- Uma máquina conta a partir do oitavo dia após a sua primeira licença de aplicação, enquanto tiver uma válida.
+- Pode ter ao mesmo tempo tantas máquinas novas quantas o seu plano cobre, e nunca mais de 100, salvo indicação em contrário na sua encomenda. O trabalho novo em mais uma é recusado e nada é criado. Restaurar os seus próprios dados funciona lá na mesma; se o seu `rdc` for antigo, atualize-o primeiro.
+- Uma máquina é reconhecida pela identidade do hardware e do sistema. Uma máquina movida para novo hardware continua a ser a mesma durante 40 dias, ou 72 horas num plano gratuito que nunca pagou. Um sistema reinstalado é uma máquina nova.
+- Uma máquina que só guarda uma cópia enviada e nunca iniciada não conta.
 
-O limite vem da subscrição, pelo que uma contagem negociada produz efeito assim que é definida. O plano Gratuito tem 1 slot, o Professional, gratuito para quem cumpre os requisitos, tem 3, e um plano pago tem um slot por cada licença flutuante.
+| Plano | Máquinas cobertas | Máquinas novas de cada vez |
+|---|---|---|
+| Conta gratuita | 2 | 2 |
+| Professional, gratuito se cumprir os requisitos | 3 (1 até a aprovação estar concluída) | 3 (1) |
+| Professional | 5 por licença | o mesmo número |
+| Business | 5 por licença | o mesmo número, no máximo 100 |
+| Enterprise | 5 por licença, ou o número da encomenda | 100, ou o número da encomenda |
 
-### Máquinas diferentes num mês
+## Remover uma máquina
 
-A partir de 17 de janeiro de 2027, quando entra em vigor a versão 2026-12-18 dos Termos de Serviço, cada licença abrange até 5 máquinas diferentes num mês civil (UTC), uma de cada vez. Num plano disponibilizado sem custos, o valor é de 3 por slot de máquina: 3 máquinas por mês no plano Gratuito, 9 no Professional sem custos e 3 enquanto o Professional sem custos funcionar com limites provisórios. Os valores são partilhados por toda a subscrição, e um Formulário de Encomenda pode definir outro valor.
+Remova uma máquina que já não usa e o lugar fica logo livre. O que nela corre continua a correr. Se ainda estiver em uso ao fim de 7 dias, volta por si na próxima renovação ou backup e conta de novo. Um proprietário ou administrador pode remover uma máquina e anular essa remoção no prazo de 24 horas. Nos primeiros 7 dias, quem a acrescentou também a pode remover.
 
-- Só é recusado o licenciamento de uma máquina que ainda não foi contada nesse mês. As renovações, os backups e o trabalho numa máquina já contada nesse mês nunca o são.
-- Um servidor que passa para hardware novo dentro da tolerância de 40 dias de [Mover uma VM](/pt/docs/subscription-licensing-operations#moving-a-vm) conta como a mesma máquina.
+## Acima do limite
 
-## A emissão bloqueia, a renovação não
+| Quando | O que espera | O que continua |
+|---|---|---|
+| Desde o dia em que uma máquina conta e o plano está cheio | Trabalho novo nas máquinas a mais: criar, copiar, trazer uma aplicação, restaurar como teste | Aplicações em execução, reinícios, renovações, backups |
+| Ao fim de 30 dias | O mesmo trabalho em todas as máquinas | O mesmo, e mover uma aplicação para uma máquina coberta |
+| Restaurar os seus próprios dados | Nunca espera. Se o seu `rdc` for antigo, atualize-o primeiro | Funciona em qualquer máquina |
+| De novo dentro do plano | Nada | Tudo, de imediato |
 
-- **Emitir uma licença nova pára no limite.** Com todos os slots ocupados, criar, copiar, mover ou restaurar um servidor numa máquina que não detém nenhum slot falha com `MAX_MACHINES_REACHED` e nada é aprovisionado. Volta a funcionar assim que um slot fica livre ou são acrescentadas licenças.
-- **Num plano pago, renovar uma licença existente nunca pára.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar, quer a máquina renove por si quer o `rdc` renove por ela, e o seu slot é assinalado como acima do limite. A marca aparece no portal em Settings > Usage > Machine slots e no `rdc plan status`, e desaparece quando a máquina volta a estar dentro do limite. Os backups continuam.
-- **Num plano disponibilizado sem custos, uma renovação acima do limite é recusada** com `RENEWAL_OVER_MACHINE_LIMIT`, exceto durante os 30 dias após o fim de um plano pago. A licença instalada mantém-se, e a máquina continua a funcionar com ela até esta expirar em definitivo.
-
-Num plano pago, uma máquina que renova uma licença que já tem não é capacidade nova, e recusá-la pararia os backups numa infraestrutura que já estava paga.
+As máquinas a mais são as últimas acrescentadas, a não ser que um proprietário ou administrador escolha outras. O proprietário recebe um e-mail no dia 5 de uma máquina nova que ficará a mais, no dia em que o plano é ultrapassado, e 7 e 23 dias depois. Se a contagem parecer errada, responda ao e-mail: uma pessoa verifica-a e os 30 dias ficam suspensos.
 
 ## Emissões mensais de licenças de repositório
 
@@ -44,11 +53,10 @@ A página de utilização do portal e o `rdc plan status -m <machine>` mostram a
 
 O clustering faz parte de um acordo Enterprise, através de um parceiro local certificado ou diretamente com a Rediacc. Não é uma opção de autosserviço.
 
-1. **Um nó é uma máquina.** Um cluster não tem identidade de licenciamento. Cada nó conta como uma máquina autónoma.
-2. **Sem partilha.** Um nó reivindica o seu próprio slot na primeira vez que um repositório é colocado nele, com a mesma retenção de 5 horas.
-3. **Construir é gratuito, colocar é medido.** Criar o cluster, juntar nós e levantar o plano de controlo não usam slots. A medição começa quando um repositório chega a um nó.
-4. **Um fork de cluster mede de novo.** Cada repositório de um cluster com fork recebe a sua própria licença na primeira utilização. Migrar um repositório entre máquinas mantém a sua licença.
-5. **A renovação continua flexível.** Um cluster que cresceu além da sua contagem continua a funcionar e reporta os seus nós acima do limite. Acrescentar um nó continua a parar no limite.
+1. **Um nó é uma máquina.** O cluster em si não é contado.
+2. **Construir é gratuito.** Um nó conta assim que lá se coloca uma aplicação, e os seus primeiros 7 dias são gratuitos como os de qualquer máquina.
+3. **Um fork de cluster em nós existentes** não acrescenta nenhuma máquina.
+4. **Reduzir um cluster** ou destruí-lo liberta os lugares dos seus nós.
 
 As contagens de ativação dos clusters são acordadas na encomenda. Consulte [Contacto](/pt/contact) para iniciar essa conversa.
 

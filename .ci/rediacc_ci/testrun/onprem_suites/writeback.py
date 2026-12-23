@@ -40,8 +40,8 @@ def _tail(done: subprocess.CompletedProcess[str]) -> str:
 
 
 def _daemon(ctx: Context) -> dict:
-    """The keyword arguments that send an `rdc` call through the daemon as the stack's own org."""
-    return {"token": ctx.token("executor"), "proxy": ctx.value("ONPREM_DAEMON_URL")}
+    """The keyword arguments that send an `rdc` call through the daemon as a person of the stack's org. The daemon's own token would not do: the server licenses a served command in its caller's name."""
+    return {"token": ctx.token("caller"), "proxy": ctx.value("ONPREM_DAEMON_URL")}
 
 
 def device2_home(ctx: Context) -> str:

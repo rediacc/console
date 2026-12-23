@@ -137,9 +137,15 @@ export interface DispatchArgs {
    */
   forensicsTicket?: ForensicsTicket;
   /**
-   * The introspected caller's token id. A container-mode dispatch (the one that carries `config`) sends its licence calls to the executor routes on this principal's behalf (services/account/executor-principal.ts); absent, those calls fail named.
+   * The introspected caller's token id. A container-mode dispatch (the one that carries `config`) sends its licence calls to the executor routes on this principal's behalf (services/account/executor-principal.ts); absent, those calls fail named. So does a daemon where the server asks for it (`callerRoutes`).
    */
   principalTokenId?: string;
+  /** The dispatch runs in a daemon, which reaches the account server itself. */
+  daemon?: boolean;
+  /** The server of this daemon wants the caller named (SessionPrincipal.callerRoutes). */
+  callerRoutes?: boolean;
+  /** The caller is an AI agent (CommandRequest.agent, or a call over MCP). */
+  agent?: boolean;
   /**
    * Awaited before each machine call that is not a probe (PLAN-config-unlock-security Design E4):
    * a run on a config slice hands its pending config change to the client here and waits until the
@@ -147,6 +153,18 @@ export interface DispatchArgs {
    * the command before the call.
    */
   beforeMachineCall?: () => Promise<void>;
+}
+
+/** What a dispatch needs to act for `principal`, from the executor that serves it. */
+export function callerOf(
+  mode: 'container' | 'daemon',
+  principal: { tokenId?: string; callerRoutes?: true }
+): Pick<DispatchArgs, 'principalTokenId' | 'daemon' | 'callerRoutes'> {
+  return {
+    ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
+    ...(mode === 'daemon' ? { daemon: true } : {}),
+    ...(principal.callerRoutes ? { callerRoutes: true } : {}),
+  };
 }
 
 export interface DispatchOutcome {
@@ -488,10 +506,20 @@ function callRankOf(options: { functionName: string; probe?: boolean }): number 
   return options.probe === true ? CALL_RANK.probe : CALL_RANK.call;
 }
 
-/** A container dispatch (the one the container tier hands a config) acts for its caller's token on licence calls. */
-function withContainerPrincipal<T>(args: DispatchArgs, fn: () => T): T {
-  if (!args.config) return fn();
-  return withExecutorPrincipal({ tokenId: args.principalTokenId }, fn);
+/**
+ * The account calls of a dispatch name its caller: always when it was handed a config (the container tier, and a daemon's
+ * unattended work and agent grants), and for a daemon's own config where its server asks for it. A caller without a token
+ * id is then refused by name; the executor's own token never stands in for them.
+ */
+function withCallerPrincipal<T>(args: DispatchArgs, fn: () => T): T {
+  if (!args.config && !(args.daemon && args.callerRoutes)) return fn();
+  const principal = {
+    tokenId: args.principalTokenId,
+    agent: args.agent === true,
+    ...(args.daemon ? { sealed: true } : {}),
+    ...(args.config ? {} : { unlistedIsOwn: true }),
+  };
+  return withExecutorPrincipal(principal, fn);
 }
 
 /** Where an executor-side step of a call spends its time; a step not named here is the executor's. */
@@ -613,8 +641,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
       return { failed: true as const, error };
     }
   };
-  const parseInContext = () =>
-    withContainerPrincipal(args, () => runInRequestContext(context, parse));
+  const parseInContext = () => withCallerPrincipal(args, () => runInRequestContext(context, parse));
   // The forensics reads of this dispatch see its ticket, or null so that they refuse.
   const outcome = await runWithRequestTelemetry(
     args.caller,

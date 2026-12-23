@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: zh
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ rdc server status accounts.example.com
 
 服务器还在 `/mcp` 下托管[远程 MCP 端点](/zh/docs/ai-agents-mcp-remote)，因此智能体连接的是服务器自有域名下的 `/mcp/g/<grantId>`，而不是 `mcp.<region>.rediacc.cloud` 地址。这里运行的处理程序与云端相同，使用服务器自己的数据库，限额也相同：每个授权每分钟 60 次调用，同时最多 5 个调用。
 
-工具调用在组织自己控制的守护进程上执行。该守护进程用 `rdc serve --mode daemon` 启动，并把 `REDIACC_TOKEN` 设为带有 `proxy:exec` 范围的令牌（参见[代理与执行器](/zh/docs/proxy-and-executor)）。服务器通过 `EXECUTOR_URL` 设置访问它；一次安装服务多个组织时，则通过组织上保存的执行器 URL 访问。该 URL 必须是 HTTPS，或者仅限指向回环地址的 HTTP，并且保存的 CA 证书会固定守护进程的证书。没有可用守护进程的组织会收到 `EXECUTOR_NOT_MAPPED` 或 `EXECUTOR_ENDPOINT_REFUSED`，绝不会连到其他组织的守护进程。
+工具调用在组织自己控制的守护进程上执行。该守护进程用 `rdc serve --mode daemon` 启动，并把 `REDIACC_TOKEN` 设为由所有者或管理员创建、带有 `proxy:exec` 和 `audit:write` 范围的令牌（参见[代理与执行器](/zh/docs/proxy-and-executor)）。服务器通过 `EXECUTOR_URL` 设置访问它；一次安装服务多个组织时，则通过组织上保存的执行器 URL 访问。该 URL 必须是 HTTPS，或者仅限指向回环地址的 HTTP，并且保存的 CA 证书会固定守护进程的证书。没有可用守护进程的组织会收到 `EXECUTOR_NOT_MAPPED` 或 `EXECUTOR_ENDPOINT_REFUSED`，绝不会连到其他组织的守护进程。命令所需的许可证以调用该命令的人的名义签发。
 
 与云端的差异：
 

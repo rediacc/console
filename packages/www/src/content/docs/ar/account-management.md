@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ar
-sourceHash: "5587de381f4c51b2"
+sourceHash: "0bdbbdb107da03a9"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -23,15 +23,15 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## حدود الخطة
 
-تحدد كل خطة التراخيص العائمة التي يشملها الاشتراك والحدود التي تنتج عنها. يفعّل الترخيص العائم الواحد جهازًا واحدًا في كل مرة. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots) لمعرفة كيف يُحتسب الجهاز.
+تحدد كل خطة التراخيص العائمة التي يشملها الاشتراك والحدود التي تنتج عنها. يغطي الترخيص الواحد حتى 5 أجهزة. راجع [الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots) لمعرفة كيف يُحتسب الجهاز.
 
-| الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز |
+| الخطة | التراخيص العائمة | الأجهزة | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز |
 |---|---|---|---|---|---|---|---|
-| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
+| ترخيص مجاني | 1 | أي عدد | 3 | 0 | 1 | 1 | 16 |
+| مجاني | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 5 لكل ترخيص | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 5 لكل ترخيص | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 5 لكل ترخيص | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
 
 حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise.
 

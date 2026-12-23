@@ -430,7 +430,7 @@ class Validation:
                 added.returncode,
                 "rdc cluster create --declare-only failed (exit %d)" % added.returncode,
             )
-        self._run([self.rdc, "cluster", "create", self.cluster], what="rdc cluster create")
+        self._run([self.rdc, "cluster", "create", self.cluster, "--yes"], what="rdc cluster create")
 
     def phase_verify(self) -> None:
         log("Verifying ZERO survivors for cluster '%s'" % self.cluster)

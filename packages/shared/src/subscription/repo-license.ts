@@ -21,7 +21,8 @@ const STATUSES = ['ACTIVE', 'INACTIVE', 'EXPIRED', 'SUSPENDED', 'GRACE'] as cons
 const v2Fields = {
   subscriptionId: z.string().min(1),
   machineId: z.string().min(1),
-  clientMachineId: z.string().min(1),
+  /** Only the Free License without an account names the workstation; account licenses issued before still carry it. */
+  clientMachineId: z.string().optional(),
   repositoryGuid: z.string().min(1),
   grandGuid: z.string().min(1),
   kind: z.enum(['grand', 'fork']),
@@ -38,7 +39,6 @@ const v2Fields = {
   sequence: z.number(),
   prevChainHash: z.string(),
   issuedByEmail: z.string().optional(),
-  companyName: z.string().optional(),
   forensics: ForensicsClaimSchema.optional(),
 };
 

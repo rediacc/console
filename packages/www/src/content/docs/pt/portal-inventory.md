@@ -1,13 +1,13 @@
 ---
 title: Inventário do portal
-description: A página inicial Inventário, com a faixa de uso do armazenamento de backup, dos slots de máquina e dos créditos de IA, e um cartão de estado por máquina.
+description: A página inicial Inventário, com a faixa de uso do armazenamento de backup, das máquinas e dos créditos de IA, e um cartão de estado por máquina.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: pt
-sourceHash: "73778dfdcc7a63a1"
+sourceHash: "a7724d3e8b454838"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,7 +20,7 @@ O inventário é a página inicial do portal, em **/account/dashboard**. Respond
 A faixa acima dos cartões tem três blocos, nesta ordem:
 
 - **Armazenamento de backup** mostra o espaço de backup alojado utilizado face à quota do plano. Quando as máquinas reportam backups com falha nas últimas 24 horas, o bloco acrescenta a contagem e quantas máquinas responderam.
-- **Slots de máquina** mostra os slots em utilização face ao total da subscrição. Uma máquina ocupa um slot enquanto uma licença é emitida ou renovada nela e durante as 5 horas seguintes. Uma segunda linha conta as máquinas diferentes deste mês (UTC) face ao limite mensal e fica âmbar quando se aproxima dele.
+- **Máquinas** mostra as máquinas em uso face ao número do plano, e quantas são novas.
 - **Créditos de IA** mostra os créditos restantes, ou `A usar o seu próprio fornecedor` quando a organização utiliza o seu próprio fornecedor de modelos.
 
 Cada bloco é preenchido assim que a sua resposta chega, pelo que uma resposta lenta nunca bloqueia as outras.

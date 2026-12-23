@@ -73,7 +73,7 @@ Setup installs no custom SELinux policy or AppArmor profile. Repository containe
 3. **Shared storage.** A datastore on an external Ceph cluster spreads its data over many disks and machines. One machine holds it at a time, and `rdc datastore attach <datastore> --to <machine>` moves it to another, so a failed machine's storage can be taken over (`--force` fences a holder that did not give it up cleanly). See [Use Ceph for shared storage](/en/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Clusters.** `rdc cluster create` builds a Kubernetes (k3s) cluster. With its volumes on Ceph, `rdc cluster fork` and `rdc cluster migrate` copy or move a whole running cluster to other machines on the same Ceph storage. See [Kubernetes](/en/docs/kubernetes) and [Kubernetes clusters](/en/docs/kubernetes-clusters).
 
-Each machine in a cluster uses one floating license. See [Machine Slots and Clusters](/en/docs/subscription-licensing-slots#clusters).
+Each cluster node counts as one machine. See [Machines and Clusters](/en/docs/subscription-licensing-slots#clusters).
 
 ## Local virtual machines
 

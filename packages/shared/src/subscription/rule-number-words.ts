@@ -3,7 +3,7 @@
  * Enterprise Software License clause states a figure as "five (5)", and the word must name the digit beside it in
  * every language ("five (5)", "五(5)", "beş (5)" pass; "six (5)" and "five (6)" fail).
  *
- * Limited on purpose to the values the registry carries (2, 3, 5, 7, 13, 30, 40, 72), not a general number speller. Each
+ * Limited on purpose to the values the registry carries (2, 3, 5, 7, 13, 24, 30, 40, 72, 100), not a general number speller. Each
  * entry lists every form a clause may use: the inflected forms of Russian, Estonian, Turkish and Arabic (case, gender,
  * the Arabic dual noun "two machines"), and both the native and Sino-Korean numerals. A value with no entry in a
  * language is a registry error the gate reports, never a pass.
@@ -42,9 +42,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['five'],
     7: ['seven'],
     13: ['thirteen'],
+    24: ['twenty-four', 'twenty four'],
     30: ['thirty'],
     40: ['forty'],
     72: ['seventy-two', 'seventy two'],
+    100: ['one hundred', 'a hundred'],
   },
   ar: {
     2: [
@@ -63,9 +65,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['خمس', 'خمسة'],
     7: ['سبع', 'سبعة'],
     13: ['ثلاثة عشر', 'ثلاث عشرة'],
+    24: ['أربع وعشرون', 'أربعة وعشرون', 'أربع وعشرين', 'أربعة وعشرين'],
     30: ['ثلاثون', 'ثلاثين'],
     40: ['أربعون', 'أربعين'],
     72: ['اثنان وسبعون', 'اثنتان وسبعون', 'اثنين وسبعين', 'اثنتين وسبعين'],
+    100: ['مئة', 'مائة'],
   },
   de: {
     2: ['zwei'],
@@ -73,9 +77,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['fünf'],
     7: ['sieben'],
     13: ['dreizehn'],
+    24: ['vierundzwanzig'],
     30: ['dreißig'],
     40: ['vierzig'],
     72: ['zweiundsiebzig'],
+    100: ['einhundert', 'hundert'],
   },
   es: {
     2: ['dos'],
@@ -83,9 +89,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['cinco'],
     7: ['siete'],
     13: ['trece'],
+    24: ['veinticuatro'],
     30: ['treinta'],
     40: ['cuarenta'],
     72: ['setenta y dos'],
+    100: ['cien'],
   },
   et: {
     2: ['kaks', 'kahe', 'kahte'],
@@ -93,9 +101,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['viis', 'viie', 'viit'],
     7: ['seitse', 'seitsme', 'seitset'],
     13: ['kolmteist', 'kolmeteist', 'kolmeteistkümne'],
+    24: ['kakskümmend neli', 'kahekümne nelja'],
     30: ['kolmkümmend', 'kolmekümne'],
     40: ['nelikümmend', 'neljakümne'],
     72: ['seitsekümmend kaks', 'seitsmekümne kahe'],
+    100: ['sada', 'saja'],
   },
   fr: {
     2: ['deux'],
@@ -103,9 +113,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['cinq'],
     7: ['sept'],
     13: ['treize'],
+    24: ['vingt-quatre'],
     30: ['trente'],
     40: ['quarante'],
     72: ['soixante-douze'],
+    100: ['cent'],
   },
   it: {
     2: ['due'],
@@ -113,9 +125,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['cinque'],
     7: ['sette'],
     13: ['tredici'],
+    24: ['ventiquattro'],
     30: ['trenta'],
     40: ['quaranta'],
     72: ['settantadue'],
+    100: ['cento'],
   },
   ja: {
     2: ['二'],
@@ -123,9 +137,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['五'],
     7: ['七'],
     13: ['十三'],
+    24: ['二十四'],
     30: ['三十'],
     40: ['四十'],
     72: ['七十二'],
+    100: ['百'],
   },
   ko: {
     2: ['두', '둘', '이'],
@@ -133,9 +149,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['다섯', '오'],
     7: ['일곱', '칠'],
     13: ['열셋', '십삼'],
+    24: ['스물넷', '이십사'],
     30: ['서른', '삼십'],
     40: ['마흔', '사십'],
     72: ['일흔둘', '칠십이'],
+    100: ['백'],
   },
   pt: {
     2: ['dois', 'duas'],
@@ -143,9 +161,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['cinco'],
     7: ['sete'],
     13: ['treze'],
+    24: ['vinte e quatro'],
     30: ['trinta'],
     40: ['quarenta'],
     72: ['setenta e dois', 'setenta e duas'],
+    100: ['cem'],
   },
   ru: {
     2: ['два', 'две', 'двух', 'двум', 'двумя'],
@@ -153,9 +173,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['пять', 'пяти', 'пятью'],
     7: ['семь', 'семи', 'семью'],
     13: ['тринадцать', 'тринадцати'],
+    24: ['двадцать четыре', 'двадцати четырёх', 'двадцати четырех'],
     30: ['тридцать', 'тридцати', 'тридцатью'],
     40: ['сорок', 'сорока'],
     72: ['семьдесят два', 'семьдесят две', 'семидесяти двух'],
+    100: ['сто', 'ста'],
   },
   tr: {
     2: ['iki'],
@@ -163,9 +185,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['beş'],
     7: ['yedi'],
     13: ['on üç'],
+    24: ['yirmi dört'],
     30: ['otuz'],
     40: ['kırk'],
     72: ['yetmiş iki'],
+    100: ['yüz'],
   },
   zh: {
     2: ['二', '两'],
@@ -173,9 +197,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['五'],
     7: ['七'],
     13: ['十三'],
+    24: ['二十四'],
     30: ['三十'],
     40: ['四十'],
     72: ['七十二'],
+    100: ['一百'],
   },
 };
 

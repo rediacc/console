@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: ja
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ sudo renet license renew
 | サブスクリプションが失効した、停止された、または猶予期間を過ぎた | 請求。サブスクリプションが有効になると、更新が再開されます |
 | 委任証明書が期限切れ、または失効した | オンプレミスサーバーで、証明書を更新します |
 | マシンが一致しなくなり、40日間の猶予が過ぎた | 現在のマシンから再発行します |
-| 無料で提供されるプランで、更新によって組織がマシンの上限を超え、有料プランの終了後30日間が過ぎた（`RENEWAL_OVER_MACHINE_LIMIT`） | 使わなくなったマシンを削除するか、使われていないスロットが最後の活動から5時間後に空くのを待つか、有料プランを選びます。有料プランでは、この更新が拒否されることはありません |
+| マシンがアカウントから外されて7日たっていない | 24時間以内に取り消すか、待ってください。7日目から再び更新され、その時点で数えられます |
+
+マシンの台数を理由に更新が拒否されることはありません。
 
 拒否された更新は、インストール済みのライセンスをそのまま残し、マシンは、完全に期限切れになるまで、それで動作し続けます。
 
@@ -51,5 +53,5 @@ rdc machine status <machine> --licenses
 ## 関連ページ
 
 - [各操作に必要なもの](/ja/docs/subscription-licensing-operations)
-- [マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)
+- [マシンとクラスター](/ja/docs/subscription-licensing-slots)
 - [ライセンスチェーンと委任](/ja/docs/license-chain)

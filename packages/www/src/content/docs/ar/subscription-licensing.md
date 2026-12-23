@@ -1,13 +1,13 @@
 ---
 title: الاشتراك والترخيص
-description: كيف تتكامل الخطط وخانات الأجهزة وتراخيص المستودعات، وكيف تفحص الترخيص وتحدّثه من CLI.
+description: كيف تتكامل الخطط والأجهزة وتراخيص المستودعات، وكيف تفحص الترخيص وتحدّثه من CLI.
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: ar
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## نوعان من الحدود
 
-- **التراخيص العائمة** تعدّ الأجهزة النشطة في وقت واحد. يحمل الجهاز خانة ما دام يُنشئ خادمًا أو ينسخه أو ينقله أو يستعيده أو يجدد ترخيصًا، ولمدة 5 ساعات بعد ذلك، أما تحديث الترخيص الذي لا يغيّر شيئاً فلا يحمل أي خانة. واعتباراً من 17 يناير 2027، يغطي كل ترخيص ما يصل إلى 5 أجهزة مختلفة في الشهر الميلادي (UTC)، وفي الخطة المقدَّمة دون مقابل يكون العدد 3 لكل خانة جهاز. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots).
+- **التراخيص** تغطي الأجهزة: حتى 5 في الوقت نفسه لكل منها. والجهاز الذي تضيفه مجاني في أول 7 أيام. راجع [الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots).
 - **تراخيص المستودعات** ملفات موقّعة تخوّل مستودعاً واحداً على جهاز واحد. تحمل حدود الخطة وتاريخ انتهاء. راجع [ما تحتاجه كل عملية](/ar/docs/subscription-licensing-operations).
 
-تأتي حدود الخطط من جدول واحد في الحزمة المشتركة، ويضمن اختبارٌ أن خلايا التراخيص العائمة والفرق في [صفحة الأسعار](/ar/pricing) تطابق الجدول نفسه. كل ترخيص عائم يفعّل جهازاً واحداً في كل مرة.
+تأتي حدود الخطط من جدول واحد في الحزمة المشتركة، ويضمن اختبارٌ أن خلايا التراخيص العائمة والفرق في [صفحة الأسعار](/ar/pricing) تطابق الجدول نفسه.
 
-| الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز |
+| الخطة | التراخيص العائمة | الأجهزة | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز |
 |---|---|---|---|---|---|---|---|
-| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
+| ترخيص مجاني | 1 | أي عدد | 3 | 0 | 1 | 1 | 16 |
+| مجاني | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 5 لكل ترخيص | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 5 لكل ترخيص | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 5 لكل ترخيص | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
 
 حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise.
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 كما يعمل ضبط `REDIACC_TOKEN` و`REDIACC_ACCOUNT_SERVER` في البيئة. حدّد نطاق الرمز بالعمليات التي تحتاجها الأتمتة. راجع [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet) لتقسيم محطة العمل والخادم.
+
+<a id="license-check"></a>
+
+## ما الذي يرسله فحص الترخيص
+
+يطلب `rdc` ترخيصاً من خادم الحسابات عند إنشاء تطبيق أو نسخه أو نقله أو استعادته. ويجدده الجهاز من تلقاء نفسه، كل 30 يوماً تقريباً، أو كل 7 أيام للنسخة. ولا تحتاج التطبيقات العاملة إلى هذا الاتصال أبداً.
+
+| ما يُرسل | الغرض | مدة الحفظ |
+|---|---|---|
+| رمز الجهاز: تجزئة لمعرّف العتاد ومعرّف النظام وعناوين بطاقات الشبكة | ربط الترخيص بالجهاز واحتساب الأجهزة | 13 شهراً بعد آخر استخدام |
+| عدد وحدات CPU | التحقق من حجم الجهاز في الخطة | 400 يوم |
+| معرّفا التطبيق وأصله، وهل هو أصل أم نسخة، والحجم المطلوب | إصدار الترخيص الصحيح | معرّفات التطبيق طوال مدة سجل تراخيص التطبيق، والباقي 400 يوم |
+| معرّف التخزين | ربط الترخيص به | 400 يوم |
+| للتطبيقات التي ليست قرصاً مشفّراً واحداً، مثل Kubernetes: نوع التخزين وحجمه ووقت تغييره وحقوق الوصول إليه. وفي غير ذلك معرّف القرص المشفّر | ملاحظة ترخيص يُستخدم في مكان آخر | لا يُحفظ |
+| الحساب الذي سُجّل الدخول به | معرفة من طلب | 400 يوم |
+| هل العمل جديد أم استعادة، ولأي تطبيق | لا تنتظر الاستعادة أبداً | لا يُحفظ |
+| هل يعمل `rdc` لصالح وكيل ذكاء اصطناعي | يُسجَّل الجهاز على أنه جهاز الوكيل | طوال مدة حفظ الجهاز |
+| عند التجديد، الترخيص الحالي أو تواريخه | إثبات التجديد وتخطي ما لم يحن موعده | لا يُحفظ |
+| إصدار `rdc` | رفض الإصدارات القديمة جداً | لا يُحفظ. ومع Free License يُحفظ 3 سنوات مع الموافقة |
+| مع Free License فقط، الموافقة على الشروط | إثبات | 3 سنوات |
+
+لا يُخزَّن عنوان IP مع الترخيص. ومع Free License تُحفظ تجزئة له محسوبة بمفتاح لمدة 72 ساعة.
+
+لا يتضمن طلب الترخيص أسماء الأجهزة والتطبيقات ولا محتوى الملفات. وبشكل منفصل يكتب `rdc` [سجل النشاط](/ar/docs/account-security-activity) لمؤسستك: اسم الجهاز واسم التطبيق والأمر ونتيجته ونص الخطأ، ويُحفظ ذلك ثلاثة أشهر. مع [خادم حسابات خاص بك](/ar/docs/on-premise) لا تتصل الأجهزة إلا بذلك الخادم.
 
 ## التجربة والرجوع إلى الخطة المجانية
 
@@ -78,7 +102,7 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## ذات صلة
 
-- [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots)
+- [الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots)
 - [ما تحتاجه كل عملية](/ar/docs/subscription-licensing-operations)
 - [تجديد التراخيص على الأجهزة](/ar/docs/subscription-licensing-renewal)
 - [سلسلة التراخيص والتفويض](/ar/docs/license-chain)

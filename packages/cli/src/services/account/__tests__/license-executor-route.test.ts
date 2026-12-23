@@ -43,16 +43,12 @@ vi.mock('../subscription-auth.js', async (importOriginal) => {
 });
 vi.mock('../license-machine.js', () => ({
   DEFAULT_DATASTORE: 'default',
-  clusterIdFor: () => undefined,
   isDatastoreScopedId: () => false,
   measureRepoSizeGb: () => Promise.resolve(1),
   readRemoteMachineId: () => Promise.resolve(MACHINE_ID),
   scanRemoteLicenseStatuses: () => Promise.resolve([]),
   scanRemoteRepoLicenses: () => Promise.resolve([]),
   writeRepoLicense: () => Promise.resolve(undefined),
-}));
-vi.mock('../client-machine-id.js', () => ({
-  readLocalMachineId: () => Promise.resolve('client'),
 }));
 vi.mock('../../machine/machine-connection.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../machine/machine-connection.js')>()),
@@ -103,6 +99,7 @@ import { inContainerDispatch, withExecutorPrincipal } from '../executor-principa
 import { fetchSubscriptionLicenseReportOrThrow, issueRepoLicense } from '../license.js';
 import { refreshRepoLicensesBatch } from '../license-batch.js';
 import { retireRepoLicense } from '../license-retire.js';
+import { planMachines } from './plan-machines-fixture.js';
 
 const fetchMock = vi.fn();
 let answers: Response[] = [];
@@ -182,7 +179,6 @@ describe('licence calls in a container dispatch', () => {
     const body = expectExecutorRequest('POST', 'licenses/activate-repo') as Record<string, unknown>;
     expect(body).toMatchObject({
       machineId: MACHINE_ID,
-      clientMachineId: 'client',
       repositoryGuid: GUID,
     });
     expect(body).not.toHaveProperty('onBehalfOfTokenId');
@@ -209,22 +205,23 @@ describe('licence calls in a container dispatch', () => {
     expect(expectExecutorRequest('POST', `licenses/repos/${GUID}/retire`, 'tok-2')).toBeUndefined();
   });
 
-  describe('machine deprovision releases the activation slot (destroyCloudMachine)', () => {
+  describe('machine deprovision frees the place in the plan (destroyCloudMachine)', () => {
     beforeEach(() => mkdirSync(join(configDir.path, 'tofu', 'm'), { recursive: true }));
 
-    it('sends the deactivate plain for the activated machine id', async () => {
+    it('sends the removal plain for the code of the machine', async () => {
+      answers.push(json(planMachines()));
       await inDispatch(() => destroyCloudMachine('m'));
-      expectExecutorRequest('POST', `licenses/machines/${MACHINE_ID}/deactivate`);
+      expectExecutorRequest('POST', `licenses/machines/${MACHINE_ID}/remove`);
       expect(warnMock).not.toHaveBeenCalled();
     });
 
-    it('a plain 404 with a code means no activation held the slot: no warning', async () => {
+    it('a plain 404 with a code means the plan never counted it: no warning', async () => {
       answers.push(json({ error: 'none', code: 'ACTIVATION_NOT_FOUND' }, 404));
       await inDispatch(() => destroyCloudMachine('m'));
       expect(warnMock).not.toHaveBeenCalled();
     });
 
-    it('a plain router 404 without a code warns deactivateFailed, as on the tunnel', async () => {
+    it('a plain router 404 without a code warns that it still counts, as on the tunnel', async () => {
       answers.push(new Response('404 Not Found', { status: 404 }));
       await inDispatch(() => destroyCloudMachine('m'));
       expect(warnMock).toHaveBeenCalledTimes(1);

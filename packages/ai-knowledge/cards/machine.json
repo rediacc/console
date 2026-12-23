@@ -100,7 +100,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
+      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
     }
   },
   "machine converge": {
@@ -152,7 +152,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "26b19ca89d24accb1e795cfa274985f91022d4e4b318e81495fe4cc962f83bbf"
+      "sourceHash": "c72f9705001dc0f23ac1caaa5175602c9f16200539b829c7b77ec70fcc99f920"
     }
   },
   "machine gpu list": {
@@ -386,7 +386,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
+      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
     }
   },
   "machine provision": {
@@ -412,7 +412,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "26b19ca89d24accb1e795cfa274985f91022d4e4b318e81495fe4cc962f83bbf"
+      "sourceHash": "c72f9705001dc0f23ac1caaa5175602c9f16200539b829c7b77ec70fcc99f920"
     }
   },
   "machine prune": {
@@ -442,7 +442,7 @@
     }
   },
   "machine remove": {
-    "purpose": "Removes a machine from the config.",
+    "purpose": "Removes a machine from the config and frees its place in the plan.",
     "for": ["remove a machine", "delete a server from the config"],
     "notFor": [],
     "questions": [
@@ -453,7 +453,7 @@
       "drop a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Removes a machine from the config.",
+    "aiDescription": "Removes a machine from the config and frees its place in the plan.",
     "cliOnly": null,
     "sources": [
       {
@@ -464,7 +464,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
+      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
     }
   },
   "machine repair": {
@@ -542,7 +542,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
+      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
     }
   },
   "machine setup": {
@@ -568,7 +568,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "86ce5bf97810dc0c8dc49d7a59df62a3348d6783ef652bcfdffe28b48990b990"
+      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
     }
   },
   "machine status": {

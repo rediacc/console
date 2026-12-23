@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: ja
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 
 コマンドサービスは、`rdc serve`でサーバーとして起動したCLIで、2つの配置があります。
 
-- **`--mode daemon`**は、組織が管理するホストで動作し、通常のCLIと同じように登録します（[登録と同期](/ja/docs/config-storage-sync)を参照）。SSHが組織のネットワークの外に出ることはなく、Rediaccのどのシステムにも、シークレットは見えません。`REDIACC_TOKEN`には`proxy:exec`スコープのアカウントトークンを設定する必要があり、`--host`で指定しない限り`127.0.0.1`で待ち受けます。ループバック以外のアドレスは、`--tls-cert`と`--tls-key`を指定しない限り拒否されます。両方を指定した場合、デーモンはHTTPSで提供するため、ベアラートークンが平文でネットワークを流れることはありません。
+- **`--mode daemon`**は、組織が管理するホストで動作し、通常のCLIと同じように登録します（[登録と同期](/ja/docs/config-storage-sync)を参照）。SSHが組織のネットワークの外に出ることはなく、Rediaccのどのシステムにも、シークレットは見えません。`REDIACC_TOKEN`にはオーナーまたは管理者が作成した、`proxy:exec`と`audit:write`スコープのアカウントトークンを設定する必要があり、`--host`で指定しない限り`127.0.0.1`で待ち受けます。ループバック以外のアドレスは、`--tls-cert`と`--tls-key`を指定しない限り拒否されます。両方を指定した場合、デーモンはHTTPSで提供するため、ベアラートークンが平文でネットワークを流れることはありません。
 - **`--mode container`**は、リージョンごとにホストされる、組織のキーを持つコンテナーで動作します。configのキーは持たず、各コマンドに必要なものだけを受け取ります。
 
 ## ホスト型セッション

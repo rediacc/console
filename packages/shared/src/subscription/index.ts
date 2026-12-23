@@ -100,7 +100,6 @@ export {
   type MachineLimitsSubject,
   type MachineRuleInput,
   type MachineState,
-  machineLicensedUntil,
   machineLimitsOf,
   type NewWorkRefusal,
   type NewWorkRefusalReason,

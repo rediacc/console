@@ -1,13 +1,13 @@
 ---
 title: "サブスクリプションとライセンス"
-description: "プラン、マシンスロット、リポジトリのライセンスがどう組み合わさるか、CLIからライセンスを確認、更新する方法。"
+description: "プラン、マシン、リポジトリのライセンスがどう組み合わさるか、CLIからライセンスを確認、更新する方法。"
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: ja
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## 2種類の制限
 
-- **フローティングライセンス**は、同時に有効なマシンを数えます。マシンは、サーバーを作成、コピー、移動、復元している間、またはライセンスを更新している間と、その後5時間にわたってスロットを保持します。何も変わらないライセンスの更新では、スロットを保持しません。2027年1月17日から、各ライセンスは暦月（UTC）ごとに最大5台の異なるマシンをカバーし、無料で提供されるプランではマシンスロットあたり3台です。[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
+- **ライセンス**はマシンを対象とし、それぞれ同時に最大5台です。追加したマシンは最初の7日間無料です。[マシンとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
 - **リポジトリのライセンス**は、1つのマシン上の1つのリポジトリを認可する、署名付きのファイルです。プランの上限と有効期限を持ちます。[各操作に必要なもの](/ja/docs/subscription-licensing-operations)を参照してください。
 
-プランの上限は共有パッケージの1つの表から決まり、[料金ページ](/ja/pricing)のフローティングライセンスとチームの欄が同じ表と一致していることはテストで保証されています。フローティングライセンス1つで、一度にマシン1台を有効化できます。
+プランの上限は共有パッケージの1つの表から決まり、[料金ページ](/ja/pricing)のフローティングライセンスとチームの欄が同じ表と一致していることはテストで保証されています。
 
-| プラン | フローティングライセンス | ライセンスあたりのマシン数 | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU |
+| プラン | フローティングライセンス | マシン | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU |
 |---|---|---|---|---|---|---|---|
-| 無料ライセンス | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| 無料 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
+| 無料ライセンス | 1 | 台数の制限なし | 3 | 0 | 1 | 1 | 16 |
+| 無料 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | ライセンスあたり5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1～{{limit:BUSINESS.floatingMax}} | ライセンスあたり5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | ライセンスあたり5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
 
 Enterpriseのリポジトリサイズと月あたりのセットアップ数はデフォルト値で、Enterpriseのお見積もりで引き上げることができます。
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 環境に`REDIACC_TOKEN`と`REDIACC_ACCOUNT_SERVER`を設定する方法でも動作します。トークンのスコープは、自動化に必要な操作に限定してください。ワークステーションとサーバーの役割分担については、[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)を参照してください。
+
+<a id="license-check"></a>
+
+## ライセンス確認で送信される内容
+
+アプリの作成、コピー、移動、復元のときに、`rdc`がアカウントサーバーにライセンスを要求します。更新はマシンが自動で行い、約30日ごと、コピーは7日ごとです。稼働中のアプリにこの接続は必要ありません。
+
+| 送信される内容 | 目的 | 保存期間 |
+|---|---|---|
+| マシンコード：ハードウェアID、システムID、ネットワークカードのアドレスのハッシュ | ライセンスをマシンに結び付け、マシンを数える | 最後の使用から13か月 |
+| CPUの数 | プランのマシンサイズを確認する | 400日 |
+| アプリとその元のアプリのID、元のアプリかコピーか、要求したサイズ | 正しいライセンスを発行する | アプリのIDはそのアプリのライセンス履歴と同じ期間、その他は400日 |
+| ストレージのID | ライセンスをストレージに結び付ける | 400日 |
+| Kubernetesなど、1つの暗号化ディスクではないアプリの場合：ストレージの種類、サイズ、変更時刻、アクセス権。それ以外の場合：暗号化ディスクのID | 別の場所で使われているライセンスに気付く | 保存しない |
+| サインイン中のアカウント | 要求した人を把握する | 400日 |
+| 新しい作業か復元か、どのアプリのものか | 復元は待機しない | 保存しない |
+| `rdc`がAIエージェントのために動いているかどうか | マシンをエージェントのものとして記録する | マシンの記録と同じ期間 |
+| 更新時に、現在のライセンスまたはその日付 | 更新の根拠を示し、まだ期限でないものを省く | 保存しない |
+| `rdc`のバージョン | 古すぎるバージョンを拒否する | 保存しない。Free Licenseの場合は同意とともに3年 |
+| Free Licenseの場合のみ、規約への同意 | 証明 | 3年 |
+
+IPアドレスはライセンスとともに保存されません。Free Licenseの場合は、鍵を使って計算したIPアドレスのハッシュを72時間保存します。
+
+ライセンスの要求には、マシンやアプリの名前もファイルの内容も含まれません。これとは別に、`rdc`は組織の[アクティビティログ](/ja/docs/account-security-activity)に、マシンとアプリの名前、コマンド、その結果、エラーの文面を記録し、3か月間保存します。[自分のアカウントサーバー](/ja/docs/on-premise)を使う場合、マシンはそのサーバーとだけ通信します。
 
 ## トライアルと無料プランへのフォールバック
 
@@ -78,7 +102,7 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## 関連ページ
 
-- [マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)
+- [マシンとクラスター](/ja/docs/subscription-licensing-slots)
 - [各操作に必要なもの](/ja/docs/subscription-licensing-operations)
 - [マシンでのライセンス更新](/ja/docs/subscription-licensing-renewal)
 - [ライセンスチェーンと委任](/ja/docs/license-chain)

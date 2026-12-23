@@ -1,5 +1,6 @@
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
+import { confirmLicenseContact } from '../../services/account/license-contact.js';
 import {
   forkCluster,
   migrateCluster,
@@ -99,6 +100,7 @@ function registerCreate(cluster: Command): void {
           if (!options.pool || options.pool.length === 0) {
             throw new ValidationError(t('errors.cluster.poolRequired'));
           }
+          if (!options.declareOnly) await confirmLicenseContact();
           const { buildClusterConfig } = await import('./declare.js');
           await configService.addCluster(
             name,
@@ -108,6 +110,8 @@ function registerCreate(cluster: Command): void {
           if (options.declareOnly) return;
         } else if (options.declareOnly) {
           throw new ValidationError(t('errors.cluster.declareNeedsProvider'));
+        } else {
+          await confirmLicenseContact();
         }
 
         await withClusterVerb('cluster create', () =>

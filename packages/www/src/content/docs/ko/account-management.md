@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ko
-sourceHash: "5587de381f4c51b2"
+sourceHash: "0bdbbdb107da03a9"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -23,15 +23,15 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## 플랜 한도
 
-각 플랜은 구독에 포함되는 플로팅 라이선스 수와 그에 따른 한도를 정합니다. 플로팅 라이선스 하나로 한 번에 머신 한 대를 활성화할 수 있습니다. 머신이 집계되는 방식은 [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
+각 플랜은 구독에 포함되는 플로팅 라이선스 수와 그에 따른 한도를 정합니다. 라이선스 하나로 머신을 최대 5대까지 지원합니다. 머신이 집계되는 방식은 [머신과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
 
-| 플랜 | 플로팅 라이선스 | 라이선스당 머신 수 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU |
+| 플랜 | 플로팅 라이선스 | 머신 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU |
 |---|---|---|---|---|---|---|---|
-| 무료 라이선스 | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| 무료 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 |
+| 무료 라이선스 | 1 | 개수 제한 없음 | 3 | 0 | 1 | 1 | 16 |
+| 무료 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 라이선스당 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1~{{limit:BUSINESS.floatingMax}} | 라이선스당 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 라이선스당 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 |
 
 Enterprise의 리포지토리 크기와 월별 설정 횟수는 기본값이며, Enterprise 견적에서 늘릴 수 있습니다.
 

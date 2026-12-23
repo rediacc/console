@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: tr
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ Varsayılan olarak `rdc`, operatörün makinesinde yapılandırması ve SSH anah
 
 Komut servisi, `rdc serve` ile sunucu olarak başlatılan CLI'dır ve iki yerleşimden birindedir:
 
-- **`--mode daemon`**, organizasyonun denetlediği bir ana makinede çalışır ve herhangi bir CLI gibi kaydolur (bkz. [Kayıt ve eşitleme](/en/docs/config-storage-sync)). SSH organizasyonun ağından asla çıkmaz ve hiçbir Rediacc sistemi gizli değer görmez. `REDIACC_TOKEN` değerinin `proxy:exec` kapsamlı bir hesap token'ına ayarlanması gerekir ve `--host` başka bir şey belirtmedikçe `127.0.0.1` üzerinde dinler. Loopback olmayan bir adres, `--tls-cert` ve `--tls-key` verilmedikçe reddedilir. Bunlar verildiğinde daemon HTTPS sunar, böylece bearer token'lar ağ üzerinden hiçbir zaman düz metin olarak geçmez.
+- **`--mode daemon`**, organizasyonun denetlediği bir ana makinede çalışır ve herhangi bir CLI gibi kaydolur (bkz. [Kayıt ve eşitleme](/en/docs/config-storage-sync)). SSH organizasyonun ağından asla çıkmaz ve hiçbir Rediacc sistemi gizli değer görmez. `REDIACC_TOKEN` değerinin bir sahip veya yöneticinin oluşturduğu, `proxy:exec` ve `audit:write` kapsamlı bir hesap token'ına ayarlanması gerekir ve `--host` başka bir şey belirtmedikçe `127.0.0.1` üzerinde dinler. Loopback olmayan bir adres, `--tls-cert` ve `--tls-key` verilmedikçe reddedilir. Bunlar verildiğinde daemon HTTPS sunar, böylece bearer token'lar ağ üzerinden hiçbir zaman düz metin olarak geçmez.
 - **`--mode container`**, bölge başına barındırılan, organizasyon anahtarlı bir konteynerde çalışır. Yapılandırma anahtarı tutmaz ve yalnızca her komutun ihtiyaç duyduğunu alır.
 
 ## Barındırılan oturumlar

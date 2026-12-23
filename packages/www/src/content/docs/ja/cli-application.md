@@ -7,7 +7,7 @@ order: 2
 language: ja
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/ja/cli.json
-sourceHash: "bb534ec468ebff9a"
+sourceHash: "f6ca82837a35e2fe"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5861,6 +5861,57 @@ rdc plan upgrade [options]
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--no-open` | {{t:cli.commands.plan.upgrade.optionNoOpen}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-plan-machines"></a>
+### 15.6 machines
+
+{{t:cli.commands.plan.machines.description}}
+
+<a id="cli-local-plan-machines-list"></a>
+#### list
+
+{{t:cli.commands.plan.machines.list.description}}
+
+```bash
+rdc plan machines list
+```
+
+<a id="cli-local-plan-machines-remove"></a>
+#### remove
+
+{{t:cli.commands.plan.machines.remove.description}}
+
+```bash
+rdc plan machines remove <machine> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-plan-machines-undo"></a>
+#### undo
+
+{{t:cli.commands.plan.machines.undo.description}}
+
+```bash
+rdc plan machines undo <machine>
+```
+
+<a id="cli-local-plan-machines-extra"></a>
+#### extra
+
+{{t:cli.commands.plan.machines.extra.description}}
+
+```bash
+rdc plan machines extra <machine> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--off` | {{t:cli.commands.plan.machines.extra.optionOff}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---

@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { getSSHPrivateKeyPath } from '@rediacc/provisioning';
 import { WK_ACCOUNT_DEV_PORT } from '@rediacc/shared/config/well-known.generated';
@@ -16,19 +15,15 @@ import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetF
  *
  * Suite 23 proved the CLI can be driven end-to-end (CliRunner → real `rdc`);
  * this one drives the cluster family and asserts what Wave 2 made observable:
- * a cluster fork re-meters per contained repository, a machine slot is claimed
- * per node during placement, the slot pre-flight refuses BEFORE anything is
- * provisioned, and a migrate does NOT re-meter.
+ * a cluster fork re-meters per contained repository, every node that gets a
+ * repository is a machine of the plan, and a migrate does NOT re-meter.
  *
  * ## Two prerequisite tiers, both fail-closed
  *
  * The assertions split by what they cost to run, so the cheap half is not held
  * hostage by the expensive half:
  *
- *   ACCOUNT tier — an account server and a subscription token. No VMs. The
- *     slot pre-flight is a declaration-time check (`assertMachineSlotsAvailable`
- *     runs before any provisioning), so asking for a pool larger than any
- *     plausible ceiling reaches the wall deterministically and spends nothing.
+ *   ACCOUNT tier — an account server and a subscription token. No VMs.
  *   VM tier — the multinode fleet AND an already-created cluster, named by
  *     `E2E_CLUSTER_NAME`. Fork/migrate re-metering can only be observed against
  *     real datastores.
@@ -46,13 +41,6 @@ import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetF
  * builds a two-node cluster on the existing workers through the bridge. So this
  * suite takes the cluster as an input and drives the verbs whose licensing
  * behaviour is the point: join, fork, migrate, replicate.
- *
- * ## Known coverage boundary
- *
- * The pre-flight's FAIL-OPEN direction (no token, or an unreachable server →
- * no refusal) cannot be asserted here: proving it means letting the CLI run
- * past the pre-flight into a real provisioning attempt. It is covered at unit
- * level in `packages/cli/src/services/__tests__/license-preflight.test.ts`.
  *
  * ## CI
  *
@@ -151,7 +139,7 @@ const SSH_KEY = process.env.E2E_SSH_KEY ?? getSSHPrivateKeyPath();
 const CLUSTER_OPS_ENV = { REDIACC_ALLOW_CLUSTER_OPS: '*' };
 
 /**
- * Every assertion here reads the human lines (`Machine slots: 0/5`, the slot-limit message). The CLI
+ * Every assertion here reads the human lines (`Machines: 0 of 5, 0 new`). The CLI
  * answers JSON on a non-TTY stdout, which a Playwright run always has, and prints those lines only as
  * a table, so the suite pins the table format the way the drills do. An explicit `-o json` still wins.
  * NO_COLOR: a pipe is not a TTY, yet the CLI paints each wrapped line, and an escape sequence in the
@@ -161,14 +149,6 @@ const TABLE_OUTPUT_ENV = { REDIACC_DEFAULT_OUTPUT: 'table', NO_COLOR: '1' };
 
 /** The verbatim fragment `errors.agent.clusterOpBlocked` opens with. */
 const POLICY_BLOCKED = 'is blocked in agent mode';
-
-/** Verbatim fragments of `errors.license.machineSlotLimit` (en/cli.json:2071). */
-const SLOT_LIMIT_FRAGMENTS = [
-  'more machine slot(s)',
-  'A slot is released automatically 5 hours after',
-  'Raise the ceiling by upgrading the plan',
-  'Enterprise or partner machine ceiling',
-] as const;
 
 /** The renet functions `repo replicate`, `refresh` and `remove` run as jobs. */
 const REPLICA_COMPOUNDS = [
@@ -191,40 +171,6 @@ function backgroundJobId(text: string): string | undefined {
 const bothChannels = (r: { stdout: string; stderr: string }): string =>
   `${r.stdout}${r.stderr}`.replaceAll(/\s+/g, ' ');
 
-/**
- * Pull the four numbers out of the slot-limit message and assert they are
- * internally consistent.
- *
- * This is what makes the assertion falsifiable rather than a substring check on
- * a string the CLI could print for any reason: `free` must be the arithmetic
- * complement of the cap, and the refusal must be justified by its own numbers
- * (`active + needed > max`). A generic error text cannot satisfy that.
- */
-function parseSlotLimit(text: string): {
-  needed: number;
-  free: number;
-  active: number;
-  max: number;
-} {
-  const m =
-    /needs (\d+) more machine slot\(s\), and the subscription has (\d+) free \((\d+) of (\d+) in use\)/.exec(
-      text
-    );
-  expect(m, `slot-limit message not found in:\n${text.slice(-1200)}`).not.toBeNull();
-  const [needed, free, active, max] = m!.slice(1, 5).map(Number);
-  expect(free, 'free must be max - active').toBe(Math.max(0, max - active));
-  expect(active + needed, 'the refusal must be justified by its own numbers').toBeGreaterThan(max);
-  return { needed, free, active, max };
-}
-
-/** The slice of rdc's config file these assertions read. */
-interface CliConfigFile {
-  resources?: {
-    machines?: Record<string, unknown>;
-    clusters?: Record<string, unknown>;
-  };
-}
-
 /** `data.license_statuses[]` of `machine status --licenses -o json`. */
 interface LicenseStatus {
   repositoryGuid: string;
@@ -234,10 +180,10 @@ interface LicenseStatus {
   lastRenewal?: { outcome: string; code?: string };
 }
 
-// --------------------------------------------------------------------------- ACCOUNT tier — the slot pre-flight refuses before spending anything ---------------------------------------------------------------------------
+// --------------------------------------------------------------------------- ACCOUNT tier — the plan is readable and the cluster verbs are open ---------------------------------------------------------------------------
 
 test.describe
-  .serial('rdc cluster slot pre-flight @cli @cluster @licensing', () => {
+  .serial('rdc cluster account tier @cli @cluster @licensing', () => {
     if (accountVerdict.kind === 'undeclared') {
       // A red, not a skip: the failure text names every unmet prerequisite and the var that would declare the omission.
       test('ACCOUNT tier prerequisites are missing and undeclared', () => {
@@ -249,36 +195,6 @@ test.describe
       test.setTimeout(300_000);
 
       let cli: CliRunner;
-      // Two differently-sized asks, so the message can be shown to track the request rather than being a fixed string.
-      const BIG = 500;
-      const OTHER = 321;
-      const CL_BIG = 'e2e-lic-wall';
-      const CL_OTHER = 'e2e-lic-wall2';
-      const FAKE_NODE = 'e2e-lic-node';
-
-      const machineNames = async (): Promise<string[]> => {
-        const cfg = JSON.parse(await readFile(cli.configPath, 'utf8')) as CliConfigFile;
-        return Object.keys(cfg.resources?.machines ?? {}).sort(
-          (a, b) => Number(a > b) - Number(a < b)
-        );
-      };
-
-      // A kvm declaration needs a network, and it must not be one the ops fleet or any other cluster uses (192.168.111 is the harness's own). The pool is k8s-agent, not k8s-server, because test 4 scales it: only k8s-agent pools scale in place (cluster-provision.ts), so a server pool is refused for its ROLE before the slot pre-flight is ever consulted, and test 4 would be measuring
-      // the wrong refusal. Declaration-time is unaffected either way -- createCluster pre-flights the SUM of every pool's count before it looks at any role.
-      const declareArgs = (name: string, count: number): string[] => [
-        'cluster',
-        'create',
-        name,
-        '--provider',
-        'kvm',
-        '--pool',
-        `nodes:k8s-agent:${count}`,
-        '--net-name',
-        'renet-e2e-lic',
-        '--net-base',
-        '192.168.244',
-      ];
-
       test.beforeAll(async () => {
         await CliRunner.resetConfig(CFG);
         cli = CliRunner.create({
@@ -302,10 +218,8 @@ test.describe
       test('1. the subscription is readable and the cluster policy gate is open', async () => {
         const status = await cli.run(['plan', 'status']);
         expect(status.code, `plan status: ${status.stderr.slice(-600)}`).toBe(0);
-        // The pre-flight reads the same two numbers this line prints; without
-        // them every later refusal would be unattributable.
-        expect(bothChannels(status), 'plan status printed no machine-slot line').toMatch(
-          /Machine slots: \d+\/\d+/
+        expect(bothChannels(status), 'plan status printed no line with the machines').toMatch(
+          /Machines: \d+ of \d+, \d+ new/
         );
 
         // Prove the policy gate is not silently eating the cluster verbs.
@@ -318,87 +232,10 @@ test.describe
         ).not.toContain(POLICY_BLOCKED);
         expect(probe.code, `cluster status: ${probe.stderr.slice(-600)}`).toBe(0);
       });
-
-      test(`2. a ${BIG}-node cluster is refused AT DECLARATION TIME, naming the limit and the Enterprise path`, async () => {
-        const before = await machineNames();
-        const res = await cli.run(declareArgs(CL_BIG, BIG));
-
-        // ValidationError -> EXIT_CODES.INVALID_ARGUMENTS.
-        expect(
-          res.code,
-          `expected exit 2, got ${res.code}:\n${bothChannels(res).slice(-800)}`
-        ).toBe(2);
-        const text = bothChannels(res);
-        for (const fragment of SLOT_LIMIT_FRAGMENTS) {
-          expect(text, `slot-limit message is missing: ${fragment}`).toContain(fragment);
-        }
-        const parsed = parseSlotLimit(text);
-        expect(parsed.needed, 'the refusal must name the number of nodes asked for').toBe(BIG);
-
-        // "Before anything is provisioned" is the whole product claim: the cluster is declared in the config, and NOT ONE machine was created.
-        expect(await machineNames(), 'the refused placement still created machines').toEqual(
-          before
-        );
-      });
-
-      test(`3. control: the same refusal for ${OTHER} nodes names ${OTHER}, so the message tracks the request`, async () => {
-        // A fixed error string would pass test 2 and fail here. This is the instrument check: the number is computed from the placement, which means test 2 read the real cap and not a canned failure.
-        const res = await cli.run(declareArgs(CL_OTHER, OTHER));
-        expect(res.code).toBe(2);
-        expect(parseSlotLimit(bothChannels(res)).needed).toBe(OTHER);
-      });
-
-      test('4. `cluster scale` past the ceiling is refused with the same message', async () => {
-        // TRANSCRIPT-CONFIRM: `--pool` names the pool declared in test 2, which is k8s-agent so that this reaches the slot pre-flight rather than the "only k8s-agent pools scale in place" role refusal. The ask is the DELTA (900 - the declared count), which is what the message must name.
-        const res = await cli.run([
-          'cluster',
-          'scale',
-          CL_BIG,
-          '--pool',
-          'nodes',
-          '--count',
-          '900',
-        ]);
-        expect(res.code, `expected exit 2:\n${bothChannels(res).slice(-800)}`).toBe(2);
-        const text = bothChannels(res);
-        for (const fragment of SLOT_LIMIT_FRAGMENTS) {
-          expect(text, `slot-limit message is missing: ${fragment}`).toContain(fragment);
-        }
-        const parsed = parseSlotLimit(text);
-        expect(parsed.needed, 'scale asks for the delta, which must be positive').toBeGreaterThan(
-          0
-        );
-      });
-
-      test('5. control: `cluster join` needs ONE slot and is silent below the wall', async () => {
-        // The counterpart to tests 2-4. join pre-flights with machineCount: 1 before it reads the cluster or dispatches anything, so under a cap with room it must pass through in silence. Without this, a pre-flight that refused everything would satisfy the tests above.
-        const add = await cli.addMachine(FAKE_NODE, '192.168.244.9', process.env.USER ?? 'root');
-        expect(add.code, `machine add: ${add.stderr.slice(-400)}`).toBe(0);
-
-        const res = await cli.run(['cluster', 'join', FAKE_NODE, '--cluster', CL_BIG]);
-        // It still fails — the cluster was never provisioned, so there is no control plane to join — but NOT for a licensing reason.
-        expect(res.code, 'join a non-existent control plane should not succeed').not.toBe(0);
-        expect(
-          bothChannels(res),
-          'the pre-flight refused a single slot that the cap has room for'
-        ).not.toContain('more machine slot(s)');
-      });
-
-      test.afterAll(async () => {
-        // Config-only residue (nothing was provisioned), removed so a re-run starts from the same state. TRANSCRIPT-CONFIRM: `cluster destroy` on a never-provisioned declaration. Guarded: a beforeAll that threw leaves `cli` unassigned, and teardown must not turn that into a second, less informative failure.
-        try {
-          for (const name of [CL_BIG, CL_OTHER]) {
-            await cli.run(['cluster', 'destroy', name, '--force']);
-          }
-          await cli.run(['machine', 'remove', FAKE_NODE, '-y']);
-        } catch {
-          // best-effort
-        }
-      });
     }
   });
 
-// --------------------------------------------------------------------------- VM tier — fork re-meters per repo, migrate does not, slots land per node ---------------------------------------------------------------------------
+// --------------------------------------------------------------------------- VM tier — fork re-meters per repo, migrate does not, every node is a machine of the plan ---------------------------------------------------------------------------
 
 test.describe
   .serial('rdc cluster licensing on the fleet @cli @cluster @licensing @bridge', () => {
@@ -477,21 +314,12 @@ test.describe
         return Number(m![1]);
       };
 
-      /**
-       * Machine slots as the server counts them right now, and the machines `plan status` flags over the limit: a paid
-       * plan renews over the limit with a soft claim (the slot is held and flagged), so active may pass max only by
-       * flagged machines.
-       */
-      const machineSlots = async (): Promise<{
-        active: number;
-        max: number;
-        overLimit: number;
-      }> => {
+      /** The machines of the plan as the server counts them right now; a machine counts after its first days. */
+      const machinesInPlan = async (): Promise<number> => {
         const res = await cli.run(['plan', 'status']);
-        const m = /Machine slots: (\d+)\/(\d+)/.exec(bothChannels(res));
-        expect(m, `no machine-slot line in:\n${bothChannels(res).slice(-800)}`).not.toBeNull();
-        const over = /(\d+) machine\(s\) are over the machine limit/.exec(bothChannels(res));
-        return { active: Number(m![1]), max: Number(m![2]), overLimit: over ? Number(over[1]) : 0 };
+        const m = /Machines: (\d+) of \d+, (\d+) new/.exec(bothChannels(res));
+        expect(m, `no line with the machines in:\n${bothChannels(res).slice(-800)}`).not.toBeNull();
+        return Number(m![1]) + Number(m![2]);
       };
 
       test.beforeAll(async () => {
@@ -529,19 +357,11 @@ test.describe
         }
       });
 
-      test('2. a slot is claimed per node holding repositories', async () => {
-        const slots = await machineSlots();
-        // Both cluster nodes hold repositories, so both must have claimed.
+      test('2. every node holding repositories is a machine of the plan', async () => {
         expect(
-          slots.active,
-          'fewer active slots than nodes holding repositories'
+          await machinesInPlan(),
+          'fewer machines in the plan than nodes holding repositories'
         ).toBeGreaterThanOrEqual(2);
-        // Over the cap only by soft-claimed renewals, each flagged over the limit (R12: a paid renewal is never
-        // refused for the cap, the rdc batch refresh included when it proves the renewal with the signed licence).
-        expect(
-          slots.active - slots.overLimit,
-          'active slots exceed the cap by more than the machines flagged over the limit (a hard claim passed the cap)'
-        ).toBeLessThanOrEqual(slots.max);
 
         // Per-machine cross-check: each node's own licence table is non-empty, so the count above is two real nodes rather than one counted twice.
         for (const m of [M1, M2]) {
@@ -630,7 +450,7 @@ test.describe
         ]);
         expect(first.code, `first replicate: ${bothChannels(first).slice(-800)}`).toBe(0);
 
-        // A failed placement stays `placing` and resumes on a rerun, so only a finished set refuses. The partial-placement guidance needs a mid-chain failure, which vitest covers (repo-replicate-ops.test.ts): a genuine slot-wall trigger needs a server-side maxActivations setter, which does not exist today.
+        // A failed placement stays `placing` and resumes on a rerun, so only a finished set refuses. The partial-placement guidance needs a mid-chain failure, which vitest covers (repo-replicate-ops.test.ts).
         const second = await cli.run([
           'repo',
           'replicate',
@@ -694,7 +514,7 @@ test.describe
 
         const again = await cli.run(['job', 'wait', String(jobId)]);
         expect(again.code, `second job wait: ${bothChannels(again).slice(-800)}`).toBe(0);
-        expect(await issuanceCount(), 'a second wait spent a slot').toBe(issuedBefore + 2);
+        expect(await issuanceCount(), 'a second wait spent an issuance').toBe(issuedBefore + 2);
 
         // Control for the survivor check below: while the set exists the same listing names it, so an empty listing after the remove is the remove's doing and not a dead query.
         const before = await replicaObjects();
@@ -753,7 +573,7 @@ test.describe
 
         const removed = await cli.run(['repo', 'replicate', 'remove', CLUSTER_REPO]);
         expect(removed.code, `remove: ${bothChannels(removed).slice(-800)}`).toBe(0);
-        expect(await issuanceCount(), 'a remove spent a slot').toBe(issuedBefore + 4);
+        expect(await issuanceCount(), 'a remove spent an issuance').toBe(issuedBefore + 4);
 
         // Nothing of the set survives the remove: the StatefulSet and both Services are gone from the repo namespace, and no datastore record on either worker is a fork of the set.
         const left = await replicaObjects();

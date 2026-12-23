@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: tr
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ Süresi dolmuş tek bir depo, aynı makinedeki diğerlerini engellemez.
 | Abonelik sona erdi, askıya alındı veya ek süresini aştı | Faturalandırma. Abonelik etkinleşince yenileme sürer |
 | Yetki devri sertifikasının süresi doldu veya iptal edildi | Sertifikayı şirket içi sunucuda yenileyin |
 | Makine artık eşleşmiyor ve 40 günlük ek süre geçti | Mevcut makineden yeniden düzenleyin |
-| Ücretsiz sağlanan bir planda yenileme kuruluşu makine sınırının üstüne çıkaracak ve ücretli planının bitişini izleyen 30 gün geçmiş (`RENEWAL_OVER_MACHINE_LIMIT`) | Artık kullanmadığınız bir makineyi kaldırın, boştaki bir yuvanın son etkinliğinden 5 saat sonra serbest kalmasını bekleyin veya ücretli bir plan seçin. Ücretli bir planda bu yenileme asla reddedilmez |
+| Makine hesaptan 7 günden kısa süre önce kaldırıldı | Kaldırmayı 24 saat içinde geri alın veya bekleyin: 7. günden itibaren yeniden yenilenir ve o zaman sayılır |
+
+Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez.
 
 Reddedilen bir yenileme, kurulu lisansa dokunmaz ve makine kesin olarak sona erene kadar onunla çalışmaya devam eder.
 
@@ -51,5 +53,5 @@ rdc machine status <machine> --licenses
 ## İlgili sayfalar
 
 - [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations)
-- [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots)
+- [Makineler ve kümeler](/en/docs/subscription-licensing-slots)
 - [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)

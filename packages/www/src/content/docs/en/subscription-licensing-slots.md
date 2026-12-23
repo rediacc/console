@@ -1,38 +1,63 @@
 ---
-title: "Machine Slots and Clusters"
-description: "How floating licenses claim and release machine slots, how many different machines a license covers in a month, how issuance differs from renewal, and how clusters are metered."
+title: "Machines and Clusters"
+description: "How many machines a license covers, why a new machine is free for its first 7 days, what happens over the limit, and how clusters are counted."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: en
+proofs:
+  - id: machine-limits
+    ref: packages/shared/src/subscription/machine-rule.ts#machineLimitsOf
+    hash: '3fa0c74a0956'
+  - id: machine-judgement
+    ref: packages/shared/src/subscription/machine-rule.ts#judgeMachines
+    hash: '3ccd5199d81e'
+  - id: new-work-judgement
+    ref: packages/shared/src/subscription/machine-rule.ts#judgeNewWork
+    hash: 'c49181966f66'
 ---
 
-# Machine Slots and Clusters
+# Machines and Clusters
 
-Each floating license covers one machine at a time. The account server tracks which machines hold a slot and refuses to add capacity beyond the subscription. The number of licenses per plan is on the [pricing page](/en/pricing).
+A license covers up to 5 machines that run the customer's apps, all at the same time. A new machine is free for its first 7 days.
 
-## How a slot is held
+## How a machine is counted
 
-A machine holds a slot while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after. Each of those restarts the 5 hours, and then the slot releases on its own. A license refresh that changes nothing, because every license on the machine is still current, holds no slot. Between those moments a running server holds no slot, and it keeps running either way. A single slot can therefore serve several machines in a month, one at a time, within the monthly limit below.
+<!-- proof: machine-limits, machine-judgement -->
 
-The ceiling comes from the subscription, so a negotiated count takes effect as soon as it is set. The Free plan has 1 slot, Professional at no charge for those who qualify has 3, and a paid plan has one slot per floating license.
+- A machine counts from the eighth day after its first app license, for as long as it holds a current one.
+- As many new machines are possible at once as the plan covers, and never more than 100 unless the order says otherwise. New work on one more is refused, and nothing is created. Restoring the customer's own data works there all the same; with an older `rdc`, update it first.
+- A machine is counted by its hardware and system identity. A machine moved to new hardware stays the same machine for 40 days, or 72 hours on a free plan that has never paid. A reinstalled system is a new machine.
+- A machine that only stores a pushed copy, never started, does not count.
 
-### Different machines in a month
+| Plan | Machines covered | New machines at once |
+|---|---|---|
+| Free account | 2 | 2 |
+| Professional, free for those who qualify | 3 (1 until the approval is complete) | 3 (1) |
+| Professional | 5 per license | the same number |
+| Business | 5 per license | the same number, at most 100 |
+| Enterprise | 5 per license, or the order's number | 100, or the order's number |
 
-From January 17, 2027, when version 2026-12-18 of the Terms of Service takes effect, each license covers up to 5 different machines in a calendar month (UTC), one at a time. On a plan provided at no charge the figure is 3 per machine slot: 3 machines a month on the Free plan, 9 on Professional at no charge, and 3 while free Professional is provisional. The figures are pooled across the subscription, and an Order Form can set another figure.
+## Remove a machine
 
-- Only licensing a machine not yet counted that month is refused. Renewals, backups and work on a machine already counted that month never are.
-- A server moved to new hardware within the 40-day grace of [Moving a VM](/en/docs/subscription-licensing-operations#moving-a-vm) counts as the same machine.
+<!-- proof: new-work-judgement -->
 
-## Issuance blocks, renewal does not
+Remove a machine that is no longer used, and its place is free at once. What runs on it keeps running. If it is still in use after 7 days, it comes back by itself with its next renewal or backup, and counts again. An owner or admin can remove a machine and undo that within 24 hours. During its first 7 days, whoever added a machine can remove it too.
 
-- **Issuing a new license stops at the ceiling.** With every slot taken, creating, copying, moving or restoring a server on a machine that holds no slot fails with `MAX_MACHINES_REACHED` and nothing is provisioned. It works again once a slot frees up or licenses are added.
-- **On a paid plan, renewing an existing license never stops.** A machine renewing while every slot is taken keeps running, whether the machine renews on its own or `rdc` renews for it, and its slot is flagged as over limit. The flag shows in the portal under Settings > Usage > Machine slots and in `rdc plan status`, and it clears when the machine is back inside the limit. Backups continue.
-- **On a plan provided at no charge, a renewal over the limit is refused** with `RENEWAL_OVER_MACHINE_LIMIT`, except during the 30 days after a paid plan ends. The installed license stays in place, and the machine keeps running on it until it hard-expires.
+## Over the limit
 
-On a paid plan, a machine renewing a license it already holds is not new capacity, and refusing it would stop backups on infrastructure that was already paid for.
+<!-- proof: machine-judgement, new-work-judgement -->
+
+| When | What waits | What goes on |
+|---|---|---|
+| From the day a machine counts and the plan is full | New work on the extra machines: create, copy, move in, test restore | Running apps, restarts, renewals, backups |
+| After 30 days | The same work on all machines | The same, and moving an app onto a covered machine |
+| Restoring the customer's own data | Never waits. With an older `rdc`, update it first | Works on every machine |
+| Back within the plan | Nothing | Everything, at once |
+
+The extra machines are the ones added last, unless an owner or admin chooses others. The owner gets an email on day 5 of a new machine that will be extra, on the day the plan is exceeded, and 7 and 23 days later. If the count looks wrong, reply to the email: a person checks it, and the 30 days pause.
 
 ## Monthly repository license issuances
 
@@ -42,11 +67,10 @@ The portal usage page and `rdc plan status -m <machine>` show the count for the 
 
 Clustering is part of an Enterprise agreement, from a certified local partner or directly from Rediacc. It is not a self-serve option.
 
-1. **A node is a machine.** A cluster has no licensing identity. Each node counts like a standalone machine.
-2. **No pooling.** A node claims its own slot the first time a repository is placed on it, with the same 5-hour hold.
-3. **Building is free, placing meters.** Creating the cluster, joining nodes and standing up the control plane use no slots. Metering starts when a repository lands on a node.
-4. **A cluster fork meters again.** Each repository in a forked cluster gets its own license on first use. Migrating a repository between machines keeps its license.
-5. **Renewal stays soft.** A cluster that grew past its count keeps running and reports its over-limit nodes. Adding a node still stops at the ceiling.
+1. **A node is a machine.** The cluster itself is not counted.
+2. **Building is free.** A node counts once an app is placed on it, and its first 7 days are free like any machine's.
+3. **A cluster fork on existing nodes** adds no machine.
+4. **Scaling a cluster down** or destroying it frees the places of its nodes.
 
 Activation counts for clusters are agreed in the order. See [Contact](/en/contact) to start that conversation.
 

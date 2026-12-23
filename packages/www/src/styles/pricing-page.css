@@ -2879,64 +2879,58 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The timeline: three tracks, one short busy bar each, never two at once; the bracket says they share one license. */
+/* The machines of one license under one bracket, and a new one beside them, dashed because it does not count yet. */
 .machines-band-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mb-covered {
   display: flex;
   align-items: center;
   gap: var(--space-4);
 }
 
-.mb-rows {
+.mb-machines {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
   padding-inline-end: var(--space-4);
   border-inline-end: 2px solid var(--color-brand-on-band);
 }
 
-.mb-row {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
+.mb-machine {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-brand-on-band);
+  border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.mb-machine-new {
+  border-style: dashed;
   color: var(--color-text-secondary);
-}
-
-.mb-track {
-  position: relative;
-  height: 14px;
-  border-radius: var(--radius-full);
-  background: var(--color-border);
-}
-
-.mb-bar {
-  position: absolute;
-  inset-block: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-brand-on-band);
-}
-
-.mb-bar-1 {
-  inset-inline-start: 4%;
-  width: 24%;
-}
-
-.mb-bar-2 {
-  inset-inline-start: 36%;
-  width: 22%;
-}
-
-.mb-bar-3 {
-  inset-inline-start: 68%;
-  width: 26%;
 }
 
 .mb-license {
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   max-width: 8rem;
+}
+
+.license-contact-note {
+  max-width: 48rem;
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+/* Under the plan table it follows the centred lines above it. */
+.pricing-plans-section .license-contact-note {
+  margin-inline: auto;
+  text-align: center;
 }
 
 @media (max-width: 48rem) {
@@ -2948,10 +2942,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     padding: var(--space-6) var(--space-4);
-  }
-
-  .mb-row {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
   }
 }
 

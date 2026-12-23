@@ -587,7 +587,7 @@ class _LiveU1:
         """Point the symlink at the current renet and run `rdc machine setup`, so the provision cache sees a new mtime/size and uploads the new binary; the setup converge pass then moves the stale daemons onto net-<N>/."""
         self._point_symlink(self.new_bin)
         self._clear_provision_cache()
-        setup = self.crdc("machine", "setup", self.ctx.machine, timeout=1800)
+        setup = self.crdc("machine", "setup", self.ctx.machine, "--yes", timeout=1800)
         return self.ctx.check(
             STEP, "rdc machine setup uploads the current renet and converges", setup.rc == 0, setup
         )
@@ -699,7 +699,7 @@ class _LiveU1:
             if gone.rc != 0:
                 left.append("U1 grand %s not deleted (rc=%d)" % (self.parent, gone.rc))
         revert = self.ctx.rdc(
-            "machine", "setup", self.ctx.machine, refuse=False, timeout=1800, extra_env={}
+            "machine", "setup", self.ctx.machine, "--yes", refuse=False, timeout=1800, extra_env={}
         )
         if revert.rc != 0:
             left.append(

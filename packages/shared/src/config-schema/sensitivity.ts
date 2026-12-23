@@ -292,6 +292,9 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/datastores/*/holders/volumes': { kind: 'public' },
   '/state/machines/*/lastSeenAt': { kind: 'public' },
   '/state/machines/*/renetVersion': { kind: 'public' },
+  // A one-way hash of the hardware, by which the account server knows the machine.
+  '/state/machines/*/machineCode': { kind: 'identifier' },
+  '/state/machines/*/earlierCodes/*': { kind: 'identifier' },
   '/state/clusters/*/memberIds': { kind: 'public' },
   '/state/clusters/*/k3sVersion': { kind: 'public' },
   '/state/clusters/*/nodes/*/k3sVersion': { kind: 'public' },
@@ -321,6 +324,8 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/terms/sha256': { kind: 'public' },
   '/state/terms/acceptedAt': { kind: 'public' },
   '/state/terms/method': { kind: 'public' },
+  '/state/licenseContact/server': { kind: 'identifier' },
+  '/state/licenseContact/confirmedAt': { kind: 'public' },
   // Last-backup-activity record per repo (state). All leaves are runtime observations keyed by a repo name the config already lists in the clear — registered public, so nothing here is committed.
   '/state/backupRuns/*/lastRunAt': { kind: 'public' },
   '/state/backupRuns/*/kind': { kind: 'public' },

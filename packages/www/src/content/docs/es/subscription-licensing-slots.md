@@ -1,40 +1,49 @@
 ---
-title: Plazas de máquina y clústeres
-description: "Cómo reclaman y liberan plazas de máquina las licencias flotantes, cuántas máquinas distintas cubre una licencia en un mes, en qué se diferencia la emisión de la renovación y cómo se miden los clústeres."
+title: Máquinas y clústeres
+description: "Cuántas máquinas cubre una licencia, por qué una máquina nueva es gratis durante sus primeros 7 días, qué ocurre por encima del límite y cómo se cuentan los clústeres."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 7.1
 language: es
-sourceHash: "2ac19ebd64b49ce5"
+sourceHash: "d4975d0bb19faddc"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
-# Plazas de máquina y clústeres
+# Máquinas y clústeres
 
-Cada licencia flotante cubre una máquina a la vez. El servidor de cuentas sigue qué máquinas ocupan una plaza y se niega a añadir capacidad más allá de la suscripción. El número de licencias de cada plan está en la [página de precios](/es/pricing).
+Una licencia cubre hasta 5 máquinas que ejecutan tus apps, todas al mismo tiempo. Una máquina que añades es gratis durante sus primeros 7 días.
 
-## Cómo se mantiene una plaza
+## Cómo se cuenta una máquina
 
-Una máquina ocupa una plaza mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes. Cada una de esas acciones reinicia las 5 horas, y después la plaza se libera sola. Una actualización de licencia que no cambia nada, porque todas las licencias de la máquina siguen vigentes, no ocupa ninguna plaza. Entre esos momentos, un servidor en marcha no ocupa ninguna plaza, y sigue funcionando en cualquier caso. Una sola plaza puede servir por tanto a varias máquinas en un mes, una tras otra, dentro del límite mensual que se describe más abajo.
+- Una máquina cuenta desde el octavo día después de su primera licencia de app, mientras tenga una vigente.
+- Puedes tener a la vez tantas máquinas nuevas como cubre tu plan, y nunca más de 100 salvo que tu pedido diga otra cosa. El trabajo nuevo en una más se rechaza y no se crea nada. Restaurar tus propios datos funciona allí igualmente; si tu `rdc` es antiguo, actualízalo primero.
+- Una máquina se reconoce por la identidad de su hardware y su sistema. Una máquina trasladada a hardware nuevo sigue siendo la misma durante 40 días, o 72 horas en un plan gratuito que nunca ha pagado. Un sistema reinstalado es una máquina nueva.
+- Una máquina que solo guarda una copia enviada y nunca iniciada no cuenta.
 
-El tope procede de la suscripción, así que un número negociado surte efecto en cuanto se fija. El plan Gratis tiene 1 plaza, Professional, gratis si cumples los requisitos, tiene 3, y un plan de pago tiene una plaza por cada licencia flotante.
+| Plan | Máquinas cubiertas | Máquinas nuevas a la vez |
+|---|---|---|
+| Cuenta gratuita | 2 | 2 |
+| Professional, gratis si cumples los requisitos | 3 (1 hasta que se complete la aprobación) | 3 (1) |
+| Professional | 5 por licencia | el mismo número |
+| Business | 5 por licencia | el mismo número, 100 como máximo |
+| Enterprise | 5 por licencia, o el número del pedido | 100, o el número del pedido |
 
-### Máquinas distintas en un mes
+## Quitar una máquina
 
-A partir del 17 de enero de 2027, cuando entra en vigor la versión 2026-12-18 de las Condiciones del servicio, cada licencia cubre hasta 5 máquinas distintas en un mes natural (UTC), una tras otra. En un plan ofrecido sin coste la cifra es de 3 por plaza de máquina: 3 máquinas al mes en el plan Gratis, 9 en Professional sin coste y 3 mientras Professional sin coste funciona con límites provisionales. Las cifras se comparten en toda la suscripción, y un Formulario de Pedido puede fijar otra cifra.
+Quita una máquina que ya no usas y su plaza queda libre al momento. Lo que se ejecuta en ella sigue funcionando. Si sigue en uso después de 7 días, vuelve por sí sola con su siguiente renovación o copia de seguridad y cuenta de nuevo. Un propietario o administrador puede quitar una máquina y deshacerlo en un plazo de 24 horas. Durante sus primeros 7 días también puede quitarla quien la añadió.
 
-- Solo se rechaza licenciar una máquina que aún no se ha contado ese mes. Las renovaciones, las copias de seguridad y el trabajo en una máquina ya contada ese mes nunca se rechazan.
-- Un servidor que pasa a un hardware nuevo dentro de la gracia de 40 días de [Mover una VM](/es/docs/subscription-licensing-operations#moving-a-vm) cuenta como la misma máquina.
+## Por encima del límite
 
-## La emisión bloquea, la renovación no
+| Cuándo | Qué espera | Qué continúa |
+|---|---|---|
+| Desde el día en que una máquina cuenta y el plan está lleno | El trabajo nuevo en las máquinas sobrantes: crear, copiar, traer una app, restaurar como prueba | Apps en marcha, reinicios, renovaciones, copias de seguridad |
+| Después de 30 días | El mismo trabajo en todas las máquinas | Lo mismo, y mover una app a una máquina cubierta |
+| Restaurar tus propios datos | Nunca espera. Si tu `rdc` es antiguo, actualízalo primero | Funciona en cualquier máquina |
+| De nuevo dentro del plan | Nada | Todo, al momento |
 
-- **Emitir una licencia nueva se detiene en el tope.** Con todas las plazas ocupadas, crear, copiar, mover o restaurar un servidor en una máquina que no tiene plaza falla con `MAX_MACHINES_REACHED` y no se aprovisiona nada. Vuelve a funcionar en cuanto se libera una plaza o se añaden licencias.
-- **En un plan de pago, renovar una licencia existente nunca se detiene.** Una máquina que se renueva mientras todas las plazas están ocupadas sigue funcionando, tanto si la máquina se renueva por sí sola como si `rdc` la renueva por ella, y su plaza se marca como por encima del límite. La marca aparece en el portal en Settings > Usage > Machine slots y en `rdc plan status`, y desaparece cuando la máquina vuelve a estar dentro del límite. Las copias de seguridad continúan.
-- **En un plan ofrecido sin coste, una renovación por encima del límite se rechaza** con `RENEWAL_OVER_MACHINE_LIMIT`, salvo durante los 30 días posteriores al fin de un plan de pago. La licencia instalada se mantiene, y la máquina sigue funcionando con ella hasta que caduca definitivamente.
-
-En un plan de pago, una máquina que renueva una licencia que ya tiene no es capacidad nueva, y rechazarla detendría las copias de seguridad de una infraestructura que ya estaba pagada.
+Las máquinas sobrantes son las últimas añadidas, salvo que un propietario o administrador elija otras. El propietario recibe un correo el día 5 de una máquina nueva que vaya a sobrar, el día en que se supera el plan y 7 y 23 días después. Si el recuento parece erróneo, responde al correo: una persona lo comprueba y los 30 días se detienen.
 
 ## Emisiones mensuales de licencias de repositorio
 
@@ -44,11 +53,10 @@ La página de uso del portal y `rdc plan status -m <machine>` muestran el recuen
 
 La agrupación en clústeres forma parte de un acuerdo Enterprise, a través de un partner local certificado o directamente con Rediacc. No es una opción de autoservicio.
 
-1. **Un nodo es una máquina.** Un clúster no tiene identidad de licencia. Cada nodo cuenta como una máquina independiente.
-2. **Sin agrupación.** Un nodo reclama su propia plaza la primera vez que se sitúa un repositorio en él, con la misma retención de 5 horas.
-3. **Construir es gratis, situar mide.** Crear el clúster, unir nodos y levantar el plano de control no usan plazas. La medición empieza cuando un repositorio llega a un nodo.
-4. **Un fork de clúster vuelve a medir.** Cada repositorio de un clúster bifurcado obtiene su propia licencia en el primer uso. Migrar un repositorio entre máquinas conserva su licencia.
-5. **La renovación sigue siendo blanda.** Un clúster que ha crecido por encima de su número sigue funcionando e informa de sus nodos por encima del límite. Añadir un nodo sigue deteniéndose en el tope.
+1. **Un nodo es una máquina.** El clúster en sí no se cuenta.
+2. **Construirlo es gratis.** Un nodo cuenta en cuanto se coloca una app en él, y sus primeros 7 días son gratis como los de cualquier máquina.
+3. **Un fork de clúster en nodos existentes** no añade ninguna máquina.
+4. **Reducir un clúster** o destruirlo libera las plazas de sus nodos.
 
 Los números de activaciones para los clústeres se acuerdan en el pedido. Consulta [Contacto](/es/contact) para iniciar esa conversación.
 

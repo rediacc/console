@@ -1,13 +1,13 @@
 ---
 title: Inventario del portale
-description: La home page Inventario, con la barra di utilizzo di archiviazione backup, slot macchina e crediti IA e una scheda di stato per ogni macchina.
+description: La home page Inventario, con la barra di utilizzo di archiviazione backup, macchine e crediti IA e una scheda di stato per ogni macchina.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: it
-sourceHash: "73778dfdcc7a63a1"
+sourceHash: "a7724d3e8b454838"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,7 +20,7 @@ L'inventario è la home del portale, all'indirizzo **/account/dashboard**. Rispo
 La barra sopra le schede contiene tre riquadri, in quest'ordine:
 
 - **Archiviazione backup** mostra lo spazio di backup ospitato usato rispetto alla quota del piano. Quando le macchine segnalano backup non riusciti nelle ultime 24 ore, il riquadro aggiunge il conteggio e quante macchine hanno risposto.
-- **Slot macchina** mostra gli slot in uso rispetto al totale della sottoscrizione. Una macchina occupa uno slot mentre una licenza viene emessa o rinnovata su di essa e per le 5 ore successive. Una seconda riga conta le macchine diverse di questo mese (UTC) rispetto al limite mensile e diventa ambra quando ci si avvicina.
+- **Macchine** mostra le macchine in uso rispetto al numero del piano e quante sono nuove.
 - **Crediti IA** mostra i crediti rimasti, oppure `Con il tuo provider` quando l'organizzazione usa un proprio provider di modelli.
 
 Ogni riquadro si compila man mano che arriva la sua risposta, quindi una risposta lenta non blocca mai le altre.

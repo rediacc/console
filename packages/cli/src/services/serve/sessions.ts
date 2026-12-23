@@ -66,6 +66,8 @@ export interface SessionPrincipal {
   orgRole: 'owner' | 'admin' | 'member';
   /** The token id the command was submitted under, for audit attribution. */
   tokenId?: string;
+  /** The account server takes a daemon's account calls in the caller's name (a customer's own server says so). */
+  callerRoutes?: true;
   /**
    * Set only on the principal an agent grant runs as (agent-grant-session.ts): the config loader
    * routes it to that grant's own session, never to a user-keyed one.

@@ -25,6 +25,7 @@ import type { Source, SourceId } from '../../data/market/types';
 import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import { buildPlans } from '../pricing-plans';
 import { factWords, priceWords, providerCheaperWords, sourceHref, sourceLabel } from './market-words';
+import { MACHINE_RULE } from './plan-table';
 import { formattersFor } from './plan-table-render';
 
 interface Props {
@@ -96,6 +97,7 @@ const panels = tabs.map((tab) => {
           text: t(`${W}.price.rediacc`, {
             monthly: fmt.money(monthly),
             annual: fmt.money(professional?.annual ?? 0),
+            perLicense: fmt.number(MACHINE_RULE.perLicense),
             proSize: fmt.number(PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb),
             freeSize: fmt.number(PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb),
           }),

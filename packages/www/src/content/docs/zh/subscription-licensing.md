@@ -1,13 +1,13 @@
 ---
 title: "订阅与许可"
-description: "套餐、机器槽位和仓库许可证如何组合在一起，以及如何通过 CLI 检查和刷新许可。"
+description: "套餐、机器和仓库许可证如何组合在一起，以及如何通过 CLI 检查和刷新许可。"
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: zh
-sourceHash: "9e84009afe013835"
+sourceHash: "546bb0eac1b0d5d8"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -17,18 +17,18 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 ## 两种限制
 
-- **浮动许可证**统计同时处于活动状态的机器数量。机器在创建、复制、迁移或恢复服务器，或续期许可证时占用一个槽位，并在之后 5 小时内继续占用；不改变任何内容的许可证刷新不占用槽位。自 2027 年 1 月 17 日起，每个许可证在一个日历月（UTC）内最多涵盖 5 台不同的机器，在免费提供的套餐上为每个机器槽位 3 台。参见[机器槽位与集群](/zh/docs/subscription-licensing-slots)。
+- **许可证**覆盖机器：每个许可证同时最多 5 台。新增的机器在前 7 天免费。参见[机器与集群](/zh/docs/subscription-licensing-slots)。
 - **仓库许可证**是签名的文件，授权某台机器上的某一个仓库。它们携带套餐限额和到期时间。参见[每种操作需要什么](/zh/docs/subscription-licensing-operations)。
 
-套餐限额来自共享包中的同一张表，并由测试确保[定价页面](/zh/pricing)上浮动许可证和团队的单元格与这张表一致。每个浮动许可证同一时间可激活一台机器。
+套餐限额来自共享包中的同一张表，并由测试确保[定价页面](/zh/pricing)上浮动许可证和团队的单元格与这张表一致。
 
-| 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU |
+| 套餐 | 浮动许可证 | 机器 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU |
 |---|---|---|---|---|---|---|---|
-| 免费许可证 | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| 免费 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
+| 免费许可证 | 1 | 不限数量 | 3 | 0 | 1 | 1 | 16 |
+| 免费 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 每个许可证 5 台 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 每个许可证 5 台 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 每个许可证 5 台 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
 
 Enterprise 的仓库大小和每月设置次数是默认值，Enterprise 报价可以提高这些值。
 
@@ -46,6 +46,30 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 在环境中设置 `REDIACC_TOKEN` 和 `REDIACC_ACCOUNT_SERVER` 同样可行。请把令牌的范围限定在自动化所需的操作上。工作站和服务器的划分见 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)。
+
+<a id="license-check"></a>
+
+## 许可证检查发送的内容
+
+创建、复制、迁移或恢复应用时，`rdc` 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本每 7 天一次。运行中的应用从不需要这种联系。
+
+| 发送内容 | 用途 | 保存时间 |
+|---|---|---|
+| 机器代码：硬件 ID、系统 ID 和网卡地址的哈希 | 将许可证绑定到机器并统计机器 | 最后一次使用后 13 个月 |
+| CPU 数量 | 核对套餐的机器规格 | 400 天 |
+| 应用及其原始应用的 ID、是原始应用还是副本，以及所请求的大小 | 签发正确的许可证 | 应用 ID 与该应用的许可证历史保存同样久，其余 400 天 |
+| 存储的 ID | 将许可证绑定到该存储 | 400 天 |
+| 对于不是单个加密磁盘的应用（例如 Kubernetes）：存储的类型、大小、更改时间和访问权限。其他应用：加密磁盘的 ID | 发现在别处使用的许可证 | 不保存 |
+| 已登录的账户 | 了解是谁发出的请求 | 400 天 |
+| 是新工作还是恢复，以及属于哪个应用 | 恢复从不等待 | 不保存 |
+| `rdc` 是否在为 AI 智能体运行 | 将机器记录为智能体的机器 | 与机器记录同样久 |
+| 续期时，当前许可证或其日期 | 证明续期，并跳过尚未到期的部分 | 不保存 |
+| `rdc` 的版本 | 拒绝过旧的版本 | 不保存。使用 Free License 时，与同意记录一起保存 3 年 |
+| 仅限 Free License：对条款的同意 | 证明 | 3 年 |
+
+IP 地址不会随许可证保存。对于 Free License，会将用密钥计算的 IP 地址哈希保存 72 小时。
+
+许可证请求不包含机器和应用的名称，也不包含文件内容。此外，`rdc` 会写入你所在组织的[活动日志](/zh/docs/account-security-activity)：机器和应用的名称、命令、其结果和错误文本，保存三个月。使用[你自己的账户服务器](/zh/docs/on-premise)时，机器只与该服务器通信。
 
 ## 试用与免费套餐兜底
 
@@ -78,7 +102,7 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## 相关内容
 
-- [机器槽位与集群](/zh/docs/subscription-licensing-slots)
+- [机器与集群](/zh/docs/subscription-licensing-slots)
 - [每种操作需要什么](/zh/docs/subscription-licensing-operations)
 - [机器上的许可证续期](/zh/docs/subscription-licensing-renewal)
 - [许可链与委托](/zh/docs/license-chain)

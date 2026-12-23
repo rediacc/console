@@ -115,12 +115,12 @@ const ACCOUNT_SUBSCRIPTION = 'private/account/src/services/subscription.service.
  * The RULE_EXEMPT entries the registry carries. Raising it is a deliberate edit in the same change that adds an
  * exemption; a drained exemption lowers it.
  */
-const EXEMPT_COUNT = 5;
+const EXEMPT_COUNT = 6;
 
 /** Anti-vacuity floors: the catalogs, the English docs pages, and the registered statements. */
 const MIN_ENGLISH_DOCS = 100;
 const MIN_STATEMENTS = 30;
-const MIN_APP_STATEMENTS = 15;
+const MIN_APP_STATEMENTS = 12;
 
 type Catalog = Record<string, unknown>;
 
@@ -375,16 +375,14 @@ export function goHours(src: string, name: string): number | undefined {
   return m ? Number(m[1]) * (m[2] ? Number(m[2]) : 1) : undefined;
 }
 
-/** The account server's renewal windows: SOFT_LANDING_DAYS and computeRepoLicenseWindows's refresh days. */
+/** The account server's renewal windows: computeRepoLicenseWindows's refresh days. */
 export function accountWindows(
   src: string
-): { softLandingDays: number; originalRefreshDays: number; copyLicenseDays: number } | undefined {
-  const soft = /\bexport const SOFT_LANDING_DAYS = (\d+);/.exec(src);
+): { originalRefreshDays: number; copyLicenseDays: number } | undefined {
   const refresh = /nowMs \+ \(kind === 'grand' \? (\d+) : (\d+)\) \* day/.exec(src);
   const forkHard = /const forkHardExpiryMs = Math\.min\([^;]*?nowMs \+ (\d+) \* day\);/.exec(src);
-  if (!soft || !refresh || !forkHard || forkHard[1] !== refresh[2]) return undefined;
+  if (!refresh || !forkHard || forkHard[1] !== refresh[2]) return undefined;
   return {
-    softLandingDays: Number(soft[1]),
     originalRefreshDays: Number(refresh[1]),
     copyLicenseDays: Number(refresh[2]),
   };
@@ -412,10 +410,9 @@ function checkValueSources(src: Sources, notes: string[]): Findings {
     const w = accountWindows(src.account);
     if (!w) {
       out.push(
-        `V ${ACCOUNT_SUBSCRIPTION}: SOFT_LANDING_DAYS or computeRepoLicenseWindows no longer has the shape the generator reads (export const SOFT_LANDING_DAYS = N; nowMs + (kind === 'grand' ? N : M) * day; forkHardExpiryMs ending nowMs + M * day); update accountWindows()`
+        `V ${ACCOUNT_SUBSCRIPTION}: computeRepoLicenseWindows no longer has the shape the generator reads (nowMs + (kind === 'grand' ? N : M) * day; forkHardExpiryMs ending nowMs + M * day); update accountWindows()`
       );
     } else if (
-      w.softLandingDays !== v.account.softLandingDays ||
       w.originalRefreshDays !== v.account.originalRefreshDays ||
       w.copyLicenseDays !== v.account.copyLicenseDays
     ) {
@@ -1014,19 +1011,21 @@ const CONTROLS: Control[] = [
     plant: (s) => setKey(s.catalogs.zh, `${TERMS_65}.2`, (t) => t.replace('五(5)', '(5)')),
   },
   {
-    name: 'placeholder: a dropped {{hours}} in ar (typed 5)',
-    expect: 'A slot-hold-hours ar.json pages.pricing.machinesBand.body: lost {{hours}}',
+    name: 'placeholder: a dropped {{newDays}} in ar (typed 7)',
+    expect: 'A new-machine-free-days ar.json pages.pricing.machinesBand.body: lost {{newDays}}',
     plant: (s) =>
-      setKey(s.catalogs.ar, 'pages.pricing.machinesBand.body', (t) => t.replace('{{hours}}', '5')),
+      setKey(s.catalogs.ar, 'pages.pricing.machinesBand.body', (t) =>
+        t.replace('{{newDays}}', '7')
+      ),
   },
   {
     name: 'placeholder: a number word beside the placeholder in de',
     expect:
-      'A renewal-after-paid-plan-ends-days de.json pages.pricing.trustSection.points.3.body: states 30 as the word',
+      'A all-machines-wait-days de.json pages.pricing.trustSection.points.4.body: states 30 as the word',
     plant: (s) =>
       setKey(
         s.catalogs.de,
-        'pages.pricing.trustSection.points.3.body',
+        'pages.pricing.trustSection.points.4.body',
         (t) => `${t} (dreißig Tage)`
       ),
   },
@@ -1039,21 +1038,22 @@ const CONTROLS: Control[] = [
       ),
   },
   {
-    name: 'literal docs: a wrong digit in the ja monthly section (4 for 5)',
-    expect: 'A monthly-machines-per-license docs/ja/subscription-licensing-slots.md',
+    name: 'literal docs: a wrong digit in the ja page on machines (4 for 5)',
+    expect: 'A machines-per-license docs/ja/subscription-licensing-slots.md',
     plant: (s) => {
       const page = s.docs.ja['subscription-licensing-slots.md'];
-      const at = page.indexOf('最大5台');
-      if (at < 0) throw new Error('control: ja monthly section moved');
+      const at = page.indexOf('\n# ');
+      const digit = page.indexOf('5', at);
+      if (at < 0 || digit < 0) throw new Error('control: the ja page on machines moved');
       s.docs.ja['subscription-licensing-slots.md'] =
-        `${page.slice(0, at)}最大4台${page.slice(at + 4)}`;
+        `${page.slice(0, digit)}4${page.slice(digit + 1)}`;
     },
   },
   {
     name: 'literal docs: a locale page that lost a heading',
-    expect: 'A slot-hold-hours docs/de/portal-inventory.md',
+    expect: 'A machines-per-license docs/de/account-management.md',
     plant: (s) => {
-      s.docs.de['portal-inventory.md'] = s.docs.de['portal-inventory.md'].replace(
+      s.docs.de['account-management.md'] = s.docs.de['account-management.md'].replace(
         /\n## [^\n]*\n/,
         '\n'
       );
@@ -1112,7 +1112,7 @@ const CONTROLS: Control[] = [
   },
   {
     name: 'C: a new English FAQ answer states the annual saving off by one',
-    expect: 'C annual-saving-percent en.json pages.pricing.faq.items.14.answer',
+    expect: 'C annual-saving-percent en.json pages.pricing.faq.items.',
     plant: (s) => {
       const items = (s.catalogs.en.pages as { pricing: { faq: { items: unknown[] } } }).pricing.faq
         .items;
@@ -1133,7 +1133,7 @@ const CONTROLS: Control[] = [
   },
   {
     name: 'D: the retired monthly markup in an English FAQ answer',
-    expect: 'D annual-saving-percent en.json pages.pricing.faq.items.8.answer: retired claim',
+    expect: 'D annual-saving-percent en.json pages.pricing.faq.items.',
     plant: (s) =>
       setKey(
         s.catalogs.en,
@@ -1168,13 +1168,12 @@ const CONTROLS: Control[] = [
     },
   },
   {
-    name: 'V: the account soft landing changes (14 days) and the JSON is not regenerated',
+    name: 'V: the account renews a copy after 9 days and the JSON is not regenerated',
     expect: `V ${VALUES_JSON}: the account server says`,
     plant: (s) => {
       s.account = [
-        'export const SOFT_LANDING_DAYS = 14;',
-        'const forkHardExpiryMs = Math.min(subscriptionExpiryMs ?? nowMs + 7 * day, nowMs + 7 * day);',
-        "nowMs + (kind === 'grand' ? 30 : 7) * day",
+        'const forkHardExpiryMs = Math.min(subscriptionExpiryMs ?? nowMs + 9 * day, nowMs + 9 * day);',
+        "nowMs + (kind === 'grand' ? 30 : 9) * day",
       ].join('\n');
     },
   },
@@ -1228,56 +1227,49 @@ function addKey(root: Catalog, dotted: string, text: string): void {
 /** The CLI, portal and email controls (step 4 surfaces, the D figure on them, and the L ledgers). */
 const APP_CONTROLS: Control[] = [
   {
-    name: 'cli placeholder: ja types 5 for {{slotHoldHours}} in the over-limit notice',
-    expect: 'A slot-hold-hours cli ja warnings.machinesOverLimitNotice: lost {{slotHoldHours}}',
+    name: 'cli placeholder: ja types 7 for {{days}} in the removal note',
+    expect: 'A removed-machine-return-days cli ja commands.machine.remove.placeNote: lost {{days}}',
     plant: (s) =>
-      setKey(appCatalog(s, 'cli', 'ja'), 'warnings.machinesOverLimitNotice', (t) =>
-        t.replace('{{slotHoldHours}}', '5')
+      setKey(appCatalog(s, 'cli', 'ja'), 'commands.machine.remove.placeNote', (t) =>
+        t.replace('{{days}}', '7')
       ),
   },
   {
-    name: 'cli placeholder: ar states 30 beside {{softLandingDays}} in the renewal hint',
+    name: 'cli placeholder: ar states 24 beside {{hours}} in the removal note',
     expect:
-      'A renewal-after-paid-plan-ends-days cli ar errors.subscription.renewalOverMachineLimitHint: states 30 as a digit',
+      'A removed-machine-undo-hours cli ar commands.machine.remove.placeNote: states 24 as a digit',
     plant: (s) =>
-      setKey(
-        appCatalog(s, 'cli', 'ar'),
-        'errors.subscription.renewalOverMachineLimitHint',
-        (t) => `${t} (30)`
-      ),
+      setKey(appCatalog(s, 'cli', 'ar'), 'commands.machine.remove.placeNote', (t) => `${t} (24)`),
   },
   {
-    name: 'portal placeholder: de types 5 for {{perLicense}} in the slots banner',
+    name: 'portal placeholder: de types 7 for {{days}} in the note on new machines',
+    expect: 'A new-machine-free-days portal de machines:planNote: lost {{days}}',
+    plant: (s) =>
+      setKey(appCatalog(s, 'portal', 'de'), 'machines.planNote', (t) => t.replace('{{days}}', '7')),
+  },
+  {
+    name: 'portal placeholder: fr spells the free days out (sept jours) beside {{days}}',
     expect:
-      'A monthly-machines-per-license portal de machines:machineSlotsBanner: lost {{perLicense}}',
-    plant: (s) =>
-      setKey(appCatalog(s, 'portal', 'de'), 'machines.machineSlotsBanner', (t) =>
-        t.replace('{{perLicense}}', '5')
-      ),
-  },
-  {
-    name: 'portal placeholder: fr spells the hold out (cinq heures) beside {{slotHoldHours}}',
-    expect: 'A slot-hold-hours portal fr machines:licenseUsageTooltip: states 5 as the word',
+      'A new-machine-free-days portal fr dashboard:inventory.slotsDetail: states 7 as the word',
     plant: (s) =>
       setKey(
         appCatalog(s, 'portal', 'fr'),
-        'machines.licenseUsageTooltip',
-        (t) => `${t} (cinq heures)`
+        'dashboard.inventory.slotsDetail',
+        (t) => `${t} (sept jours)`
       ),
   },
   {
-    name: 'portal prose: tr states the monthly 5 in the help line',
-    expect: 'A monthly-machines-per-license portal tr machines:monthlyMachinesHelp: states 5',
+    name: 'portal prose: tr states the 30 days in the over-plan line',
+    expect: 'A all-machines-wait-days portal tr machines:overPlanFrom: states 30',
     plant: (s) =>
-      setKey(appCatalog(s, 'portal', 'tr'), 'machines.monthlyMachinesHelp', (t) => `${t} (5)`),
+      setKey(appCatalog(s, 'portal', 'tr'), 'machines.overPlanFrom', (t) => `${t} (30)`),
   },
   {
-    name: 'email placeholder: ru types 30 for {{softLandingDays}} in the soft landing end',
-    expect:
-      'A renewal-after-paid-plan-ends-days email ru softLanding.ended.body: lost {{softLandingDays}}',
+    name: 'email placeholder: ru types 7 for {{freeDays}} in the mail before a machine counts',
+    expect: 'A new-machine-free-days email ru machines.willCount.body: lost {{freeDays}}',
     plant: (s) =>
-      setKey(appCatalog(s, 'email', 'ru'), 'softLanding.ended.body', (t) =>
-        t.replace('{{softLandingDays}}', '30')
+      setKey(appCatalog(s, 'email', 'ru'), 'machines.willCount.body', (t) =>
+        t.replace('{{freeDays}}', '7')
       ),
   },
   {
@@ -1292,11 +1284,11 @@ const APP_CONTROLS: Control[] = [
   },
   {
     name: 'C email: an unregistered English email key states the soft landing',
-    expect: 'C renewal-after-paid-plan-ends-days email en softLanding.planted',
+    expect: 'C renewal-after-paid-plan-ends-days email en planted.softLanding',
     plant: (s) =>
       addKey(
         appCatalog(s, 'email', 'en'),
-        'softLanding.planted',
+        'planted.softLanding',
         'Your 30-day soft landing starts.'
       ),
   },
@@ -1348,8 +1340,7 @@ const APP_CONTROLS: Control[] = [
   },
   {
     name: 'L www: the English of a registered key changes and the hash ledger is not rewritten',
-    expect:
-      'L monthly-machines-per-license www en pages.pricing.sizeIt.licenses.one: the English hash is',
+    expect: 'L machines-per-license www en pages.pricing.sizeIt.licenses.one: the English hash is',
     plant: (s) =>
       setKey(s.catalogs.en, 'pages.pricing.sizeIt.licenses.one', (t) => `${t} Corrected.`),
   },
@@ -1372,22 +1363,22 @@ const APP_CONTROLS: Control[] = [
     },
   },
   {
-    name: 'L cli: the renewal hint English changes and the CLI manifest is not regenerated',
+    name: 'L cli: the English removal note changes and the CLI manifest is not regenerated',
     expect:
-      'L renewal-after-paid-plan-ends-days cli en errors.subscription.renewalOverMachineLimitHint: the English hash is',
+      'L removed-machine-return-days cli en commands.machine.remove.placeNote: the English hash is',
     plant: (s) =>
       setKey(
         appCatalog(s, 'cli', 'en'),
-        'errors.subscription.renewalOverMachineLimitHint',
+        'commands.machine.remove.placeNote',
         (t) => `${t} Corrected.`
       ),
   },
   {
-    name: 'L email: the account-emails manifest lost the soft landing title',
-    expect: 'L renewal-after-paid-plan-ends-days email en softLanding.started.title: ',
+    name: 'L email: the account-emails manifest lost the mail before a machine counts',
+    expect: 'L new-machine-free-days email en machines.willCount.body: ',
     plant: (s) => {
       const ledger = { ...s.ledgers.app.email };
-      delete ledger['softLanding.started.title'];
+      delete ledger['machines.willCount.body'];
       s.ledgers.app.email = ledger;
     },
   },
@@ -1566,8 +1557,7 @@ export function helperCases(): ControlCase[] {
   );
   check(
     'appPath turns a portal namespace key into its dotted path',
-    appPath({ surface: 'portal', key: 'machines:machineSlotsBanner' }) ===
-      'machines.machineSlotsBanner' &&
+    appPath({ surface: 'portal', key: 'machines:planNote' }) === 'machines.planNote' &&
       appPath({ surface: 'cli', key: 'errors.a.b' }) === 'errors.a.b'
   );
   check(

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: ko
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ rdc server status accounts.example.com
 
 서버는 [원격 MCP 엔드포인트](/ko/docs/ai-agents-mcp-remote)도 `/mcp` 아래에서 호스팅합니다. 따라서 에이전트는 `mcp.<region>.rediacc.cloud` 주소 대신 서버 자체 도메인의 `/mcp/g/<grantId>`에 연결합니다. 여기서는 클라우드와 같은 핸들러가 서버 자체 데이터베이스 위에서 실행되며, 권한 부여당 분당 60회 호출과 동시 5건 호출이라는 같은 한도가 적용됩니다.
 
-도구 호출은 조직이 관리하는 데몬에서 실행됩니다. 데몬은 `rdc serve --mode daemon`으로 시작하고, `REDIACC_TOKEN`에는 `proxy:exec` 범위를 가진 토큰을 설정합니다([프록시와 실행기](/ko/docs/proxy-and-executor) 참고). 서버는 `EXECUTOR_URL` 설정으로 데몬에 접속하며, 하나의 설치가 여러 조직을 서비스할 때는 조직에 저장된 실행기 URL로 접속합니다. URL은 HTTPS여야 하고, HTTP는 루프백 주소로만 허용되며, 저장된 CA 인증서가 데몬의 인증서를 고정합니다. 사용할 수 있는 데몬이 없는 조직은 `EXECUTOR_NOT_MAPPED` 또는 `EXECUTOR_ENDPOINT_REFUSED`를 받으며, 다른 조직의 데몬에 연결되는 일은 없습니다.
+도구 호출은 조직이 관리하는 데몬에서 실행됩니다. 데몬은 `rdc serve --mode daemon`으로 시작하고, `REDIACC_TOKEN`에는 소유자나 관리자가 만든, `proxy:exec` 및 `audit:write` 범위를 가진 토큰을 설정합니다([프록시와 실행기](/ko/docs/proxy-and-executor) 참고). 서버는 `EXECUTOR_URL` 설정으로 데몬에 접속하며, 하나의 설치가 여러 조직을 서비스할 때는 조직에 저장된 실행기 URL로 접속합니다. URL은 HTTPS여야 하고, HTTP는 루프백 주소로만 허용되며, 저장된 CA 인증서가 데몬의 인증서를 고정합니다. 사용할 수 있는 데몬이 없는 조직은 `EXECUTOR_NOT_MAPPED` 또는 `EXECUTOR_ENDPOINT_REFUSED`를 받으며, 다른 조직의 데몬에 연결되는 일은 없습니다. 명령에 필요한 라이선스는 그 명령을 호출한 사람의 이름으로 발급됩니다.
 
 클라우드와의 차이는 다음과 같습니다.
 

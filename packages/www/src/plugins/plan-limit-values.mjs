@@ -13,7 +13,8 @@ const num = (n) => (n === null ? 'No limit' : String(n));
 export const PLAN_LIMIT_FIELDS = {
   floatingMin: (r) => String(r.floatingLicences.min),
   floatingMax: (r) => num(r.floatingLicences.max),
-  machinesPerLicence: (r) => String(r.machinesPerLicence),
+  machinesMin: (r) => num(r.machines?.min ?? null),
+  machinesMax: (r) => num(r.machines?.max ?? null),
   defaultActivations: (r) => String(r.defaultActivations),
   repoSizeGb: (r) => String(r.limits.maxRepositorySizeGb),
   issuancesPerMonth: (r) => String(r.limits.maxRepoLicenseIssuancesPerMonth),

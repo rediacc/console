@@ -1540,11 +1540,16 @@ def subscription_reuse_refusal(body: Any, now: float) -> str:
         return "unreadable issuance usage %r" % usage
     if limit - used < ISSUANCE_HEADROOM:
         return "%d of %d repo-licence issuances used this month" % (used, limit)
-    slots = body.get("machineSlots")
-    if isinstance(slots, dict) and isinstance(slots.get("active"), int):
-        cap = body.get("maxActivations")
-        if isinstance(cap, int) and slots["active"] >= cap:
-            return "machine slots full (%d of %d)" % (slots["active"], cap)
+    machines = body.get("machines")
+    if isinstance(machines, dict):
+        if machines.get("allWait") is True:
+            return "new work waits on all machines (%s over %s)" % (
+                machines.get("counted"),
+                machines.get("covered"),
+            )
+        new, at_once = machines.get("newMachines"), machines.get("newAtOnce")
+        if isinstance(new, int) and isinstance(at_once, int) and new >= at_once:
+            return "no new machine fits (%d of %d)" % (new, at_once)
     return ""
 
 
@@ -2638,7 +2643,7 @@ class VmCheck:
                 "        %s has no renet binary yet; installing it with ./rdc.sh machine setup %s"
                 % (self.machine, self.machine)
             )
-            setup = self.rdc("machine", "setup", self.machine, timeout=1800)
+            setup = self.rdc("machine", "setup", self.machine, "--yes", timeout=1800)
             if setup.rc != 0:
                 raise NotVerifiedError(
                     "fleet-unavailable",
@@ -4191,7 +4196,7 @@ class VmCheck:
                 "        %s has no datastore; preparing it with ./rdc.sh machine setup %s"
                 % (self.machine, self.machine)
             )
-            setup = self.rdc("machine", "setup", self.machine, timeout=1800)
+            setup = self.rdc("machine", "setup", self.machine, "--yes", timeout=1800)
             if setup.rc != 0:
                 raise NotVerifiedError(
                     "parent-grand-missing",

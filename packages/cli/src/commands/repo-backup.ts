@@ -1,5 +1,6 @@
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { confirmLicenseContact } from '../services/account/license-contact.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { resolveControlNode } from '../services/config/config-cluster-ops.js';
 import { configService } from '../services/config/config-resources.js';
@@ -126,6 +127,12 @@ export function buildPushParams(
   return { params, dest };
 }
 
+/** Tell and ask about the license contact when `--provision` is about to create the target; before any spinner. */
+export async function confirmContactOfNewTarget(targetName: string): Promise<void> {
+  const machines = await configService.listMachines();
+  if (!machines.some((m) => m.name === targetName)) await confirmLicenseContact();
+}
+
 /**
  * Auto-provision target machine if it doesn't exist and --provider is given.
  */
@@ -235,6 +242,7 @@ async function preparePush(
   targetName: string
 ): Promise<{ params: Record<string, unknown>; dest: string; retainBase?: string }> {
   if (options.provision) {
+    await confirmContactOfNewTarget(targetName);
     await autoProvisionTarget(
       targetName,
       options.provision as string,

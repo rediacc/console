@@ -17,7 +17,7 @@ import { outputService } from '../services/core/output.js';
 type Cell = Record<string, string>;
 type Column = { key: string; header: string };
 
-function printTable(rows: Cell[], columns: Column[]): void {
+export function printTable(rows: Cell[], columns: Column[]): void {
   outputService.print(outputService.format(rows, 'table', columns), 'table');
 }
 
@@ -155,23 +155,4 @@ export function renderLicenceView(rows: LicenceRow[], all: boolean): void {
   } else {
     outputService.report(t('commands.plan.status.listHint'));
   }
-}
-
-/** The machine slots as a table: the id, when it was last seen, and whether it is soft-claimed beyond the limit. */
-export function renderMachineTable(
-  machines: { machineId: string; lastSeenAt: string; overLimit?: boolean }[]
-): void {
-  if (machines.length === 0) return;
-  printTable(
-    machines.map((m) => ({
-      machine: `${m.machineId.slice(0, 12)}...`,
-      lastSeen: m.lastSeenAt,
-      state: m.overLimit ? t('commands.plan.status.overLimitCell') : '-',
-    })),
-    [
-      { key: 'machine', header: t('commands.plan.status.colMachine') },
-      { key: 'lastSeen', header: t('commands.plan.status.colLastSeen') },
-      { key: 'state', header: t('commands.plan.status.colState') },
-    ]
-  );
 }

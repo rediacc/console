@@ -34,8 +34,8 @@ for ip in "$TUTORIAL_MACHINE_IP" "$M2_IP"; do
         sleep 2
     done
 done
-rdc machine setup "$M"
-rdc machine setup "$M2"
+rdc machine setup "$M" --yes
+rdc machine setup "$M2" --yes
 rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
 rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
 

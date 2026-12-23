@@ -562,7 +562,7 @@ describe('refreshRepoLicensesBatch', () => {
     });
   });
 
-  describe('datastore scoping, datastoreId and clusterId', () => {
+  describe('datastore scoping', () => {
     const DS_ID = '7f3c9e11-8a4b-4c2d-9e5f-1a2b3c4d5e6f';
     const NAMED_REPO = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -644,28 +644,6 @@ describe('refreshRepoLicensesBatch', () => {
       const [written] = writes();
       expect(written.repositoryGuid).toBe(NAMED_REPO);
       expect(written).not.toHaveProperty('datastoreId');
-    });
-
-    it('sends the cluster the machine belongs to, and omits it when it belongs to none', async () => {
-      const clustered: MachineConfig = { ...machine, cluster: { cluster: 'prod', pool: 'k8s' } };
-      mockAccountServerFetch.mockResolvedValueOnce({ results: [] });
-
-      await refreshRepoLicensesBatch(MACHINE_NAME, clustered, 'dummy-key', '/usr/bin/renet');
-
-      const body = mockAccountServerFetch.mock.calls[0][1] as {
-        body: { clusterId?: string; repos: { clusterId?: string }[] };
-      };
-      expect(body.body.clusterId).toBe('prod');
-      expect(body.body.repos[0].clusterId).toBe('prod');
-
-      mockAccountServerFetch.mockClear();
-      jobs.scan = [{ repositoryGuid: NAMED_REPO, requestedSizeGb: 4 }];
-      mockAccountServerFetch.mockResolvedValueOnce({ results: [] });
-
-      await refreshRepoLicensesBatch(MACHINE_NAME, machine, 'dummy-key', '/usr/bin/renet');
-
-      const plain = mockAccountServerFetch.mock.calls[0][1] as { body: { clusterId?: string } };
-      expect(plain.body.clusterId).toBeUndefined();
     });
   });
 

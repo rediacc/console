@@ -72,7 +72,7 @@ describe('the lines of the result', () => {
       amount: '$0',
       after: 'no payment details',
       sub: '',
-      covers: 'Up to 3 machines a month, one at a time.',
+      covers: 'Up to 2 machines.',
       math: '',
       free: '',
       marked: true,
@@ -88,7 +88,7 @@ describe('the lines of the result', () => {
       amount: '$550',
       after: 'a year',
       free: '$0 if you qualify',
-      covers: '1 license: up to 5 machines a month, one at a time.',
+      covers: '1 license covers up to 5 machines.',
       sub: '$53 a month if paid monthly. Yearly saves $86.',
       dock: '$550/yr or $0 if you qualify',
     });
@@ -121,15 +121,15 @@ describe('free Professional beside the price', () => {
       expect(state.dock).toBe('$550/yr or $0 for education and open source');
       expect(state.spoken).toContain('or free of charge for education and open source.');
     }
-    for (const people of [1, 2]) expect(at({ machines: 4, people }).free).toBe('$0 if you qualify');
+    for (const people of [1, 2]) expect(at({ machines: 3, people }).free).toBe('$0 if you qualify');
     expect(at({ people: 11 }).free).toBe('');
   });
 });
 
 describe('the license line', () => {
-  it('follows the machines and the apps: machines a month, and as many at once as licenses', () => {
-    expect(at({ machines: 25 }).covers).toBe('5 licenses: up to 25 machines a month, 5 at once.');
-    expect(at({ apps: 1000 }).covers).toBe('4 licenses: up to 20 machines a month, 4 at once.');
+  it('follows the machines and the apps: as many machines as the licenses cover', () => {
+    expect(at({ machines: 25 }).covers).toBe('5 licenses cover up to 25 machines.');
+    expect(at({ apps: 1000 }).covers).toBe('4 licenses cover up to 20 machines.');
     expect(at({ machines: 196 }).covers).toBe('');
   });
 });

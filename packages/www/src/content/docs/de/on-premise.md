@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: de
-sourceHash: "b9e55d1b3bc52de5"
+sourceHash: "c44159d67df3648e"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -86,7 +86,7 @@ Wird die Domain später geändert, sind vorhandene Passkeys unbrauchbar. Mitglie
 
 Der Server hostet den [Remote-MCP-Endpunkt](/de/docs/ai-agents-mcp-remote) ebenfalls unter `/mcp`. Ein Agent verbindet sich also mit `/mcp/g/<grantId>` auf der eigenen Domain des Servers statt mit einer Adresse wie `mcp.<region>.rediacc.cloud`. Hier läuft derselbe Handler wie in der Cloud, auf der Datenbank des Servers und mit denselben Limits von 60 Aufrufen pro Minute und 5 gleichzeitigen Aufrufen pro Grant.
 
-Tool-Aufrufe laufen auf einem Daemon, den die Organisation selbst betreibt. Er wird mit `rdc serve --mode daemon` gestartet, und `REDIACC_TOKEN` enthält ein Token mit dem Scope `proxy:exec` (siehe [Proxy & Executor](/de/docs/proxy-and-executor)). Der Server erreicht ihn über die Einstellung `EXECUTOR_URL` oder über eine an der Organisation gespeicherte Executor-URL, wenn eine Installation mehrere Organisationen bedient. Die URL muss HTTPS verwenden, HTTP ist nur zu einer Loopback-Adresse erlaubt, und ein hinterlegtes CA-Zertifikat fixiert das Zertifikat des Daemons. Eine Organisation ohne nutzbaren Daemon erhält `EXECUTOR_NOT_MAPPED` oder `EXECUTOR_ENDPOINT_REFUSED`, nie den Daemon einer anderen Organisation.
+Tool-Aufrufe laufen auf einem Daemon, den die Organisation selbst betreibt. Er wird mit `rdc serve --mode daemon` gestartet, und `REDIACC_TOKEN` enthält ein Token mit den Scopes `proxy:exec` und `audit:write`, das ein Owner oder Admin erstellt hat (siehe [Proxy & Executor](/de/docs/proxy-and-executor)). Der Server erreicht ihn über die Einstellung `EXECUTOR_URL` oder über eine an der Organisation gespeicherte Executor-URL, wenn eine Installation mehrere Organisationen bedient. Die URL muss HTTPS verwenden, HTTP ist nur zu einer Loopback-Adresse erlaubt, und ein hinterlegtes CA-Zertifikat fixiert das Zertifikat des Daemons. Eine Organisation ohne nutzbaren Daemon erhält `EXECUTOR_NOT_MAPPED` oder `EXECUTOR_ENDPOINT_REFUSED`, nie den Daemon einer anderen Organisation. Eine Lizenz, die ein Befehl braucht, wird auf die Person ausgestellt, die ihn aufgerufen hat.
 
 Unterschiede zur Cloud:
 

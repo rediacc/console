@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: de
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ Ein Thin-Client sendet die Kennung des Befehls (seinen Pfad im CLI-Vertrag, zum 
 
 Der Befehlsdienst ist die CLI, die mit `rdc serve` als Server gestartet wird, in einer von zwei Platzierungen:
 
-- **`--mode daemon`** läuft auf einem Host, den die Organisation kontrolliert, und registriert sich wie jede CLI (siehe [Registrierung und Synchronisierung](/de/docs/config-storage-sync)). SSH verlässt das Netzwerk der Organisation nie, und kein Rediacc-System sieht ein Secret. Er braucht `REDIACC_TOKEN`, gesetzt auf ein Konto-Token mit dem Scope `proxy:exec`, und lauscht auf `127.0.0.1`, solange `--host` nichts anderes sagt. Eine Nicht-Loopback-Adresse wird abgelehnt, es sei denn, `--tls-cert` und `--tls-key` sind angegeben. Dann liefert der Daemon HTTPS aus, sodass Bearer-Tokens nie unverschlüsselt über ein Netzwerk gehen.
+- **`--mode daemon`** läuft auf einem Host, den die Organisation kontrolliert, und registriert sich wie jede CLI (siehe [Registrierung und Synchronisierung](/de/docs/config-storage-sync)). SSH verlässt das Netzwerk der Organisation nie, und kein Rediacc-System sieht ein Secret. Er braucht `REDIACC_TOKEN`, gesetzt auf ein Konto-Token mit den Scopes `proxy:exec` und `audit:write`, das ein Owner oder Admin erstellt hat, und lauscht auf `127.0.0.1`, solange `--host` nichts anderes sagt. Eine Nicht-Loopback-Adresse wird abgelehnt, es sei denn, `--tls-cert` und `--tls-key` sind angegeben. Dann liefert der Daemon HTTPS aus, sodass Bearer-Tokens nie unverschlüsselt über ein Netzwerk gehen.
 - **`--mode container`** läuft in einem Container mit Schlüssel der Organisation, der pro Region gehostet wird. Er hält keinen Config-Schlüssel und erhält nur, was jeder Befehl braucht.
 
 ## Gehostete Sitzungen

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "d7b52786d30bb780"
+sourceHash: "e9354eecfbdf3bc5"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Nur Operationen, die auf der vollen Stufe validieren, lesen oder verschieben den
 
 ## Wie eine Lizenz ausgestellt und erneuert wird
 
-Die Workstation fordert eine Lizenz im angemeldeten Zustand an, und der Server signiert sie mit der nächsten Sequenznummer. Die Erneuerung läuft von der Maschine aus, die keine Kontozugangsdaten hält: Die installierte Lizenz selbst ist der Nachweis der Berechtigung. Eine Erneuerung behält die Repository-Identität und erhält neue Gültigkeitsfenster. Bei einem kostenpflichtigen Tarif scheitert sie nie daran, dass das Maschinenlimit überschritten ist, eine Neuausstellung dagegen schon. Bei einem kostenlos bereitgestellten Tarif wird eine Erneuerung über dem Limit abgelehnt, außer in den 30 Tagen nach dem Ende eines kostenpflichtigen Tarifs. Siehe [Lizenzerneuerung auf Maschinen](/de/docs/subscription-licensing-renewal).
+Die Workstation fordert eine Lizenz im angemeldeten Zustand an, und der Server signiert sie mit der nächsten Sequenznummer. Die Erneuerung läuft von der Maschine aus, die keine Kontozugangsdaten hält: Die installierte Lizenz selbst ist der Nachweis der Berechtigung. Eine Erneuerung behält die Repository-Identität und erhält neue Gültigkeitsfenster. Eine Erneuerung wird nie wegen der Zahl der Maschinen abgelehnt. Siehe [Lizenzerneuerung auf Maschinen](/de/docs/subscription-licensing-renewal).
 
 Eine Erneuerung kann mit einem dieser Codes abgelehnt werden. Eine Ablehnung lässt die installierte Lizenz unberührt.
 
@@ -48,7 +48,6 @@ Eine Erneuerung kann mit einem dieser Codes abgelehnt werden. Eine Ablehnung lä
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Das angehängte Delegierungszertifikat ist fehlgeschlagen, abgelaufen oder widerrufen worden |
 | `LICENSE_IDENTITY_MISMATCH` | Die Maschine ist nicht die lizenzierte, und die 40-tägige Kulanz ist verstrichen |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | Das Abonnement braucht Aufmerksamkeit |
-| `RENEWAL_OVER_MACHINE_LIMIT` | Bei einem kostenlos bereitgestellten Tarif würde die Erneuerung das Maschinenlimit überschreiten, und die 30 Tage nach dem Ende eines kostenpflichtigen Tarifs sind vorbei |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Das Repository gehört zu einem anderen Abonnement |
 | `LICENSE_RENEWAL_FAILED` | Jeder andere Fehler |
 

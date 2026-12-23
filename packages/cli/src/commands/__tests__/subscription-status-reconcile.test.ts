@@ -56,6 +56,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
 const mockFetch = vi.hoisted(() => vi.fn());
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 
+import { planMachines } from '../../services/account/__tests__/plan-machines-fixture.js';
 import { setOutputFormat } from '../../utils/errors.js';
 import { settleRepoLicense } from '../repo-delete-settle.js';
 import { executeSubscriptionStatus, splitRepoLicensesByConfig } from '../subscription-actions.js';
@@ -93,7 +94,7 @@ describe('plan status reconcile view', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 4,
@@ -120,7 +121,7 @@ describe('plan status reconcile view', () => {
       orgName: 'Acme',
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 1, max: 2, machines: [{ machineId: 'm1', overLimit: true }] },
+      machines: planMachines({ counted: 3, covered: 2, extra: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 4,
@@ -146,7 +147,7 @@ describe('plan status reconcile view', () => {
       organization: 'Acme',
       plan: 'ENTERPRISE',
       status: 'active',
-      overLimitCount: 1,
+      machines: { counted: 3, covered: 2, extra: 1 },
       repoLicenses: { totalTrackedRepos: 1, notInConfigCount: 3, scope: 'config' },
     });
   });
@@ -155,7 +156,7 @@ describe('plan status reconcile view', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 4,

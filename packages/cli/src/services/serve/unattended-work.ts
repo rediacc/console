@@ -9,7 +9,7 @@ import type { UnattendedSlicePayload } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { type AgenticFinding, collectBabysitFindings } from '@rediacc/shared/findings';
 import { commandProducers } from '../babysit/collect.js';
-import { dispatchCommand, prepareCommand } from './command-dispatch.js';
+import { callerOf, dispatchCommand, prepareCommand } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import type { SessionPrincipal } from './sessions.js';
 import type { HoldStore, UnattendedCall, WindowWork } from './unattended.js';
@@ -56,7 +56,7 @@ function configWork(
       executor: deps.executor,
       onEvent: () => undefined,
       config,
-      ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
+      ...callerOf(deps.mode, principal),
     });
   };
 

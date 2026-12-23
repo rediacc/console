@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: ja
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 3. **共有ストレージ。** 外部のCephクラスター上のデータストアは、データを多数のディスクとマシンに分散します。同時にデータストアを保持するのは1台のマシンで、`rdc datastore attach <datastore> --to <machine>`で別のマシンへ移せるため、故障したマシンのストレージを引き継げます(`--force`は、きれいに手放さなかった保持元を遮断します)。[Cephで共有ストレージを使う](/ja/docs/setup-datastore#use-ceph-for-shared-storage)を参照してください。
 4. **クラスター。** `rdc cluster create`は、Kubernetes(k3s)クラスターを構築します。ボリュームがCeph上にあれば、`rdc cluster fork`と`rdc cluster migrate`で、稼働中のクラスター全体を、同じCephストレージ上のほかのマシンへコピーまたは移動できます。[Kubernetes](/ja/docs/kubernetes)と[Kubernetesクラスター](/ja/docs/kubernetes-clusters)を参照してください。
 
-クラスター内の各マシンは、フローティングライセンスを1つ使います。[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots#clusters)を参照してください。
+クラスターの各ノードは1台のマシンとして数えます。[マシンとクラスター](/ja/docs/subscription-licensing-slots#clusters)を参照してください。
 
 ## ローカルの仮想マシン
 

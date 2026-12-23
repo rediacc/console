@@ -19,7 +19,7 @@ from rediacc_ci.testrun.onprem_suites import writeback
 if TYPE_CHECKING:
     import pathlib
 
-EXECUTOR = "tok-executor-value"
+CALLER = "tok-caller-value"
 ENROLL = "tok-enroll-value"
 MACHINE_SECRET = "machine-secret-value"
 ACCOUNT_PGID = 7001
@@ -133,7 +133,7 @@ class FakeStore(onprem_stack.Runtime):
 @pytest.fixture
 def home(tmp_path: pathlib.Path) -> pathlib.Path:
     for name, value in (
-        ("executor.token", EXECUTOR),
+        ("caller.token", CALLER),
         ("enroll.token", ENROLL),
         ("machine-secret.token", MACHINE_SECRET),
     ):
@@ -159,7 +159,7 @@ def _stack_env(home: pathlib.Path, groups: list[dict] | None = None) -> dict[str
         "ONPREM_DAEMON_HOME": str(home),
         "ONPREM_CONFIG_NAME": "onprem-stack",
         "ONPREM_MACHINE_NAME": "onprem-1",
-        "ONPREM_EXECUTOR_TOKEN_FILE": str(home / "executor.token"),
+        "ONPREM_CALLER_TOKEN_FILE": str(home / "caller.token"),
         "ONPREM_ENROLL_TOKEN_FILE": str(home / "enroll.token"),
         "ONPREM_MACHINE_SECRET_FILE": str(home / "machine-secret.token"),
         "ONPREM_MACHINE_SECRET_ID": "ms-1",
@@ -373,7 +373,7 @@ def test_no_secret_reaches_a_verdict(store: FakeStore, home: pathlib.Path) -> No
     ctx = _ctx(store, home)
     lines = [_run(ctx, name) for name in onprem_suites.load_all()["writeback"]]
     text = json.dumps(lines)
-    for secret in (EXECUTOR, ENROLL, MACHINE_SECRET):
+    for secret in (CALLER, ENROLL, MACHINE_SECRET):
         assert secret not in text
 
 
@@ -409,7 +409,7 @@ def test_secrets_echoed_by_a_failing_command_are_scrubbed_from_the_verdict(
     store: FakeStore, home: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Review 8419e215.2: the fake leaks every token into stderr, so a verdict free of them proves Context.scrub ran."""
-    leak = f"{EXECUTOR} {ENROLL} {MACHINE_SECRET}"
+    leak = f"{CALLER} {ENROLL} {MACHINE_SECRET}"
     original = store.run
 
     def run(argv, env=None, **kw):
@@ -421,5 +421,5 @@ def test_secrets_echoed_by_a_failing_command_are_scrubbed_from_the_verdict(
     verdict = _run(_ctx(store, home), "create_pushes_one_version")
     assert verdict["ok"] is False
     assert "refused" in verdict["detail"]
-    for secret in (EXECUTOR, ENROLL, MACHINE_SECRET):
+    for secret in (CALLER, ENROLL, MACHINE_SECRET):
         assert secret not in json.dumps(verdict)

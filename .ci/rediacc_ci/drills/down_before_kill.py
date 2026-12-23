@@ -1003,7 +1003,7 @@ class _LiveK1:
         if not self.check("K1.6 repo up A under the main-pointer renet", up.rc == 0, up):
             return
         before = {r: self.state(r) for r in (self.ref_a, self.ref_b)}
-        setup = self.rdc("machine", "setup", self.ctx.machine, timeout=1800)
+        setup = self.rdc("machine", "setup", self.ctx.machine, "--yes", timeout=1800)
         if setup.rc == 0:
             self.main_installed = False
         if not self.check("K1.6 rdc machine setup installs the branch renet", setup.rc == 0, setup):
@@ -1025,7 +1025,7 @@ class _LiveK1:
         """Put the branch renet back when K1.6 stopped after installing the main-pointer build, so K1.7 reboots the renet under test. Without it a K1.6 failure left the worker on the main-pointer renet and K1.7 recorded that build's reboot as two FAIL rows of its own (vmc-11230811-bb4659, 2026-11-23). False, with a FAIL row, when the restore itself fails: K1.7 then has no branch renet to judge."""
         if not self.main_installed:
             return True
-        setup = self.rdc("machine", "setup", self.ctx.machine, timeout=1800)
+        setup = self.rdc("machine", "setup", self.ctx.machine, "--yes", timeout=1800)
         if setup.rc == 0:
             self.main_installed = False
         return self.check(
@@ -1121,7 +1121,7 @@ class _LiveK1:
         if not self.resume_reconcile():
             left.append("K1 %s still stopped (systemctl start failed)" % RECONCILE_TIMER)
         if self.main_installed:
-            res = self.rdc("machine", "setup", self.ctx.machine, timeout=1800)
+            res = self.rdc("machine", "setup", self.ctx.machine, "--yes", timeout=1800)
             if res.rc != 0:
                 left.append(
                     "K1 worker still on the main-pointer renet (machine setup rc=%d)" % res.rc

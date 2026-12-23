@@ -4,9 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { LEGAL_DOCUMENTS } from '../../legal/index.js';
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINES_AT_ONCE_MAX,
+  OVER_LIMIT_ALL_MACHINES_DAYS,
+  REMOVED_MACHINE_RETURN_DAYS,
+  REMOVED_MACHINE_UNDO_HOURS,
 } from '../constants.js';
 import { LICENSE_RULE_VALUES } from '../license-rule-values.js';
 import { byCodeUnit, normalizeDigits, numbers, numberValues } from '../prose-numbers.js';
@@ -59,25 +62,28 @@ describe('rule registry values', () => {
   });
 });
 
-describe('the monthly machine rule values (PLAN-licensing-monthly-machines.md LM1)', () => {
-  it('5 different machines a month per licence', () => {
-    const r = rule('monthly-machines-per-license');
-    expect(MONTHLY_MACHINES_PER_LICENSE).toBe(5);
-    expect(r.value).toBe(MONTHLY_MACHINES_PER_LICENSE);
-    expect(r.unit).toBe('machines');
-    expect(RULE_NUMBER_WORDS.en[r.value]).toContain('five');
+describe('the machine rule values (PLAN-license-machines.md LM13)', () => {
+  it.each([
+    ['machines-per-license', MACHINES_PER_LICENSE, 5, 'five'],
+    ['new-machine-free-days', NEW_MACHINE_FREE_DAYS, 7, 'seven'],
+    ['new-machines-at-once', NEW_MACHINES_AT_ONCE_MAX, 100, 'one hundred'],
+    ['all-machines-wait-days', OVER_LIMIT_ALL_MACHINES_DAYS, 30, 'thirty'],
+    ['removed-machine-return-days', REMOVED_MACHINE_RETURN_DAYS, 7, 'seven'],
+    ['removed-machine-undo-hours', REMOVED_MACHINE_UNDO_HOURS, 24, 'twenty-four'],
+  ])('%s is the constant, %i', (id, constant, value, word) => {
+    expect([constant, rule(id).value]).toEqual([value, value]);
+    expect(RULE_NUMBER_WORDS.en[value]).toContain(word);
   });
 
-  it('3 per machine slot at no charge, pooled: Free 3, free Professional 9', () => {
-    const r = rule('monthly-machines-per-slot-no-charge');
-    expect(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(3);
-    expect(r.value).toBe(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE);
-    expect(r.summary).toContain(`the Free plan ${MONTHLY_MACHINES_PER_SLOT_NO_CHARGE},`);
-    expect(r.summary).toContain(
-      `free Professional ${MONTHLY_MACHINES_PER_SLOT_NO_CHARGE * FREE_PROFESSIONAL_MACHINES_AT_ONCE} `
-    );
-    expect(r.override?.en.test('3 per slot, unless an Order Form states otherwise')).toBe(true);
-    expect(RULE_NUMBER_WORDS.en[r.value]).toContain('three');
+  it('the replaced rules are stated by the Terms alone, until their next version', () => {
+    for (const id of [
+      'slot-hold-hours',
+      'monthly-machines-per-license',
+      'monthly-machines-per-slot-no-charge',
+      'renewal-after-paid-plan-ends-days',
+    ]) {
+      expect(new Set(rule(id).statements.map((s) => s.surface)), id).toEqual(new Set(['terms']));
+    }
   });
 
   it('40 as the Enterprise ceiling where an Order Form states none', () => {
@@ -93,11 +99,10 @@ describe('the monthly machine rule values (PLAN-licensing-monthly-machines.md LM
       (v) => v.version === '2026-12-18'
     );
     expect(terms?.effective).toBe('2027-01-17');
-    expect(rule('monthly-machines-per-license').summary).toContain('Terms version of 2026-12-18');
   });
 });
 
-describe('check-rule-registry control: a doc sentence saying "2 machines per slot" turns the gate red', () => {
+describe('check-rule-registry control: a doc sentence saying "up to 4 machines" turns the gate red', () => {
   interface GateSources {
     docs: Record<string, Record<string, string>>;
   }
@@ -112,16 +117,16 @@ describe('check-rule-registry control: a doc sentence saying "2 machines per slo
     '../../../../../scripts/gates/check-rule-registry.ts'
   );
   const FILE = 'subscription-licensing-slots.md';
-  const RIGHT = `the figure is ${MONTHLY_MACHINES_PER_SLOT_NO_CHARGE} per machine slot: ${MONTHLY_MACHINES_PER_SLOT_NO_CHARGE} machines a month on the Free plan`;
-  const STALE = 'the figure is 2 per machine slot: 2 machines a month on the Free plan';
+  const RIGHT = `A license covers up to ${MACHINES_PER_LICENSE} machines that run your apps`;
+  const STALE = 'A license covers up to 4 machines that run your apps';
 
-  it('passes the real English page and fails the planted one, on the per-slot rule', async () => {
+  it('passes the real English page and fails the planted one, on the machine rule', async () => {
     const gate = (await import(/* @vite-ignore */ GATE)) as Gate;
     const registry = gate.REGISTRY;
     const real = gate.loadSources();
     const page = real.docs.en[FILE];
     expect(page).toContain(RIGHT);
-    const where = `A monthly-machines-per-slot-no-charge docs/en/${FILE}`;
+    const where = `A machines-per-license docs/en/${FILE}`;
     const before = gate.runChecks(real, registry);
     expect(before.filter((f) => f.startsWith(where))).toEqual([]);
 

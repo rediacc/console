@@ -91,7 +91,7 @@ def repo_list_through_daemon(ctx: Context) -> Result:
 
 @scenario("daemon", "config_write_through_daemon")
 def config_write_through_daemon(ctx: Context) -> Result:
-    token, proxy = ctx.token("executor"), _daemon_url(ctx)
+    token, proxy = ctx.token("caller"), _daemon_url(ctx)
     added = ctx.rdc(
         "machine",
         "add",

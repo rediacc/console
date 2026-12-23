@@ -1,40 +1,49 @@
 ---
-title: "Emplacements de machine et clusters"
-description: "Comment les licences flottantes réservent et libèrent des emplacements de machine, combien de machines différentes une licence couvre en un mois, en quoi l'émission diffère du renouvellement, et comment les clusters sont mesurés."
+title: "Machines et clusters"
+description: "Combien de machines une licence couvre, pourquoi une nouvelle machine est gratuite pendant ses 7 premiers jours, ce qui se passe au-delà de la limite et comment les clusters sont comptés."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: fr
-sourceHash: "2ac19ebd64b49ce5"
+sourceHash: "d4975d0bb19faddc"
 sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
-# Emplacements de machine et clusters
+# Machines et clusters
 
-Chaque licence flottante couvre une machine à la fois. Le serveur de comptes suit quelles machines détiennent un emplacement et refuse d'ajouter de la capacité au-delà de l'abonnement. Le nombre de licences par offre figure sur la [page des tarifs](/fr/pricing).
+Une licence couvre jusqu'à 5 machines qui font tourner vos applications, toutes en même temps. Une machine que vous ajoutez est gratuite pendant ses 7 premiers jours.
 
-## Comment un emplacement est détenu
+## Comment une machine est comptée
 
-Une machine détient un emplacement tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle la licence d'un serveur en marche, et pendant les 5 heures qui suivent. Chacune de ces opérations relance les 5 heures, puis l'emplacement se libère de lui-même. Un rafraîchissement de licence qui ne change rien, parce que toutes les licences de la machine sont encore à jour, ne détient aucun emplacement. Entre ces moments, un serveur en marche ne détient aucun emplacement, et il continue de fonctionner dans tous les cas. Un seul emplacement peut donc servir plusieurs machines dans un mois, l'une après l'autre, dans la limite mensuelle décrite ci-dessous.
+- Une machine compte à partir du huitième jour après sa première licence d'application, tant qu'elle en détient une en cours.
+- Vous pouvez avoir en même temps autant de nouvelles machines que votre offre en couvre, et jamais plus de 100 sauf indication contraire de votre commande. Un nouveau travail sur une machine de plus est refusé et rien n'est créé. Restaurer vos propres données y fonctionne quand même ; si votre `rdc` est ancien, mettez-le d'abord à jour.
+- Une machine est reconnue à l'identité de son matériel et de son système. Une machine déplacée sur un nouveau matériel reste la même pendant 40 jours, ou 72 heures sur une offre gratuite qui n'a jamais rien payé. Un système réinstallé est une nouvelle machine.
+- Une machine qui stocke seulement une copie envoyée, jamais démarrée, ne compte pas.
 
-Le plafond vient de l'abonnement : un nombre négocié prend donc effet dès qu'il est défini. L'offre Gratuit dispose de 1 emplacement, Professional, gratuit si vous êtes éligible, de 3, et une offre payante d'un emplacement par licence flottante.
+| Offre | Machines couvertes | Nouvelles machines à la fois |
+|---|---|---|
+| Compte gratuit | 2 | 2 |
+| Professional, gratuit si vous êtes éligible | 3 (1 jusqu'à la fin de l'approbation) | 3 (1) |
+| Professional | 5 par licence | autant |
+| Business | 5 par licence | autant, 100 au plus |
+| Enterprise | 5 par licence, ou le nombre de la commande | 100, ou le nombre de la commande |
 
-### Machines différentes sur un mois
+## Retirer une machine
 
-À partir du 17 janvier 2027, date d'entrée en vigueur de la version 2026-12-18 des Conditions d'utilisation, chaque licence couvre jusqu'à 5 machines différentes par mois civil (UTC), l'une après l'autre. Sur une offre fournie gratuitement, ce chiffre est de 3 par emplacement de machine : 3 machines par mois sur l'offre Gratuit, 9 sur Professional gratuit et 3 tant que Professional gratuit fonctionne avec des limites provisoires. Ces chiffres sont mutualisés sur l'ensemble de l'abonnement, et un Bon de commande peut fixer un autre chiffre.
+Retirez une machine que vous n'utilisez plus et sa place est libre aussitôt. Ce qui y tourne continue de tourner. Si elle sert encore après 7 jours, elle revient d'elle-même à son prochain renouvellement ou à sa prochaine sauvegarde, et compte à nouveau. Un propriétaire ou un administrateur peut retirer une machine et annuler ce retrait dans les 24 heures. Pendant ses 7 premiers jours, la personne qui l'a ajoutée peut aussi la retirer.
 
-- Seule la mise sous licence d'une machine pas encore comptée ce mois-là est refusée. Les renouvellements, les sauvegardes et le travail sur une machine déjà comptée ce mois-là ne le sont jamais.
-- Un serveur déplacé vers un nouveau matériel pendant la grâce de 40 jours décrite dans [Déplacer une VM](/fr/docs/subscription-licensing-operations#moving-a-vm) compte comme la même machine.
+## Au-delà de la limite
 
-## L'émission bloque, le renouvellement non
+| Quand | Ce qui attend | Ce qui continue |
+|---|---|---|
+| Dès le jour où une machine compte et où l'offre est pleine | Le nouveau travail sur les machines en trop : créer, copier, amener une application, restaurer pour un test | Applications en marche, redémarrages, renouvellements, sauvegardes |
+| Après 30 jours | Le même travail sur toutes les machines | La même chose, et le déplacement d'une application vers une machine couverte |
+| Restaurer vos propres données | N'attend jamais. Si votre `rdc` est ancien, mettez-le d'abord à jour | Fonctionne sur chaque machine |
+| De retour dans l'offre | Rien | Tout, aussitôt |
 
-- **Émettre une nouvelle licence s'arrête au plafond.** Lorsque tous les emplacements sont pris, créer, copier, déplacer ou restaurer un serveur sur une machine qui ne détient aucun emplacement échoue avec `MAX_MACHINES_REACHED` et rien n'est provisionné. Cela fonctionne de nouveau dès qu'un emplacement se libère ou que des licences sont ajoutées.
-- **Sur une offre payante, renouveler une licence existante ne s'arrête jamais.** Une machine qui renouvelle alors que tous les emplacements sont pris continue de fonctionner, que la machine se renouvelle d'elle-même ou que `rdc` la renouvelle pour elle, et son emplacement est signalé comme dépassant la limite. Le signalement apparaît dans le portail sous Paramètres > Utilisation > Emplacements de machine et dans `rdc plan status`, et il disparaît lorsque la machine revient dans la limite. Les sauvegardes continuent.
-- **Sur une offre fournie gratuitement, un renouvellement au-delà de la limite est refusé** avec `RENEWAL_OVER_MACHINE_LIMIT`, sauf pendant les 30 jours qui suivent la fin d'une offre payante. La licence installée reste en place, et la machine continue de fonctionner avec elle jusqu'à son expiration définitive.
-
-Sur une offre payante, une machine qui renouvelle une licence qu'elle détient déjà n'est pas une nouvelle capacité, et la refuser arrêterait les sauvegardes sur une infrastructure déjà payée.
+Les machines en trop sont les dernières ajoutées, sauf si un propriétaire ou un administrateur en choisit d'autres. Le propriétaire reçoit un e-mail le jour 5 d'une nouvelle machine qui sera en trop, le jour du dépassement, puis 7 et 23 jours après. Si le compte vous paraît faux, répondez à l'e-mail : une personne le vérifie et les 30 jours sont suspendus.
 
 ## Émissions mensuelles de licences de dépôt
 
@@ -44,11 +53,10 @@ La page d'utilisation du portail et `rdc plan status -m <machine>` affichent le 
 
 Le clustering fait partie d'un accord Enterprise, auprès d'un partenaire local certifié ou directement auprès de Rediacc. Ce n'est pas une option en libre-service.
 
-1. **Un nœud est une machine.** Un cluster n'a pas d'identité de licence. Chaque nœud compte comme une machine autonome.
-2. **Pas de mutualisation.** Un nœud réserve son propre emplacement la première fois qu'un dépôt y est placé, avec la même conservation de 5 heures.
-3. **Construire est gratuit, placer est mesuré.** Créer le cluster, joindre des nœuds et monter le plan de contrôle n'utilisent aucun emplacement. La mesure commence lorsqu'un dépôt arrive sur un nœud.
-4. **Un fork de cluster mesure de nouveau.** Chaque dépôt d'un cluster forké obtient sa propre licence à la première utilisation. Migrer un dépôt entre machines conserve sa licence.
-5. **Le renouvellement reste souple.** Un cluster qui a dépassé son nombre continue de fonctionner et signale ses nœuds en dépassement. Ajouter un nœud s'arrête toujours au plafond.
+1. **Un nœud est une machine.** Le cluster lui-même n'est pas compté.
+2. **La construction est gratuite.** Un nœud compte dès qu'une application y est placée, et ses 7 premiers jours sont gratuits comme pour toute machine.
+3. **Un fork de cluster sur des nœuds existants** n'ajoute aucune machine.
+4. **Réduire un cluster** ou le détruire libère les places de ses nœuds.
 
 Les nombres d'activations pour les clusters sont convenus dans la commande. Voir [Contact](/fr/contact) pour engager cette conversation.
 

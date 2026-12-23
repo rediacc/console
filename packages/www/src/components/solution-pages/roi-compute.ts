@@ -1,4 +1,8 @@
-import { PLAN_FLOATING_LICENCES, PLAN_PRICING } from '@rediacc/shared/subscription/constants';
+import {
+  MACHINES_PER_LICENSE,
+  PLAN_FLOATING_LICENCES,
+  PLAN_PRICING,
+} from '@rediacc/shared/subscription/constants';
 
 export type CompanySize = 'smb' | 'mid' | 'enterprise' | 'large';
 
@@ -153,17 +157,18 @@ function inferCompanySize(servers: number): CompanySize {
 }
 
 /**
- * The yearly Rediacc licence bill for a fleet: one floating licence per server, priced at the
+ * The yearly Rediacc licence bill for a fleet: one licence for every MACHINES_PER_LICENSE servers, priced at the
  * cheapest edition whose licence range holds the fleet (Professional 1-5, Business 1-39),
  * read from PLAN_PRICING so the calculator never carries its own price. Fleets past the
  * Business range are Enterprise, which is quoted ("Custom" on the pricing page): null.
  */
 export function rediaccAnnualLicenseUsd(servers: number): number | null {
+  const licences = Math.ceil(servers / MACHINES_PER_LICENSE);
   let edition: 'PROFESSIONAL' | 'BUSINESS' = 'BUSINESS';
-  if (servers > (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Number.POSITIVE_INFINITY)) return null;
-  if (servers <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Number.POSITIVE_INFINITY))
+  if (licences > (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Number.POSITIVE_INFINITY)) return null;
+  if (licences <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Number.POSITIVE_INFINITY))
     edition = 'PROFESSIONAL';
-  return (servers * PLAN_PRICING[edition].annualPriceCents) / 100;
+  return (licences * PLAN_PRICING[edition].annualPriceCents) / 100;
 }
 
 export function computeRoi(inputs: RoiInputs): RoiOutputs {

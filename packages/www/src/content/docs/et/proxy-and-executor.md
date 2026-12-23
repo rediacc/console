@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: et
-sourceHash: "2e58310ec01dc3da"
+sourceHash: "4fcfedce94f27ac6"
 sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
@@ -22,7 +22,7 @@ Vaikimisi töötab `rdc` operaatori masinas oma konfiguratsiooni ja SSH-võtmete
 
 Käsuteenus on CLI, mis on käivitatud serverina käsuga `rdc serve`, ühes kahest paigutusest:
 
-- **`--mode daemon`** töötab hostil, mida organisatsioon kontrollib, ja registreerub nagu iga CLI (vt [Registreerimine ja sünkroonimine](/et/docs/config-storage-sync)). SSH ei lahku kunagi organisatsiooni võrgust ja ükski Rediacci süsteem ei näe saladust. See vajab, et `REDIACC_TOKEN` oleks kontotunnus skoobiga `proxy:exec`, ja kuulab aadressil `127.0.0.1`, kui `--host` ei ütle teisiti. Mitte-loopback-aadress lükatakse tagasi, kui `--tls-cert` ja `--tls-key` pole antud. Sel juhul teenindab daemon HTTPS-i, nii et kandjatunnused ei liigu kunagi võrgus avatekstina.
+- **`--mode daemon`** töötab hostil, mida organisatsioon kontrollib, ja registreerub nagu iga CLI (vt [Registreerimine ja sünkroonimine](/et/docs/config-storage-sync)). SSH ei lahku kunagi organisatsiooni võrgust ja ükski Rediacci süsteem ei näe saladust. See vajab, et `REDIACC_TOKEN` oleks kontotunnus skoopidega `proxy:exec` ja `audit:write`, mille on loonud omanik või administraator, ja kuulab aadressil `127.0.0.1`, kui `--host` ei ütle teisiti. Mitte-loopback-aadress lükatakse tagasi, kui `--tls-cert` ja `--tls-key` pole antud. Sel juhul teenindab daemon HTTPS-i, nii et kandjatunnused ei liigu kunagi võrgus avatekstina.
 - **`--mode container`** töötab organisatsioonivõtmega konteineris, mida hostitakse regiooni kaupa. See ei hoia konfiguratsiooni võtit ja saab ainult seda, mida iga käsk vajab.
 
 ## Hostitud seansid

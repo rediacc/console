@@ -14,14 +14,10 @@ const GUID = '11111111-1111-4111-8111-111111111111';
 vi.mock('../account-client.js', () => ({ accountServerFetch: fetchMock }));
 vi.mock('../license-machine.js', () => ({
   DEFAULT_DATASTORE: 'default',
-  clusterIdFor: () => undefined,
   readRemoteMachineId: () => Promise.resolve('machine'),
   scanRemoteLicenseStatuses: () => Promise.resolve([]),
   scanRemoteRepoLicenses: scanMock,
   writeRepoLicense: writeMock,
-}));
-vi.mock('../client-machine-id.js', () => ({
-  readLocalMachineId: () => Promise.resolve('client'),
 }));
 vi.mock('../../core/output.js', () => ({ outputService: { warn: warnMock } }));
 vi.mock('../../../i18n/index.js', () => ({
@@ -50,7 +46,6 @@ import {
   abuseRefusalHint,
   FREE_LIMITS_SUSPENDED,
   LICENSE_SUPERSEDED,
-  RENEWAL_OVER_MACHINE_LIMIT,
   REPOSITORY_BOUND_ELSEWHERE,
   REPOSITORY_LINEAGE_MISMATCH,
 } from '../license-refusal.js';
@@ -160,9 +155,6 @@ describe('abuseRefusalHint', () => {
   it('names a hint for every abuse-control refusal code', () => {
     expect(abuseRefusalHint(FREE_LIMITS_SUSPENDED)).toBe(
       '[errors.subscription.freeLimitsSuspendedHint]'
-    );
-    expect(abuseRefusalHint(RENEWAL_OVER_MACHINE_LIMIT)).toBe(
-      '[errors.subscription.renewalOverMachineLimitHint]'
     );
     expect(abuseRefusalHint(LICENSE_SUPERSEDED)).toBe(
       '[errors.subscription.licenseSupersededHint]'

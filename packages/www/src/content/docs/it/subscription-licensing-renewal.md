@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: it
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ Un repository con licenza scaduta non blocca gli altri sulla stessa macchina.
 | L'abbonamento è scaduto, sospeso o oltre il periodo di tolleranza | Fatturazione. Il rinnovo riprende quando l'abbonamento è attivo |
 | Il certificato di delega è scaduto o revocato | Rinnova il certificato sul server on-premise |
 | La macchina non corrisponde più e i 40 giorni di tolleranza sono trascorsi | Riemetti dalla macchina attuale |
-| Su un piano fornito senza costi, il rinnovo porterebbe l'organizzazione oltre il suo limite di macchine, e i 30 giorni successivi alla fine del suo piano a pagamento sono trascorsi (`RENEWAL_OVER_MACHINE_LIMIT`) | Rimuovi una macchina che non usi più, attendi che uno slot inattivo si liberi 5 ore dopo la sua ultima attività, oppure scegli un piano a pagamento. Su un piano a pagamento questo rinnovo non viene mai rifiutato |
+| La macchina è stata rimossa dall'account da meno di 7 giorni | Annulla la rimozione entro 24 ore, oppure attendi: dal giorno 7 si rinnova di nuovo e allora conta |
+
+Un rinnovo non viene mai rifiutato per il numero di macchine.
 
 Un rinnovo rifiutato lascia intatta la licenza installata, e la macchina continua a funzionare con essa finché non scade definitivamente.
 
@@ -51,5 +53,5 @@ La colonna `backups` riporta `BLOCKED` con il motivo, e lo stesso testo viene st
 ## Correlati
 
 - [Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations)
-- [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots)
+- [Macchine e cluster](/it/docs/subscription-licensing-slots)
 - [Catena di licenze e delega](/it/docs/license-chain)

@@ -6,16 +6,17 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  FREE_ACCOUNT_MACHINES,
   FREE_PROFESSIONAL_LIMITS,
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  FREE_PROFESSIONAL_MACHINES,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   LARGE_MACHINE_PASS,
+  MACHINES_PER_LICENSE,
   PLAN_BACKUP_KEEP_WITHIN,
   PLAN_CAPS,
   PLAN_DELEGATION_CERT_DEFAULT_DAYS,
   PLAN_DELEGATION_CERT_MAX_DAYS,
   PLAN_FEATURES,
-  PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
   PLAN_METADATA,
   SUBSCRIPTION_CONFIG,
@@ -38,7 +39,6 @@ describe('the visible rows', () => {
   it('has the seven rows and the five columns of the two groups', () => {
     expect(MAIN_ROWS).toEqual([
       'machines',
-      'monthlyMachines',
       'repositories',
       'repoSize',
       'setups',
@@ -48,14 +48,11 @@ describe('the visible rows', () => {
     expect(MAIN_COLUMNS).toEqual(['free', 'community', 'professional', 'business', 'enterprise']);
   });
 
-  it('reads machines in use from the floating-licence ranges', () => {
-    expect(words('machines', 'professional')).toBe(
-      `${PLAN_FLOATING_LICENCES.PROFESSIONAL.min} to ${PLAN_FLOATING_LICENCES.PROFESSIONAL.max}`
-    );
-    expect(words('machines', 'enterprise')).toBe(
-      `${PLAN_FLOATING_LICENCES.ENTERPRISE.min} or more`
-    );
-    expect(words('machines', 'community')).toBe('1');
+  it('reads the machines a plan covers from the constants', () => {
+    for (const col of ['professional', 'business', 'enterprise'] as const) {
+      expect(words('machines', col), col).toBe(`${MACHINES_PER_LICENSE} per license`);
+    }
+    expect(words('machines', 'community')).toBe(String(FREE_ACCOUNT_MACHINES));
     expect(words('machines', 'free')).toBe(
       `Any machine, up to ${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} free licenses each`
     );
@@ -103,7 +100,7 @@ describe('the visible rows', () => {
     );
     expect(words('forensics', 'enterprise')).toBe('Set in your quote (default 512 GB)');
     // The fixed Enterprise figures keep their plain values (control).
-    expect(words('machines', 'enterprise')).toBe('40 or more');
+    expect(words('machines', 'enterprise')).toBe('5 per license');
     expect(words('destinations', 'enterprise')).toBe(String(SERVICE_TERMS.backupStores.ENTERPRISE));
     expect(words('offline', 'enterprise')).not.toMatch(/quote/);
     expect(words('retention', 'enterprise')).not.toMatch(/quote/);
@@ -222,8 +219,8 @@ describe('the fold', () => {
       String(FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine)
     );
     expect(words('forensics', 'professionalFree')).toBe('6.25 GB');
-    // Operator decision 2026-12-17: 3 machines active at once (was 1); the repositories above stay 25, unscaled.
-    expect(words('machines', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_MACHINES_AT_ONCE));
+    // Its own number of machines, unscaled like the 25 repositories above.
+    expect(words('machines', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_MACHINES));
     expect(words('machines', 'professionalFree')).toBe('3');
     expect(renderCell('passes', 'professionalFree', t, en).type).toBe('no');
   });
@@ -256,7 +253,7 @@ describe('the fold', () => {
 
   it('keeps only rows a plan or the code backs, in a staircase per section', () => {
     const rows = Object.values(FOLD_SECTIONS).flat();
-    expect(rows).toHaveLength(27);
+    expect(rows).toHaveLength(26);
     for (const gone of [
       'permissionGroups',
       'ceph',

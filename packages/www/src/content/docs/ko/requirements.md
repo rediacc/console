@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: ko
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 3. **공유 스토리지.** 외부 Ceph 클러스터의 데이터스토어는 데이터를 여러 디스크와 머신에 분산합니다. 한 번에 한 머신이 이를 보유하며, `rdc datastore attach <datastore> --to <machine>`으로 다른 머신에 옮길 수 있어서 고장 난 머신의 스토리지를 넘겨받을 수 있습니다(`--force`는 깔끔하게 놓지 않은 보유자를 격리합니다). [공유 스토리지에 Ceph 사용](/en/docs/setup-datastore#use-ceph-for-shared-storage)을 참고하세요.
 4. **클러스터.** `rdc cluster create`는 Kubernetes(k3s) 클러스터를 만듭니다. 볼륨이 Ceph에 있으면 `rdc cluster fork`와 `rdc cluster migrate`로 실행 중인 클러스터 전체를 같은 Ceph 스토리지의 다른 머신으로 복사하거나 옮길 수 있습니다. [Kubernetes](/en/docs/kubernetes)와 [Kubernetes 클러스터](/en/docs/kubernetes-clusters)를 참고하세요.
 
-클러스터의 각 머신은 플로팅 라이선스 하나를 사용합니다. [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots#clusters)를 참고하세요.
+클러스터 노드는 각각 머신 한 대로 계산합니다. [머신과 클러스터](/en/docs/subscription-licensing-slots#clusters)를 참고하세요.
 
 ## 로컬 가상 머신
 

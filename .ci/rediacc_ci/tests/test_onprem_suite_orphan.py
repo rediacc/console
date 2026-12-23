@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     import pathlib
 
 GUID = "e9304ffc-0c96-47f2-a2fb-6076c1df6f52"
-EXECUTOR = "tok-executor-value"
+CALLER = "tok-caller-value"
 SCHEMA = (
     "CREATE TABLE event_log (id TEXT PRIMARY KEY, type TEXT NOT NULL, source TEXT NOT NULL, "
     "org_id TEXT, data TEXT, timestamp TEXT NOT NULL)"
@@ -121,14 +121,14 @@ def stack(tmp_path: pathlib.Path) -> FakeStack:
 
 
 def _ctx(stack: FakeStack, tmp_path: pathlib.Path) -> scenarios.Context:
-    (tmp_path / "executor.token").write_text(EXECUTOR + "\n", encoding="utf-8")
+    (tmp_path / "caller.token").write_text(CALLER + "\n", encoding="utf-8")
     env = {
         "ONPREM_DAEMON_URL": "http://127.0.0.1:8480",
         "ONPREM_DAEMON_HOME": str(tmp_path),
         "ONPREM_ACCOUNT_URL": "http://127.0.0.1:4910",
         "ONPREM_CONFIG_NAME": "onprem-stack",
         "ONPREM_MACHINE_NAME": "onprem-1",
-        "ONPREM_EXECUTOR_TOKEN_FILE": str(tmp_path / "executor.token"),
+        "ONPREM_CALLER_TOKEN_FILE": str(tmp_path / "caller.token"),
         "ONPREM_ACCOUNT_SQLITE": str(stack.sqlite_path),
     }
     return scenarios.Context("onprem", env, paths.repo_root(), stack)

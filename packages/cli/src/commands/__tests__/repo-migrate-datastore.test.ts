@@ -49,6 +49,7 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
 }));
 
 vi.mock('../../services/repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn().mockResolvedValue(undefined),
   ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
 }));
 

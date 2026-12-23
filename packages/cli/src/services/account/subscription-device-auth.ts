@@ -6,6 +6,7 @@ import { rdcCommand } from '../config/config-name.js';
 import { outputService } from '../core/output.js';
 import { accountServerFetch } from './account-client.js';
 import { assertActiveConfigExists } from './active-config-guard.js';
+import type { PlanMachines } from './machine-view.js';
 import {
   getSubscriptionScopeMismatch,
   getSubscriptionServerUrl,
@@ -19,12 +20,7 @@ interface LicenseStatusResponse {
   orgId?: string;
   orgName?: string;
   planCode?: string;
-  activeMachineCount?: number;
-  maxMachines?: number;
-  /** Active machines soft-claimed beyond maxMachines by a renewal. */
-  overLimitCount?: number;
-  /** The different machines licensed this calendar month (UTC) against the monthly limit; absent from an older account server. */
-  monthlyMachines?: { licensedThisMonth: number; limitThisMonth: number };
+  machines?: PlanMachines;
   teamId?: string;
   teamName?: string;
 }

@@ -202,7 +202,7 @@ def test_delta_provision_uses_the_cluster_create_the_cli_has(world: h.World) -> 
     assert rdc_b[1] == ["cluster", "create", "--name", "lval"]
     assert rdc_p[0][:5] == ["cluster", "create", "lval", "--declare-only", "--provider"]
     assert rdc_p[0].count("--pool") == 2
-    assert rdc_p[1] == ["cluster", "create", "lval"]
+    assert rdc_p[1] == ["cluster", "create", "lval", "--yes"]
 
 
 def test_destroy_removes_the_workdir_in_both(world: h.World) -> None:
@@ -268,7 +268,9 @@ def test_delta_cluster_add_is_not_swallowed_unless_the_cluster_exists(world: h.W
     ]  # the control
     assert p[0] == 1
     assert "rdc cluster create --declare-only failed" in p[2]
-    assert ["cluster", "create", "lval"] not in [c["argv"] for c in calls_p if c["tool"] == "rdc"]
+    assert ["cluster", "create", "lval", "--yes"] not in [
+        c["argv"] for c in calls_p if c["tool"] == "rdc"
+    ]
     _b, p, _, calls_p = _both(
         world, ["provision", "--yes"], FAKE_ADD_RC="1", FAKE_ADD_ERR="cluster lval already exists"
     )

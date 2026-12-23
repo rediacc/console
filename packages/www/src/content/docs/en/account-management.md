@@ -30,20 +30,20 @@ Each organization has a unique name, which defaults to the owner's email, a subs
 
 <!-- proof: plan-limit-table, plan-default-activations -->
 
-Each plan sets the floating licenses a subscription carries and the limits that follow from them. One floating license activates one machine at a time. See [Machine Slots and Clusters](/en/docs/subscription-licensing-slots) for how a machine is counted.
+Each plan sets the floating licenses a subscription carries and the limits that follow from them. One license covers up to 5 machines. See [Machines and Clusters](/en/docs/subscription-licensing-slots) for how a machine is counted.
 
 <!-- >>> gen-docs: plan-limits -->
 <!-- The plan limits, rendered from the one plan-limit table in packages/shared/src/subscription/plan-limit-table.ts. -->
 
 Scans: the plan-limit table in `packages/shared/src/subscription/plan-limit-table.ts`, one row per plan.
 
-| Plan | Floating licences | Machines per licence | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine |
+| Plan | Floating licences | Machines | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine |
 |---|---|---|---|---|---|---|---|
-| Free license | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
-| Free | 1 | 1 | 10 | 100 | 1 | 5 | 16 |
-| Professional | 1 to 5 | 1 | 100 | 2000 | 25 | 100 | 32 |
-| Business | 1 to 39 | 1 | 500 | 5000 | No limit | 250 | 64 |
-| Enterprise | 40 and up | 1 | 1024 | 15000 | No limit | No limit | No limit |
+| Free license | 1 | Any number | 3 | 0 | 1 | 1 | 16 |
+| Free | 1 | 2 | 10 | 100 | 1 | 5 | 16 |
+| Professional | 1 to 5 | 5 per license | 100 | 2000 | 25 | 100 | 32 |
+| Business | 1 to 39 | 5 per license | 500 | 5000 | No limit | 250 | 64 |
+| Enterprise | 40 and up | 5 per license | 1024 | 15000 | No limit | No limit | No limit |
 
 The Enterprise repository size and setups per month are defaults that an Enterprise quote can raise.
 

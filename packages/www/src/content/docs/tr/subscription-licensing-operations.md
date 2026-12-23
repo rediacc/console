@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: tr
-sourceHash: "5df87def49a5710e"
+sourceHash: "ac7a6def364a92ab"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,6 +24,8 @@ Bir depo lisansı, bir depoyu bir makineye ve bir aboneliğe bağlar. İşlemler
 
 İmzalar, makine bağlaması ve depo bağlaması her düzeyde uygulanır. Yalnızca zaman pencereleri operate için gevşetilir; bu yüzden süresi dolmuş bir lisans bir deponun çalışmasını veya kapanmasını asla durduramaz.
 
+Plan sınırını aşan bir makine yeni iş almaz; çalışanlar çalışmaya devam eder. Bkz. [Makineler ve kümeler](/en/docs/subscription-licensing-slots).
+
 ## Bir abonelik bittikten sonra
 
 Çalışan depolar çalışmaya devam eder. Geri kalan her şey için iki kural geçerlidir:
@@ -39,7 +41,7 @@ Doğrulama makinede gerçekleşir; bu yüzden çalışan komutlar hesap sunucusu
 
 ## Bir VM'yi taşıma
 
-Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Depolar elle adım olmadan çalışmaya devam eder ve bu 40 gün içinde taşınan makine, [aylık farklı makine sınırı](/en/docs/subscription-licensing-slots#different-machines-in-a-month) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
+Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Depolar elle adım olmadan çalışmaya devam eder ve bu 40 gün içinde taşınan makine, [makine sayısı](/en/docs/subscription-licensing-slots) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
 
 ## Hatalardan kurtarma
 

@@ -54,6 +54,7 @@ vi.mock('../../utils/prompt.js', () => ({ askConfirm: mockConfirm }));
 const mockListRepoGuids = vi.hoisted(() => vi.fn());
 vi.mock('../../services/repo/repo-mount-check.js', () => ({ listRepoGuids: mockListRepoGuids }));
 
+import { planMachines } from '../../services/account/__tests__/plan-machines-fixture.js';
 import { setOutputFormat } from '../../utils/errors.js';
 import { settleRepoLicense } from '../repo-delete-settle.js';
 import { executeSubscriptionRetire } from '../subscription-retire.js';
@@ -100,7 +101,7 @@ describe('plan retire', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 5,
@@ -249,7 +250,7 @@ describe('plan retire --expired', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: all.length,
@@ -406,7 +407,7 @@ describe('plan retire --expired', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 1,
@@ -468,7 +469,7 @@ describe('plan retire --expired', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 1,

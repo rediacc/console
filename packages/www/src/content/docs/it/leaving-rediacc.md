@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: it
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ I nomi dei servizi continuano a funzionare tra i container. Poi punta il dominio
 | Cosa | Dopo la fine |
 |---|---|
 | Applicazioni in esecuzione | Continuano a funzionare e si possono riavviare. Vedi [Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations) |
-| Rinnovi delle licenze | Continuano per 30 giorni per le macchine oltre il limite del piano Gratuito |
+| Rinnovi delle licenze | Continuano, qualunque sia il numero di macchine |
 | Backup ospitati | Nessun nuovo backup. Ripristino e download funzionano per 30 giorni, poi i backup vengono eliminati. I promemoria arrivano via email |
 | Backup in un tuo bucket | I file restano nel bucket, ma solo un account Rediacc aperto può leggerli. Scaricali come nel passaggio 2, con `--from <store-id>` |
 | Account chiuso | Il proprietario può ripristinarlo per 30 giorni. Poi l'account e i suoi dati vengono eliminati, archivio di configurazione compreso |

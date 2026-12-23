@@ -538,6 +538,8 @@ def _body(argv: list[str]) -> int:
             # EVERY failure warns, including "rdc is not installed" and "that IP is malformed". The twin's own wording says "already registered", which is a guess it does not verify; `rdc machine setup` on the next line is what actually catches the other cases.
             log.warn("Machine '%s' already registered (continuing)" % machine)
         log.step("Provisioning renet on worker")
+        # Nobody answers the question about the license contact here; REDIACC_YES shows it and goes on.
+        os.environ["REDIACC_YES"] = "1"
         _strict(["rdc", "machine", "setup", machine])
 
         # Pre-clean any debris from prior runs so create does not conflict.

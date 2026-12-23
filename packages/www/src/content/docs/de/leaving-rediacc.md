@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: de
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ Die Dienstnamen funktionieren zwischen den Containern weiter. Richten Sie danach
 | Was | Nach dem Ende |
 |---|---|
 | Laufende Anwendungen | Laufen weiter und lassen sich neu starten. Siehe [Was jede Operation braucht](/de/docs/subscription-licensing-operations) |
-| Lizenzverlängerungen | Laufen für Maschinen über dem Limit des kostenlosen Tarifs noch 30 Tage weiter |
+| Lizenzverlängerungen | Laufen weiter, unabhängig von der Zahl der Maschinen |
 | Gehostete Backups | Keine neuen. Wiederherstellung und Download gehen noch 30 Tage, dann werden die Backups gelöscht. Erinnerungen kommen per E-Mail |
 | Backups in einem eigenen Bucket | Die Dateien bleiben im Bucket, aber nur ein offenes Rediacc-Konto kann sie lesen. Laden Sie sie wie in Schritt 2 mit `--from <store-id>` herunter |
 | Geschlossenes Konto | Der Inhaber kann es 30 Tage lang wiederherstellen. Danach werden das Konto und seine Daten gelöscht, auch der Config Storage |

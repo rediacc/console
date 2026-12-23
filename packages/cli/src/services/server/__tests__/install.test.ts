@@ -150,7 +150,7 @@ describe('preflight', () => {
   it('runs machine setup when renet is missing', async () => {
     const { fake, result } = run({ machine: 'm1' }, { preflight: { renet: '0' } });
     await result;
-    expect(fake.calls).toContain('rdc machine setup m1');
+    expect(fake.calls).toContain('rdc machine setup m1 --yes');
   });
 });
 

@@ -69,6 +69,8 @@ BENCH_ENVIRONMENT = "bench"
 INVENTORY_OWNER = ".ci/rediacc_ci/enterprise/onboarding.py"
 OWNER_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 HTTP_SERVER_ERROR = 500
+# The twin of MACHINES_PER_LICENSE in packages/shared/src/subscription/constants.ts; test_enterprise_add.py compares the two.
+MACHINES_PER_LICENSE = 5
 CF_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"  # ops.cf_auth.DEFAULT_ACCOUNT_ID
 MAX_DETAIL = 500
 # The module that switches a target's console executor on (`--enable` puts EXECUTOR_MODE=proxy and reads it back).
@@ -277,9 +279,12 @@ def scope_limits(ctx: Context) -> dict:
             % ctx.plan.company_id
         )
     row = rows[0]
+    # The contract names machines, not licenses: without `orderMachines` the Worker would cover five times as many.
+    machines = int(row["max_machines"])
     return {
         "subscriptionId": str(row["subscription_id"]),
-        "maxActivations": int(row["max_machines"]),
+        "maxActivations": max(1, -(-machines // MACHINES_PER_LICENSE)),
+        "orderMachines": machines,
         "maxRepositorySizeGb": int(row["max_storage_gb"]),
     }
 

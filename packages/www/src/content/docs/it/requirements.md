@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: it
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ La configurazione non installa alcuna policy SELinux o profilo AppArmor personal
 3. **Storage condiviso.** Un datastore su un cluster Ceph esterno distribuisce i suoi dati su molti dischi e macchine. Una macchina alla volta lo tiene, e `rdc datastore attach <datastore> --to <machine>` lo sposta su un'altra, così lo storage di una macchina guasta può essere preso in carico (`--force` isola un detentore che non lo ha rilasciato in modo pulito). Vedi [Usare Ceph per lo storage condiviso](/it/docs/setup-datastore#usare-ceph-per-lo-storage-condiviso).
 4. **Cluster.** `rdc cluster create` crea un cluster Kubernetes (k3s). Con i volumi su Ceph, `rdc cluster fork` e `rdc cluster migrate` copiano o spostano un intero cluster in esecuzione su altre macchine sullo stesso storage Ceph. Vedi [Kubernetes](/it/docs/kubernetes) e [Cluster Kubernetes](/it/docs/kubernetes-clusters).
 
-Ogni macchina di un cluster usa una licenza flottante. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots#cluster).
+Ogni nodo di un cluster conta come una macchina. Vedi [Macchine e cluster](/it/docs/subscription-licensing-slots#cluster).
 
 ## Macchine virtuali locali
 

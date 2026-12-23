@@ -24,25 +24,25 @@
  * (`prose`). `topic.app` names the placeholders that mark a statement of the rule on those surfaces, where generic
  * names (`{{percent}}`, `{{hours}}`) state other things.
  *
+ * The rules on counting machines stand in rule-registry-machines.ts.
+ *
  * The statement types, the shared statements and RULE_EXEMPT live in rule-registry-statements.ts.
  */
 
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   MACHINE_AUTO_RELEASE_HOURS,
   MACHINE_ID_GRACE_PERIOD_DAYS,
   MONTHLY_MACHINES_PER_LICENSE,
   MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
 } from './constants.js';
 import { LICENSE_RULE_VALUES } from './license-rule-values.js';
+import { MACHINE_RULES } from './rule-registry-machines.js';
 import {
   annualSavingPercent,
-  FREE_MONTHLY,
-  FREE_PRO_MONTHLY,
   type LicensingRule,
+  type LiteralCatalogStatement,
   PRICING,
-  PROFESSIONAL_MAX_LICENCES,
   S,
   TERMS_65,
 } from './rule-registry-statements.js';
@@ -56,11 +56,17 @@ export type {
 } from './rule-registry-statements.js';
 export { annualSavingPercent, RULE_EXEMPT } from './rule-registry-statements.js';
 
+/** Where the old rule is no longer said: any statement found there is an unregistered one, so a leftover turns the gate red. */
+const REPLACED = 'replaced by the machine rule of 2026-12-23; only the Terms still state it';
+/** Terms 6.5, version 2026-12-18: the renewals of a no-charge plan after a paid one ended. No constant is left for it. */
+const TERMS_SOFT_LANDING_DAYS = 30;
+
 export const LICENSING_RULES: readonly LicensingRule[] = [
+  ...MACHINE_RULES,
   {
     id: 'slot-hold-hours',
     summary:
-      'A machine holds a slot while a license is issued or renewed on it (create, copy, move, restore, renewal) and for this many hours after.',
+      'Until the next Terms: a machine holds a slot while a license is issued or renewed on it and for this many hours after.',
     value: MACHINE_AUTO_RELEASE_HOURS,
     unit: 'hours',
     source: 'constants.ts MACHINE_AUTO_RELEASE_HOURS',
@@ -69,76 +75,10 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       placeholders: ['hours'],
       app: ['slotHoldHours'],
     },
-    statements: [
-      S.machinesBand('hours'),
-      S.technicalTooltip,
-      { surface: 'terms', key: `${TERMS_65}.2`, mode: 'legal' },
-      S.docsTwoKinds,
-      {
-        surface: 'docs',
-        mode: 'literal',
-        file: 'subscription-licensing-slots.md',
-        anchor: 'How a slot is held',
-        expect: [MACHINE_AUTO_RELEASE_HOURS, MACHINE_AUTO_RELEASE_HOURS],
-      },
-      S.docsRenewalRefused,
-      {
-        surface: 'docs',
-        mode: 'literal',
-        file: 'portal-inventory.md',
-        anchor: 'Usage strip',
-        expect: [MACHINE_AUTO_RELEASE_HOURS],
-      },
-      {
-        surface: 'cli',
-        key: 'warnings.machinesOverLimitNotice',
-        mode: 'placeholder',
-        name: 'slotHoldHours',
-        renderedBy:
-          'packages/cli/src/services/account/license-machine-limit.ts warnMachineOverLimit (MACHINE_AUTO_RELEASE_HOURS)',
-      },
-      {
-        surface: 'cli',
-        key: 'commands.machine.deprovision.deactivateFailed',
-        mode: 'placeholder',
-        name: 'slotHoldHours',
-        renderedBy:
-          'packages/cli/src/services/tofu/provision.ts releaseActivationSlot (MACHINE_AUTO_RELEASE_HOURS)',
-      },
-      {
-        surface: 'cli',
-        key: 'errors.license.machineSlotLimit',
-        mode: 'placeholder',
-        name: 'slotHoldHours',
-        renderedBy:
-          'packages/cli/src/services/account/license-preflight.ts machineSlotLimitMessage (MACHINE_AUTO_RELEASE_HOURS)',
-      },
-      S.cliRenewalHint('slotHoldHours'),
-      S.portalSlotsBanner('slotHoldHours'),
-      {
-        surface: 'portal',
-        key: 'machines:machineSlotsShort',
-        mode: 'placeholder',
-        name: 'slotHoldHours',
-        renderedBy:
-          'private/account/web/src/pages/MachineSlots.tsx FloatingLicenceNote (MACHINE_AUTO_RELEASE_HOURS)',
-      },
-      {
-        surface: 'portal',
-        key: 'machines:licenseUsageTooltip',
-        mode: 'placeholder',
-        name: 'slotHoldHours',
-        renderedBy:
-          'private/account/web/src/pages/MachineSlots.tsx LicenceSlots usage tooltip (MACHINE_AUTO_RELEASE_HOURS)',
-      },
-      {
-        surface: 'portal',
-        key: 'dashboard:inventory.slotsDetail',
-        mode: 'placeholder',
-        name: 'slotHoldHours',
-        renderedBy:
-          'private/account/web/src/components/inventory/UsageStrip.tsx machine slots tile (MACHINE_AUTO_RELEASE_HOURS)',
-      },
+    statements: [{ surface: 'terms', key: `${TERMS_65}.2`, mode: 'legal' }],
+    notStatedOn: [
+      { surface: 'www', reason: REPLACED },
+      { surface: 'docs', reason: REPLACED },
     ],
     retired: [
       // The rule set of 2026-12-21 (operator rulings, "one rule set everywhere"): a running server holds no slot only
@@ -161,71 +101,19 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   {
     id: 'monthly-machines-per-license',
     summary:
-      'From the Terms version of 2026-12-18, each license covers at most this many different machines in a UTC calendar month on a paid plan.',
+      'Until the next Terms: each license covers at most this many different machines in a UTC calendar month on a paid plan.',
     value: MONTHLY_MACHINES_PER_LICENSE,
     unit: 'machines',
     source: 'constants.ts MONTHLY_MACHINES_PER_LICENSE',
     topic: {
-      en: /\b(?:\d+|five(?: \(5\))?|\{\{perLicense\}\}) different machines\b/i,
-      placeholders: ['perLicense'],
-      app: ['perLicense'],
+      en: /\b(?:\d+|five(?: \(5\))?) different machines\b/i,
+      placeholders: [],
+      app: [],
     },
-    statements: [
-      S.sizeItLicenseOne,
-      S.sizeItLicenseMany,
-      S.machinesFaq,
-      {
-        surface: 'www',
-        key: `${PRICING}.faq.items.#licenses.answer`,
-        mode: 'placeholder',
-        name: 'perLicense',
-        incidental: [
-          {
-            value: PROFESSIONAL_MAX_LICENCES,
-            is: 'Professional sells 1 to 5 licenses (PLAN_FLOATING_LICENCES.PROFESSIONAL.max)',
-          },
-        ],
-      },
-      S.monthlyFaq('perLicense'),
-      S.monthlyTip('perLicense'),
-      S.machinesBand('perLicense'),
-      S.technicalTooltip,
-      S.terms65Monthly,
-      S.docsTwoKinds,
-      S.docsMonth,
-      S.portalSlotsBanner('perLicense'),
-      S.portalMonthlyRule('perLicense'),
-      S.portalAdminMonthlyOverride('perLicense'),
-      {
-        surface: 'portal',
-        key: 'machines:monthlyMachinesLine',
-        mode: 'placeholder',
-        name: 'perLicense',
-        renderedBy:
-          "private/account/web/src/components/MachineLimits.tsx MonthlyMachinesLine (the server's limitThisMonth over the licenses)",
-      },
-      {
-        surface: 'portal',
-        key: 'machines:monthlyMachinesHelp',
-        mode: 'prose',
-        renderedBy: 'private/account/web/src/components/MachineLimits.tsx MonthlyMachinesLine',
-      },
-      {
-        surface: 'cli',
-        key: 'errors.subscription.monthlyMachineLimit',
-        mode: 'placeholder',
-        name: 'max',
-        renderedBy:
-          "packages/cli/src/services/account/license-machine-limit.ts monthlyMachinesRefusal (the server refusal's details.limit)",
-      },
-      {
-        surface: 'cli',
-        key: 'commands.plan.status.remoteMonthlyMachines',
-        mode: 'placeholder',
-        name: 'max',
-        renderedBy:
-          "packages/cli/src/commands/subscription-actions.ts plan status (the server's monthlyMachines.limitThisMonth)",
-      },
+    statements: [{ surface: 'terms', key: `${TERMS_65}.4`, mode: 'legal' }],
+    notStatedOn: [
+      { surface: 'www', reason: REPLACED },
+      { surface: 'docs', reason: REPLACED },
     ],
     retired: [
       { en: /\bmany machines over time\b/i, since: '2026-12-21' },
@@ -238,7 +126,8 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   },
   {
     id: 'monthly-machines-per-slot-no-charge',
-    summary: `On a plan provided at no charge the monthly figure is this many different machines per machine slot: the Free plan ${FREE_MONTHLY}, free Professional ${FREE_PRO_MONTHLY} (${FREE_PROFESSIONAL_MACHINES_AT_ONCE} slots), unless an Order Form states another figure for the subscription.`,
+    summary:
+      'Until the next Terms: on a plan provided at no charge the monthly figure is this many different machines per machine slot.',
     value: MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
     unit: 'machines',
     source: 'constants.ts MONTHLY_MACHINES_PER_SLOT_NO_CHARGE',
@@ -249,20 +138,13 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       app: ['perSlot'],
     },
     override: {
-      by: 'an Order Form, per subscription (operator ruling 2026-12-21); the account server applies it',
+      by: 'an Order Form, per subscription (operator ruling 2026-12-21)',
       en: /\bunless (?:an|the) Order Form states otherwise\b|\b(?:or )?the (?:number|figure) (?:an|the) Order Form states\b/i,
     },
-    statements: [
-      S.monthlyFaq('perSlot'),
-      S.monthlyTip('perSlot'),
-      S.machinesBand('perSlot'),
-      S.sizeItLicenseFree,
-      S.terms65Monthly,
-      S.docsTwoKinds,
-      S.docsMonth,
-      S.portalSlotsBanner('perSlot'),
-      S.portalMonthlyRule('perSlot'),
-      S.portalAdminMonthlyOverride('perSlot'),
+    statements: [{ surface: 'terms', key: `${TERMS_65}.4`, mode: 'legal' }],
+    notStatedOn: [
+      { surface: 'www', reason: REPLACED },
+      { surface: 'docs', reason: REPLACED },
     ],
   },
   {
@@ -332,7 +214,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
         mode: 'placeholder',
         name: 'graceDays',
       },
-      S.docsMonth,
+      S.docsCounted,
       S.docsRenewalRefused,
       S.docsChainRenewed,
       S.docsMovingVm,
@@ -364,6 +246,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
         name: 'freeGraceHours',
       },
       S.cliFreeGraceShort,
+      S.docsCounted,
       S.docsMovingVm,
     ],
     notStatedOn: [
@@ -376,68 +259,19 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   {
     id: 'renewal-after-paid-plan-ends-days',
     summary:
-      "For this many days after a paid plan ends, a renewal over a no-charge plan's machine limit still passes; afterwards it is refused.",
-    value: LICENSE_RULE_VALUES.softLandingDays,
+      "Until the next Terms: for this many days after a paid plan ends, a renewal over a no-charge plan's machine limit still passes.",
+    value: TERMS_SOFT_LANDING_DAYS,
     unit: 'days',
-    source: 'license-rule-values.ts softLandingDays (account SOFT_LANDING_DAYS)',
+    source: 'Terms 6.5 of 2026-12-18; the product refuses no renewal for the number of machines',
     topic: {
       en: /\b(?:\d+|thirty \(30\)|\{\{softDays\}\}|\{\{days\}\}) days after (?:a |its )?paid (?:plan|Subscription)\b|\bafter a paid plan ends, machines over\b|\b\d+-day soft landing\b/i,
       placeholders: ['softDays'],
       app: ['softLandingDays'],
     },
-    statements: [
-      {
-        surface: 'www',
-        key: `${PRICING}.faq.items.#limit.answer`,
-        mode: 'placeholder',
-        name: 'softDays',
-      },
-      {
-        surface: 'www',
-        key: `${PRICING}.trustSection.points.3.title`,
-        mode: 'placeholder',
-        name: 'days',
-      },
-      {
-        surface: 'www',
-        key: `${PRICING}.trustSection.points.3.body`,
-        mode: 'placeholder',
-        name: 'days',
-      },
-      { surface: 'terms', key: `${TERMS_65}.3`, mode: 'legal' },
-      {
-        surface: 'docs',
-        mode: 'literal',
-        file: 'subscription-licensing-slots.md',
-        anchor: 'Issuance blocks, renewal does not',
-        expect: [LICENSE_RULE_VALUES.softLandingDays],
-      },
-      S.docsRenewalRefused,
-      S.docsChainRenewed,
-      S.cliRenewalHint('softLandingDays'),
-      {
-        surface: 'email',
-        key: 'softLanding.started.title',
-        mode: 'placeholder',
-        name: 'softLandingDays',
-        renderedBy:
-          'private/account/src/email/templates/abuse.ts renderSoftLandingEmail (LICENSE_RULE_VALUES.softLandingDays)',
-      },
-      {
-        surface: 'email',
-        key: 'softLanding.started.body',
-        mode: 'prose',
-        renderedBy:
-          "private/account/src/email/templates/abuse.ts renderSoftLandingEmail (the soft landing's end date)",
-      },
-      {
-        surface: 'email',
-        key: 'softLanding.ended.body',
-        mode: 'placeholder',
-        name: 'softLandingDays',
-        renderedBy:
-          'private/account/src/email/templates/abuse.ts renderSoftLandingEmail (LICENSE_RULE_VALUES.softLandingDays)',
-      },
+    statements: [{ surface: 'terms', key: `${TERMS_65}.3`, mode: 'legal' }],
+    notStatedOn: [
+      { surface: 'www', reason: REPLACED },
+      { surface: 'docs', reason: REPLACED },
     ],
     retired: [
       { en: /\babove the Free plan\b/i, since: '2026-12-21' },
@@ -456,16 +290,27 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
     unit: 'days',
     source: 'license-rule-values.ts copyLicenseDays (account computeRepoLicenseWindows)',
     topic: {
-      en: /\b(?:fork|copy)'s license lasts at most (?:\d+|\{\{copyDays\}\}) days\b|\ba copy's within (?:\d+|\{\{copyDays\}\}) days\b|\bfork licenses hard-expire\b/i,
+      en: /\b(?:fork|copy)'s license lasts at most (?:\d+|\{\{copyDays\}\}) days\b|\ba copy's within (?:\d+|\{\{copyDays\}\}) days\b|\bevery (?:\d+|\{\{copyDays\}\}) days for a copy\b|\bfork licenses hard-expire\b/i,
       placeholders: ['copyDays'],
       app: [],
     },
     statements: [
+      ...(['faq.items.#contact.answer', 'ui.licenseContact'] as const).map(
+        (key) =>
+          ({
+            surface: 'www',
+            key: `${PRICING}.${key}`,
+            mode: 'literal',
+            why: 'the sentence is approved as one text (licence-contact.md section 6) and carries both periods as figures',
+            expect: [LICENSE_RULE_VALUES.copyLicenseDays],
+          }) satisfies LiteralCatalogStatement
+      ),
       {
-        surface: 'www',
-        key: `${PRICING}.trustSection.points.4.body`,
-        mode: 'placeholder',
-        name: 'copyDays',
+        surface: 'docs',
+        mode: 'literal',
+        file: 'subscription-licensing.md',
+        anchor: 'What the license check sends',
+        expect: [LICENSE_RULE_VALUES.copyLicenseDays],
       },
       {
         surface: 'docs',

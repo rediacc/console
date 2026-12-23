@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: de
-sourceHash: "37b34d57a766db0c"
+sourceHash: "a1e959b856813f14"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -26,6 +26,8 @@ Die Seite Activity unter **/account/activity** listet jede angemeldete Sitzung m
 Unter den Sitzungen steht der Ereignisverlauf mit Typfilter, Quelle und Akteur jedes Ereignisses sowie **View details** für den vollständigen Eintrag.
 
 Der Verlauf kennt zwei Bereiche. „Personal“ zeigt nur die eigenen Ereignisse des Mitglieds. „Organization“ zeigt Ownern und Admins die Ereignisse aller Mitglieder, und eine Bereichsauswahl schränkt sie auf das aktuelle Team oder auf alle Teams ein.
+
+`rdc` trägt seine Befehle auf Maschinen in diesen Verlauf ein. Ein solches Ereignis enthält die Namen von Maschine und App, den Befehl, sein Ergebnis und nach einem Fehler einen Fehlertext. Es wird drei Monate aufbewahrt. Auf [einem eigenen Account-Server](/de/docs/on-premise) werden sie so lange aufbewahrt wie dessen übrige Ereignisse.
 
 ## Kontoeinstellungen
 

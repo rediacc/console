@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: fr
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ Les noms de service continuent de fonctionner entre les conteneurs. Faites ensui
 | Quoi | Après la fin |
 |---|---|
 | Applications en cours | Continuent de tourner et peuvent être redémarrées. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations) |
-| Renouvellements de licence | Se poursuivent 30 jours pour les machines au-delà de la limite de l'offre Gratuit |
+| Renouvellements de licence | Se poursuivent, quel que soit le nombre de machines |
 | Sauvegardes hébergées | Aucune nouvelle. Restauration et téléchargement restent possibles 30 jours, puis les sauvegardes sont supprimées. Des rappels arrivent par e-mail |
 | Sauvegardes dans votre propre bucket | Les fichiers restent dans le bucket, mais seul un compte Rediacc ouvert peut les lire. Téléchargez-les comme à l'étape 2, avec `--from <store-id>` |
 | Compte fermé | Le propriétaire peut le restaurer pendant 30 jours. Ensuite, le compte et ses données sont supprimés, stockage de configuration compris |

@@ -1,5 +1,5 @@
 /**
- * The subscription section of `rdc doctor`: license status, machine slots and repo licenses read
+ * The subscription section of `rdc doctor`: license status, machines and repo licenses read
  * from the account server. The command is registered in doctor.ts.
  */
 
@@ -56,25 +56,16 @@ function checkSubscriptionStatus(checks: CheckResult[], report: LicenseReport): 
   }
 }
 
-function checkMachineSlots(checks: CheckResult[], report: LicenseReport): void {
-  const { active, max } = report.machineSlots;
-  const value = `${active}/${max}`;
+/** Being over the plan stops nothing that runs, so it warns; only new work that waits everywhere is a failure. */
+function checkMachines(checks: CheckResult[], report: LicenseReport): void {
+  const { counted, covered, newMachines, overSince, allWait } = report.machines;
   let status: CheckStatus = 'ok';
-  let hint: string | undefined;
-  if (active >= max && max > 0) {
-    status = 'fail';
-    hint =
-      'All machine slots used. Ask the account owner or Rediacc to raise the plan, or deactivate unused machines';
-  } else if (max > 0 && active >= max * 0.8) {
-    status = 'warn';
-    hint =
-      'Machine slots nearly full. Ask the account owner or Rediacc to raise the plan, or deactivate unused machines';
-  }
+  if (overSince !== null) status = allWait ? 'fail' : 'warn';
   checks.push({
-    name: t('commands.doctor.checks.subscriptionMachineSlots'),
-    value,
+    name: t('commands.doctor.checks.subscriptionMachines'),
+    value: t('commands.doctor.checks.machinesValue', { counted, covered, new: newMachines }),
     status,
-    hint,
+    hint: status === 'ok' ? undefined : 'rdc plan machines list',
   });
 }
 
@@ -257,7 +248,7 @@ export async function checkSubscription(): Promise<CheckSection> {
   }
 
   checkSubscriptionStatus(checks, result);
-  checkMachineSlots(checks, result);
+  checkMachines(checks, result);
   const rows = liveExpiredRows(result, await readNamesForDoctor());
   const foreign = await foreignIssuers(rows ?? []);
   checkRepoLicenses(checks, result, rows, foreign);

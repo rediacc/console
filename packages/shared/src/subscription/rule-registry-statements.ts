@@ -5,13 +5,13 @@
  */
 
 import {
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
-  MACHINE_AUTO_RELEASE_HOURS,
   MACHINE_ID_GRACE_PERIOD_DAYS,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
   PLAN_FLOATING_LICENCES,
   PLAN_PRICING,
+  REMOVED_MACHINE_RETURN_DAYS,
+  REMOVED_MACHINE_UNDO_HOURS,
 } from './constants.js';
 import { LICENSE_RULE_VALUES } from './license-rule-values.js';
 
@@ -148,12 +148,6 @@ export function annualSavingPercent(): number {
 
 export const TERMS_65 = 'pages.termsOfService.sections.plans.subsections.clusters.content';
 export const PRICING = 'pages.pricing';
-export const FREE_MONTHLY = MONTHLY_MACHINES_PER_SLOT_NO_CHARGE;
-export const FREE_PRO_MONTHLY =
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE * FREE_PROFESSIONAL_MACHINES_AT_ONCE;
-/** Free Professional on provisional limits runs one machine slot (private/account PROVISIONAL_MACHINES_AT_ONCE), so its monthly figure is the per-slot figure. */
-const FREE_PRO_PROVISIONAL_MONTHLY = MONTHLY_MACHINES_PER_SLOT_NO_CHARGE;
-
 /** The most licenses Professional sells (PLAN_FLOATING_LICENCES): a figure beside the monthly rule, never null. */
 export const PROFESSIONAL_MAX_LICENCES: number = (() => {
   const max = PLAN_FLOATING_LICENCES.PROFESSIONAL.max;
@@ -163,9 +157,10 @@ export const PROFESSIONAL_MAX_LICENCES: number = (() => {
 
 /** Sections and keys that state several rules, registered once and listed under each. */
 export const S = {
-  machinesBand: (name: string): PlaceholderStatement => ({
+  /** A band, tip or answer of the pricing page that names several figures of the machine rule. */
+  www: (key: string, name: string): PlaceholderStatement => ({
     surface: 'www',
-    key: `${PRICING}.machinesBand.body`,
+    key: `${PRICING}.${key}`,
     mode: 'placeholder',
     name,
   }),
@@ -174,79 +169,45 @@ export const S = {
     key: `${PRICING}.technicalSummary.metrics.2.tooltip`,
     mode: 'literal',
     why: 'pages.pricing.technicalSummary is read by the plan-table gates and LLM summaries, not rendered through t()',
-    expect: [MACHINE_AUTO_RELEASE_HOURS, MONTHLY_MACHINES_PER_LICENSE, PROFESSIONAL_MAX_LICENCES],
+    expect: [MACHINES_PER_LICENSE, PROFESSIONAL_MAX_LICENCES],
   } satisfies LiteralCatalogStatement,
-  /**
-   * The "Size it" result's license line: the monthly figure for one license; for several, {{machines}} is that figure
-   * times the licenses (size-it-words.ts coversLine); and the figure of the free account's one machine slot.
-   */
-  sizeItLicenseOne: {
-    surface: 'www',
-    key: `${PRICING}.sizeIt.licenses.one`,
-    mode: 'placeholder',
-    name: 'perLicense',
-  } satisfies PlaceholderStatement,
-  sizeItLicenseMany: {
-    surface: 'www',
-    key: `${PRICING}.sizeIt.licenses.many`,
-    mode: 'placeholder',
-    name: 'machines',
-  } satisfies PlaceholderStatement,
-  sizeItLicenseFree: {
-    surface: 'www',
-    key: `${PRICING}.sizeIt.licenses.free`,
-    mode: 'placeholder',
-    name: 'perSlot',
-  } satisfies PlaceholderStatement,
-  /** The FAQ answer that sums up the same rule. */
-  machinesFaq: {
-    surface: 'www',
-    key: `${PRICING}.faq.items.#machines.answer`,
-    mode: 'placeholder',
-    name: 'perLicense',
-  } satisfies PlaceholderStatement,
-  monthlyFaq: (name: string): PlaceholderStatement => ({
-    surface: 'www',
-    key: `${PRICING}.faq.items.#monthly.answer`,
-    mode: 'placeholder',
-    name,
-  }),
-  monthlyTip: (name: string): PlaceholderStatement => ({
-    surface: 'www',
-    key: `${PRICING}.table.rows.monthlyMachines.tip`,
-    mode: 'placeholder',
-    name,
-  }),
-  terms65Monthly: {
-    surface: 'terms',
-    key: `${TERMS_65}.4`,
-    mode: 'legal',
-  } satisfies LegalStatement,
   docsTwoKinds: {
     surface: 'docs',
     mode: 'literal',
     file: 'subscription-licensing.md',
     anchor: 'Two kinds of limit',
-    expect: [
-      MACHINE_AUTO_RELEASE_HOURS,
-      MONTHLY_MACHINES_PER_LICENSE,
-      MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
-    ],
+    expect: [MACHINES_PER_LICENSE, NEW_MACHINE_FREE_DAYS],
   } satisfies DocsStatement,
-  docsMonth: {
+  docsMachines: {
     surface: 'docs',
     mode: 'literal',
     file: 'subscription-licensing-slots.md',
-    anchor: 'Different machines in a month',
-    expect: [
-      MONTHLY_MACHINES_PER_LICENSE,
-      MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
-      FREE_MONTHLY,
-      FREE_PRO_MONTHLY,
-      FREE_PRO_PROVISIONAL_MONTHLY,
-      MACHINE_ID_GRACE_PERIOD_DAYS,
-    ],
+    anchor: 'Machines and Clusters',
+    expect: [MACHINES_PER_LICENSE, NEW_MACHINE_FREE_DAYS],
   } satisfies DocsStatement,
+  docsCounted: {
+    surface: 'docs',
+    mode: 'literal',
+    file: 'subscription-licensing-slots.md',
+    anchor: 'How a machine is counted',
+    expect: [MACHINE_ID_GRACE_PERIOD_DAYS, LICENSE_RULE_VALUES.freeMachineIdGraceHours],
+  } satisfies DocsStatement,
+  docsRemove: {
+    surface: 'docs',
+    mode: 'literal',
+    file: 'subscription-licensing-slots.md',
+    anchor: 'Remove a machine',
+    expect: [REMOVED_MACHINE_RETURN_DAYS, REMOVED_MACHINE_UNDO_HOURS, NEW_MACHINE_FREE_DAYS],
+  } satisfies DocsStatement,
+  /** The question before a removal: when the machine comes back, and how long it can be undone. */
+  cliRemovalNote: (name: string): AppPlaceholderStatement => ({
+    surface: 'cli',
+    key: 'commands.machine.remove.placeNote',
+    mode: 'placeholder',
+    name,
+    renderedBy:
+      'packages/cli/src/services/account/licensed-machines.ts removalNote (REMOVED_MACHINE_RETURN_DAYS, REMOVED_MACHINE_UNDO_HOURS)',
+  }),
   docsRenewalRefused: {
     surface: 'docs',
     mode: 'literal',
@@ -254,8 +215,9 @@ export const S = {
     anchor: 'Why a renewal is refused',
     expect: [
       MACHINE_ID_GRACE_PERIOD_DAYS,
-      LICENSE_RULE_VALUES.softLandingDays,
-      MACHINE_AUTO_RELEASE_HOURS,
+      REMOVED_MACHINE_RETURN_DAYS,
+      REMOVED_MACHINE_UNDO_HOURS,
+      REMOVED_MACHINE_RETURN_DAYS,
     ],
   } satisfies DocsStatement,
   docsChainRenewed: {
@@ -263,40 +225,12 @@ export const S = {
     mode: 'literal',
     file: 'license-chain.md',
     anchor: 'How a license is issued and renewed',
-    expect: [
-      LICENSE_RULE_VALUES.softLandingDays,
-      MACHINE_ID_GRACE_PERIOD_DAYS,
-      LICENSE_RULE_VALUES.softLandingDays,
-    ],
+    expect: [MACHINE_ID_GRACE_PERIOD_DAYS],
   } satisfies DocsStatement,
   graceFaq: {
     surface: 'www',
     key: `${PRICING}.faq.items.#hardware.answer`,
   },
-  portalSlotsBanner: (name: string): AppPlaceholderStatement => ({
-    surface: 'portal',
-    key: 'machines:machineSlotsBanner',
-    mode: 'placeholder',
-    name,
-    renderedBy:
-      'private/account/web/src/pages/MachineSlots.tsx FloatingLicenceNote (MACHINE_AUTO_RELEASE_HOURS, MONTHLY_MACHINES_PER_LICENSE, MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)',
-  }),
-  portalAdminMonthlyOverride: (name: string): AppPlaceholderStatement => ({
-    surface: 'portal',
-    key: 'admin:subscriptionDetail.monthlyMachinesHelperText',
-    mode: 'placeholder',
-    name,
-    renderedBy:
-      'private/account/web/src/pages/admin/SubscriptionDetail.tsx Order Form monthly machines row (MONTHLY_MACHINES_PER_LICENSE, MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)',
-  }),
-  portalMonthlyRule: (name: string): AppPlaceholderStatement => ({
-    surface: 'portal',
-    key: 'machines:machineSlotsMonthlyRule',
-    mode: 'placeholder',
-    name,
-    renderedBy:
-      'private/account/web/src/pages/MachineSlots.tsx FloatingLicenceNote (MONTHLY_MACHINES_PER_LICENSE, MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)',
-  }),
   cliFreeGraceShort: {
     surface: 'cli',
     key: 'errors.license.freeGraceShort',
@@ -305,14 +239,6 @@ export const S = {
     renderedBy:
       'packages/cli/src/services/executor/license-recovery-guidance.ts (LICENSE_RULE_VALUES.freeMachineIdGraceHours)',
   } satisfies AppPlaceholderStatement,
-  cliRenewalHint: (name: string): AppPlaceholderStatement => ({
-    surface: 'cli',
-    key: 'errors.subscription.renewalOverMachineLimitHint',
-    mode: 'placeholder',
-    name,
-    renderedBy:
-      'packages/cli/src/services/account/license-refusal.ts abuseRefusalHint (LICENSE_RULE_VALUES.softLandingDays, MACHINE_AUTO_RELEASE_HOURS)',
-  }),
   docsMovingVm: {
     surface: 'docs',
     mode: 'literal',
@@ -345,6 +271,12 @@ export const RULE_EXEMPT: readonly { rule: string; where: string; reason: string
     rule: 'slot-hold-hours',
     where: 'pages.pricing.table.fairUse.line',
     reason: '{{hours}} there is the Free license fair-use window, not the slot hold',
+  },
+  {
+    rule: 'new-machine-free-days',
+    where: 'docs/en/subscription-licensing-slots.md',
+    reason:
+      'the page description in the front matter; the page itself is registered section by section',
   },
   {
     rule: 'annual-saving-percent',

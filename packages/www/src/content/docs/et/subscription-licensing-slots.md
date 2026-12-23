@@ -1,40 +1,49 @@
 ---
-title: "Masinapesad ja klastrid"
-description: "Kuidas ujuvlitsentsid masinapesasid hõivavad ja vabastavad, mitut erinevat masinat üks litsents kuus katab, kuidas väljastus uuendusest erineb ja kuidas klastreid mõõdetakse."
+title: "Masinad ja klastrid"
+description: "Mitut masinat litsents katab, miks uus masin on esimesed 7 päeva tasuta, mis juhtub üle piiri ja kuidas klastreid loetakse."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: et
-sourceHash: "2ac19ebd64b49ce5"
+sourceHash: "d4975d0bb19faddc"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
-# Masinapesad ja klastrid
+# Masinad ja klastrid
 
-Iga ujuvlitsents katab korraga ühe masina. Kontoserver jälgib, millistel masinatel on pesa, ja keeldub lisamast mahtu üle tellimuse. Plaani litsentside arv on [hinnalehel](/et/pricing).
+Litsents katab kuni 5 masinat, milles töötavad sinu rakendused, kõik samal ajal. Lisatud masin on esimesed 7 päeva tasuta.
 
-## Kuidas pesa hoitakse
+## Kuidas masinat loetakse
 
-Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda. Iga selline toiming alustab 5 tunni arvestust uuesti ja seejärel vabaneb pesa ise. Litsentsi värskendus, mis midagi ei muuda, sest iga litsents masinas kehtib veel, ei hoia pesa. Nende hetkede vahel ei hoia töötav server ühtegi pesa ja see töötab igal juhul edasi. Üks pesa võib seega kuu jooksul teenindada mitut masinat, ükshaaval, allpool kirjeldatud kuupiirangu piires.
+- Masin läheb arvesse alates kaheksandast päevast pärast esimest rakenduse litsentsi, kuni tal on kehtiv litsents.
+- Korraga võib uusi masinaid olla nii palju, kui pakett katab, ja mitte kunagi üle 100, kui tellimuses pole teisiti. Uus töö veel ühel masinal lükatakse tagasi ja midagi ei looda. Oma andmete taastamine toimib seal ikkagi; vanema `rdc` uuenda enne.
+- Masinat tuntakse riistvara ja süsteemi identiteedi järgi. Uuele riistvarale viidud masin jääb samaks masinaks 40 päeva, tasuta paketil, mille eest pole kunagi makstud, 72 tundi. Uuesti paigaldatud süsteem on uus masin.
+- Masin, mis ainult hoiab saadetud ja kunagi käivitamata koopiat, arvesse ei lähe.
 
-Lagi tuleb tellimusest, seega jõustub läbiräägitud arv kohe, kui see on seatud. Tasuta paketil on 1 pesa, Professional paketil, mis on tingimustele vastajale tasuta, on 3 ja tasulisel paketil on üks pesa iga ujuvlitsentsi kohta.
+| Pakett | Kaetud masinad | Uusi masinaid korraga |
+|---|---|---|
+| Tasuta konto | 2 | 2 |
+| Professional, tingimustele vastajale tasuta | 3 (1, kuni kinnitamine on lõppenud) | 3 (1) |
+| Professional | 5 litsentsi kohta | sama arv |
+| Business | 5 litsentsi kohta | sama arv, kõige rohkem 100 |
+| Enterprise | 5 litsentsi kohta või tellimuse arv | 100 või tellimuse arv |
 
-### Erinevad masinad kuus
+## Eemalda masin
 
-Alates 17. jaanuarist 2027, kui jõustub kasutustingimuste versioon 2026-12-18, katab iga litsents kalendrikuus (UTC) kuni 5 erinevat masinat, ükshaaval. Tasuta pakutava paketi puhul on see arv 3 masinapesa kohta: Tasuta paketil 3 masinat kuus, tasuta Professional paketil 9 ja 3 seni, kuni tasuta Professional töötab ajutiste piirangutega. Arvud kehtivad ühiselt kogu tellimusele ning tellimusvorm võib määrata muu arvu.
+Eemalda masin, mida enam ei kasuta, ja selle koht vabaneb kohe. Mis selles töötab, töötab edasi. Kui see on 7 päeva pärast ikka kasutusel, tuleb see järgmise uuenduse või varukoopiaga ise tagasi ja läheb jälle arvesse. Omanik või administraator saab masina eemaldada ja selle 24 tunni jooksul tagasi võtta. Esimese 7 päeva jooksul saab masina eemaldada ka see, kes selle lisas.
 
-- Keeldutakse ainult sellise masina litsentsimisest, mida selles kuus veel loetud pole. Uuendustest, varukoopiatest ja tööst masinas, mis on selles kuus juba loetud, ei keelduta kunagi.
-- Server, mis kolib 40-päevase armuaja jooksul uuele riistvarale (vaata [VM-i liigutamine](/et/docs/subscription-licensing-operations#moving-a-vm)), loetakse samaks masinaks.
+## Üle piiri
 
-## Väljastus blokeerib, uuendus mitte
+| Millal | Mis ootab | Mis jätkub |
+|---|---|---|
+| Alates päevast, mil masin läheb arvesse ja pakett on täis | Uus töö üleliigsetel masinatel: loomine, kopeerimine, siia teisaldamine, proovitaastamine | Töötavad rakendused, taaskäivitused, uuendused, varundamine |
+| 30 päeva pärast | Sama töö kõigil masinatel | Sama ning rakenduse teisaldamine kaetud masinasse |
+| Oma andmete taastamine | Ei oota kunagi. Vanema `rdc` uuenda enne | Toimib igas masinas |
+| Tagasi paketi piirides | Mitte midagi | Kõik, kohe |
 
-- **Uue litsentsi väljastamine peatub laes.** Kui iga pesa on hõivatud, ebaõnnestub serveri loomine, kopeerimine, teisaldamine või taastamine masinas, millel pesa pole, koodiga `MAX_MACHINES_REACHED` ja midagi ei looda. See toimib jälle, kui mõni pesa vabaneb või litsentse lisatakse.
-- **Tasulisel paketil ei peatu olemasoleva litsentsi uuendamine kunagi.** Masin, mis uueneb, kui iga pesa on hõivatud, töötab edasi, olgu masin uuenenud ise või `rdc` selle eest, ja selle pesa märgitakse piiri ületanuks. Märge on portaalis jaotises Settings > Usage > Machine slots ja käsus `rdc plan status` ning see kustub, kui masin on taas piiri sees. Varukoopiad jätkuvad.
-- **Tasuta pakutaval paketil lükatakse piiri ületav uuendus tagasi** koodiga `RENEWAL_OVER_MACHINE_LIMIT`, välja arvatud 30 päeva jooksul pärast tasulise paketi lõppu. Paigaldatud litsents jääb alles ja masin töötab sellega edasi, kuni see lõplikult aegub.
-
-Tasulisel paketil pole masin, mis uuendab litsentsi, mis tal juba on, uus maht ja sellest keeldumine peataks varukoopiad infrastruktuuril, mis oli juba tasutud.
+Üleliigsed on viimasena lisatud masinad, kui omanik või administraator ei vali teisi. Omanik saab e-kirja uue, üleliigseks muutuva masina 5. päeval, piiri ületamise päeval ning 7 ja 23 päeva hiljem. Kui arvestus tundub vale, vasta e-kirjale: inimene kontrollib seda ja 30 päeva peatuvad.
 
 ## Kuised hoidla litsentsi väljastused
 
@@ -44,11 +53,10 @@ Portaali kasutuse leht ja `rdc plan status -m <machine>` näitavad jooksva kalen
 
 Klasterdamine kuulub Enterprise'i lepingu juurde, mille saab kohalikult sertifitseeritud partnerilt või otse Rediaccilt. See pole iseteenindusvalik.
 
-1. **Sõlm on masin.** Klastril pole litsentsimisidentiteeti. Iga sõlm loetakse nagu eraldiseisev masin.
-2. **Ühendamist pole.** Sõlm hõivab oma pesa esimesel korral, kui sellele hoidla paigutatakse, sama 5-tunnise hoidmisega.
-3. **Ehitamine on tasuta, paigutamine mõõdetakse.** Klastri loomine, sõlmede liitmine ja juhttasandi püstitamine ei kasuta pesasid. Mõõtmine algab, kui hoidla sõlmele maandub.
-4. **Klastri hargnemine mõõdab uuesti.** Iga hargnenud klastri hoidla saab esmakasutusel oma litsentsi. Hoidla migreerimine masinate vahel säilitab selle litsentsi.
-5. **Uuendus jääb pehmeks.** Klaster, mis kasvas üle oma arvu, töötab edasi ja teatab oma piiri ületanud sõlmed. Sõlme lisamine peatub siiski laes.
+1. **Sõlm on masin.** Klastrit ennast ei loeta.
+2. **Ehitamine on tasuta.** Sõlm läheb arvesse, kui sinna paigutatakse rakendus, ja selle esimesed 7 päeva on tasuta nagu igal masinal.
+3. **Klastri hargnemine olemasolevatel sõlmedel** ei lisa masinat.
+4. **Klastri vähendamine** või hävitamine vabastab selle sõlmede kohad.
 
 Klastrite aktiveerimiste arvud lepitakse kokku tellimuses. Selle vestluse alustamiseks vaata [Kontakt](/et/contact).
 

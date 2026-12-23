@@ -3,7 +3,7 @@
  * account server's license report carries. Re-exported from `license.ts`.
  */
 
-import type { MachineOverLimit } from './license-machine-limit.js';
+import type { MachinesOverPlan, PlanMachines } from './machine-view.js';
 
 export interface RemoteRepoLicenseScanEntry {
   repositoryGuid: string;
@@ -64,8 +64,8 @@ export interface RepoBatchRefreshResult {
   failures: { repositoryGuid: string; error: string }[];
   recoveryFailureMode: RepoBatchRecoveryFailureMode;
   serverErrorSample?: string;
-  /** The machine renewed over the plan's machine limit: X active of Y allowed. The notice is printed already. */
-  overLimit?: MachineOverLimit;
+  /** The subscription is over its machines. The notice is printed already. */
+  overPlan?: MachinesOverPlan;
 }
 
 interface RepoLicenseIssuancesUsage {
@@ -85,30 +85,8 @@ export interface SubscriptionLicenseReport {
   /** 'paid' or 'free-eligible'; absent from an older account server. Display only. */
   pricingBasis?: string;
   status: string;
-  machineSlots: {
-    active: number;
-    max: number;
-    machines: {
-      machineId: string;
-      lastSeenAt: string;
-      activatedAt?: string;
-      /** A renewal claimed this slot over the machine limit. */
-      overLimit?: boolean;
-      clusterId?: string;
-    }[];
-  };
+  machines: PlanMachines;
   repoLicenseIssuances: RepoLicenseIssuancesUsage;
-  /** The different machines licensed this calendar month (UTC) against the monthly limit; absent from an older account server. */
-  monthlyMachines?: {
-    monthKey: string;
-    licensedThisMonth: number;
-    limitThisMonth: number;
-    lastMonth: number;
-    activeAtOnce: number;
-    activeLimit: number;
-    enforced: boolean;
-    enforcementDate: string;
-  };
   repoLicenses: {
     totalTrackedRepos: number;
     validCount: number;

@@ -11,13 +11,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const GUID = '11111111-1111-4111-8111-111111111111';
 
+const marks = vi.hoisted(() => [] as unknown[]);
+// The executor itself runs for nobody; only its caller can be an agent.
+vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../../cli.js', async () => {
   const { retireRepoLicense } = await import('../../account/license-retire.js');
+  const { agentMark } = await import('../../account/licensed-machines.js');
   return {
     createCli: () => {
       const program = new Command('rdc');
       program.exitOverride();
       program.command('retire-probe').action(async () => {
+        marks.push(agentMark());
         await retireRepoLicense(GUID);
       });
       return program;
@@ -91,6 +99,12 @@ describe('hosted MCP call in container mode', () => {
     expect(headers.Authorization).toBe('Bearer PLACEHOLDER');
     expect(headers['X-Rediacc-On-Behalf-Of']).toBe('tok-mcp');
     expect(init.body).toBeUndefined();
+  });
+
+  it("acts as an agent: a machine it adds is its own to give back, not the person's", async () => {
+    marks.length = 0;
+    await run('tok-1');
+    expect(marks).toEqual([{ agent: true }]);
   });
 
   it('control: a principal with no token id fails the call named and sends nothing', async () => {

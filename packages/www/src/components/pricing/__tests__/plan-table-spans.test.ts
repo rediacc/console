@@ -181,12 +181,12 @@ describe('drawing a view', () => {
 
   it('names the row and each plan covered, and marks the lit plan only once it is known', () => {
     phone(false);
-    const runs = rowRuns('monthlyMachines', MAIN_COLUMNS) as RowRuns;
-    const { root, element, state } = page('monthlyMachines', MAIN_COLUMNS, runs);
+    const runs = rowRuns('machines', MAIN_COLUMNS) as RowRuns;
+    const { root, element, state } = page('machines', MAIN_COLUMNS, runs);
     applySpans(element);
     expect(state().professional).toMatchObject({
       colspan: '3',
-      headers: 'row-monthlyMachines plan-professional plan-business plan-enterprise',
+      headers: 'row-machines plan-professional plan-business plan-enterprise',
       'data-lit-at': '1',
     });
     root.dataset.booting = '';

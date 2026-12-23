@@ -732,6 +732,7 @@ PROVISION_ARGV = (
     "machine",
     "setup",
     "{machine}",
+    "--yes",
     "--no-converge",
 )
 PROVISION_TIMEOUT_S = 1800

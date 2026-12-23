@@ -170,7 +170,7 @@ async function switchBackServer(
   if (outcome === 'switched') return { status: 'switched' };
   const reprovision = await runCli(
     previewKeptBinaryPath(),
-    ['--config', getEffectiveConfigName(), 'machine', 'setup', machine],
+    ['--config', getEffectiveConfigName(), 'machine', 'setup', machine, '--yes'],
     { REDIACC_ALLOW_DOWNGRADE: '1' }
   );
   if (reprovision.code === 0) return { status: 'switched' };

@@ -19,7 +19,7 @@ export const LICENSE_TIERS: Readonly<Record<string, LicenseTierEntry>> = {
   "backup_delete": { tier: "none", pending: false },
   "backup_list": { tier: "none", pending: false },
   "backup_pull": { tier: "full", pending: false },
-  "backup_push": { tier: "full", pending: false },
+  "backup_push": { tier: "operate", pending: false },
   "backup_repair": { tier: "none", pending: false },
   "backup_restore": { tier: "none", pending: false },
   "backup_restore_path": { tier: "none", pending: false },

@@ -58,7 +58,12 @@ const RING = [
   entry({ argv: 'repo up newest-failed', exitCode: 2, errorMessage: 'newest failure' }),
   entry({ argv: 'status', commandPath: 'status', exitCode: 0 }),
 ];
-const BLOB = { payload: 'p', signature: 's', publicKeyId: '0123456789abcdef' };
+// The machine a report names is the one the licence was issued for, never this computer.
+const BLOB = {
+  payload: Buffer.from(JSON.stringify({ machineId: 'mid' })).toString('base64'),
+  signature: 's',
+  publicKeyId: '0123456789abcdef',
+};
 
 function deps(over: Partial<ReportDeps> = {}) {
   const fetchFn = vi.fn().mockResolvedValue({
@@ -179,7 +184,6 @@ describe('rdc feedback report', () => {
     const error = await resolveFeedbackAuth({
       tokenReady: () => false,
       freeBlob: () => undefined,
-      machineId: async () => 'x',
     }).then(
       () => {
         throw new Error('resolveFeedbackAuth resolved; a refusal was expected');
@@ -193,7 +197,7 @@ describe('rdc feedback report', () => {
   });
 
   it('a stored token wins over an installed FREE blob; a blob is used without one (control)', async () => {
-    const blobDeps = { freeBlob: () => BLOB, machineId: async () => 'mid' };
+    const blobDeps = { freeBlob: () => BLOB };
     expect(await resolveFeedbackAuth({ tokenReady: () => true, ...blobDeps })).toEqual({
       kind: 'token',
     });

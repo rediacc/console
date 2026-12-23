@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  MONTHLY_MACHINES_PER_LICENSE,
+  MACHINES_PER_LICENSE,
   PLAN_LIMITS,
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
@@ -129,7 +129,7 @@ describe('the totals equal the calculator (plan-resolver.ts)', () => {
     ) =>
       resolvePlan(
         {
-          floatingLicences: Math.ceil(counts.machines / MONTHLY_MACHINES_PER_LICENSE),
+          floatingLicences: Math.ceil(counts.machines / MACHINES_PER_LICENSE),
           machinesPerMonth: counts.machines,
           largestMachineCpus: 1,
           users: counts.people,
@@ -153,7 +153,7 @@ describe('the totals equal the calculator (plan-resolver.ts)', () => {
     expect(form).toContain('return askedSizeGb(blockSize, labels.sizes.under10);');
     expect(form).toContain('const SIZES = { under10: 10,');
     expect(PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb).toBe(10);
-    expect(form).toContain('machinesPerLicense: MONTHLY_RULE.perLicense,');
+    expect(form).toContain('machinesPerLicense: MACHINE_RULE.perLicense,');
   });
 
   it('every size the four sliders can show: same plan, licenses, monthly and yearly totals and saving', async () => {

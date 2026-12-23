@@ -1,5 +1,5 @@
 /**
- * The plan table's row labels, the bring-your-own and access rows, the monthly rule row, the strips of the fold,
+ * The plan table's row labels, the bring-your-own and access rows, the machine rule, the strips of the fold,
  * the AI models tip, the annual saving and the plan-ending windows.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -8,11 +8,13 @@ import { subset } from '@rediacc/locales';
 import { CREDIT_USD } from '@rediacc/shared/ai-credits';
 import { planDisplayName } from '@rediacc/shared/subscription';
 import {
+  FREE_ACCOUNT_MACHINES,
   FREE_PROFESSIONAL_LIMITS,
-  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  FREE_PROFESSIONAL_MACHINES,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINES_AT_ONCE_MAX,
   PLAN_CAPS,
   PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
@@ -25,8 +27,8 @@ import {
   creditsPerUsd,
   FOLD_COLUMNS,
   freeProfessionalFacts,
-  MONTHLY_RULE,
-  monthlyRuleStart,
+  machineRuleParams,
+  SELF_SERVE_MACHINES,
   SERVICE_TERMS,
   workedExample,
 } from '../plan-table';
@@ -81,26 +83,42 @@ describe('rows that say something', () => {
   });
 });
 
-describe('the monthly rule row (different machines per license a month)', () => {
-  it('reads the per-license and per-slot figures from the constants, from the Terms effective date', () => {
-    expect(monthlyRuleStart()).toBe('2027-01-17');
-    expect(en.date(monthlyRuleStart())).toBe('January 17, 2027');
-    expect(words('monthlyMachines', 'free')).toBe('Not applicable');
-    expect(words('monthlyMachines', 'community')).toBe(String(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE));
-    expect(words('monthlyMachines', 'professionalFree')).toBe(
-      String(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE * FREE_PROFESSIONAL_MACHINES_AT_ONCE)
-    );
+describe('the machine rule', () => {
+  it('the machines row reads the constants: the free plans their own number, a paid plan a number per license', () => {
+    expect(words('machines', 'community')).toBe(String(FREE_ACCOUNT_MACHINES));
+    expect(words('machines', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_MACHINES));
     for (const col of ['professional', 'business', 'enterprise'] as const) {
-      expect(words('monthlyMachines', col), col).toBe(
-        `${MONTHLY_MACHINES_PER_LICENSE} per license`
-      );
+      expect(words('machines', col), col).toBe(`${MACHINES_PER_LICENSE} per license`);
     }
-    // The operator's figures (ruling 2026-12-21): 5 per license, Free 3, free Professional 9.
-    expect([
-      MONTHLY_RULE.perLicense,
-      words('monthlyMachines', 'community'),
-      words('monthlyMachines', 'professionalFree'),
-    ]).toEqual([5, '3', '9']);
+    // The operator's figures (2026-12-23).
+    expect([words('machines', 'community'), words('machines', 'professionalFree')]).toEqual([
+      '2',
+      '3',
+    ]);
+    expect(SELF_SERVE_MACHINES).toBe(195);
+  });
+
+  it('every text that says a new machine is free stands with its limits, and no text types a figure', () => {
+    const { machinesBand, faq } = enCatalog.pages.pricing;
+    const counted = faq.items.find((item) => item.id === 'machines')?.answer ?? '';
+    for (const text of [machinesBand.body, counted]) {
+      expect(text).toContain('free for its first {{newDays}} days');
+      expect(text).toContain('{{newMax}}');
+    }
+    expect(machinesBand.over).toContain('From the day after, a machine counts.');
+    expect(machineRuleParams(String)).toMatchObject({
+      perLicense: String(MACHINES_PER_LICENSE),
+      newDays: String(NEW_MACHINE_FREE_DAYS),
+      newMax: String(NEW_MACHINES_AT_ONCE_MAX),
+    });
+  });
+
+  it('restoring your own data is never said to wait', () => {
+    const { machinesBand, faq, trustSection } = enCatalog.pages.pricing;
+    const limit = faq.items.find((item) => item.id === 'limit')?.answer ?? '';
+    expect(machinesBand.over).toContain('Restoring your own data always works.');
+    expect(limit).toContain('Restoring your own data always works');
+    expect(trustSection.points[4].body).toContain('restoring your own data works');
   });
 });
 
@@ -171,7 +189,7 @@ describe('the worked example and the strips', () => {
 
   it('states the free Professional limits from FREE_PROFESSIONAL_LIMITS', () => {
     expect(freeProfessionalFacts()).toEqual({
-      machines: FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+      machines: FREE_PROFESSIONAL_MACHINES,
       users: FREE_PROFESSIONAL_LIMITS.maxUsers,
       specialUsers: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
       repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
@@ -271,13 +289,12 @@ describe('the plan-ending windows mirror the account server', () => {
     )
   );
 
-  it('soft landing and the repository license tail', () => {
+  it('the repository license tail', () => {
     expect(
       existsSync(servicePath),
       `private/account is not checked out: ${servicePath} is missing (git submodule update --init private/account)`
     ).toBe(true);
     const service = readFileSync(servicePath, 'utf8');
-    expect(service).toContain(`SOFT_LANDING_DAYS = ${SERVICE_TERMS.lapse.softLandingDays};`);
     expect(service).toContain(`+ ${SERVICE_TERMS.lapse.repoLicenseAfterEndDays} * day;`);
   });
 });

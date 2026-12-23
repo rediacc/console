@@ -192,12 +192,12 @@ describe('refusals on the executor account pairs', () => {
     ],
     [
       'a machine id of 63 hex characters',
-      send('POST', `${EXEC}/licenses/machines/${MACHINE.slice(1)}/deactivate`),
+      send('POST', `${EXEC}/licenses/machines/${MACHINE.slice(1)}/remove`),
       'route-not-allowed',
     ],
     [
       'a machine id that is not hex',
-      send('POST', `${EXEC}/licenses/machines/${'z'.repeat(64)}/deactivate`),
+      send('POST', `${EXEC}/licenses/machines/${'z'.repeat(64)}/remove`),
       'route-not-allowed',
     ],
     [

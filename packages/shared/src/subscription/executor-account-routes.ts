@@ -43,7 +43,7 @@ export const EXECUTOR_ACCOUNT_PREFIX = `${ACCOUNT_API_PREFIX}/proxy/account`;
 /**
  * The typed path segments. Lineage and snapshot ids are the account server's
  * `identifierSchema` (private/account/src/dto/backup.dto.ts). The machine id is
- * what the CLI sends to the deactivate route: `renet machine-id`'s 64 hex
+ * what the CLI sends to the machine routes: `renet machine-id`'s 64 hex
  * characters (packages/cli/src/services/account/license-machine.ts), narrower
  * than the route's own 1-200 characters, so an id of another shape is refused
  * rather than forwarded. The repository GUID of the licence retire and the
@@ -129,8 +129,26 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
   { method: 'DELETE', inner: 'backups/lineages/:lineage', query: NONE, scope: 'backup:manage' },
   { method: 'GET', inner: 'licenses/report', query: NONE, scope: 'license:read' },
   {
+    method: 'GET',
+    inner: 'licenses/machines/:machine/new-work',
+    query: ['repository'],
+    scope: 'license:activate',
+  },
+  {
     method: 'POST',
-    inner: 'licenses/machines/:machine/deactivate',
+    inner: 'licenses/machines/:machine/remove',
+    query: NONE,
+    scope: 'license:activate',
+  },
+  {
+    method: 'POST',
+    inner: 'licenses/machines/:machine/undo-removal',
+    query: NONE,
+    scope: 'license:activate',
+  },
+  {
+    method: 'POST',
+    inner: 'licenses/machines/:machine/extra',
     query: NONE,
     scope: 'license:activate',
   },

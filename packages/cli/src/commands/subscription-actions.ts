@@ -20,6 +20,7 @@ import {
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { type LicenceRow, licenceRows } from '../services/account/license-retire.js';
 import type { RemoteRepoLicenseScanEntry } from '../services/account/license-types.js';
+import { warnOverPlan } from '../services/account/licensed-machines.js';
 import { planName } from '../services/account/plan-name.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
@@ -35,6 +36,7 @@ import {
 } from '../services/renet/renet-execution.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { withSpinner } from '../utils/spinner.js';
+import { renderPlanMachines } from './plan-machines.js';
 import {
   renderMachineActivationStatus,
   renderRepoBatchRefreshSummary,
@@ -42,7 +44,7 @@ import {
 import { executeRepoLicenseRefresh } from './subscription-repo-refresh.js';
 import { renderRepoLicenseTable } from './subscription-repo-table.js';
 import { outputSubscriptionScope } from './subscription-scope-output.js';
-import { renderLicenceView, renderMachineTable } from './subscription-status-view.js';
+import { renderLicenceView } from './subscription-status-view.js';
 import { executeTokenFreeMachineRefresh } from './subscription-token-free.js';
 import {
   assertSubscriptionScopeMatchesConfig,
@@ -120,7 +122,7 @@ export async function executeSubscriptionStatus(options: { all?: boolean } = {})
     outputService.print(subscriptionStatusData(status, config?.liveGuids, rows), format);
     return;
   }
-  outputRemoteStatus(status, rows, options.all === true);
+  await outputRemoteStatus(status, rows, options.all === true);
 }
 
 /** The structured form of the account view, for `-o json|yaml|csv`: the same facts the table prints. */
@@ -135,13 +137,12 @@ function subscriptionStatusData(
     team: status.teamName ?? null,
     plan: status.planCode,
     status: status.status,
-    machineSlots: status.machineSlots,
+    machines: status.machines,
     repoLicenseIssuances: status.repoLicenseIssuances,
     repoLicenses:
       recent && configGuids
         ? { ...splitRepoLicensesByConfig(recent, configGuids), scope: 'config' }
         : { ...status.repoLicenses, scope: 'account' },
-    overLimitCount: status.machineSlots.machines.filter((m) => m.overLimit).length,
     ...(rows && {
       licences: rows.map((row) => ({
         guid: row.guid,
@@ -202,11 +203,11 @@ function outputAccountLicenseCounts(
   );
 }
 
-function outputRemoteStatus(
+async function outputRemoteStatus(
   status: Awaited<ReturnType<typeof fetchSubscriptionLicenseReportOrThrow>>,
   rows?: LicenceRow[],
   all = false
-) {
+): Promise<void> {
   if (!status) return;
   outputService.report(t('commands.plan.status.remote'));
   outputSubscriptionScope({
@@ -219,20 +220,6 @@ function outputRemoteStatus(
     })
   );
   outputService.report(t('commands.plan.status.remoteStatus', { status: status.status }));
-  outputService.report(
-    t('commands.plan.status.remoteMachineActivations', {
-      active: status.machineSlots.active,
-      max: status.machineSlots.max,
-    })
-  );
-  if (status.monthlyMachines) {
-    outputService.report(
-      t('commands.plan.status.remoteMonthlyMachines', {
-        used: status.monthlyMachines.licensedThisMonth,
-        max: status.monthlyMachines.limitThisMonth,
-      })
-    );
-  }
   outputService.report(
     t('commands.plan.status.remoteRepoLicenseIssuances', {
       used: status.repoLicenseIssuances.used,
@@ -252,12 +239,9 @@ function outputRemoteStatus(
   }
   if (rows) renderLicenceView(rows, all);
   else outputAccountLicenseCounts(status.repoLicenses);
-  renderMachineTable(status.machineSlots.machines);
-
-  // A renewal on a paid plan is not refused for being over the machine limit; it flags the row. Nothing else would tell the operator that the fleet has outgrown its plan until the next new server, copy, move or restore is refused, so the count is called out rather than left to be spotted row by row.
-  const overLimitCount = status.machineSlots.machines.filter((m) => m.overLimit).length;
-  if (overLimitCount > 0) {
-    outputService.warn(t('commands.plan.status.overLimitSummary', { count: overLimitCount }));
+  await renderPlanMachines(status.machines);
+  if (status.machines.overSince !== null) {
+    warnOverPlan(status.machines);
   }
 }
 
@@ -447,7 +431,7 @@ export async function executeAccountRefresh(): Promise<void> {
   if (!status) {
     throw new ValidationError(t('commands.plan.refresh.account.failed'));
   }
-  outputRemoteStatus(status);
+  await outputRemoteStatus(status);
 }
 
 /**

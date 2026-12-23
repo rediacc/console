@@ -7,7 +7,7 @@ tags:
 subcategory: setup
 order: 0
 language: pt
-sourceHash: "73c335819c2ec181"
+sourceHash: "006f9a7beb79fe0d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -75,7 +75,7 @@ O `rdc machine setup` instala o Docker, o containerd, as ferramentas de encripta
 3. **Armazenamento partilhado.** Um datastore num cluster Ceph externo distribui os seus dados por muitos discos e máquinas. Uma máquina de cada vez detém-no, e o `rdc datastore attach <datastore> --to <machine>` passa-o para outra, de modo que o armazenamento de uma máquina avariada possa ser assumido (o `--force` isola um detentor que não o largou de forma limpa). Consulte [Usar o Ceph para armazenamento partilhado](/pt/docs/setup-datastore#usar-o-ceph-para-armazenamento-partilhado).
 4. **Clusters.** O `rdc cluster create` constrói um cluster Kubernetes (k3s). Com os volumes no Ceph, o `rdc cluster fork` e o `rdc cluster migrate` copiam ou movem um cluster inteiro em execução para outras máquinas no mesmo armazenamento Ceph. Consulte [Kubernetes](/pt/docs/kubernetes) e [Clusters Kubernetes](/pt/docs/kubernetes-clusters).
 
-Cada máquina de um cluster usa uma licença flutuante. Consulte [Slots de Máquina e Clusters](/pt/docs/subscription-licensing-slots#clusters).
+Cada nó de um cluster conta como uma máquina. Consulte [Máquinas e Clusters](/pt/docs/subscription-licensing-slots#clusters).
 
 ## Máquinas virtuais locais
 

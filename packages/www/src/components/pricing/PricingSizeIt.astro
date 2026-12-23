@@ -47,6 +47,7 @@ import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
 import InfoTip from '../InfoTip.astro';
 import PricingVatToggle from './PricingVatToggle.astro';
+import { MACHINE_RULE } from './plan-table';
 import { formattersFor } from './plan-table-render';
 import { planUpgradeHref } from './plan-upgrade';
 import { SIZE_IT_FIELDS, stopFraction, stopIndex, type SizeItField, type SizeItPlan } from './size-it';
@@ -280,7 +281,7 @@ const upgrade = (plan: SizeItPlan) =>
           <p class="si-elsewhere" data-si-elsewhere hidden><span data-si-elsewhere-text></span> <button type="button" class="si-elsewhere-show" data-si-elsewhere-show></button></p>
           <!-- The license count is the minimum, one machine at a time; the machines section says how they are counted. While
                the shown view lacks the size's plan, the note that says so takes this line's place. -->
-          <p class="si-helper" id="si-machines-help">{t(`${S}.machines.helper`)}</p>
+          <p class="si-helper" id="si-machines-help">{t(`${S}.machines.helper`, { newDays: fmt.number(MACHINE_RULE.newDays) })}</p>
           <div class="si-foot-row">
             <a class="si-helper-link" href="#machines-at-work" data-track="cta_click" data-track-label="pricing-size-it" data-track-dest="machines-at-work">{t(`${S}.machines.helperLink`)}</a>
             <!-- Shown to EU visitors once their country is known: beside the switch (from 64rem) or the link, where it

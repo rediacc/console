@@ -1,40 +1,49 @@
 ---
-title: "Makine Yuvaları ve Kümeler"
-description: "Kayan lisansların makine yuvalarını nasıl aldığı ve bıraktığı, bir lisansın bir ayda kaç farklı makineyi kapsadığı, düzenlemenin yenilemeden nasıl farklılaştığı ve kümelerin nasıl ölçüldüğü."
+title: "Makineler ve Kümeler"
+description: "Bir lisansın kaç makineyi kapsadığı, yeni bir makinenin ilk 7 gün neden ücretsiz olduğu, sınırın üstünde ne olduğu ve kümelerin nasıl sayıldığı."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: tr
-sourceHash: "2ac19ebd64b49ce5"
+sourceHash: "d4975d0bb19faddc"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
-# Makine Yuvaları ve Kümeler
+# Makineler ve Kümeler
 
-Her kayan lisans aynı anda bir makineyi kapsar. Hesap sunucusu hangi makinelerin bir yuva tuttuğunu izler ve abonelik üzerinde kapasite eklemeyi reddeder. Plan başına lisans sayısı [fiyatlandırma sayfasındadır](/en/pricing).
+Bir lisans, uygulamalarınızı çalıştıran en fazla 5 makineyi aynı anda kapsar. Eklediğiniz bir makine ilk 7 gün ücretsizdir.
 
-## Bir yuva nasıl tutulur
+## Bir makine nasıl sayılır
 
-Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki 5 saat boyunca bir yuva tutar. Bu işlemlerin her biri 5 saati yeniden başlatır, ardından yuva kendiliğinden serbest kalır. Makinedeki her lisans hâlâ güncel olduğu için hiçbir şeyi değiştirmeyen bir lisans yenilemesi yuva tutmaz. Bu anların dışında çalışan bir sunucu yuva tutmaz ve her durumda çalışmaya devam eder. Bu nedenle tek bir yuva, aşağıdaki aylık sınır içinde, bir ayda birkaç makineye sırayla hizmet verebilir.
+- Bir makine, ilk uygulama lisansından sonraki sekizinci günden itibaren, geçerli bir lisansı olduğu sürece sayılır.
+- Aynı anda planınızın kapsadığı kadar yeni makineniz olabilir; siparişinizde başka bir sayı yoksa hiçbir zaman 100'den fazla olamaz. Bir makine daha için yeni iş reddedilir ve hiçbir şey oluşturulmaz. Kendi verilerinizi geri yüklemek orada yine çalışır; `rdc` eskiyse önce onu güncelleyin.
+- Bir makine, donanım ve sistem kimliğiyle tanınır. Yeni donanıma taşınan bir makine 40 gün, hiç ödeme yapılmamış ücretsiz bir planda 72 saat aynı makine sayılır. Yeniden kurulan bir sistem yeni bir makinedir.
+- Yalnızca gönderilmiş ve hiç başlatılmamış bir kopyayı saklayan makine sayılmaz.
 
-Üst sınır abonelikten gelir; bu yüzden müzakere edilmiş bir sayı ayarlandığı anda yürürlüğe girer. Ücretsiz planda 1 yuva, koşulları karşılayana ücretsiz Professional planda 3 yuva, ücretli bir planda ise her kayan lisans için bir yuva vardır.
+| Plan | Kapsanan makineler | Aynı anda yeni makineler |
+|---|---|---|
+| Ücretsiz hesap | 2 | 2 |
+| Professional, koşulları karşılarsanız ücretsiz | 3 (onay tamamlanana kadar 1) | 3 (1) |
+| Professional | Lisans başına 5 | aynı sayı |
+| Business | Lisans başına 5 | aynı sayı, en fazla 100 |
+| Enterprise | Lisans başına 5 veya siparişteki sayı | 100 veya siparişteki sayı |
 
-### Bir ayda farklı makineler
+## Bir makineyi kaldırma
 
-Hizmet Şartları'nın 2026-12-18 sürümünün yürürlüğe girdiği 17 Ocak 2027'den itibaren her lisans, bir takvim ayında (UTC) sırayla en fazla 5 farklı makineyi kapsar. Ücretsiz sağlanan bir planda bu sayı makine yuvası başına 3'tür: Ücretsiz planda ayda 3 makine, ücretsiz Professional planda 9 makine, ücretsiz Professional geçici limitlerle çalışırken 3 makine. Sayılar tüm abonelikte ortak sayılır ve bir Sipariş Formu başka bir sayı belirleyebilir.
+Artık kullanmadığınız bir makineyi kaldırın; yeri hemen boşalır. Üzerinde çalışanlar çalışmaya devam eder. 7 gün sonra hâlâ kullanılıyorsa sonraki yenilemesinde veya yedeğinde kendiliğinden geri gelir ve yeniden sayılır. Bir sahip veya yönetici makineyi kaldırabilir ve bunu 24 saat içinde geri alabilir. İlk 7 günde makineyi ekleyen kişi de kaldırabilir.
 
-- Yalnızca o ay henüz sayılmamış bir makineye lisans vermek reddedilir. O ay zaten sayılmış bir makinedeki yenilemeler, yedeklemeler ve çalışmalar asla reddedilmez.
-- [Bir VM'yi taşıma](/en/docs/subscription-licensing-operations#moving-a-vm) bölümündeki 40 günlük ek süre içinde yeni donanıma taşınan bir sunucu aynı makine sayılır.
+## Sınırın üstünde
 
-## Düzenleme engeller, yenileme engellemez
+| Ne zaman | Ne bekler | Ne sürer |
+|---|---|---|
+| Bir makinenin sayıldığı ve planın dolduğu günden itibaren | Fazla makinelerde yeni işler: oluşturma, kopyalama, buraya taşıma, deneme amaçlı geri yükleme | Çalışan uygulamalar, yeniden başlatmalar, yenilemeler, yedekler |
+| 30 gün sonra | Tüm makinelerde aynı işler | Aynısı ve bir uygulamayı kapsanan bir makineye taşımak |
+| Kendi verilerinizi geri yükleme | Hiç beklemez. `rdc` eskiyse önce onu güncelleyin | Her makinede çalışır |
+| Yeniden plan sınırları içinde | Hiçbir şey | Her şey, hemen |
 
-- **Yeni bir lisans düzenlemek üst sınırda durur.** Her yuva doluyken, yuva tutmayan bir makinede sunucu oluşturmak, kopyalamak, taşımak veya geri yüklemek `MAX_MACHINES_REACHED` ile başarısız olur ve hiçbir şey sağlanmaz. Bir yuva boşaldığında veya lisans eklendiğinde yeniden çalışır.
-- **Ücretli bir planda mevcut bir lisansı yenilemek asla durmaz.** Her yuva doluyken yenilenen bir makine, ister kendisi yenilensin ister `rdc` onun yerine yenilesin, çalışmaya devam eder ve yuvası limit aşımı olarak işaretlenir. İşaret portalda Settings > Usage > Machine slots altında ve `rdc plan status` içinde görünür ve makine limit içine döndüğünde temizlenir. Yedeklemeler sürer.
-- **Ücretsiz sağlanan bir planda limiti aşan bir yenileme reddedilir**; kod `RENEWAL_OVER_MACHINE_LIMIT` olur ve ücretli bir planın bitişini izleyen 30 gün bunun dışındadır. Kurulu lisans yerinde kalır ve makine kesin olarak sona erene kadar onunla çalışmaya devam eder.
-
-Ücretli bir planda, zaten sahip olduğu bir lisansı yenileyen bir makine yeni kapasite değildir ve onu reddetmek, zaten ödenmiş altyapıdaki yedekleri durdurur.
+Bir sahip veya yönetici başkalarını seçmedikçe fazla makineler en son eklenenlerdir. Sahip; fazla sayılacak yeni bir makinenin 5. gününde, planın aşıldığı gün ve bundan 7 ve 23 gün sonra e-posta alır. Sayım yanlış görünüyorsa e-postayı yanıtlayın: bir kişi kontrol eder ve 30 gün durur.
 
 ## Aylık depo lisansı düzenlemeleri
 
@@ -44,11 +53,10 @@ Portal kullanım sayfası ve `rdc plan status -m <machine>`, mevcut takvim ayı 
 
 Kümeleme, yerel, sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek değildir.
 
-1. **Bir düğüm bir makinedir.** Bir kümenin lisans kimliği yoktur. Her düğüm bağımsız bir makine gibi sayılır.
-2. **Havuzlama yok.** Bir düğüm, üzerine ilk kez bir depo yerleştirildiğinde, aynı 5 saatlik tutmayla kendi yuvasını alır.
-3. **Kurmak ücretsizdir, yerleştirmek ölçülür.** Kümeyi oluşturmak, düğümleri katmak ve kontrol düzlemini ayağa kaldırmak yuva kullanmaz. Ölçüm, bir depo bir düğüme indiğinde başlar.
-4. **Bir küme fork'u yeniden ölçülür.** Fork'lanmış bir kümedeki her depo, ilk kullanımda kendi lisansını alır. Bir depoyu makineler arasında taşımak lisansını korur.
-5. **Yenileme yumuşak kalır.** Sayısını aşan bir küme çalışmaya devam eder ve limit aşan düğümlerini bildirir. Bir düğüm eklemek yine üst sınırda durur.
+1. **Bir düğüm bir makinedir.** Kümenin kendisi sayılmaz.
+2. **Kurmak ücretsizdir.** Bir düğüm, üzerine bir uygulama yerleştirildiğinde sayılır ve ilk 7 günü her makinede olduğu gibi ücretsizdir.
+3. **Mevcut düğümlerdeki bir küme fork'u** makine eklemez.
+4. **Bir kümeyi küçültmek** veya yok etmek düğümlerinin yerlerini boşaltır.
 
 Küme için etkinleştirme sayıları siparişte kararlaştırılır. Bu görüşmeyi başlatmak için bkz. [İletişim](/en/contact).
 

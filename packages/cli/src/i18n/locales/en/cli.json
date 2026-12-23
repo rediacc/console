@@ -22,8 +22,9 @@
     "licenseSignatureRefreshFailed": "{{count}} repo license(s) have invalid signatures after renet update. Run: rdc plan refresh -m <machine>",
     "licenseIdentityRefreshFailed": "The operation on {{machine}} succeeded, but refreshing its license identity failed: {{reason}}. To repair it, run: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "License of {{repo}} on {{machine}} left untouched: it was issued by {{licenseOrigin}}, and this config's account server is {{configOrigin}}. Overwriting it from here breaks its renewal chain. To move the machine's licenses to {{configOrigin}}, run: rdc plan refresh -m {{machine}} --adopt-origin",
-    "machinesOverLimitNotice": "Over your plan's machine limit: {{active}} of {{max}} machines active. Running servers and their backups are not affected. New servers, copies, moves and restores are refused until a slot frees up ({{slotHoldHours}} hours after a machine's last activity) or you add licenses: {{url}}.",
-    "secretNameSkipped": "Secret {{name}} is not a valid environment variable name; the session starts without it."
+    "secretNameSkipped": "Secret {{name}} is not a valid environment variable name; the session starts without it.",
+    "machinesOverPlan": "You run {{counted}} machines and your plan covers {{covered}}. Everything that runs keeps running. New work waits on the extra machines. Remove a machine or add a license: {{url}}",
+    "machinesOverPlanFrom": "You run {{counted}} machines and your plan covers {{covered}}. Everything that runs keeps running. New work waits on the extra machines, and from {{from}} on all of them. Remove a machine or add a license: {{url}}"
   },
   "commands": {
     "cluster": {
@@ -191,14 +192,15 @@
         "sshKey": "SSH key",
         "subscriptionToken": "Token",
         "subscriptionStatus": "Status",
-        "subscriptionMachineSlots": "Machine slots",
         "subscriptionRepoLicenses": "Repo licenses",
         "opsPrereqs": "OPS prerequisites",
         "tofu": "OpenTofu",
         "rsync": "rsync",
         "vscode": "VS Code",
         "remoteSsh": "Remote-SSH extension",
-        "opensshClient": "OpenSSH client"
+        "opensshClient": "OpenSSH client",
+        "subscriptionMachines": "Machines",
+        "machinesValue": "{{counted}} of {{covered}}, {{new}} new"
       },
       "allPassed": "All checks passed",
       "hasWarnings": "{{count}} warning(s)",
@@ -670,7 +672,6 @@
         "destroyFailed": "Infrastructure destroy failed for {{name}}: {{error}}. Continuing with config removal (--force).",
         "dnsDeleted": "Deleted DNS record: {{type}} {{name}}",
         "dnsCleanedUp": "Removed {{count}} DNS record(s)",
-        "deactivateFailed": "Could not release the account activation slot for {{name}}: {{reason}}. The slot frees on its own {{slotHoldHours}} hours after a license was last issued or renewed on the machine.",
         "optionArchiveRepos": "Archive the config entries of the repositories placed on this machine (credentials kept, restorable)",
         "reposArchived": "Archived {{count}} repository entry/entries placed on {{machine}}: {{repos}}",
         "reposLeft": "{{count}} repository entry/entries still name {{machine}}, which is no longer in this config: {{repos}}",
@@ -807,7 +808,11 @@
         "nextMigrate": "Move each repository to another machine first.",
         "placementConflict": "Cannot remove machine \"{{name}}\": {{count}} repository placement(s) still reference it: {{repos}}.",
         "placementConflictNext": "Move or delete these repositories first, or force the removal.",
-        "success": "Machine \"{{name}}\" removed"
+        "success": "Machine \"{{name}}\" removed",
+        "placeNote": "Its place in your plan is free at once, and what runs on it keeps running. If it is still in use after {{days}} days, it comes back by itself and counts again. You can undo this for {{hours}} hours.",
+        "placeFreed": "{{name}} no longer counts in your plan. Undo until {{undo}}: {{command}}",
+        "placeNeedsAdmin": "{{name}} still counts in your plan: only an owner or admin can remove it there: {{url}}",
+        "placeKept": "{{name}} still counts in your plan ({{reason}}). Remove it there: {{url}}"
       },
       "restartServices": {
         "completed": "Renet daemons on '{{machine}}' run the installed binary.",
@@ -839,7 +844,11 @@
         "failed": "Machine '{{machine}}' setup failed: {{error}}",
         "noConvergeOption": "Skip restarting repository daemons still on an older runtime layout (same as REDIACC_SKIP_RUNTIME_CONVERGE=1)",
         "starting": "Setting up machine '{{machine}}'...",
-        "offlineOption": "Air-gapped setup: no package-manager call; the machine must already hold docker, its compose plugin and the essential tools"
+        "offlineOption": "Air-gapped setup: no package-manager call; the machine must already hold docker, its compose plugin and the essential tools",
+        "contactNotice": "This machine will contact {{server}} to get and renew licenses. It sends a machine code, its number of CPUs and app IDs, about every 30 days, or every 7 days for copies. Running apps do not need this contact. Details: {{url}}.",
+        "contactQuestion": "Continue?",
+        "contactNeedsYes": "Nothing was changed. To go on without a question, add --yes.",
+        "contactDeclined": "Nothing was changed on the machine."
       },
       "status": {
         "ambiguous": "More than one machine is registered ({{machines}}); name the one to show.",
@@ -2723,12 +2732,12 @@
     "subscription": {
       "activation": {
         "status": {
-          "header": "\nMachine slot ({{machineName}})",
+          "header": "\nMachine ({{machineName}})",
           "unavailable": "  Activation: could not query account state",
           "machineId": "  Machine ID: {{machineId}}",
-          "activations": "  Activations: {{active}}/{{max}}",
-          "active": "  Activation: active (last seen {{lastSeenAt}})",
-          "inactive": "  Activation: machine is not currently active in account state"
+          "activations": "  Machines in your plan: {{active}} of {{max}}",
+          "active": "  In your plan (last seen {{lastSeenAt}})",
+          "inactive": "  Not in your plan"
         }
       },
       "repo": {
@@ -3659,7 +3668,7 @@
         "passwordSignedIn": "Signed in",
         "success": "Logged in successfully",
         "plan": "Plan: {{plan}}",
-        "machines": "Machines: {{active}}/{{max}}",
+        "machines": "Machines: {{counted}} of {{covered}}, {{new}} new",
         "openBrowser": "Visit this URL to authorize:",
         "pairingCode": "Login code: {{code}}",
         "pairingNumber": "The page offers three numbers: pick {{number}}. Never approve a sign-in that was not started here.",
@@ -3672,7 +3681,6 @@
         "regionPrompt": "Where should your data be stored?",
         "channelSynced": "Update channel set to {{channel}}.",
         "serverChanged": "Server changed. Previous session cleared.",
-        "machinesOverLimit": "  {{count}} machine(s) are over the machine limit: new servers, copies, moves and restores wait until a slot frees up or licenses are added.",
         "termsAccepted": "Terms of Service accepted: version {{version}}",
         "termsPending": "Terms of Service not accepted yet. Accept them at {{url}}",
         "termsPendingAccept": "Read them at {{url}} and accept them at {{acceptUrl}}"
@@ -3707,7 +3715,7 @@
         "business": "Business",
         "enterprise": "Enterprise"
       },
-      "description": "Show the plan, its machine slots and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone.",
+      "description": "Show the plan, its machines and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone.",
       "status": {
         "description": "Show subscription, and license state for a machine.",
         "descriptionShort": "Show subscription, and license state for a machine",
@@ -3716,14 +3724,11 @@
         "remotePlan": "  Plan: {{plan}}",
         "remoteStatus": "  Status: {{status}}",
         "serverWouldUse": "Would use account server: {{server}}",
-        "remoteMachineActivations": "  Machine slots: {{active}}/{{max}}",
-        "remoteMonthlyMachines": "  Different machines this month (UTC): {{used}}/{{max}}",
         "remoteRepoLicenseIssuances": "  Monthly repo license issuances: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Repo licenses: {{totalTrackedRepos}} tracked, {{validCount}} valid, {{refreshRecommendedCount}} refresh recommended, {{hardExpiredCount}} hard expired",
         "issuanceLimitReached": "Monthly repo license issuance limit reached for the current UTC calendar month.",
         "issuanceUsageHigh95": "Monthly repo license issuances are above 95% of the current UTC limit.",
         "issuanceUsageHigh80": "Monthly repo license issuances are above 80% of the current UTC limit.",
-        "overLimitSummary": "  {{count}} machine(s) are over the machine limit. Their licenses keep renewing and backups continue; new servers, copies, moves and restores are refused until a slot frees up or licenses are added.",
         "licencesHeader": "  Licenses:",
         "colGuid": "GUID",
         "colHardExpiry": "Hard expiry",
@@ -3742,12 +3747,12 @@
         "noLiveLicences": "  No repository in this config has a license yet.",
         "optionAll": "Also list the licenses of deleted repositories and of repositories not in this config",
         "othersHeader": "  Deleted and unknown licenses:",
-        "overLimitCell": "OVER LIMIT",
         "refreshHint": "Refresh with: rdc plan refresh",
         "retireHint": "List the hard-expired ones to retire: rdc plan retire --expired (--apply retires them)",
         "whereAbsent": "not in this config",
         "whereDeleted": "deleted",
-        "whereGone": "gone from {{machine}}"
+        "whereGone": "gone from {{machine}}",
+        "machines": "  Machines: {{counted}} of {{covered}}, {{new}} new"
       },
       "refresh": {
         "description": "Refresh licenses from the account server.",
@@ -3858,6 +3863,37 @@
         "description": "Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
         "optionNoOpen": "Print the link without opening a browser",
         "message": "Upgrade at {{url}}. The plan switches on at once; the invoice follows and is due in 14 days."
+      },
+      "machines": {
+        "descriptionShort": "Show and change the machines your plan covers",
+        "description": "Show the machines your plan covers, remove one, undo a removal, and choose which machine counts as the extra one.",
+        "argMachine": "Machine name, its label on the portal, or the first 8 or more characters of its code",
+        "colCode": "Code",
+        "notFound": "No machine \"{{machine}}\" in your plan. List them with: rdc plan machines list",
+        "ambiguous": "\"{{machine}}\" matches several machines. Give more characters of the code from: rdc plan machines list",
+        "removeConfirm": "Remove {{name}} from your plan?",
+        "stateNew": "New until {{until}}",
+        "stateCovered": "Covered",
+        "stateExtra": "Over your plan since {{since}}",
+        "stateRemoved": "Removed on {{removed}}, back possible from {{from}}",
+        "stateLapsed": "Not in use since {{since}}",
+        "list": {
+          "descriptionShort": "List the machines of your plan",
+          "description": "List the machines of the plan: which are new, covered, over the plan or removed."
+        },
+        "remove": {
+          "descriptionShort": "Remove a machine from your plan",
+          "description": "Remove a machine from the plan. Its place is free at once and what runs on it keeps running. The machine stays in the settings. An owner or admin can remove any machine; whoever added one can give it back while it is new."
+        },
+        "undo": {
+          "descriptionShort": "Undo the removal of a machine",
+          "description": "Undo the removal of a machine. This works for a short time after the removal; the list shows until when."
+        },
+        "extra": {
+          "descriptionShort": "Choose which machine counts as the extra one",
+          "description": "Choose which machine counts as the extra one while more machines run than the plan covers. New work waits there. Without a choice, the machines added last count as extra.",
+          "optionOff": "Take the choice back"
+        }
       }
     },
     "notices": {
@@ -4265,16 +4301,18 @@
       "foreignOriginSkipped": "skipped: issued by {{licenseOrigin}}, not this config's account server {{configOrigin}} (--adopt-origin moves it)",
       "recoveryFailedServerRejected": "The account server rejected license issuance for the repository on \"{{machine}}\". First error: {{error}}. Run: rdc plan refresh --repo <repo-ref> for details.",
       "preflightTokenNotReady": "Subscription token is not ready. Run: rdc auth login. Deploy to {{machine}} skipped.",
-      "machineSlotLimit": "This placement needs {{needed}} more machine slot(s), and the subscription has {{free}} free ({{active}} of {{max}} in use). A slot is released automatically {{slotHoldHours}} hours after a license was last issued or renewed on that machine, or immediately when the machine is removed. Add licenses or upgrade the plan, or contact sales for a negotiated Enterprise or partner machine ceiling.",
-      "partialPlacement": "The placement stopped part-way: {{placed}} machine(s) completed ({{placedNames}}) and {{remaining}} were never started ({{remainingNames}}). Nothing was rolled back, so the completed machines keep their repositories and their slots. Free a slot or raise the ceiling, then re-run: {{command}}",
-      "nothingProvisioned": "Nothing was provisioned: the repository was not created.",
+      "partialPlacement": "The placement stopped part-way: {{placed}} machine(s) completed ({{placedNames}}) and {{remaining}} were never started ({{remainingNames}}). Nothing was rolled back, so the completed machines keep their repositories. Clear the cause above, then re-run: {{command}}",
       "backupStoreMismatch": "Refused: repository \"{{repo}}\" on {{machine}} holds a license issued by {{installed}}, so this backup command would use that account's backup store, not the store of {{expected}}, the account server of config \"{{config}}\". Run it with the config whose account server is {{installed}}.",
       "backupStoreUnreadable": "Refused: the licenses installed for repository \"{{repo}}\" on {{machine}} could not be read, so it is unknown which account's backup store this backup command would use. Check that passwordless sudo works on {{machine}}, then retry.",
       "orgMismatch": "The installed repo license belongs to another organization, and this repository is bound to its first one. To move the repository, have an owner of the paid organization start a transfer from the original organization, then run: rdc plan refresh",
       "orgMismatchGuidance": "Use the organization that first licensed this repository. A paid license that carries a transfer from that organization moves the repository to the paid organization. Then run: rdc plan refresh",
       "clockRollback": "The machine clock is earlier than the last time its licenses were seen, so the licenses are refused. Correct the clock (check NTP), then run: rdc plan refresh",
       "clockRollbackGuidance": "Correct the machine clock (check NTP), then run: rdc plan refresh",
-      "freeGraceShort": "The free license on {{machine}} has been out of contact for more than {{hours}} hours, the grace of a free organization that has never paid. Run: rdc plan refresh -m {{machine}}"
+      "freeGraceShort": "The free license on {{machine}} has been out of contact for more than {{hours}} hours, the grace of a free organization that has never paid. Run: rdc plan refresh -m {{machine}}",
+      "newMachinesReached": "You already have {{count}} new machines, the most your plan allows at once. Remove one, or wait until {{from}}, when the oldest turns {{days}} days old. More are possible with an order: {{url}}. Restoring your own data works here all the same. Nothing was created.",
+      "machineOverPlan": "{{name}} is over your plan: you run {{counted}} machines and your plan covers {{covered}}. New work waits here. Remove a machine, choose another one as the extra one, or add a license: {{url}}. Everything that runs keeps running.",
+      "accountOverPlan": "New work waits on all machines since {{from}}: you run {{counted}} machines and your plan covers {{covered}}. Remove a machine or add a license: {{url}}. Everything that runs keeps running, and restoring your own data works.",
+      "machineRemoved": "{{name}} was removed on {{removed}}. An owner or admin can undo this until {{undo}}. Otherwise it can be added again from {{from}}."
     },
     "freeLicense": {
       "offerPrompt": "This command needs a license, and no login was found. Log in, or continue with a free license?",
@@ -4376,7 +4414,7 @@
     "subscription": {
       "notLoggedIn": "Not logged in. Humans should run `rdc auth login`. Automation should run `rdc auth login --token -` (token on stdin) or set `REDIACC_TOKEN`.",
       "tokenRequired": "Subscription token required. Either set REDIACC_TOKEN env var, or run `rdc auth login` in your terminal.",
-      "activationFailed": "License issuance failed. Ensure your subscription is active and a machine slot is available.",
+      "activationFailed": "License issuance failed. Check that your subscription is active.",
       "tokenWarning": "No subscription token found. License-required commands (repo create, repo fork) will fail. Set REDIACC_TOKEN env var or run `rdc auth login` in your terminal.",
       "ipRebind": {
         "prompt": "Your IP address changed. Enter the 6-digit code from your authenticator app to move this login here:",
@@ -4402,8 +4440,6 @@
       "boundElsewhereTransferHint": "Request a transfer in the account portal: once the current owner approves it, the repository belongs to this organization.",
       "lineageMismatchHint": "A fork is licensed by the organization that holds the repository it was forked from. License the fork there, or create a new repository in this organization.",
       "freeLimitsSuspendedHint": "The free limits of this organization are paused while Rediacc reviews the account. Running systems keep working. Contact support, or choose a paid plan on the portal Subscription page.",
-      "renewalOverMachineLimitHint": "On a plan provided at no charge, licenses renew only within the machine limit, except during the {{softLandingDays}} days after a paid plan ends. Remove a machine you no longer use, wait for an idle slot to free up {{slotHoldHours}} hours after its last license activity, or choose a paid plan on the portal Subscription page.",
-      "monthlyMachineLimit": "This license has already covered {{used}} different machines this calendar month (UTC), the most it covers ({{max}}). Licensing a machine not yet counted this month is refused; renewals, backups and work on machines already counted continue. The count starts again on the 1st (UTC), or add licenses on the portal Subscription page: {{url}}",
       "licenseSupersededHint": "A newer license for this repository was issued to another machine, so this copy no longer renews. If the repository should run here, issue its license again on this machine from the CLI."
     },
     "sync": {

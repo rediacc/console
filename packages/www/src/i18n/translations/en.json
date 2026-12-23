@@ -250,7 +250,7 @@
   },
   "announcement": {
     "enabled": false,
-    "text": "Create a free account: repositories up to 10 GB on one machine.",
+    "text": "Create a free account: repositories up to 10 GB on two machines.",
     "link": "/account/"
   },
   "getStarted": {
@@ -752,7 +752,7 @@
         },
         "enterprise": {
           "name": "Enterprise",
-          "description": "40 or more floating licenses. From a certified partner in your country, or directly from Rediacc."
+          "description": "40 or more licenses, each for 5 machines. From a certified partner in your country, or directly from Rediacc."
         },
         "community": {
           "name": "Free",
@@ -820,33 +820,23 @@
           {
             "id": "machines",
             "question": "How are machines counted?",
-            "answer": "A license covers machines doing Rediacc work, not every server you own: one machine at a time, and up to {{perLicense}} different machines a month. The full rule is right under the plan table. Each physical or virtual machine counts once, copies made on it don't count separately, and each node of a cluster counts as its own machine once an app and its data are placed on it.",
+            "answer": "A license covers up to {{perLicense}} machines that run your apps, all at the same time: {{exampleMachines}} machines need {{exampleLicenses}} licenses. Your number of apps can raise the count too, since each license holds a set number of them. A machine you add is free for its first {{newDays}} days, as many at once as your plan covers and at most {{newMax}} unless your order says otherwise. Each physical or virtual machine counts once, copies on it don't count, and each cluster node counts as a machine once an app runs on it. Remove a machine you no longer use and its place is free at once; one that is still in use after {{returnDays}} days comes back by itself and counts again.",
             "linkLabel": "How machines are counted"
           },
           {
-            "id": "licenses",
-            "question": "How many licenses do I need for my machines?",
-            "answer": "At least one for every {{perLicense}} different machines you work on in a month, and one for each machine doing Rediacc work at the same time. New work on {{exampleMachines}} different machines in one month needs at least {{exampleLicenses}} licenses, one machine at a time; working on more of them at once needs a license for each. The monthly limit applies from {{date}}. Your number of apps can raise the count too, since each license holds a set number of repositories. Professional sells 1 to 5 licenses and Business 1 to 39."
-          },
-          {
             "id": "limit",
-            "question": "What happens at the machine limit?",
-            "answer": "New creates, copies, moves and restores are refused, not queued, until a license frees up or you add licenses. On a paid plan, servers already running keep renewing their licenses and backups continue, and you are told you are over the limit. On a free plan, a renewal over the limit is refused, except during the {{softDays}} days after a paid plan ends."
-          },
-          {
-            "id": "monthly",
-            "question": "Is there a monthly limit on machines?",
-            "answer": "From {{date}}, each license covers up to {{perLicense}} different machines in a calendar month (UTC), one at a time, on Enterprise too unless the order says otherwise. Free plans cover {{perSlot}} per machine slot: {{freeMonthly}} on the Free account and {{freeProMonthly}} on free Professional. Only licensing a machine not yet counted that month is refused, never renewals, backups or work on a machine already counted."
+            "question": "What if I run more machines than my plan covers?",
+            "answer": "Nothing that runs stops, licenses keep renewing and backups go on. Restoring your own data always works, on any machine. New work (create, copy, move in, test restore) waits on the extra machines, and after {{overDays}} days on all machines, until you remove machines or add a license. Moving an app onto a covered machine always works. The extra ones are those you added last, unless you choose others. We email you before a new machine counts as extra, and before the {{overDays}} days end."
           },
           {
             "id": "hardware",
             "question": "What if my hosting provider moves my machine?",
-            "answer": "It counts as the same machine. Its licenses keep working for {{graceDays}} days ({{freeGraceHours}} hours on a free plan that has never paid), and the next check-in moves them to the new hardware."
+            "answer": "It counts as the same machine. Its licenses keep working for {{graceDays}} days ({{freeGraceHours}} hours on a free plan that has never paid), and the next check-in moves them to the new hardware. A reinstalled system is a new machine."
           },
           {
             "id": "shop",
             "question": "I run one shop on one server. What do I pay?",
-            "answer": "Nothing to start: the Free account costs {{zero}}, needs no payment details and covers one machine and one user. If your shop is a business under 50 staff with under USD 500,000 in revenue plus funding in the last 12 months, Professional is free too, one per company. Otherwise Professional is {{proMonthly}} per license a month or {{proAnnual}} per license a year, plus VAT where applicable, and one license covers that one machine."
+            "answer": "Nothing to start: the Free account costs {{zero}}, needs no payment details and covers {{freeAccount}} machines and one user. If your shop is a business under 50 staff with under USD 500,000 in revenue plus funding in the last 12 months, Professional is free too, one per company. Otherwise Professional is {{proMonthly}} per license a month or {{proAnnual}} per license a year, plus VAT where applicable, and one license covers up to {{perLicense}} machines."
           },
           {
             "id": "start",
@@ -856,7 +846,7 @@
           {
             "id": "programmes",
             "question": "What is the difference between free Professional and the Startup programme?",
-            "answer": "Free Professional costs nothing. It is for individuals (personal or non-commercial use), education, open source, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months, a one-person business included (not government). One per company: colleagues join the company's organization, while education and open-source projects apply per project. Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. The plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. Some approvals start with 1 machine; the full 3 follow within 14 days. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months. A person reviews each application. After the 24 months the plan continues at list price, with notice of the new price before its first invoice, and it can be changed or cancelled before then."
+            "answer": "Free Professional costs nothing. It is for individuals (personal or non-commercial use), education, open source, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months, a one-person business included (not government). One per company: colleagues join the company's organization, while education and open-source projects apply per project. Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. The plan has its own limits: {{freePro}} machines, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. Some approvals start with 1 machine; the full 3 follow within 14 days. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months. A person reviews each application. After the 24 months the plan continues at list price, with notice of the new price before its first invoice, and it can be changed or cancelled before then."
           },
           {
             "id": "billing",
@@ -871,7 +861,7 @@
           {
             "id": "cancel",
             "question": "What happens if I cancel?",
-            "answer": "A cancelled paid plan keeps its features until the end of the billing period, then the account moves to the Free plan, or to free Professional while its eligibility is current. Your apps keep running, Rediacc-hosted backups get 30 days to wind down, and machines over the new plan's limit keep renewing their licenses for 30 days.",
+            "answer": "A cancelled paid plan keeps its features until the end of the billing period, then the account moves to the Free plan, or to free Professional while its eligibility is current. Your apps keep running, licenses keep renewing, and Rediacc-hosted backups get 30 days to wind down. If you run more machines than the new plan covers, new work waits until you remove some.",
             "linkLabel": "What keeps working if you stop paying"
           },
           {
@@ -882,12 +872,17 @@
           {
             "id": "enterprise",
             "question": "What does Enterprise include?",
-            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and workloads run across multiple machines. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery."
+            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, which cover {{enterpriseMachines}} machines, with each cluster node counted as one. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and workloads run across multiple machines. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery."
           },
           {
             "id": "servers",
             "question": "Does Rediacc run on my own servers, even offline?",
             "answer": "Yes. Rediacc runs on any Linux server with btrfs (an open-source storage system built into Linux) support: physical servers, virtual machines, and cloud servers (AWS, Azure, GCP, Hetzner, OVH, etc.). Rediacc's account and license server can also run on your premises with no internet connection, renewed with a signed license file carried in by hand; the License file validity row shows how long a renewal lasts on each plan."
+          },
+          {
+            "id": "contact",
+            "question": "Does the software contact Rediacc?",
+            "answer": "Yes, to get and renew licenses: when you create, copy, move or restore an app, and about every 30 days (every 7 days for a copy). Apps that run never need it. You can also run your own account server, with or without internet access."
           }
         ]
       },
@@ -917,12 +912,12 @@
             "body": "Rediacc-hosted backups take no new copies but stay restorable and downloadable for {{days}} days, with reminder emails. Backups in your own storage are not affected."
           },
           {
-            "title": "Renewals continue for {{days}} days.",
-            "body": "After a paid plan ends, machines over the free plan's limit keep renewing their licenses for {{days}} days: time to remove some or choose a paid plan again."
+            "title": "Renewals go on.",
+            "body": "Every machine keeps renewing its licenses, also when you run more than the free plan covers."
           },
           {
-            "title": "Day {{day}}: running servers still run.",
-            "body": "From then on, a renewal over the free plan's limit is refused. The server keeps running and can be restarted; once its license runs out (a copy's within {{copyDays}} days), backups of it stop until it has a license again."
+            "title": "Only new work waits.",
+            "body": "If you run more machines than the free plan covers, new work waits on the extra machines, and after {{overDays}} days on all machines. What runs keeps running and can be restarted, and restoring your own data works."
           }
         ],
         "footer": "Only creating or copying servers needs an active plan.",
@@ -931,6 +926,8 @@
       },
       "ui": {
         "taxDisclaimer": "All prices are in USD and exclude applicable taxes, levies, and duties.",
+        "licenseContact": "The software contacts Rediacc to get and renew its licenses: when you create, copy, move or restore an app, and about every 30 days (every 7 days for a copy). Apps that run never need this contact. You can also run your own account server, with or without internet access.",
+        "licenseContactLink": "What is sent, and when",
         "cta": {
           "enterprise": {
             "primary": "Get an offer"
@@ -960,13 +957,13 @@
           },
           {
             "key": "floatingLicenses",
-            "label": "Floating Licenses",
-            "tooltip": "How many machines can be active at once. A machine counts while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after. Each Floating license covers one machine at a time, and up to 5 different machines in a calendar month (UTC). Professional sells 1 to 5 licenses and Business 1 to 39."
+            "label": "Licenses",
+            "tooltip": "How many licenses the plan sells. Each covers up to 5 machines at the same time. Professional sells 1 to 5 licenses and Business 1 to 39."
           },
           {
             "key": "jobsPerMonth",
             "label": "Server setups per month",
-            "tooltip": "How many new server setups are counted in a calendar month. Creating a server or copying an existing one each counts as one. This is per-machine licensing: each setup issues 1 Floating license."
+            "tooltip": "How many new server setups are counted in a calendar month. Creating a server or copying an existing one each counts as one."
           },
           {
             "key": "usersTeams",
@@ -1039,14 +1036,14 @@
         },
         "before": {
           "heading": "Before you decide",
-          "smaller": "You can start smaller: Business covers up to {{machines}} machines a month.",
+          "smaller": "You can start smaller: Business covers up to {{machines}} machines.",
           "held": "The list price is held for 30 days from the day of your quote."
         },
         "result": {
           "enterprise": {
             "rate": "{{price}} per license a year",
             "net": "for businesses, without VAT",
-            "covers": "{{n}} licenses cover up to {{machines}} machines a month, {{n}} at once. At full use that is about {{price}} per machine a month.",
+            "covers": "{{n}} licenses cover up to {{machines}} machines. At full use that is about {{price}} per machine a month.",
             "year": "List price for the year: about {{price}}, {{vat}}.",
             "onRequest": "At this size the price is set in your offer. The list price starts at {{price}} per license a year, before volume discount.",
             "support": "Standard support in business hours, with a reply target of 2 hours when production is down",
@@ -1193,7 +1190,7 @@
         },
         "why": {
           "cheaper": "{{plan}} would fit if {{conditions}}.",
-          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories and 100 GB per application.",
+          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: {{freePro}} machines, 2 users (10 for education and open-source projects), 25 repositories and 100 GB per application.",
           "headroom": "You'd need {{next}} if {{conditions}}.",
           "and": "and",
           "or": "or",
@@ -1204,12 +1201,11 @@
             "size": "your largest application stayed within {{n}} GB",
             "users": "no more than {{n}} people needed access",
             "repositories": "you had no more than {{n}} repositories",
-            "machines": "no more than {{n}} machines were active at once",
+            "machines": "you ran no more than {{n}} machines",
             "cpus": "no machine had more than {{n}} CPUs",
             "setups": "you ran no more than {{n}} server setups a month",
             "usersOne": "only one person needed access",
-            "machinesOne": "only one machine was active at once",
-            "monthlyMachines": "you worked on no more than {{n}} machines a month"
+            "machinesOne": "you ran only one machine"
           },
           "grow": {
             "size": "any single application grows past {{n}} GB",
@@ -1220,7 +1216,7 @@
           "needMoreSpecial": "Need more? Professional is free for education, open source and non-commercial use: 2 users (10 for education and open-source projects), 25 repositories, 100 GB.",
           "freeProMiss": {
             "users": "Free Professional covers up to {{limit}} users; you need {{n}}.",
-            "machines": "Free Professional covers up to {{limit}} machines a month; you need {{n}}.",
+            "machines": "Free Professional covers up to {{limit}} machines; you need {{n}}.",
             "repositories": "Free Professional covers up to {{limit}} repositories; you need {{n}}.",
             "cpus": "Free Professional covers machines of up to {{limit}} CPUs; yours has {{n}}.",
             "size": "Free Professional covers apps of up to {{limit}} GB; yours is larger."
@@ -1240,7 +1236,7 @@
           "professionalFree": "Individuals, education, open source, non-commercial use and small organizations",
           "professional": "Small teams running a few production machines",
           "business": "Growing teams that need larger apps, more machines and enforced single sign-on",
-          "enterprise": "{{n}} or more licenses: machines working at the same time, not servers owned. From a certified partner in your country, or directly from Rediacc."
+          "enterprise": "More than {{n}} machines. From a certified partner in your country, or directly from Rediacc."
         },
         "priceNote": {
           "free": "{{name}}, renews every {{hours}} hours",
@@ -1267,7 +1263,7 @@
             "education": "Education and open-source projects",
             "companies": "Companies under 50 staff and under USD 500,000 revenue plus funding in the last 12 months, a one-person business included",
             "limits": "{{users}} users ({{specialUsers}} for education and open source), {{machinesAtOnce}}",
-            "machinesAtOnce": "{{machines}} machines active at once",
+            "machinesAtOnce": "{{machines}} machines",
             "onePerCompany": "One per company: colleagues join the company's organization"
           },
           "machinesTip": "Some approvals start with 1 machine; the full {{machines}} follow within 14 days.",
@@ -1306,8 +1302,8 @@
         },
         "rows": {
           "machines": {
-            "label": "Machines active at once",
-            "tip": "Machines doing Rediacc work at the same time, not machines you own. At the limit, new creates, copies, moves and restores are refused, not queued, until a license frees up or you add licenses. How machines are counted is explained right under the table."
+            "label": "Machines",
+            "tip": "Each license covers {{perLicense}} machines that run your apps, all at the same time. A machine you add is free for its first {{newDays}} days, as many at once as your plan covers. Details stand right under the table."
           },
           "repositories": {
             "label": "Apps (repositories)",
@@ -1411,10 +1407,6 @@
           "checkpoints": {
             "label": "Checkpoints (rdc repo commit)",
             "tip": "A checkpoint saves the whole application (app, database, files) so you or an AI agent can see what changed and go back on a new copy. Checkpoints don't count toward your app limit."
-          },
-          "monthlyMachines": {
-            "label": "Different machines per license a month",
-            "tip": "From {{date}}. One license covers one machine at a time and up to {{perLicense}} different machines in a calendar month (UTC); free plans cover {{perSlot}} per machine slot. A machine counts toward the month when a new server, copy, move or restore is licensed on it."
           }
         },
         "values": {
@@ -1473,7 +1465,7 @@
           "hostedQuoteDefault": "Rediacc-hosted set in your quote (default {{size}})"
         },
         "trustLine": {
-          "noLicense": "Licenses count active machines, not every running server",
+          "noLicense": "One license covers {{perLicense}} machines",
           "cancel": "Cancel monthly any time",
           "keepRunning": "Apps keep running if you stop paying"
         },
@@ -1497,7 +1489,7 @@
           "one": "1 license, billed yearly",
           "many": "{{n}} licenses, billed yearly",
           "over": "over {{n}}",
-          "machines": "Covers up to {{limit}} machines a month. Your size: {{n}}.",
+          "machines": "Covers up to {{limit}} machines. Your size: {{n}}.",
           "people": "Users included: {{limit}}. Your size: {{n}}.",
           "size": "Holds apps up to {{limit}}. Your size: {{n}}.",
           "apps": "Covers up to {{limit}} apps. Your size: {{n}}.",
@@ -1507,11 +1499,13 @@
         }
       },
       "machinesBand": {
-        "heading": "One license covers several machines, one at a time.",
-        "body": "A machine counts while it creates, copies, moves or restores a server, or renews a running server's license, and for {{hours}} hours after; a license check that changes nothing does not count. Servers that just keep running in between are not counted. From {{date}}, one license also covers at most {{perLicense}} different machines in a calendar month (UTC), one at a time, and free plans {{perSlot}} per machine slot. At the limit, new creates, copies, moves and restores are refused, not queued, until a license frees up or you add licenses. The size sliders above count the fewest licenses for the machines you run, worked on one at a time.",
+        "heading": "One license covers {{perLicense}} machines, all at the same time.",
+        "body": "A machine you add is free for its first {{newDays}} days, so a short test, a move or a replacement needs no extra license. You can have as many new machines at once as your plan covers, at most {{newMax}} unless your order says otherwise.",
+        "over": "From the day after, a machine counts. If you then run more machines than your plan covers, nothing that runs stops and backups go on. New work waits on the extra machines, and after {{overDays}} days on all machines, until you remove one or add a license. The extra ones are those you added last, unless you choose others. Restoring your own data always works.",
         "machine": "Machine {{n}}",
+        "newMachine": "New, {{newDays}} days free",
         "license": "= 1 license",
-        "figureLabel": "Three machines, each busy at a different time, share one license.",
+        "figureLabel": "{{perLicense}} machines share one license. One more, new machine is free for its first {{newDays}} days.",
         "link": "How machines are counted"
       },
       "tabs": {
@@ -1543,7 +1537,7 @@
         },
         "price": {
           "label": "List price. VAT may be added. Your server is not included.",
-          "rediacc": "Professional: {{monthly}} a month or {{annual}} a year per license, for one machine at a time and apps up to {{proSize}} GB. The Free account takes apps up to {{freeSize}} GB and has no hosted backup: it backs up to your own S3 storage, or you copy apps to another of your servers. The Free license has no backup storage."
+          "rediacc": "Professional: {{monthly}} a month or {{annual}} a year per license, which covers {{perLicense}} machines, and apps up to {{proSize}} GB. The Free account takes apps up to {{freeSize}} GB and has no hosted backup: it backs up to your own S3 storage, or you copy apps to another of your servers. The Free license has no backup storage."
         },
         "vm": {
           "heading": "On virtual machines today?",
@@ -1563,12 +1557,12 @@
         "yourSize": "Your size",
         "machines": {
           "label": "Machines you run",
-          "helper": "Several machines at once need a license each.",
+          "helper": "A new machine is free for its first {{newDays}} days.",
           "helperLink": "How machines are counted",
           "valueOne": "1 machine",
           "valueMany": "{{n}} machines",
           "valueMore": "over {{n}} machines",
-          "tip": "A computer or virtual machine that runs Rediacc."
+          "tip": "A computer or virtual machine that runs your apps with Rediacc."
         },
         "people": {
           "label": "People who use Rediacc",
@@ -1632,9 +1626,9 @@
         "overShort": ">{{n}}",
         "orMoreShort": "{{n}}+",
         "licenses": {
-          "one": "1 license: up to {{perLicense}} machines a month, one at a time.",
-          "many": "{{n}} licenses: up to {{machines}} machines a month, {{n}} at once.",
-          "free": "Up to {{perSlot}} machines a month, one at a time."
+          "one": "1 license covers up to {{perLicense}} machines.",
+          "many": "{{n}} licenses cover up to {{machines}} machines.",
+          "free": "Up to {{freeAccount}} machines."
         },
         "example": "Example: a typical team",
         "elsewhere": {
@@ -7259,7 +7253,7 @@
         },
         "hero": {
           "title": "Infrastructure you own. Recovery you can rehearse.",
-          "line": "Self-hosted protection on your own machines, priced by floating license (a count of machines, not people). Restores you can rehearse on a spare one."
+          "line": "Self-hosted protection on your own machines, priced by machines, not people. Restores you can rehearse on a spare one."
         },
         "problem": {
           "title": "Cloud costs keep rising. Restores nobody has rehearsed are guesses.",
@@ -7308,7 +7302,7 @@
           "rows": [
             {
               "traditional": "Per-seat licensing: costs scale with the team",
-              "rediacc": "Priced per floating license, a count of machines creating or copying servers, not per seat"
+              "rediacc": "Priced per license, which covers {{perLicense}} machines, not per seat"
             },
             {
               "traditional": "Recovery: restore from a cloud backup",
@@ -7409,7 +7403,7 @@
       "forCeos": {
         "meta": {
           "title": "For CEOs: Predictable Costs, Your Own Hardware | Rediacc",
-          "description": "Back up and recover business systems on servers you own. Priced per floating license, not per seat. Backups leave encrypted and you keep the keys.",
+          "description": "Back up and recover business systems on servers you own. Priced by machines, not per seat. Backups leave encrypted and you keep the keys.",
           "keywords": "CEO, infrastructure costs, self-hosted, data protection, vendor lock-in, predictable pricing, business continuity, SMB"
         },
         "hero": {
@@ -7514,7 +7508,7 @@
           "rows": [
             {
               "traditional": "Priced per seat: the bill grows with every hire",
-              "rediacc": "Priced per floating license: a count of machines creating or copying servers, not people. The pricing page has plans and prices"
+              "rediacc": "Priced per license, which covers {{perLicense}} machines, not people. The pricing page has plans and prices"
             },
             {
               "traditional": "Backups sit in the vendor's cloud, in the vendor's format",
@@ -7532,7 +7526,7 @@
         },
         "comparison": {
           "title": "How Rediacc compares with established backup vendors",
-          "description": "The established vendors also protect backups from deletion, and most of them run on owned servers. Rediacc's difference is the price model (a floating license counts machines; only the Free and Professional plans also limit the users) and restoring a whole app as a new copy. Cells come from each vendor's documentation, listed under Sources.",
+          "description": "The established vendors also protect backups from deletion, and most of them run on owned servers. Rediacc's difference is the price model (a license covers {{perLicense}} machines; only the Free and Professional plans also limit the users) and restoring a whole app as a new copy. Cells come from each vendor's documentation, listed under Sources.",
           "capabilityLabel": "Capability",
           "features": [
             {

@@ -736,7 +736,7 @@ class _FakeLicense(license_drill.License):
 @pytest.mark.parametrize(
     "refusal",
     [
-        '{"error":"Maximum machines (3) reached.","code":"MAX_MACHINES_REACHED"}',
+        '{"error":"You already have 3 new machines.","code":"NEW_MACHINES_REACHED"}',
         "",
         "<html>502</html>",
     ],
@@ -770,7 +770,7 @@ def test_the_meter_baseline_names_a_phantom_machine(machines: list[dict], passes
     drill.init()
     try:
         lic = _FakeLicense(drill, license_drill.Options())
-        lic.status_text = wire.compact({"machines": machines})
+        lic.status_text = wire.compact({"machines": {"machines": machines}})
         assert lic.claimed_machine_ids() == sorted(m["machineId"] for m in machines)
         lic.assert_meter_baseline()
         assert (drill.failures == 0) is passes

@@ -18,6 +18,10 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -31,6 +35,7 @@ vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) 
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listMachines: () => Promise.resolve([{ name: 'dst-machine' }]),
     getCurrent: mockGetCurrent,
     getRepository: vi
       .fn()
@@ -153,6 +158,14 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     await run(['push', 'app', '--to', 'dst-machine']);
 
     expect(callFor('backup_push')?.datastore).toBe(NAMED_MOUNT);
+  });
+
+  it('push --provision asks about the license contact before it creates the server (N32)', async () => {
+    contactMock.mockRejectedValueOnce(new Error('declined'));
+    await expect(run(['push', 'app', '--to', 'new-server', '--provision', 'p'])).rejects.toThrow(
+      'declined'
+    );
+    expect(callFor('backup_push')).toBeUndefined();
   });
 
   it('pull writes into the repo own recorded mount', async () => {

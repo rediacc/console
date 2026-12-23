@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: tr
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ Servis adları konteynerler arasında çalışmaya devam eder. Ardından alan ad
 | Ne | Bitişten sonra |
 |---|---|
 | Çalışan uygulamalar | Çalışmaya devam eder ve yeniden başlatılabilir. Bkz. [Her İşlemin İhtiyaç Duyduğu](/tr/docs/subscription-licensing-operations) |
-| Lisans yenilemeleri | Ücretsiz planın sınırını aşan makineler için 30 gün sürer |
+| Lisans yenilemeleri | Makine sayısından bağımsız olarak sürer |
 | Barındırılan yedekler | Yenisi alınmaz. Geri yükleme ve indirme 30 gün çalışır, sonra yedekler silinir. Hatırlatmalar e-postayla gelir |
 | Kendi bucket'ınızdaki yedekler | Dosyalar bucket'ta kalır, ancak onları yalnızca açık bir Rediacc hesabı okuyabilir. 2. adımdaki gibi `--from <store-id>` ile indirin |
 | Kapatılan hesap | Sahibi 30 gün boyunca geri yükleyebilir. Sonra hesap ve verileri, yapılandırma depolama dahil, silinir |

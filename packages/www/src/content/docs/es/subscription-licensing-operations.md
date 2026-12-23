@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: es
-sourceHash: "5df87def49a5710e"
+sourceHash: "ac7a6def364a92ab"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -24,6 +24,8 @@ Una licencia de repositorio vincula un repositorio a una máquina y a una suscri
 
 Las firmas, la vinculación a la máquina y la vinculación al repositorio se aplican en todos los niveles. Solo se relajan las ventanas de tiempo en el nivel de operación, así que una licencia caducada nunca puede impedir que un repositorio se ejecute o se apague.
 
+Una máquina por encima del límite del plan no admite trabajo nuevo; lo que se ejecuta continúa. Consulta [Máquinas y clústeres](/es/docs/subscription-licensing-slots).
+
 ## Después de que termine una suscripción
 
 Los repositorios en ejecución siguen funcionando. A todo lo demás se aplican dos reglas:
@@ -39,7 +41,7 @@ La validación ocurre en la máquina, así que los comandos en ejecución no nec
 
 ## Mover una VM
 
-El ID de una máquina se deriva de identificadores de hardware y cambia cuando un proveedor migra una VM. Una licencia se sigue aceptando durante 40 días después de que su ID de máquina deje de coincidir, y la siguiente actualización la vincula al ID nuevo. En un plan ofrecido sin coste a una organización que nunca ha pagado, ese margen es de 72 horas. Los repositorios siguen funcionando sin ningún paso manual, y dentro de esos 40 días la máquina movida cuenta como la misma máquina para el [límite mensual de máquinas distintas](/es/docs/subscription-licensing-slots#different-machines-in-a-month). Comprueba con `rdc machine status <machine> --system --licenses`.
+El ID de una máquina se deriva de identificadores de hardware y cambia cuando un proveedor migra una VM. Una licencia se sigue aceptando durante 40 días después de que su ID de máquina deje de coincidir, y la siguiente actualización la vincula al ID nuevo. En un plan ofrecido sin coste a una organización que nunca ha pagado, ese margen es de 72 horas. Los repositorios siguen funcionando sin ningún paso manual, y dentro de esos 40 días la máquina movida cuenta como la misma máquina en el [número de máquinas](/es/docs/subscription-licensing-slots). Comprueba con `rdc machine status <machine> --system --licenses`.
 
 ## Recuperación de fallos
 

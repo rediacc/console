@@ -34,7 +34,7 @@ def _tail(done: subprocess.CompletedProcess[str]) -> str:
 
 
 def _daemon(ctx: Context) -> dict:
-    return {"token": ctx.token("executor"), "proxy": ctx.value("ONPREM_DAEMON_URL")}
+    return {"token": ctx.token("caller"), "proxy": ctx.value("ONPREM_DAEMON_URL")}
 
 
 def entry_pointer(name: str) -> str:

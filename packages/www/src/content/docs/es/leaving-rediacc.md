@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 7.4
 language: es
-sourceHash: "254c6f2c2b04671c"
+sourceHash: "f0b12abcfdb76417"
 sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
 ---
 
@@ -95,7 +95,7 @@ Los nombres de servicio siguen funcionando entre los contenedores. Después apun
 | Qué | Tras el final |
 |---|---|
 | Aplicaciones en marcha | Siguen funcionando y se pueden reiniciar. Consulta [Qué necesita cada operación](/es/docs/subscription-licensing-operations) |
-| Renovaciones de licencia | Continúan 30 días para las máquinas por encima del límite del plan Gratis |
+| Renovaciones de licencia | Continúan, sea cual sea el número de máquinas |
 | Copias de seguridad alojadas | No se crean nuevas. Se pueden restaurar y descargar durante 30 días y después se eliminan. Llegan recordatorios por correo |
 | Copias en un bucket propio | Los archivos siguen en el bucket, pero solo una cuenta de Rediacc abierta puede leerlos. Descárgalos como en el paso 2, con `--from <store-id>` |
 | Cuenta cerrada | El propietario puede restaurarla durante 30 días. Después se eliminan la cuenta y sus datos, incluido el almacenamiento de configuración |

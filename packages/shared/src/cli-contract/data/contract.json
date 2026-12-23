@@ -1,5 +1,5 @@
 {
-  "version": "4a783bee0f8f11e5",
+  "version": "269c85ea25c919ca",
   "languages": [
     "ar",
     "de",
@@ -12438,6 +12438,210 @@
     {
       "path": [
         "plan",
+        "machines",
+        "extra"
+      ],
+      "pathKey": "plan machines extra",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.extra.description",
+      "label": "Choose which machine counts as the extra one while more machines run than the plan covers. New work waits there. Without a choice, the machines added last count as extra.",
+      "summaryKey": "commands.plan.machines.extra.descriptionShort",
+      "summary": "Choose which machine counts as the extra one",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--off",
+          "long": "off",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.machines.extra.optionOff",
+          "label": "Take the choice back"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.machines.argMachine",
+          "label": "Machine name, its label on the portal, or the first 8 or more characters of its code"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "list"
+      ],
+      "pathKey": "plan machines list",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.list.description",
+      "label": "List the machines of the plan: which are new, covered, over the plan or removed.",
+      "summaryKey": "commands.plan.machines.list.descriptionShort",
+      "summary": "List the machines of your plan",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "remove"
+      ],
+      "pathKey": "plan machines remove",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.remove.description",
+      "label": "Remove a machine from the plan. Its place is free at once and what runs on it keeps running. The machine stays in the settings. An owner or admin can remove any machine; whoever added one can give it back while it is new.",
+      "summaryKey": "commands.plan.machines.remove.descriptionShort",
+      "summary": "Remove a machine from your plan",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.machines.argMachine",
+          "label": "Machine name, its label on the portal, or the first 8 or more characters of its code"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "undo"
+      ],
+      "pathKey": "plan machines undo",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.undo.description",
+      "label": "Undo the removal of a machine. This works for a short time after the removal; the list shows until when.",
+      "summaryKey": "commands.plan.machines.undo.descriptionShort",
+      "summary": "Undo the removal of a machine",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.machines.argMachine",
+          "label": "Machine name, its label on the portal, or the first 8 or more characters of its code"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
         "redeem"
       ],
       "pathKey": "plan redeem",
@@ -23483,7 +23687,7 @@
       "groupDescriptionShortKey": "commands.plan.descriptionShort",
       "groupDescriptionShort": "Show the plan and manage machine and repository licenses",
       "groupDescriptionKey": "commands.plan.description",
-      "groupDescription": "Show the plan, its machine slots and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone."
+      "groupDescription": "Show the plan, its machines and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone."
     },
     {
       "name": "preview",

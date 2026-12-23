@@ -70,9 +70,6 @@ vi.mock('../license-machine.js', () => ({
   readRemoteMachineId: vi.fn().mockResolvedValue('a'.repeat(64)),
   writeRepoLicense: vi.fn(),
 }));
-vi.mock('../client-machine-id.js', () => ({
-  readLocalMachineId: vi.fn().mockResolvedValue('b'.repeat(64)),
-}));
 vi.mock('../../machine/machine-connection.js', () => ({
   sftpConfigForMachine: () => ({}),
   withSharedOrPooledSftp: (sftp: unknown, _cfg: unknown, fn: (s: unknown) => unknown) => fn(sftp),

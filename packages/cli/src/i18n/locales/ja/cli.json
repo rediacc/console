@@ -1181,7 +1181,6 @@
         "renetRsync": "組み込みrsync",
         "renetVersion": "バージョン",
         "sshKey": "SSHキー",
-        "subscriptionMachineSlots": "マシンスロット",
         "subscriptionRepoLicenses": "リポジトリライセンス",
         "subscriptionStatus": "ステータス",
         "subscriptionToken": "トークン",
@@ -1189,7 +1188,9 @@
         "rsync": "rsync",
         "vscode": "Visual Studio Code",
         "remoteSsh": "Remote-SSH 拡張機能",
-        "opensshClient": "OpenSSH クライアント"
+        "opensshClient": "OpenSSH クライアント",
+        "subscriptionMachines": "マシン",
+        "machinesValue": "{{covered}} 台中 {{counted}} 台、新規 {{new}} 台"
       },
       "description": "CLI 環境の診断チェックを実行します: Node.js のバージョン、Rediacc サーバーエージェントのバイナリの有無、設定ファイルの妥当性、SSH キーの状態、ネットワーク接続。合格／不合格の表示付きで構造化されたヘルスレポートを出力します。",
       "descriptionShort": "CLI 環境とサーバーエージェントとの連携を診断",
@@ -1361,7 +1362,6 @@
         "descriptionShort": "クラウドでプロビジョニングしたマシンを破棄し、設定から削除する",
         "completed": "マシン {{name}} が破棄され、設定から削除されました",
         "confirm": "マシン \"{{name}}\" とそのすべてのデータが完全に破棄されます。続行しますか？",
-        "deactivateFailed": "{{name}} のアカウント上のアクティベーション枠を解放できませんでした: {{reason}}。枠は、そのマシンで最後にライセンスが発行または更新されてから {{slotHoldHours}} 時間後に自動で空きます。",
         "description": "クラウドでプロビジョニングされたマシンを破棄し、設定から削除する",
         "destroyFailed": "{{name}} のインフラ破棄に失敗しました: {{error}}。設定の削除を続行します (--force)。",
         "destroying": "{{name}} を破棄中...",
@@ -1595,7 +1595,11 @@
         "placementConflictNext": "これらのリポジトリを先に移動または削除するか、削除を強制してください。",
         "strategiesBound": "マシン \"{{name}}\" は削除できません。バックアップ戦略のバインド {{count}} 件がまだこのマシンを参照しています: {{strategies}}。",
         "strategiesBoundNext": "先に戦略のバインドを解除するか、強制的に削除してください。",
-        "success": "マシン \"{{name}}\" を削除しました"
+        "success": "マシン \"{{name}}\" を削除しました",
+        "placeNote": "プランの枠はすぐに空き、その上で動いているものは動き続けます。{{days}} 日後もまだ使用中の場合は自動的に戻り、再び台数に数えられます。{{hours}} 時間以内なら取り消せます。",
+        "placeFreed": "{{name}} はプランの台数に数えられなくなりました。{{undo}} まで取り消せます: {{command}}",
+        "placeNeedsAdmin": "{{name}} はまだプランの台数に数えられています。プランから削除できるのは所有者または管理者だけです: {{url}}",
+        "placeKept": "{{name}} はまだプランの台数に数えられています ({{reason}})。こちらで削除してください: {{url}}"
       },
       "restartServices": {
         "completed": "'{{machine}}' の renet デーモンはインストール済みのバイナリで動作しています。",
@@ -1627,7 +1631,11 @@
         "failed": "マシン \"{{machine}}\" のセットアップに失敗しました: {{error}}",
         "noConvergeOption": "古いランタイム構成のリポジトリデーモンを再起動しない（REDIACC_SKIP_RUNTIME_CONVERGE=1 と同じ）",
         "starting": "マシン \"{{machine}}\" をセットアップ中...",
-        "offlineOption": "エアギャップ環境向けセットアップ: パッケージマネージャーを呼び出しません。マシンに docker、その compose プラグイン、必須ツールが揃っている必要があります"
+        "offlineOption": "エアギャップ環境向けセットアップ: パッケージマネージャーを呼び出しません。マシンに docker、その compose プラグイン、必須ツールが揃っている必要があります",
+        "contactNotice": "このマシンは、ライセンスの取得と更新のために {{server}} に接続します。マシンコード、CPU の数、アプリの ID を、約 30 日ごと、コピーの場合は 7 日ごとに送信します。稼働中のアプリにこの接続は必要ありません。詳細: {{url}}。",
+        "contactQuestion": "続行しますか?",
+        "contactNeedsYes": "何も変更されていません。確認なしで続行するには --yes を付けてください。",
+        "contactDeclined": "マシンには何も変更されていません。"
       },
       "status": {
         "ambiguous": "複数のマシンが登録されています（{{machines}}）。表示するマシンを指定してください",
@@ -3234,10 +3242,10 @@
     "subscription": {
       "activation": {
         "status": {
-          "activations": "  アクティベーション: {{active}}/{{max}}",
-          "active": "  アクティベーション: 有効（最終確認: {{lastSeenAt}}）",
-          "header": "\nマシンのアクティベーション（{{machineName}}）",
-          "inactive": "  アクティベーション: マシンは現在アカウント状態でアクティブではありません",
+          "activations": "  プランのマシン: {{max}} 台中 {{active}} 台",
+          "active": "  プランの対象 (最終確認 {{lastSeenAt}})",
+          "header": "\nマシン ({{machineName}})",
+          "inactive": "  プランの対象外",
           "machineId": "  マシン ID: {{machineId}}",
           "unavailable": "  アクティベーション: アカウント状態を照会できませんでした"
         }
@@ -3600,8 +3608,7 @@
         "tokenConflict": "--token と --token-env は同時に指定できません。",
         "tokenOnArgv": "API トークンはコマンドラインで渡せません（シェルの履歴やプロセス一覧に残るため）。`--token -` を使ってトークンを stdin から渡すか、`--token-env <var>` を使ってください。",
         "expired": "認証がタイムアウトしました。もう一度お試しください。",
-        "machines": "マシン: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} 台のマシンがマシン上限を超えています。新しいサーバー、コピー、移動、復元は、スロットが空くかライセンスが追加されるまで待機します。",
+        "machines": "マシン: {{covered}} 台中 {{counted}} 台、新規 {{new}} 台",
         "noSession": "アカウントサーバーがブラウザなしのサインインのセッションを返しませんでした。",
         "noSubscription": "CLI トークンを発行できるサブスクリプションがアカウントにありません。",
         "orgChosen": "このアカウントには複数の組織があります。有効なサブスクリプションを持つ最初の組織「{{org}}」を使用します。",
@@ -3660,18 +3667,15 @@
         "business": "Business",
         "enterprise": "Enterprise"
       },
-      "description": "プラン、マシンのスロット、リポジトリのライセンスを表示し、refresh でライセンスを再発行し、不要になったリポジトリのライセンスを破棄します。",
+      "description": "プラン、そのマシン、リポジトリのライセンスを表示し、refresh でライセンスを再発行し、なくなったリポジトリのライセンスを廃止します。",
       "status": {
         "description": "サブスクリプションと、マシンのライセンス状態を表示する",
         "descriptionShort": "サブスクリプションと、マシンのライセンス状態を表示する",
         "issuanceLimitReached": "現在の UTC 暦月のリポジトリライセンス発行上限に達しました。",
         "issuanceUsageHigh80": "月間リポジトリライセンス発行数が現在の UTC 上限の 80% を超えています。",
         "issuanceUsageHigh95": "月間リポジトリライセンス発行数が現在の UTC 上限の 95% を超えています。",
-        "overLimitSummary": "  {{count}} 台のマシンがマシン上限を超えています。ライセンスの更新とバックアップは続きますが、スロットが空くかライセンスが追加されるまで、新しいサーバー、コピー、移動、復元は拒否されます。",
         "parseFailed": "  ライセンスファイルを解析できませんでした",
         "remote": "\nリモートサブスクリプション:",
-        "remoteMachineActivations": "  マシンアクティベーション: {{active}}/{{max}}",
-        "remoteMonthlyMachines": "  今月の異なるマシン数 (UTC): {{used}}/{{max}}",
         "remotePlan": "  プラン: {{plan}}",
         "remoteRepoLicenseIssuances": "  フローティングライセンス要求: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  リポジトリライセンス: 追跡 {{totalTrackedRepos}}、有効 {{validCount}}、更新推奨 {{refreshRecommendedCount}}、完全失効 {{hardExpiredCount}}",
@@ -3695,12 +3699,12 @@
         "noLiveLicences": "  この構成のリポジトリには、まだライセンスがありません。",
         "optionAll": "削除済みのリポジトリと、この構成にないリポジトリのライセンスも表示します",
         "othersHeader": "  削除済みと不明のライセンス:",
-        "overLimitCell": "上限超過",
         "refreshHint": "更新するには: rdc plan refresh",
         "retireHint": "返却対象の完全に失効したものを一覧表示: rdc plan retire --expired (--apply で返却)",
         "whereAbsent": "この構成にはありません",
         "whereDeleted": "削除済み",
-        "whereGone": "{{machine}} 上にない"
+        "whereGone": "{{machine}} 上にない",
+        "machines": "  マシン: {{covered}} 台中 {{counted}} 台、新規 {{new}} 台"
       },
       "refresh": {
         "description": "アカウントサーバーからライセンスを更新する",
@@ -3811,6 +3815,37 @@
         "description": "組織のオーナーがプラン、フローティングライセンス、期間を選ぶポータルのサブスクリプションページを開きます。プランはすぐに有効になり、続いて銀行振込でお支払いいただく請求書が発行されます。",
         "optionNoOpen": "ブラウザを開かずにリンクを表示する",
         "message": "{{url}} でアップグレードできます。プランはすぐに有効になり、請求書は後から届き、支払期限は14日後です。"
+      },
+      "machines": {
+        "descriptionShort": "プランの対象マシンを表示、変更する",
+        "description": "プランの対象マシンを表示し、マシンの削除、削除の取り消し、超過分とするマシンの選択を行います。",
+        "argMachine": "マシン名、ポータルでのラベル、またはコードの先頭 8 文字以上",
+        "colCode": "コード",
+        "notFound": "プランに \"{{machine}}\" というマシンはありません。一覧: rdc plan machines list",
+        "ambiguous": "\"{{machine}}\" は複数のマシンに一致します。次の一覧にあるコードをより長く指定してください: rdc plan machines list",
+        "removeConfirm": "{{name}} をプランから削除しますか?",
+        "stateNew": "{{until}} まで新規",
+        "stateCovered": "対象",
+        "stateExtra": "{{since}} からプラン超過",
+        "stateRemoved": "{{removed}} に削除、{{from}} から復帰可能",
+        "stateLapsed": "{{since}} から未使用",
+        "list": {
+          "descriptionShort": "プランのマシンを一覧表示する",
+          "description": "プランのマシンを一覧表示します。新規、対象、プラン超過、削除済みの別が分かります。"
+        },
+        "remove": {
+          "descriptionShort": "マシンをプランから削除する",
+          "description": "マシンをプランから削除します。枠はすぐに空き、その上で動いているものは動き続けます。マシンは設定に残ります。所有者または管理者はどのマシンも削除でき、マシンを追加した人は新規の間だけ返却できます。"
+        },
+        "undo": {
+          "descriptionShort": "マシンの削除を取り消す",
+          "description": "マシンの削除を取り消します。取り消せるのは削除後の短い間だけで、期限は一覧に表示されます。"
+        },
+        "extra": {
+          "descriptionShort": "超過分とするマシンを選ぶ",
+          "description": "プランの対象より多くのマシンを使っている間、どのマシンを超過分とするかを選びます。新しい作業はそこで待機します。選ばない場合は、最後に追加したマシンが超過分になります。",
+          "optionOff": "選択を取り消す"
+        }
       }
     },
     "notices": {
@@ -4315,11 +4350,9 @@
     "invalidKey": "無効なキーです。有効なキー: {{keys}}",
     "invalidOutputFormat": "出力形式 \"{{value}}\" は無効です。使用できる値: {{allowed}}",
     "license": {
-      "machineSlotLimit": "この配置にはあと {{needed}} 個のマシンスロットが必要ですが、サブスクリプションの空きは {{free}} 個です（{{max}} 個中 {{active}} 個使用中）。スロットは、そのマシンで最後にライセンスが発行または更新されてから{{slotHoldHours}}時間後に自動的に解放されるか、マシンが削除されると即座に解放されます。ライセンスを追加するかプランをアップグレードするか、Enterprise またはパートナーのマシン上限について営業にご相談ください。",
-      "nothingProvisioned": "何もプロビジョニングされませんでした: リポジトリは作成されていません。",
       "backupStoreMismatch": "拒否されました: {{machine}} 上のリポジトリ \"{{repo}}\" のライセンスは {{installed}} が発行したものです。このバックアップコマンドはそのアカウントのバックアップストアを使うことになり、構成 \"{{config}}\" のアカウントサーバー {{expected}} のストアは使いません。アカウントサーバーが {{installed}} の構成で実行してください。",
       "backupStoreUnreadable": "拒否されました: {{machine}} 上のリポジトリ \"{{repo}}\" にインストールされているライセンスを読み取れなかったため、このバックアップコマンドがどのアカウントのバックアップストアを使うのか判断できません。{{machine}} でパスワードなしの sudo が使えることを確認してから、再試行してください。",
-      "partialPlacement": "配置は途中で停止しました: {{placed}} 台のマシンが完了し（{{placedNames}}）、{{remaining}} 台は開始されませんでした（{{remainingNames}}）。ロールバックは行われていないため、完了したマシンはそのリポジトリとスロットを保持します。スロットを解放するか上限を引き上げてから、再実行してください: {{command}}",
+      "partialPlacement": "配置が途中で止まりました。完了したマシンは {{placed}} 台 ({{placedNames}})、未開始は {{remaining}} 台 ({{remainingNames}}) です。巻き戻しは行っていないため、完了したマシンのリポジトリはそのまま残ります。上記の原因を解消してから再実行してください: {{command}}",
       "preflightTokenNotReady": "サブスクリプショントークンの準備ができていません。実行してください: rdc auth login。{{machine}} へのデプロイはスキップされました。",
       "recoveryFailedNoKnownRepos": "{{machine}} でリポジトリが見つかりましたが、ローカル設定で追跡されているものはありません。追跡中のリポジトリを確認するには `rdc repo list` を実行してから再試行してください。",
       "foreignOriginSkipped": "スキップしました: 発行元は {{licenseOrigin}} で、この設定のアカウントサーバー {{configOrigin}} ではありません (--adopt-origin で移行できます)",
@@ -4329,7 +4362,11 @@
       "orgMismatchGuidance": "このリポジトリを最初にライセンスした組織を使ってください。その組織からの移管を含む有料ライセンスがあれば、リポジトリは有料組織へ移ります。その後、次を実行します: rdc plan refresh",
       "clockRollback": "マシンの時計が、ライセンスを最後に確認した時刻より前になっているため、ライセンスは拒否されました。時計を直してください (NTP を確認)。その後、次を実行します: rdc plan refresh",
       "clockRollbackGuidance": "マシンの時計を直してください (NTP を確認)。その後、次を実行します: rdc plan refresh",
-      "freeGraceShort": "{{machine}} の無料ライセンスは {{hours}} 時間を超えて通信できていません。これは、一度も支払っていない無料組織の猶予期間です。次を実行します: rdc plan refresh -m {{machine}}"
+      "freeGraceShort": "{{machine}} の無料ライセンスは {{hours}} 時間を超えて通信できていません。これは、一度も支払っていない無料組織の猶予期間です。次を実行します: rdc plan refresh -m {{machine}}",
+      "newMachinesReached": "新しいマシンはすでに {{count}} 台あり、プランで同時に許可される上限です。1 台を削除するか、最も古いマシンが {{days}} 日を迎える {{from}} までお待ちください。注文により台数を増やせます: {{url}}。ご自身のデータの復元はここでも可能です。何も作成されていません。",
+      "machineOverPlan": "{{name}} はプランの範囲を超えています。稼働中のマシンは {{counted}} 台、プランの対象は {{covered}} 台です。新しい作業はここでは待機します。マシンを削除するか、超過分として別のマシンを選ぶか、ライセンスを追加してください: {{url}}。稼働中のものはすべて動き続けます。",
+      "accountOverPlan": "{{from}} から、すべてのマシンで新しい作業が待機しています。稼働中のマシンは {{counted}} 台、プランの対象は {{covered}} 台です。マシンを削除するか、ライセンスを追加してください: {{url}}。稼働中のものはすべて動き続け、ご自身のデータの復元も可能です。",
+      "machineRemoved": "{{name}} は {{removed}} に削除されました。所有者または管理者は {{undo}} まで取り消せます。それ以外の場合は {{from}} から再び追加できます。"
     },
     "freeLicense": {
       "offerPrompt": "このコマンドにはライセンスが必要ですが、ログインしていません。ログインしますか、それとも無料ライセンスで続けますか？",
@@ -4411,7 +4448,7 @@
       "noPrivateKey": "チーム '{{team}}' に SSH 秘密鍵が設定されていません"
     },
     "subscription": {
-      "activationFailed": "マシンの有効化に失敗しました。サブスクリプションがアクティブで、マシンスロットが利用可能であることを確認してください。",
+      "activationFailed": "ライセンスを発行できませんでした。サブスクリプションが有効か確認してください。",
       "notLoggedIn": "ログインしていません。手動で操作する場合は `rdc auth login` を実行してください。自動化では `rdc auth login --token -`（トークンは stdin から）を実行するか、`REDIACC_TOKEN` を設定してください。",
       "tokenRequired": "サブスクリプショントークンが必要です。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc auth login` を実行してください。",
       "tokenWarning": "サブスクリプショントークンが見つかりません。ライセンスが必要なコマンド (repo create、repo fork) は失敗します。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc auth login` を実行してください。",
@@ -4439,8 +4476,6 @@
       "boundElsewhereTransferHint": "アカウントポータルで移管をリクエストしてください。現在の所有者が承認すると、リポジトリはこの組織に属します。",
       "lineageMismatchHint": "フォークのライセンスは、フォーク元のリポジトリを保有する組織が発行します。その組織でフォークのライセンスを取得するか、この組織で新しいリポジトリを作成してください。",
       "freeLimitsSuspendedHint": "Rediacc がアカウントを審査している間、この組織の無料枠は一時停止されています。稼働中のシステムは引き続き動作します。サポートに連絡するか、ポータルのサブスクリプションページで有料プランを選択してください。",
-      "renewalOverMachineLimitHint": "無料で提供されるプランでは、有料プラン終了後の {{softLandingDays}} 日間を除き、マシン上限の範囲内でのみライセンスが更新されます。使わなくなったマシンを削除するか、使われていないスロットが最後のライセンス操作から {{slotHoldHours}} 時間後に空くのを待つか、ポータルのサブスクリプションページで有料プランを選択してください。",
-      "monthlyMachineLimit": "このライセンスは今月（UTC の暦月）すでに {{used}} 台の異なるマシンをカバーしており、これがカバーできる上限（{{max}}）です。今月まだカウントされていないマシンへのライセンス付与は拒否されます。更新、バックアップ、カウント済みのマシンでの作業は続行されます。カウントは毎月 1 日（UTC）にリセットされます。ポータルのサブスクリプションページでライセンスを追加することもできます: {{url}}",
       "licenseSupersededHint": "このリポジトリの新しいライセンスが別のマシンに発行されたため、このコピーは更新されなくなりました。リポジトリをここで動かす場合は、CLI からこのマシンでライセンスを再発行してください。"
     },
     "sync": {
@@ -4910,8 +4945,9 @@
     "licenseSignatureRefreshFailed": "renet更新後、{{count}}個のリポジトリライセンスの署名が無効です。実行してください: rdc plan refresh -m <machine>",
     "licenseIdentityRefreshFailed": "{{machine}} での操作は成功しましたが、その後のライセンス ID の更新に失敗しました: {{reason}}。修復するには次を実行してください: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}} 上の {{repo}} のライセンスは変更していません。発行元は {{licenseOrigin}} ですが、この設定のアカウントサーバーは {{configOrigin}} です。ここで上書きすると更新の連鎖が壊れます。このマシンのライセンスを {{configOrigin}} に移すには、次を実行してください: rdc plan refresh -m {{machine}} --adopt-origin",
-    "machinesOverLimitNotice": "プランのマシン上限を超えています: {{max}} 台中 {{active}} 台のマシンがアクティブです。稼働中のサーバーとそのバックアップには影響しません。スロットが空く（マシンの最後のアクティビティから {{slotHoldHours}} 時間後）か、ライセンスを追加するまで、新しいサーバー、コピー、移動、復元は拒否されます: {{url}}",
-    "secretNameSkipped": "シークレット {{name}} は環境変数名として無効なため、このシークレットなしでセッションを開始します。"
+    "secretNameSkipped": "シークレット {{name}} は環境変数名として無効なため、このシークレットなしでセッションを開始します。",
+    "machinesOverPlan": "稼働中のマシンは {{counted}} 台、プランの対象は {{covered}} 台です。稼働中のものはすべて動き続けます。新しい作業は超過分のマシンで待機します。マシンを削除するか、ライセンスを追加してください: {{url}}",
+    "machinesOverPlanFrom": "稼働中のマシンは {{counted}} 台、プランの対象は {{covered}} 台です。稼働中のものはすべて動き続けます。新しい作業は超過分のマシンで待機し、{{from}} からはすべてのマシンで待機します。マシンを削除するか、ライセンスを追加してください: {{url}}"
   },
   "stack": {
     "proposeNone": "{{repo}} の実行中のコンテナで裏付けられるスタックラベルはありません。",

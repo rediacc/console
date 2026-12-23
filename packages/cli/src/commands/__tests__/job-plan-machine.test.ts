@@ -48,6 +48,10 @@ vi.mock('../../services/core/request-context.js', async (orig) => ({
   writeStdout: vi.fn(),
   writeStderr: vi.fn(),
 }));
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     // m1 is registered with a datastore for every test in this file: machine health reads it into the list-all args

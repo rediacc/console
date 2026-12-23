@@ -2,6 +2,8 @@ import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
+import { confirmLicenseContact } from '../../services/account/license-contact.js';
+import { removalNote, removeMachineAndPlace } from '../../services/account/licensed-machines.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { setExitCode } from '../../services/core/request-context.js';
@@ -290,13 +292,15 @@ function registerRemove(machine: Command): void {
           await guardMachineRemoval(name, options.force, options.archiveRepos === true);
           if (!options.yes) {
             const { askConfirm } = await import('../../utils/prompt.js');
-            const confirmed = await askConfirm(t('commands.machine.remove.confirm', { name }));
+            const confirmed = await askConfirm(
+              `${t('commands.machine.remove.confirm', { name })} ${removalNote()}`
+            );
             if (!confirmed) {
               outputService.info(t('status.cancelled'));
               return;
             }
           }
-          await configService.removeMachine(name);
+          await removeMachineAndPlace(name);
           outputService.success(t('commands.machine.remove.success', { name }));
           if (options.archiveRepos === true) {
             await settleMachineRepos(name, repoKeys, true);
@@ -465,6 +469,7 @@ function registerSetup(machine: Command): void {
       try {
         const localConfig = await configService.getLocalConfig();
         const machineObj = await configService.getLocalMachine(name);
+        await confirmLicenseContact();
         const sshPrivateKey =
           localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
 

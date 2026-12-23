@@ -80,10 +80,10 @@ describe('the line under a plan button', () => {
       notes.note(plan, size(counts)).split('\n');
     expect(at('professional', { machines: 50 })).toEqual([
       '5 licenses, billed yearly',
-      'Covers up to 25 machines a month. Your size: 50.',
+      'Covers up to 25 machines. Your size: 50.',
     ]);
     expect(at('business', { machines: 500 })[1]).toBe(
-      'Covers up to 195 machines a month. Your size: over 195.'
+      'Covers up to 195 machines. Your size: over 195.'
     );
     expect(at('professional', { people: 500 })[1]).toBe(
       'Users included: 25. Your size: 500 or more.'
@@ -93,7 +93,7 @@ describe('the line under a plan button', () => {
     );
     expect(at('community', { machines: 5 })).toEqual([
       'Opens sign-up',
-      'Covers up to 3 machines a month. Your size: 5.',
+      'Covers up to 2 machines. Your size: 5.',
     ]);
     expect(at('free', { size: 5 })[1]).toBe('Holds apps up to 3 GB. Your size: 5 GB.');
     expect(at('free', { machines: 50 })).toEqual(['Opens the installation guide']);

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: ko
-sourceHash: "d06447a562a9bdfe"
+sourceHash: "0493f23c2d21f8f0"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,7 +34,9 @@ sudo renet license renew
 | 구독이 만료되었거나, 정지되었거나, 유예 기간을 넘겼습니다 | 결제를 처리하세요. 구독이 다시 활성화되면 갱신이 재개됩니다 |
 | 위임 인증서가 만료되었거나 폐기되었습니다 | 온프레미스 서버에서 인증서를 갱신하세요 |
 | 머신이 더 이상 일치하지 않고 40일 유예가 지났습니다 | 현재 머신에서 다시 발급하세요 |
-| 무료로 제공되는 플랜에서 갱신 때문에 조직이 머신 한도를 넘게 되고, 유료 플랜이 끝난 뒤 30일이 지났습니다(`RENEWAL_OVER_MACHINE_LIMIT`) | 더 이상 쓰지 않는 머신을 제거하거나, 유휴 슬롯이 마지막 활동 후 5시간 뒤에 비기를 기다리거나, 유료 플랜을 선택하세요. 유료 플랜에서는 이 갱신이 거부되지 않습니다 |
+| 머신이 계정에서 제거된 지 7일이 지나지 않음 | 24시간 안에 제거를 되돌리거나 기다리세요. 7일째부터 다시 갱신되고 그때 계산됩니다 |
+
+머신 수 때문에 갱신이 거부되는 일은 없습니다.
 
 거부된 갱신은 설치된 라이선스를 건드리지 않으며, 머신은 그 라이선스가 완전히 만료될 때까지 계속 그것으로 동작합니다.
 
@@ -51,5 +53,5 @@ rdc machine status <machine> --licenses
 ## 관련 문서
 
 - [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)
-- [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)
+- [머신과 클러스터](/en/docs/subscription-licensing-slots)
 - [라이선스 체인과 위임](/en/docs/license-chain)

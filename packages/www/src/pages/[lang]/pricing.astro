@@ -16,13 +16,12 @@ import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
 import PricingWithoutRediacc from '../../components/pricing/PricingWithoutRediacc.astro';
 import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
 import {
-  MACHINE_AUTO_RELEASE_HOURS,
   MACHINE_ID_GRACE_PERIOD_DAYS,
 } from '@rediacc/shared/subscription/constants';
 import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
-import { MONTHLY_RULE, monthlyRuleStart, SERVICE_TERMS } from '../../components/pricing/plan-table';
-import { factFor } from '../../components/pricing/plan-table-facts';
+import LicenseContactNote from '../../components/pricing/LicenseContactNote.astro';
+import { MACHINE_RULE, machineRuleParams } from '../../components/pricing/plan-table';
 import { formattersFor } from '../../components/pricing/plan-table-render';
 import { planUpgradeHref } from '../../components/pricing/plan-upgrade';
 import { isComparisonShown } from '../../data/market/restrictions';
@@ -52,35 +51,25 @@ const heroStart = t(`${ns}.hero.start`);
 const faqRaw = to(`${ns}.faq.items`) as
   | Array<{ id?: string; question: string; answer: string; linkLabel?: string }>
   | undefined;
-// The figures the answers name, from the constants: the monthly rule and its start, the free plans' monthly counts (the
-// table's own cells), the soft landing, the machine-id grace of a moved machine (renet's, by way of LICENSE_RULE_VALUES:
-// 40 days, 72 hours on a never-paid free plan), Professional's prices and Enterprise's first license count. The licenses
-// answer's example: 12 machines, and the licenses new work on 12 different machines in one month needs.
+// The figures the answers name, from the constants: the machine rule, the machine-id grace of a moved machine (renet's,
+// by way of LICENSE_RULE_VALUES: 40 days, 72 hours on a never-paid free plan), Professional's prices and Enterprise's
+// first license count. The machine answer's example: 12 machines and the licenses that cover them.
 const EXAMPLE_MACHINES = 12;
-const monthlyCount = (column: 'community' | 'professionalFree') => {
-  const fact = factFor('monthlyMachines', column);
-  return fact.kind === 'count' ? fact.n : 0;
-};
 const professional = allPlans.find((p) => p.id === 'professional');
 const enterprisePrice = fmt.money(allPlans.find((p) => p.id === 'enterprise')?.annual ?? 0);
 const faqParams = {
   enterprisePrice,
   percent: annualSavingsPercent(allPlans),
-  hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS),
-  date: fmt.date(monthlyRuleStart()),
-  perLicense: fmt.number(MONTHLY_RULE.perLicense),
-  perSlot: fmt.number(MONTHLY_RULE.perSlot),
-  freeMonthly: fmt.number(monthlyCount('community')),
-  freeProMonthly: fmt.number(monthlyCount('professionalFree')),
-  softDays: fmt.number(SERVICE_TERMS.lapse.softLandingDays),
+  ...machineRuleParams(fmt.number),
   graceDays: fmt.number(MACHINE_ID_GRACE_PERIOD_DAYS),
   freeGraceHours: fmt.number(LICENSE_RULE_VALUES.freeMachineIdGraceHours),
   exampleMachines: fmt.number(EXAMPLE_MACHINES),
-  exampleLicenses: fmt.number(Math.ceil(EXAMPLE_MACHINES / MONTHLY_RULE.perLicense)),
+  exampleLicenses: fmt.number(Math.ceil(EXAMPLE_MACHINES / MACHINE_RULE.perLicense)),
   zero: fmt.money(0),
   proMonthly: fmt.money(professional?.monthly ?? 0),
   proAnnual: fmt.money(professional?.annual ?? 0),
   enterpriseFrom: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min),
+  enterpriseMachines: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.machines?.min ?? 0),
 };
 const FAQ_LINKS: Record<string, string> = { cancel: '#stop-paying', machines: '#machines-at-work' };
 const faqItems = faqRaw?.map((item, i) => {
@@ -159,10 +148,11 @@ const faqSchema = faqItems ? {
 
         <p class="all-plans-strip">{t(`${ns}.table.allPlansInclude`)}</p>
         <p class="pricing-tax-note">{t(`${ns}.ui.taxDisclaimer`)}</p>
+        <LicenseContactNote lang={lang} />
       </div>
     </section>
 
-    <!-- How machines are counted, directly under the table: machines at work, not machines owned (#machines-at-work,
+    <!-- How machines are counted, directly under the table: the machines a license covers (#machines-at-work,
          linked from the machines slider and the trust line) -->
     <PricingMachinesBand lang={lang} />
 

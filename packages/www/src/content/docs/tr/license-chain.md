@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "d7b52786d30bb780"
+sourceHash: "e9354eecfbdf3bc5"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Yalnızca tam düzeyde doğrulayan işlemler kayıtlı zincir durumunu okur veya
 
 ## Bir lisans nasıl düzenlenir ve yenilenir
 
-İş istasyonu kimliği doğrulanmışken bir lisans ister ve sunucu onu bir sonraki sıra numarasıyla imzalar. Yenileme, hesap kimlik bilgisi tutmayan makineden çalışır: kurulu lisansın kendisi hak sahipliğinin kanıtıdır. Yenileme depo kimliğini korur ve yeni geçerlilik pencereleri alır. Ücretli bir planda makine sınırının aşılması nedeniyle asla başarısız olmaz; yeni bir düzenleme olur. Ücretsiz sağlanan bir planda sınırı aşan bir yenileme reddedilir, ancak ücretli bir planın bitişini izleyen 30 gün içinde reddedilmez. Bkz. [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal).
+İş istasyonu kimliği doğrulanmışken bir lisans ister ve sunucu onu bir sonraki sıra numarasıyla imzalar. Yenileme, hesap kimlik bilgisi tutmayan makineden çalışır: kurulu lisansın kendisi hak sahipliğinin kanıtıdır. Yenileme depo kimliğini korur ve yeni geçerlilik pencereleri alır. Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez. Bkz. [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal).
 
 Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokunmaz.
 
@@ -48,7 +48,6 @@ Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokun
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Ekli yetki devri sertifikası başarısız oldu, süresi doldu veya iptal edildi |
 | `LICENSE_IDENTITY_MISMATCH` | Makine lisanslı olan değil ve 40 günlük ek süre geçti |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | Abonelik ilgi gerektiriyor |
-| `RENEWAL_OVER_MACHINE_LIMIT` | Ücretsiz sağlanan bir planda yenileme makine sınırını aşacak ve ücretli bir planın bitişini izleyen 30 gün geçmiş |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Depo farklı bir aboneliğe ait |
 | `LICENSE_RENEWAL_FAILED` | Diğer her başarısızlık |
 

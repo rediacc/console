@@ -10,7 +10,7 @@
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { Command } from 'commander';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ProxyClient } from '../proxy-client.js';
 import { ProxyStreamTruncatedError, ProxyVersionMismatchError } from '../proxy-client-support.js';
 import {
@@ -21,6 +21,12 @@ import {
   proxyUrlFor,
   withoutCapturedOutput,
 } from '../proxy-command.js';
+
+// Run by a person: the request then carries nothing about an agent.
+vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isAgentEnvironment: () => false,
+}));
 
 /**
  * Parse argv with a throwaway Commander tree and hand back the action command.

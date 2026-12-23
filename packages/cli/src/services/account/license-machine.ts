@@ -7,9 +7,8 @@
 
 import { DEFAULTS } from '@rediacc/shared/config';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
-import { isValidPublicKeyId, type SignedRepoLicense } from '@rediacc/shared/subscription';
+import { isValidPublicKeyId } from '@rediacc/shared/subscription';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import type { MachineConfig } from '../../types/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { outputService } from '../core/output.js';
 import { getExecutor } from '../executor/executor-factory.js';
@@ -182,21 +181,6 @@ export async function scanRemoteLicenseStatuses(
   return Array.isArray(parsed) ? (parsed as RuntimeRepoLicenseStatus[]) : [];
 }
 
-/**
- * The cluster this machine belongs to, for the informational `clusterId` that
- * rides every issuance and renewal. It exists so support and analytics can see
- * cluster context; it carries no enforcement semantics.
- *
- * KNOWN LIMITATION: the design names the cluster CA fingerprint as the value,
- * but no CLI surface exposes that fingerprint yet, so this sends the cluster
- * NAME from the config. Names are unique within a config and stable in
- * practice, which is enough for the telemetry this field is for; swapping in
- * the fingerprint is a one-line change here once it has a reader.
- */
-export function clusterIdFor(machine: MachineConfig): string | undefined {
-  return machine.cluster?.cluster;
-}
-
 export async function writeRepoLicense(
   machineName: string,
   repositoryGuid: string,
@@ -236,47 +220,4 @@ export async function scanRemoteRepoLicenses(
   const output = await runLicenseJob(machineName, 'license-scan', { datastore });
   const parsed = JSON.parse(output) as RemoteRepoLicenseScanEntry[];
   return Array.isArray(parsed) ? parsed : [];
-}
-
-/** One entry of the flagged scan, of which the callers read the repository, its datastore and the signed licence. */
-export interface HeldLicenseEntry {
-  repositoryGuid: string;
-  datastoreId?: string;
-  currentLicense?: SignedRepoLicense;
-}
-
-/**
- * The signed licences installed on the machine, which the batch request forwards as proof that this machine held them,
- * so a due licence renews as a renewal rather than counting as a new machine (operator ruling 2026-12-21).
- *
- * A signed licence is a bearer credential, so this is the one machine read here that is not a job: the machine journals
- * a job's output, `rdc job logs` prints it and a served command returns it. It runs over the connection the caller
- * holds, as root like `machine-id`, and its answer goes into the request and nowhere else. A failure is reported with
- * its exit code alone, because the text of a failed read can hold what was read.
- */
-export async function readHeldLicenses(
-  sftp: SFTPClient,
-  datastore: string,
-  remoteRenetPath?: string
-): Promise<HeldLicenseEntry[]> {
-  const renetPath = remoteRenetPath ?? DEFAULTS.CONTEXT.RENET_BINARY;
-  const command =
-    `sudo -n ${shellQuote(renetPath)} repository license-scan --datastore ${shellQuote(datastore)} ` +
-    '--all-datastores --with-license --output json';
-  const output = await sftp.exec(command).catch((error: unknown) => {
-    const exit = /^Command exited with code \d+/.exec(error instanceof Error ? error.message : '');
-    const cause = exit ? exit[0] : 'the command did not run';
-    throw new Error(`Failed to read the installed licences: ${cause}`);
-  });
-  // A JSON parse error quotes the text it failed on, so the thrown message is this function's own.
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(output);
-  } catch {
-    parsed = undefined;
-  }
-  if (!Array.isArray(parsed)) {
-    throw new Error('Failed to read the installed licences: the answer is not a JSON array');
-  }
-  return parsed as HeldLicenseEntry[];
 }

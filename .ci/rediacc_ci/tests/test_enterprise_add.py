@@ -8,6 +8,7 @@ import importlib
 import io
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -1506,7 +1507,8 @@ def test_control_row_registers_the_scope_the_signer_reads_and_bootstrap_sends_it
     _account_actions(fake)["bootstrap"](ctx)
     sent = fake.calls[0][2]
     assert sent["subscriptionId"] == rows[0]["subscription_id"]
-    assert sent["maxActivations"] == rows[0]["max_machines"] == 50
+    assert sent["orderMachines"] == rows[0]["max_machines"] == 50
+    assert sent["maxActivations"] == 10
     assert sent["maxRepositorySizeGb"] == rows[0]["max_storage_gb"]
     assert sent["maxActivations"] != 1
 
@@ -1518,8 +1520,17 @@ def test_bootstrap_sends_the_limits_a_changed_scope_row_holds():
     world.query(ctx.plan.database, "UPDATE scope SET max_machines = 7, max_storage_gb = 30", [])
     fake = FakeAccount(201)
     _account_actions(fake)["bootstrap"](ctx)
-    assert fake.calls[0][2]["maxActivations"] == 7
+    assert fake.calls[0][2]["orderMachines"] == 7
+    # Seven machines take two licenses; the machines stay seven.
+    assert fake.calls[0][2]["maxActivations"] == 2
     assert fake.calls[0][2]["maxRepositorySizeGb"] == 30
+
+
+def test_the_machines_per_license_are_those_of_the_product():
+    source = (paths.repo_root() / "packages/shared/src/subscription/constants.ts").read_text()
+    found = re.search(r"export const MACHINES_PER_LICENSE = (\d+);", source)
+    assert found is not None
+    assert int(found.group(1)) == onboarding.MACHINES_PER_LICENSE
 
 
 def test_bootstrap_without_a_scope_row_refuses_before_calling_the_worker():
@@ -1543,6 +1554,7 @@ def test_live_bootstrap_creates_through_the_account_route():
         "storageGb",
         "subscriptionId",
         "maxActivations",
+        "orderMachines",
         "maxRepositorySizeGb",
     }
     assert detail == "created"
@@ -1938,7 +1950,7 @@ def test_given_limits_reach_the_scope_row_and_the_bootstrap_body():
     assert (rows[0]["max_machines"], rows[0]["max_storage_gb"]) == (9, 77)
     fake = FakeAccount(201)
     _account_actions(fake)["bootstrap"](ctx)
-    assert fake.calls[0][2]["maxActivations"] == 9
+    assert fake.calls[0][2]["orderMachines"] == 9
     assert fake.calls[0][2]["maxRepositorySizeGb"] == 77
 
 

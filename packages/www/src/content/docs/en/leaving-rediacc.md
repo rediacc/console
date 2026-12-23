@@ -33,9 +33,6 @@ proofs:
   - id: close-window
     ref: private/account/src/services/account-lifecycle/lifecycle.service.ts#RESTORE_WINDOW_DAYS
     hash: '96b6484137cc'
-  - id: renewal-window
-    ref: private/account/src/services/subscription.service.ts#SOFT_LANDING_DAYS
-    hash: '4899378199fc'
 ---
 
 # Leaving Rediacc
@@ -126,12 +123,12 @@ Service names keep working between the containers. Then point the domain to the 
 
 ## What happens after the plan ends
 
-<!-- proof: drop-window, close-window, renewal-window -->
+<!-- proof: drop-window, close-window -->
 
 | What | After the end |
 |---|---|
 | Running applications | Keep running and can be restarted. See [What each operation needs](/en/docs/subscription-licensing-operations) |
-| License renewals | Continue for 30 days for machines over the limit of the Free plan |
+| License renewals | Continue, whatever the number of machines |
 | Hosted backups | No new ones. Restore and download work for 30 days, then the backups are deleted. Reminders arrive by email |
 | Backups in the customer's own bucket | The files stay in the bucket, but only an open Rediacc account can read them. Download them as in step 2, with `--from <store-id>` |
 | Closed account | The owner can restore it for 30 days. After that the account and its data are deleted, config storage included |

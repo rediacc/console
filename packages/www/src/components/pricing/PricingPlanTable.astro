@@ -32,7 +32,6 @@
  * Client script: the audience filter, the phone picker (two selects that name the two visible columns) and the lit
  * column; the tooltips are InfoTip.astro.
  */
-import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
@@ -55,9 +54,11 @@ import {
   FOLD_QUALIFY_GROUP,
   FREE_GROUP,
   FREE_LICENSE_FACTS,
+  MACHINE_RULE,
   MAIN_COLUMNS,
   MAIN_ROWS,
   PAID_GROUP,
+  SELF_SERVE_MACHINES,
   workedExample,
   type ColumnId,
   type FoldSection,
@@ -78,7 +79,6 @@ const { t } = createTranslator(lang);
 const T = 'pages.pricing.table';
 const fmt = formattersFor(lang);
 
-const enterpriseFrom = PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min;
 const plans = buildPlans();
 const prices = Object.fromEntries(plans.map((p) => [p.id, p]));
 const percent = annualSavingsPercent(plans);
@@ -105,7 +105,7 @@ const bestFor: Record<ColumnId, string> = {
   professionalFree: t(`${T}.bestFor.professionalFree`),
   professional: t(`${T}.bestFor.professional`),
   business: t(`${T}.bestFor.business`),
-  enterprise: t(`${T}.bestFor.enterprise`, { n: fmt.number(enterpriseFrom) }),
+  enterprise: t(`${T}.bestFor.enterprise`, { n: fmt.number(SELF_SERVE_MACHINES) }),
 };
 
 const priceNote: Partial<Record<ColumnId, string>> = {
@@ -397,7 +397,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
   <!-- Three trust points under the table, linking to the two sections right after it: how machines count, and what
        happens if you stop paying. -->
   <ul class="pt-trust">
-    <li><a href="#machines-at-work">{t(`${T}.trustLine.noLicense`)}</a></li>
+    <li><a href="#machines-at-work">{t(`${T}.trustLine.noLicense`, { perLicense: fmt.number(MACHINE_RULE.perLicense) })}</a></li>
     <li><a href="#stop-paying">{t(`${T}.trustLine.cancel`)}</a></li>
     <li><a href="#stop-paying">{t(`${T}.trustLine.keepRunning`)}</a></li>
   </ul>

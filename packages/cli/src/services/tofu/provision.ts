@@ -10,12 +10,11 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
-import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
-import { accountServerFetch } from '../account/account-client.js';
 import { readRemoteMachineId } from '../account/license-machine.js';
+import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import { recordTrustedIdentityReported } from '../account/machine-identity.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
@@ -257,7 +256,10 @@ export async function createCloudMachine(
  * Clean up DNS records and remove machine from config.
  * Best-effort: failures don't block the deprovision flow.
  */
-async function cleanupMachineResources(machineName: string): Promise<void> {
+async function cleanupMachineResources(
+  machineName: string,
+  activatedMachineId?: string
+): Promise<void> {
   try {
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
@@ -272,16 +274,15 @@ async function cleanupMachineResources(machineName: string): Promise<void> {
   }
 
   try {
-    await configService.removeMachine(machineName);
+    await removeMachineAndPlace(machineName, activatedMachineId);
   } catch {
     // Machine may not exist in config if only partially created
   }
 }
 
 /**
- * Read the machine id the account server activated, while the machine still answers over SSH.
- * Returns undefined when there is no account token (no activation was made from this config) or
- * the id cannot be read; the destroy proceeds either way.
+ * Read the machine code the plan counts, while the machine still answers over SSH. Undefined when there is no login or
+ * the code cannot be read; the codes in the settings are used then.
  */
 async function readActivatedMachineId(machineName: string): Promise<string | undefined> {
   if (getSubscriptionTokenState().kind !== 'ready') return undefined;
@@ -299,32 +300,6 @@ async function readActivatedMachineId(machineName: string): Promise<string | und
     }
   } catch {
     return undefined;
-  }
-}
-
-/**
- * Free the machine's activation slot on the account server. Best effort: the machine is already
- * destroyed, so a failure warns and never fails the deprovision. The route's own 404 means no
- * activation held the slot, which is the state wanted.
- */
-async function releaseActivationSlot(machineName: string, machineId: string): Promise<void> {
-  try {
-    await accountServerFetch(
-      `/account/api/v1/licenses/machines/${encodeURIComponent(machineId)}/deactivate`,
-      { method: 'POST' }
-    );
-  } catch (error) {
-    // Only the route's own JSON 404 (it carries a code) means no activation held the slot; a
-    // plain-text router 404 means the server lacks the route and the slot stays held.
-    const failure = error as { status?: number; code?: string } | null;
-    if (failure?.status === 404 && failure.code) return;
-    outputService.warn(
-      t('commands.machine.deprovision.deactivateFailed', {
-        name: machineName,
-        reason: error instanceof Error ? error.message : String(error),
-        slotHoldHours: MACHINE_AUTO_RELEASE_HOURS,
-      })
-    );
   }
 }
 
@@ -359,9 +334,7 @@ export async function destroyCloudMachine(
     );
   }
 
-  if (activatedMachineId) await releaseActivationSlot(machineName, activatedMachineId);
-
-  await cleanupMachineResources(machineName);
+  await cleanupMachineResources(machineName, activatedMachineId);
 
   // Clean up tofu state
   await executor.cleanup();
