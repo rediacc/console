@@ -62,7 +62,7 @@ describe('price table', () => {
     // Operator decision 2026-12-23, over the list prices of platform.claude.com read the same day.
     expect(findPriceRow('anthropic/claude-sonnet-5.6')).toEqual({
       model: 'anthropic/claude-sonnet-5.6',
-      endpoint: 'rest',
+      endpoint: 'messages',
       tier: 'premium',
       providerUsdPerMTokIn: 2,
       providerUsdPerMTokOut: 10,

@@ -7,6 +7,7 @@ import type { AiPriceTier } from '../../../packages/shared/src/ai-credits/index.
  */
 
 export const DEFAULT_MAX_STREAMS = 3;
+/** What one conversation may cost, in fresh input tokens of the model each call ran on. */
 export const DEFAULT_CONVERSATION_TOKEN_CAP = 200_000;
 export const DEFAULT_LOOP_DEPTH = 40;
 /** 20 USD of credit per org per UTC day; D5 names the cap without a number. */

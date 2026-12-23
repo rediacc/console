@@ -9,6 +9,7 @@ import { PRICE_TABLE_VERSION } from '../../../../../packages/shared/src/ai-credi
 import {
   AI_COMPAT_PATH,
   AI_CONVERSATION_HEADER,
+  AI_MESSAGES_PATH,
   AI_USER_HEADER,
   AiEgress,
   type CreditReserveAnswer,
@@ -125,6 +126,17 @@ export const valid = (extra: Record<string, unknown> = {}) => ({
   messages: [{ role: 'user', content: 'hi' }],
   ...extra,
 });
+
+/** A Messages call on the premium model, as the CLI sends it. */
+export const messages = (
+  extra: Record<string, unknown> = {},
+  headers: Record<string, string | undefined> = {}
+) =>
+  chat(
+    { ...valid(), model: PREMIUM, max_tokens: 900, ...extra },
+    { 'anthropic-version': '2023-06-01', ...headers },
+    AI_MESSAGES_PATH
+  );
 
 export async function codeOf(response: Response): Promise<unknown> {
   return ((await response.json()) as { code?: unknown }).code;

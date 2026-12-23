@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { PRICE_TABLE } from '../price-table.js';
+import { findPriceRow, PRICE_TABLE } from '../price-table.js';
 import {
   actualCredits,
+  actualWeight,
   clampMaxTokens,
   estimateInputTokens,
   MAX_TOKENS_CLAMP,
+  type TokenUsage,
   worstCaseCredits,
+  worstCaseWeight,
 } from '../reserve-math.js';
 
 const row = { ...PRICE_TABLE[0], creditsPerMTokIn: 1000, creditsPerMTokOut: 4000 };
@@ -117,6 +120,26 @@ describe('reserve math', () => {
       expect(worst).toBeGreaterThanOrEqual(allRead);
       expect(worst).toBeGreaterThan(
         worstCaseCredits({ ...dearRead, creditsPerMTokCacheRead: 1 }, bodyBytes, 2000)
+      );
+    });
+  });
+
+  describe('the weight of a call against its conversation', () => {
+    const sonnet = findPriceRow('anthropic/claude-sonnet-5.6');
+    if (!sonnet) throw new Error('no row for the premium model');
+    const weigh = (usage: Partial<TokenUsage>) =>
+      actualWeight(sonnet, { promptTokens: 0, completionTokens: 0, ...usage });
+
+    it('counts each kind of token by its price against a fresh input token', () => {
+      expect(weigh({ promptTokens: 20_000 })).toBe(20_000);
+      expect(weigh({ promptTokens: 20_000, cacheReadTokens: 20_000 })).toBe(1000);
+      expect(weigh({ promptTokens: 20_000, cacheWriteTokens: 20_000 })).toBe(25_000);
+      expect(weigh({ completionTokens: 1000 })).toBe(5000);
+    });
+
+    it('is never below the real call when it is the estimate', () => {
+      expect(worstCaseWeight(sonnet, 60_000, 1000)).toBe(
+        weigh({ promptTokens: 20_000, cacheWriteTokens: 20_000, completionTokens: 1000 })
       );
     });
   });

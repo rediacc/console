@@ -53,6 +53,25 @@ export function clampMaxTokens(requested: number | undefined): number {
   return Math.min(Math.floor(requested), MAX_TOKENS_CLAMP);
 }
 
+/** The price of a call in millionths of a credit. */
+function microCredits(row: AiPriceRow, input: InputSplit, outTokens: number): number {
+  return (
+    input.uncached * row.creditsPerMTokIn +
+    input.cacheRead * row.creditsPerMTokCacheRead +
+    input.cacheWrite * row.creditsPerMTokCacheWrite +
+    outTokens * row.creditsPerMTokOut
+  );
+}
+
+/**
+ * What a call weighs against a conversation's cap: every token counted by its price against a fresh
+ * input token of the same row, so a prompt read back from the cache weighs what it costs and not what
+ * it counts. A conversation at the cap has cost as much as that many fresh input tokens.
+ */
+function weighed(row: AiPriceRow, input: InputSplit, outTokens: number): number {
+  return Math.ceil(microCredits(row, input, outTokens) / row.creditsPerMTokIn);
+}
+
 /** Input tokens split by price: uncached, read from the prompt cache and written to it. */
 interface InputSplit {
   uncached: number;
@@ -61,41 +80,41 @@ interface InputSplit {
 }
 
 function credits(row: AiPriceRow, input: InputSplit, outTokens: number): number {
-  return Math.ceil(
-    (input.uncached * row.creditsPerMTokIn +
-      input.cacheRead * row.creditsPerMTokCacheRead +
-      input.cacheWrite * row.creditsPerMTokCacheWrite +
-      outTokens * row.creditsPerMTokOut) /
-      1_000_000
-  );
+  return Math.ceil(microCredits(row, input, outTokens) / 1_000_000);
 }
 
-/**
- * Credits a reservation holds: estimated input plus the clamped output, the input at the dearer of
- * the uncached, cache write and cache read rates, since the request does not say how much of it the
- * provider will write to or read from its cache.
- */
-export function worstCaseCredits(
-  row: AiPriceRow,
-  bodyBytes: number,
-  requestedMaxTokens: number | undefined
-): number {
-  const inTokens = estimateInputTokens(bodyBytes);
-  const outTokens = clampMaxTokens(requestedMaxTokens);
+/** The input split a reservation assumes: all of it at the dearest rate, since the request does not say how much the provider will write to or read from its cache. */
+function dearestSplit(row: AiPriceRow, inTokens: number): InputSplit {
   const splits: InputSplit[] = [
     { uncached: inTokens, cacheRead: 0, cacheWrite: 0 },
     { uncached: 0, cacheRead: inTokens, cacheWrite: 0 },
     { uncached: 0, cacheRead: 0, cacheWrite: inTokens },
   ];
-  return Math.max(...splits.map((split) => credits(row, split, outTokens)));
+  return splits.reduce((a, b) => (weighed(row, b, 0) > weighed(row, a, 0) ? b : a));
 }
 
-/**
- * Credits charged for the usage the stream reported. Cache reads and writes are taken out of the
- * prompt tokens they belong to; a report whose cache counts exceed its prompt tokens is charged on
- * the cache counts, never on a negative uncached count.
- */
-export function actualCredits(row: AiPriceRow, usage: TokenUsage): number {
+/** Credits a reservation holds: estimated input at the dearest rate plus the clamped output. */
+export function worstCaseCredits(
+  row: AiPriceRow,
+  bodyBytes: number,
+  requestedMaxTokens: number | undefined
+): number {
+  const input = dearestSplit(row, estimateInputTokens(bodyBytes));
+  return credits(row, input, clampMaxTokens(requestedMaxTokens));
+}
+
+/** The most a call can weigh against its conversation's cap: {@link worstCaseCredits} in fresh input tokens. */
+export function worstCaseWeight(
+  row: AiPriceRow,
+  bodyBytes: number,
+  requestedMaxTokens: number | undefined
+): number {
+  const input = dearestSplit(row, estimateInputTokens(bodyBytes));
+  return weighed(row, input, clampMaxTokens(requestedMaxTokens));
+}
+
+/** A checked usage report as the split its row prices; cache counts past the prompt tokens never make a negative uncached count. */
+function splitOf(usage: TokenUsage): InputSplit {
   requireCount(usage.promptTokens, 'promptTokens');
   requireCount(usage.completionTokens, 'completionTokens');
   const cacheRead = usage.cacheReadTokens ?? 0;
@@ -103,5 +122,15 @@ export function actualCredits(row: AiPriceRow, usage: TokenUsage): number {
   requireCount(cacheRead, 'cacheReadTokens');
   requireCount(cacheWrite, 'cacheWriteTokens');
   const uncached = Math.max(0, usage.promptTokens - cacheRead - cacheWrite);
-  return credits(row, { uncached, cacheRead, cacheWrite }, usage.completionTokens);
+  return { uncached, cacheRead, cacheWrite };
+}
+
+/** Credits charged for the usage the stream reported, each kind of token at its own rate. */
+export function actualCredits(row: AiPriceRow, usage: TokenUsage): number {
+  return credits(row, splitOf(usage), usage.completionTokens);
+}
+
+/** What the usage the stream reported weighs against its conversation's cap, in fresh input tokens. */
+export function actualWeight(row: AiPriceRow, usage: TokenUsage): number {
+  return weighed(row, splitOf(usage), usage.completionTokens);
 }

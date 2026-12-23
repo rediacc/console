@@ -135,6 +135,9 @@ describe('AiEgress commit and release', () => {
       () => sse([`data: {${choice}}`, `data: {"choices":[],${usage}}`, 'data: [DONE]']),
       () =>
         new Response(`{${choice},${usage}}`, { headers: { 'content-type': 'application/json' } }),
+      // No usage reported at all.
+      () => sse([`data: {${choice}}`, 'data: [DONE]']),
+      () => new Response(`{${choice}}`, { headers: { 'content-type': 'application/json' } }),
     ]) {
       const { egress, calls, settle } = setup({ upstream });
       await (await egress.fetch(chat(valid({ stream: true })))).text();
@@ -163,6 +166,20 @@ describe('AiEgress commit and release', () => {
         completionTokens: completion,
       });
     }
+  });
+
+  it('control: a call declined after some text and without usage is booked in full', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        sse([
+          'data: {"choices":[{"delta":{"content":"a"}}]}',
+          'data: {"choices":[{"delta":{},"finish_reason":"content_filter"}]}',
+        ]),
+    });
+    await (await egress.fetch(chat(valid({ stream: true })))).text();
+    await settle();
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.commits[0]).not.toHaveProperty('usage');
   });
 
   it('commits in full (no usage) when a stream ends without a usage chunk', async () => {

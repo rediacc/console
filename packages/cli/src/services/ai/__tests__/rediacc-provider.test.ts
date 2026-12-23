@@ -1,9 +1,10 @@
 import { buildRediaccProfile, CREDIT_REFUSAL_MESSAGES } from '@rediacc/shared/ai';
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
-import { streamText } from 'ai';
+import { jsonSchema, streamText, tool } from 'ai';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
-import { createProviderModel, ProviderProfileError } from '../provider.js';
+import { runAiTurn } from '../loop.js';
+import { createProviderModel, ProviderProfileError, shortAnswerOptions } from '../provider.js';
 import {
   AI_CONVERSATION_HEADER,
   AI_USER_HEADER,
@@ -130,5 +131,102 @@ describe('rediacc tier model', () => {
     );
     expect(answer.status).toBe(502);
     expect(rediaccErrorEvent(new Error('x'))).toBeUndefined();
+  });
+});
+
+/** A Messages stream: a signed thinking block, then a call of the `machines` tool or a text. */
+function messagesAnswer(kind: 'tool' | 'text'): Response {
+  const usage = { input_tokens: 10, output_tokens: 1 };
+  const block =
+    kind === 'tool'
+      ? { type: 'tool_use', id: 'toolu_1', name: 'machines', input: {} }
+      : { type: 'text', text: 'Two.' };
+  const events = [
+    {
+      type: 'message_start',
+      message: { id: 'm', type: 'message', role: 'assistant', model: 'x', content: [], usage },
+    },
+    {
+      type: 'content_block_start',
+      index: 0,
+      content_block: { type: 'thinking', thinking: '', signature: '' },
+    },
+    {
+      type: 'content_block_delta',
+      index: 0,
+      delta: { type: 'signature_delta', signature: 'sig-1' },
+    },
+    { type: 'content_block_stop', index: 0 },
+    { type: 'content_block_start', index: 1, content_block: block },
+    { type: 'content_block_stop', index: 1 },
+    {
+      type: 'message_delta',
+      delta: { stop_reason: kind === 'tool' ? 'tool_use' : 'end_turn' },
+      usage: { output_tokens: 5 },
+    },
+    { type: 'message_stop' },
+  ];
+  return new Response(
+    events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''),
+    { headers: { 'content-type': 'text/event-stream' } }
+  );
+}
+
+describe('the premium tier on the Messages format', () => {
+  const premium = (fetch: typeof globalThis.fetch) =>
+    createProviderModel(buildRediaccProfile('premium'), {
+      fetch,
+      rediacc: IDS,
+      secretNet: createRedactor(),
+    });
+
+  it('shows the loop a Claude 5 model of Anthropic, so markers and low effort apply', () => {
+    const model = premium(recordingFetch(() => messagesAnswer('text')).fetch);
+    expect(model).toMatchObject({ provider: 'anthropic.messages', modelId: 'claude-sonnet-5-6' });
+    expect(shortAnswerOptions(model)).toMatchObject({
+      providerOptions: { anthropic: { effort: 'low' } },
+    });
+    // Control: the open model of the standard tier has no effort levels.
+    const standard = createProviderModel(buildRediaccProfile('standard'), {
+      rediacc: IDS,
+      secretNet: createRedactor(),
+    });
+    expect(shortAnswerOptions(standard)).toEqual({});
+  });
+
+  it('runs a turn with a tool under the price row id, every cache marker at five minutes', async () => {
+    const answers = [messagesAnswer('tool'), messagesAnswer('text')];
+    const { fetch, seen } = recordingFetch(() => answers.shift() ?? messagesAnswer('text'));
+    const events: { type: string }[] = [];
+    await runAiTurn({
+      model: premium(fetch),
+      tools: {
+        machines: tool({
+          description: 'Lists machines.',
+          inputSchema: jsonSchema({ type: 'object', properties: {} }),
+          execute: () => Promise.resolve({ status: 'ok', exitCode: 0, output: 'a b' }),
+        }),
+      },
+      messages: [{ role: 'user', content: 'How many machines?' }],
+      effort: 'medium',
+      emit: (event) => events.push(event),
+      issueApproval: () => 'tok',
+    });
+    expect(events.filter((e) => e.type === 'error')).toEqual([]);
+    expect(seen).toHaveLength(2);
+    const fiveMinutes = { type: 'ephemeral' };
+    for (const { url, headers, body } of seen) {
+      expect(url).toBe('http://ai.internal/anthropic/v1/messages');
+      expect(headers.get('x-api-key')).toBeNull();
+      expect(headers.get('authorization')).toBeNull();
+      expect(headers.get(AI_CONVERSATION_HEADER)).toBe('conv-1');
+      expect(body.model).toBe('anthropic/claude-sonnet-5.6');
+      expect(body.output_config).toEqual({ effort: 'medium' });
+      expect((body.tools as unknown[]).at(-1)).toMatchObject({ cache_control: fiveMinutes });
+      expect((body.system as unknown[]).at(-1)).toMatchObject({ cache_control: fiveMinutes });
+      expect(JSON.stringify(body)).not.toContain('"ttl"');
+    }
+    // The signed thinking block goes back unchanged beside the tool call.
+    expect(JSON.stringify(seen[1]?.body.messages)).toContain('"signature":"sig-1"');
   });
 });

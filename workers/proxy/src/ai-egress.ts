@@ -2,32 +2,46 @@
  * The container's road to Rediacc-provided AI, metered against the org's credit ledger
  * (agent/plans/PLAN-console-ai-credits.md D1, D5 to D7).
  *
- * The loop host calls `http://ai.internal/compat/chat/completions`, which `OrgExecutor` routes here (`interceptOutboundHttp`, to the `AiEgress` entrypoint). The container holds no key and names no org: `orgId` comes from the per-instance props, cross-checked against the instance's own Durable Object id exactly as `AccountEgress` does.
+ * The loop host calls `http://ai.internal/compat/chat/completions` (OpenAI chat format) or `http://ai.internal/anthropic/v1/messages` (Anthropic Messages format), which `OrgExecutor` routes here (`interceptOutboundHttp`, to the `AiEgress` entrypoint). The container holds no key and names no org: `orgId` comes from the per-instance props, cross-checked against the instance's own Durable Object id exactly as `AccountEgress` does.
  *
  * One call runs in this order, and every step before the forward answers without touching the gateway:
  *
- *   1. only `POST /compat/chat/completions` with no query is admitted (403 `route-not-allowed`);
+ *   1. only a `POST` to one of those two paths with no query is admitted (403 `route-not-allowed`);
  *   2. an unconfigured Worker (no `CREDITS` binding, `AI_GATEWAY_TOKEN`, `AI_GATEWAY_ID` or `AI_GATEWAY_ACCOUNT_ID`) answers 503 `ai-unconfigured`;
- *   3. the body is read to at most `MAX_AI_BODY_BYTES` (413 `body-too-large`) and must be a JSON object naming a string `model` and a `messages` array (400 `invalid-request`);
- *   4. a model absent from the price table is 403 `model-not-allowed` before any reservation (D2);
+ *   3. the body is read to at most `MAX_AI_BODY_BYTES` (413 `body-too-large`) and must be a JSON object naming a string `model` and a `messages` array (400 `invalid-request`), and a Messages call may carry only what its price row covers (ai-egress-upstream.ts `soldMessagesCall`);
+ *   4. a model absent from the price table, or called in the other format, is 403 `model-not-allowed` before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
- *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for a stream, `stream_options.include_usage` forced on, so the final chunk always reports usage;
+ *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
  * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released.
  *
- * A model can decline a call with a 200 and no output. Its usage still counts the prompt, whether or not the provider bills it, and nothing says which, so the org is charged nothing for it; the call still counts toward the conversation's loop depth.
+ * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the call still counts toward the conversation's loop depth.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { type AiPriceRow, findPriceRow } from '../../../packages/shared/src/ai-credits/index.js';
-import { gatewayHeaders, gatewayUrl } from './ai-egress-upstream';
+import {
+  type AnswerFacts,
+  bookedUsage,
+  isRecord,
+  NO_FACTS,
+  streamFacts,
+  withFacts,
+} from './ai-egress-answer';
+import { gatewayHeaders, gatewayUrl, soldMessagesCall } from './ai-egress-upstream';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
 
-/** The only path the container may call. */
+/** The paths the container may call, each the format of one price row endpoint. */
 export const AI_COMPAT_PATH = '/compat/chat/completions';
+export const AI_MESSAGES_PATH = '/anthropic/v1/messages';
+
+const PATH_ENDPOINTS: Readonly<Record<string, AiPriceRow['endpoint'] | undefined>> = {
+  [AI_COMPAT_PATH]: 'compat',
+  [AI_MESSAGES_PATH]: 'messages',
+};
 
 /** The most of a request body read; a longer one is refused 413 before any reservation. */
 export const MAX_AI_BODY_BYTES = 2 * 1024 * 1024;
@@ -144,10 +158,6 @@ async function boundedBody(request: Request, max: number): Promise<string | unde
   return new TextDecoder().decode(joined);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** A parsed, admitted call: the body object, its model's price row and the requested output cap. */
 interface AdmittedCall {
   body: Record<string, unknown>;
@@ -176,12 +186,18 @@ function admitCall(text: string, method: string, url: URL): AdmittedCall | Respo
   const requestedMax = requestedMaxTokens(body);
   if (requestedMax === null) return refuseAi('invalid-request', 400, method, url);
   const row = findPriceRow(body.model);
-  if (row === undefined) return refuseAi('model-not-allowed', 403, method, url);
+  if (row === undefined || row.endpoint !== PATH_ENDPOINTS[url.pathname]) {
+    return refuseAi('model-not-allowed', 403, method, url);
+  }
+  if (row.endpoint === 'messages' && !soldMessagesCall(body)) {
+    return refuseAi('invalid-request', 400, method, url);
+  }
   return { body, row, requestedMax };
 }
 
 /** The body forwarded: output caps clamped to the reservation's, and usage reporting forced on for a stream. */
-function clampedBody(body: Record<string, unknown>, maxTokens: number): string {
+function clampedBody({ body, row }: AdmittedCall, maxTokens: number): string {
+  if (row.endpoint === 'messages') return JSON.stringify({ ...body, max_tokens: maxTokens });
   const out: Record<string, unknown> = { ...body };
   if ('max_completion_tokens' in out) out.max_completion_tokens = maxTokens;
   if ('max_tokens' in out || !('max_completion_tokens' in out)) out.max_tokens = maxTokens;
@@ -192,88 +208,12 @@ function clampedBody(body: Record<string, unknown>, maxTokens: number): string {
   return JSON.stringify(out);
 }
 
-/** The usage a response body reported, or undefined when it reported none. */
-function usageOf(value: unknown): CreditTokenCounts | undefined {
-  if (!isRecord(value) || !isRecord(value.usage)) return undefined;
-  const { prompt_tokens: promptTokens, completion_tokens: completionTokens } = value.usage;
-  if (
-    typeof promptTokens !== 'number' ||
-    typeof completionTokens !== 'number' ||
-    !Number.isFinite(promptTokens) ||
-    !Number.isFinite(completionTokens) ||
-    promptTokens < 0 ||
-    completionTokens < 0
-  ) {
-    return undefined;
-  }
-  const details = isRecord(value.usage.prompt_tokens_details)
-    ? value.usage.prompt_tokens_details
-    : {};
-  const cacheRead = countOf(details.cached_tokens);
-  const cacheWrite = countOf(details.cache_write_tokens);
-  return {
-    promptTokens,
-    completionTokens,
-    ...(cacheRead === undefined ? {} : { cacheReadTokens: cacheRead }),
-    ...(cacheWrite === undefined ? {} : { cacheWriteTokens: cacheWrite }),
-  };
-}
-
-/** A whole, non-negative token count, or undefined for anything else; the ledger prices only such counts. */
-function countOf(value: unknown): number | undefined {
-  return Number.isInteger(value) && (value as number) >= 0 ? (value as number) : undefined;
-}
-
-/** What an answer says for its booking: the usage it reported and whether the model declined the call. */
-interface AnswerFacts {
-  usage?: CreditTokenCounts | undefined;
-  declined: boolean;
-}
-
-/** Whether an answer, or one chunk of it, ends with the provider's safety check. */
-function declinedIn(value: unknown): boolean {
-  if (!isRecord(value) || !Array.isArray(value.choices)) return false;
-  return value.choices.some(
-    (choice) => isRecord(choice) && choice.finish_reason === 'content_filter'
-  );
-}
-
-/** `facts` with what `value` (an answer or one chunk of it) adds; the last usage reported wins. */
-function withFacts(facts: AnswerFacts, value: unknown): AnswerFacts {
-  return {
-    usage: usageOf(value) ?? facts.usage,
-    declined: facts.declined || declinedIn(value),
-  };
-}
-
-/** The usage a finished call is booked with: none of it for a call declined before any output. */
-function bookedUsage({ usage, declined }: AnswerFacts): CreditTokenCounts | undefined {
-  return declined && usage?.completionTokens === 0
-    ? { promptTokens: 0, completionTokens: 0 }
-    : usage;
-}
-
-/** `facts` with what the `data:` lines of an event stream add. */
-function streamFacts(lines: string[], facts: AnswerFacts): AnswerFacts {
-  let found = facts;
-  for (const line of lines) {
-    if (!line.startsWith('data:')) continue;
-    const data = line.slice(5).trim();
-    if (data === '' || data === '[DONE]') continue;
-    try {
-      found = withFacts(found, JSON.parse(data));
-    } catch {
-      // A partial or non-JSON line carries nothing.
-    }
-  }
-  return found;
-}
-
 /**
  * The response body, byte for byte, with `settle` called exactly once when it closes, errors or is cancelled, carrying the usage to book (undefined when none was seen). An event stream is read line by line for the last chunk's usage; a JSON body is buffered up to MAX_USAGE_BUFFER_BYTES and read at the end.
  */
 function meterBody(
   response: Response,
+  maxTokens: number,
   settle: (usage: CreditTokenCounts | undefined) => void
 ): Response {
   if (response.body === null) {
@@ -286,7 +226,7 @@ function meterBody(
   let pending = '';
   let buffered = '';
   let overflow = false;
-  let facts: AnswerFacts = { declined: false };
+  let facts: AnswerFacts = NO_FACTS;
   let settled = false;
   const finish = () => {
     if (settled) return;
@@ -300,7 +240,7 @@ function meterBody(
         // A body that is not JSON reports no usage.
       }
     }
-    settle(bookedUsage(facts));
+    settle(bookedUsage(facts, maxTokens));
   };
   const observe = (chunk: Uint8Array) => {
     const text = decoder.decode(chunk, { stream: true });
@@ -395,7 +335,7 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     if (containerId !== this.env.ORG_EXECUTOR.idFromName(executorName(orgId, valid)).toString()) {
       return refuseAi('container-org-mismatch', 403, method, url);
     }
-    if (method !== 'POST' || url.pathname !== AI_COMPAT_PATH || url.search !== '') {
+    if (method !== 'POST' || PATH_ENDPOINTS[url.pathname] === undefined || url.search !== '') {
       return refuseAi('route-not-allowed', 403, method, url);
     }
     const span = activeSpan(this.ctx);
@@ -449,13 +389,13 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
       const { endpoint } = admitted.row;
       upstream = await fetch(gatewayUrl(endpoint, gateway), {
         method: 'POST',
-        headers: gatewayHeaders(endpoint, gateway, {
-          orgId,
-          userId,
-          conversationId,
-          reservationId,
-        }),
-        body: clampedBody(admitted.body, reserved.maxTokens),
+        headers: gatewayHeaders(
+          endpoint,
+          gateway,
+          { orgId, userId, conversationId, reservationId },
+          request.headers
+        ),
+        body: clampedBody(admitted, reserved.maxTokens),
         signal: request.signal,
       });
     } catch {
@@ -466,7 +406,7 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
       release();
       return upstream;
     }
-    return meterBody(upstream, (usage) => {
+    return meterBody(upstream, reserved.maxTokens, (usage) => {
       this.ctx.waitUntil(commitQuietly(CREDITS, orgId, reservationId, usage));
     });
   }

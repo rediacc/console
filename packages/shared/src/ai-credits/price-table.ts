@@ -42,19 +42,19 @@ export interface AiPriceRow {
   /** Model id exactly as the gateway endpoint of the row takes it. */
   model: string;
   /**
-   * The Cloudflare endpoint that serves the model, both in the OpenAI chat format: `compat` is the
-   * gateway's own `/compat/chat/completions`, `rest` the account's `/ai/v1/chat/completions`. The
-   * two spell an Anthropic model differently (`claude-sonnet-4-5` on compat, `claude-sonnet-5.6` on
-   * rest), and Cloudflare documents compat as deprecated for a single model (read 2026-12-23).
+   * The Cloudflare endpoint that serves the model, which also fixes the format of its calls: `compat`
+   * is the gateway's `/compat/chat/completions` in the OpenAI chat format, `messages` the REST API's
+   * `/ai/v1/messages` in the Anthropic Messages format, the one format the catalog lists for Claude
+   * Sonnet 5.6 (developers.cloudflare.com/ai/models/anthropic/claude-sonnet-5.6, read 2026-12-23).
    */
-  endpoint: 'compat' | 'rest';
+  endpoint: 'compat' | 'messages';
   tier: AiPriceTier;
   /** Uncached input. */
   providerUsdPerMTokIn: number;
   providerUsdPerMTokOut: number;
   /** Input read from the provider's prompt cache. */
   providerUsdPerMTokCacheRead: number;
-  /** Input written to the provider's prompt cache. */
+  /** Input written to the provider's prompt cache for five minutes; a one-hour write costs more and is not sold. */
   providerUsdPerMTokCacheWrite: number;
   creditsPerMTokIn: number;
   creditsPerMTokOut: number;
@@ -92,7 +92,7 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
   {
     // Thinking is always on and its tokens are output tokens, in `max_tokens` and in the price.
     model: 'anthropic/claude-sonnet-5.6',
-    endpoint: 'rest',
+    endpoint: 'messages',
     tier: 'premium',
     providerUsdPerMTokIn: 2,
     providerUsdPerMTokOut: 10,

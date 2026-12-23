@@ -2,11 +2,12 @@ import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 import {
   type AiPriceTier,
   actualCredits,
+  actualWeight,
   clampMaxTokens,
-  estimateInputTokens,
   findPriceRow,
   PRICE_TABLE_VERSION,
   worstCaseCredits,
+  worstCaseWeight,
 } from '../../../packages/shared/src/ai-credits/index.js';
 import {
   type CommitAnswer,
@@ -21,6 +22,7 @@ import {
   num,
   PAUSE_CACHE_MS,
   RESERVATION_TTL_MS,
+  type RefusalCode,
   type ReserveAnswer,
   type ReserveRequest,
   SCHEMA,
@@ -178,6 +180,24 @@ export class CreditLedgerCore {
     return held;
   }
 
+  /**
+   * Why a conversation takes no further call that can weigh `weight` (worstCaseWeight), if it does not.
+   * It ends once its calls have cost the cap, a call still open counted at its worst case; the last call
+   * let in can pass the cap, by no more than its own worst case.
+   */
+  private conversationRefusal(conversationId: string, weight: number): RefusalCode | undefined {
+    const known = this.one('SELECT tokens, calls FROM conversations WHERE id = ?', conversationId);
+    if (num(known?.calls) >= this.limits.loopDepth) return 'LOOP_DEPTH';
+    const open = this.one(
+      'SELECT COALESCE(SUM(est_tokens), 0) AS w FROM reservations WHERE conversation_id = ?',
+      conversationId
+    );
+    const cap = this.limits.conversationTokenCap;
+    return weight > cap || num(known?.tokens) + num(open?.w) >= cap
+      ? 'CONVERSATION_TOKEN_CAP'
+      : undefined;
+  }
+
   reserve(req: ReserveRequest, nowMs: number, globalPaused: boolean): ReserveAnswer {
     const nowIso = new Date(nowMs).toISOString();
     if (!this.flag('entitled')) return { ok: false, code: 'PLAN_NOT_ENTITLED' };
@@ -188,18 +208,10 @@ export class CreditLedgerCore {
 
     const maxTokens = clampMaxTokens(req.maxTokens);
     const credits = worstCaseCredits(row, req.bodyBytes, req.maxTokens);
-    const estTokens = estimateInputTokens(req.bodyBytes) + maxTokens;
+    const weight = worstCaseWeight(row, req.bodyBytes, req.maxTokens);
 
-    const conversation = this.one(
-      'SELECT tokens, calls FROM conversations WHERE id = ?',
-      req.conversationId
-    );
-    const convTokens = num(conversation?.tokens);
-    const convCalls = num(conversation?.calls);
-    if (convCalls >= this.limits.loopDepth) return { ok: false, code: 'LOOP_DEPTH' };
-    if (convTokens + estTokens > this.limits.conversationTokenCap) {
-      return { ok: false, code: 'CONVERSATION_TOKEN_CAP' };
-    }
+    const ended = this.conversationRefusal(req.conversationId, weight);
+    if (ended) return { ok: false, code: ended };
     const open = num(this.one('SELECT COUNT(*) AS c FROM reservations')?.c);
     if (open >= this.limits.maxStreams) return { ok: false, code: 'TOO_MANY_STREAMS' };
     const today = num(
@@ -218,7 +230,7 @@ export class CreditLedgerCore {
       req.conversationId,
       req.model,
       row.tier,
-      estTokens,
+      weight,
       PRICE_TABLE_VERSION,
       nowMs
     );
@@ -261,10 +273,12 @@ export class CreditLedgerCore {
     if (!res) return { ok: false, code: 'RESERVATION_UNKNOWN' };
     const model = String(res.model);
     const row = findPriceRow(model);
-    const reserved = num(res.credits);
     // Usage the stream reported is trusted only as whole non-negative counts: a negative or fractional count would charge a negative amount and credit the daily counter back, so such a report is charged as no report, in full.
     const reported = validUsage(usage) ? usage : undefined;
-    const want = reported && row ? actualCredits(row, reported) : reserved;
+    const { want, weight } =
+      reported && row
+        ? { want: actualCredits(row, reported), weight: actualWeight(row, reported) }
+        : { want: num(res.credits), weight: num(res.est_tokens) };
     this.sql.exec('DELETE FROM reservations WHERE id = ?', reservationId);
 
     let left = Math.min(want, this.lotCredits(nowIso));
@@ -290,7 +304,6 @@ export class CreditLedgerCore {
 
     const inputTokens = reported?.promptTokens ?? 0;
     const outputTokens = reported?.completionTokens ?? 0;
-    const convTokens = reported ? inputTokens + outputTokens : num(res.est_tokens);
     this.sql.exec(
       'INSERT INTO daily (day, credits) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET credits = credits + ?',
       nowIso.slice(0, 10),
@@ -299,7 +312,7 @@ export class CreditLedgerCore {
     );
     this.sql.exec(
       'UPDATE conversations SET tokens = tokens + ? WHERE id = ?',
-      convTokens,
+      weight,
       String(res.conversation_id)
     );
     return {

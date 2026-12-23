@@ -49,7 +49,7 @@ export {
   type CreditRefusalCode,
   isRediaccProfile,
   parseRediaccChoice,
-  REDIACC_AI_BASE_URL,
+  REDIACC_AI_BASE_URLS,
   REDIACC_AI_HOST,
   REDIACC_CHOICE_PREFIX,
   REDIACC_DEFAULT_MODELS,

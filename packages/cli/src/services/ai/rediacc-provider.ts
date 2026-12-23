@@ -1,6 +1,8 @@
 /**
  * Rediacc tier provider (AC6 of PLAN-console-ai-credits): an AI SDK model that chats through
- * `http://ai.internal/compat/chat/completions`, the metered intercept of the proxy Worker.
+ * `http://ai.internal`, the metered intercept of the proxy Worker, in the format of its profile:
+ * OpenAI chat for the open models, Anthropic Messages for Claude, where the chat loop marks its prompt
+ * for the provider's cache (provider.ts) as it does on a customer's own Anthropic key.
  *
  * The container holds no key, so no auth header is sent and any the SDK sets is removed. The request
  * goes only to the intercept host under its base URL, redirects are refused, and two identifier headers
@@ -12,6 +14,7 @@
  * maps it to the `error` event of the stream, with a code the UI can name (`AI_CREDITS_<CODE>`). Any
  * other non-2xx answer is the gateway's and passes through untouched.
  */
+import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
   asCreditRefusalCode,
@@ -19,7 +22,7 @@ import {
   type CreditRefusalCode,
   isRediaccProfile,
   type Profile,
-  REDIACC_AI_BASE_URL,
+  REDIACC_AI_BASE_URLS,
 } from '@rediacc/shared/ai';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { LanguageModel } from 'ai';
@@ -96,11 +99,11 @@ export function rediaccFetch(options: RediaccModelOptions): FetchFunction {
     );
   }
   const base = options.fetch ?? globalThis.fetch;
-  const prefix = `${REDIACC_AI_BASE_URL}/`;
+  const prefixes = Object.values(REDIACC_AI_BASE_URLS).map((base) => `${base}/`);
   return async (input, init) => {
     const url = requestUrl(input);
-    if (!url.startsWith(prefix)) {
-      throw new TypeError(`the Rediacc AI fetch only reaches ${REDIACC_AI_BASE_URL}`);
+    if (!prefixes.some((prefix) => url.startsWith(prefix))) {
+      throw new TypeError(`the Rediacc AI fetch only reaches ${prefixes.join(' and ')}`);
     }
     const headers = new Headers(init?.headers);
     headers.delete('authorization');
@@ -114,6 +117,40 @@ export function rediaccFetch(options: RediaccModelOptions): FetchFunction {
   };
 }
 
+/** `blocks` (tools, system blocks or message content) with each cache marker at five minutes, the provider's default. */
+function withShortCache(blocks: unknown): unknown {
+  if (!Array.isArray(blocks)) return blocks;
+  return blocks.map((block: object) =>
+    'cache_control' in block ? { ...block, cache_control: { type: 'ephemeral' } } : block
+  );
+}
+
+/**
+ * The body of a Messages call as the tier sells it. The SDK is given Anthropic's own model id, by which
+ * it knows what the model takes, and the wire carries the id of the price row. The loop marks its tools
+ * and system prompt for an hour, which costs twice a fresh token to write where the price row sells the
+ * five-minute write; the calls of one question follow each other well within five minutes.
+ */
+function soldBody(body: string, model: string): string {
+  const parsed = JSON.parse(body) as {
+    tools?: unknown;
+    system?: unknown;
+    messages: { content: unknown }[];
+  };
+  return JSON.stringify({
+    ...parsed,
+    model,
+    ...(parsed.tools === undefined ? {} : { tools: withShortCache(parsed.tools) }),
+    ...(parsed.system === undefined ? {} : { system: withShortCache(parsed.system) }),
+    messages: parsed.messages.map((m) => ({ ...m, content: withShortCache(m.content) })),
+  });
+}
+
+/** Anthropic's own id of a price row model: `claude-sonnet-5-6` for `anthropic/claude-sonnet-5.6`. */
+function anthropicIdOf(model: string): string {
+  return model.replace(/^anthropic\//, '').replaceAll('.', '-');
+}
+
 /** The AI SDK model of a Rediacc tier profile. */
 export function createRediaccModel(
   profile: Profile,
@@ -122,10 +159,23 @@ export function createRediaccModel(
   if (!isRediaccProfile(profile)) {
     throw new TypeError('createRediaccModel takes a profile built by the Rediacc tier');
   }
+  const fetch = rediaccFetch(options);
+  if (profile.format === 'anthropic-messages') {
+    return createAnthropic({
+      baseURL: profile.baseURL,
+      // Keeps the SDK off ANTHROPIC_API_KEY; rediaccFetch removes the header it lands in.
+      apiKey: 'rediacc-tier',
+      fetch: (input, init) =>
+        fetch(input, {
+          ...init,
+          ...(typeof init?.body === 'string' ? { body: soldBody(init.body, profile.model) } : {}),
+        }),
+    })(anthropicIdOf(profile.model));
+  }
   return createOpenAICompatible({
     name: 'rediacc',
-    baseURL: REDIACC_AI_BASE_URL,
+    baseURL: profile.baseURL,
     includeUsage: true,
-    fetch: rediaccFetch(options),
+    fetch,
   }).chatModel(profile.model);
 }

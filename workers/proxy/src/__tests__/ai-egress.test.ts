@@ -16,7 +16,6 @@ vi.mock('cloudflare:workers', () => ({
 }));
 
 import { PRICE_TABLE_VERSION } from '../../../../packages/shared/src/ai-credits/index.js';
-import { WK_CF_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import {
   AI_COMPAT_PATH,
   AI_CONVERSATION_HEADER,
@@ -32,7 +31,6 @@ import {
   GATEWAY,
   MODEL,
   ORG,
-  PREMIUM,
   setup,
   TOKEN,
   valid,
@@ -263,28 +261,6 @@ describe('AiEgress forward', () => {
     expect(metadata.reservation_id).toBe(
       (calls.reserves[0] as { request: CreditReserveRequest }).request.reservationId
     );
-  });
-
-  it('sends Sonnet 5.6 to the REST API with the bearer and the gateway header it takes', async () => {
-    const { egress, calls } = setup();
-    await egress.fetch(
-      chat(valid({ model: PREMIUM, stream: true }), { authorization: 'Bearer container-secret' })
-    );
-    const sent = calls.upstream[0];
-    expect(sent?.url).toBe(`${WK_CF_API_BASE}/accounts/${ACCOUNT}/ai/v1/chat/completions`);
-    expect(sent?.body).toMatchObject({
-      model: 'anthropic/claude-sonnet-5.6',
-      max_tokens: 512,
-      stream_options: { include_usage: true },
-    });
-    expect(sent?.headers.get('authorization')).toBe(`Bearer ${TOKEN}`);
-    expect(sent?.headers.get('cf-aig-gateway-id')).toBe(GATEWAY);
-    expect(sent?.headers.get('cf-aig-authorization')).toBeNull();
-    expect(sent?.headers.get('cf-aig-collect-log-payload')).toBe('false');
-    expect(JSON.parse(sent?.headers.get('cf-aig-metadata') ?? '{}')).toMatchObject({
-      org_id: ORG,
-      price_version: PRICE_TABLE_VERSION,
-    });
   });
 
   it('refuses the retired Sonnet 4.5 before any reservation', async () => {

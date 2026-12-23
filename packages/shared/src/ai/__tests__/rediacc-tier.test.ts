@@ -7,7 +7,7 @@ import {
   buildRediaccProfile,
   CREDIT_REFUSAL_MESSAGES,
   isRediaccProfile,
-  REDIACC_AI_BASE_URL,
+  REDIACC_AI_BASE_URLS,
   REDIACC_DEFAULT_MODELS,
   REDIACC_TIERS,
   rediaccChoice,
@@ -28,6 +28,19 @@ describe('rediacc tier', () => {
     });
   });
 
+  it('each tier speaks the format of its price row, at the base URL the egress admits it on', () => {
+    expect(buildRediaccProfile('premium')).toMatchObject({
+      format: 'anthropic-messages',
+      baseURL: 'http://ai.internal/anthropic/v1',
+    });
+    expect(buildRediaccProfile('standard')).toMatchObject({
+      format: 'openai-chat',
+      baseURL: 'http://ai.internal/compat',
+    });
+    for (const tier of REDIACC_TIERS)
+      expect(isRediaccProfile(buildRediaccProfile(tier))).toBe(true);
+  });
+
   it('the profile is keyless and aimed at the metered intercept', () => {
     const profile = buildRediaccProfile('standard');
     expect(profile).toMatchObject({ baseURL: 'http://ai.internal/compat', byokOnly: true });
@@ -38,7 +51,6 @@ describe('rediacc tier', () => {
 
   it('the customer guard still refuses the intercept host, so the tier is never read from a config', () => {
     expect(validateProfile(buildRediaccProfile('premium')).ok).toBe(false);
-    expect(REDIACC_AI_BASE_URL).toBe('http://ai.internal/compat');
   });
 
   it('names both choices and every refusal code', () => {
@@ -80,7 +92,7 @@ describe('resolveProfile with the rediacc choices', () => {
     expect(result).toMatchObject({
       ok: true,
       source: 'rediacc',
-      profile: { baseURL: REDIACC_AI_BASE_URL },
+      profile: { baseURL: REDIACC_AI_BASE_URLS.compat },
     });
   });
 

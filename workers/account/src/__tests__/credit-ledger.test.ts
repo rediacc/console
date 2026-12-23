@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
 import { PRICE_TABLE } from '../../../../packages/shared/src/ai-credits/index.js';
+import type { TokenCounts } from '../credit-ledger-types.js';
 import { FUTURE, request } from './helpers/credit-requests.js';
 
 vi.mock('cloudflare:workers', () => import('./helpers/cloudflare-workers.js'));
@@ -87,16 +88,30 @@ describe('reserve refusals', () => {
     expect(core.reserve(request('d'), NOW, false)).toEqual({ ok: false, code: 'TOO_MANY_STREAMS' });
   });
 
-  it('refuses past the conversation token cap', () => {
-    const core = funded(100_000, { ...DEFAULT_LIMITS, conversationTokenCap: 1500 });
-    expect(core.reserve(request('r1', { maxTokens: 1000, bodyBytes: 300 }), NOW, false).ok).toBe(
-      true
-    );
-    expect(core.release('r1')).toBe(true);
-    expect(core.reserve(request('r2', { maxTokens: 1000, bodyBytes: 3000 }), NOW, false)).toEqual({
+  it('ends a conversation once it has cost the cap, and leaves another one alone', () => {
+    const core = funded(100_000, { ...DEFAULT_LIMITS, conversationTokenCap: 20_000 });
+    expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
+    core.commit('r1', { promptTokens: 19_999, completionTokens: 0 }, NOW);
+    expect(core.reserve(request('r2'), NOW, false).ok).toBe(true);
+    core.commit('r2', { promptTokens: 1, completionTokens: 0 }, NOW);
+    expect(core.reserve(request('r3'), NOW, false)).toEqual({
       ok: false,
       code: 'CONVERSATION_TOKEN_CAP',
     });
+    expect(core.reserve(request('r4', { conversationId: 'c2' }), NOW, false).ok).toBe(true);
+  });
+
+  it('counts a call still open at its worst case, and refuses one that alone passes the cap', () => {
+    const limits = { ...DEFAULT_LIMITS, conversationTokenCap: 10_000 };
+    const core = funded(100_000, limits);
+    // 1,000 estimated input tokens and 1,000 output tokens at nearly eight fresh tokens each.
+    expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
+    expect(core.reserve(request('r2'), NOW, false).ok).toBe(true);
+    const ended = { ok: false, code: 'CONVERSATION_TOKEN_CAP' };
+    expect(core.reserve(request('r3'), NOW, false)).toEqual(ended);
+    expect(funded(100_000, limits).reserve(request('r1', { maxTokens: 8192 }), NOW, false)).toEqual(
+      ended
+    );
   });
 
   it('refuses past the loop depth of a conversation', () => {
@@ -424,5 +439,40 @@ describe('a premium call on Sonnet 5.6', () => {
       ok: false,
       code: 'LOOP_DEPTH',
     });
+  });
+});
+
+describe('a long premium conversation', () => {
+  const PREFIX = 20_000;
+
+  /** How many questions of five calls each fit, every call carrying the tool list and 300 more tokens. */
+  function questionsServed(
+    cacheOf: (prompt: number, call: number) => Partial<TokenCounts>
+  ): number {
+    const core = funded(1_000_000, { ...DEFAULT_LIMITS, loopDepth: 10_000 });
+    for (let call = 0; ; call += 1) {
+      const id = `r${call}`;
+      const prompt = PREFIX + 300 * (call + 1);
+      const answer = core.reserve(
+        request(id, { model: 'anthropic/claude-sonnet-5.6', bodyBytes: 3 * prompt }),
+        NOW,
+        false
+      );
+      if (!answer.ok) {
+        expect(answer.code).toBe('CONVERSATION_TOKEN_CAP');
+        return Math.floor(call / 5);
+      }
+      const usage = { promptTokens: prompt, completionTokens: 250, ...cacheOf(prompt, call) };
+      core.commit(id, usage, NOW);
+    }
+  }
+
+  it('ends when it has cost the cap, not when the same prefix was sent ten times', () => {
+    expect(questionsServed(() => ({}))).toBe(1);
+    const served = questionsServed((prompt, call) => {
+      const written = call === 0 ? prompt : 300;
+      return { cacheReadTokens: prompt - written, cacheWriteTokens: written };
+    });
+    expect(served).toBeGreaterThan(5);
   });
 });
