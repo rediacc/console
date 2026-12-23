@@ -73,6 +73,9 @@ datastore_volumes_close
 datastore_volumes_open
 kube_delete
 
+# BLOCKER: dispatched only by `rdc cluster join` (packages/cli/src/services/cluster/cluster-membership.ts:109) and, detached, by its job plan. The live k8s suites drive renet through the bridge: suite 17 joins its agent with the two-step forms, kube_join_token and kube_join, because cluster_join reads the token over ssh from a control plane its vault carries with a pinned host key, and VaultBuilder.withDestinationMachine carries neither a machine under a free name nor known hosts. Suite 24 counted as cover until the machine rule removed its slot-limit case (2026-12-23), which ran `cluster join` against a cluster that was never provisioned and so never reached the verb. Covering it is a KubeMethods method over such a vault and a join case in suite 17 (playwright.k8s-multinode.config.ts), which needs the two-worker ceph fleet to be proven.
+cluster_join
+
 # BLOCKER: reached only through rdc (`rdc datastore snapshot list` at packages/cli/src/commands/datastore.ts:585 and cluster-snapshot.ts:109; `rdc machine prune` at packages/cli/src/commands/machine/prune.ts:110, which builds `renet prune`) and the job plans (plans.ts:554, :663, :729). No live suite runs either command and no harness method dispatches either verb: DatastoreMethods.ts carries datastore_snapshot_create and _delete only, and SystemCheckMethods.ts no prune. Covering them is a harness method each plus a case in suite 16 (snapshot list) and suite 01 (prune --dry-run).
 datastore_snapshot_list
 network_prune

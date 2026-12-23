@@ -19,7 +19,7 @@ behind `REDIACC_ALLOW_CLUSTER_OPS`; hidden `run` unchanged, absolutely agent-blo
 
 ## 1. The tree — AS BUILT (shape verified against the live CLI, 2026-07-13; counts re-pinned by plane-coverage.test.ts)
 
-This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **242 contract commands** (127 machine-plane, 58 config-plane, 57 other; the counts `plane-coverage.test.ts` pins): every runnable command, the leaves plus the parents that also run on their own. The tree below lists the 240 leaves `check-design-tree.ts` counts in `command-tree.json`, so the two parents that also run (`repo replicate` and `backup retention`) add no rows of their own. `run` is hidden and held out of the contract.
+This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **265 contract commands** (135 machine-plane, 64 config-plane, 66 other; the counts `plane-coverage.test.ts` pins): every runnable command, the leaves plus the parents that also run on their own. The tree below lists the 262 leaves `check-design-tree.ts` counts in `command-tree.json`, so the two parents that also run (`repo replicate` and `backup retention`) add no rows of their own. `run` is hidden and held out of the contract.
 
 ```
 rdc config:     init list show current delete set clear recover prune edit reconcile import-machine
@@ -54,7 +54,7 @@ rdc vscode:     connect list cleanup check expose unexpose serve {status stop}
 rdc ops:        up down status ssh setup check
 rdc preview:    use leave status
 rdc auth:         login register logout status token
-rdc plan:         status refresh retire redeem upgrade
+rdc plan:         status refresh retire redeem upgrade    machines {list remove undo extra}
 rdc vault:        enable disable status refresh versions restore rotate-key
 rdc provider:     add remove list
 rdc job:        list status logs cancel gc wait dismiss   (see §9)
@@ -69,7 +69,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Fifty-four differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Fifty-six differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -124,6 +124,7 @@ Fifty-four differences. The first thirteen are deliberate and each is traceable 
 | `config` with no `master-password` | `config master-password {set change remove}` | The master password stacks a second slot on top of the keyring seal of a remote-enabled config: `set` adds it from a prompt (entered twice), `--password-file` or stdin, `change` re-wraps the key under a new one, and `remove` returns the config to the keyring seal alone. |
 | `config` with no `seal` | `config seal {status on off}` | A remote-enabled config is sealed by default, its secrets encrypted on disk under a random key held in the OS keyring. `status` shows the mode, `on` seals a config again and `off` opts one out and keeps its secrets in plaintext. |
 | `plan {status refresh retire}` | `plan {status refresh retire redeem upgrade}` | Two leaves of the account's plan that the portal already offered. `redeem <code>` redeems a campaign code for the organization of the current sign-in: it shows the campaign terms, asks for the global `--yes` confirmation, and needs a login that carries the `campaign:redeem` scope. `upgrade` opens the portal Subscription page, where the owner changes the plan, and prints the URL under `--no-open`. Both belong under `plan` because they change what the plan allows. |
+| `plan` with no `machines` | `plan machines {list remove undo extra}` | PLAN-license-machines LM6: a license covers a number of machines, so the plan has to say which. `list` prints the machines with their state, `remove` frees the place of one, `undo` takes a removal back within its 24 hours, and `extra` chooses which machine counts as an extra one (`--off` takes the choice back). All four ask the account server and reach no machine, so they are other-plane and sit under `plan` and not under `machine`. |
 | `repo` with no `freeze` or `thaw` | `repo {freeze thaw}` | `freeze` answers 503 on the repository's hosts and pauses its write-capable containers until `thaw` or the `--max` self-thaw, so a maintenance window never serves a half-written state. `thaw` resumes what `freeze` paused and restores the routes, and leaves a repository that is not frozen as it is. |
 | `repo` with no `route` | `repo route {switch reset}` | A blue-green switch: `switch` points a grand repository's public routes at the matching containers of one of its forks with no data swap, and `reset` points them back. Both repositories keep running on their own data. |
 | no `advisory` or `stack` noun | `advisory {list show check import}` + `stack propose` | The curated-advisory program: `advisory` lists, shows and imports the signed feed (every entry verified under the signing keys shipped with the CLI) and `check` runs an advisory's probe spec over a repository's running containers. `stack propose` reads a repository's containers and proposes the stack labels the evidence supports, calling no model and storing nothing. |

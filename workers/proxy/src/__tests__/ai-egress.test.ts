@@ -16,6 +16,7 @@ vi.mock('cloudflare:workers', () => ({
 }));
 
 import { PRICE_TABLE_VERSION } from '../../../../packages/shared/src/ai-credits/index.js';
+import { WK_CF_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import {
   AI_COMPAT_PATH,
   AI_CONVERSATION_HEADER,
@@ -270,9 +271,7 @@ describe('AiEgress forward', () => {
       chat(valid({ model: PREMIUM, stream: true }), { authorization: 'Bearer container-secret' })
     );
     const sent = calls.upstream[0];
-    expect(sent?.url).toBe(
-      `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1/chat/completions`
-    );
+    expect(sent?.url).toBe(`${WK_CF_API_BASE}/accounts/${ACCOUNT}/ai/v1/chat/completions`);
     expect(sent?.body).toMatchObject({
       model: 'anthropic/claude-sonnet-5.6',
       max_tokens: 512,

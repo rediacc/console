@@ -167,6 +167,17 @@
       ]
     },
     {
+      "id": "devbox-ciquick-schedule",
+      "paths": ["scripts/dev/ciquick_schedule.ts"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "Replays a recorded ci:quick run through the real pool on simulated time, so a change to the scheduler is judged against the run that asked for it. A person runs it by hand from its usage line and no gate runs it, so it stays beside the other hand-run measurements.",
+      "breaksIfMoved": [
+        "knip.jsonc names it as an entry point, since nothing imports it.",
+        "It imports the pool, the manifest types and the simulator from ../ci-runner."
+      ]
+    },
+    {
       "id": "devbox-bao-rotation",
       "paths": ["scripts/dev/bao-rotate.py"],
       "home": "scripts/dev",

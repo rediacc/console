@@ -327,7 +327,6 @@
         "!private/account/web/src/pages/ConfigRemote.tsx",
         "!private/account/web/src/pages/ConfigSetup.tsx",
         "!private/account/web/src/pages/Login.tsx",
-        "!private/account/web/src/pages/MachineSlots.tsx",
         "!private/account/web/src/pages/MagicLinkVerify.tsx",
         "!private/account/web/src/pages/__crawl-controls/index.tsx",
         "!private/account/web/src/pages/console/AiChat.tsx",
