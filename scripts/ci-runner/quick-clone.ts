@@ -23,6 +23,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { receiptsPath } from './trace-receipt.js';
 
 const RECEIPT_REL = path.join('.ci', 'cache', 'prepush-receipt.json');
 /** Where a pinned run's runner writes its receipt. Removed before each pinned run, so the runner never advances an earlier pinned receipt and always leaves a whole one to archive. */
@@ -736,6 +737,32 @@ export function assertNoSelfLoop(root: string): void {
     throw new Error(`${loop} exists: a self-link inside node_modules`);
 }
 
+/**
+ * The trace receipts of two checkouts as one file, oldest first, so the newest row of a gate is the one that counts. A receipt names the judge and the bytes it vouches for, and its reader recomputes both, so a row that does not fit a checkout is stale there whoever wrote it. A line that is no row is left out.
+ */
+export function mergeReceiptLines(...texts: string[]): string {
+  const rows = new Map<string, string>();
+  for (const line of texts.flatMap((text) => text.split('\n'))) {
+    if (line.trim() === '') continue;
+    try {
+      rows.set(line, String((JSON.parse(line) as { at?: unknown }).at ?? ''));
+    } catch {
+      // Half a row of an interrupted append vouches for nothing.
+    }
+  }
+  const sorted = [...rows].sort(([, a], [, b]) => a.localeCompare(b));
+  return sorted.map(([line]) => `${line}\n`).join('');
+}
+
+/** Hands the clone the trace receipts of the live checkout and its leases, which live in a git directory of their own. */
+function syncTraceReceipts(clone: string, live: string): void {
+  const from = receiptsPath(live);
+  if (!fs.existsSync(from)) return;
+  const to = receiptsPath(clone);
+  const held = fs.existsSync(to) ? fs.readFileSync(to, 'utf8') : '';
+  cloneFs.putState(to, mergeReceiptLines(held, fs.readFileSync(from, 'utf8')));
+}
+
 export interface Prepared {
   clone: string;
   head: string;
@@ -811,6 +838,7 @@ export function prepareClone({ live, clone, seams, commit }: PrepareInput): Prep
   const notes = syncDependencies(clone, live, head, seams);
   syncCaches(clone, live);
   syncBuilds(clone, live);
+  syncTraceReceipts(clone, live);
   assertNoSelfLoop(live);
   assertNoSelfLoop(clone);
   const porcelain = sh('git', ['status', '--porcelain'], clone);
@@ -1975,7 +2003,26 @@ export async function quickCloneSelftest(
     write(path.join(live, 'second.txt'), 'second\n');
     git(live, 'add', 'second.txt');
     git(live, 'commit', '-q', '-m', 'second', '--', 'second.txt');
+    // The live checkout's trace receipts reach the clone, whose own rows stay; per gate the newest row is last.
+    const row = (gate: string, at: string, who: string) => JSON.stringify({ gate, at, who });
+    const receiptsOf = (dir: string) => path.join(dir, '.git', 'rediacc-trace-receipts.jsonl');
+    write(
+      receiptsOf(live),
+      `${row('g:a', '2026-01-02', 'live')}\n${row('g:b', '2026-01-01', 'live')}\n{"gate":"g:c"`
+    );
+    write(
+      receiptsOf(clone),
+      `${row('g:a', '2026-01-01', 'clone')}\n${row('g:b', '2026-01-03', 'clone')}\n`
+    );
     const second = prepareClone({ live, clone });
+    const merged = fs.readFileSync(receiptsOf(clone), 'utf8').trim().split('\n');
+    const newest = new Map(
+      merged.map((l) => JSON.parse(l) as { gate: string; who: string }).map((x) => [x.gate, x.who])
+    );
+    check(
+      merged.length === 4 && newest.get('g:a') === 'live' && newest.get('g:b') === 'clone',
+      `the clone must hold the receipts of both checkouts, the newest last, got ${merged.join(' ')}`
+    );
     check(!second.fresh, 'the second prepare must reuse the clone');
     check(
       git(clone, 'rev-parse', 'HEAD') === git(live, 'rev-parse', 'HEAD'),
