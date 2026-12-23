@@ -54,3 +54,53 @@ def test_web_nginx_conf_loads_under_alpine_nginx() -> None:
     )
     assert result.returncode == 0, result.stderr
     assert "[emerg]" not in result.stderr
+
+
+# Runs inside the image's own base: nginx with both server blocks, and a stand-in for the account server on its port that answers the request line it got.
+_MCP_PROBE = """
+set -e
+apk add --no-cache -q '%s' openssl curl >/dev/null
+mkdir -p /etc/nginx/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+  -keyout /etc/nginx/certs/key.pem -out /etc/nginx/certs/cert.pem 2>/dev/null
+node -e 'require("http").createServer((q,s)=>s.end(q.method+" "+q.url+" "+(q.headers.authorization||""))).listen(3000,"127.0.0.1")' &
+curl -s --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:3000/
+nginx
+for origin in http://localhost https://localhost; do
+  curl -sk -X POST -H 'authorization: Bearer b' "$origin/mcp/g/abc?x=1"; echo
+  curl -sk "$origin/mcp/authorize/request?authRequest=h"; echo
+done
+"""
+
+
+def test_the_mcp_address_the_portal_shows_reaches_the_account_server() -> None:
+    """`<origin>/mcp/g/<id>` is what the portal and the docs show; the account server mounts the route under its API prefix. Before the proxy rule nginx answered 405 there (2026-12-23). Both server blocks load together, as on an install with certificates: the HTTPS block once named its session cache `SSL`, which the Alpine main nginx.conf already sizes, and nginx refused to start."""
+    _docker_or_fail()
+    result = subprocess.run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            f"{CONF}:/etc/nginx/http.d/default.conf:ro",
+            "-v",
+            f"{CONF.with_name('nginx-https.conf')}:/etc/nginx/http.d/https.conf:ro",
+            _node_image(),
+            "sh",
+            "-c",
+            _MCP_PROBE % _nginx_floor(),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert (
+        result.stdout.splitlines()
+        == [
+            "POST /account/api/v1/mcp/g/abc?x=1 Bearer b",
+            "GET /account/api/v1/mcp/authorize/request?authRequest=h ",
+        ]
+        * 2
+    )
