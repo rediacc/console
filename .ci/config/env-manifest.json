@@ -654,6 +654,8 @@
       "RECEIPT_JOB_ID",
       "RECEIPT_LANE",
       "RECEIPT_PATH",
+      "REDIACC_FULL_RUN_HELD",
+      "REDIACC_FULL_RUN_KIND",
       "REDIACC_VM_DISK_DIR",
       "REF",
       "REGION",
