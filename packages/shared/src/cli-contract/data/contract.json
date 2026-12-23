@@ -1,5 +1,5 @@
 {
-  "version": "269c85ea25c919ca",
+  "version": "4d2f1568fea82502",
   "languages": [
     "ar",
     "de",
@@ -24074,6 +24074,10 @@
     {
       "code": "UNCAUGHT_EXCEPTION",
       "origin": "rediacc"
+    },
+    {
+      "code": "UNCONFIRMED",
+      "origin": "user"
     },
     {
       "code": "VALIDATION_ERROR",

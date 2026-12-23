@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '269c85ea25c919ca';
+export const CLI_CONTRACT_VERSION = '4d2f1568fea82502';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "269c85ea25c919ca",
+  "version": "4d2f1568fea82502",
   "languages": [
     "ar",
     "de",
@@ -24082,6 +24082,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "UNCAUGHT_EXCEPTION",
       "origin": "rediacc"
+    },
+    {
+      "code": "UNCONFIRMED",
+      "origin": "user"
     },
     {
       "code": "VALIDATION_ERROR",

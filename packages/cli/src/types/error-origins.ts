@@ -43,6 +43,8 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   SSH_HOST_KEY_UNPINNED: 'user',
   // A push that sends a stored own SSH key was refused without consent (services/config/stored-key-consent.ts): the operator passes --allow-stored-key.
   STORED_KEY_CONSENT_REQUIRED: 'user',
+  // An executor refused a command that asks before it acts, because the request was not confirmed (services/serve/command-dispatch.ts): the caller confirms it, or passes --yes.
+  UNCONFIRMED: 'user',
   LICENSE_REQUIRED: 'user',
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',
