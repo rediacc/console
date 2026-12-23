@@ -12,6 +12,9 @@
  *   - Only user-authored words count: the texts the user typed or pasted and the answers chosen on
  *     question cards (`AiConversationFacts`, which the chat host fills from what it heard, never from
  *     the model or from tool output).
+ *   - A name no config holds needs no naming when the command creates a repo (`createsGrand`, such as
+ *     `backup restore --as <new>`): nobody could have named it. Any other command on such a name still
+ *     does, since `backup repair` and its like reach the backups of a repo the config lost.
  *   - A ref a dispatched call of this turn created (the turn ledger, ledger.ts) counts as named, so
  *     work on a fork the conversation made draws no question.
  *
@@ -166,7 +169,9 @@ function stopFor(
 
 function repoStop(call: GuardCall, name: string, words: readonly string[]): GuardStop | null {
   const { keys, display, keyOf } = reposOf(call.config);
-  const key = keyOf(name) ?? normalisedRef(name) ?? name;
+  const known = keyOf(name);
+  if (known === undefined && call.entry.createsGrand) return null;
+  const key = known ?? normalisedRef(name) ?? name;
   const named = namedBy(words, keyOf);
   if (named.repos.has(key)) return null;
   const created = turnLedgerOf(call)?.created ?? new Set<string>();

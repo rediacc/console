@@ -307,6 +307,51 @@ describe('a target this turn created (control)', () => {
     expect(runs.map((r) => r.prepared.entry.pathKey)).toEqual(['repo fork', 'repo up']);
   });
 
+  describe('a name a call creates', () => {
+    const restore = (as: string) => ({
+      'artifact-ref': 'shop@m1',
+      at: '20261205T030000Z-ae65c04967f9b48e',
+      as,
+      machine: 'm1',
+    });
+
+    it('needs no naming: it is in no config, so nobody could have named it', async () => {
+      const { run } = recorder();
+      const answer = await runAiTool(
+        contextOf(run, said(["get me yesterday's shop beside the live one"])),
+        spec('backup_restore'),
+        restore('shop-yesterday'),
+        nextCall()
+      );
+      expect((answer as { code?: string }).code ?? '').not.toMatch(/^AI_TARGET_/);
+    });
+
+    it('control: a repo gone from the config is no new name for a command that creates none', async () => {
+      const { runs, run } = recorder();
+      const answer = await runAiTool(
+        contextOf(run, said(['tidy up the old backups'])),
+        spec('backup_repair'),
+        { 'repo-ref': 'gone' },
+        nextCall()
+      );
+      expect(answer).toMatchObject({ status: 'refused', code: AI_TARGET_NOT_NAMED });
+      expect(runs).toHaveLength(0);
+    });
+
+    it('control: a restore onto a repo that exists still has to be named', async () => {
+      const { runs, run } = recorder();
+      const answer = await runAiTool(
+        contextOf(run, said(["get me yesterday's shop"])),
+        spec('backup_restore'),
+        restore('db'),
+        nextCall()
+      );
+      expect(answer).toMatchObject({ status: 'refused' });
+      expect((answer as { code: string }).code).toMatch(/^AI_TARGET_/);
+      expect(runs).toHaveLength(0);
+    });
+  });
+
   describe('the question card the executor asks', () => {
     /** A turn whose host keeps every card the guards ask, by tool call id. */
     function asking(userTexts: string[]) {
