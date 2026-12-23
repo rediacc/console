@@ -100,12 +100,15 @@ const GLOBAL_FLAGS = new Map(
 
 /**
  * Whether a value parses as one `rdc` command line of the CLI contract: a known command, known
- * flags, no more arguments than it takes, and no word closed by sentence punctuation. A sentence
- * that merely opens with a command is prose and needs a translation.
+ * flags, no more arguments than it takes (every word after `--` is one), and no sentence
+ * punctuation closing a word, a quoted word included, or standing alone. A sentence that merely
+ * opens with a command is prose and needs a translation.
  */
 function isCommandLine(value: string): boolean {
   const words = value.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
-  if (words[0] !== 'rdc' || words.some((w) => /[\p{L}\p{N}>][.,;:!?]$/u.test(w))) return false;
+  // The split leaves the dot of `"docker ps".` as a word of its own.
+  const closesSentence = (w: string) => /(?:^|[\p{L}\p{N}>])[.,;:!?]+$/u.test(w);
+  if (words[0] !== 'rdc' || words.some(closesSentence)) return false;
   let end = words.length;
   while (end > 1 && !COMMANDS.has(words.slice(1, end).join(' '))) end--;
   const command = COMMANDS.get(words.slice(1, end).join(' '));
@@ -113,7 +116,10 @@ function isCommandLine(value: string): boolean {
   let args = 0;
   for (let i = end; i < words.length; i++) {
     const word = words[i];
-    if (word === '--') break;
+    if (word === '--') {
+      args += words.length - i - 1;
+      break;
+    }
     if (!word.startsWith('-')) {
       args++;
       continue;

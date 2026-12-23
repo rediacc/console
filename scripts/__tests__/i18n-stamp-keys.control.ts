@@ -216,6 +216,13 @@ try {
     'rdc repo list.': false,
     'rdc is the command line tool': false,
     'rdc repo list --no-such-flag': false,
+    // 42c320e3.1: words after `--` are arguments of the command, not the end of the check.
+    'rdc repo list -- is how you start': false,
+    'rdc repo exec shop -c web -- ls -la /var/log': true,
+    // 42c320e3.2: punctuation after a quoted word, or alone, closes a sentence.
+    'rdc term connect app:debug -c "docker ps".': false,
+    "rdc term connect -c 'docker ps'.": false,
+    'rdc term connect -c "docker ps" !': false,
   };
   for (const [value, want] of Object.entries(parsed)) {
     if (probe(identicalAllowed('p.command', value) !== want))
