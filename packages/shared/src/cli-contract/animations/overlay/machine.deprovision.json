@@ -87,26 +87,25 @@
     "cancelled": null
   },
   "backendGaps": [
-    "destroyCloudMachine runs readActivatedMachineId, the OpenTofu destroy, the account deactivate call, the DNS and config cleanup and the tofu state cleanup inline in the CLI; each reports through outputService only and none emits step_start or step_done (packages/cli/src/services/tofu/provision.ts:345-365).",
-    "Without --force the command asks `(y/N)` on stdin (packages/cli/src/commands/machine/provision.ts:93), so a served run cannot answer the prompt; the console must pass --force after its own destructive preview.",
-    "release-slot is best effort: POST /account/api/v1/licenses/machines/<id>/remove (private/account/src/routes/license.ts:343); a failure warns and the run still ends succeeded, which the end state cannot yet express without a step_retry or warning event.",
+    "destroyCloudMachine runs readActivatedMachineId, the OpenTofu destroy, the DNS and config cleanup, the call that takes the machine off the plan and the tofu state cleanup inline in the CLI; each reports through outputService only and none emits step_start or step_done (packages/cli/src/services/tofu/provision.ts:322-340).",
+    "Without --force the command asks `(y/N)` on stdin (packages/cli/src/commands/machine/provision.ts:95), so a served run cannot answer the prompt; the console must pass --force after its own destructive preview.",
+    "release-slot is best effort: POST /account/api/v1/licenses/machines/<id>/remove (private/account/src/routes/machine-actions.ts:133); a failure warns and the run still ends succeeded, which the end state cannot yet express without a step_retry or warning event.",
     "With --force a failed tofu destroy only warns and the config record is still removed, so a run can end succeeded while the cloud VM remains; no left_behind check reports it.",
     "There is no abort path for the inline tofu destroy (no job), so cancel none; run_cancellable is never emitted."
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/tofu/provision.ts:338",
-      "packages/cli/src/services/tofu/provision.ts:345",
-      "packages/cli/src/services/tofu/provision.ts:348",
-      "packages/cli/src/services/tofu/provision.ts:360",
-      "packages/cli/src/services/tofu/provision.ts:362",
-      "packages/cli/src/services/tofu/provision.ts:365",
-      "packages/cli/src/services/tofu/provision.ts:285",
-      "packages/cli/src/services/tofu/provision.ts:309",
-      "private/account/src/routes/license.ts:343",
-      "packages/cli/src/commands/machine/provision.ts:91",
-      "packages/cli/src/commands/machine/provision.ts:104",
-      "packages/cli/src/commands/machine/provision.ts:25"
+      "packages/cli/src/services/tofu/provision.ts:315",
+      "packages/cli/src/services/tofu/provision.ts:322",
+      "packages/cli/src/services/tofu/provision.ts:325",
+      "packages/cli/src/services/tofu/provision.ts:337",
+      "packages/cli/src/services/tofu/provision.ts:340",
+      "packages/cli/src/services/tofu/provision.ts:287",
+      "packages/cli/src/services/account/licensed-machines.ts:206",
+      "private/account/src/routes/machine-actions.ts:133",
+      "packages/cli/src/commands/machine/provision.ts:93",
+      "packages/cli/src/commands/machine/provision.ts:106",
+      "packages/cli/src/commands/machine/provision.ts:26"
     ]
   }
 }
