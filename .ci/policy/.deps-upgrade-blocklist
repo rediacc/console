@@ -30,8 +30,6 @@
 
 i18next  # BLOCKER: the 27.x major changes the runtime API under three i18n trees (packages/www, packages/cli, private/account/web) and their 13 locales; it moves as its own change, run against the i18n gates and a live portal session
 
-@videojs/react  # BLOCKER: 10.10.0 grows the video player by 466 B and puts 26 of 39 pages past the 370,000 B deferred ceiling of check-client-bundle-budget.ts, a ceiling only an operator ruling raises; 10.9.0 fits, and the hold ends with that ruling or a smaller page
-
 @playwright/test  # BLOCKER: 1.66.1 names Chromium build 1260 while the browsers installed on the development machine are build 1259 of 1.66.0, so every local browser gate stops at a missing browser; it moves together with the browser install
 
 playwright  # BLOCKER: 1.66.1 names Chromium build 1260 while the browsers installed on the development machine are build 1259 of 1.66.0, so every local browser gate stops at a missing browser; it moves together with @playwright/test
