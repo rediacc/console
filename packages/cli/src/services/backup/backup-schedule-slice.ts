@@ -1,0 +1,123 @@
+/**
+ * What a schedule render needs of the config that a hosted run may not hold.
+ *
+ * A run through the hosted executor works on a slice of the config: the resources its command names and what those
+ * reference (shared config-slices). The reconcile compares the machine with everything the config says about it and
+ * REMOVES units it does not expect, so a render from a slice that lacks a repository a strategy names, or a datastore
+ * of the machine, would fail on a name the config does hold, or delete that datastore's units. These checks name what
+ * is missing instead, before the machine is touched. A run on a whole config is never checked.
+ */
+
+import { leafPointer } from '@rediacc/shared/config-crypto';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import type { SFTPClient } from '../../remote/sftp/index.js';
+import { currentRequestConfig } from '../core/request-context.js';
+import { listRemoteUnitPaths, parseStrategyFromPath } from './backup-schedule-reconcile.js';
+import type { ScheduledStrategy } from './backup-schedule-targets.js';
+
+type Section = 'backupStrategies' | 'repositories' | 'datastores';
+
+/** A hosted run's view of one machine's schedule. */
+export interface ScheduleSlice {
+  config: RdcConfig;
+  /** The names of the strategies the machine binds. */
+  bound: string[];
+  /** Pointers of the entries the units are rendered from that the slice does not carry, sorted. */
+  missing: string[];
+  /**
+   * Whether a change of a repository this run carries can move a unit. The slice always carries the repository its
+   * command names, so false (no bound strategy names a carried one) means the schedule stays right as it is.
+   */
+  mayMove: boolean;
+}
+
+/** The families a strategy's include and exclude lists and per-repo targets name. */
+function namedFamilies(strategy: ScheduledStrategy): string[] {
+  const refs = [
+    ...(strategy.include ?? []),
+    ...(strategy.exclude ?? []),
+    ...Object.keys(strategy.repoTargets ?? {}),
+  ];
+  return refs.map((ref) => ref.split(':')[0]);
+}
+
+const sorted = (pointers: Iterable<string>): string[] =>
+  [...new Set(pointers)].sort((a, b) => a.localeCompare(b));
+
+/** The slice this run renders `machineName`'s schedule from, or undefined for a run that holds its whole config. */
+export async function scheduleSliceOf(machineName: string): Promise<ScheduleSlice | undefined> {
+  const config = currentRequestConfig()?.config;
+  if (!config) return undefined;
+  // Loaded in a request only: a laptop run never opens a slice.
+  const { sliceRecorderOf } = await import('../serve/sliced-config.js');
+  const pointers = sliceRecorderOf(config)?.pointers;
+  if (!pointers) return undefined;
+
+  const resources = config.resources ?? {};
+  // An entry the slice names but the document lacks is absent from the config itself: the render reports that one.
+  const carries = (section: Section, name: string): boolean =>
+    pointers.has(leafPointer(section, name)) || name in (resources[section] ?? {});
+
+  const bound = resources.machines?.[machineName]?.backupStrategies ?? [];
+  const missing: string[] = [];
+  let mayMove = false;
+  for (const name of bound) {
+    if (!carries('backupStrategies', name)) {
+      missing.push(leafPointer('backupStrategies', name));
+      mayMove = true;
+      continue;
+    }
+    const strategy: ScheduledStrategy | undefined = resources.backupStrategies?.[name];
+    if (!strategy || strategy.enabled === false) continue;
+    for (const family of namedFamilies(strategy)) {
+      if (carries('repositories', family)) mayMove = true;
+      else missing.push(leafPointer('repositories', family));
+    }
+  }
+  // `backup schedule` names a machine only, so its slice may hold no repository at all, and the licence refresh before the push knows none of those it finds on the machine.
+  const anyRepository =
+    Object.keys(resources.repositories ?? {}).length > 0 ||
+    [...pointers].some((pointer) => pointer.startsWith('/repositories/'));
+  if (!anyRepository && missing.length === 0) missing.push('/repositories');
+  for (const [key, state] of Object.entries(config.state?.datastores ?? {})) {
+    if (state.attachedTo === machineName && !carries('datastores', key)) {
+      missing.push(leafPointer('datastores', key));
+    }
+  }
+  return { config, bound, missing: sorted(missing), mayMove };
+}
+
+/** The datastore part of a unit name after `<strategy>.ds.`, without the per-repo, verify and alert suffixes. */
+function datastorePart(rest: string): string {
+  return rest
+    .split('.repo.')[0]
+    .replace(/\.alert$/, '')
+    .replace(/\.verify$/, '');
+}
+
+/**
+ * The datastores that have deployed units of a bound strategy and that the slice does not carry. The slice cannot say
+ * a machine has a named local datastore, so the machine's own units do.
+ */
+export function uncarriedUnitDatastores(slice: ScheduleSlice, unitPaths: string[]): string[] {
+  const known = new Set(
+    Object.keys(slice.config.resources?.datastores ?? {}).map((key) => key.replaceAll(':', '.'))
+  );
+  const missing: string[] = [];
+  for (const path of unitPaths) {
+    const unit = parseStrategyFromPath(path)?.strategy;
+    const prefix = slice.bound.map((name) => `${name}.ds.`).find((p) => unit?.startsWith(p));
+    if (unit === undefined || prefix === undefined) continue;
+    const part = datastorePart(unit.slice(prefix.length));
+    if (!known.has(part)) missing.push(leafPointer('datastores', part));
+  }
+  return sorted(missing);
+}
+
+/** {@link uncarriedUnitDatastores} over the units the machine holds. */
+export async function readUncarriedDatastores(
+  slice: ScheduleSlice,
+  sftp: SFTPClient
+): Promise<string[]> {
+  return uncarriedUnitDatastores(slice, await listRemoteUnitPaths(sftp));
+}

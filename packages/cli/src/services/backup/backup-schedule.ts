@@ -21,6 +21,7 @@
  * - backup-schedule/execute.ts       , the job's payload + summary
  */
 
+import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { BackupStrategyConfig } from '../../types/index.js';
 import { refreshRepoLicensesBatch } from '../account/license.js';
@@ -60,6 +61,7 @@ import {
   readRecordedScheduleOrigins,
   scheduleOwnerRefusal,
 } from './backup-schedule-repo-change.js';
+import { readUncarriedDatastores, scheduleSliceOf } from './backup-schedule-slice.js';
 import type { ExpectedScheduleUnit } from './backup-schedule-status.js';
 import {
   machineUnitSpecs,
@@ -288,6 +290,10 @@ export async function buildStrategyCommandsForMachine(
  * Only the schedule's owner re-renders it (backup-schedule-repo-change.ts): the deployed units' recorded
  * account server is read first, in one exec, before renet is provisioned or a licence refreshed, and a
  * schedule another config owns, or one recording no owner, is left as it is.
+ *
+ * A run through the hosted executor holds a slice of the config (backup-schedule-slice.ts). When no bound strategy
+ * names a repository it carries, the change moves no unit and nothing is read or said; when one does and the slice
+ * lacks another entry the render needs, the warning names that entry and the command that has it.
  */
 export async function reconcileSchedulesAfterRepoChange(
   machineName: string,
@@ -297,6 +303,9 @@ export async function reconcileSchedulesAfterRepoChange(
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
     if (!machine?.backupStrategies?.length) return false;
+    const slice = await scheduleSliceOf(machineName);
+    if (slice && !slice.mayMove) return false;
+    if (slice && slice.missing.length > 0) throw new ScheduleSliceError(machineName, slice.missing);
     const refusal = await ownerRefusalOn(machine, localConfig);
     if (refusal !== undefined) {
       outputService.warn(
@@ -307,10 +316,53 @@ export async function reconcileSchedulesAfterRepoChange(
     await pushBackupSchedule(machineName, { debug: options.debug });
     return true;
   } catch (error) {
+    if (error instanceof ScheduleSliceError) {
+      outputService.warn(
+        t('commands.backup.schedule.sliceAfterChange', {
+          machine: machineName,
+          missing: error.missing.join(', '),
+        })
+      );
+      return false;
+    }
     outputService.warn(
       `Backup schedule on ${machineName} was not re-rendered after the repository change: ${error instanceof Error ? error.message : String(error)}. Re-run: rdc backup schedule -m ${machineName}`
     );
     return false;
+  }
+}
+
+/** A hosted run whose config slice lacks entries the machine's units are rendered from. */
+class ScheduleSliceError extends Error {
+  constructor(
+    machineName: string,
+    readonly missing: string[]
+  ) {
+    super(
+      t('commands.backup.schedule.sliceRefused', {
+        machine: machineName,
+        missing: missing.join(', '),
+      })
+    );
+    this.name = 'ScheduleSliceError';
+  }
+}
+
+/** Refuse a push from a slice that lacks an entry the units are rendered from: the reconcile would drop those units. */
+async function assertSliceHoldsSchedule(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: () => Promise<string>
+): Promise<void> {
+  const slice = await scheduleSliceOf(machineName);
+  if (!slice) return;
+  if (slice.missing.length > 0) throw new ScheduleSliceError(machineName, slice.missing);
+  const lease = await machineConnections.acquireFor(machine, await sshPrivateKey());
+  try {
+    const datastores = await readUncarriedDatastores(slice, lease.sftp);
+    if (datastores.length > 0) throw new ScheduleSliceError(machineName, datastores);
+  } finally {
+    lease.release();
   }
 }
 
@@ -488,12 +540,15 @@ export async function pushBackupSchedule(
     );
   }
 
+  const readKey = async (): Promise<string> =>
+    localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
+  await assertSliceHoldsSchedule(machineName, machine, readKey);
+
   const strategies = await loadAndValidateStrategies(strategyNames);
   await warnAboutUnboundStrategies(localConfig.machines);
   // Resolved BEFORE anything touches the machine: an unknown repo name or a placement-less repo fails the deploy here, not inside a timer at 03:00.
   const specs = await resolveUnitSpecs(machineName, strategies);
-  const sshPrivateKey =
-    localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
+  const sshPrivateKey = await readKey();
 
   // Before renet is provisioned or a licence refreshed: a mismatched origin must change nothing.
   if (!options.adoptOrigin) await assertOriginUnchanged(machineName, machine, sshPrivateKey);

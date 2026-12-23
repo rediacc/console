@@ -230,7 +230,9 @@
         "optionForce": "即使当前有备份正在运行也继续执行（新单元在下次定时器触发时生效；正在运行的调用保留其旧单元）",
         "optionResetFailed": "部署成功后清除已修改服务的 failed 状态（默认关闭，保留故障信号）",
         "optionAdoptOrigin": "将已部署的单元迁移到此配置的账户服务器（不带此标志时，会更改单元所绑定服务器的推送将被拒绝）",
-        "success": "已将备份计划部署到 {{machine}}"
+        "success": "已将备份计划部署到 {{machine}}",
+        "sliceAfterChange": "仓库更改已完成，但 {{machine}} 上的备份计划未更新。此命令在托管执行器上运行，执行器只持有命令所涉及的那部分配置，而备份计划还需要 {{missing}}。要更新备份计划，请在装有 rdc 的电脑上运行以下命令，不要加 --proxy：rdc backup schedule -m {{machine}}",
+        "sliceRefused": "{{machine}} 上的备份计划未部署，机器上没有任何更改。此命令在托管执行器上运行，执行器只持有命令所涉及的那部分配置，而备份计划还需要 {{missing}}。请在装有 rdc 的电脑上运行以下命令，不要加 --proxy：rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "上传备份快照：首次上传全部内容，之后只上传有变化的部分",

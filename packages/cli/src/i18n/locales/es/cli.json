@@ -230,7 +230,9 @@
         "optionForce": "Continuar aunque haya una copia de seguridad en ejecución (la nueva unidad se aplica en el siguiente tick del temporizador; la ejecución en curso conserva su unidad anterior)",
         "optionResetFailed": "Borrar el estado de fallo en los servicios modificados tras un despliegue exitoso (desactivado por defecto, preserva la señal de fallo)",
         "optionAdoptOrigin": "Mover las unidades desplegadas al servidor de cuentas de esta configuración (sin esto se rechaza un envío que cambiaría el servidor al que están ligadas las unidades)",
-        "success": "Programación de respaldos desplegada en {{machine}}"
+        "success": "Programación de respaldos desplegada en {{machine}}",
+        "sliceAfterChange": "El cambio en el repositorio está hecho, pero la programación de copias de seguridad de {{machine}} no se actualizó. Este comando se ejecutó en el ejecutor alojado, que solo tiene la parte de la configuración que nombra el comando, y la programación también necesita {{missing}}. Para actualizarla, ejecuta esto en un ordenador con rdc, sin --proxy: rdc backup schedule -m {{machine}}",
+        "sliceRefused": "La programación de copias de seguridad de {{machine}} no se desplegó y nada cambió en la máquina. Este comando se ejecutó en el ejecutor alojado, que solo tiene la parte de la configuración que nombra el comando, y la programación también necesita {{missing}}. Ejecútalo en un ordenador con rdc, sin --proxy: rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "Subir una instantánea de copia de seguridad: todo la primera vez, después solo lo que ha cambiado",

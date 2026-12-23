@@ -230,7 +230,9 @@
         "optionForce": "Jätkab ka siis, kui varukoopia on parasjagu käimas (uus üksus rakendub järgmisel käivitumisel; käiv käivitus kasutab vana üksust)",
         "optionResetFailed": "Tühjendab puudutatud teenustel ebaõnnestunud oleku pärast edukat juurutamist (vaikimisi väljas, säilitab ebaõnnestumise signaali)",
         "optionAdoptOrigin": "Viib juurutatud ühikud selle konfiguratsiooni kontoserverile (ilma selleta lükatakse tagasi lükkamine, mis muudaks serverit, millega ühikud on seotud)",
-        "success": "Varukoopia ajakava juurutatud masinasse {{machine}}"
+        "success": "Varukoopia ajakava juurutatud masinasse {{machine}}",
+        "sliceAfterChange": "Repositooriumi muudatus on tehtud, kuid masina {{machine}} varundusgraafikut ei uuendatud. See käsk töötas hostitud täitjas, millel on ainult käsus nimetatud osa konfiguratsioonist, kuid graafik vajab ka järgmist: {{missing}}. Graafiku uuendamiseks käivitage arvutis, kus on rdc, ilma valikuta --proxy: rdc backup schedule -m {{machine}}",
+        "sliceRefused": "Masina {{machine}} varundusgraafikut ei juurutatud ja masinas ei muutunud midagi. See käsk töötas hostitud täitjas, millel on ainult käsus nimetatud osa konfiguratsioonist, kuid graafik vajab ka järgmist: {{missing}}. Käivitage arvutis, kus on rdc, ilma valikuta --proxy: rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "Lae üles varukoopia hetktõmmis: esimesel korral kõik, seejärel ainult muutunu",

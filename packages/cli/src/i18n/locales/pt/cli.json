@@ -230,7 +230,9 @@
         "optionForce": "Prosseguir mesmo que uma cópia de segurança esteja em curso (a nova unidade aplica-se no próximo ciclo; a invocação em curso mantém a unidade antiga)",
         "optionResetFailed": "Limpar estado falhado nos serviços afetados após uma implementação bem-sucedida (desativado por predefinição, preserva o sinal de falha)",
         "optionAdoptOrigin": "Mover as unidades implementadas para o servidor de contas desta configuração (sem isto, um envio que mudaria o servidor a que as unidades estão ligadas é recusado)",
-        "success": "Agendamento de cópia de segurança implementado em {{machine}}"
+        "success": "Agendamento de cópia de segurança implementado em {{machine}}",
+        "sliceAfterChange": "A alteração do repositório foi concluída, mas o agendamento de backups em {{machine}} não foi atualizado. Este comando foi executado no executor alojado, que só tem a parte da configuração indicada pelo comando, e o agendamento também precisa de {{missing}}. Para atualizá-lo, execute isto num computador com o rdc, sem --proxy: rdc backup schedule -m {{machine}}",
+        "sliceRefused": "O agendamento de backups em {{machine}} não foi implementado e nada mudou na máquina. Este comando foi executado no executor alojado, que só tem a parte da configuração indicada pelo comando, e o agendamento também precisa de {{missing}}. Execute-o num computador com o rdc, sem --proxy: rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "Enviar um snapshot de cópia de segurança: tudo da primeira vez, depois só o que mudou",

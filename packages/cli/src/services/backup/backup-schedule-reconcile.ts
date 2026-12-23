@@ -151,7 +151,8 @@ async function captureStdout(
 
 // --------------------------------------------------------------------------- Phase A, Read remote state ---------------------------------------------------------------------------
 
-async function listRemoteUnitPaths(sftp: SFTPClient): Promise<string[]> {
+/** The paths of every backup unit, timer and env file on the machine. */
+export async function listRemoteUnitPaths(sftp: SFTPClient): Promise<string[]> {
   const cmd =
     `sudo sh -c "find /etc/systemd/system -maxdepth 1 ` +
     `\\( -name 'rediacc-backup-*.service' -o -name 'rediacc-backup-*.timer' \\) -printf '%p\\n' 2>/dev/null; ` +

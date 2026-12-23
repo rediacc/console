@@ -230,7 +230,9 @@
         "optionForce": "Auch fortfahren, wenn gerade ein Backup läuft (neue Unit greift beim nächsten Timer-Tick; laufender Vorgang behält seine alte Unit)",
         "optionResetFailed": "Fehlerstatus berührter Dienste nach erfolgreichem Deploy zurücksetzen (standardmäßig aus, bewahrt das Fehlersignal)",
         "optionAdoptOrigin": "Die bereitgestellten Units auf den Account-Server dieser Konfiguration umstellen (ohne das Flag wird ein Push abgelehnt, der den Server der Units ändern würde)",
-        "success": "Backup-Zeitplan auf {{machine}} deployed"
+        "success": "Backup-Zeitplan auf {{machine}} deployed",
+        "sliceAfterChange": "Die Änderung am Repository ist abgeschlossen, aber der Backup-Zeitplan auf {{machine}} wurde nicht aktualisiert. Dieser Befehl lief auf dem Hosted Executor, der nur den im Befehl genannten Teil der Konfiguration kennt; der Zeitplan braucht außerdem {{missing}}. Um den Zeitplan zu aktualisieren, führen Sie auf einem Computer mit rdc und ohne --proxy aus: rdc backup schedule -m {{machine}}",
+        "sliceRefused": "Der Backup-Zeitplan auf {{machine}} wurde nicht bereitgestellt, und auf der Maschine hat sich nichts geändert. Dieser Befehl lief auf dem Hosted Executor, der nur den im Befehl genannten Teil der Konfiguration kennt; der Zeitplan braucht außerdem {{missing}}. Führen Sie auf einem Computer mit rdc und ohne --proxy aus: rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "Einen Backup-Snapshot hochladen: beim ersten Mal alles, danach nur, was sich geändert hat",

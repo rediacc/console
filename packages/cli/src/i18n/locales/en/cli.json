@@ -2310,7 +2310,9 @@
         "optionForce": "Proceed even if a backup is currently running (new unit applies on next tick; running invocation keeps its old unit)",
         "optionResetFailed": "Clear failed state on touched services after a successful deploy (off by default, preserves failure signal)",
         "optionAdoptOrigin": "Move the deployed units to this config's account server (without it, a push that would change the server the units are held to is refused)",
-        "success": "Backup schedule deployed to {{machine}}"
+        "success": "Backup schedule deployed to {{machine}}",
+        "sliceAfterChange": "The repository change is done, but the backup schedule on {{machine}} was not updated. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. To update the schedule, run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
+        "sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "Upload a backup snapshot: everything the first time, only what changed after that",
