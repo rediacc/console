@@ -44,6 +44,7 @@ import sys
 import tempfile
 import time
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -72,6 +73,8 @@ FENCE_TTL_S = 10
 DRAIN_S = 2 * FENCE_TTL_S + 30
 RETENTION = timedelta(days=30)
 PAGE = dsm.PAGE
+MAX_PAGE = 5000
+PAGE_BYTES = 4_000_000
 STATE_REL = (".ci", "state", "d1-relocate")
 BACKUPS_REL = ".backups"
 # `backup_d1` names an export `<db>-<UTC stamp>.sql` with this stamp.
@@ -289,15 +292,19 @@ def order_columns(db: Db, table: str) -> tuple[list[str], str]:
 
 
 def table_rows(db: Db, table: str, order: str) -> list[dict]:
+    """Every row of `table` in `order`. The first page holds PAGE rows; a following one as many of that width as fit PAGE_BYTES, so a long narrow table takes a tenth of the calls."""
     rows: list[dict] = []
+    limit = PAGE
     while True:
         page = db.query(
             dsm.sql("SELECT * FROM ", q(table), " ORDER BY ", order)
-            + dsm.sql(" LIMIT ", PAGE, " OFFSET ", len(rows))
+            + dsm.sql(" LIMIT ", limit, " OFFSET ", len(rows))
         )
         rows += page
-        if len(page) < PAGE:
+        if len(page) < limit:
             return rows
+        size = max(1, len(json.dumps(page, default=str)))
+        limit = min(MAX_PAGE, max(PAGE, limit * PAGE_BYTES // size))
 
 
 @dataclass(frozen=True)
@@ -316,6 +323,16 @@ def snapshot(db: Db, skip: Iterable[str] = ()) -> dict[str, TableState]:
         rows = table_rows(db, table, order)
         out[table] = TableState(len(rows), dsm.digest(rows, columns))
     return out
+
+
+def snapshots(src: Db, dst: Db) -> tuple[dict[str, TableState], dict[str, TableState]]:
+    """Both databases' snapshots without the fence table. Two D1 databases are read at the same time, which halves the time the source stays fenced; a local SQLite connection belongs to one thread, so those are read in turn."""
+    skip = (FENCE_TABLE,)
+    if not (isinstance(src, D1Db) and isinstance(dst, D1Db)):
+        return snapshot(src, skip), snapshot(dst, skip)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = pool.submit(snapshot, src, skip), pool.submit(snapshot, dst, skip)
+        return first.result(), second.result()
 
 
 def snapshot_differences(src: dict[str, TableState], dst: dict[str, TableState]) -> list[str]:
@@ -666,9 +683,7 @@ def step_verify(
 ) -> int:
     """Exit 0 when `dst` holds `src` exactly; 3 on a difference; 1 when a read failed. `target_fence` is the fence row the target must hold (None: no row)."""
     try:
-        problems = snapshot_differences(
-            snapshot(src, skip=(FENCE_TABLE,)), snapshot(dst, skip=(FENCE_TABLE,))
-        )
+        problems = snapshot_differences(*snapshots(src, dst))
         src_mig, dst_mig = applied_migrations(src), applied_migrations(dst)
         if src_mig != dst_mig:
             problems.append("d1_migrations: source %s, target %s" % (src_mig, dst_mig))

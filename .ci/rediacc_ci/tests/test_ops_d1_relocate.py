@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import sqlite3
+import threading
 from typing import TYPE_CHECKING, Any, TextIO, cast
 
 import pytest
@@ -889,3 +890,77 @@ def test_a_bound_api_token_is_kept() -> None:
     }
     rel.bind_wrangler(env)
     assert (env["CLOUDFLARE_API_TOKEN"], env["CLOUDFLARE_ACCOUNT_ID"]) == ("own", "a")
+
+
+# --- a shorter fence: both sides read at once, in larger pages -------------------------------------
+
+
+def d1_over(path: Path, name: str, meet: threading.Barrier | None = None) -> rel.D1Db:
+    """A D1Db whose REST answers come from a local file; with `meet`, its first row read waits for the other side's."""
+    met: list[bool] = []
+
+    def transport(method: str, _url: str, _headers, body):
+        if method == "GET":
+            return 200, {"success": True, "result": [{"name": name, "uuid": "u-" + name}]}
+        if meet is not None and not met and "SELECT * FROM" in body["sql"]:
+            met.append(True)
+            meet.wait(timeout=5)
+        # Opened and closed in the asking thread; the tracker closes it once more from its own.
+        conn = sqlite3.connect(path, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        found = [dict(row) for row in conn.execute(body["sql"])]
+        conn.close()
+        found = json.loads(json.dumps(found, default=str))
+        return 200, {"success": True, "result": [{"results": found}]}
+
+    return rel.D1Db(name, dsm.D1Executor(transport, {}, "acct", name))
+
+
+def test_verify_reads_both_d1_databases_at_the_same_time(tmp_path: Path) -> None:
+    src, dst = make_source(tmp_path / "a.db"), make_source(tmp_path / "b.db")
+    meet = threading.Barrier(2)
+    ctx = make_ctx(tmp_path)
+    assert rel.step_verify(ctx, d1_over(src, "x", meet), d1_over(dst, "x-j", meet), None) == 0, (
+        text(ctx.err)
+    )
+
+
+def test_a_parallel_verify_still_finds_a_difference_and_a_failed_read(tmp_path: Path) -> None:
+    src, dst = make_source(tmp_path / "a.db"), make_source(tmp_path / "b.db")
+    conn = sqlite3.connect(dst)
+    conn.execute("UPDATE organizations SET name = 'drift' WHERE id = 'o1'")
+    conn.commit()
+    conn.close()
+    ctx = make_ctx(tmp_path)
+    assert rel.step_verify(ctx, d1_over(src, "x"), d1_over(dst, "x-j"), None) == 3
+    assert "mismatch organizations" in text(ctx.err)
+    broken = rel.D1Db("x-j", dsm.D1Executor(lambda *_a: (500, {}), {}, "acct", "x-j"))
+    assert rel.step_verify(ctx, d1_over(src, "x"), broken, None) == 1
+
+
+class CountingDb:
+    def __init__(self, path: Path) -> None:
+        self.inner = rel.SqliteDb("x", path)
+        self.name = "x"
+        self.reads: list[str] = []
+
+    def query(self, sql: str) -> list[dict]:
+        self.reads.append(sql)
+        return self.inner.query(sql)
+
+
+@pytest.mark.parametrize(("width", "reads"), [(10, 4), (8000, 24)])
+def test_small_rows_come_in_larger_pages_and_wide_rows_do_not(
+    tmp_path: Path, width: int, reads: int
+) -> None:
+    path = tmp_path / "n.db"
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE n (id INTEGER PRIMARY KEY, body TEXT)")
+    count = 11_700
+    conn.executemany("INSERT INTO n VALUES (?, ?)", [(i, "x" * width) for i in range(count)])
+    conn.commit()
+    conn.close()
+    db = CountingDb(path)
+    got = rel.table_rows(cast("rel.Db", db), "n", '"id"')
+    assert [r["id"] for r in got] == list(range(count)), "every row once, in order"
+    assert len(db.reads) == reads
