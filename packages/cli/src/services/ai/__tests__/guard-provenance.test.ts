@@ -338,7 +338,7 @@ describe('a target this turn created (control)', () => {
       expect(runs).toHaveLength(0);
     });
 
-    it('control: a restore onto a repo that exists still has to be named', async () => {
+    it('control: a restore never lands on a repo that exists, named or not', async () => {
       const { runs, run } = recorder();
       const answer = await runAiTool(
         contextOf(run, said(["get me yesterday's shop"])),
@@ -346,8 +346,8 @@ describe('a target this turn created (control)', () => {
         restore('db'),
         nextCall()
       );
-      expect(answer).toMatchObject({ status: 'refused' });
-      expect((answer as { code: string }).code).toMatch(/^AI_TARGET_/);
+      // Refused before the naming question: the command makes a new repo, so the name has to be free.
+      expect(answer).toMatchObject({ status: 'refused', code: 'RESTORE_INPUT' });
       expect(runs).toHaveLength(0);
     });
   });

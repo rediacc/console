@@ -1,0 +1,82 @@
+import { getCommand } from '@rediacc/shared/cli-contract';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { describe, expect, it } from 'vitest';
+import type { GuardCall } from '../guards/pipeline.js';
+import { RESTORE_INPUT, restoreInputStop } from '../guards/restore-input.js';
+
+const guid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+const repo = (n: number) => ({
+  grand: 'latest',
+  placement: { machine: 'm1' },
+  tags: { latest: { repositoryGuid: guid(n) } },
+});
+const CONFIG = {
+  resources: {
+    machines: { m1: {}, m2: {} },
+    repositories: { nextcloud: repo(1), 'shop-restored': repo(2), shop: repo(3) },
+  },
+} as unknown as RdcConfig;
+const ID = '20261205T030000Z-ae65c04967f9b48e';
+
+function stop(ref: string, params: Record<string, unknown> = {}, pathKey = 'backup restore') {
+  const command = { pathKey, params, positionals: { 'artifact-ref': ref } };
+  return restoreInputStop({
+    entry: getCommand(pathKey),
+    command,
+    config: CONFIG,
+  } as unknown as GuardCall);
+}
+/** The input a refusal tells the model to send. */
+const offered = (answer: ReturnType<typeof stop>) =>
+  JSON.parse(/\{.*\}/.exec(String(answer?.reason))?.[0] ?? 'null');
+
+describe('a restore the command would refuse', () => {
+  it('gets every change and the whole input at once', () => {
+    const answer = stop(`nextcloud:${ID}`, { up: true });
+    expect(answer).toMatchObject({ verdict: 'refused', code: RESTORE_INPUT });
+    expect(offered(answer)).toEqual({
+      'artifact-ref': 'nextcloud@m1',
+      at: ID,
+      machine: 'm1',
+      as: 'nextcloud-restored',
+      up: true,
+    });
+  });
+
+  it.each([
+    ['a tag before the id', `nextcloud:latest:${ID}`, 'nextcloud:latest@m1'],
+    ['an id after the place', `nextcloud@m1:${ID}`, 'nextcloud@m1'],
+    ['no place', 'nextcloud', 'nextcloud@m1'],
+  ])('reads %s', (_case, ref, artifact) => {
+    expect(offered(stop(ref, { machine: 'm2' }))['artifact-ref']).toBe(artifact);
+  });
+
+  it('keeps what the model had right, and never offers a name that exists', () => {
+    const input = offered(stop('shop@m1', { at: ID, machine: 'm2' }));
+    expect(input).toEqual({
+      'artifact-ref': 'shop@m1',
+      at: ID,
+      machine: 'm2',
+      as: 'shop-restored-2',
+    });
+  });
+
+  it('accepts the input it offers', () => {
+    const { 'artifact-ref': ref, ...params } = offered(stop(`nextcloud:${ID}`));
+    expect(stop(ref, params)).toBeNull();
+  });
+});
+
+describe('a restore that can run', () => {
+  it('passes, a restore of files beside the live repo included', () => {
+    expect(stop('nextcloud@m1', { at: ID, machine: 'm1', as: 'copy' })).toBeNull();
+    expect(stop('nextcloud@m1', { at: ID, path: '/data/x' })).toBeNull();
+  });
+
+  it('leaves another command, and a repo the config does not hold, to their own checks', () => {
+    expect(stop('nextcloud', {}, 'backup verify')).toBeNull();
+    expect(stop('unknown')).toBeNull();
+    expect(stop('shop@m9')).toBeNull();
+    expect(stop('*')).toBeNull();
+  });
+});

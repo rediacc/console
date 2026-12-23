@@ -9,6 +9,7 @@
 
 import { isStateChanging, unresolvedTargetProblem } from '../config-refs.js';
 import type { GuardModule } from './pipeline.js';
+import { restoreInputStop } from './restore-input.js';
 
 /** The code of a state-changing call refused because its target does not resolve to one config entry. */
 export const TARGET_UNRESOLVED = 'TARGET_UNRESOLVED';
@@ -18,6 +19,9 @@ export const targetGuard: GuardModule = {
   slot: 'target',
   check(call) {
     if (!isStateChanging(call.entry)) return null;
+    // A restore is read whole first: its one refusal says all that has to change.
+    const restore = restoreInputStop(call);
+    if (restore) return restore;
     const { params, positionals } = call.command;
     const problem = unresolvedTargetProblem(call.entry, params, positionals, call.config);
     if (problem === undefined) return null;
