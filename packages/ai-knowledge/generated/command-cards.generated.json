@@ -3157,9 +3157,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "c3325d26fbab7c1bd0d1362111e38ec6143276d826ed0195a25c9540c7647fe7"
+        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "cad0c55d2fcedc0a0092dd063447e06e549d7879deef05c013eee62c7c9ab18a"
+      "sourcesHash": "9cf2daf6e116295ee60cafe3749acd058fec376ed86df414d9dfba6379d938de"
     },
     "repo exec": {
       "purpose": "Runs a command inside a container of a repository.",
@@ -3427,9 +3427,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "c3325d26fbab7c1bd0d1362111e38ec6143276d826ed0195a25c9540c7647fe7"
+        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "80ba8044f937bd88a6db80340af48751e4e6e3449468fdb79c48fe7c865f38e8"
+      "sourcesHash": "cfb95f1f587f3ad1a74f4eeae6457d530de26d105e66097b2eeaa6fa2bf82727"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -4075,9 +4075,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "c3325d26fbab7c1bd0d1362111e38ec6143276d826ed0195a25c9540c7647fe7"
+        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "a9c894a3484f1155271001827105fdee582e4dde900b0579861e2795847159e3"
+      "sourcesHash": "a9875cbc632f9e4195efcd9d28021547c61b07d7c7b3649c70c7f358da41d579"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4156,9 +4156,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "c3325d26fbab7c1bd0d1362111e38ec6143276d826ed0195a25c9540c7647fe7"
+        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "ad511e0235a3c4c1f7c3ee1d578c96a65b9568023d1d776f5a5d3a921ba5db28"
+      "sourcesHash": "86c70da98fa7a26d1643747bf5f82634978aef70f7110bb0da917d9fb8d2afd4"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",
