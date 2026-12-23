@@ -58,6 +58,8 @@ describe('the gateway suggestions', () => {
     for (const id of ['openrouter', 'vercel-ai-gateway']) {
       expect(getPreset(id)?.suggestedModel).toBe('anthropic/claude-sonnet-5.6');
     }
+    // Cloudflare's own endpoint names no current Sonnet, so the form asks for the model.
+    expect(getPreset('cloudflare-ai-gateway')?.suggestedModel).toBeUndefined();
   });
 });
 

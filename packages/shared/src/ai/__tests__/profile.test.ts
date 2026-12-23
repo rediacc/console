@@ -108,6 +108,9 @@ describe('validateProfile', () => {
   });
 });
 
+/** The model a person types for a preset that suggests none; nothing for the others. */
+const typedModel = (id: string) => (getPreset(id)?.suggestedModel ? {} : { model: 'any/model' });
+
 describe('presets', () => {
   const params: Record<string, Record<string, string>> = {
     'cloudflare-ai-gateway': { accountId: 'acc123', gatewayId: 'my-gw' },
@@ -141,6 +144,7 @@ describe('presets', () => {
       const preset = getPreset(id);
       const built = buildProfile(id, {
         params: params[id],
+        ...typedModel(id),
         ...(preset?.byokOnly ? { headers: { 'cf-aig-authorization': 'Bearer t' } } : { key: 'k' }),
       });
       expect(built.ok).toBe(true);
@@ -148,7 +152,7 @@ describe('presets', () => {
       expect(built.profile).toMatchObject({
         format: preset.format,
         authScheme: preset.authScheme,
-        model: preset.suggestedModel,
+        ...{ model: preset.suggestedModel, ...typedModel(id) },
         preset: id,
       });
       // A cloud preset is https; the on-prem one names the template's own AI service.
@@ -172,12 +176,21 @@ describe('presets', () => {
     const built = buildProfile('cloudflare-ai-gateway', {
       params: params['cloudflare-ai-gateway'],
       headers: { 'cf-aig-authorization': 'Bearer t' },
+      model: 'any/model',
     });
     expect(built.ok && built.profile.key).toBeUndefined();
     expect(built.ok && built.profile.byokOnly).toBe(true);
     expect(built.ok && built.profile.baseURL).toBe(
       'https://gateway.ai.cloudflare.com/v1/acc123/my-gw/compat'
     );
+  });
+
+  it('refuses a build without a model where the preset suggests none', () => {
+    const built = buildProfile('cloudflare-ai-gateway', {
+      params: params['cloudflare-ai-gateway'],
+      headers: { 'cf-aig-authorization': 'Bearer t' },
+    });
+    expect(!built.ok && built.issues.map((i) => i.path)).toEqual(['/model']);
   });
 
   it('a preset that is not byokOnly refuses a build without a key', () => {

@@ -449,7 +449,7 @@ describe('a long premium conversation', () => {
   function questionsServed(
     cacheOf: (prompt: number, call: number) => Partial<TokenCounts>
   ): number {
-    const core = funded(1_000_000, { ...DEFAULT_LIMITS, loopDepth: 10_000 });
+    const core = funded(1_000_000);
     for (let call = 0; ; call += 1) {
       const id = `r${call}`;
       const prompt = PREFIX + 300 * (call + 1);
@@ -474,5 +474,28 @@ describe('a long premium conversation', () => {
       return { cacheReadTokens: prompt - written, cacheWriteTokens: written };
     });
     expect(served).toBeGreaterThan(5);
+  });
+
+  it('reaches the cap before the call count even when each call adds next to nothing', () => {
+    // Under the default limits a refusal for the count fails the check inside questionsServed.
+    questionsServed((prompt) => ({
+      completionTokens: 1,
+      cacheReadTokens: prompt - 1,
+      cacheWriteTokens: 1,
+    }));
+  });
+
+  it('control: calls that weigh nothing, such as refused ones, end at the call count', () => {
+    const core = funded(1_000_000);
+    const refused = { promptTokens: 0, completionTokens: 0 };
+    let calls = 0;
+    let answer = core.reserve(request('r0'), NOW, false);
+    while (answer.ok && calls < 1000) {
+      core.commit(`r${calls}`, refused, NOW);
+      calls += 1;
+      answer = core.reserve(request(`r${calls}`), NOW, false);
+    }
+    expect(answer).toEqual({ ok: false, code: 'LOOP_DEPTH' });
+    expect(calls).toBe(DEFAULT_LIMITS.loopDepth);
   });
 });

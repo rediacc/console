@@ -35,7 +35,8 @@ export interface Preset {
   /** Base URL with `{name}` placeholders, each declared in `placeholders`. */
   baseURLTemplate: string;
   placeholders: readonly PresetPlaceholder[];
-  suggestedModel: string;
+  /** The model a new profile starts with; absent when the endpoint's own docs name no current one. */
+  suggestedModel?: string;
   capabilities: Capabilities;
   /** The gateway holds the provider key; the profile carries no `key`. */
   byokOnly?: boolean;
@@ -139,7 +140,8 @@ export const PRESETS: readonly Preset[] = [
       { name: 'accountId', label: 'Cloudflare account id', pattern: ACCOUNT_SEGMENT },
       { name: 'gatewayId', label: 'Gateway id', pattern: ACCOUNT_SEGMENT },
     ],
-    suggestedModel: 'anthropic/claude-sonnet-4-5',
+    // No suggestion: the endpoint's page (last changed 2026-11-04) names a Sonnet only by the retired 4.5, and the
+    // catalog lists Sonnet 5.6 for the Messages format alone. Both read on 2026-12-23.
     capabilities: ALL,
     byokOnly: true,
     headerHints: ['cf-aig-authorization'],

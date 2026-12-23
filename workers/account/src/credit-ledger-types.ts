@@ -9,7 +9,12 @@ import type { AiPriceTier } from '../../../packages/shared/src/ai-credits/index.
 export const DEFAULT_MAX_STREAMS = 3;
 /** What one conversation may cost, in fresh input tokens of the model each call ran on. */
 export const DEFAULT_CONVERSATION_TOKEN_CAP = 200_000;
-export const DEFAULT_LOOP_DEPTH = 40;
+/**
+ * Model calls one conversation may make. The cap above is what ends a chat: a call that reads a tool
+ * list of 20,000 tokens from the cache weighs at least 1,000, so 200 of them reach it. This count stops
+ * what the cap cannot see, calls that weigh next to nothing, such as a short loop or refused calls.
+ */
+export const DEFAULT_LOOP_DEPTH = 200;
 /** 20 USD of credit per org per UTC day; D5 names the cap without a number. */
 export const DEFAULT_DAILY_CREDIT_CAP = 20_000;
 /** A reservation uncommitted after this long is committed in full by the alarm (D6). */
