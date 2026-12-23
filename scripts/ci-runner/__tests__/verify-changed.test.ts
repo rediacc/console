@@ -1785,6 +1785,7 @@ const fixtureCases: {
     want: [/rc=1 .*style biome import order/, /organizeImports/],
   },
   {
+    // `wantRc` is the exit code of verify-changed itself, 1 for any red step; the `rc=[12]` below is the typecheck step's own (TypeScript 7.1 exits 2).
     name: 'a relative import without .js under NodeNext exits non-zero',
     file: 'a.ts',
     source: "import { b } from './b';\n\nexport const a: number = b + 1;\n",

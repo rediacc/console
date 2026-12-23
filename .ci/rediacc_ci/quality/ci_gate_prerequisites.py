@@ -136,10 +136,9 @@ class Resource:
 # `npm` itself is preinstalled on a GitHub runner, so `npm run <key>` succeeds
 # with no dependency tree whenever the key resolves to a shell script -- which
 # is how quality-static has run eight npm steps for months with no node setup. Only a resolved command reaching for a devDependency (tsx) or a node entrypoint actually needs the tree. An earlier cut of this gate matched bare `npm ` and reported nine findings, every one of them a job that works.
-# `node "$RUNNER_TEMP/..."` runs a file the step itself put outside the checkout, on the runner's own node: it reaches for nothing of the tree. The review job relies on it, since the setup action runs the workspace's own Python and the workspace there is a pull request's.
-_NODE_NEEDS_RE = re.compile(
-    r"(^|[\s;&|(])((npx|tsx)\s|node\s(?!\s*\"?\$(RUNNER_TEMP|\{RUNNER_TEMP\})/))"
-)
+# `node "$RUNNER_TEMP/<path>"` with no `..` segment runs a file under the runner's temp directory on the runner's own node, so it reaches for nothing of the tree. The pattern accepts every such path, whoever wrote the file. The review job relies on it, since the setup action runs the workspace's own Python and the workspace there is a pull request's.
+_RUNNER_TEMP_FILE = r"""\s*"?\$(?:RUNNER_TEMP|\{RUNNER_TEMP\})(?:/(?!\.\.(?![\w.-]))[^\s"';&|()/]*)+(?=[\s"';&|()]|$)"""
+_NODE_NEEDS_RE = re.compile(rf"(^|[\s;&|(])((npx|tsx)\s|node\s(?!{_RUNNER_TEMP_FILE}))")
 _NODE_PROVIDERS = ("actions/setup-node", "actions/setup-workspace", "setup-workspace")
 
 

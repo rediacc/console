@@ -71,3 +71,27 @@ def test_a_quoted_ampersand_before_the_package_still_provides_ruff():
     assert _ruff_found('pip install --index-url "https://x?a=1&b=2" ruff') == []
     assert _ruff_found("pip install --index-url 'https://x?a=1&b=2' ruff") == []
     assert any("step 'ruff check .'" in f for f in _ruff_found('pip install "a&b" requests'))
+
+
+def _node_found(run: str) -> list:
+    return CGP.scan_workflow({"jobs": {"a": {"steps": [{"run": run}]}}}, "fixture")
+
+
+def test_node_on_a_runner_temp_file_needs_no_tree():
+    for run in (
+        'node "$RUNNER_TEMP/review.js"',
+        "node ${RUNNER_TEMP}/a/b.js --x",
+        'node "$RUNNER_TEMP/..hidden/a..b.js"',
+    ):
+        assert _node_found(run) == [], run
+
+
+def test_node_climbing_out_of_runner_temp_needs_the_tree():
+    """Review eb13815d.1: a `..` segment can climb back into the checkout, where the file may need node_modules."""
+    for run in (
+        'node "$RUNNER_TEMP/../work/repo/scripts/x.js"',
+        "node ${RUNNER_TEMP}/a/../../x.js",
+        'node "$RUNNER_TEMP/a/.."',
+        "node $RUNNER_TEMP/..; true",
+    ):
+        assert any("needs node" in f for f in _node_found(run)), run

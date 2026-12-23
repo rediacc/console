@@ -270,6 +270,31 @@ def test_each_red_names_its_own_key_and_a_green_run_names_none(tree, capsys):
     assert "::finding::" not in said.out + said.err
 
 
+def test_a_gone_held_id_and_a_row_past_its_ttl_name_their_keys(tree, capsys):
+    """Review c63b74c7.1: the `cf:gone:` and `cf:ttl:` keys are what `carried-reds.json` would carry."""
+
+    def keys():
+        said = capsys.readouterr()
+        return [ln for ln in (said.out + said.err).splitlines() if ln.startswith("::finding::")]
+
+    gone = cfl.leftover_id("bucket", "old-bucket")
+    seed(tree, (gone, "bucket"))
+    assert gate(tree, listing()) == 1
+    assert keys() == ["::finding::cf:gone:%s" % gone]
+    seed(tree)
+    inv.register(
+        "queue",
+        "drill-q",
+        owner="x.py",
+        purpose="p",
+        ttl_hours=24,
+        cls="drill",
+        now=T0 - datetime.timedelta(hours=30),
+    )
+    assert gate(tree, listing(queues=["drill-q"])) == 1
+    assert keys() == ["::finding::cf:ttl:%s" % inv.row_id("queue", "drill-q")]
+
+
 def test_a_worker_the_registry_carries_owns_its_containers_and_namespaces(tree, capsys):
     """Review 79c56ceb.2: a registered Worker owns its container applications and Durable Object namespaces, as a configured one does."""
     seed(tree)
