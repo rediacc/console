@@ -24,7 +24,7 @@ This page lists the laws involved. Whether a given deployment satisfies a law de
 
 ## What Is Not Local
 
-The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data, encrypted config blobs and, if you use Rediacc-hosted backup storage, encrypted backups. It cannot read the repository data in them. See [Data Regions](/en/docs/data-regions) for where each data type lives and which placements are guaranteed or best effort.
+The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data, encrypted config blobs and, where Rediacc-hosted backup storage is used, encrypted backups. It cannot read the repository data in them. See [Data Regions](/en/docs/data-regions) for where each data type lives and which placements are guaranteed or best effort.
 
 The service runs at Cloudflare, a US company, unless the customer runs it on its own server. In the EU region, configs, hosted backups and audit files are stored in the EU. Configs and backups are encrypted with keys the customer holds; account data is readable at Cloudflare. Every plan with an account can run the account service on its own server instead: see [On-Premise Installation](/en/docs/on-premise). Such a server needs a certificate that Rediacc signs. Once the certificate has lapsed, machines accept no new or renewed licenses from this server. Copying and moving repositories also waits until it is renewed. Running applications continue.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 7
 language: ru
-sourceHash: "40cf0b39e9b2a8e3"
+sourceHash: "5ad5a3d89fc61ca4"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 

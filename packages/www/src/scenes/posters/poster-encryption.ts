@@ -1,6 +1,6 @@
 /**
  * The video poster's strip of /encryption (SPSolutionVideo.astro). It draws what the page says and no more:
- * The key is kept in your config and locks the repository; Rediacc servers hold no key.
+ * The key is kept in the customer's config and locks the repository; Rediacc servers hold no key.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 

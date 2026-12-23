@@ -1,6 +1,6 @@
 /**
  * The video poster's strip of /data-sovereignty (SPSolutionVideo.astro). It draws what the page says and no more:
- * The keys and the servers are on your side; an outside cloud cannot open the data.
+ * The keys and the servers are on the customer's side; an outside cloud cannot open the data.
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 

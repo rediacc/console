@@ -40,7 +40,7 @@ proofs:
 
 # Leaving Rediacc
 
-These steps move an application to a Linux server that does not run Rediacc. Applications keep running on their machines in the meantime. Do steps 1 and 2 before the paid plan ends. They cover Docker repositories on the default local storage, not Kubernetes repositories or Ceph. Snapshots in a bucket of your own can only be read with an open Rediacc account, so download them first.
+These steps move an application to a Linux server that does not run Rediacc. Applications keep running on their machines in the meantime. Do steps 1 and 2 before the paid plan ends. They cover Docker repositories on the default local storage, not Kubernetes repositories or Ceph. Snapshots in a customer's own bucket can only be read with an open Rediacc account, so download them first.
 
 - The new server needs Docker with Compose and `cryptsetup`. Connect the drive there, or copy the image with `rsync --sparse`.
 - The drive needs room for the image, which can reach the full size of the repository. The new server needs room for the unpacked files too.
@@ -122,7 +122,7 @@ docker compose up -d
 
 Read the output of `docker compose config` before the start. It warns about each variable that is not set. Compose starts anyway and uses an empty value, for a forgotten secret too.
 
-Service names keep working between the containers. Then point the domain to the new server, with a reverse proxy of your choice for HTTPS.
+Service names keep working between the containers. Then point the domain to the new server, with any reverse proxy for HTTPS.
 
 ## What happens after the plan ends
 
@@ -133,5 +133,5 @@ Service names keep working between the containers. Then point the domain to the 
 | Running applications | Keep running and can be restarted. See [What each operation needs](/en/docs/subscription-licensing-operations) |
 | License renewals | Continue for 30 days for machines over the limit of the Free plan |
 | Hosted backups | No new ones. Restore and download work for 30 days, then the backups are deleted. Reminders arrive by email |
-| Backups in a bucket of your own | The files stay in the bucket, but only an open Rediacc account can read them. Download them as in step 2, with `--from <store-id>` |
+| Backups in the customer's own bucket | The files stay in the bucket, but only an open Rediacc account can read them. Download them as in step 2, with `--from <store-id>` |
 | Closed account | The owner can restore it for 30 days. After that the account and its data are deleted, config storage included |
