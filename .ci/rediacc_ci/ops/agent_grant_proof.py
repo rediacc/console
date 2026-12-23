@@ -725,7 +725,7 @@ class Args(typing.NamedTuple):
 def parse_args(argv: Sequence[str]) -> Args:
     """`<verb> --config <name>`, and for `cascade` and `check` an optional `--leg member|key`; a ProofError (rc 2) for anything else."""
     args = list(argv)
-    legs = LEGS
+    legs: tuple[str, ...] = LEGS
     if len(args) == ARGC_LEG and args[0] in ("cascade", "check") and args[3] == "--leg":
         if args[4] not in LEGS:
             raise ProofError(usage(), rc=2)

@@ -230,6 +230,11 @@
       "sha": "a068e31651571e54cfbfa822b6d2d92b7e01a1d6",
       "epic": "a43284ad",
       "reason": "its PR-TASK trailer names 5cff4312, which names no epic in agent/worklist/epics.jsonl; it is a d778be9d STATE note of the branch's work, attributed to that work's epic, history is never rewritten"
+    },
+    {
+      "sha": "fa712da169f550878f8f56ae35b84d0c27f62f6a",
+      "epic": "a43284ad",
+      "reason": "the pin bump of OpenTofu 1.13.12 was committed by the bump tool without --task, so it carries no PR-TASK trailer; it is part of the branch's package updates, attributed to that work's epic, history is never rewritten"
     }
   ]
 }
