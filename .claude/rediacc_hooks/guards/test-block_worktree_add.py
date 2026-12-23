@@ -3471,6 +3471,28 @@ TOOL_ROWS += [
     ("source after a lint fix naming it", "%s check --fix u.py; python3 u.py" % PIN_RUFF, 2),
     ("source after an impostor lint naming it", "./tools/ruff check u.py; python3 u.py", 2),
 ]
+# Review 9d145cfd.1: `PATH=` is one of many ways to move the lookup of a bare name, so any clause that names PATH as a word ends the trust; a plain read and a mention keep it.
+TOOL_ROWS += [
+    ("bare ruff after `%s`" % move, "%s; ruff format -- $F; ./prog" % move, 2)
+    for move in (
+        "read PATH <<< ./tools",
+        "printf -v PATH %s ./tools",
+        "mapfile -t PATH < p.txt",
+        "declare -n r=PATH; r=./tools",
+        "unset PATH",
+        "getopts x PATH",
+        ": ${PATH:=./tools}",
+    )
+]
+TOOL_ROWS += [
+    (
+        "bare ruff inside `for PATH in`",
+        "for PATH in ./tools; do ruff format -- $F; ./prog; done",
+        2,
+    ),
+    ("bare ruff after a read of $PATH", 'echo "$PATH"; ruff format -- $F; ./prog', 0),
+    ("bare ruff after a grep for PATH", "grep -n PATH u.sh; ruff format -- $F; ./prog", 0),
+]
 TOOL_ROWS = [row if len(row) == 4 else (*row, TOOL_ENV) for row in TOOL_ROWS]
 for tool_label, tool_cmd, tool_want, tool_env in TOOL_ROWS:
     tool_rc, _tool_err = run_guard(tool_cmd, cwd=TOOL_DIR, env=tool_env)
