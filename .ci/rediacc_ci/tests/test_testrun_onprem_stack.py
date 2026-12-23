@@ -608,7 +608,7 @@ def test_a_fleet_that_was_up_before_the_stack_is_never_stopped(
 
 def test_only_the_missing_vm_of_a_partial_fleet_is_stopped(layout: mod.Layout) -> None:
     rt = FakeRuntime().boot(1, 12)
-    assert _up(layout, rt, "--machines", "vm") == 0
+    assert _up(layout, rt, "--machines", "vm", "--vm", "11") == 0
     assert _down(layout, rt) == 0
     assert _destroyed(rt) == [11]
     assert set(rt.fleet) == {1, 12}
@@ -656,9 +656,50 @@ def test_a_vm_that_will_not_stop_stays_recorded(layout: mod.Layout) -> None:
 
 def test_a_failed_ops_up_stops_the_vms_it_had_started(layout: mod.Layout) -> None:
     rt = FakeRuntime(fail="ops up").boot(12)
-    assert _up(layout, rt, "--machines", "vm") == 1
+    assert _up(layout, rt, "--machines", "vm", "--vm", "11") == 1
     assert _destroyed(rt) == [11, 1]
     assert set(rt.fleet) == {12}
+
+
+@pytest.mark.parametrize(
+    ("args", "ambient", "vm"), [((), "", 12), (("--vm", "11"), "", 11), ((), "11", 11)]
+)
+def test_a_running_fleet_gives_vm_12_unless_another_is_named(
+    layout: mod.Layout, monkeypatch: pytest.MonkeyPatch, args: tuple, ambient: str, vm: int
+) -> None:
+    """VM 11 carries a machine of the bench (2026-12-23)."""
+    monkeypatch.setenv("ONPREM_VM", ambient)
+    rt = FakeRuntime().boot(*FULL_FLEET)
+    assert _up(layout, rt, "--machines", "vm", *args) == 0
+    assert "ONPREM_MACHINE_IP=192.168.111.%d\n" % vm in layout.env_file.read_text()
+
+
+def test_a_named_vm_that_ops_up_would_not_start_is_refused(layout: mod.Layout) -> None:
+    rt = FakeRuntime().boot(1, 11)
+    assert _up(layout, rt, "--machines", "vm", "--vm", "12") == 1
+    assert not any(a[1:] == ops_fleet.ops_argv("up", "--basic") for a, _ in rt.runs)
+
+
+def test_down_removes_the_anonymous_volumes_of_its_containers(layout: mod.Layout) -> None:
+    """The RustFS image declares its data directory a volume, so each stack left one behind (2026-12-23)."""
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    rt.runs.clear()
+    assert _down(layout, rt) == 0
+    removed = [a for a, _ in rt.runs if a[:2] == ["docker", "rm"]]
+    assert removed
+    assert all("-v" in a for a in removed)
+
+
+def test_the_stack_names_its_public_address_and_keeps_the_cli_home_in_the_run(
+    layout: mod.Layout,
+) -> None:
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    server = next(env for argv, env in rt.groups if "tsx" in argv)
+    assert server["PUBLIC_SITE_URL"] == "http://localhost:%d" % mod.DEFAULT_ACCOUNT_PORT
+    homes = {env["HOME"] for argv, env in rt.runs + rt.groups if env and argv[0].endswith("rdc.sh")}
+    assert homes == {str(layout.cli_home)}
 
 
 def test_an_unreadable_fleet_starts_nothing(layout: mod.Layout) -> None:

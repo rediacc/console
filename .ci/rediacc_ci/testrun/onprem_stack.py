@@ -1,6 +1,6 @@
 """The on-premise stack: RustFS, an account server, a seeded config store, `rdc serve --mode daemon` enrolled against it, and the machines (PLAN-rmcp-executor-hardening.md, Design 15, box EHOP1).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up   [--machines container|vm] [--from-source] [--entry on-premise|node] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N]
+    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up   [--machines container|vm] [--from-source] [--entry on-premise|node] [--vm N] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N]
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack down
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack status
 
@@ -64,7 +64,10 @@ ACCOUNT_CONTAINER = "rediacc-onprem-account"
 MACHINE_CONTAINER = "rediacc-onprem-machine"
 CONFIG_NAME = "onprem-stack"
 MACHINE_NAME = "onprem-1"
-WORKER_IP = "192.168.111.11"
+# Not 11 when it runs: that worker carries a machine of the bench. A host with no fleet starts 11, the one worker of `ops up --basic`. `--vm` or ONPREM_VM names one.
+DEFAULT_VM = 12
+BASIC_WORKER = 11
+WORKER_IP = "192.168.111.%d"
 VM_RUNNING = "running"
 VM_ABSENT = "not found"
 LOG_TAIL = 600
@@ -79,7 +82,7 @@ HEALTH_INTERVAL = 2.0
 TERM_WAIT_S = 10.0
 USAGE = (
     "usage: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up [--machines container|vm] [--from-source] "
-    "[--entry on-premise|node] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N] | down | status"
+    "[--entry on-premise|node] [--vm N] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N] | down | status"
 )
 
 
@@ -95,6 +98,7 @@ class Options:
     account_port: int = DEFAULT_ACCOUNT_PORT
     daemon_port: int = DEFAULT_DAEMON_PORT
     ssh_port: int = DEFAULT_SSH_PORT
+    vm: int = 0  # 0: DEFAULT_VM when it runs, else BASIC_WORKER when that is absent
     rustfs_port: int = (
         0  # 0: RUSTFS_PORT when free, else a free port; a given port is used as is or refused
     )
@@ -125,6 +129,11 @@ class Layout:
     @property
     def daemon_home(self) -> pathlib.Path:
         return self.dir / "daemon-home"
+
+    @property
+    def cli_home(self) -> pathlib.Path:
+        """The home directory of every CLI call: `machine add` writes an SSH alias under it, never under the operator's."""
+        return self.dir / "cli-home"
 
     @property
     def ssh_key(self) -> pathlib.Path:
@@ -358,7 +367,7 @@ class Runtime:
     def start_rustfs(self, port: int) -> None:
         """The stack's OWN RustFS container: the compose service is named `account-config-rustfs`, the dev account environment's, so starting it here would recreate that container on another port."""
         subprocess.run(
-            ["docker", "rm", "-f", RUSTFS_CONTAINER],
+            ["docker", "rm", "-f", "-v", RUSTFS_CONTAINER],
             capture_output=True,
             check=False,
             stdin=subprocess.DEVNULL,
@@ -519,7 +528,7 @@ class Stack:
                 left_groups.insert(0, entry)
         left_containers: list[str] = []
         for name in reversed(self.state["containers"]):
-            done = self.rt.run(["docker", "rm", "-f", name])
+            done = self.rt.run(["docker", "rm", "-f", "-v", name])
             if done.returncode != 0 and "No such container" not in done.stderr:
                 failures.append("container %s: %s" % (name, done.stderr.strip()))
                 left_containers.insert(0, name)
@@ -704,6 +713,9 @@ class Stack:
             "ROOT_EMAIL": "root@rediacc.invalid",
             "PORT": str(opts.account_port),
             "TEST_MODE": "true",
+            # The address the portal is opened at: passkeys, and so the config store setup, bind to it.
+            "PUBLIC_SITE_URL": "http://localhost:%d"
+            % (opts.account_port if opts.from_source else self.portal_port()),
             # Off: the default pulls the advisory feed of the hosted production server at start.
             "ADVISORY_TICK_MS": "0",
             "DATABASE_PATH": str(self.layout.sqlite),
@@ -748,6 +760,7 @@ class Stack:
                     "PORT",
                     "TEST_MODE",
                     "ON_PREMISE_MODE",
+                    "PUBLIC_SITE_URL",
                     "EXECUTOR_URL",
                     "ADVISORY_TICK_MS",
                 }
@@ -824,7 +837,7 @@ class Stack:
 
     def start_machine(self, opts: Options) -> dict[str, str]:
         if opts.machines == "vm":
-            return self.start_vms()
+            return self.start_vms(opts)
         log.step("Starting the container machine...")
         key = self.layout.ssh_key
         pub = pathlib.Path(str(key) + ".pub")
@@ -863,34 +876,38 @@ class Stack:
             "ONPREM_MACHINE_KEY": str(key),
         }
 
-    def fleet(self) -> list[dict]:
-        """The bridge and the first worker, as `ops status` reports them; an answer that does not name both is refused, since an unread fleet must never look like an absent one."""
+    def fleet(self, vm_id: int) -> list[dict]:
+        """The bridge and the worker VM `vm_id` (0 picks one, see Options), as `ops status` reports them; an answer that does not name both is refused, since an unread fleet must never look like an absent one."""
         done = self.rt.run([str(self.layout.root / "rdc.sh"), *ops_argv("status", "-o", "json")])
         vms = wire.lookup(wire.parse(done.stdout), "data.vms") if done.returncode == 0 else None
-        by_role: dict[str, dict] = {}
-        for vm in vms if isinstance(vms, list) else []:
-            if isinstance(vm, dict) and isinstance(vm.get("id"), int):
-                by_role.setdefault(str(vm.get("role")), vm)
-        if not {"bridge", "worker"} <= set(by_role):
+        read = [vm for vm in vms if isinstance(vm, dict)] if isinstance(vms, list) else []
+        bridge = next((vm for vm in read if vm.get("role") == "bridge"), None)
+        workers = {vm.get("id"): vm for vm in read if vm.get("role") == "worker"}
+        if vm_id == 0:
+            running = workers.get(DEFAULT_VM, {}).get("status") == VM_RUNNING
+            absent = workers.get(BASIC_WORKER, {}).get("status") == VM_ABSENT
+            vm_id = BASIC_WORKER if absent and not running else DEFAULT_VM
+        worker = workers.get(vm_id)
+        if bridge is None or worker is None:
             raise StackError(
-                "ops status exited %d and names no bridge and worker: %s"
-                % (done.returncode, (done.stderr.strip() or done.stdout.strip())[-300:])
+                "ops status exited %d and names no bridge and worker VM %d (--vm or ONPREM_VM takes another): %s"
+                % (done.returncode, vm_id, (done.stderr.strip() or done.stdout.strip())[-300:])
             )
-        return [by_role["bridge"], by_role["worker"]]
+        return [bridge, worker]
 
-    def start_vms(self) -> dict[str, str]:
-        vms = self.fleet()
+    def start_vms(self, opts: Options) -> dict[str, str]:
+        vms = self.fleet(opts.vm)
         if all(vm.get("status") == VM_RUNNING for vm in vms):
             log.step("Using the ops VMs that already run; `down` leaves them running...")
         else:
             try:
                 with self.rt.fleet_lock():
                     # Read again under the lock: another run may have started the fleet while this one waited.
-                    vms = self.start_absent_vms(self.fleet())
+                    vms = self.start_absent_vms(self.fleet(opts.vm))
             except resource_lock.ResourceBusyError as exc:
                 raise StackError(str(exc)) from None
         return {
-            "ONPREM_MACHINE_IP": str(vms[1].get("ip") or WORKER_IP),
+            "ONPREM_MACHINE_IP": str(vms[1].get("ip") or WORKER_IP % vms[1]["id"]),
             "ONPREM_MACHINE_PORT": "22",
             "ONPREM_MACHINE_USER": vm_ssh.default_user(),
             "ONPREM_MACHINE_KEY": vm_ssh.default_key(),
@@ -907,6 +924,12 @@ class Stack:
         absent = [vm["id"] for vm in vms if vm["status"] == VM_ABSENT]
         if not absent:
             return vms
+        worker = vms[1]["id"]
+        if worker in absent and worker != BASIC_WORKER:
+            raise StackError(
+                "ops VM %d does not run, and `ops up --basic` starts only VM %d: start the fleet first, or pass --vm %d"
+                % (worker, BASIC_WORKER, BASIC_WORKER)
+            )
         log.step("Bringing up the ops VMs (%s)..." % rdc_ops("up", "--basic"))
         self.state["vms"] = [{"id": vm, "name": "", "uuid": ""} for vm in absent]
         self.save()
@@ -914,7 +937,7 @@ class Stack:
             [str(self.layout.root / "rdc.sh"), *ops_argv("up", "--basic")], timeout=3600
         )
         # Also after a failed `ops up`: what it did start is this stack's to stop.
-        after = self.fleet()
+        after = self.fleet(worker)
         self.state["vms"] = [
             {"id": vm["id"], "name": vm["name"], "uuid": self.rt.vm_uuid(vm["name"]) or ""}
             for vm in after
@@ -932,6 +955,7 @@ class Stack:
         return {
             **os.environ,
             "XDG_CONFIG_HOME": str(self.layout.daemon_home),
+            "HOME": str(self.layout.cli_home),
             "REDIACC_ACCOUNT_SERVER": account_url,
             "REDIACC_TOKEN": token,
         }
@@ -1032,6 +1056,12 @@ class Stack:
         return 0
 
 
+def _vm_id(value: str, source: str) -> int:
+    if not value.isdigit() or int(value) < 1:
+        raise ValueError("%s needs the number of an ops VM" % source)
+    return int(value)
+
+
 def parse(argv: list[str]) -> tuple[str, Options]:
     if not argv or argv[0] not in ("up", "down", "status"):
         raise ValueError(USAGE)
@@ -1044,6 +1074,7 @@ def parse(argv: list[str]) -> tuple[str, Options]:
         "--daemon-port": "daemon_port",
         "--ssh-port": "ssh_port",
         "--rustfs-port": "rustfs_port",
+        "--vm": "vm",
     }
     i = 0
     while i < len(rest):
@@ -1061,8 +1092,12 @@ def parse(argv: list[str]) -> tuple[str, Options]:
             if not str(value).isdigit() or not 0 < int(value) < 65536:
                 raise ValueError("%s needs a port number" % flag)
             value = int(value)
+        elif flag == "--vm":
+            value = _vm_id(str(value), flag)
         setattr(opts, values[flag], value)
         i += 2
+    if opts.vm == 0 and os.environ.get("ONPREM_VM"):
+        opts.vm = _vm_id(os.environ["ONPREM_VM"], "ONPREM_VM")
     if opts.machines not in MACHINE_KINDS:
         raise ValueError("--machines is one of %s" % ", ".join(MACHINE_KINDS))
     if opts.entry not in ENTRIES:
