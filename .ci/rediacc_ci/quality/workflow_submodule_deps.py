@@ -25,6 +25,7 @@ slow: true
 ---- end gate ----
 """
 
+import functools
 import json
 import os
 import pathlib
@@ -414,6 +415,13 @@ GUARDED = re.compile(
 LINE_COMMENT = re.compile(r"(^|\s)(//|#)\s.*$", re.MULTILINE)
 
 
+@functools.cache
+def _workflow(text: str):
+    """A workflow document, parsed once per process: three scans read the same files and none of them changes a document."""
+    return yaml.safe_load(text)
+
+
+@functools.lru_cache(maxsize=4096)
 def strip_comments(text: str) -> str:
     """Blank out line comments, keeping line COUNT so windows still line up.
 
@@ -422,6 +430,7 @@ def strip_comments(text: str) -> str:
     return LINE_COMMENT.sub(lambda m: m.group(1), text)
 
 
+@functools.lru_cache(maxsize=65536)
 def first_read(text: str, sub_pattern: re.Pattern) -> re.Match | None:
     """The first submodule path used in a file-ACCESS context, if any."""
     text = strip_comments(text)
@@ -571,7 +580,7 @@ def scan(workflow_files: list[pathlib.Path], subs: list[str], scripts: dict[str,
 
     for wf in workflow_files:
         try:
-            doc = yaml.safe_load(wf.read_text())
+            doc = _workflow(wf.read_text())
         except yaml.YAMLError as exc:
             # A workflow this gate cannot parse is a build failure elsewhere; do not let it pass as "no violations found".
             findings.append((str(wf), "<unparseable>", f"cannot parse: {exc}"))
@@ -691,6 +700,9 @@ SUBMODULE_UPDATE_STRING = re.compile(
     r"""(?:[rfbRFB]{0,2})(?P<q>\"{3}|'{3}|["'`])(?P<body>(?:(?!(?P=q)).)*)""",
     re.DOTALL,
 )
+# What each of the two patterns above cannot match without. They scan every position of a file, and the argument-list one reads to the next bracket from each of them (14 s over the 589 programs of the real tree, 2026-12-24), so a file is asked for the core of the call first.
+SUBMODULE_UPDATE_ARGV_CORE = re.compile(r"""["']submodule["']\s*,\s*["']update["']""")
+SUBMODULE_UPDATE_CORE = re.compile(r"\bsubmodule\s+update\b")
 STARTED_MODULE = re.compile(r"-m\s+(rediacc_ci(?:\.\w+)*)")
 
 
@@ -737,10 +749,14 @@ def _program_updates(path: pathlib.Path) -> list[tuple[str, list[str]]]:
             for m in SUBMODULE_UPDATE.finditer(strip_comments(body))
         ]
     calls: list[tuple[str, list[str]]] = []
-    for m in SUBMODULE_UPDATE_ARGV.finditer(body):
+    for m in (
+        SUBMODULE_UPDATE_ARGV.finditer(body) if SUBMODULE_UPDATE_ARGV_CORE.search(body) else ()
+    ):
         words = re.findall(r"""["']([^"'\n]*)["']""", m.group(2))
         calls.append((m.group(0), [] if m.group(3) else _update_paths(" ".join(words))))
-    for call in SUBMODULE_UPDATE_STRING.finditer(body):
+    for call in (
+        SUBMODULE_UPDATE_STRING.finditer(body) if SUBMODULE_UPDATE_CORE.search(body) else ()
+    ):
         for m in SUBMODULE_UPDATE.finditer(call.group("body")):
             named = _update_paths(m.group(1))
             literal = not any(ch in word for word in named for ch in "$%{}")
@@ -824,7 +840,7 @@ def restricted_scan(
     shape: dict = {"jobs": 0, "taking": 0, "skipping": 0, "present": set(), "absent": []}
     for wf in workflow_files:
         try:
-            doc = yaml.safe_load(wf.read_text())
+            doc = _workflow(wf.read_text())
         except yaml.YAMLError as exc:
             findings.append((str(wf), "<unparseable>", f"cannot parse: {exc}"))
             continue
@@ -989,7 +1005,7 @@ def gate_run_scan(
     judged = 0
     for wf in workflow_files:
         try:
-            doc = yaml.safe_load(wf.read_text())
+            doc = _workflow(wf.read_text())
         except yaml.YAMLError:
             continue  # `scan` reports an unparseable workflow.
         for job_id, job in ((doc or {}).get("jobs") or {}).items():
