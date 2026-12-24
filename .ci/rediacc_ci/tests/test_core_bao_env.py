@@ -1138,3 +1138,19 @@ def test_no_test_reads_the_real_openbao_token():
     """The guard of conftest.py: a test that forgets its scratch directory is refused before the token file is opened."""
     with pytest.raises(bws_env.RefusalError, match="no_real_bws_store"):
         bao_env.read_token("release", {"HOME": "/home/nobody-here"})
+
+
+def test_a_child_of_a_test_finds_no_live_openbao():
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from rediacc_ci.core import bao_env; print(bao_env.addr(bao_env.load_map()))",
+        ],
+        env={**os.environ, "PYTHONPATH": str(ROOT / ".ci")},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.stdout.strip() == "http://127.0.0.1:9", done.stderr

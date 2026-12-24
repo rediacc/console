@@ -868,6 +868,7 @@ def test_real_load_of_an_empty_list_resolves_nothing_while_none_resolves_the_map
     monkeypatch, tmp_path
 ) -> None:
     """The real `load`, not a stub: `[]` must not be read as `None`, or `names --profile <optional-only>` lists the whole map."""
+    monkeypatch.setenv(bws_env.STORE_OVERRIDE_ENV, bws_env.BITWARDEN)
     mapfile = tmp_path / "map.json"
     mapfile.write_text("{}")
     fetched: list[str] = []

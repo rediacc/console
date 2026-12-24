@@ -1509,6 +1509,8 @@ def test_a_secret_from_bws_reaches_the_child_and_never_this_modules_streams(
         FAKE_BWS_MARK=str(mark),
         FAKE_BWS_SUPPLY=str(ROOT / ".ci/config/secret-supply.json"),
         PYTHONPATH=str(ROOT / ".ci"),
+        # The fake stands for Bitwarden, whatever `.ci/config/secret-store.json` says.
+        REDIACC_PROFILE_STORE="bitwarden",
     )
     proc = subprocess.run(
         [sys.executable, "-c", CANARY_DRIVER, str(ROOT)],
