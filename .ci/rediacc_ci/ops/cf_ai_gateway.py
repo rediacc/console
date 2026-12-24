@@ -4,7 +4,7 @@
 
 WHAT IT DOES. Reads `.ci/config/ai-gateway.json`: `settings_defaults` merged with each `gateways.<id>` override gives the settings of gateway `<id>`. The run lists `.../ai-gateway/gateways`, then `POST`s a missing gateway, `PUT`s a drifted one and leaves a matching one alone, so a second run against unchanged JSON writes nothing and prints `0 change(s)`. Only the keys the JSON names are compared; a field it does not name is the dashboard's.
 
-A FIELD IT DOES NOT NAME IS KEPT. Cloudflare's update page does not say what a `PUT` does to an optional field it leaves out, `store_id` alone excepted (https://developers.cloudflare.com/api/resources/ai_gateway/methods/update/, read 2026-12-24). So the tool reads the gateway's record, sends its writable fields back under the JSON's settings, and reads the record again: a setting that did not take, or a kept field that changed, exits 1. A gateway with `otel` or `stripe` set is refused before the write, since those can hold a credential the record may not show as it is stored.
+NO FIELD IS DROPPED UNSEEN. Cloudflare's update page does not say what a `PUT` does to an optional field it leaves out, `store_id` alone excepted (https://developers.cloudflare.com/api/resources/ai_gateway/methods/update/, read 2026-12-24). So the tool reads the gateway's record first and sends the fields of `KEPT_FIELDS` back as they are, under the JSON's settings. It refuses, before any write, a record that holds a value in a field it does not know, since that field could be lost, and one with `otel` or `stripe` set, which can hold a credential the record may not show as it is stored. After the write it reads the record again and compares all of it but the fields Cloudflare sets itself (`READ_ONLY_FIELDS`): a setting that did not take, or any other field that changed, exits 1. An empty or absent value and a switch that is off count as the same.
 
 MODES. `--dry-run` prints the settings each gateway would get and makes no request, so it reads no secret and needs no network. `--check` reads the gateways, writes nothing, and exits 1 when one is missing or a setting differs from the JSON (a hand change in the dashboard). Without either flag the run applies the JSON.
 
@@ -28,7 +28,7 @@ from rediacc_ci.ops import cf_auth
 CONFIG_REL = ".ci/config/ai-gateway.json"
 
 
-# The optional fields the update page accepts besides those the JSON sets, sent back as the record holds them.
+# The optional fields the update page accepts, sent back as the record holds them unless the JSON sets them.
 KEPT_FIELDS = (
     "authentication",
     "byok_only",
@@ -52,6 +52,19 @@ KEPT_FIELDS = (
 OMITTED_FIELDS = ("store_id",)
 # Never sent back: each can hold a credential.
 CREDENTIAL_FIELDS = ("otel", "stripe")
+# In the record and not in the update body, so Cloudflare's own to set and to change.
+READ_ONLY_FIELDS = (
+    "account_id",
+    "created_at",
+    "fedramp_level",
+    "fedramp_mode",
+    "id",
+    "internal_id",
+    "is_default",
+    "modified_at",
+    "secret_name_format",
+    "secret_name_prefix",
+)
 
 
 class GatewayError(Exception):
@@ -139,28 +152,47 @@ def create(api: Api, gid: str, settings: dict) -> None:
 
 
 def update(api: Api, gid: str, settings: dict) -> None:
-    """Set `settings` on `gid`, every other field as it was; GatewayError when the record read back says otherwise."""
+    """Set `settings` on `gid` and leave every other field as it was. GatewayError before the write when the record holds a field that a write could lose, and after it when the record read back differs in anything but `settings` and READ_ONLY_FIELDS."""
     before = api.get(gid)
-    held = [key for key in CREDENTIAL_FIELDS if before.get(key)]
-    if held:
-        raise GatewayError(
-            "gateway %s has %s set, which can hold a credential this tool must not send back; "
-            "nothing was written: change the settings in the dashboard" % (gid, " and ".join(held))
-        )
+    _refuse_what_a_write_could_lose(gid, before, settings)
     kept = {key: before[key] for key in KEPT_FIELDS if before.get(key) is not None}
     api.update(gid, {**kept, **settings})
     after = api.get(gid)
     _require_taken(gid, after, settings)
-    # The names alone: a kept value is not this tool's to print.
+    # The names alone: a value this tool does not manage is not its to print.
     changed = [
         key
-        for key in (*KEPT_FIELDS, *OMITTED_FIELDS, *CREDENTIAL_FIELDS)
-        if key not in settings and (before.get(key) or None) != (after.get(key) or None)
+        for key in sorted({*before, *after} - {*settings, *READ_ONLY_FIELDS})
+        if (before.get(key) or None) != (after.get(key) or None)
     ]
     if changed:
         raise GatewayError(
             "updating gateway %s changed %s, which this tool does not manage; set it again in the dashboard"
             % (gid, ", ".join(changed))
+        )
+
+
+def _refuse_what_a_write_could_lose(gid: str, record: dict, settings: dict) -> None:
+    """GatewayError, naming the fields and never their values, when `record` holds one this tool does not know or must not send back."""
+    known = {
+        *settings,
+        *KEPT_FIELDS,
+        *OMITTED_FIELDS,
+        *CREDENTIAL_FIELDS,
+        *READ_ONLY_FIELDS,
+    }
+    unknown = sorted(key for key, value in record.items() if key not in known and value is not None)
+    if unknown:
+        raise GatewayError(
+            "gateway %s has %s set, which this tool does not know and a write could lose; nothing was "
+            "written: add it to KEPT_FIELDS or READ_ONLY_FIELDS after reading Cloudflare's update page"
+            % (gid, " and ".join(unknown))
+        )
+    held = [key for key in CREDENTIAL_FIELDS if record.get(key)]
+    if held:
+        raise GatewayError(
+            "gateway %s has %s set, which can hold a credential this tool must not send back; "
+            "nothing was written: change the settings in the dashboard" % (gid, " and ".join(held))
         )
 
 

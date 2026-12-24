@@ -195,6 +195,49 @@ def test_an_update_that_did_not_end_as_sent_is_an_error(monkeypatch, wanted, los
     assert "86400" not in str(caught.value)
 
 
+def test_a_field_the_tool_does_not_know_stops_the_write(monkeypatch, wanted):
+    record = {**RECORDED_GATEWAY, "cache_ttl": 300, "new_limit": "HELD-VALUE", "new_switch": False}
+    api, fake = make_api(monkeypatch, [record])
+    with pytest.raises(cf_ai_gateway.GatewayError, match="new_limit and new_switch set") as caught:
+        cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO())
+    assert fake.writes() == []
+    assert "nothing was written" in str(caught.value)
+    assert "HELD-VALUE" not in str(caught.value)
+
+
+def test_control_an_unknown_field_without_a_value_stops_nothing(monkeypatch, wanted):
+    api, fake = make_api(monkeypatch, [{**RECORDED_GATEWAY, "cache_ttl": 300, "new_limit": None}])
+    assert cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO()) == 0
+    assert [c[0] for c in fake.writes()] == ["PUT"]
+
+
+@pytest.mark.parametrize(
+    ("moved", "message"),
+    [
+        ({"modified_at": "2026-12-24 10:00:00", "is_default": True, "internal_id": "x"}, None),
+        ({"new_limit": "HELD-VALUE"}, "changed new_limit, which"),
+    ],
+)
+def test_the_record_read_back_is_compared_whole_but_for_read_only_fields(
+    monkeypatch, wanted, moved, message
+):
+    api, fake = make_api(monkeypatch, [{**RECORDED_GATEWAY, "cache_ttl": 300}])
+
+    def moving(method, url, headers, body=None, **options):
+        answer = fake(method, url, headers, body, **options)
+        if method == "PUT":
+            fake.gateways["rediacc-eu"].update(moved)
+        return answer
+
+    monkeypatch.setattr(cf_auth, "curl_json", moving)
+    if message is None:
+        assert cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO()) == 0
+        return
+    with pytest.raises(cf_ai_gateway.GatewayError, match=message) as caught:
+        cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO())
+    assert "HELD-VALUE" not in str(caught.value)
+
+
 def test_a_created_gateway_is_read_back(monkeypatch, wanted):
     api, fake = make_api(monkeypatch, [])
 
@@ -268,7 +311,7 @@ def test_committed_config_merges_defaults_for_every_region():
         assert settings["collect_logs"] is True
         assert settings["cache_ttl"] is None
         assert set(settings) == KEYS
-        # Cloudflare's own billing never steps in, and no call is sent to a provider twice.
+        # Cloudflare's own billing never steps in, one provider per model, and no retry count.
         assert settings["byok_only"] is True
         assert settings["multiprovider_enabled"] is False
         assert settings["retry_max_attempts"] is None

@@ -1,5 +1,5 @@
 {
-  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off, a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retry by the gateway, which the provider could bill twice for one booked call. Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
+  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off, a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retry count for the gateway (`retry_max_attempts` null: a repeated call could be billed twice for one booking). Cloudflare documents retries as off until turned on and allows 1 to 5 or null; that null means off is inferred, not documented (PLAN-console-ai-credits.md, Risks). Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
   "settings_defaults": {
     "collect_logs": true,
     "cache_ttl": null,
