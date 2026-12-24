@@ -307,13 +307,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 39.2,
   },
   'check:ci-ai-scenarios-tier0': {
-    tracedAt: '2026-12-24T13:48Z',
-    tree: 'e498b2750c91d5d74807ac6bf4e8ead720ec3025',
+    tracedAt: '2026-12-24T16:52Z',
+    tree: '2ff10a53dce933d36cc9fc43c80cb1a2a01ed328',
     verdict: 'paths',
-    reads: 815,
+    reads: 803,
     listed: 67,
-    coveragePct: 4.9,
-    seconds: 35.6,
+    coveragePct: 4.8,
+    seconds: 155.5,
   },
   'check:ci-allowlist-key-matching': {
     tracedAt: '2026-12-06T08:49Z',
