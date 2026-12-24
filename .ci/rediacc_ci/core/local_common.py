@@ -451,9 +451,13 @@ def write_stamp_hash(stamp_file: str, stamp_hash: str) -> None:
     parent = os.path.dirname(stamp_file) or "."
     os.makedirs(parent, exist_ok=True)
     fresh = "%s.%d" % (stamp_file, os.getpid())
-    with open(fresh, "w", encoding="utf-8", errors="surrogateescape") as handle:
-        handle.write(stamp_hash + "\n")
-    os.replace(fresh, stamp_file)
+    try:
+        with open(fresh, "w", encoding="utf-8", errors="surrogateescape") as handle:
+            handle.write(stamp_hash + "\n")
+        os.replace(fresh, stamp_file)
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(fresh)
 
 
 # --------------------------------------------------------------------------- version ordering ---------------------------------------------------------------------------

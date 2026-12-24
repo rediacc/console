@@ -195,3 +195,17 @@ def test_a_stamp_written_in_one_tree_leaves_a_hard_linked_one_alone(tmp_path) ->
     assert local_common.read_stamp_hash(str(ours)) == "second"
     assert local_common.read_stamp_hash(str(theirs)) == "first"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["ours.stamp", "theirs.stamp"]
+
+
+def test_a_failed_stamp_write_leaves_the_old_stamp_and_no_extra_file(tmp_path, monkeypatch) -> None:
+    stamp = tmp_path / "renet.stamp"
+    stamp.write_text("first\n", encoding="utf-8")
+
+    def refuse(*_args) -> None:
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(local_common.os, "replace", refuse)
+    with pytest.raises(OSError, match="no space left"):
+        local_common.write_stamp_hash(str(stamp), "second")
+    assert local_common.read_stamp_hash(str(stamp)) == "first"
+    assert [p.name for p in tmp_path.iterdir()] == ["renet.stamp"]
