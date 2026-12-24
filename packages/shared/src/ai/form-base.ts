@@ -88,7 +88,8 @@ export const AiFormFieldRefSchema = z.strictObject({
     .number()
     .int()
     .nonnegative()
-    .max(AI_FORM_COMMANDS_MAX - 1),
+    .max(AI_FORM_COMMANDS_MAX - 1)
+    .describe('The place of the command in `commands`, counted from 0: the first is 0'),
   field: FieldNameSchema,
 });
 
@@ -125,7 +126,7 @@ export const AskFormInputSchema = z
         if (ref.command >= input.commands.length) {
           ctx.addIssue({
             code: 'custom',
-            message: `link ${g + 1} names command ${ref.command + 1}, which the form does not have`,
+            message: `link ${g + 1} has "command": ${ref.command}, but commands count from 0, so the last one here is ${input.commands.length - 1}`,
             path: ['links', g, m],
           });
         }

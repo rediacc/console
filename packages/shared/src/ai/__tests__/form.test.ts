@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { type DigestStep, keyedStepDigest } from '../../advisory/step-digest.js';
 import { contractSlotReadable } from '../../advisory/step-display.js';
 import { getCommand } from '../../cli-contract/index.js';
@@ -28,6 +29,25 @@ function input(commands: AskFormInput['commands'], links?: AskFormInput['links']
 }
 
 describe('ask_form input', () => {
+  it('says that commands count from 0, before a link is written and when one counts from 1', () => {
+    expect(JSON.stringify(z.toJSONSchema(AskFormInputSchema, { io: 'input' }))).toContain(
+      'counted from 0'
+    );
+    const from1 = AskFormInputSchema.safeParse({
+      title: 'Add and set up web-4',
+      commands: [{ pathKey: 'machine add' }, { pathKey: 'machine setup' }],
+      links: [
+        [
+          { command: 1, field: 'name' },
+          { command: 2, field: 'name' },
+        ],
+      ],
+    });
+    expect(from1.error?.issues.map((issue) => issue.message)).toEqual([
+      'link 1 has "command": 2, but commands count from 0, so the last one here is 1',
+    ]);
+  });
+
   it('refuses a prefill on a contract-sensitive field as a schema issue', () => {
     const raw = {
       title: 'Infra',
