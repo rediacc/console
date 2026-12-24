@@ -77,11 +77,11 @@ def load_config(path: pathlib.Path) -> dict[str, dict]:
 
 
 def drift(existing: dict, want: dict) -> list[str]:
-    """The settings where `existing` differs from `want`, empty when it matches."""
+    """The settings where `existing` differs from `want`, empty when it matches. A switch the record leaves out is off."""
     return [
         "%s %r -> %r" % (key, existing.get(key), value)
         for key, value in sorted(want.items())
-        if existing.get(key) != value
+        if existing.get(key) != value and not (value is False and existing.get(key) is None)
     ]
 
 

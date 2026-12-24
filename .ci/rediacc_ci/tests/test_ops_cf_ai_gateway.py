@@ -141,6 +141,18 @@ def test_apply_puts_a_drifted_gateway(monkeypatch, wanted):
     assert "cache_ttl 300 -> None" in out.getvalue()
 
 
+def test_a_switch_the_record_leaves_out_is_off(monkeypatch, wanted):
+    record = {k: v for k, v in RECORDED_GATEWAY.items() if k != "multiprovider_enabled"}
+    api, fake = make_api(monkeypatch, [record])
+    assert cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO()) == 0
+    assert fake.writes() == []
+    # Control: a switch that must be on is a difference when the record leaves it out.
+    del fake.gateways["rediacc-eu"]["byok_only"]
+    out = io.StringIO()
+    assert cf_ai_gateway.run(api, wanted, check=True, out=out) == 1
+    assert "byok_only None -> True" in out.getvalue()
+
+
 SPEND_LIMIT = {"enabled": True, "rules": [{"limit": 50, "limitType": "cost", "window": 86400}]}
 
 
