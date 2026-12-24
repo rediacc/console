@@ -330,6 +330,47 @@ def test_a_person_below_a_root_process_is_still_a_person(tmp_path, monkeypatch):
     assert not escrow.is_agent({}, root, 50)
 
 
+def _desktop(tmp_path, monkeypatch, unit, comm="systemd", argv=("systemd", "--user"), parent=1):
+    """A shell in a terminal server that the user's own `systemd --user` started; nobody may read that one's environment."""
+    monkeypatch.setattr(escrow, "_owner", lambda _process: 1000)
+    chain = [(50, 40, ["A=1"]), (40, 30, ["B=1"]), (30, parent, [])]
+    root = _proc(tmp_path, chain if parent == 1 else [*chain, (parent, 1, [])])
+    (tmp_path / "30" / "environ").unlink()
+    (tmp_path / "30" / "comm").write_text(comm + "\n")
+    (tmp_path / "30" / "cmdline").write_bytes(b"".join(b"%s\0" % a.encode() for a in argv))
+    if unit:
+        (tmp_path / "40" / "cgroup").write_text("0::/user.slice/app.slice/%s\n" % unit)
+    return root
+
+
+@pytest.mark.parametrize("unit", ["tmux.service", "vte-spawn-1.scope", "tmux-spawn-2.scope"])
+def test_a_terminal_window_of_a_desktop_is_a_person(tmp_path, monkeypatch, unit):
+    """The first real run was refused here: `systemd --user` stands above every window, and its environment is closed."""
+    assert not escrow.is_agent({}, _desktop(tmp_path, monkeypatch, unit), 50)
+
+
+def test_an_agent_in_a_terminal_window_is_still_an_agent(tmp_path, monkeypatch):
+    root = _desktop(tmp_path, monkeypatch, "tmux.service")
+    (tmp_path / "50" / "environ").write_bytes(b"CLAUDECODE=1\0")
+    assert escrow.is_agent({}, root, 50)
+
+
+@pytest.mark.parametrize(
+    "odd",
+    [
+        {"unit": "run-p1116724-i562837247.service"},
+        {"unit": "run-u12.scope"},
+        {"unit": None},
+        {"unit": "tmux.service", "comm": "daemon"},
+        {"unit": "tmux.service", "argv": ("systemd", "--system")},
+        {"unit": "tmux.service", "parent": 20},
+    ],
+)
+def test_what_only_looks_like_a_terminal_window_is_refused(tmp_path, monkeypatch, odd):
+    """A `systemd-run` command carries nothing of the session that started it, and another closed process is unknown."""
+    assert escrow.is_agent({}, _desktop(tmp_path, monkeypatch, **odd), 50)
+
+
 def test_an_ancestry_that_cannot_be_followed_is_refused(tmp_path):
     root = _proc(tmp_path, [(50, 40, []), (40, 1, [])])
     (tmp_path / "40" / "stat").unlink()
