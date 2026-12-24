@@ -322,7 +322,13 @@ def test_store_from_env_keeps_the_bitwarden_value_and_exits_3_when_openbao_refus
 
 
 @pytest.mark.parametrize(
-    ("rc", "behind"), [(0, False), (bws_env.SECOND_STORE_RC, True), (bws_env.UNREAD_RC, True)]
+    ("rc", "behind"),
+    [
+        (0, False),
+        (bws_env.SECOND_STORE_RC, True),
+        (bws_env.UNREAD_RC, True),
+        (bws_env.MISMATCH_RC, True),
+    ],
 )
 def test_a_bench_code_that_only_bitwarden_took_is_not_lost(rc, behind):
     assert bench_store.write_code("eu", "code", {}, lambda _argv, _env: (rc, "")) is behind
@@ -486,7 +492,7 @@ def test_a_value_bitwarden_accepted_and_does_not_hold_is_not_repaired_backwards(
     bank, kv, _refuse, value = vault
     bank.forgets = True
     argv = [SPECS[0]] if verb == "store-from-env" else ["A_SAME", "--from-file", value, "--update"]
-    assert bws_env.main([verb, *argv]) == 1
+    assert bws_env.main([verb, *argv]) == bws_env.MISMATCH_RC
     assert kv[TABLE["A_SAME"]].startswith(SECRET)
     err = _said(capsys)
     assert "Bitwarden does not hold the value just written for A_SAME; OpenBao does" in err

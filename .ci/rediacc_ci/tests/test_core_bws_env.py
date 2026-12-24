@@ -936,7 +936,9 @@ class Env:
     def listing(self, *_a, **_k) -> list[dict]:
         """The store before a write, and the created entry after one."""
         if self.written() and not self.rows:
-            return [{"key": "NEW_NAME", "id": NEW_ID, "projectId": PROJECT}]
+            return [{"key": "NEW_NAME", "id": NEW_ID, "projectId": PROJECT, "value": MARKER}]
+        if self.written():
+            return [{**r, "value": MARKER} for r in self.rows]
         return list(self.rows)
 
     def written(self) -> list[dict]:

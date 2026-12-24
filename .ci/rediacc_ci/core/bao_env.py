@@ -460,6 +460,12 @@ def bitwarden_refusal(names: Iterable[str]) -> str:
 # ------------------------------------------------------------------ the second store
 
 
+def placed(names: list[str]) -> list[str]:
+    """The names the map has a path for: `second_store` passes over every other one, so OpenBao does not hold it."""
+    mapped = load_map()["secrets"] if names else {}
+    return [n for n in names if mapped.get(n)]
+
+
 def repair_command(names: list[str]) -> str:
     """The command that writes Bitwarden's value of `names` over OpenBao's."""
     return "PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s" % " ".join(names)

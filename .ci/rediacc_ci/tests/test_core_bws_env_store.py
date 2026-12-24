@@ -15,8 +15,10 @@ import shlex
 import stat
 import time
 
+import pytest
+
 from rediacc_ci import paths
-from rediacc_ci.core import bws_env
+from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.tests import differential as diff
 
 REPO = paths.repo_root()
@@ -322,6 +324,106 @@ def _run_spec(root, spec: str, *, create: bool) -> tuple[int, str, str]:
         % (flag, shlex.quote(spec)),
         env=env,
     )
+
+
+# ---- what a write that is not read back as written means for the value
+
+
+@pytest.fixture
+def one(tmp_path, monkeypatch):
+    """`put` and `store-from-env` over one row. `row` is what Bitwarden lists after the write, `behind` the names OpenBao did not take, `places` the ones its map holds."""
+    before = {"key": "A", "id": ENTRY_ID, "projectId": PROJECT, "value": "old"}
+    state: dict = {
+        "row": {**before, "value": VALUE},
+        "behind": [],
+        "places": ["A"],
+        "failure": None,
+    }
+    script = tmp_path / "private" / "account" / bws_env.WRITER_SCRIPT_REL
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    value = tmp_path / "value"
+    value.write_text(VALUE, encoding="utf-8")
+    value.chmod(0o600)
+    wrote: list[str] = []
+
+    def write(_account, request, _env):
+        wrote.append(request["key"])
+        return state["failure"]
+
+    def listing(_bws, _env):
+        if wrote and state["row"] is None:
+            raise bws_env.RefusalError(["the store could not be read"])
+        return [dict(state["row"] if wrote else before)]
+
+    monkeypatch.setenv("LOCAL", VALUE)
+    monkeypatch.setattr(bws_env, "root", lambda _env=None: str(tmp_path))
+    monkeypatch.setattr(bws_env, "with_token", lambda _env=None: {})
+    monkeypatch.setattr(bws_env, "binary", lambda _env=None: "bws")
+    monkeypatch.setattr(bws_env, "listing", listing)
+    monkeypatch.setattr(bws_env, "write_secret", write)
+    monkeypatch.setattr(bws_env, "refresh_map", lambda _bws, _env: 0)
+    monkeypatch.setattr(bao_env, "bitwarden_refusal", lambda _names: "")
+    monkeypatch.setattr(bao_env, "second_store", lambda _values: list(state["behind"]))
+    monkeypatch.setattr(
+        bao_env, "load_map", lambda: {"secrets": {n: "ci/main/" + n for n in state["places"]}}
+    )
+    state["argv"] = {
+        "store-from-env": ["store-from-env", "A > LOCAL"],
+        "put": ["put", "A", "--from-file", str(value), "--update"],
+    }
+    return state
+
+
+VERBS = pytest.mark.parametrize("verb", ["store-from-env", "put"])
+
+
+@VERBS
+def test_a_mismatch_whose_value_openbao_holds_is_no_lost_value(one, capsys, verb) -> None:
+    """Review 8ce75760.1: exit 1 says that no store has the value, and its callers then make another one."""
+    one["row"]["value"] = "somebody else's"
+    rc = bws_env.main(one["argv"][verb])
+    assert rc == bws_env.MISMATCH_RC == 7
+    note = bws_env.stored_note(rc)
+    assert note
+    assert "OpenBao holds the new value" in note
+    assert "do not make another one" in note
+    err = capsys.readouterr().err
+    assert "OpenBao does for A" in err
+    assert VALUE not in err
+
+
+@VERBS
+@pytest.mark.parametrize("why", ["OpenBao refused it", "OpenBao has no place for it"])
+def test_a_mismatch_whose_value_no_store_holds_is_a_lost_value(one, capsys, verb, why) -> None:
+    one["row"]["value"] = "old"
+    one["behind" if why == "OpenBao refused it" else "places"] = (
+        ["A"] if why == "OpenBao refused it" else []
+    )
+    rc = bws_env.main(one["argv"][verb])
+    assert rc == 1
+    assert bws_env.stored_note(rc) is None
+    assert "OpenBao does for" not in capsys.readouterr().err
+
+
+@VERBS
+def test_an_entry_listed_without_a_value_is_not_read_back(one, capsys, verb) -> None:
+    """Review 8ce75760.4: `put` took a listing without a value for a confirmation and answered 0."""
+    one["row"]["value"] = None
+    assert bws_env.main(one["argv"][verb]) == bws_env.UNREAD_RC
+    err = capsys.readouterr().err
+    assert "lists A without a value" in err
+    assert "Do not make another value" in err
+
+
+@VERBS
+def test_an_unknown_write_does_not_say_that_nothing_was_stored(one, capsys, verb) -> None:
+    """Review 8ce75760.3: the same message then said that the write may have landed."""
+    one["failure"], one["row"] = "rc=1: the writer failed", None
+    assert bws_env.main(one["argv"][verb]) == bws_env.UNKNOWN_RC
+    err = capsys.readouterr().err
+    assert "no new value was stored" not in err
+    assert "Of A Bitwarden holds the earlier value or" in err
 
 
 def _with_map(root, project: str | None) -> None:

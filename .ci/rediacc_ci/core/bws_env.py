@@ -344,7 +344,8 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       later leaves OpenBao behind. Exit 3: OpenBao did not take one; the new value stays in Bitwarden and stderr
       names the repair. Exit 4: Bitwarden accepted it and could not be read back. Exit 5 (`put`): stored, and only
       the map is behind. A write that fails is read back first: one that landed all the same counts as stored. Exit 6: it
-      could not be read back either, so whether Bitwarden holds the value is unknown. Exit 1: a value is not stored.
+      could not be read back either, so whether Bitwarden holds the value is unknown. Exit 7: Bitwarden reads back another
+      value and OpenBao holds the new one. Exit 1: a value is not stored.
       stderr says which store holds what. `put` alike; a caller asks `stored_note` and `unstored_note`.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH [--project ID] [--update]
@@ -1548,14 +1549,17 @@ UNREAD_RC = 4
 MAP_RC = 5
 # The exit code of a write that failed and could not be read back: Bitwarden holds the new value or the earlier one, and nobody knows which. OpenBao keeps the earlier one.
 UNKNOWN_RC = 6
+# The exit code of a write Bitwarden accepted and reads back as another value, while OpenBao holds the new one: not lost, and Bitwarden is the side that is behind.
+MISMATCH_RC = 7
 
 
 def stored_note(rc: int) -> str | None:
-    """What the exit code of `store-from-env` or `put` means for the value: None when Bitwarden is not known to hold it (`unstored_note` says which of the two), "" when both stores do, else what is left to do. Every caller asks this, so that none takes a stored value for a lost one."""
+    """What the exit code of `store-from-env` or `put` means for the value: None when no store is known to hold it (`unstored_note` says whether that is certain), "" when both stores do, else what is left to do. Every caller asks this, so that none takes a stored value for a lost one."""
     return {
         0: "",
         SECOND_STORE_RC: "Bitwarden holds the new value and OpenBao does not: do not make another one, run the repair named above",
         UNREAD_RC: "Bitwarden accepted the new value but could not be read back: do not make another one, run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync check` once it answers",
+        MISMATCH_RC: "OpenBao holds the new value and Bitwarden another one: do not make another one and do not run the repair, write the value OpenBao holds to Bitwarden again",
         MAP_RC: "both stores hold the new value; only the map is behind: run `python3 scripts/ops/bws-map-refresh.py`",
     }.get(rc)
 
@@ -1604,10 +1608,11 @@ def _failed_write(
             % (_both_or(behind, stored), name, "; %s untouched" % ", ".join(rest) if rest else "")
         )
     return (
-        "%s. Of %s Bitwarden holds the earlier value or, if the write landed before it failed, the new one; OpenBao holds the earlier one%s. "
+        "%sOf %s Bitwarden holds the earlier value or, if the write landed before it failed, the new one; OpenBao holds the earlier one%s. "
         "Run the same command again: it writes both stores. Without the value, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s` makes OpenBao equal to Bitwarden, whichever value that holds"
         % (
-            _both_or(behind, stored),
+            # Nothing before it was stored, and whether this one was is what nobody knows.
+            _both_or(behind, stored) + ". " if stored else "",
             name,
             "; %s untouched" % ", ".join(rest) if rest else "",
             name,
@@ -1828,10 +1833,10 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
         print("%s %s" % (store, verdict))
     odd = [n for (n, _s), (_l, v) in zip(specs, verdicts, strict=True) if v != MATCH]
     if odd:
-        print(
-            "rediacc_ci.core.bws_env: store-from-env: %s" % _mismatch(odd, behind), file=sys.stderr
-        )
-        return 1
+        blank = {r.get("key") for r in rows if not isinstance(r.get("value"), str)}
+        if set(odd) <= blank:
+            return _unread("store-from-env", _no_value(odd), stored, behind)
+        return _mismatch("store-from-env", odd, behind)
     return SECOND_STORE_RC if behind else 0
 
 
@@ -1847,13 +1852,21 @@ def _unread(verb: str, refusal: RefusalError, stored: list[str], behind: list[st
     return SECOND_STORE_RC if behind else UNREAD_RC
 
 
-def _mismatch(names: list[str], behind: list[str]) -> str:
-    """Bitwarden accepted these and reads back something else. The repair would then copy the wrong side."""
-    took = [n for n in names if n not in behind]
-    return (
-        "Bitwarden does not hold the value just written for %s%s. Run the same command again, and do not run `bao_sync repair` before that: it copies Bitwarden's value"
-        % (", ".join(names), "; OpenBao does for %s" % ", ".join(took) if took else "")
+def _no_value(names: list[str]) -> RefusalError:
+    return RefusalError(
+        ["rediacc_ci.core.bws_env: Bitwarden lists %s without a value" % ", ".join(names)]
     )
+
+
+def _mismatch(verb: str, names: list[str], behind: list[str]) -> int:
+    """Bitwarden accepted these and reads back something else. The repair would then copy the wrong side. The exit code says "lost" only when OpenBao has none of the values either."""
+    took = _openbao().placed([n for n in names if n not in behind])
+    print(
+        "rediacc_ci.core.bws_env: %s: Bitwarden does not hold the value just written for %s%s. Run the same command again, and do not run `bao_sync repair` before that: it copies Bitwarden's value"
+        % (verb, ", ".join(names), "; OpenBao does for %s" % ", ".join(took) if took else ""),
+        file=sys.stderr,
+    )
+    return MISMATCH_RC if took else 1
 
 
 def _openbao_alone(names: list[str]) -> str:
@@ -2043,12 +2056,13 @@ def _put_verb(argv: list[str]) -> int:
     except RefusalError as refusal:
         return _unread("put", refusal, [name], behind)
     held = after[0].get("value") if len(after) == 1 else None
-    if len(after) != 1 or (isinstance(held, str) and held != value):
+    if len(after) == 1 and not isinstance(held, str):
+        return _unread("put", _no_value([name]), [name], behind)
+    if held != value:
         if len(after) != 1:
             # Never worded as "not in the store": bws-put-clipboard.py reads that as a name to create.
             print(tag + "Bitwarden lists %s %d times" % (name, len(after)), file=sys.stderr)
-        print(tag + _mismatch([name], behind), file=sys.stderr)
-        return 1
+        return _mismatch("put", [name], behind)
     print("%s %s %s" % (name, after[0].get("id"), after[0].get("projectId") or project))
     rc = refresh_map(bws, environ)
     if rc != 0:
