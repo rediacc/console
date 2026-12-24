@@ -208,14 +208,8 @@ _DELETE_APPS = (
     '        done <<< "$apps"\n'
     "    fi\n"
 )
-# `renet datastore delete` leaves the boot unit `datastore create` made for a Ceph datastore (private/renet/pkg/datastore/backend_ceph.go). Whatever still names the datastore after that is said and fails the script.
+# Whatever still names the datastore after renet's own delete is said and fails the script, its boot unit included: removing that here would hide a delete that leaves it.
 _SAY_WHAT_IS_LEFT = (
-    'unit="$units/rediacc-ceph-mnt-rediacc-ds-%(ds)s.service"\n'
-    'if [ -e "$unit" ]; then\n'
-    '    step sudo systemctl disable "${unit##*/}"\n'
-    '    step sudo rm -f "$unit"\n'
-    "    step sudo systemctl daemon-reload\n"
-    "fi\n"
     "for scope in %(scopes)s; do\n"
     '    for dir in "$licences/datastores/$scope/repos" "$licences/datastores/$scope"; do\n'
     '        sudo test ! -d "$dir" || step sudo rmdir "$dir"\n'
@@ -249,7 +243,7 @@ def cleanup_script(
     units: str = "/etc/systemd/system",
     licences: str = lib.LICENSE_ROOT,
 ) -> str:
-    """What removes on one machine everything legs a and b made: the fork, the app in the datastore with its container unit, the datastore with its image, the boot unit, and this app's licences (`guid`, in the datastore identities `scopes`). Other apps' licences stay. A step that fails is reported like the pre-clean's, and so is anything still there at the end."""
+    """What removes on one machine everything legs a and b made: the fork, the app in the datastore with its container unit, the datastore with its image and boot unit, and this app's licences (`guid`, in the datastore identities `scopes`). Other apps' licences stay. A step that fails is reported like the pre-clean's, and so is anything still there at the end."""
     bad = [v for v in [guid, *scopes] if v and not lib.is_repo_guid(v)]
     if bad:
         raise ValueError("not an id: %s" % ", ".join(repr(v) for v in bad))

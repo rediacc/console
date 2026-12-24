@@ -23,7 +23,7 @@ FORK_ID = "22222222-2222-4222-8222-222222222222"
 MOUNT = "/mnt/rediacc-ds/drill-ds"
 BASH = shutil.which("bash") or "/bin/bash"
 
-# A machine in a JSON file: datastores, the apps in each, and the verbs `broken` refuses. The rules are renet's: a parent waits for its fork, a detach for its apps, and an app's container unit goes with the app.
+# A machine in a JSON file: datastores, the apps in each, and the verbs `broken` refuses. The rules are renet's: a parent waits for its fork, a detach for its apps, an app's container unit goes with the app and the boot unit with the datastore.
 FAKE_RENET = """#!%(py)s
 import json, os, pathlib, sys
 home = pathlib.Path(%(home)r)
@@ -64,6 +64,8 @@ elif verb == "datastore delete":
     if len(stores) > 1 or stores[opt("--name")]["state"] == "attached":
         fail("still in use")
     del stores[opt("--name")]
+    if "boot unit" not in state["broken"]:
+        (home / "units" / "rediacc-ceph-mnt-rediacc-ds-drill-ds.service").unlink(missing_ok=True)
 else:
     fail("unknown verb " + verb)
 (home / "state.json").write_text(json.dumps(state))
@@ -164,10 +166,20 @@ def test_a_step_that_fails_is_said(machine: pathlib.Path, broken: str) -> None:
 def test_a_container_unit_without_its_app_is_said(machine: pathlib.Path) -> None:
     """The datastore moved away and was deleted elsewhere: this machine knows neither, and the unit is still here."""
     put(machine, {})
+    (machine / "units/rediacc-ceph-mnt-rediacc-ds-drill-ds.service").unlink()
     code, err = clean(machine)
     assert code == 1
     assert "rediacc-docker-131904.service" in err
     assert "2816" not in err
+
+
+def test_a_boot_unit_that_outlives_its_datastore_is_said(machine: pathlib.Path) -> None:
+    """2026-12-24: `renet datastore delete` left it. The drill removes nothing renet should have removed."""
+    put(machine, stores_of(machine), ("boot unit",))
+    code, err = clean(machine)
+    assert code == 1
+    assert "rediacc-ceph-mnt-rediacc-ds-drill-ds.service" in err
+    assert stores_of(machine) == {}
 
 
 def test_an_id_that_is_none_never_reaches_a_shell() -> None:
