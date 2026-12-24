@@ -92,6 +92,7 @@ jobs:
             TURNSTILE_SITE_KEY > BWS_TURNSTILE_SITE_KEY
             AI_GATEWAY_TOKEN > BWS_AI_GATEWAY_TOKEN
             ENTERPRISE_LOOKUP_PEPPER > BWS_ENTERPRISE_LOOKUP_PEPPER
+            OPS_HEALTH_READ_TOKEN > BWS_OPS_HEALTH_READ_TOKEN
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
             CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
             CLOUDFLARE_R2_SECRET_ACCESS_KEY > BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY
@@ -106,6 +107,8 @@ jobs:
           # bench one never does, so a bench company keeps the key its local deploy put.
           AI_GATEWAY_TOKEN: ${{ env.BWS_AI_GATEWAY_TOKEN }}
           ENTERPRISE_LOOKUP_PEPPER: ${{ env.BWS_ENTERPRISE_LOOKUP_PEPPER }}
+          # Read by the run itself: it compares the companies ops-health watches with the registry.
+          OPS_HEALTH_READ_TOKEN: ${{ env.BWS_OPS_HEALTH_READ_TOKEN }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ env.BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
