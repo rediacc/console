@@ -35,7 +35,7 @@
  *
  * ---- gate ----
  * step: Em dash surfaces
- * needs: node
+ * needs: node, submodules
  * lane: quality-i18n
  * ---- end gate ----
  */
@@ -45,7 +45,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { subset } from '@rediacc/locales';
+import { SITE_LOCALES, subset } from '@rediacc/locales';
 import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import { flatten } from '../lib/language-detect.js';
@@ -55,6 +55,7 @@ import {
   sharedSelftestCases,
   writeBaselineVerdict,
 } from '../lib/shrink-only-baseline.js';
+import { requireSubmodule } from '../lib/submodule-presence.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_BASELINE = 'scripts/data/em-dash-surfaces-baseline.json';
@@ -83,6 +84,8 @@ interface Surface {
   exts: string[];
   /** Per-surface floor. See PER-SURFACE FLOORS below for why one global floor is not enough. */
   minFiles: number;
+  /** The `.git` entry of the private submodule the surface lives in; absent for in-tree surfaces. */
+  submoduleMarker?: string;
 }
 
 // Declared with subset() rather than as a literal so an unknown or misspelled code throws at module load. A literal cannot: it just silently scans a directory that does not exist, which is how a locale goes unchecked for months while the gate reports green.
@@ -149,6 +152,14 @@ const SURFACES: readonly Surface[] = [
   //
   // THE NESTING IS LOAD-BEARING. `packages/cli/src/i18n/locales` sits INSIDE `packages/cli/src`, and they stay disjoint only because their extension sets do not intersect. Adding '.json' to the source surface would count every catalog finding twice. `nestedSurfaceOverlap()` below turns that from a comment into a check.
   { dir: 'packages/cli/src/i18n/locales', kind: 'catalog', exts: ['.json'], minFiles: 1 },
+  // The command summaries of the portal's console, one file per language: the one catalog of the portal held at zero. The other catalogs there carry dashes and are not scanned.
+  {
+    dir: 'private/account/web/src/i18n/locales',
+    kind: 'catalog',
+    exts: ['/commandTexts.json'],
+    minFiles: SITE_LOCALES.length,
+    submoduleMarker: 'private/account/.git',
+  },
   { dir: 'packages/cli/scripts', kind: 'source', exts: ['.ts'], minFiles: 8 },
   { dir: 'packages/cli/src', kind: 'source', exts: ['.ts'], minFiles: 300 },
 ];
@@ -259,6 +270,7 @@ const ZERO_SURFACES: readonly string[] = [
   // Both measured clean when they joined, and both are reader-facing: the English catalog is what `rdc --help` prints. Listing them here is what makes 'joins at zero' a RULE rather than a fact about one afternoon, because --write-baseline refuses to bake in a finding from a zero surface.
   'packages/cli/src/i18n/locales',
   'packages/cli/scripts',
+  'private/account/web/src/i18n/locales',
 ];
 
 /** Is this finding's file inside a surface that is supposed to be at zero? */
@@ -284,7 +296,7 @@ function walk(dir: string, exts: string[], out: string[] = []): string[] {
     if (entry.name.startsWith('.')) continue;
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(abs, exts, out);
-    else if (exts.some((e) => entry.name.endsWith(e))) out.push(abs);
+    else if (exts.some((e) => abs.endsWith(e))) out.push(abs);
   }
   return out;
 }
@@ -452,6 +464,24 @@ function selftest(): boolean {
       `${GENERATED_CATALOG_DIRS.join('/ and ')}/, which are generated FROM translations/, ` +
       `so every finding would be counted more than once and the shrink-only baseline could ` +
       `never be drained cleanly`
+  );
+
+  // One file of a language directory is a surface, and its neighbours are not: the portal's other catalogs carry dashes.
+  const portal = SURFACES.find((s) => s.exts.includes('/commandTexts.json'));
+  const portalDir = path.join(root, portal?.dir ?? 'missing', 'fr');
+  fs.mkdirSync(portalDir, { recursive: true });
+  const dashed = JSON.stringify({ fork: `Dupliquer ${EM_DASH} vite` });
+  fs.writeFileSync(path.join(portalDir, 'common.json'), dashed);
+  const besides = portal ? scanSurface(root, portal) : undefined;
+  fs.writeFileSync(path.join(portalDir, 'commandTexts.json'), dashed);
+  const inTexts = portal ? scanSurface(root, portal).findings : [];
+  check(
+    'an em dash in a command summary of the portal is reported, and one in another portal catalog is not read',
+    besides?.files === 0 &&
+      inTexts.length === 1 &&
+      inTexts[0].where === 'fork' &&
+      inZeroSurface(inTexts[0].file),
+    JSON.stringify(inTexts)
   );
 
   // MARKDOWN FENCE AWARENESS, proved in BOTH directions. A one-way proof ("the fenced dash is ignored") is satisfied by a scanner that ignores the whole file.
@@ -635,14 +665,19 @@ function main(): void {
 
   let findings: Finding[] = [];
   let files = 0;
-  for (const surface of SURFACES) {
+  const surfaces = SURFACES.filter(
+    (s) =>
+      s.submoduleMarker === undefined ||
+      requireSubmodule(`em dashes in ${s.dir}`, [path.join(base, s.submoduleMarker)])
+  );
+  for (const surface of surfaces) {
     const r = scanSurface(base, surface);
     findings = findings.concat(r.findings);
     files += r.files;
   }
 
   // REFUSE, never report, on an input that cannot support a verdict. A glob that returns nothing looks exactly like a surface with no em dashes in it, and the check is PER SURFACE because a small surface collapsing is invisible in a repo-wide total.
-  const thin = floorViolations(base);
+  const thin = floorViolations(base, surfaces);
   if (thin.length > 0) {
     console.error(
       `✗ Refusing to run: ${thin.length} surface(s) came in under their own file floor ` +
@@ -736,7 +771,7 @@ function main(): void {
 
   if (fresh.length === 0 && stale.length === 0) {
     console.log(
-      `✓ No new em dashes across ${files} file(s) in ${SURFACES.length} surface(s). ` +
+      `✓ No new em dashes across ${files} file(s) in ${surfaces.length} surface(s). ` +
         `${baseline.size} known finding(s) still baselined.`
     );
     return;

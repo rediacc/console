@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * One table-driven gate for the rules that judge a single translated value against its English
- * source: placeholder parity and eaten currency amounts. Each rule is one
+ * source: placeholder parity, eaten currency amounts, rdc flags and the Portuguese register. Each rule is one
  * row in RULES (the sets it reads, a judge, its controls); the scan and the control run are shared.
  * It replaces three single-rule gates
  * (agent/plans/PLAN-tooling-code-reduction.md CR4, the pattern-only i18n and locale members).
@@ -12,6 +12,8 @@
  * currency: a value equal to English with every `$<digit>` deleted lost a currency amount to an
  *   unescaped `$n` backreference (Arabic shipped `.88M` for `$4.88M`, 2026-08-27). Legitimate
  *   localisation, where the amount is rewritten wholesale, does not match.
+ * cli-flags: the `--flag` tokens must equal English's; a person types them as they stand.
+ * pt-register: Portuguese says "utilizador", never the Brazilian "usuário" (review 769b0a28.3).
  * An untranslated value is check-translation-completeness.ts' to judge, in every set.
  *
  * `--selftest` runs only the controls: every rule must fire on its planted defect and stay silent
@@ -29,68 +31,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
+import { LOCALE_SETS, loadLocale, SOURCE_LOCALE, translatedLocales } from '../lib/locale-sets.js';
+import { REPO_ROOT } from '../lib/repo-root.js';
+import { requireSubmodule } from '../lib/submodule-presence.js';
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-
-const ROOT = path.resolve(import.meta.dirname, '..', '..');
-const SOURCE = 'en';
-/** `flat` sets keep one JSON per locale (www/ja.json), `dir` sets a directory per locale of JSON files (account-web/ja/common.json). */
-interface LocaleSet {
-  name: string;
-  dir: string;
-  layout: 'flat' | 'dir';
-  /** The `.git` entry of the private submodule the set lives in; absent for in-tree sets. */
-  submoduleMarker?: string;
-}
-
-const LOCALE_SETS: LocaleSet[] = [
-  { name: 'www', dir: path.join(ROOT, 'packages/www/src/i18n/translations'), layout: 'flat' },
-  {
-    name: 'account-web',
-    dir: submodulePath('private/account/web/src/i18n/locales'),
-    layout: 'dir',
-    submoduleMarker: submodulePath('private/account/.git'),
-  },
-  {
-    name: 'account-emails',
-    dir: submodulePath('private/account/src/i18n/locales'),
-    layout: 'dir',
-    submoduleMarker: submodulePath('private/account/.git'),
-  },
-];
-
-type Flat = Record<string, string>;
-
-function flatten(node: unknown, prefix = '', out: Flat = {}): Flat {
-  if (typeof node === 'string') out[prefix] = node;
-  else if (node && typeof node === 'object')
-    for (const [k, v] of Object.entries(node as Record<string, unknown>))
-      flatten(v, prefix ? `${prefix}.${k}` : k, out);
-  return out;
-}
-
-function load(set: LocaleSet, locale: string): Flat {
-  if (set.layout === 'flat')
-    return flatten(JSON.parse(fs.readFileSync(path.join(set.dir, `${locale}.json`), 'utf-8')));
-  const out: Flat = {};
-  const dir = path.join(set.dir, locale);
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')))
-    flatten(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')), f.replace(/\.json$/, ''), out);
-  return out;
-}
-
-function localesOf(set: LocaleSet): string[] {
-  // A dot file is a hash table beside the languages, not a language.
-  const names = fs.readdirSync(set.dir).filter((n) => !n.startsWith('.'));
-  return (
-    set.layout === 'flat'
-      ? names
-          .filter((f) => f.endsWith('.json') && f !== `${SOURCE}.json`)
-          .map((f) => f.slice(0, -5))
-      : names.filter((n) => n !== SOURCE && fs.statSync(path.join(set.dir, n)).isDirectory())
-  ).sort();
-}
 
 const names = (s: string, re: RegExp, group: number): Set<string> =>
   new Set([...s.matchAll(re)].map((m) => m[group]));
@@ -108,6 +53,8 @@ interface Rule {
   id: string;
   /** The locale sets the rule reads. */
   sets: string[];
+  /** The one language the rule is about; absent for a rule every language is held to. */
+  locale?: string;
   /** The findings for one value; empty when it is fine. */
   judge: (en: string, loc: string) => string[];
   controls: Control[];
@@ -115,6 +62,9 @@ interface Rule {
 }
 
 const PLACEHOLDER = /\{\{(\w+)\}\}/g;
+/** A long option as a whole token: `--machine`, never the inside of `a--b`. */
+const CLI_FLAG = /(?<![\w-])--[a-z][a-z0-9-]*/g;
+const BRAZILIAN_USER = /usu[aá]rio/i;
 const SENTINEL = /⟦\d+⟧/g;
 const EN_TR = 'How we stack up against other vendors on the tech, not the price tag';
 
@@ -195,7 +145,78 @@ const RULES: Rule[] = [
       { name: 'a repaired value is silent', en: '$90K–$300K', loc: '$90K–$300K', fires: false },
     ],
   },
+  {
+    id: 'cli-flags',
+    sets: ['www', 'account-web', 'account-emails'],
+    judge: (en, loc) => [
+      ...only(names(en, CLI_FLAG, 0), names(loc, CLI_FLAG, 0)).map((f) => `LOST the flag ${f}`),
+      ...only(names(loc, CLI_FLAG, 0), names(en, CLI_FLAG, 0)).map(
+        (f) => `INVENTED the flag ${f} (English does not name it)`
+      ),
+    ],
+    hint: 'A flag is typed as it stands: it is never translated, inflected or left out.',
+    controls: [
+      {
+        name: 'a translated flag fires',
+        en: 'Specify a machine with `--machine`',
+        loc: 'Geben Sie mit `--maschine` eine Maschine an',
+        fires: true,
+      },
+      {
+        name: 'a case ending glued to a flag fires',
+        en: 'Rotate it without --current.',
+        loc: 'Pööra see ilma --current-ita.',
+        fires: true,
+      },
+      {
+        name: 'a flag that lost its dashes fires',
+        en: 'Pass --proxy to go through it',
+        loc: 'Mit proxy geht es darüber',
+        fires: true,
+      },
+      {
+        name: 'the same flag beside CJK punctuation is silent',
+        en: 'formats via `--output`:',
+        loc: '--output、複数の形式',
+        fires: false,
+      },
+      {
+        name: 'dashes inside a word or a rule are silent',
+        en: 'a rule',
+        loc: 'a--b --- c',
+        fires: false,
+      },
+    ],
+  },
+  {
+    id: 'pt-register',
+    sets: ['www', 'account-web', 'account-emails'],
+    locale: 'pt',
+    judge: (_en, loc) =>
+      BRAZILIAN_USER.test(loc)
+        ? ['says the Brazilian "usuário"; European Portuguese says "utilizador"']
+        : [],
+    hint: 'The Portuguese texts are European Portuguese.',
+    controls: [
+      {
+        name: 'the Brazilian word fires',
+        en: 'The user did not confirm',
+        loc: 'O Usuário não confirmou',
+        fires: true,
+      },
+      {
+        name: 'the European word is silent',
+        en: 'The user did not confirm',
+        loc: 'O utilizador não confirmou',
+        fires: false,
+      },
+    ],
+  },
 ];
+
+/** The rules one language is held to. */
+const rulesFor = (rules: Rule[], locale: string): Rule[] =>
+  rules.filter((r) => r.locale === undefined || r.locale === locale);
 
 /** Run every rule's controls; returns the failures. */
 export function runControls(rules: Rule[] = RULES): string[] {
@@ -205,6 +226,10 @@ export function runControls(rules: Rule[] = RULES): string[] {
       const fired = r.judge(c.en, c.loc).length > 0;
       if (fired !== c.fires) bad.push(`${r.id}: ${c.name} (fired=${fired}, wanted ${c.fires})`);
     }
+  const scoped = (locale: string): boolean =>
+    rulesFor(RULES, locale).some((r) => r.id === 'pt-register');
+  if (!scoped('pt') || scoped('de'))
+    bad.push('pt-register: read for a language other than Portuguese, or not for Portuguese');
   return bad;
 }
 
@@ -222,12 +247,12 @@ function scan(): number {
     )
       continue;
     if (!fs.existsSync(set.dir)) {
-      missing.push(`[${set.name}] ${path.relative(ROOT, set.dir)} does not exist`);
+      missing.push(`[${set.name}] ${path.relative(REPO_ROOT, set.dir)} does not exist`);
       continue;
     }
     counts.sets++;
-    const english = load(set, SOURCE);
-    const locales = localesOf(set);
+    const english = loadLocale(set, SOURCE_LOCALE);
+    const locales = translatedLocales(set);
     // Every set holds all the site's languages; a set with fewer is a reader that lost its corpus.
     if (locales.length < NON_ENGLISH_LOCALES.length) {
       missing.push(
@@ -237,10 +262,10 @@ function scan(): number {
     }
     for (const locale of locales) {
       counts.files++;
-      for (const [key, value] of Object.entries(load(set, locale))) {
+      for (const [key, value] of Object.entries(loadLocale(set, locale))) {
         const en = english[key];
         if (en === undefined) continue;
-        for (const r of rules)
+        for (const r of rulesFor(rules, locale))
           for (const f of r.judge(en, value)) {
             const k = r.id;
             findings.set(k, [

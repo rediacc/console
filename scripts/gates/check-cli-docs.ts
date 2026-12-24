@@ -21,11 +21,11 @@
  *   npx tsx scripts/gates/check-cli-docs.ts            # report violations, exit 1 if any
  *   npx tsx scripts/gates/check-cli-docs.ts --fix      # apply curated renames, then report
  *
- * `--catalog-only` runs only the two checks of the texts of rdc, for a readable answer by hand. CI runs the full gate, which includes both.
+ * `--catalog-only` runs only the checks of the catalogs (the texts of rdc, and the rdc commands the translations of the website, the portal and the mails name), for a readable answer by hand. CI runs the full gate, which includes them.
  *
  * ---- gate ----
  * step: CLI docs
- * needs: node
+ * needs: node, submodules
  * id: check:cli-docs
  * run: tsx scripts/gates/check-cli-docs.ts
  * lane: quality-i18n
@@ -36,6 +36,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { EXCLUDED_TOP_LEVEL } from '../../packages/cli/scripts/lib/command-tree-lib.js';
 import { cli } from '../../packages/cli/src/cli.js';
 import {
@@ -44,7 +45,15 @@ import {
   writeBacklog,
 } from '../../packages/www/scripts/lib/p7-backlog.js';
 import { controlRecorder, controlsPass } from '../lib/controls.js';
+import {
+  flattenTexts,
+  LOCALE_SETS,
+  loadLocale,
+  SOURCE_LOCALE,
+  translatedLocales,
+} from '../lib/locale-sets.js';
 import { sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { requireSubmodule } from '../lib/submodule-presence.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -293,7 +302,7 @@ function assertCommandCorpus(invocations: number): void {
 
 /** Every `rdc ...` a text of rdc names must exist, with valid flags, checked per command. */
 function checkI18nCommandExamples(out: Violation[]): void {
-  const english = flattenStrings(JSON.parse(fs.readFileSync(CLI_JSON_PATH, 'utf-8')));
+  const english = flattenTexts(JSON.parse(fs.readFileSync(CLI_JSON_PATH, 'utf-8')));
 
   let invocations = 0;
   for (const [key, value] of Object.entries(english)) {
@@ -310,22 +319,91 @@ function checkI18nCommandExamples(out: Violation[]): void {
   assertCommandCorpus(invocations);
 }
 
-/** Flatten a catalog to dotted key -> string. */
-function flattenStrings(
-  node: unknown,
-  prefix = '',
-  out: Record<string, string> = {}
-): Record<string, string> {
-  if (typeof node === 'string') {
-    out[prefix] = node;
-    return out;
+const TOP_LEVEL = new Set(ROOT_CMD.subcommands.keys());
+
+/** The path and flags of every `rdc` command a text names; `?word` for an `rdc word` that names no command. */
+function invocationShapes(value: string): string[] {
+  const shapes: string[] = [];
+  for (const { raw } of extractInvocations(value, true)) {
+    const tokens = raw.split(/\s+/).slice(1);
+    const flags: string[] = [];
+    const parts: string[] = [];
+    let node = ROOT_CMD;
+    for (const token of tokens) {
+      if (token.startsWith('-')) {
+        flags.push((token.match(/^-+[A-Za-z0-9-]*/) ?? [''])[0]);
+        continue;
+      }
+      // A command name is ASCII. Japanese, Korean and Arabic attach punctuation and particles to it without a space (`rdc repo sync를`), so only the leading ASCII run counts.
+      const name = (token.match(/^[A-Za-z0-9-]+/) ?? [''])[0];
+      const next = node.subcommands.get(name);
+      // The path ends at the first word that is no subcommand: there the prose of the text begins.
+      if (!next || (parts.length === 0 && !TOP_LEVEL.has(name))) break;
+      parts.push(name);
+      node = next;
+    }
+    if (parts.length > 0) {
+      shapes.push([...parts, ...flags.sort((a, b) => Number(a > b) - Number(a < b))].join(' '));
+      continue;
+    }
+    const head = tokens.find((t) => !t.startsWith('-'))?.replace(/[.,;:)\]'"]+$/, '');
+    if (head && /^[a-z][a-z0-9-]*$/.test(head)) shapes.push(`?${head}`);
   }
-  if (node && typeof node === 'object') {
-    for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
-      flattenStrings(value, prefix ? `${prefix}.${key}` : key, out);
+  return shapes;
+}
+
+/**
+ * What a translation gets wrong about the `rdc` commands of its English, or null.
+ *
+ * The prose around a command is translated and its name is not, so a translation is compared with English instead of the command tree: `rdc para usar` is Spanish prose, not a dead command. Naming fewer commands than English is a choice of style. Naming another one is a fault, and so is an `rdc <word>` that names no command where English names one.
+ */
+function commandParityProblem(english: string, translated: string): string | null {
+  const wanted = invocationShapes(english).filter((shape) => !shape.startsWith('?'));
+  const got = invocationShapes(translated);
+  const live = got.filter((shape) => !shape.startsWith('?'));
+  const extra = live.filter((shape) => !wanted.includes(shape));
+  const names = wanted.map((shape) => `\`rdc ${shape}\``).join(', ') || 'none';
+  if (extra.length > 0) {
+    return `names ${extra.map((shape) => `\`rdc ${shape}\``).join(', ')}; English names ${names}`;
+  }
+  if (wanted.length > 0 && live.length === 0 && got.length > 0) {
+    return `names no live command; English names ${names}`;
+  }
+  return null;
+}
+
+/** The refusal of catalogs that name no command or lost their languages: a comparison over nothing would report a clean one. Throws the message. */
+function assertParityCorpus(set: string, locales: number, englishCommands: number): void {
+  if (locales < NON_ENGLISH_LOCALES.length || englishCommands === 0) {
+    throw new Error(
+      `VACUOUS: ${set} holds ${locales} translated language(s) and ${englishCommands} English text(s) that name an rdc command; there is nothing to compare`
+    );
+  }
+}
+
+/** Every `rdc` command a translation names is one its English names: the website, the portal and the mails. */
+function checkTranslatedCommands(out: Violation[]): void {
+  for (const set of LOCALE_SETS) {
+    if (set.submoduleMarker && !requireSubmodule(`${set.name} rdc commands`, [set.submoduleMarker]))
+      continue;
+    const english: Record<string, string> = loadLocale(set, SOURCE_LOCALE);
+    const locales = translatedLocales(set);
+    const naming = Object.values(english).filter((text) => invocationShapes(text).length > 0);
+    assertParityCorpus(set.name, locales.length, naming.length);
+    for (const locale of locales) {
+      for (const [key, value] of Object.entries(loadLocale(set, locale))) {
+        const problem =
+          english[key] === undefined ? null : commandParityProblem(english[key], value);
+        if (problem === null) continue;
+        out.push({
+          file: `${path.relative(ROOT, set.dir)}/${locale}`,
+          line: 0,
+          command: key,
+          message: `"${key}" ${problem}. A command name is never translated.`,
+        });
+      }
     }
   }
-  return out;
 }
 
 function checkI18nCommandKeys(out: Violation[]): void {
@@ -682,6 +760,42 @@ function selftest(): boolean {
     refuses(0) && !refuses(1)
   );
 
+  const parity: [name: string, english: string, translated: string, fires: boolean][] = [
+    ['a translated command', 'Run `rdc config init`', 'Führen Sie `rdc konfig init` aus', true],
+    ['a live but other command', 'Run `rdc config init`', 'Führen Sie `rdc repo up` aus', true],
+    ['a command English does not name', 'Fork it', 'Dupliquer : `rdc repo create`', true],
+    ['another flag on the command', 'rdc repo up shop', 'rdc repo up --force shop', true],
+    ['the same command', 'Run `rdc config init`', 'Führen Sie `rdc config init` aus', false],
+    [
+      'the same command before a Korean particle',
+      'rdc repo sync now',
+      'rdc repo sync를 실행',
+      false,
+    ],
+    ['fewer commands', 'rdc repo up, then rdc repo down', 'rdc repo up', false],
+    ['translated prose after rdc', 'with an intact rdc installation', 'rdc neu einrichten', false],
+  ];
+  for (const [name, english, translated, fires] of parity) {
+    check(
+      `CONTROL: ${name} in a translation is ${fires ? 'reported' : 'no finding'}`,
+      (commandParityProblem(english, translated) !== null) === fires
+    );
+  }
+  const refusesParity = (locales: number, commands: number): boolean => {
+    try {
+      assertParityCorpus('<control>', locales, commands);
+      return false;
+    } catch (err) {
+      return String(err).includes('VACUOUS');
+    }
+  };
+  check(
+    'CONTROL: a set that lost a language or names no command is refused, and a full one is admitted',
+    refusesParity(NON_ENGLISH_LOCALES.length - 1, 1) &&
+      refusesParity(NON_ENGLISH_LOCALES.length, 0) &&
+      !refusesParity(NON_ENGLISH_LOCALES.length, 1)
+  );
+
   const p7 = path.resolve(__dirname, '../../packages/www/scripts/lib/p7-backlog.js');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-docs-backlog-'));
   const drive = (frozen: Record<string, number>, errors: { file: string }[]): number => {
@@ -727,14 +841,17 @@ function main(): void {
     const violations: Violation[] = [];
     checkI18nCommandKeys(violations);
     checkI18nCommandExamples(violations);
+    checkTranslatedCommands(violations);
 
     if (violations.length === 0) {
-      console.log('\x1b[32m✓\x1b[0m every rdc command the texts of rdc name exists');
+      console.log(
+        '\x1b[32m✓\x1b[0m every rdc command the texts of rdc name exists, and every translation names the commands of its English'
+      );
       return;
     }
 
     console.error(
-      `\x1b[31m✗\x1b[0m ${violations.length} CLI-command violation(s) in the texts of rdc:\n`
+      `\x1b[31m✗\x1b[0m ${violations.length} CLI-command violation(s) in the catalogs:\n`
     );
     for (const v of violations) {
       console.error(`  ${v.file}: ${v.message}`);
@@ -758,6 +875,7 @@ function main(): void {
   // Also catch stale command keys in cli.json (the source of generated CLI docs).
   checkI18nCommandKeys(violations);
   checkI18nCommandExamples(violations);
+  checkTranslatedCommands(violations);
 
   if (fix && fixedCount > 0) {
     console.log(`Applied curated renames in ${fixedCount} file(s).`);
@@ -778,7 +896,7 @@ function main(): void {
   if (regressions.length === 0) {
     if (violations.length === 0) {
       console.log(
-        `✓ check-cli-docs: ${files.length} docs + cli.json command keys clean (no stale rdc references)`
+        `✓ check-cli-docs: ${files.length} docs + the catalogs clean (no stale rdc references)`
       );
       return;
     }
