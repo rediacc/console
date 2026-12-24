@@ -49,9 +49,11 @@ import sys
 import typing
 
 import pytest
+import yaml
 
 from rediacc_ci import paths
 from rediacc_ci.core import bws_env
+from rediacc_ci.ops import build_server
 from rediacc_ci.tests import frozen
 
 if typing.TYPE_CHECKING:
@@ -535,3 +537,58 @@ def test_a_cache_without_the_v2_header_bakes_no_key(tmp_path: pathlib.Path) -> N
     _rc, _out, err, calls, _tree = run_port(root, args, **kw)
     assert "ACCOUNT_ED25519_PUBLIC_KEY=prod-key" in calls
     assert "predates" not in err
+
+
+# ---------------------------------------------------------------------------
+# The CI job that builds the image
+# ---------------------------------------------------------------------------
+
+
+def _missing_before_the_image(text: str) -> list[str]:
+    """What the job that runs this module has not put on disk, or not handed over, when it starts it."""
+    (steps,) = [
+        job["steps"]
+        for job in yaml.safe_load(text)["jobs"].values()
+        if any("rediacc_ci.ops.build_server" in str(s.get("run") or "") for s in job["steps"])
+    ]
+    at = next(i for i, s in enumerate(steps) if "ops.build_server" in str(s.get("run") or ""))
+    before = steps[:at]
+    env = steps[at].get("env") or {}
+    has = {
+        "renet binaries": any(
+            "download-artifact" in str(s.get("uses") or "")
+            and str(s["with"].get("path")).rstrip("/") == build_server.RENET_BIN_DIR
+            for s in before
+        ),
+        "CLI bundle": any("rediacc_ci.build.build_cli" in str(s.get("run") or "") for s in before),
+        "portal packages": any(
+            "setup-workspace" in str(s.get("uses") or "")
+            and (s.get("with") or {}).get("account") == "true"
+            for s in before
+        ),
+        "public key": "ACCOUNT_ED25519_PUBLIC_KEY" in env,
+        "GitHub token": "GITHUB_TOKEN" in env,
+    }
+    return [name for name, there in has.items() if not there]
+
+
+def test_the_on_premise_job_brings_everything_the_image_build_stages() -> None:
+    """The job started the build with none of it and stopped after 0 seconds on the first missing renet binary (GitHub run 51546866952)."""
+    text = (ROOT / ".github" / "workflows" / "ci-ops-test.yml").read_text(encoding="utf-8")
+    assert _missing_before_the_image(text) == []
+
+
+def test_a_renet_download_into_another_directory_does_not_count() -> None:
+    text = """
+jobs:
+  lane:
+    steps:
+      - uses: actions/download-artifact@v8
+        with: {name: renet, path: private/bin/}
+      - run: python3 -m rediacc_ci.build.build_cli
+      - uses: ./.github/actions/setup-workspace
+        with: {account: 'true'}
+      - run: python3 -m rediacc_ci.ops.build_server onprem
+        env: {ACCOUNT_ED25519_PUBLIC_KEY: k, GITHUB_TOKEN: t}
+"""
+    assert _missing_before_the_image(text) == ["renet binaries"]
