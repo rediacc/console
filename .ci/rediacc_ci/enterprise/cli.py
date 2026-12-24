@@ -1,6 +1,6 @@
 """`./run.sh enterprise <verb>`: the operator's command line for Enterprise companies (agent/plans/PLAN-enterprise-isolation.md, boxes C1, C2, K2 and P1).
 
-    ./run.sh enterprise add <company> --region <r> --owner <mail> --storage-gb <n>
+    ./run.sh enterprise add <company> --region <r> --owner <mail> --country <XX> --storage-gb <n>
         --max-machines <n> --max-storage-gb <n> [--allow-ip <ip|cidr>]... [--unlisted] [--lookup-domain <d>] [--bench]
         [--bao-path enterprise/<company>] [--lookup-namespace-id <id>]
     ./run.sh enterprise reapply <key> [--bao-path enterprise/<company>] [--deploy] [--dry-run] [--empty-allowlist] [--bench]
@@ -13,6 +13,7 @@
         [--expires-in-months <n>] --bao-path enterprise/<company> [--bench]
     ./run.sh enterprise credits <company> (--list | --repeat <key> | --refund <key> --reason <text> --by <who>)
         [--bao-path enterprise/<company>] [--bench]
+    ./run.sh enterprise country <company> --set <XX> --by <who> --bao-path enterprise/<company> [--bench]
     ./run.sh enterprise export <company> [--accept-missing-bucket <bucket>]... [--export-root <dir>] [--bao-path enterprise/<company>] [--bench]
     ./run.sh enterprise remove <company> [--delete-data --confirm <company>] [--export-root <dir>]
         [--lookup-domain <d>]... [--bao-path enterprise/<company>] [--bench]
@@ -23,7 +24,7 @@
     ./run.sh enterprise control ensure [--bench] [--region <r>]
     ./run.sh enterprise dns ensure [--check]
 
-`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `add`, `suspend` and `remove` tell ops-health every change of a company's state (`company_report`) and need OPS_HEALTH_INGEST_TOKEN for it (`--profile ops-health`); when that fails the command exits 1 and names `report <company id>`, which tells the state the registry holds again. `credits` grants, refunds and lists a company's Rediacc AI credits (`ai_credits`). `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
+`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `add`, `suspend` and `remove` tell ops-health every change of a company's state (`company_report`) and need OPS_HEALTH_INGEST_TOKEN for it (`--profile ops-health`); when that fails the command exits 1 and names `report <company id>`, which tells the state the registry holds again. `credits` grants, refunds and lists a company's Rediacc AI credits (`ai_credits`). `country` sets the country of its billing address (`billing_country`). `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
 
 EXIT CODES. 0 done; 1 a refusal or a failed step; 2 usage, or a verb not built yet.
 """
@@ -44,6 +45,7 @@ from rediacc_ci.core import wrangler as wrangler_mod
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import (
     ai_credits,
+    billing_country,
     configs,
     control_db,
     dns,
@@ -96,6 +98,11 @@ def _add_parser() -> argparse.ArgumentParser:
     ap.add_argument("company")
     ap.add_argument("--region", required=True)
     ap.add_argument("--owner", required=True, help="the owner's mail address")
+    ap.add_argument(
+        "--country",
+        required=True,
+        help="the country of the company's billing address, two capitals such as DE",
+    )
     ap.add_argument("--storage-gb", type=int, required=True)
     ap.add_argument("--max-machines", type=int, required=True, help="the company's machine limit")
     ap.add_argument(
@@ -151,6 +158,7 @@ def add_main(argv: Sequence[str], *, add: Add | None = None) -> int:
         bench=opts.bench,
         max_machines=opts.max_machines,
         max_storage_gb=opts.max_storage_gb,
+        country=opts.country,
     )
     outcome = (add or live_add)(req, opts)
     if outcome.rc != 0:
@@ -679,6 +687,31 @@ def credits_main(
     return 0
 
 
+def country_main(
+    argv: Sequence[str],
+    *,
+    context: Callable[..., Any] | None = None,
+    post: Callable[..., Any] = onboarding.account_post,
+) -> int:
+    ap = argparse.ArgumentParser(
+        prog="./run.sh enterprise country",
+        description="set the country of a company's billing address",
+    )
+    ap.add_argument("company")
+    ap.add_argument("--set", dest="country", metavar="XX", required=True)
+    ap.add_argument("--by", required=True, help="who sets it; stays in our registry")
+    ap.add_argument("--bao-path", default="")
+    ap.add_argument("--bench", action="store_true")
+    try:
+        args = ap.parse_args(list(argv))
+    except SystemExit as exc:
+        return 0 if exc.code == 0 else EXIT_USAGE
+    ctx = (context or lifecycle_context)(lifecycle, bench=args.bench, bao_path=args.bao_path)
+    company = lifecycle.load_company(ctx, args.company)
+    print(ai_credits.set_country(ctx, company, args.country, args.by, post=post))
+    return 0
+
+
 def configs_key_main(argv: Sequence[str], **kw: Any) -> int:
     return bucket_key_main(secrets.CONFIGS_ENTRY, argv, **kw)
 
@@ -698,6 +731,7 @@ EXPECTED_ERRORS: tuple[type[Exception], ...] = (
     names.CompanyNameError,
     proof.LabError,
     ai_credits.CreditsError,
+    billing_country.CountryError,
 )
 
 # --- dispatch --------------------------------------------------------------------
@@ -735,6 +769,8 @@ def _dispatch(argv: Sequence[str], *, add: Add | None, context: Callable[..., An
         return audit_key_main(rest, context=context)
     if verb == "credits":
         return credits_main(rest, context=context)
+    if verb == "country":
+        return country_main(rest, context=context)
     if verb == "release":
         rings = _module(RINGS_RUN)
         if rings is None:

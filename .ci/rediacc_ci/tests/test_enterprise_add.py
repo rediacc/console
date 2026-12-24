@@ -111,6 +111,7 @@ def _req(**kw) -> onboarding.Request:
         "storage_gb": 100,
         "max_machines": 50,
         "max_storage_gb": 1024,
+        "country": "DE",
     }
     base.update(kw)
     return onboarding.Request(**base)
@@ -211,6 +212,10 @@ def test_a_bench_company_is_placed_only_in_a_deployable_bench_region(monkeypatch
         ({"max_storage_gb": None}, "--max-storage-gb is required"),
         ({"max_machines": 0}, "--max-machines must be"),
         ({"max_storage_gb": -5}, "--max-storage-gb must be"),
+        ({"country": None}, "--country is required"),
+        ({"country": "UK"}, "not a country code"),
+        ({"country": "de"}, "not a country code"),
+        ({"country": ""}, "not a country code"),
         ({"lookup_domain": "gmail.com"}, "free-mail"),
         ({"owner": "boss@gmail.com"}, "free-mail"),
         ({"bench": True, "region": "asia"}, "bench"),
@@ -1565,6 +1570,7 @@ def test_control_row_registers_the_scope_the_signer_reads_and_bootstrap_sends_it
     sent = fake.calls[0][2]
     assert sent["subscriptionId"] == rows[0]["subscription_id"]
     assert sent["orderMachines"] == rows[0]["max_machines"] == 50
+    assert sent["billingCountry"] == "DE"
     assert sent["maxActivations"] == 10
     assert sent["maxRepositorySizeGb"] == rows[0]["max_storage_gb"]
     assert sent["maxActivations"] != 1
@@ -1607,6 +1613,7 @@ def test_live_bootstrap_creates_through_the_account_route():
     assert body["companyId"] == "c0123456789abcdef"
     assert set(body) == {
         "companyId",
+        "billingCountry",
         "ownerEmail",
         "storageGb",
         "subscriptionId",
@@ -1922,7 +1929,7 @@ def test_cli_add_parses_into_a_request():
     rc = cli.main(
         [
             "add", "acme", "--region", "us", "--owner", "o@acme.example", "--storage-gb", "50",
-            "--max-machines", "12", "--max-storage-gb", "300",
+            "--max-machines", "12", "--max-storage-gb", "300", "--country", "US",
             "--allow-ip", "192.0.2.1", "--allow-ip", "192.0.2.0/24", "--unlisted",
             "--lookup-domain", "acme.example", "--bench", "--bao-path", "p1",
         ],
@@ -1937,6 +1944,7 @@ def test_cli_add_parses_into_a_request():
         storage_gb=50,
         max_machines=12,
         max_storage_gb=300,
+        country="US",
         allow_ips=("192.0.2.1", "192.0.2.0/24"),
         unlisted=True,
         lookup_domain="acme.example",
@@ -1964,6 +1972,8 @@ def test_cli_add_returns_the_outcome_rc_and_prints_the_error(capsys):
                 "1",
                 "--max-storage-gb",
                 "1",
+                "--country",
+                "DE",
             ],
             add=add,
         )
@@ -1973,11 +1983,16 @@ def test_cli_add_returns_the_outcome_rc_and_prints_the_error(capsys):
 
 
 @pytest.mark.parametrize(
-    ("drop", "flag"), [("--max-machines", "max-machines"), ("--max-storage-gb", "max-storage-gb")]
+    ("drop", "flag"),
+    [
+        ("--max-machines", "max-machines"),
+        ("--max-storage-gb", "max-storage-gb"),
+        ("--country", "country"),
+    ],
 )
 def test_cli_add_without_a_limit_is_a_usage_error_naming_the_flag(drop, flag, capsys):
     """Review cbaa9996.1: both limits are argparse-required, so omitting one is exit 2 like --storage-gb, before the add runs."""
-    limits = {"--max-machines": "12", "--max-storage-gb": "300"}
+    limits = {"--max-machines": "12", "--max-storage-gb": "300", "--country": "DE"}
     base = ["add", "acme", "--region", "eu", "--owner", "o@acme.example", "--storage-gb", "5"]
     rest = [x for k, v in limits.items() if k != drop for x in (k, v)]
     assert cli.main(base + rest, add=_never) == 2
@@ -1986,7 +2001,7 @@ def test_cli_add_without_a_limit_is_a_usage_error_naming_the_flag(drop, flag, ca
 
 def test_cli_add_with_both_limits_runs_the_real_validation_and_steps():
     """Review cbaa9996.2: THE CONTROL runs the real run over the fake world, not a stub that skips check_request."""
-    limits = ["--max-machines", "12", "--max-storage-gb", "300"]
+    limits = ["--max-machines", "12", "--max-storage-gb", "300", "--country", "DE"]
     base = ["add", "acme", "--region", "eu", "--owner", "o@acme.example", "--storage-gb", "5"]
     world, rec = World(), Recorder()
     seen: list[onboarding.Request] = []

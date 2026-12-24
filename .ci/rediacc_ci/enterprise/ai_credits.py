@@ -29,7 +29,14 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import proxy_configs as pc
-from rediacc_ci.enterprise import company_report, names, onboarding, registry, secrets
+from rediacc_ci.enterprise import (
+    billing_country,
+    company_report,
+    names,
+    onboarding,
+    registry,
+    secrets,
+)
 from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
@@ -42,6 +49,7 @@ if TYPE_CHECKING:
 API_KEY_ENTRY = "ACCOUNT_SERVER_API_KEY"
 CREDITS_PATH = onboarding.SUBSCRIPTIONS_PATH + "ai-credits"
 REFUND_PATH = CREDITS_PATH + "/refund"
+COUNTRY_PATH = onboarding.SUBSCRIPTIONS_PATH + "billing-country"
 MAX_CREDITS = 1_000_000
 SWITCHED_OFF = ". Rediacc AI is switched off on this server (REDIACC_AI), so the credits cannot be used yet; their end date stays as it is"
 MAX_REFERENCE = 200
@@ -50,9 +58,15 @@ MONTHS = 12
 PRICE_BUFFER = 1.05
 THINNEST_MARGIN = 1.15
 FUNDING_CAP_SHARE = 0.9
+# What the server says of the country of the billing address, when the credits cannot be used for it.
+COUNTRY_NOTES = {
+    "unknown": ". The company has no billing country, so its server refuses Rediacc AI; set it with `./run.sh enterprise country`",
+    "unsupported": ". Rediacc AI is not offered in the country of the company's billing address, so the credits cannot be used",
+}
 
 INVOICE_RE = re.compile(r"[A-Z0-9][A-Z0-9-]{2,39}")
 ASKED, GRANTED, REFUSED = "credits-asked", "credits-granted", "credits-refused"
+COUNTRY_SET = "billing-country"
 REFUND_ASKED, REFUNDED = "credits-refund-asked", "credits-refunded"
 ROWS_SQL = (
     "SELECT id, at, company_id, actor, action, detail FROM audit"
@@ -287,7 +301,9 @@ def _finish(
             asked.key,
         )
         # Said for a server that does not know the field too: it is older than the switch, and cannot tell.
-        return line if answer.get("available") is True else line + SWITCHED_OFF
+        if answer.get("available") is not True:
+            line += SWITCHED_OFF
+        return line + COUNTRY_NOTES.get(str(answer.get("country")), "")
     said = _said(status, answer)
     if 400 <= status < 500:
         _record(ctx, company, REFUSED, by, {**detail, "why": said})
@@ -352,6 +368,25 @@ def refund(
         )
     _record(ctx, company, REFUNDED, by, {**detail, "refunded": answer["refunded"]})
     return "company %s: %d unused credits of %s refunded" % (company.id, answer["refunded"], key)
+
+
+def set_country(
+    ctx: lifecycle.Context, company: lifecycle.Target, country: str, by: str, *, post: Any
+) -> str:
+    """`enterprise country`: the billing country on the company's server, by which it refuses Rediacc AI, and its record; the line to print."""
+    billing_country.check(country)
+    if not by.strip():
+        raise CreditsError("--by names who sets it; it stays in our registry")
+    status, answer = _call(
+        company, _server_key(ctx, company), COUNTRY_PATH, {"country": country}, post
+    )
+    if status != 200 or answer.get("country") != country:
+        raise CreditsError(
+            "company %s: its server did not take the country (%s); the same command can be run again"
+            % (company.id, _said(status, answer))
+        )
+    _record(ctx, company, COUNTRY_SET, by, {"country": country})
+    return "company %s: billing country %s%s" % (company.id, country, billing_country.note(country))
 
 
 def listing(ctx: lifecycle.Context, company: lifecycle.Target) -> list[str]:

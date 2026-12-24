@@ -331,6 +331,7 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
         storage_gb=5,
         max_machines=1,
         max_storage_gb=1,
+        country="DE",
     )
     opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns")
     cli.live_add(req, opts)

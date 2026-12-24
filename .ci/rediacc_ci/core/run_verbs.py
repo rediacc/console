@@ -252,13 +252,14 @@ DRILL COMMANDS (scripted walkthroughs; non-zero exit on any failed assertion):
                       Plant one failing assertion; the run MUST exit non-zero
 
 ENTERPRISE COMMANDS (one company's own Workers, database and buckets):
-  enterprise add <company> --region <r> --owner <mail> --storage-gb <n>
+  enterprise add <company> --region <r> --owner <mail> --country <XX> --storage-gb <n>
                       Onboard a company, resumable; --bench uses bench control and signers
   enterprise list     List the companies of every region (--all includes removed)
   enterprise update <company>   Change limits, the IP allowlist or the ring override
   enterprise suspend <company>  Suspend a company (--resume clears it)
   enterprise report <company id>|--all  Tell the off-box alerter the state of a company again
   enterprise credits <company>  Grant, refund or list its Rediacc AI credits
+  enterprise country <company>  Name the country of its billing address
   enterprise export <company>   Export its database, buckets and durable secrets
   enterprise remove <company>   Undeploy after an export (--delete-data --confirm <company>)
   enterprise release  Release the company Workers ring by ring

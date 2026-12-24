@@ -40,6 +40,7 @@ from rediacc_ci.core import https, wrangler
 from rediacc_ci.deploy import console_executor, migration_guard
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import (
+    billing_country,
     company_report,
     configs,
     control_db,
@@ -123,6 +124,8 @@ class Request:
     # The company's scope limits. No default: `check_request` refuses a request that leaves either unset, so no seed value decides a company's machine count or per-repository size cap.
     max_machines: int | None = None
     max_storage_gb: int | None = None
+    # The country of the company's billing address; its server refuses Rediacc AI without one. No default either.
+    country: str | None = None
 
     @property
     def lookup(self) -> str:
@@ -211,6 +214,12 @@ def check_request(req: Request) -> None:
             raise OnboardingError("%s is required: the company's scope limit has no default" % flag)
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise OnboardingError("%s must be a positive whole number" % flag)
+    if req.country is None:
+        raise OnboardingError("--country is required: the country of the company's billing address")
+    try:
+        billing_country.check(req.country)
+    except billing_country.CountryError as exc:
+        raise OnboardingError(str(exc)) from None
     if req.allow_ips:
         reason = pc.allow_ips_refusal(",".join(req.allow_ips))
         if reason:
@@ -885,6 +894,7 @@ def live_actions(
             "bootstrap",
             {
                 "ownerEmail": ctx.plan.request.owner,
+                "billingCountry": ctx.plan.request.country,
                 "storageGb": ctx.plan.request.storage_gb,
                 **scope_limits(ctx),
             },

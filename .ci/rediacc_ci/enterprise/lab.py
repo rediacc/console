@@ -59,6 +59,7 @@ PROOF_STORAGE_GB = 10
 # The contract limits a proof company is added with (`onboarding.Request.max_machines` and `max_storage_gb`).
 PROOF_MAX_MACHINES = 50
 PROOF_MAX_STORAGE_GB = 1024
+PROOF_COUNTRY = "DE"
 RING_REASON = "placed by enterprise proof"
 
 
@@ -316,6 +317,7 @@ class LiveLab:
             storage_gb=PROOF_STORAGE_GB,
             max_machines=PROOF_MAX_MACHINES,
             max_storage_gb=PROOF_MAX_STORAGE_GB,
+            country=PROOF_COUNTRY,
             unlisted=unlisted,
             lookup_domain=lookup_domain,
             bench=self.bench,
@@ -391,6 +393,7 @@ class LiveLab:
             storage_gb=PROOF_STORAGE_GB,
             max_machines=PROOF_MAX_MACHINES,
             max_storage_gb=PROOF_MAX_STORAGE_GB,
+            country=PROOF_COUNTRY,
             unlisted=True,
             lookup_domain=domain,
             bench=self.bench,
