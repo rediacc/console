@@ -2589,6 +2589,29 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
+      # build:www below imports the UI the site shares with the portal from private/account/ui.
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,account
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          token: ${{ steps.app-token.outputs.token }}
+      - name: Init account submodule
+        run: git submodule update --init --depth 1 private/account
+
       - id: setup
         uses: ./.github/actions/setup-workspace
         with:

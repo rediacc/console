@@ -53,7 +53,6 @@ ci-build-docker.yml:build-devcontainer-arm64
 ci-build-docker.yml:build-devcontainer-manifest
 ci-build-docker.yml:build-renet-docker
 ci-build-docker.yml:build-renet-skip
-ci-build-docker.yml:build-server-docker-amd64
 ci-build-docker.yml:build-server-docker-arm64
 ci-build-docker.yml:build-server-docker-manifest
 ci-build-docker.yml:build-server-docker-skip

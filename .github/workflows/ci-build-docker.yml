@@ -58,8 +58,7 @@ jobs:
     name: CLI
     runs-on: ubuntu-slim
     timeout-minutes: 14
-    # Builds an artifact, never touches a registry. build-www holds a
-    # github.token only so the Astro latest-release fetch is not anonymous.
+    # Builds an artifact, never touches a registry.
     permissions:
       contents: read
     # T2.6: skipped on the devcontainer_only call (its own job builds
@@ -115,21 +114,95 @@ jobs:
           path: /tmp/cli-npm/
           retention-days: 3
 
-  build-www:
-    name: WWW
-    # Standard runner (not ubuntu-slim): the committed solution+tutorial videos make
-    # the dist/ artifact ~5.6GB, and the slim runner was cancelled mid-upload. A
-    # standard runner has the disk/network headroom to build and upload it reliably.
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Builds an artifact, never touches a registry. build-www holds a
-    # github.token only so the Astro latest-release fetch is not anonymous.
+  build-json:
+    name: JSON
+    runs-on: ubuntu-slim
+    # Builds an artifact, never touches a registry.
     permissions:
       contents: read
-    # T2.6: skipped on the devcontainer_only call.
-    if: "!inputs.devcontainer_only"
+    if: "!inputs.test_images_only && !inputs.devcontainer_only"
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Apply version bump
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.version.bump --version ${{ inputs.next_version }}
+      - uses: ./.github/actions/setup-workspace
+      - run: PYTHONPATH=.ci python3 -m rediacc_ci.build.build_json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: build-json${{ inputs.test_images_only && '-fast' || '' }}-${{ github.sha }}
+          path: packages/json/dist/
+          retention-days: 3
+
+  # Server Docker: builds the consolidated Dockerfile as the onprem variant
+  # from one source. It publishes to the customer-facing
+  # ghcr.io/rediacc/server path.
+  #
+  # The amd64 job builds the marketing site and uploads it as the build-www
+  # artifact; both consume that, cli-npm (CLI tarball), and the renet-binaries
+  # artifact from ci-build-renet.yml (which embeds CRIU/rsync and
+  # bakes ACCOUNT_ED25519_PUBLIC_KEY into the binary). The account server
+  # bundle is built inside the Dockerfile via esbuild --bundle, with the
+  # entry point parameterized by ACCOUNT_ENTRY (on-premise).
+  #
+  # Builds are split per-arch onto NATIVE runners (ubuntu-latest for amd64,
+  # ubuntu-24.04-arm for arm64). Earlier revisions ran both archs in a single
+  # job with QEMU emulation for arm64; the arm64 build (npm install +
+  # esbuild bundling under qemu) consistently exceeded the 30 minute timeout
+  # and got watchdog-cancelled. Native runners eliminate the emulation tax.
+  # Per-arch tags are pushed by these jobs; build-server-docker-manifest
+  # stitches them into a single multi-arch tag.
+  #
+  # The amd64 and arm64 jobs are duplicated rather than expressed as a matrix
+  # because GitHub Actions does not allow `matrix` context inside a job-level
+  # `if`, so we cannot conditionally skip arm64 in test_images_only mode from
+  # within a unified matrix. Two jobs is the simplest way to gate arm64 on
+  # `!inputs.test_images_only` while keeping amd64 unconditional.
+  build-server-docker-amd64:
+    # This job builds the website too. The site needs private/account, this job holds that checkout already, and check:ci-bws-pr-path admits no further pull-request job with the App key that reads it. The website artifact is made on every call; the image steps run only for a server tag the registry lacks.
+    name: Server Docker (${{ matrix.variant }} amd64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    # Pushes to ghcr: rediacc_ci.build.buildx_push_web runs `--push`, and create_manifest.py
+    # runs `docker buildx imagetools create`, which is a registry write. The
+    # ghcr login uses github.token, so this is a real packages: write.
+    permissions:
+      contents: read
+      packages: write
+    needs: [build-cli]
+    if: "!inputs.devcontainer_only"
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [onprem]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch secrets from Bitwarden
+        # LIVE: the BWS_ values below are read by this job's steps, flipped from
+        # secrets.* by the cutover. The secrets.* reads that remain are the
+        # comparator's, which must keep reading GitHub or it compares a value with
+        # itself and passes forever.
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          token: ${{ steps.app-token.outputs.token }}
       # Same release gate as build-cli: the www footer stamps this version into
       # a published artifact, and `|| 'dev'` would swallow an unresolved one.
       - name: Require a real version on the release path
@@ -167,115 +240,31 @@ jobs:
           path: packages/www/dist/
           retention-days: 3
 
-  build-json:
-    name: JSON
-    runs-on: ubuntu-slim
-    # Builds an artifact, never touches a registry. build-www holds a
-    # github.token only so the Astro latest-release fetch is not anonymous.
-    permissions:
-      contents: read
-    if: "!inputs.test_images_only && !inputs.devcontainer_only"
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Apply version bump
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: PYTHONPATH=.ci python3 -m rediacc_ci.version.bump --version ${{ inputs.next_version }}
-      - uses: ./.github/actions/setup-workspace
-      - run: PYTHONPATH=.ci python3 -m rediacc_ci.build.build_json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: build-json${{ inputs.test_images_only && '-fast' || '' }}-${{ github.sha }}
-          path: packages/json/dist/
-          retention-days: 3
-
-  # Server Docker: builds the consolidated Dockerfile as the onprem variant
-  # from one source. It publishes to the customer-facing
-  # ghcr.io/rediacc/server path.
-  #
-  # It consumes pre-built artifacts: build-www (marketing site),
-  # cli-npm (CLI tarball), and the renet-binaries
-  # artifact from ci-build-renet.yml (which embeds CRIU/rsync and
-  # bakes ACCOUNT_ED25519_PUBLIC_KEY into the binary). The account server
-  # bundle is built inside the Dockerfile via esbuild --bundle, with the
-  # entry point parameterized by ACCOUNT_ENTRY (on-premise).
-  #
-  # Builds are split per-arch onto NATIVE runners (ubuntu-latest for amd64,
-  # ubuntu-24.04-arm for arm64). Earlier revisions ran both archs in a single
-  # job with QEMU emulation for arm64; the arm64 build (npm install +
-  # esbuild bundling under qemu) consistently exceeded the 30 minute timeout
-  # and got watchdog-cancelled. Native runners eliminate the emulation tax.
-  # Per-arch tags are pushed by these jobs; build-server-docker-manifest
-  # stitches them into a single multi-arch tag.
-  #
-  # The amd64 and arm64 jobs are duplicated rather than expressed as a matrix
-  # because GitHub Actions does not allow `matrix` context inside a job-level
-  # `if`, so we cannot conditionally skip arm64 in test_images_only mode from
-  # within a unified matrix. Two jobs is the simplest way to gate arm64 on
-  # `!inputs.test_images_only` while keeping amd64 unconditional.
-  build-server-docker-amd64:
-    name: Server Docker (${{ matrix.variant }} amd64)
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    # Pushes to ghcr: rediacc_ci.build.buildx_push_web runs `--push`, and create_manifest.py
-    # runs `docker buildx imagetools create`, which is a registry write. The
-    # ghcr login uses github.token, so this is a real packages: write.
-    permissions:
-      contents: read
-      packages: write
-    needs: [build-www, build-cli]
-    if: inputs.web_exists != 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [onprem]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Fetch secrets from Bitwarden
-        # LIVE: the BWS_ values below are read by this job's steps, flipped from
-        # secrets.* by the cutover. The secrets.* reads that remain are the
-        # comparator's, which must keep reading GitHub or it compares a value with
-        # itself and passes forever.
-        uses: ./.github/actions/bws-secrets
-        with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
-          secrets: |
-            ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
-            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
-            GITHUB_APP_ID > BWS_APP_ID
-
-      - uses: ./.github/actions/app-token
-        id: app-token
-        with:
-          client-id: ${{ env.BWS_APP_ID }}
-          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
-          repositories: console,renet,account,elite,homebrew-tap
-      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
-        run: git config --global submodule.private/ai-lab.update none
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: true
-          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: inputs.web_exists != 'true'
         with:
           name: build-www${{ inputs.test_images_only && '-fast' || '' }}-${{ github.sha }}
           path: www-assets/
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: inputs.web_exists != 'true'
         with:
           name: cli-npm${{ inputs.test_images_only && '-fast' || '' }}-${{ github.sha }}
           path: cli-npm/
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: inputs.web_exists != 'true'
         with:
           name: renet-binaries-${{ github.sha }}
           path: binaries/
 
       - uses: ./.github/actions/setup-node-npm
+        if: inputs.web_exists != 'true'
         with:
           cache: 'npm'
 
       - name: Build account portal SPA
+        if: inputs.web_exists != 'true'
         run: |
           npm ci
           npm run install:natives
@@ -289,17 +278,21 @@ jobs:
           cd web && npm install && npx vite build --outDir ../../../account-web-assets
 
       - uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd  # v4
+        if: inputs.web_exists != 'true'
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: inputs.web_exists != 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
       - name: Load well-known
+        if: inputs.web_exists != 'true'
         run: grep '^WK_' .ci/config/well-known.env >> "$GITHUB_ENV"
 
       - name: Resolve variant-specific values
+        if: inputs.web_exists != 'true'
         id: resolve
         run: |
           case "${{ matrix.variant }}" in
@@ -310,6 +303,7 @@ jobs:
           esac
 
       - name: Build & push (amd64)
+        if: inputs.web_exists != 'true'
         run: PYTHONPATH=.ci python3 -m rediacc_ci.build.buildx_push_web
         env:
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
@@ -328,7 +322,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    needs: [build-www, build-cli]
+    needs: [build-server-docker-amd64, build-cli]
     if: "inputs.web_exists != 'true' && !inputs.test_images_only"
     strategy:
       fail-fast: false
