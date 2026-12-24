@@ -66,6 +66,8 @@ def test_control_git_fetches_an_absent_commit_by_default(partial):
 def test_the_review_gate_reads_an_absent_subject_without_a_fetch(partial):
     clone, fetches = partial
     history = review_resolutions.branch_history(clone, "origin/main")
+    assert history is not None
+    assert history.subject_of is not None
     assert history.subject_of(ABSENT) is None
     assert history.subject_of(_git(clone, "rev-parse", "HEAD")) == "one"
     assert fetches() == 0

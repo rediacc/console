@@ -151,6 +151,13 @@ def main(argv: list[str] | None = None) -> int:
         ticked |= t
         needs |= n
         sigs |= signatures(path.name, text)
+    if not classes or not sigs:
+        print(
+            "VACUOUS: %d step(s) in the survey's tables, %d open step(s) in %s; an order over nothing is no order"
+            % (len(classes), len(sigs), args.plans),
+            file=sys.stderr,
+        )
+        return 2
     code: set[Step] = set()
     for (plan, name), sig in sigs.items():
         kind = classes.get((plan, sig))

@@ -429,19 +429,12 @@ jobs:
         # Read only after the second worker exists: `ops status` on a --basic
         # fleet lists the basic VMs alone, so worker 12 has no row before it is
         # created. Workers are selected by id, never by array position, and
-        # `jq -e` stops here, naming the VM, when one has no address.
+        # the module stops here, naming the VM, when one has no address.
         id: tutorial-workers
         shell: bash
         run: |
-          STATUS=$(sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs ops status -o json)
-          worker_ip() {
-            jq -er --argjson id "$1" '.data.vms[] | select(.id == $id) | .ip | select(. != null and . != "")' <<<"$STATUS" ||
-              { echo "::error::ops status lists no address for worker VM $1" >&2; echo "$STATUS" >&2; return 1; }
-          }
-          WORKER_IP=$(worker_ip 11)
-          WORKER2_IP=$(worker_ip 12)
-          echo "worker_ip=$WORKER_IP" >> "$GITHUB_OUTPUT"
-          echo "worker2_ip=$WORKER2_IP" >> "$GITHUB_OUTPUT"
+          sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs ops status -o json > "$RUNNER_TEMP/ops-status.json"
+          PYTHONPATH=.ci python3 -m rediacc_ci.infra.ops_vm_address "$RUNNER_TEMP/ops-status.json" worker_ip=11 worker2_ip=12 >> "$GITHUB_OUTPUT"
 
       - name: "Tutorial prep: Docker Hub auth on worker VMs"
         # `rdc repo up` runs renet via sudo on the worker, so image pulls

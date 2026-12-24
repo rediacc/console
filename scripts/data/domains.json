@@ -145,6 +145,17 @@
       ]
     },
     {
+      "id": "devbox-step-order",
+      "paths": ["scripts/dev/step_order.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The order in which open code steps can be written in one shared tree, read by /r-sprint from a survey and the plan files. It writes nothing but the file it is told to, and a pytest module loads it from this path, so it stays with the other fact gatherers.",
+      "breaksIfMoved": [
+        ".claude/commands/r-sprint.md runs scripts/dev/step_order.py.",
+        ".ci/rediacc_ci/tests/test_dev_step_order.py loads the module from this path."
+      ]
+    },
+    {
       "id": "devbox-land-queue-stats",
       "paths": ["scripts/dev/land_queue_stats.py"],
       "home": "scripts/dev",

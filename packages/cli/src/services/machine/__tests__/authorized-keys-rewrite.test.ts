@@ -17,11 +17,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateSSHKeyPair } from '../../../utils/ssh-keygen.js';
 import { buildKeyDeploymentScript, buildKeyRemovalScript } from '../../repo/repo-key-deployment.js';
 
-const DS = '/mnt/rediacc';
+const DS = WK_DATASTORE_PATH;
 const GUID = '11111111-1111-4111-8111-111111111111';
 const LOST = '22222222-2222-4222-8222-222222222222';
 const FOREIGN = `from="10.0.0.0/8",no-pty ${generateSSHKeyPair('someone  else').publicKey}`;

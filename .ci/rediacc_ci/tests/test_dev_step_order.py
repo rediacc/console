@@ -127,3 +127,10 @@ def test_only_a_plain_none_means_no_dependency():
         assert needs(free) == set(), free
     for held in ("none until the new design lands", "the new design"):
         assert needs(held) == {(A, "?")}, held
+
+
+def test_a_survey_without_steps_is_refused(tmp_path, capsys):
+    (tmp_path / A).write_text(PLAN_A, encoding="utf-8")
+    (tmp_path / "survey.md").write_text("## Totals\n", encoding="utf-8")
+    assert step_order.main([str(tmp_path / "survey.md"), "--plans", str(tmp_path)]) == 2
+    assert "VACUOUS" in capsys.readouterr().err

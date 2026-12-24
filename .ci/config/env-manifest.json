@@ -4228,6 +4228,9 @@
         "*names[1]",
         "PATH"
       ],
+      ".ci/rediacc_ci/tests/test_ops_repo_credential_escrow.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/test_path_trace_honest.py": [
         "PATH",
         "TRACE_HONEST_MODULE"
@@ -4403,6 +4406,9 @@
       ".ci/rediacc_ci/tests/test_vm_check_core_lease.py": [
         "CI_CORE_LEASE_HELD",
         "CI_RUNNER_CORES"
+      ],
+      ".ci/rediacc_ci/tests/test_workflow_start_account_tree.py": [
+        "PATH"
       ],
       ".ci/rediacc_ci/tests/wkloader.py": [
         "PATH"

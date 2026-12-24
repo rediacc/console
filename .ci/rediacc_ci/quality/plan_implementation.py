@@ -1865,10 +1865,21 @@ def prefetch_partial_clone(root):
     )
 
 
-# Git verbs whose answer cannot change within one run over a fixed tree. Two of them can write as well; this gate and its helpers ask `symbolic-ref` for a name and `worktree` for its list only. strace on 2026-11-20 counted about 25,700 calls through the planrec helpers carrying only about 2,850 distinct argument lists.
+# Git verbs whose answer cannot change within one run over a fixed tree. Two of them can write as well, and only their reading form is remembered (_memo_reads). strace on 2026-11-20 counted about 25,700 calls through the planrec helpers carrying only about 2,850 distinct argument lists.
 MEMO_GIT_VERBS = frozenset(
     {"rev-parse", "show", "merge-base", "log", "cat-file", "ls-tree", "symbolic-ref", "worktree"}
 )
+
+
+def _memo_reads(args):
+    """Is this git call one whose answer may be remembered?"""
+    words = [a for a in args if not a.startswith("-")]
+    verb = words[0] if words else ""
+    if verb == "worktree":
+        return words[1:2] == ["list"]
+    if verb == "symbolic-ref":
+        return len(words) == 2 and not {"-d", "--delete"} & set(args)
+    return verb in MEMO_GIT_VERBS
 
 
 def memo_git_reads(module, names=("_git_out", "_git_raw", "_git_ok")):
@@ -1882,8 +1893,7 @@ def memo_git_reads(module, names=("_git_out", "_git_raw", "_git_ok")):
         memo: dict = {}
 
         def wrapped(root, *args, _real=real, _memo=memo):
-            verb = next((a for a in args if not a.startswith("-")), "")
-            if verb not in MEMO_GIT_VERBS:
+            if not _memo_reads(args):
                 return _real(root, *args)
             key = (str(root), args)
             if key not in _memo:

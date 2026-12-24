@@ -361,6 +361,22 @@ def test_memo_git_reads_caches_read_verbs_only(gate):
     )
 
 
+@pytest.mark.parametrize(
+    ("args", "remembered"),
+    [
+        (("worktree", "list", "--porcelain"), True),
+        (("worktree", "repair"), False),
+        (("symbolic-ref", "-q", "HEAD"), True),
+        (("symbolic-ref", "HEAD", "refs/heads/x"), False),
+        (("symbolic-ref", "--delete", "HEAD"), False),
+        (("log", "-1"), True),
+        (("commit",), False),
+    ],
+)
+def test_only_the_reading_form_of_a_git_verb_is_remembered(gate, args, remembered):
+    assert gate._memo_reads(args) is remembered
+
+
 def test_the_memo_is_dropped_when_main_returns(gate):
     calls = []
 

@@ -110,6 +110,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any
 
 import wl_common
@@ -994,6 +995,10 @@ def ledger_history(root, ledger_rel=LEDGER_REL):
     return out
 
 
+# How long the one-by-one reads may take together after a batch that stopped early: a git that hangs must not hold the caller for every version.
+ONE_BY_ONE_S = 60
+
+
 def _batch_blobs(root, names):
     """The bytes of each object in `names` (`<sha>:<path>`), in order, from one `git cat-file --batch`; None for a name that resolves to nothing. One process per version was 1,544 processes and a quarter of check:ci-plan-implementation's local run on 2026-12-24. What a git that fails or stops early did not print is asked for one by one, so one bad answer costs one version and not the whole history."""
     out: list[bytes | None] = []
@@ -1023,7 +1028,10 @@ def _batch_blobs(root, names):
                 pos += size + 1
             else:
                 out.append(None)
-    return out + [_one_blob(root, name) for name in names[len(out) :]]
+    until = time.monotonic() + ONE_BY_ONE_S
+    return out + [
+        _one_blob(root, name) if time.monotonic() < until else None for name in names[len(out) :]
+    ]
 
 
 def _one_blob(root, name):
@@ -1032,7 +1040,7 @@ def _one_blob(root, name):
         r = subprocess.run(
             ["git", "-C", str(root), "cat-file", "blob", name],
             capture_output=True,
-            timeout=30,
+            timeout=10,
             check=False,
         )
     except (OSError, subprocess.SubprocessError):

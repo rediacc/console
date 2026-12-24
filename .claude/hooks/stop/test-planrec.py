@@ -684,6 +684,23 @@ truthy(
 
 hist = R.ledger_history(ROOT)
 control("the ledger walk sees both commits", len(hist), 2)
+
+
+def _no_batch(cmd, *args, _real=subprocess.run, **kwargs):
+    """git as it is, but its batch read runs out of time."""
+    if "--batch" in cmd:
+        raise subprocess.TimeoutExpired(cmd, 300)
+    return _real(cmd, *args, **kwargs)
+
+
+_run, _limit = R.subprocess.run, R.ONE_BY_ONE_S
+R.subprocess.run = _no_batch
+try:
+    control("...also when the batch read fails", R.ledger_history(ROOT), hist)
+    R.ONE_BY_ONE_S = 0
+    control("...and past the time limit it stops asking", R.ledger_history(ROOT), [])
+finally:
+    R.subprocess.run, R.ONE_BY_ONE_S = _run, _limit
 control("...oldest first", hist[0][0], BEFORE)
 falsy(
     "the older ledger does not attest the tick",
