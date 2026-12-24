@@ -90,7 +90,13 @@ interface JsonFields {
 }
 
 /** The tools whose command text misleads the model or says too little (config-answer.ts). */
-const SAID_FIRST = ['repo_list', 'machine_health', 'machine_remove', 'repo_delete', 'repo_push'];
+const SAID_FIRST: readonly string[] = [
+  'repo_list',
+  'machine_health',
+  'machine_remove',
+  'repo_delete',
+  'repo_push',
+] as const;
 
 it('says that the chat lists all repositories without a machine, and changes few other texts', () => {
   const tools = served() as Record<string, { description?: string } | undefined>;

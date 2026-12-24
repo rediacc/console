@@ -11,7 +11,7 @@ import type { AiMode } from '../../serve/ai-routes.js';
 import { runsUnasked } from '../approval-card.js';
 import { autonomyHold, riskOf } from '../autonomy.js';
 
-const MODES: readonly AiMode[] = ['ask', 'auto', 'skip'];
+const MODES: readonly AiMode[] = ['ask', 'auto', 'skip'] as const;
 const ON_ORIGINAL: DecisionTarget = {
   repo: { name: 'shop', state: 'grand' },
   machine: 'm1',
@@ -25,7 +25,7 @@ const ON_COPY: DecisionTarget = {
 const ON_MACHINE: DecisionTarget = { machine: 'm1', isOpsVm: false };
 
 /** They only read the original they name: a copy of it, and a snapshot. */
-const ONLY_READS = ['backup snapshot', 'repo fork'];
+const ONLY_READS = ['backup snapshot', 'repo fork'] as const;
 
 /**
  * Known exceptions: they run with no card and are no pure reads. `backup check` restores one file to prove that
@@ -33,7 +33,7 @@ const ONLY_READS = ['backup snapshot', 'repo fork'];
  * stored before, which a person should decide (reported 2026-12-24).
  * That changes: a replaced key will need a flag and an approval in every mode. Adjust this list with that change. No text may promise more than this list allows.
  */
-const NO_CARD_AND_NO_PURE_READ = ['backup check', 'machine scan-keys'];
+const NO_CARD_AND_NO_PURE_READ = ['backup check', 'machine scan-keys'] as const;
 
 /** What runs in a copy without a question: it can be undone, and nothing is lost by it. */
 const FREE_IN_A_COPY = [
@@ -47,7 +47,7 @@ const FREE_IN_A_COPY = [
   'repo migrate',
   'repo push',
   'repo up',
-];
+] as const;
 
 const changing: ContractCommand[] = listProxyTools()
   .map((tool) => getCommand(tool.command))

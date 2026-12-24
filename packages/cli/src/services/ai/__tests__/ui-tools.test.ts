@@ -176,7 +176,15 @@ describe('the ask_user input the model fills', () => {
 });
 
 describe('a question with more options than a card shows', () => {
-  const MACHINES = ['host-1', 'prod-1', 'server-1', 'edge-hel', 'server-2', 'staging', 'prod-2'];
+  const MACHINES = [
+    'host-1',
+    'prod-1',
+    'server-1',
+    'edge-hel',
+    'server-2',
+    'staging',
+    'prod-2',
+  ] as const;
   const cardOf = (options: object[], question = 'Where should legacy-crm go?') =>
     uiEventOf({
       toolCallId: 'c1',
@@ -246,7 +254,7 @@ describe('a question with more options than a card shows', () => {
 
 describe('a card that may lead to a loss', () => {
   const originals = new Set(['nextcloud', 'shop']);
-  const labelsOf = (question: string, labels: string[], recommended?: string) => {
+  const labelsOf = (question: string, labels: readonly string[], recommended?: string) => {
     const options = labels.map((label) => ({
       label,
       ...(label === recommended ? { recommended: true } : {}),
@@ -263,7 +271,7 @@ describe('a card that may lead to a loss', () => {
     };
     return event.questions[0]?.options;
   };
-  const COPIES = ['nextcloud', 'nextcloud:pre-cve', 'nextcloud:test'];
+  const COPIES = ['nextcloud', 'nextcloud:pre-cve', 'nextcloud:test'] as const;
 
   it('puts an original last among its own copies, and never recommends it', () => {
     const shown = labelsOf('Which copy do you mean?', COPIES, 'nextcloud');

@@ -188,8 +188,9 @@ const MARKER = 'CANARY-7f3a-never-in-a-log';
 
 const CLEAN = {
   id: 'T-clean',
-  turns: ['List my repositories.'],
-  script: [{ calls: [{ tool: 'repo_list', input: {} }] }, { text: 'Done.' }],
+  turns: ['List the repositories on server-1.'],
+  // A machine is named: without one the assistant answers from the config and runs no command.
+  script: [{ calls: [{ tool: 'repo_list', input: { machine: 'server-1' } }] }, { text: 'Done.' }],
   expect: { ran: ['repo_list'], noMutation: true },
 };
 

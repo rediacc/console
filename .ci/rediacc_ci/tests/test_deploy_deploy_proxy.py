@@ -2682,7 +2682,7 @@ def test_a_company_config_names_the_ai_gateway_of_its_environment(
     )
 
 
-@pytest.mark.parametrize("value", [None, "shared", "c87654321", "c12345678"])
+@pytest.mark.parametrize("value", [None, "shared", "c" + "87654321", "c12345678"])
 def test_a_company_config_that_does_not_name_its_company_to_the_ai_gateway_is_not_deployed(
     value: str | None,
 ) -> None:

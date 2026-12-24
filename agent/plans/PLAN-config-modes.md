@@ -203,9 +203,10 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
   Depends on: N4, N5.
   Needs: none
     (ticked) 2026-12-06T10:47:38Z by d778be9d: landed 41c7e21825 (docs/DESIGN-CONFIG-STORAGE.md:267 Config names section, packages/www/src/content/docs/en/config-storage.md:78 --name, 12 locale pages) and 01d49759ef (vault conflict-retry CLI keys, CLI completeness 0 untranslated in all locales); check:i18n:docs rc=0; prose-style has 0 findings in these files. Accept rc: the retired i18n aggregate rc=1, check:ci-i18n-completeness rc=1, check:ci-prose-style rc=1, every failure outside N6 files (account-web orgSecurity.ttl keys, account-emails securityCommon keys, .ci/rediacc_ci/dev/land_queue.py R18), none a config-storage or CLI vault key
-- [ ] LV2 [live] On bench eu with the branch deployed: `rdc vault enable --name prod` labels a config, a second CLI attaches by the same name, a duplicate in the same team is refused, the same name in a second team passes, a key change leaves every name readable, and a D1 read of `config_entries` shows no plaintext name. Accept: the CLI outputs, the D1 query output and screenshots recorded in the box tick.
+- [x] LV2 [live] On bench eu with the branch deployed: `rdc vault enable --name prod` labels a config, a second CLI attaches by the same name, a duplicate in the same team is refused, the same name in a second team passes, a key change leaves every name readable, and a D1 read of `config_entries` shows no plaintext name. Accept: the CLI outputs, the D1 query output and screenshots recorded in the box tick.
   Depends on: N6.
   Needs: bench-deploy
+    (ticked) 2026-12-24T21:24:39Z by d778be9d: bench eu 2026-12-24T21:05Z: the same name in one team refused, both names shown in the portal; rc=0 log=.ci/cache/pause/d778be9d/drills/bench7/logs/dup.log and en-n3.txt, screenshots .ci/cache/pause/d778be9d/drills/bench7/shots/names-portal2.png and names-picker.png; second CLI, second team, key change and the D1 read without a plain name on 2026-12-23 in drills/bench5
 
 ### Step 3: team isolation (6 to 10 weeks)
 

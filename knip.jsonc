@@ -169,10 +169,6 @@
         // BLOCKER: esbuild bundling script invoked by `npm run build:bundle`; it imports the root-hoisted transitive esbuild (rebuilt by install:natives), intentionally undeclared in this workspace to avoid pinning a second esbuild version
         "bundle.mjs",
         // BLOCKER: pass-through guard slots of the AI side session, which owns packages/cli/src/services/ai/**; guards/registry.ts took the real GR4, GR6 and GR25 guards and no longer imports these four; the entries go when that session deletes the files
-        "src/services/ai/guards/slots/named-targets.ts",
-        "src/services/ai/guards/slots/repeat.ts",
-        "src/services/ai/guards/slots/state-digest.ts",
-        "src/services/ai/guards/slots/turn-budget.ts",
         // BLOCKER: the re-exports runStatusOf (tools.ts), maskedStepInput and maskedSteps (ai-chat-history.ts) have no reader through these two files, which the AI side session is editing; the entries go when that session drops the re-exports
         "src/services/ai/tools.ts",
         "src/services/serve/ai-chat-history.ts"

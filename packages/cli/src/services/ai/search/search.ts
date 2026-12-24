@@ -63,7 +63,7 @@ function docText(entry: DocEntry): string {
 }
 
 /** Docs pages the index leaves out (build-search-index.ts `SKIPPED_DOCS`): they exist all the same. */
-const UNINDEXED_PAGES = ['cli-application'];
+const UNINDEXED_PAGES = ['cli-application'] as const;
 
 /** The name of the page a chunk's `/en/docs/<name>#<heading>` is on. */
 const pageOf = (url: string): string => url.replace(/#.*$/, '').replace(/^.*\//, '');

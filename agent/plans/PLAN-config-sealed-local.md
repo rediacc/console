@@ -122,6 +122,7 @@ English source wording follows the prose style: no first or second person. Examp
   Owns: packages/cli/src/i18n/locales/*/cli.json
   Accept: `npm run check:ci-i18n-completeness` and `npm run check:ci-i18n-cross-locale-core` rc 0
     (ticked) 2026-12-02T12:09:48Z by d778be9d: writer TICK done: landed 55b1daf06efd; commit:55b1daf06efd packages/cli/src/i18n/locales/.translation-hashes.json:1 gate:check:ci-i18n-completeness gate:check:ci-i18n-cross-locale-core
+    (corrected 2026-12-24, lead d778be9d) The hashes left with the translations of rdc; packages/cli/src/i18n/locales/.translation-hashes.json:1 now at packages/cli/src/i18n/locales/en/cli.json:1, the one catalog that stays.
 - [x] W7 [writer] Docs, model sonnet.
   - DESIGN-CONFIG-STORAGE.md: :70, :171 (add the Secret Service row and the D5/D7 behavior), :619. Add a section "Sealed local cache" covering modes, key source, key loss, file-store refusal and token files.
   - docs/environment-variables.md: `REDIACC_SECRET_STORE` now also controls the sealing refusal.

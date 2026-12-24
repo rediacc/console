@@ -16,6 +16,8 @@ function check(label: string, ok: boolean): void {
 
 const prose = 'const m = `${p} wraps a read that has a dedicated rdc command; use it`;';
 check('prose "dedicated rdc command;" yields no hit', scanSourceText(prose).length === 0);
+const line = "const m = 'If a hit does what is asked, give its rdc line, filled in.';";
+check('prose "its rdc line," yields no hit', scanSourceText(line).length === 0);
 
 const real = "const m = 'rdc nosuchgroup status';";
 check('CONTROL: a stale command path is still reported', scanSourceText(real).length > 0);

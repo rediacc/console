@@ -306,9 +306,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: S3, K4, D3.
   Needs: none
     (ticked) 2026-12-22T22:58:18Z by d778be9d: landed commit:8a65a353e7: sessions, the three floors, invite domains and mandatory mails in 13 languages; check:ci-i18n-hashes rc=0, check:ci-i18n-www-translation-freshness rc=0, check:ci-i18n-completeness rc=0, check:ci-prose-style rc=0
-- [ ] LV5 [live] On bench eu with the branch deployed: an invitation to an unlisted domain is refused in the portal, a listed subdomain is admitted, and a member who opted out of the new-device mail receives it after the org makes it mandatory. Accept: the refusal body, the received mail and screenshots recorded in the box tick.
+- [x] LV5 [live] On bench eu with the branch deployed: an invitation to an unlisted domain is refused in the portal, a listed subdomain is admitted, and a member who opted out of the new-device mail receives it after the org makes it mandatory. Accept: the refusal body, the received mail and screenshots recorded in the box tick.
   Depends on: I1.
   Needs: bench-deploy
+    (ticked) 2026-12-24T21:24:33Z by d778be9d: bench eu, account Worker 25c961e1, 2026-12-24T20:55Z: an unlisted domain refused with 400 INVITE_DOMAIN_NOT_ALLOWED, a listed subdomain admitted, the new-device mail received again once the organization made it mandatory; rc=0 log=.ci/cache/pause/d778be9d/drills/bench7/logs/s2.log, screenshots .ci/cache/pause/d778be9d/drills/bench7/shots/lv5-domains.png, lv5-admitted.png, lv5-optout.png
 
 ### Phase 6: presets, Custom and the dry run (1 to 2 weeks)
 
