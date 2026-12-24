@@ -834,6 +834,21 @@ class _UnreadableMeter(_MeterLicense):
 
 
 @pytest.mark.usefixtures("drill_root")
+@pytest.mark.parametrize("machines", [[], [{"machineId": "own-id"}, {"machineId": "second"}]])
+def test_leg_as_control_needs_exactly_one_machine(machines: list[dict]) -> None:
+    drill = lib.Drill("license", selftest=False, keep_work=False)
+    drill.init()
+    try:
+        lic = _MeterLicense(drill, license_drill.Options())
+        lic.status_text = wire.compact({"machines": {"machines": machines}})
+        lic.assert_fork_counts_nothing(lic.meter_snapshot())
+        assert drill.failures == 1
+        assert lic.meter_snapshot() == "1:1", "no app was issued for a machine that is none"
+    finally:
+        drill.teardown()
+
+
+@pytest.mark.usefixtures("drill_root")
 def test_leg_a_does_not_pass_on_an_unreadable_count() -> None:
     drill = lib.Drill("license", selftest=False, keep_work=False)
     drill.init()

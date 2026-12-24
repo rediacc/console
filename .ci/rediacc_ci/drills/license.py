@@ -1086,12 +1086,17 @@ class License:
         self.assert_fork_counts_nothing(before)
 
     def assert_fork_counts_nothing(self, before: str) -> None:
-        """The setups count one per (app, machine) a month (`claimRepoLicenseIssuanceSlot` in private/account), and a datastore fork keeps the app's guid and its machine, so its licence is a second paper for a setup already counted. Machines are counted, not copies. THE CONTROL: a new app on the same machine moves the setups by exactly one and the machines by none; without it a counter that stands still would pass."""
+        """The setups count one per (app, machine) a month (`claimRepoLicenseIssuanceSlot` in private/account), and a datastore fork keeps the app's guid and its machine, so its licence is a second paper for a setup already counted. Machines are counted, not copies. THE CONTROL: a new app on the same machine moves the setups by exactly one and the machines by none; without it a counter that stands still would pass. That app is a row of this run's own subscription and nothing on any machine, so there is nothing to clean up."""
         d = self.d
         after = self.meter_snapshot()
         d.last_cmd = "GET /portal/subscription (setups:new machines, after the fork's licence)"
         d.assert_equal(before, after, "the copy's licence counts no further setup and no machine")
-        self.activate_repo_for(",".join(self.claimed_machine_ids()))
+        machine_ids = self.claimed_machine_ids()
+        if len(machine_ids) != 1:
+            d.last_cmd = "GET /licenses/status (machines claimed after the fork)"
+            d.assert_equal("one machine", ", ".join(machine_ids), "control: only this machine")
+            return
+        self.activate_repo_for(machine_ids[0])
         setups, _, machines = before.partition(":")
         want = "%d:%s" % (int(setups) + 1, machines) if setups.isdigit() else "a number of setups"
         d.last_cmd = "GET /portal/subscription (after a new app on the same machine)"
