@@ -36,6 +36,8 @@ def world(tmp_path: pathlib.Path) -> h.World:
         config.read_text()
         + '\n[[r2_buckets]]\nbinding = "BACKUP_BUCKET"\nbucket_name = "backups-bench"\n'
     )
+    # The deploy asks which store its profile is read from before the rotation check, whatever this checkout says.
+    (scratch.root / ".ci/config/secret-store.json").write_text('{"store": "bitwarden"}')
     return scratch
 
 
