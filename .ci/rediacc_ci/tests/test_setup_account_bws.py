@@ -67,6 +67,25 @@ def _run(root, env) -> int:
     return machine._account_bws_bootstrap(Ctx(root=root, env=env))
 
 
+def test_the_token_of_the_store_in_force_is_the_one_checked(tmp_path, capsys) -> None:
+    root = _root(tmp_path)
+    (root / ".ci" / "config" / "secret-store.json").write_text(
+        '{"store": "openbao"}', encoding="utf-8"
+    )
+    _token(tmp_path)
+    assert _run(root, _env(root, tmp_path)) == 1
+    err = capsys.readouterr().err
+    assert "bao-release-token" in err
+    assert "bws-rotate" not in err
+    bao = tmp_path / "xdg" / "rediacc" / "bao-release-token"
+    bao.write_text("fixture-token-not-a-credential\n", encoding="utf-8")
+    bao.chmod(0o600)
+    (tmp_path / "xdg" / "rediacc" / "bws-release-token").unlink()
+    assert _run(root, _env(root, tmp_path)) == 0
+    said = capsys.readouterr()
+    assert str(bao) in said.out + said.err
+
+
 def test_no_token_file_blocks_setup(tmp_path, capsys) -> None:
     root = _root(tmp_path)
     assert _run(root, _env(root, tmp_path)) == 1

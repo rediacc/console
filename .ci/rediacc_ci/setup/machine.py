@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths, proc
-from rediacc_ci.core import bws_env, devbox, dockerx
+from rediacc_ci.core import bao_env, bws_env, devbox, dockerx
 from rediacc_ci.core import env as envfile
 from rediacc_ci.setup import bridge, githooks, host, inotify, mobile_toolchain, phases
 from rediacc_ci.setup.ctx import Ctx
@@ -494,33 +494,39 @@ def retired_env_findings(root: pathlib.Path) -> list[str]:
 
 
 def _account_bws_bootstrap(ctx: Ctx) -> int:
-    """T20 then T15: the bootstrap token and the retired files are checked BLOCKING; the public-key cache is refreshed advisory.
+    """T20 then T15: the token of the store in force and the retired files are checked BLOCKING; the public-key cache is refreshed advisory.
 
-    Every secret the account stack reads comes from Bitwarden through `bws_env exec --profile ...`, and the one credential that cannot (the machine-account token) lives in its own 0600 file. A leftover `private/account/.env` would be a second source of truth that nothing reconciles, which is why this stops setup rather than warning.
+    Every secret the account stack reads comes from the store `.ci/config/secret-store.json` names, through `bws_env exec --profile ...`, and the one credential that cannot (that store's token) lives in its own 0600 file. A leftover `private/account/.env` would be a second source of truth that nothing reconciles, which is why this stops setup rather than warning.
     """
 
     ctx.say()
-    ctx.step("Bitwarden bootstrap (account)")
+    ctx.step("Secret store bootstrap (account)")
     try:
-        token = bws_env.read_token(ctx.env)
+        store, said_by = bws_env.chosen_store([], ctx.env)
+        source = bao_env.OpenBaoSource() if store == bws_env.OPENBAO else bws_env.BitwardenSource()
+        token = source.token("", ctx.env)
     except bws_env.RefusalError as refusal:
         for line in refusal.lines:
             ctx.error(line)
         return 1
     if not token:
-        for line in bws_env.NO_TOKEN:
+        for line in source.no_token(ctx.env):
             ctx.error(line)
-        ctx.error(
-            "Create it from your own terminal (never paste it into a session): scripts/dev/bws-rotate.py"
-        )
+        if store == bws_env.BITWARDEN:
+            ctx.error(
+                "Create it from your own terminal (never paste it into a session): scripts/dev/bws-rotate.py"
+            )
         return 1
-    ctx.info("Bootstrap token: %s" % bws_env.token_path(ctx.env))
+    token_at = source.token_path("", ctx.env)
+    ctx.info("Secrets come from %s (%s); its token: %s" % (store, said_by, token_at))
     findings = retired_env_findings(ctx.root)
     if findings:
         for line in findings:
             ctx.error(line)
-        ctx.error("Those values live in Bitwarden now (agent/plans/PLAN-account-env-to-bws.md).")
-        ctx.error("Delete the file(s); the token belongs in %s." % bws_env.token_path(ctx.env))
+        ctx.error(
+            "Those values live in the secret store now (agent/plans/PLAN-account-env-to-bws.md)."
+        )
+        ctx.error("Delete the file(s); the token belongs in %s." % token_at)
         return 1
     (ctx.root / PUBLIC_KEY_CACHE).parent.mkdir(parents=True, exist_ok=True)
     result = ctx.run(
@@ -536,8 +542,8 @@ def _account_bws_bootstrap(ctx: Ctx) -> int:
     )
     if result.rc != 0:
         ctx.warn(
-            "Could not refresh %s from Bitwarden; ./rdc.sh reads the key from Bitwarden on its next renet build instead."
-            % PUBLIC_KEY_CACHE
+            "Could not refresh %s from %s; ./rdc.sh reads the key from there on its next renet build instead."
+            % (PUBLIC_KEY_CACHE, store)
         )
         for line in result.err.strip().splitlines()[:4]:
             ctx.warn("  %s" % line)
