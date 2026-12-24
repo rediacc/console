@@ -21,6 +21,7 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateSSHKeyPair } from '../../../utils/ssh-keygen.js';
 import { buildKeyDeploymentScript, buildKeyRemovalScript } from '../../repo/repo-key-deployment.js';
+import { accessUploadName } from '../authorized-keys-rewrite.js';
 
 const DS = WK_DATASTORE_PATH;
 const GUID = '11111111-1111-4111-8111-111111111111';
@@ -212,7 +213,7 @@ describe('the write', () => {
     symlinkSync(behind, join(ssh, '.authorized_keys.rdc-lnk123'));
     kept.push('.authorized_keys.rdc-lnk123');
     // What `machine access push` uploads and a lost connection leaves.
-    writeFileSync(join(ssh, `.authorized_keys.rdc-${'b'.repeat(16)}`), FOREIGN);
+    writeFileSync(join(ssh, accessUploadName()), FOREIGN);
     mkdirSync(join(ssh, '.authorized_keys.rdc-gone12'));
     for (const name of readdirSync(ssh)) lutimesSync(join(ssh, name), old, old);
     utimesSync(behind, old, old);

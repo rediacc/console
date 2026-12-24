@@ -3,7 +3,7 @@
  * a real temp directory, and the compare-and-swap script the push builds runs
  * in a real `sh` against it, so the hash check is exercised, not asserted on.
  */
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   existsSync,
@@ -11,7 +11,10 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
+  symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,6 +22,7 @@ import { join } from 'node:path';
 import { AccessSchema } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateSSHKeyPair } from '../../../utils/ssh-keygen.js';
+import { buildKeyDeploymentScript } from '../../repo/repo-key-deployment.js';
 
 const CONFIG_ID = '0f3c9a21-7d4e-4b6a-9c11-2e5f8d7a6b30';
 const HOSTED = { ipv4: ['104.28.0.0/16'], ipv6: ['2a09:bac0::/29'] };
@@ -353,6 +357,58 @@ describe('the lockout guard on removal (review c29ac396.1)', () => {
   });
 });
 
+describe('what a push whose connection is lost leaves', () => {
+  const HOUR_AGO = Date.now() / 1000 - 62 * 60;
+  const age = (path: string) => utimesSync(path, HOUR_AGO, HOUR_AGO);
+  /** The rewrite `repo` commands run, in the same home. */
+  const rewrite = () =>
+    execFileSync(
+      'sh',
+      ['-c', buildKeyDeploymentScript('app', SESSION.publicKey, CONFIG_ID, '/mnt/rediacc')],
+      { env: { ...process.env, HOME: fake.home }, stdio: 'pipe' }
+    );
+  /** authorized_keys becomes a link to a file elsewhere; the answer is that directory. */
+  const linked = () => {
+    const elsewhere = join(fake.home, 'dotfiles');
+    mkdirSync(elsewhere);
+    renameSync(authorizedKeysPath(), join(elsewhere, 'keys'));
+    symlinkSync(join(elsewhere, 'keys'), authorizedKeysPath());
+    return elsewhere;
+  };
+  /** The upload is there, and neither the swap nor the clean-up reached the machine. */
+  const lostPush = async () => {
+    fakeSftp.execStreaming.mockRejectedValueOnce(new Error('connection lost'));
+    fakeSftp.delete.mockRejectedValueOnce(new Error('connection lost'));
+    await expect(pushAccess('hostinger')).rejects.toThrow('connection lost');
+    const [left] = fake.writes;
+    expect(existsSync(left)).toBe(true);
+    return left;
+  };
+
+  it.each([
+    ['a plain file', false],
+    ['a symlink', true],
+  ])('goes with the next rewrite of %s an hour later, and not before', async (_, link) => {
+    if (link) linked();
+    const left = await lostPush();
+    rewrite();
+    expect(existsSync(left)).toBe(true);
+    age(left);
+    rewrite();
+    expect(existsSync(left)).toBe(false);
+  });
+
+  it('goes with the next push, and so does what a rewrite left behind the symlink', async () => {
+    const leftRewrite = join(linked(), '.authorized_keys.rdc-abc123');
+    mkdirSync(leftRewrite);
+    const left = await lostPush();
+    age(leftRewrite);
+    age(left);
+    await pushAccess('hostinger');
+    expect([left, leftRewrite].filter((path) => existsSync(path))).toEqual([]);
+  });
+});
+
 describe('buildSwapScript (review c29ac396.2)', () => {
   it('runs every preparatory step before the hash, so only the check separates the hash from the mv', () => {
     const lines = buildSwapScript(
@@ -372,7 +428,7 @@ describe('buildSwapScript (review c29ac396.2)', () => {
     expect(lines.findIndex((line) => line.includes('flush "$t"'))).toBeLessThan(hash);
     expect(lines.findIndex((line) => line.includes('flock'))).toBeLessThan(hash);
     // Leftovers of a power cut go under the lock, also before the hash.
-    const swept = lines.indexOf('sweep "$d"');
+    const swept = lines.indexOf('sweep "$d" "${real%/*}"');
     expect(swept).toBeGreaterThan(lines.findIndex((line) => line.includes('flock')));
     expect(swept).toBeLessThan(hash);
   });

@@ -10,7 +10,7 @@
  * pass through a shell.
  */
 
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import {
   type AccessConfig,
   canonicalKeyBlob,
@@ -29,7 +29,12 @@ import {
   parseAuthorizedKeys,
   planAccessRewrite,
 } from './authorized-keys.js';
-import { FLUSH_FUNCTION, lockSshDirectory, SWEEP_FUNCTION } from './authorized-keys-rewrite.js';
+import {
+  accessUploadName,
+  FLUSH_FUNCTION,
+  lockSshDirectory,
+  SWEEP_FUNCTION,
+} from './authorized-keys-rewrite.js';
 import { type MachineConnectionLease, machineConnections } from './machine-connection.js';
 
 /** Exit code of the compare-and-swap exec when the live file no longer matches what was read. */
@@ -245,7 +250,8 @@ export function buildSwapScript(dir: string, file: string, tmp: string, expected
     'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"; flush "$t"',
     lockSshDirectory('"$d"'),
     SWEEP_FUNCTION,
-    'sweep "$d"',
+    'real=$(readlink -f "$f" 2>/dev/null) || real=$f',
+    'sweep "$d" "${real%/*}"',
     'if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum < "$1"; }; else sum() { shasum -a 256 < "$1"; }; fi',
     'if [ -e "$f" ]; then have=$(sum "$f"); have=${have%% *}; else have=absent; fi',
     `if [ "$have" != "$want" ]; then rm -f "$t"; exit ${ACCESS_CAS_MISMATCH_EXIT}; fi`,
@@ -269,7 +275,7 @@ async function writePlan(
   const { machineName, dir, path, exists, recorded, text } = target;
   // The temp file is written into .ssh, so .ssh must exist before the swap's own mkdir.
   if (!exists) await sftp.exec(`mkdir -p -m 700 ${shellQuote(dir)}`);
-  const tmp = `${dir}/.authorized_keys.rdc-${randomBytes(8).toString('hex')}`;
+  const tmp = `${dir}/${accessUploadName()}`;
   await sftp.writeFile(tmp, Buffer.from(text, 'utf8'));
   let code: number;
   try {
