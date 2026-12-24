@@ -86,7 +86,7 @@ export interface TermsState {
   readonly current: LegalDocumentVersion;
   /** The newest MATERIAL version whose effective date is still ahead of `now`: the notice window. */
   readonly upcoming?: LegalDocumentVersion;
-  /** The newest version declared, in force or not. */
+  /** The newest public version, in force or not. */
   readonly latest: LegalDocumentVersion;
 }
 
@@ -95,8 +95,9 @@ export const LEGAL_NOTICE_DAYS = 30;
 const HOUR_MS = 3_600_000;
 
 /**
- * The first day a change can apply to a user whose mail goes out at `sentAt`: the first UTC midnight after
- * LEGAL_NOTICE_DAYS full days. The extra hour covers the time the mail takes, so the day named in it is never early.
+ * The first day a change can apply to a user whose mail goes out at `sentAt`: the first UTC midnight later than
+ * LEGAL_NOTICE_DAYS full days and one hour. The hour covers the time the mail takes, so a mail sent in the last hour of
+ * a day names one day more, and the day named is never early.
  */
 export function noticeAppliesFrom(sentAt: Date): string {
   const day = utcDate(new Date(sentAt.getTime() + (LEGAL_NOTICE_DAYS * 24 + 1) * HOUR_MS));
@@ -121,19 +122,39 @@ export function laterDay(a: string, b: string): string {
   return a.localeCompare(b, 'en') > 0 ? a : b;
 }
 
+/** Whether the release that publishes `v` has come. A draft has no release day, and the day of a coming release can move. */
+function isReleased(v: LegalDocumentVersion, now: Date): boolean {
+  return v.releaseDay !== undefined && v.releaseDay <= utcDate(now);
+}
+
+/** What is public at `now`: the first version, each released change, and the corrections of those. */
+function publicVersions(
+  versions: readonly LegalDocumentVersion[],
+  now: Date
+): LegalDocumentVersion[] {
+  let open = true;
+  return versions.filter((v, i) => {
+    if (v.material && i > 0) open = isReleased(v, now);
+    return open;
+  });
+}
+
 /**
  * The versions that have a day for `reader`, each with that day as `effective`. A material version later than what the
  * reader knows applies on its published date or on the day the mail named, whichever is later, and has no day while no
- * mail went out. A correction never applies before the change whose text it corrects.
+ * mail went out. So has a draft, however old the text is: an account created after it was written was shown the public
+ * one. A correction never applies before the change whose text it corrects.
  */
 function datedFor(
   reader: LegalReader,
-  versions: readonly LegalDocumentVersion[]
+  versions: readonly LegalDocumentVersion[],
+  now: Date
 ): LegalDocumentVersion[] {
   const out: LegalDocumentVersion[] = [];
   let changeDay: string | undefined = '';
-  for (const v of versions) {
-    if (v.material && v.version > reader.known) {
+  for (const [i, v] of versions.entries()) {
+    const known = v.version <= reader.known && (i === 0 || isReleased(v, now));
+    if (v.material && !known) {
       changeDay = reader.notices.find((n) => n.version === v.version)?.appliesFrom;
     } else if (v.material) {
       changeDay = v.effective;
@@ -145,8 +166,9 @@ function datedFor(
 
 /**
  * A document's versions at an instant (the Terms by default). Without a `reader` the published dates decide: that is
- * the answer for the public, for an anonymous machine and for a new account. With one, `effective` is the day that
- * applies to that account, and a version nobody mailed the account about is neither current nor upcoming.
+ * the answer for the public, for an anonymous machine and for a new account, and a draft is no part of it. With one, `effective` is the day that
+ * applies to that account, and a material version nobody mailed the account about is neither current nor upcoming, nor
+ * is a correction of it. A correction of a text the account is under needs no mail and applies on its published date.
  */
 export function termsAt(
   now: Date,
@@ -154,20 +176,26 @@ export function termsAt(
   reader?: LegalReader
 ): TermsState {
   const today = utcDate(now);
-  const dated = reader ? datedFor(reader, versions) : versions;
+  const published = publicVersions(versions, now);
+  const dated = reader ? datedFor(reader, versions, now) : published;
   const current = dated.filter((v) => v.effective <= today).at(-1) ?? versions[0];
   const upcoming = dated
     .filter((v) => v.material && v.effective > today && v.version > current.version)
     .at(-1);
-  const latest = versions[versions.length - 1];
+  const latest = published[published.length - 1];
   return upcoming ? { current, upcoming, latest } : { current, latest };
 }
 
-/** The newest material version after the first one: what existing accounts are mailed about, in force or not. */
+/**
+ * The newest material version after the first one: what existing accounts are mailed about, in force or not. With `now`
+ * only a version whose release day has come counts, so a draft is passed over, and so is a release that is still ahead:
+ * its date can move. The version before the draft stays announced, for the accounts of a server that got it late.
+ */
 export function announcedVersion(
-  versions: readonly LegalDocumentVersion[]
+  versions: readonly LegalDocumentVersion[],
+  now?: Date
 ): LegalDocumentVersion | undefined {
-  return versions.slice(1).findLast((v) => v.material);
+  return versions.slice(1).findLast((v) => v.material && (!now || isReleased(v, now)));
 }
 
 /**

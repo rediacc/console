@@ -2,7 +2,7 @@
  * The subprocessor list of the Data Processing Agreement, for the mail its Section 7 promises before a change.
  *
  * The lists come from the agreement itself: the English one of each version from its archive, and the newest one in
- * every language from the text of the page (scripts/gen/gen-legal.ts). So the mail and the agreement cannot name
+ * every language from the translation files the page is built from (scripts/gen/gen-legal.ts). So the mail and the agreement cannot name
  * different companies. This module is not part of the `legal` index: only the account server sends the mail.
  */
 import type { SupportedLanguage } from '../i18n/types.js';
@@ -31,23 +31,28 @@ function company(entry: string): string {
   return entry.split(' (', 1)[0];
 }
 
-/** What changed from the list of version `since` to the newest one, in `language` (English where it has no list). */
+/**
+ * What changed from the list of version `since` to the list of version `until`, in `language`. Only the newest list is
+ * translated, so an entry the newest one no longer has in the same words is English.
+ */
 export function subprocessorChanges(
   since: string,
+  until: string,
   language: SupportedLanguage,
   lists: SubprocessorLists = SUBPROCESSOR_LISTS
 ): SubprocessorChanges {
   const older = lists.versions[since];
+  const newer = lists.versions[until];
   const newest = Object.values(lists.versions).at(-1);
-  if (!older || !newest) {
-    throw new Error(`legal: no subprocessor list for the agreement of ${since}`);
+  if (!older || !newer || !newest) {
+    throw new Error(`legal: no subprocessor list for the agreement of ${older ? until : since}`);
   }
-  const shown = lists.latest[language] ?? newest;
+  const shown = (entry: string) => lists.latest[language]?.[newest.indexOf(entry)] ?? entry;
   const known = new Set(older.map(company));
-  const listed = new Set(newest.map(company));
-  const news = newest.flatMap((entry, i) =>
-    older.includes(entry) ? [] : [{ text: shown[i], added: !known.has(company(entry)) }]
-  );
+  const listed = new Set(newer.map(company));
+  const news = newer
+    .filter((entry) => !older.includes(entry))
+    .map((entry) => ({ text: shown(entry), added: !known.has(company(entry)) }));
   return {
     added: news.filter((n) => n.added).map((n) => n.text),
     changed: news.filter((n) => !n.added).map((n) => n.text),

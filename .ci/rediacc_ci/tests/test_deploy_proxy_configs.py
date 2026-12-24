@@ -723,8 +723,13 @@ def test_a_bench_target_owns_the_bench_token_and_its_own_region(key: str) -> Non
 CONTRACTS = "2027-01-10 the operator: the data contracts with the model companies"
 
 
-def set_switch(tree: pathlib.Path, production: str, contracts: object) -> None:
-    doc = {"production": production, "contracts_in_place": contracts}
+FINAL = {"2": {"sha256": "x", "final": "2027-01-10 the operator: the text of the lawyers"}}
+
+
+def set_switch(
+    tree: pathlib.Path, production: str, contracts: object, texts: object = FINAL
+) -> None:
+    doc = {"production": production, "contracts_in_place": contracts, "consent_texts": texts}
     tree.joinpath(*pc.AI_SWITCH_REL).write_text(json.dumps(doc), encoding="utf-8")
 
 
@@ -802,11 +807,41 @@ def test_production_waits_for_the_final_consent_text(tmp_path: pathlib.Path) -> 
         with pytest.raises(pc.ConfigError, match="still the placeholder"):
             pc.production_ai_switch(tree)
     # The constant alone, which the gate and the shared test need, is not a placeholder text.
-    consent.write_text("export const AI_CONSENT_PLACEHOLDER = '[P]';", encoding="utf-8")
+    version = "export const AI_CONSENT_VERSION = 2;\n"
+    consent.write_text(version + "export const AI_CONSENT_PLACEHOLDER = '[P]';", encoding="utf-8")
     assert pc.production_ai_switch(tree) == "on"
     consent.unlink()
     with pytest.raises(pc.ConfigError, match="cannot be read"):
         pc.production_ai_switch(tree)
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        None,
+        {},
+        {"1": FINAL["2"]},
+        {"2": {"sha256": "x", "final": ""}},
+        {"2": {"sha256": "x", "final": "yes"}},
+        {"2": {"sha256": "x"}},
+    ],
+)
+def test_a_consent_text_nobody_called_final_keeps_production_off(
+    tmp_path: pathlib.Path, texts: object
+) -> None:
+    """A stand-in whose heading lost the marker is caught here."""
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS, texts)
+    with pytest.raises(pc.ConfigError, match="does not say that version 2 of the text"):
+        pc.production_ai_switch(tree)
+
+
+def test_the_real_list_names_the_version_in_force() -> None:
+    text = ROOT.joinpath(*pc.AI_CONSENT_REL).read_text(encoding="utf-8")
+    version = pc.AI_CONSENT_VERSION_RE.search(text)
+    doc = json.loads(ROOT.joinpath(*pc.AI_SWITCH_REL).read_text(encoding="utf-8"))
+    assert version
+    assert version[1] in doc["consent_texts"]
 
 
 def test_the_placeholder_holds_up_nothing_while_production_is_off(tmp_path: pathlib.Path) -> None:

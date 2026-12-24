@@ -36,6 +36,7 @@ const v = (version: string, effective: string, material: boolean): LegalDocument
   version,
   effective,
   material,
+  releaseDay: version,
   sha256: version.replaceAll('-', ''),
   archiveUrl: `https://example.invalid/${version}.txt`,
 });
@@ -92,7 +93,37 @@ describe('termsAt', () => {
     expect(versions[0].sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(versions[0].archiveUrl).toBe(`${LEGAL_URLS.archiveBase}terms-of-service-2026-03-15.txt`);
     const state = termsAt(new Date());
-    expect(state.latest).toBe(versions[versions.length - 1]);
+    expect(versions).toContain(state.latest);
+  });
+});
+
+describe('termsAt and a draft', () => {
+  const draft = (extra: Partial<LegalDocumentVersion> = {}) => [
+    ...VERSIONS,
+    { ...v('2026-08-01', '2026-08-05', true), releaseDay: undefined, ...extra },
+    { ...v('2026-08-02', '2026-08-05', false), releaseDay: undefined },
+  ];
+  const at = (iso: string, versions: LegalDocumentVersion[], known?: string) => {
+    const reader = known === undefined ? undefined : { known, notices: [] };
+    const state = termsAt(new Date(iso), versions, reader);
+    return [state.current.version, state.upcoming?.version, state.latest.version];
+  };
+
+  it('is no part of the public answer, not even past its date, and neither is a correction of it', () => {
+    const state = ['2026-06-10', undefined, '2026-06-10'];
+    expect(at('2026-08-03T00:00:00Z', draft())).toEqual(state);
+    expect(at('2026-09-01T00:00:00Z', draft())).toEqual(state);
+  });
+
+  it('is public from its release day on', () => {
+    const dated = draft({ releaseDay: '2026-08-03' });
+    expect(at('2026-08-02T23:59:59Z', dated)).toEqual(['2026-06-10', undefined, '2026-06-10']);
+    expect(at('2026-08-03T00:00:00Z', dated)).toEqual(['2026-06-10', '2026-08-01', '2026-08-02']);
+    expect(at('2026-08-05T00:00:00Z', dated)).toEqual(['2026-08-02', undefined, '2026-08-02']);
+  });
+
+  it('does not apply to an account created after it was written, which was shown the public text', () => {
+    expect(at('2026-09-01T00:00:00Z', draft(), '2026-08-20')[0]).toBe('2026-06-10');
   });
 });
 
@@ -135,6 +166,19 @@ describe('termsAt for one account', () => {
     expect(at('2026-07-01', '2026-06-05')).toEqual(['2026-06-10', undefined, undefined]);
   });
 
+  it('a correction of the text the account is under applies on its published date without a mail', () => {
+    const fixed = [VERSIONS[0], v('2026-04-10', '2026-04-10', false), ...VERSIONS.slice(1)].sort(
+      (a, b) => a.version.localeCompare(b.version)
+    );
+    const reader = { known: '2026-04-01', notices: [] };
+    expect(termsAt(new Date('2026-04-09T00:00:00Z'), fixed, reader).current.version).toBe(
+      '2026-04-01'
+    );
+    expect(termsAt(new Date('2026-04-10T00:00:00Z'), fixed, reader).current.version).toBe(
+      '2026-04-10'
+    );
+  });
+
   it('a later change that applies first replaces an earlier one still ahead', () => {
     const more = [...VERSIONS, v('2026-06-20', '2026-07-20', true)];
     const state = termsAt(new Date('2026-08-01T00:00:00Z'), more, {
@@ -150,8 +194,11 @@ describe('termsAt for one account', () => {
 });
 
 describe('noticeAppliesFrom', () => {
-  it('is the first UTC midnight that leaves thirty full days after the mail', () => {
+  it('is the first UTC midnight that leaves thirty full days and an hour after the mail', () => {
     expect(noticeAppliesFrom(new Date('2027-01-20T10:00:00Z'))).toBe('2027-02-20');
+    // Sent in the last hour of the day, it may arrive on the next one.
+    expect(noticeAppliesFrom(new Date('2027-01-20T22:59:59.999Z'))).toBe('2027-02-20');
+    expect(noticeAppliesFrom(new Date('2027-01-20T23:00:00.000Z'))).toBe('2027-02-21');
     for (const sent of ['2027-01-20T00:00:00Z', '2027-01-20T22:59:00Z', '2027-01-20T23:59:59Z']) {
       const days =
         (Date.parse(`${noticeAppliesFrom(new Date(sent))}T00:00:00Z`) - Date.parse(sent)) /
@@ -166,6 +213,18 @@ describe('announcedVersion', () => {
   it('is the newest material version, never the first one, which changed nothing', () => {
     expect(announcedVersion(VERSIONS)?.version).toBe('2026-06-01');
     expect(announcedVersion(VERSIONS.slice(0, 2))).toBeUndefined();
+  });
+
+  it('at an instant, passes over a draft and a release that is still ahead', () => {
+    const released = { ...v('2026-06-01', '2026-07-01', true), releaseDay: '2026-06-01' };
+    const ahead = { ...v('2026-08-01', '2026-09-05', true), releaseDay: '2026-08-01' };
+    const at = (iso: string, ...later: LegalDocumentVersion[]) =>
+      announcedVersion([VERSIONS[0], ...later], new Date(iso))?.version;
+    expect(at('2026-06-15T00:00:00Z', { ...released, releaseDay: undefined })).toBeUndefined();
+    expect(at('2026-05-31T23:59:59Z', released)).toBeUndefined();
+    expect(at('2026-06-01T00:00:00Z', released)).toBe('2026-06-01');
+    expect(at('2026-07-31T23:59:59Z', released, ahead)).toBe('2026-06-01');
+    expect(at('2026-08-01T00:00:00Z', released, ahead)).toBe('2026-08-01');
   });
 });
 

@@ -641,7 +641,7 @@ def _credits_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--reason",
         default="",
-        help="why, for a grant without an invoice (the customer reads it) or a refund",
+        help="why; for a grant without an invoice the customer reads it on the credits page, so nothing internal goes in here; for a refund it stays in our registry",
     )
     ap.add_argument("--by", default="", help="who grants or refunds; stays in our registry")
     ap.add_argument("--expires-in-months", type=int, default=ai_credits.MONTHS)

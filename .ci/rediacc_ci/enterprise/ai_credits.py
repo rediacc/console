@@ -545,8 +545,14 @@ def set_country(
     )
     if status != 200 or answer.get("country") != country:
         raise CreditsError(
-            "company %s: its server did not take the country (%s); the same command can be run again"
-            % (company.id, _said(status, answer))
+            "company %s: its server did not take the country (%s); %s"
+            % (
+                company.id,
+                _said(status, answer),
+                "settle that first"
+                if 400 <= status < 500 and status != REQUEST_TIMEOUT
+                else "the same command can be run again",
+            )
         )
     _record(ctx, company, COUNTRY_SET, by, {"country": country})
     return "company %s: billing country %s%s" % (company.id, country, billing_country.note(country))

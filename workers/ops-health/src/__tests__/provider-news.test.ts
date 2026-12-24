@@ -74,6 +74,10 @@ describe('news about a provider', () => {
     await mailsOf(env, ACCOUNT, START);
     await say(env, `bench-${ACCOUNT}`, START, 'red');
     expect(await mailsOf(env, ACCOUNT, START + 3 * MIN)).toEqual([]);
+    const [morning, ...more] = await mailsOf(env, ACCOUNT, START + 24 * HOUR);
+    expect(morning).toContain('red words');
+    expect(morning).not.toContain('[EMERGENCY]');
+    expect(more).toEqual([]);
   });
 });
 

@@ -631,6 +631,16 @@ def test_a_bench_company_is_paid_from_the_bench_funding(run):
     assert (rc, "funding is 0.00 USD" in said) == (1, True)
 
 
-def test_the_verb_is_wired():
+def test_the_verb_is_wired(monkeypatch):
+    asked: list = []
+
+    def credits_main(rest, **_k):
+        asked.append(rest)
+        return 7
+
+    with monkeypatch.context() as patched:
+        patched.setattr(cli, "credits_main", credits_main)
+        assert cli.main(["credits", "acme", "--list"]) == 7
+    assert asked == [["acme", "--list"]]
     assert cli.main(["credits", "acme"]) == cli.EXIT_USAGE
     assert "enterprise credits <company>" in cli.USAGE

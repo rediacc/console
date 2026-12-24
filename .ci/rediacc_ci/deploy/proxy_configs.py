@@ -77,7 +77,9 @@ AI_SWITCH_VALUES = ("off", "on")
 # The text an organization accepts before it uses Rediacc AI, and the marker of a stand-in for it (AI_CONSENT_PLACEHOLDER there).
 AI_CONSENT_REL = ("packages", "shared", "src", "ai-credits", "consent.ts")
 AI_CONSENT_PLACEHOLDER_RE = re.compile(r"\$\{AI_CONSENT_PLACEHOLDER\}|: AI_CONSENT_PLACEHOLDER\b")
-CONTRACTS_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
+AI_CONSENT_VERSION_RE = re.compile(r"^export const AI_CONSENT_VERSION = (\d+);$", re.MULTILINE)
+# The date, who confirmed it and what: the line under which production may switch Rediacc AI on, for the contracts and for the consent text.
+CONFIRMED_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
 TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
 CAP = "25"
@@ -729,7 +731,7 @@ def production_ai_switch(root: pathlib.Path) -> str:
     if value not in AI_SWITCH_VALUES:
         raise ConfigError("%s production is %r, not off or on" % (rel, value))
     contracts = doc.get("contracts_in_place")
-    if value == "on" and not (isinstance(contracts, str) and CONTRACTS_RE.fullmatch(contracts)):
+    if value == "on" and not (isinstance(contracts, str) and CONFIRMED_RE.fullmatch(contracts)):
         raise ConfigError(
             "%s switches Rediacc AI on in production, but contracts_in_place is %r: it must name the date, who confirmed the contracts with the model companies, and which"
             % (rel, contracts)
@@ -744,6 +746,16 @@ def production_ai_switch(root: pathlib.Path) -> str:
             raise ConfigError(
                 "%s switches Rediacc AI on in production, but the consent text in %s is still the placeholder"
                 % (rel, consent)
+            )
+        # The marker is only as good as the hand that wrote the text, so the final one is also named as such.
+        version = AI_CONSENT_VERSION_RE.search(text)
+        texts = doc.get("consent_texts")
+        entry = texts.get(version[1]) if version and isinstance(texts, dict) else None
+        final = entry.get("final") if isinstance(entry, dict) else None
+        if not (isinstance(final, str) and CONFIRMED_RE.fullmatch(final)):
+            raise ConfigError(
+                "%s switches Rediacc AI on in production, but its consent_texts does not say that version %s of the text in %s is final: the date, who confirmed it, and what"
+                % (rel, version[1] if version else "?", consent)
             )
     return value
 

@@ -1174,7 +1174,14 @@ def test_a_closed_only_personal_org_stays_red() -> None:
 
 def test_the_test_stacks_org_is_left_out_on_bench_alone() -> None:
     orgs = [_owned(PERSONAL_ORG), _owned(SECOND_ORG, onprem_license_account.ORG_NAME)]
-    assert "personal_org.ambiguous" not in _skips(_report(orgs, "bench-eu"))
+    # Whichever comes first, the grant is for the operator's own one.
+    for listed in (orgs, orgs[::-1]):
+        # In the wrong region both, so that the plan has something to do and names the org it does it to.
+        report = _report([{**o, "data_region": "us"} for o in listed], "bench-eu")
+        assert "personal_org.ambiguous" not in _skips(report)
+        granted = {act["subject"]["idPrefix"] for act in report["actions"]}
+        assert PERSONAL_ORG[:8] in granted
+        assert SECOND_ORG[:8] not in granted
     assert _skips(_report(orgs, "edge-us")) == ["personal_org.ambiguous"]
     # The exact name: a near one counts on bench too.
     orgs[1]["name"] += " 2"

@@ -30,11 +30,14 @@ function health(vars: Record<string, unknown> = REGION) {
   let alarm: number | null = null;
   const posts: Post[] = [];
   const tokens: (string | null)[] = [];
-  const ingest: { status: number; gate?: Promise<void> } = { status: 200 };
+  const ingest: { status: number; gate?: Promise<void>; refuses?: string } = { status: 200 };
   vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
     if (input !== URL_) throw new Error(`unexpected request to ${input}`);
     await ingest.gate;
     if (ingest.status !== 200) return new Response('', { status: ingest.status });
+    if (ingest.refuses && String(init.body).includes(ingest.refuses)) {
+      return new Response('', { status: 401 });
+    }
     tokens.push(new Headers(init.headers).get('authorization'));
     posts.push(JSON.parse(String(init.body)) as Post);
     return Response.json({ ok: true });
@@ -114,6 +117,21 @@ afterEach(() => {
 });
 
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+type Say = ReturnType<typeof health>['say'];
+
+/** Five failures over a minute: an outage. */
+async function goDown(say: Say) {
+  for (let call = 0; call < 4; call++) await say(DOWN);
+  later(MINUTE);
+  await say(DOWN);
+}
+
+/** Two answers that serve nothing: the outage is over, and our account is as it was. */
+async function comeBack(say: Say) {
+  await say({ kind: 'answered' });
+  await say({ kind: 'answered' });
+}
 
 describe('a provider that refuses our account', () => {
   it('is told at the first refusal, once, with the reason, and again when it is over', async () => {
@@ -335,6 +353,37 @@ describe('an ops-health that does not take the report', () => {
     await ring();
     expect(posts.map((p) => p.state)).toEqual(['red']);
     expect(alarmAt()).toBeNull();
+  });
+
+  it('is asked less and less often for one kind of news also while it takes the other', async () => {
+    const { posts, ingest, say, ring, alarmAt } = health();
+    ingest.refuses = 'ai-account-';
+    await say(NO_CREDIT);
+    const waits: number[] = [];
+    for (const outage of [true, false, true]) {
+      waits.push((alarmAt() ?? 0) - Date.now());
+      // Before each alarm an outage begins or ends, which is news of the other kind.
+      await (outage ? goDown(say) : comeBack(say));
+      await ring();
+    }
+    expect(waits).toEqual([MINUTE, 2 * MINUTE, 4 * MINUTE]);
+    expect(posts.map((p) => [p.source, p.state])).toEqual(
+      ['red', 'green', 'red'].map((state) => ['ai-outage-anthropic-eu', state])
+    );
+  });
+
+  it('that comes back when the news is over is told of the next one at once', async () => {
+    const { posts, ingest, say, ring } = health();
+    ingest.status = 503;
+    await say(NO_CREDIT);
+    later(SECOND);
+    await say(OK);
+    ingest.status = 200;
+    await ring();
+    expect(posts).toEqual([]);
+    later(MINUTE);
+    await say(NO_CREDIT);
+    expect(posts.map((p) => p.state)).toEqual(['red']);
   });
 
   it('is not asked between the alarms by the calls that go on failing', async () => {

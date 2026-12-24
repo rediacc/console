@@ -59,7 +59,7 @@ interface State {
   answers: number;
   answeredSentAtMs: number;
   told: Record<Topic, Told>;
-  /** Posts ops-health did not take since the last it did. */
+  /** Rounds in a row in which ops-health did not take all there was to tell. */
   misses: number;
 }
 
@@ -206,15 +206,23 @@ export class ProviderHealth {
 
   private async post(): Promise<void> {
     if (!heartbeatConfigured(this.env)) return;
-    for (const topic of TOPICS) await this.tellTopic(topic);
+    let missed = false;
+    for (const topic of TOPICS) if (!(await this.tellTopic(topic))) missed = true;
+    const state = this.load();
+    const misses = missed ? state.misses + 1 : 0;
+    if (misses !== state.misses) this.save({ ...state, misses });
+    if (!missed) return;
+    console.error(`[provider-health] ops-health did not take the news about ${this.provider}`);
+    await this.store.setAlarm(Date.now() + Math.min(RETRY_MS * 2 ** state.misses, MAX_RETRY_MS));
   }
 
-  private async tellTopic(topic: Topic): Promise<void> {
+  /** False when there was news of the topic and ops-health did not take it. */
+  private async tellTopic(topic: Topic): Promise<boolean> {
     const state = this.load();
     const now = Date.now();
     const { cause, words } = wrong(state, topic, this.provider);
     const told = state.told[topic];
-    if (cause === told.cause && !(cause !== '' && now - told.atMs >= REPEAT_MS)) return;
+    if (cause === told.cause && !(cause !== '' && now - told.atMs >= REPEAT_MS)) return true;
     const detail = words || `${NAMES[this.provider]} serves our calls again`;
     const taken = await postProviderNews(
       this.env,
@@ -222,18 +230,10 @@ export class ProviderHealth {
       cause === '' ? 'green' : 'red',
       detail
     );
+    if (!taken) return false;
     // Reports taken in the meantime have moved the state on.
     const current = this.load();
-    if (taken) {
-      this.save({
-        ...current,
-        misses: 0,
-        told: { ...current.told, [topic]: { cause, atMs: now } },
-      });
-      return;
-    }
-    console.error(`[provider-health] ops-health did not take the news about ${this.provider}`);
-    this.save({ ...current, misses: current.misses + 1 });
-    await this.store.setAlarm(now + Math.min(RETRY_MS * 2 ** current.misses, MAX_RETRY_MS));
+    this.save({ ...current, told: { ...current.told, [topic]: { cause, atMs: now } } });
+    return true;
   }
 }

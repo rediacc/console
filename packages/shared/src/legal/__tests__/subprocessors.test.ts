@@ -20,7 +20,7 @@ const LISTS: SubprocessorLists = {
 
 describe('subprocessorChanges', () => {
   it('names what is new, what changed and what is gone since a version, in the language of the reader', () => {
-    expect(subprocessorChanges('2026-01-01', 'de', LISTS)).toEqual({
+    expect(subprocessorChanges('2026-01-01', '2026-02-01', 'de', LISTS)).toEqual({
       added: ['Gamma (Irland): Antworten'],
       changed: ['Alpha, Inc. (USA): Hosting und Container'],
       removed: ['Beta'],
@@ -28,15 +28,37 @@ describe('subprocessorChanges', () => {
   });
 
   it('is empty when the list did not change', () => {
-    expect(subprocessorChanges('2026-02-01', 'en', LISTS)).toEqual({
+    expect(subprocessorChanges('2026-02-01', '2026-02-01', 'en', LISTS)).toEqual({
       added: [],
       changed: [],
       removed: [],
     });
   });
 
+  it('stops at the version asked for: a later draft is not told, and what it reworded is English', () => {
+    const lists: SubprocessorLists = {
+      versions: {
+        ...LISTS.versions,
+        '2026-03-01': ['Alpha, Inc. (US): hosting', 'Gamma (IE): answers', 'Delta (FR): sums'],
+      },
+      latest: {
+        de: ['Alpha, Inc. (USA): Hosting', 'Gamma (Irland): Antworten', 'Delta (FR): Summen'],
+      },
+    };
+    expect(subprocessorChanges('2026-01-01', '2026-02-01', 'de', lists)).toEqual({
+      added: ['Gamma (Irland): Antworten'],
+      changed: ['Alpha, Inc. (US): hosting and containers'],
+      removed: ['Beta'],
+    });
+  });
+
   it('refuses a version whose list is unknown, and never answers that nothing changed', () => {
-    expect(() => subprocessorChanges('2025-01-01', 'en', LISTS)).toThrow('2025-01-01');
+    expect(() => subprocessorChanges('2025-01-01', '2026-02-01', 'en', LISTS)).toThrow(
+      '2025-01-01'
+    );
+    expect(() => subprocessorChanges('2026-01-01', '2025-01-01', 'en', LISTS)).toThrow(
+      '2025-01-01'
+    );
   });
 
   it('the generated lists cover every version of the agreement and every language', () => {

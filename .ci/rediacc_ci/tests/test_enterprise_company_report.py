@@ -57,6 +57,17 @@ def test_a_told_state_is_recorded_and_tried_again_after_an_outage():
     assert json.loads(wrote[0][3]) == {"state": "active", "since": NOW}
 
 
+def test_a_later_state_that_the_registry_does_not_know_is_replaced_as_of_now():
+    """The way out of a clock that ran ahead: without it every repeat fails the same way."""
+    sent: list = []
+    wrote: list = []
+    old = "2020-01-01T00:00:00Z"
+    way = teller([(200, {"ok": True, "kept": True}), OK], sent)
+    assert tell(way, rows=[{**ROW, "updated_at": old}], wrote=wrote) == "active"
+    assert [body["since"] for *_, body in sent] == [old, NOW]
+    assert json.loads(wrote[0][3]) == {"state": "active", "since": NOW}
+
+
 @pytest.mark.parametrize(
     ("way", "rows", "said", "tries"),
     [

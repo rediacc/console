@@ -5,7 +5,8 @@
  * reservation without one (workers/account/src/credit-ledger.ts).
  *
  * Any change to a text, a translation included, needs a new version: the ledger compares the version it was told with
- * AI_CONSENT_VERSION in its own code, so every organization is asked again. The test pins the hash of each version.
+ * AI_CONSENT_VERSION in its own code, so every organization is asked again. `consent_texts` of
+ * .ci/config/rediacc-ai.json holds the hash of each version and says whether it is final; the test keeps both in step.
  */
 
 /** The kind of the record in `consent_records`. */
@@ -15,8 +16,8 @@ export const AI_CONSENT_KIND = 'rediacc-ai';
 export const AI_CONSENT_VERSION = 1;
 
 /**
- * Marks a text that is not the lawyers' one. While any text carries it, rediacc_ci.deploy.proxy_configs refuses a
- * production config that switches Rediacc AI on. A bench may show it.
+ * Marks a text that is not the lawyers' one. While any text carries it, or nobody has called the version final,
+ * rediacc_ci.deploy.proxy_configs refuses a production config that switches Rediacc AI on. A bench may show it.
  */
 export const AI_CONSENT_PLACEHOLDER = '[PLACEHOLDER: NOT THE FINAL TEXT]';
 

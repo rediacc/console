@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   AI_CONSENT_PLACEHOLDER,
@@ -9,12 +10,15 @@ import {
 } from '../consent.js';
 
 /**
- * The hash of every text of each version, in the order of the languages. A changed text is a new version, or
- * organizations that accepted the old one would be taken to have accepted the new one: add a line, never edit one.
+ * Each version with the hash of all its texts, in the order of the languages, and whether it is the final text
+ * (`final` names who said so). A changed text is a new version, or organizations that accepted the old one would be
+ * taken to have accepted the new one: add an entry, never edit one. rediacc_ci.deploy.proxy_configs reads the same list.
  */
-const VERSIONS: Record<number, string> = {
-  1: '7dc18525cbadaccfc21a1416529d78030ecf4503de615d0744da2522aae25dfc',
-};
+const VERSIONS = (
+  JSON.parse(
+    readFileSync(new URL('../../../../../.ci/config/rediacc-ai.json', import.meta.url), 'utf8')
+  ) as { consent_texts: Record<string, { sha256: string; final: string }> }
+).consent_texts;
 
 const hashOfAll = () => {
   const texts = Object.entries(AI_CONSENT_TEXTS).sort(([a], [b]) => a.localeCompare(b));
@@ -24,7 +28,7 @@ const hashOfAll = () => {
 
 describe('the consent text of Rediacc AI', () => {
   it('is the one its version names', () => {
-    expect(VERSIONS[AI_CONSENT_VERSION]).toBe(hashOfAll());
+    expect(VERSIONS[AI_CONSENT_VERSION]?.sha256).toBe(hashOfAll());
     expect(Math.max(...Object.keys(VERSIONS).map(Number))).toBe(AI_CONSENT_VERSION);
   });
 
@@ -34,11 +38,13 @@ describe('the consent text of Rediacc AI', () => {
     expect(aiConsentText('en').language).toBe('en');
   });
 
-  it('marks a placeholder in its heading, where nobody overlooks it, and does not translate it', () => {
-    const marked = Object.values(AI_CONSENT_TEXTS).filter((text) =>
-      aiConsentNotice(text).includes(AI_CONSENT_PLACEHOLDER)
-    );
-    for (const text of marked) expect(text.title).toContain(AI_CONSENT_PLACEHOLDER);
-    if (marked.length > 0) expect(Object.keys(AI_CONSENT_TEXTS)).toEqual(['en']);
+  it('is either called final, and carries no marker, or marked in its heading and not translated', () => {
+    const texts = Object.values(AI_CONSENT_TEXTS);
+    const isFinal = VERSIONS[AI_CONSENT_VERSION]?.final !== '';
+    for (const text of texts) {
+      expect(text.title.includes(AI_CONSENT_PLACEHOLDER)).toBe(!isFinal);
+      expect(aiConsentNotice(text).includes(AI_CONSENT_PLACEHOLDER)).toBe(!isFinal);
+    }
+    if (!isFinal) expect(Object.keys(AI_CONSENT_TEXTS)).toEqual(['en']);
   });
 });

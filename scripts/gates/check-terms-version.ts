@@ -234,6 +234,10 @@ export function check(
       }
       if (typeof v.material !== 'boolean')
         findings.push(`4: ${id} ${v.version}: material is not a boolean`);
+      if (v.releaseDay !== undefined && !validDate(v.releaseDay))
+        findings.push(
+          `4: ${id} ${v.version}: releaseDay '${v.releaseDay}' is not a YYYY-MM-DD date`
+        );
       if (i > 0) {
         const prev = doc.versions[i - 1];
         if (!(v.version > prev.version))
@@ -354,8 +358,12 @@ export function check(
     try {
       const out = buildOutputs(src);
       for (const rel of [DOCUMENTS_TS_REL, CONSENT_TS_REL, SUBPROCESSORS_TS_REL, MANIFEST_REL]) {
-        if (!out.files.has(rel)) continue;
         const file = path.join(root, rel);
+        if (!out.files.has(rel)) {
+          // No agreement, no lists: one left behind would name the subprocessors of a text that is gone.
+          if (fs.existsSync(file)) findings.push(`3: ${rel} has no source any more; delete it`);
+          continue;
+        }
         const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
         if (have !== out.files.get(rel)) {
           findings.push(
@@ -884,6 +892,28 @@ function selftest(): number {
       edit(d, SUBPROCESSORS_TS_REL, (s) => s.replace('Host (de)', 'Other (de)'));
     },
     (v, rc) => rc === 1 && has(v, `3: ${SUBPROCESSORS_TS_REL}`)
+  );
+  run(
+    'subprocessor lists left behind by an agreement that is gone are red (check 3)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+      fs.writeFileSync(
+        path.join(d, SUBPROCESSORS_TS_REL),
+        'export const SUBPROCESSOR_LISTS = {};\n'
+      );
+    },
+    (v, rc) => rc === 1 && has(v, `3: ${SUBPROCESSORS_TS_REL} has no source any more`)
+  );
+  run(
+    'a release day that is no date is red (check 4)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, MANIFEST_REL, (s) =>
+        s.replace('"material": true', '"material": true, "releaseDay": "soon"')
+      );
+    },
+    (v, rc) => rc === 1 && v.findings.some((f) => f.startsWith('4:') && f.includes("'soon'"))
   );
   for (const [label, item, want] of [
     ['an open place', '<strong>Host</strong> ([country]): hosting', 'has an open place: [country]'],

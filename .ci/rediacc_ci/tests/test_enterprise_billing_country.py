@@ -74,14 +74,36 @@ def test_nobody_named_is_refused(run):
 
 
 @pytest.mark.parametrize(
-    "answer",
-    [(0, {}), (409, {"error": "The billing profile has a VAT number of FR"}), (200, {})],
+    ("answer", "next_step"),
+    [
+        ((0, {}), "can be run again"),
+        ((503, {"error": "Rediacc AI could not be told"}), "can be run again"),
+        # Another try would be refused the same way.
+        ((409, {"error": "The billing profile has a VAT number of FR"}), "settle that first"),
+        ((200, {}), "can be run again"),
+    ],
 )
-def test_a_country_the_server_did_not_take_is_not_recorded(world, run, answer):
+def test_a_country_the_server_did_not_take_is_not_recorded(world, run, answer, next_step):
     rc, said, _calls = run("--set", "DE", "--by", "Kim", answer=answer)
     assert rc == 1
     assert "did not take the country" in said
+    assert next_step in said
     assert world.rows() == []
+
+
+def test_the_verb_reaches_its_command(monkeypatch):
+    asked: list = []
+
+    def context():
+        raise AssertionError("the verb builds its own context")
+
+    def country_main(rest, *, context=None):
+        asked.append((rest, context))
+        return 7
+
+    monkeypatch.setattr(cli, "country_main", country_main)
+    assert cli.main(["country", "acme", "--set", "DE"], context=context) == 7
+    assert asked == [(["acme", "--set", "DE"], context)]
 
 
 def test_the_codes_are_the_ones_of_the_shared_file():

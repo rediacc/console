@@ -144,12 +144,18 @@ def test_the_unpublished_versions_become_one(root) -> None:
     # Material because one of the merged versions was, although the newest one is not.
     assert _versions(manifest, "terms-of-service") == [
         DOCUMENTS["terms-of-service"][1][0],
-        {"version": "2027-01-05", "effective": COMMON, "material": True},
+        {
+            "version": "2027-01-05",
+            "effective": COMMON,
+            "material": True,
+            "releaseDay": "2027-01-05",
+        },
     ]
     assert _versions(manifest, "acceptable-use-policy")[1] == {
         "version": "2027-01-05",
         "effective": COMMON,
         "material": False,
+        "releaseDay": "2027-01-05",
     }
     # Nothing unpublished: unchanged.
     assert _versions(manifest, "service-level-agreement") == DOCUMENTS["service-level-agreement"][1]
@@ -238,7 +244,7 @@ def test_a_document_no_target_serves_is_new_and_gets_one_version(root) -> None:
     manifest = planned.files[".ci/config/legal-documents.json"]
     # Material, since its first version is: customers have never seen the text.
     assert _versions(manifest, "acceptable-use-policy") == [
-        {"version": "2027-01-05", "effective": COMMON, "material": True}
+        {"version": "2027-01-05", "effective": COMMON, "material": True, "releaseDay": "2027-01-05"}
     ]
     assert _versions(manifest, "terms-of-service")[0]["version"] == PUBLIC
 
@@ -310,8 +316,41 @@ def test_a_second_run_for_the_day_renders_its_own_archives_again(root) -> None:
     assert others <= set(_snapshot(root))
     manifest = (root / ".ci/config/legal-documents.json").read_text(encoding="utf-8")
     assert _versions(manifest, "terms-of-service")[1:] == [
-        {"version": "2027-01-05", "effective": COMMON, "material": True}
+        {"version": "2027-01-05", "effective": COMMON, "material": True, "releaseDay": "2027-01-05"}
     ]
+
+
+def _dated_and_committed(root: pathlib.Path) -> pathlib.Path:
+    """The state after a run for DAY that is committed; the manifest."""
+    legal_dates.write(root, _plan(root, Targets()), _generate(root))
+    return root / ".ci/config/legal-documents.json"
+
+
+def test_a_draft_that_has_the_dates_already_gets_the_release_day_and_keeps_its_archive(
+    root,
+) -> None:
+    """The author of a text chose the day of the release by chance: the field is still missing."""
+    file = _dated_and_committed(root)
+    manifest = json.loads(file.read_text(encoding="utf-8"))
+    terms = manifest["documents"]["terms-of-service"]["versions"][1]
+    del terms["releaseDay"]
+    terms["sha256"] = "of the archive"
+    file.write_text(json.dumps(manifest), encoding="utf-8")
+    planned = _plan(root, Targets())
+    assert (planned.redone, planned.unused) == ([], [])
+    assert [(m.document, m.version) for m in planned.merges] == [
+        ("terms-of-service", {**terms, "releaseDay": "2027-01-05"})
+    ]
+
+
+def test_a_known_archive_that_is_missing_on_disk_is_restored_and_not_rendered_again(root) -> None:
+    _dated_and_committed(root)
+    (root / legal_dates.archive_rel("terms-of-service", "2027-01-05")).unlink()
+    with pytest.raises(legal_dates.RefusedError, match="restore the file first"):
+        _plan(root, Targets())
+    # One git never knew was the tool's own, and the generator renders it.
+    planned = _plan(root, Targets(), committed=False)
+    assert "terms-of-service" in {m.document for m in planned.merges}
 
 
 def test_git_knows_a_staged_and_a_committed_file_and_never_guesses(tmp_path) -> None:
@@ -366,6 +405,7 @@ def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
     assert _plan(root, Targets()).merges == []
     slipped = _plan(root, Targets(), datetime.date(2027, 1, 12))
     assert {m.version["effective"] for m in slipped.merges} == {"2027-02-16"}
+    assert {m.version["releaseDay"] for m in slipped.merges} == {"2027-01-12"}
     assert slipped.merges[0].version["material"] is True
 
 

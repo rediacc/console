@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.release.legal_dates --release-day YYYY-MM-DD [--write]
 
-THE DECISION (operator, 2026-12-24). The notice of a material change starts with the release, so its dates are set when the release day is known and not when the text is written. All unpublished versions of a document become one: its version is the release day, it takes effect COMMON_DAYS later, and it is material when any of the merged ones was. A customer then gets one mail per changed document and accepts the Terms once.
+THE DECISION (operator, 2026-12-24). The notice of a material change starts with the release, so its dates are set when the release day is known and not when the text is written. All unpublished versions of a document become one: its version is the release day, it takes effect COMMON_DAYS later, and it is material when any of the merged ones was. The version also carries the release day itself (`releaseDay`): a server mails its accounts only about a version that has one and whose day has come, so a draft is never mailed, whatever server runs it. A customer then gets one mail per changed document and accepts the Terms once.
 
 WHAT COUNTS AS UNPUBLISHED is read from the targets and never from the tree: a version is public once any region's account server or the website serves it. An answer that cannot be read is a refusal. The readers are those of `legal_notice`, which refuses the release when these dates leave less than its thirty days.
 
@@ -101,6 +101,7 @@ def merge_document(
         "version": day.isoformat(),
         "effective": (day + datetime.timedelta(days=COMMON_DAYS)).isoformat(),
         "material": any(v["material"] for v in replaced),
+        "releaseDay": day.isoformat(),
     }
     if published and version["version"] <= versions[published - 1]["version"]:
         raise RefusedError(
@@ -177,18 +178,29 @@ def settle_archives(
     redone: list[str] = []
     for m in merges:
         rel = archive_rel(m.document, m.version["version"])
-        dated = len(m.replaced) == 1 and m.version.items() <= m.replaced[0].items()
+        old = m.replaced[0]
+        wanted = {k: v for k, v in m.version.items() if k != "releaseDay"}
+        # The archive shows the version and its date and not the release day, which can be added beside it.
+        dated = len(m.replaced) == 1 and wanted.items() <= old.items()
+        version = legal_notice.Version(m.document, m.version["version"], m.version["effective"])
         if (root / rel).exists():
-            version = legal_notice.Version(m.document, m.version["version"], m.version["effective"])
             if not known(root, rel) and not is_public(version):
                 redone.append(rel)
+            elif dated and old.get("releaseDay") == m.version["releaseDay"]:
+                continue
             elif dated:
+                left.append(m._replace(version={**old, **m.version}))
                 continue
             else:
                 raise RefusedError(
-                    "%s exists already with another text or date, and it is committed or public. An archive is never rewritten: take another release day"
+                    "%s exists already with another text or date, and git knows it or a target serves it. An archive is never rewritten: take another release day"
                     % rel
                 )
+        elif dated and (known(root, rel) or is_public(version)):
+            raise RefusedError(
+                "%s is missing here, and git knows it or a target serves it. An archive is never rewritten: restore the file first"
+                % rel
+            )
         left.append(m)
     return left, redone
 
@@ -271,7 +283,9 @@ def plan(
         rel
         for m in merges
         for v in m.replaced
-        if (root / (rel := archive_rel(m.document, v["version"]))).exists() and rel not in redone
+        if v["version"] != m.version["version"]
+        and (root / (rel := archive_rel(m.document, v["version"]))).exists()
+        and rel not in redone
     ]
     return Plan(merges, files, unused, redone)
 

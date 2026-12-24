@@ -113,6 +113,8 @@ export interface ManifestVersion {
   version: string;
   effective: string;
   material: boolean;
+  /** The day of the release that publishes it; a draft has none. */
+  releaseDay?: string;
   sha256?: string;
 }
 export interface ManifestDocument {
@@ -367,6 +369,7 @@ export function renderDocumentsTs(manifest: Manifest, _siteOrigin: string): stri
         `        version: '${v.version}',\n` +
         `        effective: '${v.effective}',\n` +
         `        material: ${v.material},\n` +
+        (v.releaseDay ? `        releaseDay: '${v.releaseDay}',\n` : '') +
         `        sha256: '${v.sha256 ?? ''}',\n` +
         `        archiveUrl: \`\${WK_SITE_ORIGIN}${archiveUrl('', id, v.version)}\`,\n` +
         '      },\n';

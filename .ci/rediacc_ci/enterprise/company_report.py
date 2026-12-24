@@ -87,6 +87,10 @@ class Teller(NamedTuple):
     sleep: Callable[[float], None] = time.sleep
 
 
+# ops-health took nothing, since what it holds is dated later.
+LATER = "it holds a later state of the company"
+
+
 def _post(body: dict[str, str], teller: Teller) -> str:
     """Tell one state; "" when it was taken, else why not."""
     token = (teller.env.get(INGEST_ENV) or "").strip()
@@ -101,7 +105,7 @@ def _post(body: dict[str, str], teller: Teller) -> str:
         else:
             if status == 200 and answer.get("ok") is True:
                 # A later state is held already: the registry row is older than what was told.
-                return "it holds a later state of the company" if answer.get("kept") else ""
+                return LATER if answer.get("kept") else ""
             why = "HTTP %d %s" % (status, str(answer.get("error") or "")[:200])
             if 400 <= status < 500:
                 break
@@ -137,6 +141,10 @@ def tell(
     if told["state"] not in TOLD_STATES:
         raise fail("it is still %s" % told["state"])
     why = _post(told, teller)
+    if why == LATER and told["since"] < now:
+        # The registry decides, and it was read after `now`: a change since then carries a later time and wins. So what ops-health holds came from a clock that ran ahead or from before a restore of the registry, and the state is told as of now, or no repeat could ever pass.
+        told = {**told, "since": now}
+        why = _post(told, teller)
     if why:
         raise fail(why)
     detail = json.dumps({"state": told["state"], "since": told["since"]})

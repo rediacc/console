@@ -89,7 +89,7 @@ describe('price table', () => {
     expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();
   });
 
-  it('sells Gemma 4 on Standard, cached input at the price of fresh input, and no longer Llama 3.3', () => {
+  it('prices Gemma 4 for Standard, which only a bench offers yet: cached input as fresh input, and no Llama 3.3', () => {
     expect(PRICE_TABLE.filter((row) => row.tier === 'standard')).toEqual([
       {
         model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
