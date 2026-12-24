@@ -23,6 +23,7 @@ import { CLI_FORM_RULE, runAiTurn, SUGGEST_RULE, SYSTEM_PROMPT } from '../loop.j
 import { RESULT_QUERY_TOOL } from '../result-query.js';
 import {
   checkSuggestions,
+  DELETION_IS_NO_BUTTON,
   LOSS_IS_NO_BUTTON,
   SUGGESTIONS_FULL_REASON,
   SuggestionBudget,
@@ -313,11 +314,18 @@ describe("a turn's author", () => {
   });
 });
 
-describe('the loss of an original as a next step', () => {
+describe('a deletion as a next step', () => {
   const offered = (tool: string, input: Record<string, unknown>) =>
     checkSuggestions({ suggestions: [{ tool, input }] });
 
-  it('is no button, and the model hears to ask instead', () => {
+  it('is no button on a copy either: the model hears to call the tool when it was asked for', () => {
+    expect(offered('repo_delete', { ref: 'shop:test' })).toEqual({
+      valid: [],
+      rejected: [{ tool: 'repo_delete', reason: DELETION_IS_NO_BUTTON }],
+    });
+  });
+
+  it('is no button on an original, and the model hears to ask instead', () => {
     for (const [tool, input] of [
       ['repo_delete', { ref: 'shop' }],
       ['repo_delete', { ref: 'shop@prod-1' }],
@@ -330,9 +338,9 @@ describe('the loss of an original as a next step', () => {
     }
   });
 
-  it('control: the loss of a copy, and a change of an original that is no loss, stay buttons', () => {
+  it('control: a change that deletes nothing stays a button, on a copy and on an original', () => {
     for (const [tool, input] of [
-      ['repo_delete', { ref: 'shop:test' }],
+      ['repo_down', { ref: 'shop:test' }],
       ['repo_down', { ref: 'shop' }],
       ['repo_up', { ref: 'shop' }],
     ] as const) {

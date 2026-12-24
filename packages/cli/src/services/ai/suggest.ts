@@ -55,20 +55,24 @@ export interface RejectedSuggestion {
   reason: string;
 }
 
-/** Why the loss of an original, or of a machine and the like, is no button. */
+/** Why the deletion of a copy is no button. */
+export const DELETION_IS_NO_BUTTON =
+  'A deletion is no button. If the user asked for it, call that tool now: the chat asks for the approval it needs. If not, say it in words.';
+
+/** Why the deletion of an original, or of a machine and the like, is no button. */
 export const LOSS_IS_NO_BUTTON =
   'This deletes or destroys something that is not a copy, so it is no button. If the user asked for it, confirm it with ask_user; if not, leave it out.';
 
 /**
- * Whether a command destroys something that is not a copy. A person clicks a button more lightly than they
- * answer a question, and a question already shows an original last before a loss (ui-tools.ts `safeOrder`).
+ * Why a command that deletes something whole is not offered, or null for any other. A person clicks a button
+ * more lightly than they answer a question, and a model asked for a deletion offered one and stopped there.
  */
-function losesAnOriginal(command: AiApprovalCommand): boolean {
+function deletionProblem(command: AiApprovalCommand): string | null {
   const entry = getCommand(command.pathKey);
-  if (!entry || !deletesWhole({ entry, command })) return false;
+  if (!entry || !deletesWhole({ entry, command })) return null;
   const { params, positionals } = command;
   const repo = targetFrom(entry.repoOption, entry.repoPositional, params, positionals);
-  return !repo?.includes(':');
+  return repo?.includes(':') ? DELETION_IS_NO_BUTTON : LOSS_IS_NO_BUTTON;
 }
 
 /**
@@ -83,7 +87,8 @@ function checkOne(
   if (!spec) return `There is no ${suggestion.tool} tool.`;
   const checked = checkedCommandOf(spec, suggestion.input ?? {}, config);
   if ('reason' in checked) return checked.reason;
-  if (losesAnOriginal(checked.command)) return LOSS_IS_NO_BUTTON;
+  const deletion = deletionProblem(checked.command);
+  if (deletion) return deletion;
   const parsed = AiSuggestionSchema.safeParse({
     ...checked.command,
     commandLine: cliLineOf(checked.command),
