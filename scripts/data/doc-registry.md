@@ -168,7 +168,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-gate-reachability-coverage | quality-static / Gate-reachability probe agrees with registrations | yes | no |
 | check:ci-gate-test-real-file-plants | quality-code / Gate-test real-file plants | yes | no |
 | check:ci-gate-tree-writes | quality-code / Gates that write the real tree declare it | yes | yes |
-| check:ci-gen-gates | quality-code / Gate declarations agree | yes | no |
+| check:ci-gen-gates | quality-code / Gate declarations agree | yes | yes |
 | check:ci-generated-artifacts | quality-code / Generated artifacts registry | yes | no |
 | check:ci-gh-retry-reads | quality-static / GitHub reads retry transient faults | yes | no |
 | check:ci-git-history-depth | quality-static / Git history depth | yes | no |

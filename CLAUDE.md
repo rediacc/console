@@ -327,7 +327,7 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 
 | Where it runs | Registered | `gate: true` | Slow |
 |---|---|---|---|
-| (all lanes) | 439 | 421 | 82 |
+| (all lanes) | 439 | 421 | 83 |
 | local-only (CI never runs it) | 28 | 13 | 5 |
 | step / build-renet | 2 | 2 | 0 |
 | step / plan-groups | 1 | 1 | 0 |
@@ -336,7 +336,7 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 | step / quality-account | 21 | 21 | 4 |
 | step / quality-ai-lab | 2 | 2 | 2 |
 | step / quality-branch | 13 | 13 | 5 |
-| step / quality-code | 115 | 115 | 14 |
+| step / quality-code | 115 | 115 | 15 |
 | step / quality-content | 54 | 54 | 4 |
 | step / quality-go | 14 | 14 | 4 |
 | step / quality-i18n | 36 | 36 | 3 |

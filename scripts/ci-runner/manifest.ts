@@ -36613,6 +36613,20 @@ export const GATES: readonly GateSpec[] = [
       step: 'Published content discloses no internals',
     },
   },
+  {
+    id: 'check:ci-gen-gates',
+    run: 'tsx scripts/gen/gen-manifest.ts --gates --check',
+    slow: true, // 27.0s CI step p90 (2026-12-24): 16 legs with their selftests; it names no paths, so every change still selects it
+    budgetS: 40,
+    gate: true,
+    leaves: ['scripts/gen/gen-manifest.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Gate declarations agree',
+    },
+  },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
     id: 'check:ci-detect-wasm',
@@ -36624,18 +36638,6 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-go',
       step: 'Check the detector WASM rebuilds from the renet gitlink',
-    },
-  },
-  {
-    id: 'check:ci-gen-gates',
-    run: 'tsx scripts/gen/gen-manifest.ts --gates --check',
-    gate: true,
-    leaves: ['scripts/gen/gen-manifest.ts'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-code',
-      step: 'Gate declarations agree',
     },
   },
   {

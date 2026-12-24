@@ -44,6 +44,7 @@
  * run: tsx scripts/gen/gen-manifest.ts --gates --check
  * needs: node
  * lane: quality-code
+ * slow: true
  * why: ONE check over every copy a gate's declaration is written into (agent/plans/
  *      PLAN-tooling-code-reduction.md D2): the manifest regions, the lock, the
  *      workflow regions and shards, the header bindings, the CI parity surface, the
