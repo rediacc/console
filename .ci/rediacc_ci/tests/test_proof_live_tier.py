@@ -22,7 +22,7 @@ from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 from rediacc_ci.review import successor as SUCC
 from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_ORIGIN
-from rediacc_ci.tests.test_proof_surfaces import REGISTRY_RELS, World, _commit, _write
+from rediacc_ci.tests.test_proof_surfaces import REGISTRY_RELS, World, _commit, _git, _write
 from rediacc_ci.well_known import BENCH_ORIGIN
 
 if TYPE_CHECKING:
@@ -1052,8 +1052,8 @@ def _account_move(world: World) -> str:
 
 def _side_commit(world: World, parent: str) -> str:
     """A child of `parent` with `parent`'s tree, on no branch: the same digest, never an ancestor of a later HEAD."""
-    git = S.make_git(world.root)
-    side = git(["commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}"])
+    # `_git` carries the fixture identity, which a runner with no git user configured lacks.
+    side = _git(world.root, "commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}")
     assert side
     return side
 

@@ -255,18 +255,38 @@ def test_runner_advice_names_a_bad_clock_not_a_stale_baseline(tmp_path):
 # --------------------------------------------------------------------------- secret-reachability.
 
 
-def _sr_run(clock: str) -> harness.RunResult:
-    return harness.run(
-        [sys.executable, "-m", "rediacc_ci.quality.secret_reachability"],
-        cwd=paths.repo_root(),
-        env=_env(**{gate_clock.ENV: clock}),
-    )
+#: The gate's real `main` over the tree named in argv[1]: it derives its root from its own `__file__`.
+_SR_MAIN = (
+    "import sys; from rediacc_ci.quality import secret_reachability as sr; "
+    "sr.__file__ = sys.argv[1]; sys.exit(sr.main([]))"
+)
 
 
-def test_secret_reachability_reds_on_a_clock_past_the_record_age_limit():
-    today = _sr_run(_wall().isoformat())
+def _sr_tree(tmp_path: pathlib.Path) -> pathlib.Path:
+    """The console's real workflows and its real record, cut to the console entry. The gate refuses a verdict over the whole record where a private submodule is absent (ai-lab in the pytest job), which hides the clock verdict these cases read."""
+    tree = tmp_path / "sr-tree"
+    shutil.copytree(paths.from_root(".github", "workflows"), tree / ".github" / "workflows")
+    record = json.loads(paths.from_root(sr.BASELINE).read_text(encoding="utf-8"))
+    record["repos"] = {"console": record["repos"]["console"]}
+    (tree / sr.BASELINE).parent.mkdir(parents=True)
+    (tree / sr.BASELINE).write_text(json.dumps(record), encoding="utf-8")
+    return tree
+
+
+def _sr_argv(tree: pathlib.Path) -> list[str]:
+    module = tree / ".ci" / "rediacc_ci" / "quality" / "secret_reachability.py"
+    return [sys.executable, "-c", _SR_MAIN, str(module)]
+
+
+def _sr_run(tree: pathlib.Path, clock: str) -> harness.RunResult:
+    return harness.run(_sr_argv(tree), cwd=tree, env=_env(**{gate_clock.ENV: clock}))
+
+
+def test_secret_reachability_reds_on_a_clock_past_the_record_age_limit(tmp_path):
+    tree = _sr_tree(tmp_path)
+    today = _sr_run(tree, _wall().isoformat())
     assert today.rc == 0, today.out + today.err
-    planted = _sr_run(PAST_EVERY_DEADLINE)
+    planted = _sr_run(tree, PAST_EVERY_DEADLINE)
     assert planted.rc == 1, planted.out + planted.err
     assert "days old" in planted.err, planted.err
 
@@ -325,25 +345,24 @@ def test_refusal_is_none_only_for_a_marked_harness_outside_ci():
     assert gate_clock._refusal({}) is not None
 
 
-def _unmarked_sr_run(extra: dict[str, str]) -> harness.RunResult:
+def _unmarked_sr_run(tree: pathlib.Path, extra: dict[str, str]) -> harness.RunResult:
     """A real secret_reachability run whose environment carries the planted clock and NO harness marker (or CI=true)."""
     env = {"PYTHONPATH": str(paths.from_root(".ci")), gate_clock.ENV: "2027-01-01", **extra}
-    return harness.run(
-        [sys.executable, "-m", "rediacc_ci.quality.secret_reachability"],
-        cwd=paths.repo_root(),
-        env=env,
-    )
+    return harness.run(_sr_argv(tree), cwd=tree, env=env)
 
 
-def test_a_real_secret_reachability_run_refuses_a_planted_clock_without_the_marker(monkeypatch):
+def test_a_real_secret_reachability_run_refuses_a_planted_clock_without_the_marker(
+    tmp_path, monkeypatch
+):
     monkeypatch.delenv(gate_clock.TEST_ENV, raising=False)
-    planted = _unmarked_sr_run({})
+    planted = _unmarked_sr_run(_sr_tree(tmp_path), {})
     assert planted.rc != 0, planted.out + planted.err
     assert "outside a test harness" in planted.err, planted.err
 
 
-def test_a_real_secret_reachability_run_refuses_a_planted_clock_under_ci(monkeypatch):
+def test_a_real_secret_reachability_run_refuses_a_planted_clock_under_ci(tmp_path, monkeypatch):
     monkeypatch.delenv(gate_clock.TEST_ENV, raising=False)
-    planted = _unmarked_sr_run({"CI": "true", gate_clock.TEST_ENV: "1"})
+    extra = {"CI": "true", gate_clock.TEST_ENV: "1"}
+    planted = _unmarked_sr_run(_sr_tree(tmp_path), extra)
     assert planted.rc != 0, planted.out + planted.err
     assert "CI=true" in planted.err, planted.err

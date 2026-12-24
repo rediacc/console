@@ -84,10 +84,10 @@ def test_the_real_tree_installs_the_pin_everywhere() -> None:
 def test_the_real_ai_lab_lockfile_is_discovered_when_checked_out() -> None:
     """ai-lab's lockfile is walked like account's, so its canonical form and install pin are judged."""
     root = paths.repo_root()
-    assert (root / "private" / "ai-lab" / "package-lock.json").is_file(), (
-        "private/ai-lab must be checked out"
-    )
-    assert "private/ai-lab/package-lock.json" in lf.discover(root)
+    # ai-lab is kept off every job outside `workflow_submodule_deps.RESTRICTED`, so the claim is an equivalence: the lockfile is discovered exactly when the submodule is checked out.
+    checked_out = (root / "private" / "ai-lab" / ".git").exists()
+    found = lf.discover(root)
+    assert ("private/ai-lab/package-lock.json" in found) == checked_out, found
 
 
 def test_a_bare_setup_node_step_is_a_finding(tmp_path: pathlib.Path) -> None:

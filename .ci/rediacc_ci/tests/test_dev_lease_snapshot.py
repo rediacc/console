@@ -38,7 +38,11 @@ OLD = "2026-01-01T00:00:00Z"
 
 def _git(cwd, *args):
     return subprocess.run(
-        ["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True
+        ["git", "-C", str(cwd), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**os.environ, **GIT_ENV},
     ).stdout.strip()
 
 

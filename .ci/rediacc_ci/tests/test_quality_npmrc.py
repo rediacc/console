@@ -238,11 +238,13 @@ def test_the_real_private_projects_are_found_when_checked_out() -> None:
 def test_the_real_ai_lab_project_is_found_and_judged_when_checked_out() -> None:
     """The ai-lab submodule's own npm project is in the derived list, and its `.npmrc` goes through the same findings as account's, so a weakened file there turns the gate red."""
     root = paths.repo_root()
-    assert (root / "private" / "ai-lab" / "package-lock.json").is_file(), (
-        "private/ai-lab must be checked out"
-    )
-    assert "private/ai-lab" in npmrc.private_project_dirs(root)
-    assert npmrc.project_findings(root, "private/ai-lab") == []
+    # ai-lab is kept off every job outside `workflow_submodule_deps.RESTRICTED`, so the claim is an equivalence: the project is derived exactly when the submodule is checked out.
+    checked_out = (root / "private" / "ai-lab" / ".git").exists()
+    found = npmrc.private_project_dirs(root)
+    assert ("private/ai-lab" in found) == checked_out, found
+    assert [
+        f for d in found if d == "private/ai-lab" for f in npmrc.project_findings(root, d)
+    ] == []
 
 
 def _seed_tree_file(root: pathlib.Path, rel: str, body: str) -> None:

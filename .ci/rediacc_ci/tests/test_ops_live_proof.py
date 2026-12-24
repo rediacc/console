@@ -1911,7 +1911,8 @@ def _later(bed: Bed, rel: str = "docs/later.md") -> str:
 
 def _side(bed: Bed, parent: str) -> str:
     """A child of `parent` with its tree, on no branch: the same digest, never an ancestor of a later HEAD."""
-    side = S.make_git(bed.root)(["commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}"])
+    # `_git_out` carries the fixture identity, which a runner with no git user configured lacks.
+    side = _git_out(bed.root, "commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}")
     assert side
     return side
 
