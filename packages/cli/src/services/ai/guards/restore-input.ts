@@ -11,14 +11,18 @@ import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
+import { turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardStop } from './pipeline.js';
 
 /** The code of a restore whose input has to change before it can run; nothing ran. */
 export const RESTORE_INPUT = 'RESTORE_INPUT';
 
+/** The code of a delete that would take the repository a restore of this turn needs; nothing ran. */
+export const DELETE_BEFORE_RESTORE = 'DELETE_BEFORE_RESTORE';
+
 /** Said when the live repository stands in the way: only the user knows whether it is to be replaced. */
 const ASK_TO_REPLACE =
-  ' If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
+  ' The chat cannot replace the live one, and deleting it first would make the restore impossible. If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
 
 /** A snapshot id as `backup manifests` prints it. */
 const SNAPSHOT_ID = /\d{8}T\d{6}Z-[0-9a-f]{16}/;
@@ -126,4 +130,41 @@ export function restoreInputStop(call: GuardCall): GuardStop | null {
     code: RESTORE_INPUT,
     reason: `Nothing was restored: ${corrected.why.join('; ')}. Call the tool again with exactly this input, or with another name in \`as\` if the user gave one.${ask} The input: ${JSON.stringify(corrected.input)}`,
   };
+}
+
+/** The family of the repository a restore brings back whole; undefined for any other call and for single files. */
+function restoredFamily({
+  entry,
+  command,
+}: Pick<GuardCall, 'entry' | 'command'>): string | undefined {
+  if (entry.pathKey !== 'backup restore' || text(command.params.path)) return undefined;
+  const given = text(command.positionals['artifact-ref']) ?? '';
+  return parsed(given.replace(SNAPSHOT_ID, '').replace(/:(?=@|$)/, ''))?.name;
+}
+
+/**
+ * The refusal of a delete of an original that a restore of this turn is for. The restore reads the
+ * repository's entry in the config, which the delete takes away, so after it nothing brings the data back.
+ * It holds until the restore ran or the user writes again: then the delete is their word, not a way the
+ * model found around a refusal.
+ */
+export function deleteBeforeRestoreStop(call: GuardCall): GuardStop | null {
+  const family = restoredFamily(call);
+  if (family !== undefined) turnLedgerOf(call)?.restoring.add(family);
+  if (call.entry.pathKey !== 'repo delete') return null;
+  const { repo } = call.target;
+  const name = repo === undefined ? undefined : parsed(repo.name)?.name;
+  if (name === undefined || repo?.state === 'fork') return null;
+  if (!turnLedgerOf(call)?.restoring.has(name)) return null;
+  return {
+    verdict: 'refused',
+    code: DELETE_BEFORE_RESTORE,
+    reason: `${name} was not deleted: without it in the config the restore is impossible, and its data would be gone. Restore the backup beside it with a new name in \`as\`, or tell the user that the chat cannot replace the live one.`,
+  };
+}
+
+/** Notes that a restore of this turn ran, so nothing of it is in the way any more. */
+export function restoreRan(call: GuardCall): void {
+  const family = restoredFamily(call);
+  if (family !== undefined) turnLedgerOf(call)?.restoring.delete(family);
 }

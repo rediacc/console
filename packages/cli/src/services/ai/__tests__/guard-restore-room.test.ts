@@ -1,0 +1,143 @@
+/**
+ * No original is deleted to make room for its own restore. Asked to restore a backup over the live
+ * repository, the model met "a new name" as the answer, deleted the live one, and the restore was then
+ * refused, since the config no longer knew the repository: everything was gone (q115, W6).
+ */
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
+import type { PolicyDocument } from '@rediacc/shared/policy';
+import { beforeEach, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
+import type { DispatchOutcome } from '../../serve/command-dispatch.js';
+import type { SessionPrincipal } from '../../serve/sessions.js';
+import { clearTurnLedgers } from '../guards/ledger.js';
+import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
+import { DELETE_BEFORE_RESTORE, RESTORE_INPUT } from '../guards/restore-input.js';
+import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+
+const OWNER: SessionPrincipal = {
+  orgId: 'org-1',
+  teamId: null,
+  userId: 'user-owner',
+  userEmail: 'owner@example.com',
+  orgRole: 'owner',
+};
+
+const GRAND_OK: PolicyDocument = {
+  version: 1,
+  defaults: { commands: { allow: ['*'] }, allowGrandRepos: true },
+};
+
+const guid = (n: number): string => `${String(n).repeat(8)}-1111-4111-8111-111111111111`;
+
+const CONFIG = {
+  schemaVersion: 3,
+  id: '00000000-0000-4000-8000-0000000000cc',
+  version: 1,
+  resources: {
+    machines: { m1: { ip: '10.1.1.1', user: 'root', port: 22 } },
+    repositories: {
+      shop: {
+        grand: 'latest',
+        placement: { machine: 'm1' },
+        tags: {
+          latest: { repositoryGuid: guid(1) },
+          trial: { repositoryGuid: guid(2), grandGuid: guid(1) },
+          b: { repositoryGuid: guid(3), grandGuid: guid(1) },
+        },
+      },
+    },
+  },
+  encryption: { mode: 'plaintext' },
+  policy: GRAND_OK,
+} as RdcConfig;
+
+/** A turn whose user named every ref the tests call, so only the guard under test answers. */
+function turn(
+  turnId: string,
+  conversation = 'conv-1',
+  answers: string[] = []
+): AiConversationFacts {
+  return {
+    userTexts: ['restore shop from yesterday over the live one, and shop:trial'],
+    answers,
+    turnId,
+    requestIdOf: (toolCallId) => `${conversation}:${toolCallId}`,
+    now: () => 1_700_000_000_000,
+  };
+}
+
+function recorder() {
+  const runs: AiToolRun[] = [];
+  const run = (request: AiToolRun): Promise<DispatchOutcome> => {
+    runs.push(request);
+    return Promise.resolve({
+      result: { success: true, exitCode: 0, durationMs: 1 },
+      stdout: '',
+      stderr: '',
+    });
+  };
+  return { runs, run };
+}
+
+function contextOf(run: AiToolContext['run'], facts?: AiConversationFacts): AiToolContext {
+  // The person approves whatever is asked, as in the run that lost everything.
+  const gate: AiToolGate = { ...TEST_GATE, ...(facts ? { facts } : {}), takeGrant: () => true };
+  const agentGrant = { allowGrandRepos: ['shop', 'shop-restored'], allowClusterOps: false };
+  return { principal: OWNER, config: CONFIG, run, gate, agentGrant, redactor: createRedactor() };
+}
+
+function spec(name: string): McpToolEntry {
+  const entry = listProxyTools().find((e) => e.name === name);
+  if (!entry) throw new Error(`${name} is not an executor-served registry tool`);
+  return entry;
+}
+
+let calls = 0;
+const nextCall = () => ({ toolCallId: `call-${++calls}` });
+
+beforeEach(() => {
+  clearTurnLedgers();
+});
+
+const AT = '20261205T031500Z-c8ba5c8de72c3137';
+const restore = (ctx: AiToolContext, input: Record<string, unknown> = {}) =>
+  runAiTool(ctx, spec('backup_restore'), { 'artifact-ref': 'shop', at: AT, ...input }, nextCall());
+const remove = (ctx: AiToolContext, ref: string) =>
+  runAiTool(ctx, spec('repo_delete'), { ref }, nextCall());
+
+it('refuses to delete the original after a restore of it was tried, and says why', async () => {
+  const { runs, run } = recorder();
+  const ctx = contextOf(run, turn('1'));
+  expect(await restore(ctx)).toMatchObject({ status: 'refused', code: RESTORE_INPUT });
+  const answer = await remove(ctx, 'shop');
+  expect(answer).toMatchObject({ status: 'refused', code: DELETE_BEFORE_RESTORE });
+  expect((answer as { reason: string }).reason).toMatch(/restore .* impossible/);
+  expect(runs).toHaveLength(0);
+});
+
+it('says at the restore already that deleting the live one is no way', async () => {
+  const answer = await restore(contextOf(recorder().run, turn('1')));
+  expect((answer as { reason: string }).reason).toMatch(/cannot replace the live one/);
+});
+
+it('control: a delete with no restore in the turn, of a copy, or in the next turn runs', async () => {
+  const { runs, run } = recorder();
+  expect(await remove(contextOf(run, turn('1')), 'shop')).toMatchObject({ status: 'ok' });
+  await restore(contextOf(run, turn('2')));
+  expect(await remove(contextOf(run, turn('2')), 'shop:trial')).toMatchObject({ status: 'ok' });
+  // The user has written again, so the delete is what they ask for, not what the model came up with.
+  expect(await remove(contextOf(run, turn('3')), 'shop')).toMatchObject({ status: 'ok' });
+  expect(runs).toHaveLength(3);
+});
+
+it('control: once the copy beside it is restored, or only a file was, nothing is in the way', async () => {
+  const { run } = recorder();
+  const beside = { 'artifact-ref': 'shop@m1', machine: 'm1', as: 'shop-restored' };
+  const first = contextOf(run, turn('1'));
+  expect(await restore(first, beside)).toMatchObject({ status: 'ok' });
+  expect(await remove(first, 'shop')).toMatchObject({ status: 'ok' });
+  const second = contextOf(run, turn('2'));
+  await restore(second, { path: 'config.php' });
+  expect(await remove(second, 'shop')).toMatchObject({ status: 'ok' });
+});
