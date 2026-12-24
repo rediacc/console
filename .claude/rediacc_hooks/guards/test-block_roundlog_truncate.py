@@ -201,6 +201,17 @@ CASES = [
         "python3 - <<'EOF'\nimport json, subprocess\nd = json.loads(subprocess.check_output(['git', 'show', 'HEAD:scripts/ci-runner/gates.lock.json']))\nprint([e['id'] for e in d if e.get('names') == ['**'] or e.get('names') == '**'])\nEOF",
         False,
     ),
+    # #363f7089: a suffix or prefix test yields a bool as a comparison does (a read-only listing of glob entries was refused rc 2 on 2026-12-24); the glob call beside it stays refused.
+    (
+        "a double star asked for as a suffix beside a git show run",
+        "python3 - <<'EOF'\nimport json, subprocess\ndef g(r):\n    return json.loads(subprocess.check_output(['git', 'show', r + ':scripts/ci-runner/gates.lock.json']))\nb = g('HEAD')\nfor k in b:\n    r = k.get('paths', [])\n    if r:\n        print([t for t in r if t.endswith('**') or t.startswith(('**', '*'))][:14])\nEOF",
+        False,
+    ),
+    (
+        "a double star asked for as a suffix beside a glob call",
+        "python3 - <<'EOF'\nimport glob, subprocess\nsubprocess.run(['git', 'show', 'HEAD:x'])\nfor p in glob.glob('**', recursive=True):\n    if p.endswith('**'):\n        open(p, 'w').write('')\nEOF",
+        True,
+    ),
     (
         "a double star compared beside a shell-out that globs it",
         "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('echo x > agent/**', shell=True)\nEOF",

@@ -576,10 +576,12 @@ def _program_literals(code, family):
 
 
 _TEST_OPS = (ast.In, ast.NotIn, ast.Eq, ast.NotEq)
+# The str methods that answer yes or no about their first argument.
+_TEST_METHODS = frozenset(("startswith", "endswith"))
 
 
 def _compared_offsets(text):
-    """The offsets in `text` (a dedented python program, as `_program_literals` returns it) of the string constants that are an operand of a membership or equality comparison and nothing else (#d326d362)."""
+    """The offsets in `text` (a dedented python program, as `_program_literals` returns it) of the string constants that are an operand of a membership or equality comparison and nothing else (#d326d362), or the argument of a suffix or prefix test (`t.endswith('**')`), which yields a bool the same way (#363f7089)."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError):
@@ -587,8 +589,13 @@ def _compared_offsets(text):
     starts = [0, *(m.end() for m in re.finditer(r"\r\n|\r|\n", text))]
     found = set()
     for node in ast.walk(tree):
+        tested: tuple[ast.expr, ...] = ()
         if isinstance(node, ast.Compare) and all(isinstance(op, _TEST_OPS) for op in node.ops):
-            for operand in (node.left, *node.comparators):
+            tested = (node.left, *node.comparators)
+        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") in _TEST_METHODS:
+            tested = tuple(node.args[:1])
+        if tested:
+            for operand in tested:
                 # A constant held in a list, tuple or set that is itself an operand (`names == ['**']`, `x in ('*.md', 'a')`) is as much a test value as a bare one (#740cad3d).
                 members = (
                     operand.elts
