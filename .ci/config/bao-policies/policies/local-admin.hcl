@@ -81,6 +81,14 @@ path "enterprise/data/*" {
   capabilities = ["create", "read", "update", "delete"]
 }
 
+path "enterprise/data/_shared/*" {
+  capabilities = ["create", "read", "update"]
+}
+
 path "enterprise/metadata/*" {
   capabilities = ["read", "delete", "list"]
+}
+
+path "enterprise/metadata/_shared/*" {
+  capabilities = ["read", "list"]
 }

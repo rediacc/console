@@ -82,6 +82,7 @@ D3 HAS landed, and its cause is gone: the committed fixture key and the local we
 
 import contextlib
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -332,6 +333,8 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       comparison `compare` makes. Prints the STORE entry's name and MATCH/MISMATCH only.
       --create makes an absent STORE in its map entry's project (`release` for a new name) instead of refusing;
       then run scripts/ops/bws-map-refresh.py to record its id.
+      What Bitwarden took is then written to OpenBao too (`bao_env.second_store`); when OpenBao does not
+      take it the new value stays in Bitwarden, the exit code is 3 and stderr names the repair. `put` alike.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH [--project ID] [--update]
       Create the store entry NAME with the value held in the file PATH (mode
@@ -1358,6 +1361,8 @@ def _exec_verb(argv: list[str]) -> int:
     return 0  # pragma: no cover -- execvpe does not return
 
 
+# The exit code of a write Bitwarden took and OpenBao did not: the caller must not treat the new value as lost.
+SECOND_STORE_RC = 3
 # The value-carrying write, done by the account submodule's REST client so the value rides stdin rather than argv (store-from-env).
 WRITER_DIR_PARTS = ("private", "account")
 WRITER_SCRIPT_REL = os.path.join("scripts", "rotation", "bws-write.ts")
@@ -1549,7 +1554,17 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
     # compare_values names the LOCAL side; the entry written is the STORE side, so that is the name printed (the specs and the verdicts run in the same order).
     for (store, _local), (_l, verdict) in zip(specs, verdicts, strict=True):
         print("%s %s" % (store, verdict))
-    return 0 if all(v == MATCH for _l, v in verdicts) else 1
+    if not all(v == MATCH for _l, v in verdicts):
+        return 1
+    return _second_store({name: os.environ[local] for name, local in specs})
+
+
+def _second_store(values: dict[str, str]) -> int:
+    """Copy what Bitwarden just took to OpenBao: 0, or SECOND_STORE_RC when OpenBao did not take it. Bitwarden keeps the new value either way."""
+    # By name at the call: bao_env imports this module.
+    bao_env = importlib.import_module("rediacc_ci.core.bao_env")
+
+    return SECOND_STORE_RC if bao_env.second_store(values) else 0
 
 
 def _put_args(argv: list[str]) -> tuple[str, str, str, bool] | str:
@@ -1730,7 +1745,7 @@ def _put_verb(argv: list[str]) -> int:
             tag + "map refresh exited %d; run scripts/ops/bws-map-refresh.py" % rc, file=sys.stderr
         )
         return 1
-    return 0
+    return _second_store({name: value})
 
 
 def park_preflight(names: list[str], rows: list[dict]) -> list[str]:

@@ -15,9 +15,11 @@ import shlex
 import stat
 import time
 
+from rediacc_ci import paths
 from rediacc_ci.core import bws_env
 from rediacc_ci.tests import differential as diff
 
+REPO = paths.repo_root()
 VALUE = "SENTINEL-STORE-FROM-ENV-9d2b7e"
 ENTRY_ID = "c0ffee00-0000-4000-8000-000000000001"
 PROJECT = "c0ffee00-0000-4000-8000-0000000000aa"

@@ -40,6 +40,7 @@ from typing import NamedTuple
 from urllib.parse import quote
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import bws_env
 from rediacc_ci.ops import bench_ai_provider, bench_preflight, login_bench, totp
 from rediacc_ci.ops.login_bench import LoginError
 
@@ -567,7 +568,8 @@ def cookie_header(account: login_bench.Poster) -> str:
     return "; ".join("%s=%s" % kv for kv in cookies.items())
 
 
-def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture) -> None:
+def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture) -> bool:
+    """Store the code; True when Bitwarden took it and OpenBao did not (the child named the repair)."""
     entry = login_bench.store_name(CODE_ENV, region)
     child = login_bench._with_ci_path(_clean_env(env))
     child[CODE_NEW_ENV] = code
@@ -584,11 +586,14 @@ def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture)
     )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
+    if rc == bws_env.SECOND_STORE_RC:
+        return True
     if rc != 0:
         raise LoginError(
             "writing %s to Bitwarden failed (exit %d); the new store's code is lost, so the next "
             "provision creates the next agent org" % (login_bench._bws_entry(entry), rc)
         )
+    return False
 
 
 # ── verbs ────────────────────────────────────────────────────────────────
@@ -772,7 +777,7 @@ def provision(
             "setup can fail after creating it), and then the next provision skips the org and "
             "creates another" % (cut(org_id), rc)
         )
-    write_code(region, code, env, capture)
+    behind = write_code(region, code, env, capture)
     store_id = str(outcome.get("storeId") or "")
     write_state(
         region,
@@ -803,6 +808,9 @@ def provision(
         return 1
     ai = seed_ai(target, env, account=account, code=code, directory=directory)
     log.info("AI provider of the new store: %s" % ai)
+    if behind:
+        log.error("OpenBao does not hold the new code; run the repair named above")
+        return 1
     return 0
 
 

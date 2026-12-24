@@ -38,6 +38,7 @@ from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import bws_env
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.ops import login_bench, totp
 
@@ -610,7 +611,7 @@ def rotate(
         ],
         child,
     )
-    if rc != 0:
+    if rc not in (0, bws_env.SECOND_STORE_RC):
         raise RootLoginError(
             "the successor token was minted but writing %s to Bitwarden failed (exit %d); the old "
             "token stays valid for about an hour: rerun --rotate" % (_bws_entry(entry), rc)
@@ -618,6 +619,11 @@ def rotate(
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
     print("token rotated and stored as %s" % entry)
+    if rc != 0:
+        raise RootLoginError(
+            "the new token of %s is in Bitwarden and in use, but not in OpenBao: do not rotate again, run the repair named above"
+            % entry
+        )
 
 
 def _reexec_under_profile(argv: Sequence[str], run: Runner) -> int | None:

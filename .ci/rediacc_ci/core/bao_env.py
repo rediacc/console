@@ -37,6 +37,7 @@ from rediacc_ci import paths, proc
 from rediacc_ci.core import bws_env
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from types import ModuleType
 
 USAGE = __doc__.split("\n\n", 2)[1]
@@ -186,6 +187,18 @@ def default_kind(doc: dict, path: str) -> str:
         "no local token's policy reads %s (readers: %s); see `scopes` in %s"
         % (path, ", ".join(sorted(readers)) or "none", MAP_REL)
     )
+
+
+def write_kind(doc: dict, path: str) -> str:
+    """The token kind that may write `path`: the one whose policy the map's longest scope over it lets write, else the kind that reads it, so that the store itself answers the refusal."""
+    scopes = doc.get("scopes") or {}
+    prefix = max((p for p in scopes if path.startswith(p)), key=len, default="")
+    writers = (scopes.get(prefix) or {}).get("write") or []
+    tokens = doc.get("local_tokens") or {}
+    for kind in ("release", "admin"):
+        if str((tokens.get(kind) or {}).get("policy") or "") in writers:
+            return kind
+    return default_kind(doc, path)
 
 
 def read_value(doc: dict, token: str, path: str) -> str | None:
@@ -362,6 +375,60 @@ def _get_verb(argv: list[str]) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ the second store
+
+
+def repair_command(names: list[str]) -> str:
+    """The command that writes Bitwarden's value of `names` over OpenBao's."""
+    return "PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s" % " ".join(names)
+
+
+def redirected(environ: Mapping[str, str]) -> bool:
+    """Whether this process talks to another Bitwarden (a test's) but would still reach the live OpenBao: its values must not be copied there."""
+    other = any(environ.get(k) for k in ("BWS_SERVER_URL", "BWS_ENV_ROOT"))
+    return other and not environ.get("BAO_ADDR")
+
+
+def second_store(values: Mapping[str, str]) -> list[str]:
+    """Write each NAME's value, which Bitwarden has just taken, to its OpenBao path and read it back; the names OpenBao did not take. One line per name goes to stderr, never a value.
+
+    A name the map does not place is told and is no failure: there is no path to write to, and `bao_map --write` gives a new name one."""
+    if redirected(os.environ):
+        print(TAG + "not copied: Bitwarden is redirected and OpenBao is not", file=sys.stderr)
+        return []
+    failed: list[str] = []
+    try:
+        doc = load_map()
+    except RefusalError as exc:
+        print(TAG + str(exc), file=sys.stderr)
+        return sorted(values)
+    for name, value in values.items():
+        path = doc["secrets"].get(name)
+        if not path:
+            print(
+                TAG + "%s is not in %s, so only Bitwarden holds it" % (name, MAP_REL),
+                file=sys.stderr,
+            )
+            continue
+        try:
+            write_value(doc, read_token(write_kind(doc, path)), path, value)
+            took = read_value(doc, read_token(default_kind(doc, path)), path) == value
+            why = "MISMATCH after the write"
+        except RefusalError as exc:
+            took, why = False, str(exc).splitlines()[0]
+        print(TAG + "%s %s %s" % (name, path, "match" if took else why), file=sys.stderr)
+        if not took:
+            failed.append(name)
+    if failed:
+        print(
+            TAG
+            + "Bitwarden holds the new value of %s and OpenBao does not. The new value stays; repair OpenBao with:\n  %s"
+            % (", ".join(failed), repair_command(failed)),
+            file=sys.stderr,
+        )
+    return failed
+
+
 # ------------------------------------------------------------------ store-from-env
 
 
@@ -419,11 +486,12 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
     tokens: dict[str, str] = {}
     ok = True
     for name, path, value in writes:
-        k = kind or default_kind(doc, path)
-        if k not in tokens:
-            tokens[k] = read_token(k)
-        write_value(doc, tokens[k], path, value)
-        back = read_value(doc, tokens[k], path)
+        reader, writer = kind or default_kind(doc, path), kind or write_kind(doc, path)
+        for k in (reader, writer):
+            if k not in tokens:
+                tokens[k] = read_token(k)
+        write_value(doc, tokens[writer], path, value)
+        back = read_value(doc, tokens[reader], path)
         verdict = "match" if back == value else "MISMATCH"
         ok = ok and back == value
         print("%s %s %s" % (name, path, verdict))

@@ -118,6 +118,10 @@ def store(bearer: str, subscription: str, env: Mapping[str, str], capture: Captu
     )
     if out:
         print(out.rstrip("\n"))
+    if rc == bws_env.SECOND_STORE_RC:
+        raise LoginError(
+            "the token is stored in Bitwarden, but not in OpenBao: do not run provision again, run the repair named above"
+        )
     if rc != 0:
         raise LoginError(
             "writing the token to the secret store failed (exit %d); run provision again, which replaces the token"

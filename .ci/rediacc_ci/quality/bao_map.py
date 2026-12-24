@@ -173,9 +173,9 @@ SCOPES = {
         "delete": [LOCAL_ADMIN],
     },
     SHARED: {
-        "why": "Enterprise names every company shares (ENTERPRISE_ prefix): the release roles, `enterprise`, and the local release token (deploy-workers binds ENTERPRISE_LOOKUP_PEPPER).",
+        "why": "Enterprise names every company shares (ENTERPRISE_ prefix): the release roles, `enterprise`, and the local release token (deploy-workers binds ENTERPRISE_LOOKUP_PEPPER). The local admin token writes them, as it does under enterprise/.",
         "read": ["release", "release-stable", LOCAL_RELEASE],
-        "write": [],
+        "write": [LOCAL_ADMIN],
         "delete": [],
     },
     COMPANY: {

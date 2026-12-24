@@ -19,10 +19,22 @@ Each row is the class, the name, the OpenBao path and the reason (archive and bi
 
 Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`. A moved name moves in the live store too.
 
+## Two stores until Bitwarden retires
+
+Bitwarden and OpenBao hold the same values. The rotation tool (`./run.sh rotation`), `bws_env store-from-env` and `bws_env put` write Bitwarden first and OpenBao second, and read both back. When OpenBao does not take a value, the new one stays in Bitwarden, the run ends red and prints the repair:
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair <NAME>   # Bitwarden's value over OpenBao's
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync check           # every difference, by name
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync fill [--write]  # copy only what OpenBao lacks
+```
+
+Do not rotate again after such a run: the new credential is in use. Nothing runs `check` on a schedule, because no CI job holds a token for both stores, so run it by hand after a change made in the Bitwarden web vault. `bws_env park` renames in Bitwarden alone.
+
 ## Find a listed name without a value
 
 ```
 PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env missing
 ```
 
-It asks OpenBao for every mapped name and prints the ones it holds no value for, exit 1 when there are any. The map gate cannot see this, because it compares committed files alone. Copy a missing value from Bitwarden with `bws_env exec --profile <P> -- python3 -m rediacc_ci.core.bao_env store-from-env <NAME>`.
+It asks OpenBao for every mapped name and prints the ones it holds no value for, exit 1 when there are any. The map gate cannot see this, because it compares committed files alone. `bao_sync fill --write` copies the missing ones.
