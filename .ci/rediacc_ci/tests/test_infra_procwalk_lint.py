@@ -113,3 +113,10 @@ def test_a_failed_setup_is_an_error_and_never_a_clean_lint(monkeypatch, capsys):
     monkeypatch.setattr(lint, "fetch_linter", refuse)
     assert lint.main() == 2
     assert "::error::procwalk lint: no network" in capsys.readouterr().err
+
+
+def test_a_dead_connection_is_given_up_and_a_blip_is_tried_again():
+    limits = dict(zip(lint.CURL, lint.CURL[1:], strict=False))
+    assert limits["--connect-timeout"] == "10"
+    assert limits["--retry"] == "5"
+    assert "--retry-all-errors" in lint.CURL

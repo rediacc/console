@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.infra.procwalk_lint
 
-golangci-lint comes as the release archive of the version renet's `lint.sh` pins, checked against the release's own checksum file before it is unpacked. Python unpacks it, because the release's installer calls `unzip` on Windows and the Windows image carries none (run 51509993074). No environment variable is read; `curl` and `go` have to be on PATH.
+golangci-lint comes as the release archive of the version renet's `lint.sh` pins, checked against the release's own checksum file before it is unpacked. Python unpacks it, because the release's installer calls `unzip` on Windows and the Windows image carries none (run 51509993074). No environment variable is read; `curl` has to be on PATH, and `go`, which golangci-lint itself calls.
 """
 
 from __future__ import annotations
@@ -24,7 +24,17 @@ LINT_SH = f"{RENET}/.ci/scripts/quality/lint.sh"
 VERSION_RE = re.compile(r'^GOLANGCI_VERSION="([0-9]+\.[0-9]+\.[0-9]+)"$', re.MULTILINE)
 SYSTEMS = {"Windows": "windows", "Darwin": "darwin", "Linux": "linux"}
 MACHINES = {"amd64": "amd64", "x86_64": "amd64", "arm64": "arm64", "aarch64": "arm64"}
-CURL = ("curl", "-sSfL", "--retry", "5", "--retry-all-errors", "--retry-delay", "2")
+CURL = (
+    "curl",
+    "-sSfL",
+    "--connect-timeout",
+    "10",
+    "--retry",
+    "5",
+    "--retry-all-errors",
+    "--retry-delay",
+    "2",
+)
 RUN_ARGS = (
     "run",
     "--timeout=10m",
