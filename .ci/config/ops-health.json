@@ -3,7 +3,7 @@
     "The one generic ops-health config (agent/plans/PLAN-health-checks-local.md D-config). Thresholds and limits only: no IP and no target list; the one host alias is the `@<host>` part of the ops repo's `ref` in the `targets` block below.",
     "The off-box Worker (workers/ops-health) bundles this file at build time and the Python side (rediacc_ci.ops) reads it, so no threshold is written twice.",
     "Targets reach the Worker as the OPS_HEALTH_TARGETS secret at deploy time (rediacc_ci.ops.deploy_ops_health); per-service thresholds live in each repo's own health().",
-    "ingest.expected: the sources that must keep reporting once they have posted; a heartbeat older than its max_age_h is red (workers/ops-health/src/state.ts ingestView). cron-ent-<job>-<key> is an Enterprise company Worker on Cloudflare, named by the masked key of its opaque id; a self-hosted install posts nothing (operator ruling ASKED:2026-11-28T18:14Z). retire_h drops a stale source only a <prefix>* key covers, so a removed company stops alerting after a week.",
+    "ingest.expected: the sources that must keep reporting once they have posted; a heartbeat older than its max_age_h is red (workers/ops-health/src/state.ts ingestView). cron-ent-<job>-<key> is an Enterprise company Worker on Cloudflare, named by the masked key of its opaque id; a self-hosted install posts nothing (operator ruling ASKED:2026-11-28T18:14Z). cron-ent-ai-costs-<key> is the nightly check of what a company's AI calls cost: its `at` is the end of the last day really checked, not the time of the post, so 52 hours turn it red after two missed nights whether the check fails or the company stops posting. retire_h drops a source that posted nothing for that long and that only a <prefix>* key covers, so a removed company stops alerting after a week.",
     "targets: where the offbox check reads the ops repo's target file for the ops.targets.drift comparison (the same ref, config and path rediacc_ci.ops.deploy_ops_health is run with); OPS_HEALTH_TARGETS_REF, _PATH and _CONFIG override each. Config is eu-bench.",
     "alert_classes: the class of each probe id and ingest source (PLAN-account-api-health D-mail). An emergency transition (a customer-facing 5xx target or a release and CI presence source) mails at the first red pair from OPS_MAIL_FROM_EMERGENCY with an [EMERGENCY] subject; every id they do not cover is routine and waits for the daily digest at worker.digest.daily_hour_utc. Keys are an exact id or a <prefix>* pattern.",
     "github_mentions: empty by operator ruling 4 (2026-11-16, agent/plans/PLAN-retire-nightlies-and-mentions.md): nothing @mentions anyone and no reader remains."
@@ -59,6 +59,7 @@
       "cron-ent-hourly-*": 2,
       "cron-ent-daily-*": 26,
       "cron-ent-detect-*": 1,
+      "cron-ent-ai-costs-*": 52,
       "local-*": 24,
       "default": 24
     },
@@ -83,7 +84,8 @@
       "cron-bench-asia-detect",
       "cron-ent-hourly-*",
       "cron-ent-daily-*",
-      "cron-ent-detect-*"
+      "cron-ent-detect-*",
+      "cron-ent-ai-costs-*"
     ],
     "retire_h": 168
   },

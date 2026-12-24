@@ -156,7 +156,7 @@ export async function bearerOk(request: Request, expected: string | undefined): 
 }
 
 /** An Enterprise company's heartbeat source (private/account/src/services/cron-heartbeat.ts `heartbeatSource`): the job, then the company's masked key, the first 8 hex digits of sha256 of its opaque id. Only the jobs an `ingest.expected` pattern row covers: the Worker's catch-all job `all` is not one, so a company token never stores a source that cannot alert (review 83a037f7.1). */
-const COMPANY_SOURCE_RE = /^cron-ent-(?:hourly|daily|detect)-([0-9a-f]{8})$/;
+const COMPANY_SOURCE_RE = /^cron-ent-(?:hourly|daily|detect|ai-costs)-([0-9a-f]{8})$/;
 const COMPANY_TOKEN_LABEL = 'company-ingest:';
 
 /**

@@ -308,17 +308,17 @@ export class OpsStateCore {
     });
   }
 
-  /** Drops each record that only a `<prefix>*` key of `ingest.expected` covers and that has been silent for `ingest.retire_h`: a removed company's heartbeat stops alerting after that window. Answers whether anything was dropped. */
+  /** Drops each record that only a `<prefix>*` key of `ingest.expected` covers and that has posted nothing for `ingest.retire_h` (by `received_at`, since a source may post an `at` that lies back, as `cron-ent-ai-costs-*` does while its check fails): a removed company's heartbeat stops alerting after that window. Answers whether anything was dropped. */
   private retire(ingest: IngestDoc, now: number): boolean {
     const hours = this.config.ingest.retire_h;
     if (hours === undefined) return false;
     let dropped = false;
     for (const [source, record] of Object.entries(ingest)) {
-      const at = Date.parse(record.at);
+      const posted = Date.parse(record.received_at);
       if (
         ingestExpected(source, this.config) === 'pattern' &&
-        !Number.isNaN(at) &&
-        now - at > hours * HOUR_MS
+        !Number.isNaN(posted) &&
+        now - posted > hours * HOUR_MS
       ) {
         delete ingest[source];
         dropped = true;

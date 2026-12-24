@@ -99,7 +99,7 @@ describe('ingestExpected', () => {
       expect(ingestExpected(source)).toBe('exact');
       expect(Object.hasOwn(CONFIG.ingest.max_age_h, source)).toBe(true);
     }
-    for (const job of ['hourly', 'daily', 'detect']) {
+    for (const job of ['hourly', 'daily', 'detect', 'ai-costs']) {
       expect(ingestExpected(`cron-ent-${job}-${KEY}`)).toBe('pattern');
     }
     expect(ingestExpected('local-machines')).toBeNull();
@@ -173,6 +173,58 @@ describe('a stopped cron goes red (expected sources)', () => {
   });
 });
 
+describe('the nightly AI cost check of a company', () => {
+  const SOURCE = `cron-ent-ai-costs-${KEY}`;
+  /** 03:00 of the night after the last checked day, whose end is the `at` of every later report. */
+  const NIGHT = Date.parse('2026-12-24T03:00:00.000Z');
+  const DAY_END = Date.parse('2026-12-24T00:00:00.000Z');
+  const DAY = 24 * HOUR;
+  const row = async (env: Env, at: number) =>
+    (await view(env, at)).ingest.find((r) => r.source === SOURCE);
+
+  it.each([
+    ['the check fails, and each night says so', true],
+    ['the company stops reporting', false],
+  ])('turns red after two missed nights when %s, and mails that morning', async (_name, posts) => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: TARGETS });
+    const mails: Mail[] = [];
+    await post(env, beat(SOURCE, DAY_END), NIGHT, KEY_TOKEN);
+    const miss = async (night: number) => {
+      if (posts) await post(env, beat(SOURCE, DAY_END, 'unknown'), night, KEY_TOKEN);
+      await cron(env, mails, night + 3 * HOUR);
+    };
+    await miss(NIGHT + DAY);
+    expect(mails).toHaveLength(0);
+    expect((await row(env, NIGHT + DAY + 20 * HOUR))?.state).toBe(posts ? 'unknown' : 'green');
+    await miss(NIGHT + 2 * DAY);
+    expect((await row(env, NIGHT + 2 * DAY + 3 * HOUR))?.state).toBe('red');
+    expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain(SOURCE);
+  });
+
+  it('stays red for as long as a failing check reports, and retires once nobody does', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: TARGETS });
+    const mails: Mail[] = [];
+    let night = NIGHT;
+    for (; night <= NIGHT + 12 * DAY; night += DAY) {
+      await post(env, beat(SOURCE, DAY_END, 'unknown'), night, KEY_TOKEN);
+      await cron(env, mails, night + 20 * HOUR);
+    }
+    // Far past retire_h by its own `at`, but heard of last night.
+    expect((await row(env, night))?.state).toBe('red');
+    await cron(env, mails, night + 8 * DAY);
+    expect(await row(env, night + 8 * DAY)).toBeUndefined();
+  });
+
+  it('is green again with the next checked day', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: TARGETS });
+    await post(env, beat(SOURCE, DAY_END), NIGHT, KEY_TOKEN);
+    expect((await row(env, NIGHT + 3 * DAY))?.state).toBe('red');
+    await post(env, beat(SOURCE, DAY_END + 3 * DAY), NIGHT + 3 * DAY, KEY_TOKEN);
+    expect((await row(env, NIGHT + 3 * DAY + HOUR))?.state).toBe('green');
+  });
+});
+
 describe('per-company ingest tokens', () => {
   it('derives the pinned vector', async () => {
     expect(await companyIngestToken('ingest-token', KEY)).toBe(KEY_TOKEN);
@@ -180,7 +232,7 @@ describe('per-company ingest tokens', () => {
 
   it('a company token posts its own sources, and nothing else', async () => {
     const { env } = harness();
-    for (const job of ['hourly', 'daily', 'detect']) {
+    for (const job of ['hourly', 'daily', 'detect', 'ai-costs']) {
       expect(await post(env, beat(`cron-ent-${job}-${KEY}`, T0), T0, KEY_TOKEN)).toBe(200);
     }
     expect(await post(env, beat(`cron-ent-hourly-${OTHER}`, T0), T0, KEY_TOKEN)).toBe(401);
