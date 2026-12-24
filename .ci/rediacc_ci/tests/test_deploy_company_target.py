@@ -1116,6 +1116,31 @@ def test_a_rollback_goes_on_over_a_config_whose_ai_variables_alone_are_old(lroot
     assert "main is" in capsys.readouterr().err
 
 
+@pytest.mark.usefixtures("proxy_fakes")
+@pytest.mark.parametrize(
+    "how", [("--rollback", PROXY_LIVE), ("--version", VERSION, "--as-rollback")]
+)
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ('AI_COMPANY_ID = "c0000000000000bad"', "AI_COMPANY_ID"),
+        ('AI_COMPANY_ID = "shared"', "AI_COMPANY_ID"),
+        ('AI_COMPANY_ID = ""', "AI_COMPANY_ID"),
+        ('AI_GATEWAY_ID = "rediacc-nowhere"', "AI_GATEWAY_ID"),
+        ('AI_GATEWAY_ID = "rediacc-bench"', "AI_GATEWAY_ID"),
+    ],
+)
+def test_a_rollback_never_puts_back_somebody_elses_ai_account(lroot, capsys, how, line, name):
+    """A missing variable is an old config; another value would book the calls on another company or gateway."""
+    _old_proxy_config(lroot, lambda text: text.replace("[vars]\n", "[vars]\n%s\n" % line, 1))
+    assert dp.main([*lflags(lroot, "proxy"), *how]) == 1
+    err = capsys.readouterr().err
+    assert "refused: vars.%s is " % name in err
+    assert "ROLLBACK GOES ON" not in err
+    assert "./run.sh enterprise reapply %s --deploy" % LABEL_ID in err
+    assert LABEL not in err
+
+
 def test_as_rollback_is_for_a_company_alone(capsys):
     assert dp.main(["--target", "stable", "--region", "eu", "--as-rollback"]) == 1
     assert "--as-rollback is refused without --company" in capsys.readouterr().err

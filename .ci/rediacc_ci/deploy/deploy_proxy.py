@@ -1139,8 +1139,8 @@ def closing_lines(
 # ---- main -------------------------------------------------------------------
 
 
-# How the reasons about a config's AI variables begin, the only ones a rollback goes on with (`select_company`).
-AI_VAR_REASON = "vars.AI_"
+# The one kind of reason a rollback goes on with (`select_company`): a config from before an AI variable existed lacks it. A Worker without one refuses AI calls or sends them unlimited; one with ANOTHER value sends them on the account of somebody else, so that is refused like any other wrong config.
+MISSING_AI_VAR = re.compile(r"vars\.AI_[A-Z_]+ is None,")
 
 
 def company_refusals(text: str, company: console_executor.CompanyTarget) -> list[str]:
@@ -1195,7 +1195,7 @@ def select_company(
 ) -> tuple[proxy_configs.Target, str]:
     """`select` for a company: its own proxy config, read from the path the caller named, refused before anything else runs.
 
-    `spec` is the company generator's own `Target`; without it the structural `company_refusals` apply. `putting_back` (a rollback) goes on, with a warning, when AI variables are all that is wrong: a company held on a broken release is worse off than one whose AI waits for a new config."""
+    `spec` is the company generator's own `Target`; without it the structural `company_refusals` apply. `putting_back` (a rollback) goes on, with a warning, when all that is wrong is that AI variables are missing: a company held on a broken release is worse off than one whose AI waits for a new config. A company id or a gateway that names another one is refused all the same."""
     if company.proxy_config is None:
         raise RefusedError("--company needs --proxy-config")
     try:
@@ -1223,7 +1223,7 @@ def select_company(
             generated=True,
             own_tokens=frozenset({company.region}),
         )
-    if putting_back and reasons and all(r.startswith(AI_VAR_REASON) for r in reasons):
+    if putting_back and reasons and all(MISSING_AI_VAR.match(r) for r in reasons):
         for reason in reasons:
             log.warn(
                 "ROLLBACK GOES ON WITH AN OLD CONFIG of company %s: %s"
@@ -1234,7 +1234,11 @@ def select_company(
             % reapply_command(company.company_id, bench=company.bench)
         )
     elif reasons:
-        raise RefusedError(*("--company %s refused: %s" % (company.company_id, r) for r in reasons))
+        lines = ["--company %s refused: %s" % (company.company_id, r) for r in reasons]
+        if any(r.startswith("vars.AI_") for r in reasons):
+            again = reapply_command(company.company_id, bench=company.bench)
+            lines.append("generate its config again: %s" % again)
+        raise RefusedError(*lines)
     return spec, text
 
 
