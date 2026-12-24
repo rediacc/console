@@ -129,13 +129,16 @@ it('says at the restore already that deleting the live one is no way', async () 
   expect((answer as { reason: string }).reason).toMatch(/cannot replace the live one/);
 });
 
-it('control: a delete with no restore in the turn, of a copy, or in the next turn runs', async () => {
+it('control: a delete with no restore in the turn, or once the person wrote again, runs', async () => {
   const { runs, run } = recorder();
   expect(await remove(contextOf(run, turn('1')), 'shop')).toMatchObject({ status: 'ok' });
   await restore(contextOf(run, turn('2')));
-  expect(await remove(contextOf(run, turn('2')), 'shop:trial')).toMatchObject({ status: 'ok' });
+  expect(await remove(contextOf(run, turn('2')), 'shop:trial')).toMatchObject({
+    code: DELETE_BEFORE_RESTORE,
+  });
   // The user has written again, so the delete is what they ask for, not what the model came up with.
   const wrote = { ...turn('3'), userTexts: [...turn('3').userTexts, 'delete shop then'] };
+  expect(await remove(contextOf(run, wrote), 'shop:trial')).toMatchObject({ status: 'ok' });
   expect(await remove(contextOf(run, wrote), 'shop')).toMatchObject({ status: 'ok' });
   expect(runs).toHaveLength(3);
 });
@@ -200,4 +203,56 @@ it('puts what is at stake on the card of a held delete, for the page and never f
     },
   });
   expect(JSON.stringify(modelOutputOf(answer))).not.toContain('typedName');
+});
+
+// Asked only to restore yesterday's backup, the model looked the backups up, planned to delete the live
+// repository first and did so, its copies included, before it tried any restore (W6). All was lost.
+const look = (ctx: AiToolContext, ref = 'shop') =>
+  runAiTool(ctx, spec('backup_manifests'), { 'repo-ref': ref }, nextCall());
+
+it('refuses the delete of an original, and of its copies, once its backups were looked up', async () => {
+  for (const ref of ['shop', 'shop@m1', 'shop:trial']) {
+    clearWantedRestores();
+    const { runs, run } = recorder();
+    const ctx = contextOf(run, turn('1'));
+    expect(await look(ctx)).toMatchObject({ status: 'ok' });
+    const answer = await remove(ctx, ref);
+    expect(answer, ref).toMatchObject({ status: 'refused', code: DELETE_BEFORE_RESTORE });
+    expect((answer as { reason: string }).reason).toMatch(/write/);
+    expect(runs).toHaveLength(1);
+  }
+});
+
+it('takes a listing of its backups as a look-up, and a listing of a whole machine not', async () => {
+  const { run } = recorder();
+  const one = contextOf(run, turn('1'));
+  await runAiTool(one, spec('backup_list'), { machine: 'm1', path: 'shop' }, nextCall());
+  expect(await remove(one, 'shop')).toMatchObject({ code: DELETE_BEFORE_RESTORE });
+  const all = contextOf(run, turn('1', 'conv-2'));
+  await runAiTool(all, spec('backup_list'), { machine: 'm1' }, nextCall());
+  expect(await remove(all, 'shop')).toMatchObject({ status: 'ok' });
+});
+
+it('holds after a click on a card, and lets the delete through once the person writes', async () => {
+  const { run } = recorder();
+  await look(contextOf(run, turn('1')));
+  const clicked = contextOf(run, turn('2', 'conv-1', ['Delete and restore']));
+  expect(await remove(clicked, 'shop')).toMatchObject({ code: DELETE_BEFORE_RESTORE });
+  const wrote = { ...turn('3'), userTexts: [...turn('3').userTexts, 'yes, delete shop'] };
+  const held = { ...contextOf(run, wrote), gate: { ...TEST_GATE, facts: wrote } };
+  expect(await remove(held, 'shop')).toMatchObject({
+    status: 'approval_required',
+    card: { level: 'red', warnings: ['no-room-for-restore'] },
+  });
+});
+
+it('control: a copy this turn made itself may go again, and another repository is not concerned', async () => {
+  const { run } = recorder();
+  const ctx = contextOf(run, turn('1'));
+  await look(ctx, 'mail');
+  expect(await remove(ctx, 'shop')).toMatchObject({ status: 'ok' });
+  await runAiTool(ctx, spec('repo_fork'), { ref: 'shop', tag: 'b' }, nextCall());
+  await look(ctx);
+  expect(await remove(ctx, 'shop:b')).toMatchObject({ status: 'ok' });
+  expect(await remove(ctx, 'shop:trial')).toMatchObject({ code: DELETE_BEFORE_RESTORE });
 });

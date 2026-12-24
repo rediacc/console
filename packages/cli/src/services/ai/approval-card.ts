@@ -135,7 +135,9 @@ type Warnings = NonNullable<AiApprovalCard['warnings']>;
 function warningsOf(input: ApprovalCardInput, loss: AiApprovalCard['loss']): Warnings {
   if (loss === 'forgotten') return ['keeps-running'];
   const { repo } = input.target;
-  const wanted = repo !== undefined && input.restoring?.has(familyOf(repo.name)) === true;
+  // Only an original keeps its name after a delete.
+  const original = repo !== undefined && repo.state !== 'fork';
+  const wanted = original && input.restoring?.has(familyOf(repo.name)) === true;
   return loss === 'deleted' && wanted ? ['no-room-for-restore'] : [];
 }
 

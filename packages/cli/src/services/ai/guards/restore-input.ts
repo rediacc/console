@@ -11,6 +11,7 @@ import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
+import { normalisedRef, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardStop } from './pipeline.js';
 
 /** The code of a restore whose input has to change before it can run; nothing ran. */
@@ -176,7 +177,7 @@ function restoredFamily({
   return parsed(withoutSnapshot(given))?.name;
 }
 
-/** The restores a conversation asked for that have not run, and how many texts the person had written. */
+/** The backups a conversation wants that were not restored, and how many texts the person had written. */
 interface Wanted {
   readonly families: Set<string>;
   texts: number;
@@ -195,7 +196,7 @@ function talkOf({ principal, facts }: Talk): string | null {
   return [principal.orgId, principal.userId, facts.requestIdOf('')].join('\u0000');
 }
 
-/** The families whose restore this conversation asked for and has not got yet; a refused call counts. */
+/** The families whose backup this conversation wants and has not got back yet ({@link noteRestoreWish}). */
 export function wantedRestores(talk: Talk): ReadonlySet<string> {
   const key = talkOf(talk);
   return (key === null ? undefined : wanted.get(key)?.families) ?? new Set<string>();
@@ -227,23 +228,62 @@ function isWantedStill(call: GuardCall, family: string): boolean {
   return entry?.families.has(family) === true && entry.texts === call.facts.userTexts.length;
 }
 
+/** The reads that look for the backups of one repository, and the field that names it. */
+const LOOKUPS: Readonly<Record<string, readonly string[]>> = {
+  'backup browse': ['repo-ref'],
+  'backup list': ['artifact-ref', 'path'],
+  'backup manifests': ['repo-ref'],
+};
+
+/** The family whose backups a call looks for; undefined for any other call and for a listing of a whole machine. */
+function lookedUpFamily({
+  entry,
+  command,
+  config,
+}: Pick<GuardCall, 'entry' | 'command' | 'config'>): string | undefined {
+  const given = (LOOKUPS[entry.pathKey] ?? [])
+    .map((field) => text(command.positionals[field]) ?? text(command.params[field]))
+    .find((value) => value !== undefined);
+  const family = given === undefined ? undefined : parsed(withoutSnapshot(given))?.name;
+  return family !== undefined && namesOf(config).exists(family) ? family : undefined;
+}
+
 /**
- * The refusal of a delete of an original that a restore is wanted for. A delete keeps the config entry of an
- * original, so its name stays taken and a restore over it is refused all the same: only the data since the
- * backup is lost. It holds until the restore ran or the person writes again. A click on a card is no new
- * word: the card may be the model's own idea of a delete.
+ * Notes the repository a call wants a backup of: a restore of it, tried or refused, or a look at its backups.
+ * Asked to restore, a model looked the backups up and then deleted the live repository and its copies before
+ * it tried any restore (W6). No word of the person is read, so it works in every language.
+ */
+export function noteRestoreWish(call: GuardCall): void {
+  const family = restoredFamily(call) ?? lookedUpFamily(call);
+  if (family !== undefined) noteWanted(call, family);
+}
+
+/** Said to a model whose delete is stopped: how the backup comes back, and how a delete the person wants goes on. */
+const RESTORE_BESIDE =
+  'To bring a backup back, restore it beside the live one with a new name in `as`: nothing has to be deleted for that. If the user did order the delete, ask them to write that they want it; a click on a card is not enough.';
+
+/**
+ * The refusal of a delete of a repository whose backup is wanted ({@link noteRestoreWish}), its copies
+ * included. A delete keeps the config entry of an original, so its name stays taken and a restore over it is
+ * refused all the same: only the data since the backup is lost. It holds until the restore ran or the person
+ * writes again. A click on a card is no new word: the card may be the model's own idea of a delete. A copy
+ * this turn made itself may go again.
  */
 export function deleteBeforeRestoreStop(call: GuardCall): GuardStop | null {
-  const family = restoredFamily(call);
-  if (family !== undefined) noteWanted(call, family);
   if (call.entry.pathKey !== 'repo delete') return null;
   const { repo } = call.target;
-  const name = repo === undefined ? undefined : parsed(repo.name)?.name;
-  if (name === undefined || repo?.state === 'fork' || !isWantedStill(call, name)) return null;
+  const ref = repo === undefined ? null : normalisedRef(repo.name);
+  const family = ref?.split(':')[0];
+  if (ref === null || family === undefined || !isWantedStill(call, family)) return null;
+  const isCopy = repo?.state === 'fork';
+  if (isCopy && turnLedgerOf(call)?.created.has(ref)) return null;
+  const lost = isCopy
+    ? `a restore of ${family} does not need its copies gone, and a deleted copy does not come back.`
+    : 'a delete does not free its name, so no backup could be restored over it either, and everything since that backup would be lost.';
   return {
     verdict: 'refused',
     code: DELETE_BEFORE_RESTORE,
-    reason: `${name} was not deleted: a delete does not free its name, so the backup could not be restored over it either, and everything since that backup would be lost. Restore the backup beside it with a new name in \`as\`, or tell the user that the chat cannot replace the live one.`,
+    reason: `${ref} was not deleted: ${lost} ${RESTORE_BESIDE}`,
   };
 }
 

@@ -128,6 +128,8 @@ describe('what the person should know', () => {
     const wanted = card('repo delete', repo('grand'), { restoring });
     expect(wanted.warnings).toEqual(['no-room-for-restore']);
     expect(card('repo delete', repo('grand')).warnings).toBeUndefined();
+    // The name of a copy is free once it is deleted.
+    expect(card('repo delete', repo('fork'), { restoring }).warnings).toBeUndefined();
     expect(card('repo up', repo('grand'), { restoring }).warnings).toBeUndefined();
   });
 
