@@ -4,7 +4,7 @@
 
 THIS ONE COSTS REAL RESOURCES, so it says so before it does anything and refuses to start when the machines are not already there. It never provisions them: bringing up VMs is minutes of the operator's hardware.
 
-LEGS, one licensing claim each. a: a DATASTORE FORK RE-METERS (the fork's datastoreId is re-minted, so the repo inside reads `missing`, a reissue claims a fresh slot, and the parent's licence is untouched). b: a PLAIN MIGRATION DOES NOT (`datastore attach --to` carries the descriptor, and so the identity, along; `repo migrate` moves the repo out of its datastore and legitimately re-meters). c: RENEWAL FROM A CREDENTIAL-LESS MACHINE (the installed blob carries its own renewalUrl and its signature is the credential). d: RENEWAL REFUSAL ON A LAPSED SUBSCRIPTION, with the code surfaced. e: THE NEW MACHINES AT ONCE (past the number the plan allows a further new machine is refused and nothing is recorded, every renewal succeeds, and giving a new machine back frees its place at once). f: THE DTO BOUNDARY (chainHash, and on a delegated deployment delegationCert, survive the HTTP response, with a planted-strip control). g, h and i: a machine that loses power, the released version 4.0.1, and a restart past day 30 without a server (`license_machines`).
+LEGS, one licensing claim each. a: a DATASTORE FORK NEEDS ITS OWN LICENCE AND COUNTS NOTHING (the fork's datastoreId is re-minted, so the repo inside reads `missing` and is issued its own licence, the parent's is untouched; the setups count one per app and machine a month, and the copy is the same app on the same machine). b: a PLAIN MIGRATION KEEPS THE LICENCE (`datastore attach --to` carries the descriptor, and so the identity, along; `repo migrate` moves the repo out of its datastore, and there a new licence is right). c: RENEWAL FROM A CREDENTIAL-LESS MACHINE (the installed blob carries its own renewalUrl and its signature is the credential). d: RENEWAL REFUSAL ON A LAPSED SUBSCRIPTION, with the code surfaced. e: THE NEW MACHINES AT ONCE (past the number the plan allows a further new machine is refused and nothing is recorded, every renewal succeeds, and giving a new machine back frees its place at once). f: THE DTO BOUNDARY (chainHash, and on a delegated deployment delegationCert, survive the HTTP response, with a planted-strip control). g, h and i: a machine that loses power, the released version 4.0.1, and a restart past day 30 without a server (`license_machines`).
 
 COST. Legs b through e need the basic cluster (b needs the second worker, so the cluster is `ops up` without the Ceph trio at least); leg a needs Ceph (the full cluster); leg f needs no machine. The preflight reports which legs the machines present can support and refuses the rest by name.
 
@@ -152,52 +152,129 @@ PRECLEAN_QUIET = "is not registered on this machine"
 """The one renet error the pre-clean expects: the datastore is not on this machine (a fresh VM, or a previous run that cleaned up after itself). Every other failure is reported."""
 
 
+_REPORT = (
+    "fail=0\n"
+    "report() {\n"
+    '    printf \'%(who)s FAILED: %%s (rc=%%s)\\n\' "$1" "$2" >&2\n'
+    "    printf '%%s\\n' \"$3\" | grep -v '^[[:space:]]*$' | tail -n 3 | sed 's/^/    /' >&2\n"
+    "    fail=1\n"
+    "}\n"
+    "step() {\n"
+    '    out=$("$@" 2>&1) && return 0\n'
+    "    rc=$?\n"
+    "    case \"$out\" in *'%(quiet)s'*) return 0 ;; esac\n"
+    '    report "$*" "$rc" "$out"\n'
+    "}\n"
+)
+_WIPE_LICENCES = (
+    "step sudo rm -rf /var/lib/rediacc/license/repos \\\n"
+    "    /var/lib/rediacc/license/datastores \\\n"
+    "    /var/lib/rediacc/license/failed \\\n"
+    "    /var/lib/rediacc/license/renew-state.json \\\n"
+    "    /var/lib/rediacc/license/chain-state.json\n"
+)
+# The fork before its parent. `delete_apps` is what a caller does to the parent's repositories before it is detached.
+_REMOVE_DATASTORES = (
+    "errf=$(mktemp)\n"
+    "trap 'rm -f \"$errf\"' EXIT\n"
+    'list=$(sudo %(renet)s datastore list --json 2>"$errf") || { report \'datastore list --json\' "$?" "$(cat "$errf")"; exit 1; }\n'
+    "for ds in %(ds)s:%(tag)s %(ds)s; do\n"
+    "    row=$(printf '%%s' \"$list\" | python3 -c \"import json,sys; d=next((d for d in json.load(sys.stdin) if d.get('name')=='$ds'),None); print('' if d is None else d.get('state','?')+' '+d.get('mountPath',''))\" 2>&1) || { report \"read $ds from the datastore list\" \"$?\" \"$row\"; continue; }\n"
+    '    [ -n "$row" ] || continue\n'
+    '    read -r state mount <<< "$row"\n'
+    '    if [ "$state" = attached ]; then\n'
+    '        listing=$(sudo %(renet)s repository list --datastore "$mount" --json 2>"$errf") || { report "repository list --datastore $mount" "$?" "$(cat "$errf")"; listing=\'[]\'; }\n'
+    "        repos=$(printf '%%s' \"$listing\" | python3 -c \"import json,sys; [print(r['name'], r.get('network_id',0)) for r in json.load(sys.stdin) if r.get('mounted')]\" 2>&1) || { report \"read the mounted repos in $mount\" \"$?\" \"$repos\"; repos=''; }\n"
+    "        while read -r guid nid; do\n"
+    '            [ -n "$guid" ] || continue\n'
+    '            step sudo %(renet)s repository unmount --name "$guid" --network-id "$nid" --datastore "$mount" --stop-docker --force\n'
+    '        done <<< "$repos"\n'
+    "    fi\n"
+    '    if [ "$ds" != "${ds%%:*}" ]; then\n'
+    '        step sudo %(renet)s datastore detach --name "$ds" --discard\n'
+    "        continue\n"
+    "    fi\n"
+    "%(delete_apps)s"
+    '    [ "$state" = attached ] && step sudo %(renet)s datastore detach --name "$ds"\n'
+    '    step sudo %(renet)s datastore delete --name "$ds"\n'
+    "done\n"
+)
+_DELETE_APPS = (
+    '    if [ "$state" = attached ]; then\n'
+    "        apps=$(printf '%%s' \"$listing\" | python3 -c \"import json,sys; [print(r['name'], r.get('network_id',0)) for r in json.load(sys.stdin) if not r['name'].startswith('.')]\" 2>&1) || { report \"read the repos in $mount\" \"$?\" \"$apps\"; apps=''; }\n"
+    "        while read -r guid nid; do\n"
+    '            [ -n "$guid" ] || continue\n'
+    '            step sudo %(renet)s repository delete --name "$guid" --network-id "$nid" --datastore "$mount" --force --stop-docker\n'
+    '        done <<< "$apps"\n'
+    "    fi\n"
+)
+# `renet datastore delete` leaves the boot unit `datastore create` made for a Ceph datastore (private/renet/pkg/datastore/backend_ceph.go). Whatever still names the datastore after that is said and fails the script.
+_SAY_WHAT_IS_LEFT = (
+    'unit="$units/rediacc-ceph-mnt-rediacc-ds-%(ds)s.service"\n'
+    'if [ -e "$unit" ]; then\n'
+    '    step sudo systemctl disable "${unit##*/}"\n'
+    '    step sudo rm -f "$unit"\n'
+    "    step sudo systemctl daemon-reload\n"
+    "fi\n"
+    "for scope in %(scopes)s; do\n"
+    '    for dir in "$licences/datastores/$scope/repos" "$licences/datastores/$scope"; do\n'
+    '        sudo test ! -d "$dir" || step sudo rmdir "$dir"\n'
+    "    done\n"
+    "done\n"
+    'left=$(sudo %(renet)s datastore list --json 2>"$errf") || report \'datastore list --json\' "$?" "$(cat "$errf")"\n'
+    'case "$left" in *\'"%(ds)s"\'* | *\'"%(ds)s:\'*) report "a datastore of the drill is still registered" 1 "$left" ;; esac\n'
+    'left=$(sudo grep -lsE "/mnt/rediacc-ds/%(ds)s([-/ ]|$)" "$units"/rediacc-*.service)\n'
+    '[ -z "$left" ] || report "a unit still names the datastore" 1 "$left"\n'
+)
+
+
 def preclean_script(renet: str) -> str:
     """The machine-side pre-clean of leg a. The installed licence store is machine-local and SURVIVES every datastore this drill deletes, so a machine that has run the drill before holds blobs for repos and datastores that no longer exist; legs c-e are only deterministic on a machine whose licences all belong to THIS run. Mounted repos inside a drill datastore are unmounted first (a datastore with a mounted repo refuses to detach), the fork is discarded with `detach --discard` before the parent, and the parent is detached (when attached) and deleted.
 
     SILENT ONLY ON THE EXPECTED. Every step used to end in `>/dev/null 2>&1`, so after a VM crash left drill-ds registered but held detached, the parent's delete failed for a reason nobody saw and the NEXT step, `datastore create`, failed with "already exists". Now a step that fails with anything but `PRECLEAN_QUIET` prints `PRECLEAN FAILED: <command> (rc=N)` and the tail of its output on stderr, and the script exits 1; the caller reports it before the create it would otherwise break."""
+    return (_REPORT + _WIPE_LICENCES + _REMOVE_DATASTORES + "exit $fail\n") % {
+        "ds": DATASTORE_NAME,
+        "tag": FORK_TAG,
+        "renet": renet,
+        "quiet": PRECLEAN_QUIET,
+        "who": "PRECLEAN",
+        "delete_apps": "",
+    }
+
+
+def cleanup_script(
+    renet: str,
+    guid: str,
+    scopes: list[str],
+    units: str = "/etc/systemd/system",
+    licences: str = lib.LICENSE_ROOT,
+) -> str:
+    """What removes on one machine everything legs a and b made: the fork, the app in the datastore with its container unit, the datastore with its image, the boot unit, and this app's licences (`guid`, in the datastore identities `scopes`). Other apps' licences stay. A step that fails is reported like the pre-clean's, and so is anything still there at the end."""
+    bad = [v for v in [guid, *scopes] if v and not lib.is_repo_guid(v)]
+    if bad:
+        raise ValueError("not an id: %s" % ", ".join(repr(v) for v in bad))
+    values = {
+        "ds": DATASTORE_NAME,
+        "tag": FORK_TAG,
+        "renet": renet,
+        "quiet": PRECLEAN_QUIET,
+        "who": "CLEANUP",
+        "scopes": " ".join(v for v in scopes if v),
+    }
+    purge = ""
+    if guid:
+        # In a shell of its own: the shared script ends with `exit`.
+        purge = "purged=$(\n%s) || report 'purge the licences of %s' 1 \"$purged\"\n" % (
+            lib.purge_license_state_script([guid], renet),
+            guid,
+        )
     return (
-        "fail=0\n"
-        "report() {\n"
-        '    printf \'PRECLEAN FAILED: %%s (rc=%%s)\\n\' "$1" "$2" >&2\n'
-        "    printf '%%s\\n' \"$3\" | grep -v '^[[:space:]]*$' | tail -n 3 | sed 's/^/    /' >&2\n"
-        "    fail=1\n"
-        "}\n"
-        "step() {\n"
-        '    out=$("$@" 2>&1) && return 0\n'
-        "    rc=$?\n"
-        "    case \"$out\" in *'%(quiet)s'*) return 0 ;; esac\n"
-        '    report "$*" "$rc" "$out"\n'
-        "}\n"
-        "step sudo rm -rf /var/lib/rediacc/license/repos \\\n"
-        "    /var/lib/rediacc/license/datastores \\\n"
-        "    /var/lib/rediacc/license/failed \\\n"
-        "    /var/lib/rediacc/license/renew-state.json \\\n"
-        "    /var/lib/rediacc/license/chain-state.json\n"
-        "errf=$(mktemp)\n"
-        "trap 'rm -f \"$errf\"' EXIT\n"
-        'list=$(sudo %(renet)s datastore list --json 2>"$errf") || { report \'datastore list --json\' "$?" "$(cat "$errf")"; exit 1; }\n'
-        "for ds in %(ds)s:%(tag)s %(ds)s; do\n"
-        "    row=$(printf '%%s' \"$list\" | python3 -c \"import json,sys; d=next((d for d in json.load(sys.stdin) if d.get('name')=='$ds'),None); print('' if d is None else d.get('state','?')+' '+d.get('mountPath',''))\" 2>&1) || { report \"read $ds from the datastore list\" \"$?\" \"$row\"; continue; }\n"
-        '    [ -n "$row" ] || continue\n'
-        '    read -r state mount <<< "$row"\n'
-        '    if [ "$state" = attached ]; then\n'
-        '        listing=$(sudo %(renet)s repository list --datastore "$mount" --json 2>"$errf") || { report "repository list --datastore $mount" "$?" "$(cat "$errf")"; listing=\'[]\'; }\n'
-        "        repos=$(printf '%%s' \"$listing\" | python3 -c \"import json,sys; [print(r['name'], r.get('network_id',0)) for r in json.load(sys.stdin) if r.get('mounted')]\" 2>&1) || { report \"read the mounted repos in $mount\" \"$?\" \"$repos\"; repos=''; }\n"
-        "        while read -r guid nid; do\n"
-        '            [ -n "$guid" ] || continue\n'
-        '            step sudo %(renet)s repository unmount --name "$guid" --network-id "$nid" --datastore "$mount" --stop-docker --force\n'
-        '        done <<< "$repos"\n'
-        "    fi\n"
-        '    if [ "$ds" != "${ds%%:*}" ]; then\n'
-        '        step sudo %(renet)s datastore detach --name "$ds" --discard\n'
-        "        continue\n"
-        "    fi\n"
-        '    [ "$state" = attached ] && step sudo %(renet)s datastore detach --name "$ds"\n'
-        '    step sudo %(renet)s datastore delete --name "$ds"\n'
-        "done\n"
-        "exit $fail\n"
-        % {"ds": DATASTORE_NAME, "tag": FORK_TAG, "renet": renet, "quiet": PRECLEAN_QUIET}
+        (_REPORT % values)
+        + ("units='%s'\nlicences='%s'\n" % (units, licences))
+        + (_REMOVE_DATASTORES % {**values, "delete_apps": _DELETE_APPS % values})
+        + purge
+        + (_SAY_WHAT_IS_LEFT % values)
+        + "exit $fail\n"
     )
 
 
@@ -239,6 +316,9 @@ class License:
         self.repo_guid = ""
         self.seeded = False
         self.seed_removed = False
+        # Leg a's datastore, its fork and the app in it exist from its create on; `datastore_ids` are the identities their licences are filed under.
+        self.datastore_made = False
+        self.datastore_ids: list[str] = []
         self.machine_legs = license_machines.MachineLegs(self)
 
     @property
@@ -717,8 +797,9 @@ class License:
         d.note("renet provisioned on %s" % o.vm_ip)
 
     def teardown_hook(self) -> None:
-        """Put the machines right after legs g to i (`license_machines.restore`), then restore anything the drill changed on the SUBSCRIPTION, because those edits outlive the work directory: a suspended subscription or a cap of 1 left behind makes the next run fail for a reason that has nothing to do with what it tests. A repo `--seed-repo` created and the run did not get to remove (`remove_seeded_repo`) is deleted here too, with its licence state, and a failure is a warning. The VMs themselves are deliberately NOT torn down: they are the operator's."""
+        """Put the machines right after legs g to i (`license_machines.restore`), then restore anything the drill changed on the SUBSCRIPTION, because those edits outlive the work directory: a suspended subscription or a cap of 1 left behind makes the next run fail for a reason that has nothing to do with what it tests. A repo `--seed-repo` created and the run did not get to remove (`remove_seeded_repo`) is deleted here too, with its licence state, and a failure is a warning; so is what legs a and b made (`remove_datastore`). The VMs themselves are deliberately NOT torn down: they are the operator's."""
         self.machine_legs.restore()
+        self.remove_datastore()
         if self.seeded and not self.seed_removed:
             # The run stopped before its own removal step; the fixture still goes, reported rather than asserted.
             self.seed_removed = True
@@ -875,8 +956,10 @@ class License:
         for line in stderr.strip().splitlines() or ["<no stderr; ssh itself may have failed>"]:
             log.warn("  %s" % line)
 
-    def datastore_entry(self, name: str) -> dict:
-        _, out = self.ssh_out(self.o.vm_ip, "sudo %s datastore list --json" % self.o.vm_renet)
+    def datastore_entry(self, name: str, host: str = "") -> dict:
+        _, out = self.ssh_out(
+            host or self.o.vm_ip, "sudo %s datastore list --json" % self.o.vm_renet
+        )
         parsed = wire.parse(out)
         if isinstance(parsed, list):
             for entry in parsed:
@@ -896,9 +979,11 @@ class License:
 
     def leg_a_fork_remeters(self) -> None:
         d, o = self.d, self.o
-        d.step("Leg a: forking a datastore re-meters the repo inside it")
+        d.step("Leg a: a forked datastore needs its own licence and counts no further setup")
         self.leg_a_preclean()
 
+        # From here on something may exist, a create that fails half way included.
+        self.datastore_made = True
         # The ops provisioner creates pool rediacc_rbd_pool, not the rbd default.
         d.run(
             [
@@ -918,6 +1003,7 @@ class License:
         )
         # The preflight catches the common case from here, but it cannot evaluate the CLI's ancestry check on an override that IS set. If the CLI refuses, report the precondition rather than a bare assertion failure.
         if "blocked in agent mode" in d.stderr_text():
+            self.datastore_made = False
             self.agent_override_blocked_message(
                 ["REDIACC_ALLOW_CLUSTER_OPS=*  (rejected by the CLI's ancestry check)"]
             )
@@ -951,6 +1037,7 @@ class License:
         d.last_cmd = "renet repository license-status --all-datastores (parent)"
         d.assert_equal("valid", parent_status, "the parent repo's licence is valid")
         d.assert_not_equal("", parent_ds, "and it is scoped to a real datastoreId")
+        self.datastore_ids = [parent_ds]
 
         self.assert_meter_baseline()
         before = self.meter_snapshot()
@@ -973,6 +1060,7 @@ class License:
 
         entry = self.datastore_entry("%s:%s" % (DATASTORE_NAME, FORK_TAG))
         fork_ds = wire.jstr(entry.get("datastoreId"))
+        self.datastore_ids.append(fork_ds)
         d.last_cmd = "renet datastore list --json"
         d.assert_not_equal(
             parent_ds,
@@ -1001,13 +1089,67 @@ class License:
             "and the PARENT's licence is still valid (S8d: the fork did not steal it)",
         )
 
+        self.assert_fork_counts_nothing(before)
+
+    def assert_fork_counts_nothing(self, before: str) -> None:
+        """The setups count one per (app, machine) a month (`claimRepoLicenseIssuanceSlot` in private/account), and a datastore fork keeps the app's guid and its machine, so its licence is a second paper for a setup already counted. Machines are counted, not copies. THE CONTROL: a new app on the same machine moves the setups by exactly one and the machines by none; without it a counter that stands still would pass."""
+        d = self.d
         after = self.meter_snapshot()
-        d.assert_not_equal(
-            before,
-            after,
-            "the reissue is an issuance: the subscription's meter moved (%s -> %s)"
-            % (before, after),
+        d.last_cmd = "GET /portal/subscription (setups:new machines, after the fork's licence)"
+        d.assert_equal(before, after, "the copy's licence counts no further setup and no machine")
+        self.activate_repo_for(",".join(self.claimed_machine_ids()))
+        setups, _, machines = before.partition(":")
+        want = "%d:%s" % (int(setups) + 1, machines) if setups.isdigit() else "a number of setups"
+        d.last_cmd = "GET /portal/subscription (after a new app on the same machine)"
+        d.assert_equal(
+            want,
+            self.meter_snapshot(),
+            "control: a new app on the same machine counts exactly one setup and no machine",
         )
+
+    def remove_datastore(self) -> list[str]:
+        """Remove what legs a and b made on both machines; the answer names what is still there. The datastore comes home first, since only the machine that made the app has its container unit. A machine that holds the datastore goes before one that only remembers it: the first removes the image, the second its record."""
+        o, d = self.o, self.d
+        if not self.datastore_made:
+            return []
+        self.datastore_made = False
+        hosts = [o.vm_ip, o.vm2_ip] if o.enabled("b") else [o.vm_ip]
+        held = {h: self.datastore_entry(DATASTORE_NAME, h).get("state") for h in hosts}
+        if held[o.vm_ip] != "attached" and any(held.values()):
+            attach = [self.rdc, "datastore", "attach", DATASTORE_NAME, "--to", MACHINE_NAME]
+            proc = subprocess.run(
+                attach, capture_output=True, text=True, env=d.cli_env(), check=False
+            )
+            if proc.returncode != 0:
+                log.warn("the datastore did not come home (exit %d)" % proc.returncode)
+            held = {h: self.datastore_entry(DATASTORE_NAME, h).get("state") for h in hosts}
+        script = cleanup_script(
+            o.vm_renet, self.repo_guid, [i for i in self.datastore_ids if lib.is_repo_guid(i)]
+        )
+        left = []
+        for host in sorted(hosts, key=lambda h: held[h] != "attached"):
+            proc = subprocess.run(
+                self.ssh_argv(host, "bash -s"),
+                input=script,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                left.append("the drill's datastore on %s" % host)
+                log.error("LEFT BEHIND: %s (exit %d)" % (left[-1], proc.returncode))
+                for line in proc.stderr.strip().splitlines() or ["<no stderr; ssh itself failed>"]:
+                    log.error("  %s" % line)
+        return left
+
+    def clear_datastore(self) -> None:
+        """`remove_datastore` at the end of a run that got there, as an assertion."""
+        if not self.datastore_made:
+            return
+        self.d.step("Removing the datastore, its fork and the app in it")
+        left = ", ".join(self.remove_datastore())
+        self.d.last_cmd = "the cleanup script on every machine legs a and b used"
+        self.d.assert_equal("", left, "everything legs a and b made is gone")
 
     # ------------------------------------------------------------------ leg b
 
@@ -1383,6 +1525,7 @@ class License:
                 fn()
         self.machine_legs.run()
         self.remove_seeded_repo()
+        self.clear_datastore()
         return d.summary()
 
 

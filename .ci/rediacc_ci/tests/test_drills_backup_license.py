@@ -778,6 +778,67 @@ def test_the_meter_baseline_names_a_phantom_machine(machines: list[dict], passes
         drill.teardown()
 
 
+class _MeterLicense(_FakeLicense):
+    """The account server's count: one setup per app and machine a month. `fork_costs` and `new_app_costs` are how far each issuance moves (setups, machines)."""
+
+    setups, machines = 1, 1
+    new_app_costs = (1, 0)
+    status_text = '{"machines":{"machines":[{"machineId":"own-id"}]}}'
+
+    def meter_snapshot(self) -> str:
+        return "%d:%d" % (self.setups, self.machines)
+
+    def move(self, cost: tuple[int, int]) -> None:
+        self.setups += cost[0]
+        self.machines += cost[1]
+
+    def activate_repo_for(self, machine_id: str) -> str:
+        assert machine_id == "own-id", "the control is an app on the machine under test"
+        self.move(self.new_app_costs)
+        return ""
+
+
+@pytest.mark.usefixtures("drill_root")
+@pytest.mark.parametrize(
+    ("fork_costs", "new_app_costs", "failures"),
+    [
+        ((0, 0), (1, 0), 0),
+        ((1, 0), (1, 0), 2),  # the copy counted as a setup
+        ((0, 1), (1, 0), 2),  # the copy counted as a machine
+        ((0, 0), (0, 0), 1),  # nothing is counted at all
+        ((0, 0), (1, 1), 1),  # the control counted a machine
+    ],
+)
+def test_leg_a_proves_a_copy_counts_nothing_and_a_new_app_one_setup(
+    fork_costs: tuple[int, int], new_app_costs: tuple[int, int], failures: int
+) -> None:
+    """2026-12-24: the drill still demanded that a datastore fork moves the count, which it has not since one setup covers one app on one machine a month."""
+    drill = lib.Drill("license", selftest=False, keep_work=False)
+    drill.init()
+    try:
+        lic = _MeterLicense(drill, license_drill.Options())
+        lic.new_app_costs = new_app_costs
+        before = lic.meter_snapshot()
+        lic.move(fork_costs)
+        lic.assert_fork_counts_nothing(before)
+        assert drill.failures == failures
+    finally:
+        drill.teardown()
+
+
+@pytest.mark.usefixtures("drill_root")
+def test_leg_a_does_not_pass_on_an_unreadable_count() -> None:
+    drill = lib.Drill("license", selftest=False, keep_work=False)
+    drill.init()
+    try:
+        lic = _MeterLicense(drill, license_drill.Options())
+        lic.meter_snapshot = lambda: "undefined:undefined"  # type: ignore[method-assign]
+        lic.assert_fork_counts_nothing("undefined:undefined")
+        assert drill.failures == 1
+    finally:
+        drill.teardown()
+
+
 def test_the_preclean_script_is_valid_bash_and_names_the_drill_datastores() -> None:
     script = license_drill.preclean_script("renet")
     assert subprocess.run([BASH, "-n"], input=script, text=True, check=False).returncode == 0
