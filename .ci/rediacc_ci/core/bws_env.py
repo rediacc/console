@@ -1612,7 +1612,7 @@ def _failed_write(
         "Run the same command again: it writes both stores. Without the value, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s` makes OpenBao equal to Bitwarden, whichever value that holds"
         % (
             # Nothing before it was stored, and whether this one was is what nobody knows.
-            _both_or(behind, stored) + ". " if stored else "",
+            _both_or(behind, stored) + ". " if stored or behind else "",
             name,
             "; %s untouched" % ", ".join(rest) if rest else "",
             name,
@@ -1859,14 +1859,20 @@ def _no_value(names: list[str]) -> RefusalError:
 
 
 def _mismatch(verb: str, names: list[str], behind: list[str]) -> int:
-    """Bitwarden accepted these and reads back something else. The repair would then copy the wrong side. The exit code says "lost" only when OpenBao has none of the values either."""
+    """Bitwarden accepted these and reads back something else. The repair would then copy the wrong side. The exit code says "lost" as soon as one value is in neither store, and the line says which."""
     took = _openbao().placed([n for n in names if n not in behind])
+    lost = [n for n in names if n not in took]
     print(
-        "rediacc_ci.core.bws_env: %s: Bitwarden does not hold the value just written for %s%s. Run the same command again, and do not run `bao_sync repair` before that: it copies Bitwarden's value"
-        % (verb, ", ".join(names), "; OpenBao does for %s" % ", ".join(took) if took else ""),
+        "rediacc_ci.core.bws_env: %s: Bitwarden does not hold the value just written for %s%s%s. Run the same command again, and do not run `bao_sync repair` before that: it copies Bitwarden's value"
+        % (
+            verb,
+            ", ".join(names),
+            "; OpenBao does for %s" % ", ".join(took) if took else "",
+            "; neither store does for %s" % ", ".join(lost) if took and lost else "",
+        ),
         file=sys.stderr,
     )
-    return MISMATCH_RC if took else 1
+    return 1 if lost else MISMATCH_RC
 
 
 def _openbao_alone(names: list[str]) -> str:

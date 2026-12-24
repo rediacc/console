@@ -3562,12 +3562,13 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           preset: readonly
-          repositories: console,ai-lab
+          repositories: console,account,ai-lab
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ steps.app-token.outputs.token }}
-      - name: Initialize ai-lab submodule
-        run: git submodule update --init --depth 1 private/ai-lab
+      # The simulator imports the portal's own builder of a chat message (private/account/web), which needs no package of its own.
+      - name: Initialize the ai-lab and account submodules
+        run: git submodule update --init --depth 1 private/ai-lab private/account
 
       - id: setup
         uses: ./.github/actions/setup-workspace

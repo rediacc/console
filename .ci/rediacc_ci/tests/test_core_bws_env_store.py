@@ -378,6 +378,18 @@ def one(tmp_path, monkeypatch):
 VERBS = pytest.mark.parametrize("verb", ["store-from-env", "put"])
 
 
+@pytest.mark.parametrize(("took", "rc"), [(["A", "B"], 7), (["A"], 1), ([], 1)])
+def test_one_value_in_neither_store_makes_the_batch_a_lost_one(monkeypatch, capsys, took, rc):
+    monkeypatch.setattr(bao_env, "placed", lambda _names: list(took))
+    assert bws_env._mismatch("put", ["A", "B"], []) == rc
+    assert ("neither store does for B" in capsys.readouterr().err) is (took == ["A"])
+
+
+def test_an_unknown_write_still_says_which_store_lacks_an_earlier_name() -> None:
+    said = bws_env._failed_write("C", [], ["A"], [], unknown=True)
+    assert said.startswith("Bitwarden alone holds the new value of A. Of C ")
+
+
 @VERBS
 def test_a_mismatch_whose_value_openbao_holds_is_no_lost_value(one, capsys, verb) -> None:
     """Review 8ce75760.1: exit 1 says that no store has the value, and its callers then make another one."""

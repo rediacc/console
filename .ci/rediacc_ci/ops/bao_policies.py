@@ -402,7 +402,9 @@ def role_apply(doc: dict, token: str, want: dict[str, dict], *, write: bool) -> 
     return rc
 
 
-def why_unread(doc: dict, kind: str, token: str, exc: Exception, exc_kind: str) -> str:
+def why_unread(
+    doc: dict, kind: str, token: str, exc: Exception, exc_kind: str, *, roles: bool = False
+) -> str:
     """What to do about a live read that failed. A 403 alone does not say whether the token is dead or lacks the right, so the token is asked about itself, which every live token may do."""
     bc = bao_env.client()
     said = "%s (%s)" % (exc, exc_kind)
@@ -416,9 +418,14 @@ def why_unread(doc: dict, kind: str, token: str, exc: Exception, exc_kind: str) 
     except bc.BaoError as asked:
         if asked.kind != bc.CREDENTIAL:
             return "%s, and the token could not be looked up (%s)" % (said, asked.kind)
-        renew = (
-            ": renew it with scripts/dev/bao-rotate.py --kind %s" % kind if kind != "root" else ""
-        )
+        renew = ""
+        if kind != "root":
+            # No committed policy reads the login roles, so a renewed token would be refused as well.
+            renew = (
+                ": the login roles need --as root"
+                if roles
+                else ": renew it with scripts/dev/bao-rotate.py --kind %s" % kind
+            )
         return "%s. The token in %s has expired or was revoked%s" % (said, path, renew)
     carries = ", ".join(sorted(p for p in data.get("policies") or [] if p != "default"))
     return "%s. The token in %s is valid and carries %s, which has no right on that path%s" % (
@@ -475,7 +482,7 @@ def main(argv: list[str]) -> int:
             + "reading the live %s failed: %s"
             % (
                 "roles" if about_roles else "policies",
-                why_unread(doc, args.kind, token, exc, exc.kind),
+                why_unread(doc, args.kind, token, exc, exc.kind, roles=about_roles),
             ),
             file=sys.stderr,
         )

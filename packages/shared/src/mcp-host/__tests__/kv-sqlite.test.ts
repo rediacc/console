@@ -76,7 +76,8 @@ describe.each(Object.keys(hosts))('KV semantics on %s', (host) => {
     await kv.put('a', '{"n":2}');
     expect(await kv.get('a', 'json')).toEqual({ n: 2 });
     expect(await kv.get('missing')).toBeNull();
-  });
+    // The first test of a host starts it: a workerd process, which took 5.1 s beside a full check.
+  }, 30_000);
 
   it('deletes a key and tolerates deleting a missing one', async () => {
     const { kv } = await subject();

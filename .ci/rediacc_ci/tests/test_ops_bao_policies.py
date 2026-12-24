@@ -237,6 +237,17 @@ def test_a_refused_read_says_whether_the_token_or_its_right_is_missing(rig, caps
     _no_token(err)
 
 
+def test_a_dead_admin_token_is_not_renewed_for_the_login_roles(rig):
+    fake, _ = rig
+    del fake.bindings[TOKENS["admin"]]
+    credential = bao_env.client().CREDENTIAL
+    asked = (MAP, "admin", TOKENS["admin"], Exception("auth/gha/role"), credential)
+    said = bao_policies.why_unread(*asked, roles=True)
+    assert "has expired or was revoked: the login roles need --as root" in said
+    assert "bao-rotate" not in said
+    assert "bao-rotate.py --kind admin" in bao_policies.why_unread(*asked)
+
+
 @pytest.mark.parametrize("kind", ["TRANSIENT", "WIRING"])
 def test_a_store_that_does_not_answer_as_openbao_names_the_address(rig, monkeypatch, capsys, kind):
     bc = bao_env.client()
