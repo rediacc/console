@@ -258,7 +258,7 @@ READY_CEILING_S = 300
 SPINNER = "|/-\\"
 
 # The environment `devbox_exec` forwards by NAME with `-e`, `.ci/lib/devbox.sh:1085`.
-EXEC_FORWARDED_ENV = ("CI", "NO_COLOR", "TERM", "GH_TOKEN", "GITHUB_TOKEN")
+EXEC_FORWARDED_ENV = ("CI", "NO_COLOR", "TERM", "GH_TOKEN", "GITHUB_TOKEN", "REDIACC_PROFILE_STORE")
 
 # Shell variables BASH ITSELF sets at startup when the environment has none, which `${!v:-}` then sees. Found by the `exec` scenario, not by reading: with no TERM in the environment the twin still forwarded `-e TERM`, because bash's `set_if_not("TERM", "dumb")` creates the variable (unexported, so docker is handed a name with no value behind it). A TERM that is present but EMPTY is left alone by bash and is not forwarded.
 SHELL_DEFAULTS = {"TERM": "dumb"}
@@ -1954,16 +1954,7 @@ class Devbox:
             binds += ["-v", "%s/%s:%s:ro" % (self.devcontainer_dir, source, target)]
         if self.has_host_socket("/var/run/docker.sock"):
             binds += ["-v", "/var/run/docker.sock:/var/run/docker.sock"]
-        home = self.env.get("HOME", "")
-        for pair in HOME_BINDS:
-            relative, mode = pair.split(":", 1)
-            _, lines = self.sub(
-                self.bind_if_present,
-                home + "/" + relative,
-                DEVBOX_CONTAINER_HOME + "/" + relative,
-                mode,
-            )
-            binds += [line for line in lines.split("\n") if line]
+        binds += self.home_bind_flags()
 
         # The ci:quick clone root at the SAME path inside the box (PLAN-two-track-merge-dev D6): the clone's own absolute gitdir and worktree links resolve identically on the host and in the box. Created here as the host user, since the engine would make a missing -v source as root.
         clones = self.quick_clones_dir()
@@ -2288,6 +2279,21 @@ class Devbox:
                 "bash",
             ]
         )[0]
+
+    def home_bind_flags(self) -> list[str]:
+        """The `-v` flags `up` gives the container for each of HOME_BINDS the host has, in that order."""
+        home = self.env.get("HOME", "")
+        flags: list[str] = []
+        for pair in HOME_BINDS:
+            relative, mode = pair.split(":", 1)
+            _, lines = self.sub(
+                self.bind_if_present,
+                home + "/" + relative,
+                DEVBOX_CONTAINER_HOME + "/" + relative,
+                mode,
+            )
+            flags += [line for line in lines.split("\n") if line]
+        return flags
 
     def exec(self, *argv: str) -> int:
         """`devbox_exec`, `.ci/lib/devbox.sh:1070-1131`: non-interactive exec, the lane every gate routes through.
