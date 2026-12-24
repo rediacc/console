@@ -42,6 +42,8 @@ import { createHash } from 'node:crypto';
  *
  * Every gate is told its width at launch: `CI_RUNNER_CORES` (exec.ts `gateEnv`), sized by the area rule for a gate declaring `cores: {min, max}` (pool.ts `elasticGrant`), and the run draws its cores from the machine-wide lease when core_lease.py offers a broker (lease-client.ts).
  *
+ * THE FIRST PHASE: every selected check with a recorded time of 30 s or less and no prerequisite ends before any other gate starts, and the reds among them are printed in one block then. `--stop-on-cheap-red` ends the run there (exit 5, no receipt) when carried-reds.json does not cover one of them; without it the run goes on.
+ *
  * `--sched cores` (env CI_SCHED), the DEFAULT since 2026-09-30, packs gates against a core budget from their measured CPU instead of one slot each; `slots` is the pool's original rule, kept for A/B and rollback. Five alternating pairs on 24 cores: wall/floor 1.04-1.09 against 1.14-1.16, idle core-seconds median 69 against 89, check:test-shared starting at 13 s against 40 s. See agent/plans/PLAN-ci-quick-cpu-scheduling.md 2.2 and pool.ts admit().
  *
  * See agent/plans/PLAN-npm-ci-parallel-parity.md section 4.
@@ -147,6 +149,7 @@ import {
   buildGraph,
   type CoreBudget,
   DEFAULT_SCHED,
+  type FirstPhase,
   type GateCost,
   type GateResult,
   LOAD_POLL_MS,
@@ -199,6 +202,7 @@ import {
   createStream,
   criticalPath,
   type EventSink,
+  firstError,
   type GateTiming,
   idleCoreMsBetween,
   openEventSink,
@@ -300,6 +304,8 @@ interface Options {
   noDiffSlow?: boolean;
   /** `--stop-on-stage-red[=preflight|1]`: stop, with no receipt and exit 3, once that stage settles with a red carried-reds.json does not cover. Bare means stage 1. */
   stopOnStageRed?: 'preflight' | '1';
+  /** `--stop-on-cheap-red`: stop, with no receipt and exit CHEAP_RED_EXIT, once the first phase (firstPhaseOf) has ended with a red carried-reds.json does not cover. Without it the run prints the same reds then and goes on. */
+  stopOnCheapRed?: boolean;
   /** `--narrow`: run the last receipt's non-carried fails, their learned clusters, the gates the fix touched and the gates associated with the changed classes; never a receipt. */
   narrow: boolean;
   /** `--narrow --print`: print the narrow set and its command, run nothing. */
@@ -463,6 +469,9 @@ function parseArgs(argv: readonly string[]): Options {
         break;
       case '--stop-on-stage-red=preflight':
         opts.stopOnStageRed = 'preflight';
+        break;
+      case '--stop-on-cheap-red':
+        opts.stopOnCheapRed = true;
         break;
       case '--narrow':
         opts.narrow = true;
@@ -2404,6 +2413,7 @@ const SELFTEST_PARTS = [
   'heavy-lock',
   'core-release',
   'reclaim-loop',
+  'first-phase',
 ] as const;
 type SelftestPartName = (typeof SELFTEST_PARTS)[number];
 
@@ -2412,7 +2422,7 @@ export function selftestPartGroups(platform: NodeJS.Platform): SelftestPartName[
   return [
     ['incremental', 'quick-clone', 'narrow-record', 'account-unit-carry'],
     ...(platform === 'win32' ? [] : [['heavy-lock'] as SelftestPartName[]]),
-    ['core-release', 'reclaim-loop'],
+    ['core-release', 'reclaim-loop', 'first-phase'],
   ];
 }
 
@@ -2452,6 +2462,7 @@ const SELFTEST_PART_RUNS: Record<
     const failures = await reclaimLoopSelftest();
     return { failures, assertions: Math.max(1, failures.length) };
   },
+  'first-phase': () => firstPhaseSelftest(),
 };
 
 /** The child half: runs the named parts in order and writes `{failures, assertions: {<part>: n}}` to `out`. A part that throws is a failure by name, and the rest still run. Exit 0 once the file is written, whatever the parts found: the verdict is the file's, read by readSelftestPart. */
@@ -2572,6 +2583,304 @@ export function startSelftestPart(
     });
     child.on('close', (code) => finish(code));
   });
+}
+
+/**
+ * THE FIRST PHASE through real runner processes: a synthetic manifest whose long check stands first, a duration cache that times it at 600 s, a planted red of 1 s, and no ranking model, so the learned order is off as in the 16 runs of 2026-12-24 that went on for 48 minutes past a red of seconds. A check that starts writes a marker file, so "no long check was started" is read off the disk and not off the runner's own word.
+ */
+async function firstPhaseSelftest(): Promise<{ failures: string[]; assertions: number }> {
+  const failures: string[] = [];
+  let assertions = 0;
+  const check = (ok: boolean, message: string): void => {
+    assertions += 1;
+    if (!ok) failures.push(message);
+  };
+  // WHO IS IN IT: a recorded time of 30 s or less, a check, no prerequisite left in the graph.
+  {
+    const g = (id: string, needs?: string[], gate = true) => ({ id, gate, needs });
+    const graph = [
+      g('p:build', undefined, false),
+      g('p:quick'),
+      g('p:edge'),
+      g('p:over'),
+      g('p:behind', ['p:build']),
+      g('p:unblocked', ['p:carried-away']),
+      g('p:untimed'),
+      g('p:budgeted'),
+    ];
+    const times = new Map([
+      ['p:build', 2_000],
+      ['p:quick', 1_000],
+      ['p:edge', 30_000],
+      ['p:over', 30_001],
+      ['p:behind', 1_000],
+      ['p:unblocked', 1_000],
+      ['p:budgeted', 5_000],
+    ]);
+    const phase = firstPhaseOf(graph, times, ['p:budgeted']);
+    check(
+      [...(phase?.ids ?? [])].join() === 'p:quick,p:edge,p:unblocked' &&
+        [...(phase?.held ?? [])].join() === 'p:over,p:behind,p:untimed,p:budgeted',
+      `the first phase must hold the checks timed at 30 s or less without a prerequisite, and a check with no recorded time (a guessed one too) must count as long and wait, got ${[...(phase?.ids ?? [])].join()} / ${[...(phase?.held ?? [])].join()}`
+    );
+    check(
+      firstPhaseOf([g('p:quick'), g('p:edge')], times, []) === undefined &&
+        firstPhaseOf([g('p:over'), g('p:untimed')], times, []) === undefined,
+      'CONTROL: with no long check, or no cheap one, there is no phase to wait for'
+    );
+  }
+
+  // WHAT ENDS A RUN: only a red the carried list does not cover, and only once the last check of the phase has settled.
+  {
+    const res = (id: string, status: GateResult['status'], stdout = ''): GateResult => ({
+      id,
+      gate: true,
+      status,
+      ms: 1000,
+      exitCode: status === 'ok' ? 0 : 1,
+      stdout,
+      stderr: '',
+      rerun: `npm run ${id}`,
+    });
+    const list: CarriedEntry[] = [{ gate: 'p:known', findings: ['k1'] }];
+    const end = (known: string, other: GateResult['status']): FirstPhaseEnd | undefined => {
+      const w = firstPhaseWatch(new Set(['p:known', 'p:other']), list);
+      const early = [
+        w.finish(res('p:elsewhere', 'fail'), 1),
+        w.finish(res('p:known', 'fail', `::finding::${known}\n`), 2),
+      ];
+      check(
+        early.every((e) => e === undefined),
+        'a red must not end the phase before its last check has settled, and a check outside it never counts'
+      );
+      return w.finish(res('p:other', other, 'Error: broken'), 92_000);
+    };
+    const covered = end('k1', 'ok');
+    check(
+      covered?.uncovered.length === 0 &&
+        covered.carried.join() === 'p:known' &&
+        !covered.text.includes('FIRST PHASE RED'),
+      `CONTROL: a red the carried list covers must not end the run, got ${JSON.stringify(covered)}`
+    );
+    const fresh = end('k2', 'blocked');
+    check(
+      fresh?.uncovered.join() === 'p:known' &&
+        fresh.blocked.join() === 'p:other' &&
+        fresh.text.includes('could not run: p:other'),
+      `a finding the carried entry does not name must count as a red, and a check that could not run must be named, got ${JSON.stringify(fresh)}`
+    );
+    const both = end('k1', 'fail');
+    check(
+      both?.uncovered.join() === 'p:other' &&
+        both.text.includes('RED  p:other 1.0s Error: broken\n        rerun: npm run p:other\n') &&
+        both.text.includes('carried: p:known'),
+      `the block must hold every red of the phase, the carried one named apart, got ${JSON.stringify(both)}`
+    );
+  }
+
+  // THE POOL, on a virtual clock and under a learned order that pins the long checks first: they start when the phase has ended, all at once, and a cheap prerequisite is built meanwhile.
+  {
+    const drive = async (firstPhase: FirstPhase | undefined, sched: Sched) => {
+      const wall = new Map([
+        ['p:long', 600_000],
+        ['p:wide', 300_000],
+        ['p:a', 10_000],
+        ['p:b', 25_000],
+        ['p:build', 2_000],
+        ['p:behind', 5_000],
+      ]);
+      const clock = virtualClock();
+      const results = await runPool(
+        [
+          syntheticSpec('p:long', 'true', ['p:build']),
+          { ...syntheticSpec('p:wide', 'true'), cores: { min: 2, max: 'all' as const } },
+          syntheticSpec('p:a', 'true'),
+          syntheticSpec('p:b', 'true'),
+          { ...syntheticSpec('p:build', 'true'), gate: false },
+          syntheticSpec('p:behind', 'true', ['p:build']),
+        ],
+        {
+          jobs: 4,
+          heavyLimit: 1,
+          failFast: false,
+          sched,
+          durations: wall,
+          order: {
+            pinned: new Set(['p:long', 'p:wide']),
+            preflight: ['p:wide'],
+            value: new Map(),
+          },
+          firstPhase,
+          clock,
+          exec: (spec) =>
+            new Promise((resolve) => {
+              const ms = wall.get(spec.id) ?? 0;
+              clock.setTimer(ms, () => resolve({ code: 0, stdout: '', stderr: '', ms }));
+            }),
+        }
+      );
+      return new Map(results.map((x) => [x.id, x]));
+    };
+    const phase: FirstPhase = {
+      ids: new Set(['p:a', 'p:b']),
+      held: new Set(['p:long', 'p:wide', 'p:behind']),
+    };
+    for (const sched of ['cores', 'slots'] as const) {
+      const at = await drive(phase, sched);
+      const start = (id: string): number => at.get(id)?.startAt ?? Number.NaN;
+      check(
+        start('p:a') === 0 &&
+          start('p:b') === 0 &&
+          start('p:long') === 25_000 &&
+          start('p:wide') === 25_000 &&
+          at.get('p:wide')?.blockedBy === 'phase' &&
+          start('p:build') < 25_000 &&
+          start('p:behind') === 25_000,
+        `${sched}: with the learned order on, every held gate must start the moment the last check of the phase ends, and a cheap prerequisite may run meanwhile, got ${JSON.stringify([...at].map(([id, x]) => [id, x.startAt, x.blockedBy]))}`
+      );
+      const free = await drive(undefined, sched);
+      check(
+        free.get('p:wide')?.startAt === 0,
+        `CONTROL: ${sched}: without a first phase the pinned long check starts at once, got ${free.get('p:wide')?.startAt}`
+      );
+    }
+    let refused = '';
+    try {
+      await drive({ ids: new Set(['p:behind']), held: new Set(['p:long']) }, 'cores');
+    } catch (err) {
+      refused = (err as Error).message;
+    }
+    check(
+      /p:behind cannot be in the first phase/.test(refused),
+      `a check with a prerequisite must be refused as a member of the phase, or the pool could wait for a gate it holds back, got ${JSON.stringify(refused)}`
+    );
+  }
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-phase-'));
+  const RED = 'selftest:phase-red';
+  const OK = 'selftest:phase-ok';
+  const LONG = 'selftest:phase-long';
+  const UNTIMED = 'selftest:phase-untimed';
+  const run = async (name: string, extra: string[], red = true) => {
+    const at = path.join(dir, name);
+    fs.mkdirSync(path.join(at, 'ledger'), { recursive: true });
+    const started = (id: string): string => path.join(at, id.replace(':', '-'));
+    const body = (id: string, rest: string): string => `: > ${started(id)}; ${rest}`;
+    fs.writeFileSync(
+      path.join(at, 'manifest.json'),
+      JSON.stringify([
+        syntheticSpec(LONG, body(LONG, 'sleep 0.2')),
+        syntheticSpec(UNTIMED, body(UNTIMED, 'sleep 0.2')),
+        syntheticSpec(RED, body(RED, red ? 'sleep 1; echo ::finding::fx/cheap >&2; exit 1' : ':')),
+        syntheticSpec(OK, body(OK, 'sleep 1.5')),
+      ])
+    );
+    const cache = path.join(at, 'durations.json');
+    fs.writeFileSync(cache, JSON.stringify({ [LONG]: 600_000, [RED]: 1_000, [OK]: 1_500 }));
+    const receipt = path.join(at, 'receipt.json');
+    fs.writeFileSync(receipt, 'planted\n');
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      CI_RUNNER_CACHE: cache,
+      REDIACC_GATE_LEDGER_DIR: path.join(at, 'ledger'),
+    };
+    delete env.CI_RUNNER_MANIFEST;
+    const events = path.join(at, 'events.jsonl');
+    const child = spawn(
+      process.execPath,
+      [
+        '--import',
+        'tsx',
+        path.join(REPO_ROOT, 'scripts/ci-runner/run.ts'),
+        '--manifest',
+        path.join(at, 'manifest.json'),
+        '--jobs',
+        '4',
+        '--sched',
+        'slots',
+        '--events',
+        events,
+        '--receipt-out',
+        receipt,
+        ...extra,
+      ],
+      { cwd: REPO_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] }
+    );
+    const out: string[] = [];
+    child.stdout.on('data', (c: Buffer) => out.push(c.toString()));
+    child.stderr.on('data', (c: Buffer) => out.push(c.toString()));
+    const code = await new Promise<number | null>((resolve) => {
+      const dog = setTimeout(() => child.kill('SIGKILL'), 90_000);
+      child.on('close', (c) => {
+        clearTimeout(dog);
+        resolve(c);
+      });
+    });
+    const evs = fs.existsSync(events)
+      ? fs
+          .readFileSync(events, 'utf8')
+          .trim()
+          .split('\n')
+          .map((l) => JSON.parse(l) as Record<string, unknown>)
+      : [];
+    return {
+      code,
+      out: out.join(''),
+      began: [LONG, UNTIMED, RED, OK].filter((id) => fs.existsSync(started(id))),
+      receipt: fs.readFileSync(receipt, 'utf8'),
+      index: (ev: string, gate?: string): number =>
+        evs.findIndex((e) => e.ev === ev && (gate === undefined || e.gate === gate)),
+      end: evs.findLast((e) => e.ev === 'run-end'),
+    };
+  };
+  try {
+    const [stopped, goesOn, green] = await Promise.all([
+      run('stop', ['--stop-on-cheap-red']),
+      run('on', []),
+      run('green', ['--stop-on-cheap-red'], false),
+    ]);
+    check(
+      /^ranking: OFF /m.test(stopped.out),
+      `the learned order must be off here, or the control proves nothing, output: ${stopped.out.slice(0, 600)}`
+    );
+    check(
+      stopped.code === 5 && stopped.began.join() === [RED, OK].join(),
+      `--stop-on-cheap-red must end the run with exit 5 once every cheap check has ended, with no long check started, got exit ${stopped.code} and started ${stopped.began.join()}; output: ${stopped.out.slice(-900)}`
+    );
+    check(
+      stopped.receipt === 'planted\n' &&
+        stopped.end?.exit === 5 &&
+        stopped.end.receipt === 'none' &&
+        /NO receipt is written; exit 5/.test(stopped.out),
+      `a run ended after the first phase must write no receipt and say so, got ${JSON.stringify(stopped.end)}`
+    );
+    const block =
+      /^FIRST PHASE RED .*: 2 check\(s\), 1 red that carried-reds\.json does not cover$/m;
+    check(
+      block.test(stopped.out) &&
+        /^ {2}RED {2}selftest:phase-red .*::finding::fx\/cheap$/m.test(stopped.out),
+      `the first phase must print its reds in one block, output: ${stopped.out.slice(-900)}`
+    );
+    check(
+      goesOn.code === 1 && goesOn.began.length === 4 && !/STOPPED/.test(goesOn.out),
+      `CONTROL: without the option the run must go on to the end (exit 1, all four started), got exit ${goesOn.code} and started ${goesOn.began.join()}`
+    );
+    const reported = goesOn.index('first-phase-done');
+    check(
+      block.test(goesOn.out) &&
+        reported > goesOn.index('gate-end', OK) &&
+        reported < goesOn.index('gate-start', LONG) &&
+        reported < goesOn.index('gate-start', UNTIMED),
+      `CONTROL: without the option the block must still come first, before the long check and the one with no recorded time start, got event ${reported} against ${goesOn.index('gate-start', LONG)} and ${goesOn.index('gate-start', UNTIMED)}`
+    );
+    check(
+      green.code === 0 && green.began.length === 4 && !/FIRST PHASE RED/.test(green.out),
+      `CONTROL: with the option and no red the run must go to its end green, got exit ${green.code} and started ${green.began.join()}; output: ${green.out.slice(-600)}`
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  return { failures, assertions };
 }
 
 /**
@@ -3867,6 +4176,12 @@ async function selftest(): Promise<number> {
     narrowingFlags(parseArgs(['--quick', '--stop-on-stage-red'])).length === 0 &&
       narrowingFlags(parseArgs(['--quick', '--stop-on-stage-red=preflight'])).length === 0,
     '--stop-on-stage-red (bare and =preflight) must not narrow the receipt: a stopped run writes none, an unstopped one ran the whole lane'
+  );
+  require_(
+    narrowingFlags(parseArgs(['--quick', '--stop-on-cheap-red'])).length === 0 &&
+      parseArgs(['--stop-on-cheap-red']).stopOnCheapRed === true &&
+      parseArgs(['--quick']).stopOnCheapRed === undefined,
+    '--stop-on-cheap-red must be off unless asked for, and must not narrow the receipt: a stopped run writes none, an unstopped one ran the whole lane'
   );
   require_(
     narrowingFlags(parseArgs(['--quick', '--narrow'])).includes('--narrow'),
@@ -6658,6 +6973,7 @@ function narrowingFlags(opts: Options): string[] {
   if (opts.noDiffSlow) flags.push('--no-diff-slow');
   // A gate --fail-fast never launched is a `skipped` result, which receiptGates writes with verdict `blocked`, and the push guard accepts `blocked` as a verdict: a --fail-fast receipt whose only red was carried claimed a whole lane with unjudged gates (agent/plans/PLAN-gate-scheduling-learned.md, the push-guard hole, T1). --narrow runs less than the lane by design.
   // --stop-on-stage-red IS NOT ONE (PLAN-ciquick-gate-contract K2): a run that stops writes no receipt at all (stopRun exits 3 before main reaches it), and a run that does not stop ran the whole lane, so counting the flag marked every green quick-clone run narrowed and the push guard refused its receipt.
+  // --stop-on-cheap-red is none either, for the same two reasons.
   if (opts.failFast) flags.push('--fail-fast');
   if (opts.narrow) flags.push('--narrow');
   return flags;
@@ -7593,6 +7909,8 @@ interface RunContext {
   classes: string[];
   carried: CarriedEntry[];
   stopAt?: 'preflight' | '1';
+  /** `--stop-on-cheap-red` (Options.stopOnCheapRed). */
+  stopOnCheapRed?: boolean;
   /** K2: the preflight floor, carry-exempt.json's clock and network gates (rank.ts reuseFloor); undefined when the file does not read. */
   floor?: ReadonlySet<string>;
   /** K3: the newest held receipt's `failed` list; undefined when this run read no prior receipt, which leaves the learned order alone. */
@@ -7624,6 +7942,89 @@ function floorOf(text: string | undefined, warn: (line: string) => void): Set<st
     warn(`ranking: no preflight floor (${(e as Error).message})\n`);
     return undefined;
   }
+}
+
+/** The longest recorded time a check of the first phase may have, ms. */
+const CHEAP_CHECK_MS = 30_000;
+/** The exit code of a run `--stop-on-cheap-red` ended: not 1 (the run went to its end red), 3 (a stage stop) or 4 (an advance refused, quick-clone.ts). */
+const CHEAP_RED_EXIT = 5;
+
+/**
+ * THE FIRST PHASE of one graph (pool.ts FirstPhase): `ids` is every check with a recorded time of CHEAP_CHECK_MS or less and no prerequisite left in the graph, `held` every other gate but a prerequisite as cheap and as free, which may be built meanwhile. A gate `scheduleEstimates` had to guess has no recorded time and counts as long. Taken from the recorded times alone, never from the learned order, which was off in all 16 runs from 2026-12-24T03:49Z on, so that a check of 6 s was found red after 4 to 15 minutes. Undefined when the graph has no such check, or no gate over that time: there is then nothing to put first. Pure.
+ */
+function firstPhaseOf(
+  graph: readonly Pick<GateSpec, 'id' | 'gate' | 'needs'>[],
+  estimates: ReadonlyMap<string, number>,
+  guessed: readonly string[]
+): FirstPhase | undefined {
+  const unknown = new Set(guessed);
+  const inGraph = new Set(graph.map((spec) => spec.id));
+  const short = (id: string): boolean =>
+    !unknown.has(id) && (estimates.get(id) ?? Number.POSITIVE_INFINITY) <= CHEAP_CHECK_MS;
+  if (graph.every((spec) => short(spec.id))) return undefined;
+  const free = graph.filter(
+    (spec) => short(spec.id) && !(spec.needs ?? []).some((n) => inGraph.has(n))
+  );
+  const ids = new Set(free.filter((spec) => spec.gate).map((spec) => spec.id));
+  const held = new Set(inGraph);
+  for (const spec of free) held.delete(spec.id);
+  return ids.size === 0 ? undefined : { ids, held };
+}
+
+/** The end of the first phase: every red of it, the ones the carried list does not cover, and the checks that could not run. */
+interface FirstPhaseEnd {
+  uncovered: string[];
+  carried: string[];
+  blocked: string[];
+  /** What the run prints then, once. */
+  text: string;
+}
+
+/** Collects the first phase's results; `finish` answers undefined until its last check has settled, then the phase's end, once. A red is covered by the runner's own reading of the carried list (report.ts coveredByCarried), the one a stage stop uses. */
+function firstPhaseWatch(ids: ReadonlySet<string>, carriedList: readonly CarriedEntry[]) {
+  const left = new Set(ids);
+  const reds: { r: GateResult; covered: boolean }[] = [];
+  const blocked: string[] = [];
+  return {
+    finish(r: GateResult, atMs: number): FirstPhaseEnd | undefined {
+      if (!left.delete(r.id)) return undefined;
+      if (r.status === 'blocked') blocked.push(r.id);
+      if (r.status === 'fail') {
+        const keys = receiptFindings([r], () => {})[r.id] ?? null;
+        reds.push({ r, covered: coveredByCarried(r.id, keys, carriedList) });
+      }
+      if (left.size > 0) return undefined;
+      const open = reds.filter((x) => !x.covered);
+      const held = reds.filter((x) => x.covered);
+      const line = (x: { r: GateResult }, word: string): string =>
+        `  ${word}  ${x.r.id} ${(x.r.ms / 1000).toFixed(1)}s ${firstError(x.r)}\n        rerun: ${x.r.rerun}\n`;
+      const at = `at ${Math.round(atMs / 1000)}s: ${ids.size} check(s)`;
+      const tail =
+        (held.length > 0 ? `  carried: ${held.map((x) => x.r.id).join(', ')}\n` : '') +
+        (blocked.length > 0 ? `  could not run: ${blocked.join(', ')}\n` : '');
+      const bar = `${'='.repeat(78)}\n`;
+      return {
+        uncovered: open.map((x) => x.r.id),
+        carried: held.map((x) => x.r.id),
+        blocked,
+        text:
+          open.length === 0
+            ? `first phase done ${at}, no red that carried-reds.json does not cover\n${tail}`
+            : `${bar}FIRST PHASE RED ${at}, ${open.length} red that carried-reds.json does not cover\n${open.map((x) => line(x, 'RED')).join('')}${tail}${bar}`,
+      };
+    },
+  };
+}
+
+/** Why a run ends before its last gate, as stopRun prints and records it. */
+interface RunStop {
+  /** What had just ended. */
+  after: string;
+  flag: string;
+  /** The run-end event's reason. */
+  why: string;
+  exit: number;
+  reds: string[];
 }
 
 /** The narrow re-run's two commands, printed by a stage stop. */
@@ -7847,6 +8248,19 @@ async function runGraph(
           opts.manifest === undefined
         );
   const order = ranking?.on === true ? ranking.order : undefined;
+  const firstPhase = ctx === undefined ? undefined : firstPhaseOf(graph, estimates, guessed);
+  const phaseWatch =
+    ctx === undefined || firstPhase === undefined
+      ? undefined
+      : firstPhaseWatch(firstPhase.ids, ctx.carried);
+  if (firstPhase !== undefined)
+    humanOut(
+      `ci-runner: first phase: ${firstPhase.ids.size} check(s) of ${CHEAP_CHECK_MS / 1000} s or less without a prerequisite end before the other ${firstPhase.held.size} gate(s) start; ${ctx?.stopOnCheapRed === true ? `a red among them ends the run (--stop-on-cheap-red, exit ${CHEAP_RED_EXIT})` : 'the run goes on after a red among them (--stop-on-cheap-red ends it there)'}\n`
+    );
+  else if (ctx?.stopOnCheapRed === true)
+    humanOut(
+      `ci-runner: --stop-on-cheap-red has no first phase to judge: this run has no check with a recorded time of ${CHEAP_CHECK_MS / 1000} s or less and no prerequisite, or no longer gate; it goes to its end\n`
+    );
   let stream: ReturnType<typeof createStream> | undefined;
   let stopping = false;
   if (ctx !== undefined && ranking !== undefined) {
@@ -7863,7 +8277,7 @@ async function runGraph(
     );
     if (!ranking.on)
       humanOut(
-        `ci-runner: ranking is OFF, so neither the stage stop${ctx.stopAt !== undefined ? ` (--stop-on-stage-red=${ctx.stopAt})` : ''} nor the resume order (the last receipt's failed gates first, never-run gates next) applies; this run goes to the end in today's order\n`
+        `ci-runner: ranking is OFF, so neither the stage stop${ctx.stopAt !== undefined ? ` (--stop-on-stage-red=${ctx.stopAt})` : ''} nor the resume order (the last receipt's failed gates first, never-run gates next) applies; ${ctx.stopOnCheapRed === true ? "today's order runs, and only the first phase can end this run early" : "this run goes to the end in today's order"}\n`
       );
     ctx.events.emit({
       ev: 'run-start',
@@ -7890,6 +8304,8 @@ async function runGraph(
       preflight: ranking.on ? ranking.order.preflight : [],
       stage1: ranking.on ? ranking.order.stage1 : [],
       stop_on_stage_red: ctx.stopAt ?? null,
+      first_phase: firstPhase?.ids.size ?? 0,
+      stop_on_cheap_red: ctx.stopOnCheapRed === true,
     });
     stream = createStream({
       run: ctx.runId,
@@ -7902,24 +8318,24 @@ async function runGraph(
       stopAt: ranking.on ? ctx.stopAt : undefined,
     });
   }
-  // THE STAGE STOP: no new launches, every live gate killed (SIGTERM, SIGKILL after the grace), the reds and the narrow command printed, the run-end event and the ledger's end row written, exit 3. main() never reaches the receipt.
-  const stopRun = (stop: StageStop, atMs: number): void => {
+  // THE STAGE STOP: no new launches, every live gate killed (SIGTERM, SIGKILL after the grace), the reds and the narrow command printed, the run-end event and the ledger's end row written, exit 3 (CHEAP_RED_EXIT after the first phase). main() never reaches the receipt.
+  const stopRun = (stop: RunStop, atMs: number): void => {
     if (stopping || ctx === undefined) return;
     stopping = true;
     refuseNewGates();
     const live = liveGates();
     humanOut(
-      `ci-runner: STOPPED after ${stop.stage === 'preflight' ? 'PREFLIGHT' : 'STAGE1'} (--stop-on-stage-red): ${stop.reds.length} red(s) carried-reds.json does not cover: ${stop.reds.join(', ')}\n` +
-        `  killing ${live.length} live gate(s)${live.length > 0 ? `: ${live.map((g) => g.id).join(', ')}` : ''}; NO receipt is written; exit 3\n` +
+      `ci-runner: STOPPED after ${stop.after} (${stop.flag}): ${stop.reds.length} red(s) carried-reds.json does not cover: ${stop.reds.join(', ')}\n` +
+        `  killing ${live.length} live gate(s)${live.length > 0 ? `: ${live.map((g) => g.id).join(', ')}` : ''}; NO receipt is written; exit ${stop.exit}\n` +
         `  narrow re-run: ${NARROW_HINT}\n`
     );
     ctx.events.emit({
       ev: 'run-end',
       run: ctx.runId,
       t_ms: atMs,
-      exit: 3,
+      exit: stop.exit,
       receipt: 'none',
-      why: `stop-on-stage-red ${stop.stage}`,
+      why: stop.why,
       reds: stop.reds,
     });
     // The end row goes last, after the killed gates' cancel rows.
@@ -7928,10 +8344,10 @@ async function runGraph(
         t: 'end',
         run: ctx.runId,
         wall_ms: Date.now() - started,
-        exit: 3,
+        exit: stop.exit,
         cut: true,
       });
-      void ctx.ledger.close().then(() => process.exit(3));
+      void ctx.ledger.close().then(() => process.exit(stop.exit));
     };
     if (killLiveGates('SIGTERM') === 0) {
       finish();
@@ -7974,6 +8390,7 @@ async function runGraph(
       budget,
       costs,
       order,
+      firstPhase,
       lease,
       // A width someone chose (--jobs) or a grant this runner was launched under is a ceiling on this run, not a figure to improve on: only a run sized to the machine may spend the machine's idle.
       idleCoreMs:
@@ -8078,7 +8495,45 @@ async function runGraph(
             attr: 'own',
           });
         }
-        if (stop !== undefined) stopRun(stop, atMs);
+        const phaseEnd = phaseWatch?.finish(result, atMs);
+        if (phaseEnd !== undefined) {
+          humanOut(phaseEnd.text);
+          ctx?.events.emit({
+            ev: 'first-phase-done',
+            run: ctx.runId,
+            t_ms: atMs,
+            gates: firstPhase?.ids.size ?? 0,
+            red: phaseEnd.uncovered,
+            carried: phaseEnd.carried,
+            blocked: phaseEnd.blocked,
+          });
+        }
+        if (stop !== undefined)
+          stopRun(
+            {
+              after: stop.stage === 'preflight' ? 'PREFLIGHT' : 'STAGE1',
+              flag: '--stop-on-stage-red',
+              why: `stop-on-stage-red ${stop.stage}`,
+              exit: 3,
+              reds: stop.reds,
+            },
+            atMs
+          );
+        else if (
+          ctx?.stopOnCheapRed === true &&
+          phaseEnd !== undefined &&
+          phaseEnd.uncovered.length > 0
+        )
+          stopRun(
+            {
+              after: 'the FIRST PHASE',
+              flag: '--stop-on-cheap-red',
+              why: 'stop-on-cheap-red',
+              exit: CHEAP_RED_EXIT,
+              reds: phaseEnd.uncovered,
+            },
+            atMs
+          );
       },
     });
   } finally {
@@ -9454,6 +9909,7 @@ async function main(): Promise<number> {
     classes,
     carried,
     stopAt: opts.stopOnStageRed,
+    stopOnCheapRed: opts.stopOnCheapRed,
     floor: synthetic
       ? undefined
       : floorOf(gitTry(['show', `${headTreeAtStart || 'HEAD'}:${CARRY_EXEMPT_REL}`]), humanOut),

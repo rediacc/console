@@ -154,10 +154,10 @@ function jobsBudget(jobs: number): CoreBudget {
 }
 
 /**
- * Why a ready gate was held back. `slot` and `heavy` are the slots rule's; `cpu`, `mem` and `count` are the core budget's three dimensions; `reservation` is a gate that would fit now but would delay the reserved start of a wider gate ahead of it (EASY backfill); `claim` is the isolation contract, the same in both; `lease` is the machine-wide core lease (lease-client.ts) holding fewer free cores than the gate needs, so another run on this machine has them.
+ * Why a ready gate was held back. `slot` and `heavy` are the slots rule's; `cpu`, `mem` and `count` are the core budget's three dimensions; `reservation` is a gate that would fit now but would delay the reserved start of a wider gate ahead of it (EASY backfill); `claim` is the isolation contract, the same in both; `lease` is the machine-wide core lease (lease-client.ts) holding fewer free cores than the gate needs, so another run on this machine has them. `phase` is the first phase (FirstPhase) keeping every other gate back.
  */
 export type HoldReason =
-  'slot' | 'heavy' | 'claim' | 'cpu' | 'mem' | 'count' | 'reservation' | 'lease';
+  'slot' | 'heavy' | 'claim' | 'cpu' | 'mem' | 'count' | 'reservation' | 'lease' | 'phase';
 
 /** How a memory peak was read: summed PSS (mem-sample.ts) or summed RSS (the resprofile capture). */
 export type MemMethod = 'pss' | 'rss';
@@ -238,6 +238,8 @@ export interface PoolOptions {
   leasePollMs?: number;
   /** The learned order (rank.ts). Absent means today's priority, exactly as before it existed. */
   order?: ScheduleOrder;
+  /** The cheap checks that end before the rest starts (FirstPhase). Absent means one phase, exactly as before it existed. */
+  firstPhase?: FirstPhase;
   /** The machine's measured idle (run.ts, over the CPU sampler). Absent means the budget alone decides, as before it existed; honoured by `cores` only. */
   idleCoreMs?: IdleReader;
   /** How often a pool with a gate held by the budget re-reads the idle, ms (default RECLAIM_POLL_MS). The selftest shortens it. */
@@ -284,6 +286,16 @@ export interface ScheduleOrder {
   readonly pinned: ReadonlySet<string>;
   readonly preflight: readonly string[];
   readonly value: ReadonlyMap<string, number>;
+}
+
+/**
+ * THE FIRST PHASE (operator order of 2026-12-24): no gate of `held` starts until every gate of `ids` has a result, so a red a check of seconds can show is known before a suite of many minutes takes the cores. It holds under any order, the learned one on or off, and removes no gate. The `ids` lead the queue meanwhile; a gate in neither set (a cheap prerequisite) may use cores they leave free. The gates of `ids` must have no `needs` in this pool, or the phase could wait for a gate it holds back.
+ *
+ * `held` is meant to be everything else, the short checks behind a prerequisite too. Let in, they still ran when the phase ended, and the widest suite, which then found too few cores for its width, waited for more until 420 s on 20 threads (replay of a recorded run) instead of starting at 90 s. The pool is empty at the end of the phase, as at the start of a run.
+ */
+export interface FirstPhase {
+  readonly ids: ReadonlySet<string>;
+  readonly held: ReadonlySet<string>;
 }
 
 /** Today's comparator under a learned order; `order` undefined returns `base` itself, so an unranked run is byte-for-byte today's. */
@@ -1548,6 +1560,14 @@ export async function runPool(
     if (c === undefined) throw new Error(`ci-runner: internal error, no candidate for ${id}`);
     return c;
   };
+  const phase = opts.firstPhase;
+  for (const id of phase?.ids ?? []) {
+    const spec = byId.get(id);
+    if (spec === undefined || phase?.held.has(id) === true || (spec.needs ?? []).length > 0)
+      throw new Error(
+        `ci-runner: internal error, ${id} cannot be in the first phase: it is not in this run, is also held back by it, or has a prerequisite`
+      );
+  }
   const cfg: AdmitConfig = {
     sched,
     jobs: opts.jobs,
@@ -1735,13 +1755,24 @@ export async function runPool(
       for (const id of [...unstarted]) record(skip(mustGet(byId, id), 'not run (--fail-fast)'));
     }
 
-    const ready = [...unstarted]
+    const satisfied = [...unstarted]
       .map((id) => mustGet(byId, id))
       .filter((spec) => (spec.needs ?? []).every((need) => results.get(need)?.status === 'ok'))
       .sort(rank);
 
     const now = clock.now();
-    for (const spec of ready) if (!readyAt.has(spec.id)) readyAt.set(spec.id, now);
+    for (const spec of satisfied) if (!readyAt.has(spec.id)) readyAt.set(spec.id, now);
+
+    // THE FIRST PHASE: while one of its gates has no result, the held gates are out of the queue and out of the backlog the widths are planned against.
+    const phaseOpen = phase !== undefined && [...phase.ids].some((id) => !results.has(id));
+    const heldByPhase = (id: string): boolean => phaseOpen && phase.held.has(id);
+    for (const spec of satisfied) if (heldByPhase(spec.id)) blockedBy.set(spec.id, 'phase');
+    const ready = phaseOpen
+      ? [
+          ...satisfied.filter((spec) => phase.ids.has(spec.id)),
+          ...satisfied.filter((spec) => !phase.ids.has(spec.id) && !phase.held.has(spec.id)),
+        ]
+      : satisfied;
 
     // Released cores go back to the lease before it is read, so this pass and every neighbour see them free.
     if (ready.length > 0 && releaseIdle(now) && lease !== undefined)
@@ -1751,7 +1782,7 @@ export async function runPool(
       opts.load !== undefined &&
       ready.length > 0 &&
       loadVerdict(opts.load, loadState, now, coresInUse()) === 'wait';
-    const pending = [...unstarted].map(candidate);
+    const pending = [...unstarted].filter((id) => !heldByPhase(id)).map(candidate);
     const view =
       lease !== undefined && sched === 'cores' && ready.length > 0 && !loadHeld
         ? await lease.available(coresInUse())
