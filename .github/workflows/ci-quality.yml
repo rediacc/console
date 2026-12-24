@@ -964,8 +964,15 @@ jobs:
       # asymmetry check:ci-gen-gates exists to name.
       - name: CI runner selftest
         # trace-receipt.test.ts drives the real trace-honest.ts under strace and exits loudly when strace is missing, so the lane installs it.
+        # verify-changed.test.ts judges planted files with the real ruff and fails without one, so the lane installs it at the pin, as the "Install ruff" step of the static lane does.
         run: |
+          set -o pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq strace
+          RUFF_VERSION="$(PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain pairs | sed -n 's/^RUFF_VERSION=//p')"
+          [ -n "$RUFF_VERSION" ] || { echo "::error::no RUFF_VERSION among the toolchain pins"; exit 1; }
+          for attempt in 1 2 3; do python3 -m pip install --user --disable-pip-version-check "ruff==${RUFF_VERSION}" && break; [ "$attempt" = 3 ] && exit 1; sleep 10; done
+          export PATH="$HOME/.local/bin:$PATH"
+          ruff --version
           npm run check:ci-runner-selftest
 
       # Hermetic text check: the canonical CI-watch loop must live in one

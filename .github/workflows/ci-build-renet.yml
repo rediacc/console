@@ -559,6 +559,17 @@ jobs:
           # installer itself then verifies the binary it fetches against the
           # release checksums, so the binary was never the weak link -- the
           # script fetch was.
+          # The installer calls `unzip` on the Windows archive, and the Windows image carries none (run 51509993074). Windows' own tar reads a zip, so it stands in under that name.
+          if [ "$RUNNER_OS" = Windows ] && ! command -v unzip >/dev/null 2>&1; then
+            shim="$(cygpath -u "$RUNNER_TEMP")/unzip-shim"
+            mkdir -p "$shim"
+            cat > "$shim/unzip" <<'SHIM'
+          #!/bin/sh
+          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$1")"
+          SHIM
+            chmod +x "$shim/unzip"
+            export PATH="$shim:$PATH"
+          fi
           # Retries: a single attempt makes one network blip a hard job failure,
           # which is what killed run 33753814832 one download over.
           curl -sSfL --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 10 \
