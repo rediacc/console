@@ -1,6 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
-import { PRICE_TABLE } from '../../../../packages/shared/src/ai-credits/index.js';
+import {
+  PRICE_TABLE,
+  PRICE_TABLE_VERSION,
+} from '../../../../packages/shared/src/ai-credits/index.js';
 import { funded, ledger, NOW, opened } from './helpers/credit-core.js';
 import { FUTURE, request } from './helpers/credit-requests.js';
 
@@ -433,7 +436,7 @@ describe('a premium call on Sonnet 5.6', () => {
     expect(core.reserve(request('r1', premium), NOW, false)).toMatchObject({
       ok: true,
       credits: RESERVED,
-      priceVersion: 5,
+      priceVersion: PRICE_TABLE_VERSION,
     });
     // The provider counts thinking in the completion tokens, so 6,000 of these may be thinking.
     const done = core.commit(
@@ -446,7 +449,12 @@ describe('a premium call on Sonnet 5.6', () => {
       ok: true,
       charged: booked,
       balance: 1000 - booked,
-      history: { inputTokens: 9000, outputTokens: 7000, priceVersion: 5, tier: 'premium' },
+      history: {
+        inputTokens: 9000,
+        outputTokens: 7000,
+        priceVersion: PRICE_TABLE_VERSION,
+        tier: 'premium',
+      },
     });
   });
 

@@ -13,7 +13,8 @@
  * token written to it, each with its own provider price and credit price. A
  * provider without a prompt cache lists its input price for all three.
  *
- * The table holds only what is sold now. A model that leaves it is refused before
+ * The table holds what is sold now, and the Standard row, which is not for sale yet: the proxy refuses it before any
+ * reservation everywhere but on bench (`REDIACC_OFFERED_TIERS`, `offeredTiers`). A model that leaves it is refused before
  * any reservation, and its past bookings need no row: each keeps the credits it
  * charged and the price version it was charged under, and nothing prices it again.
  *
@@ -25,7 +26,7 @@
  * `cf-aig-metadata` of every call so the reconcile compares like with like.
  */
 
-export const PRICE_TABLE_VERSION = 5;
+export const PRICE_TABLE_VERSION = 6;
 
 /** USD value of one credit. */
 export const CREDIT_USD = 0.001;
@@ -75,6 +76,7 @@ export interface AiPriceRow {
 
 export const PRICE_TABLE: readonly AiPriceRow[] = [
   {
+    // Not for sale yet: only the benches and the bench companies serve it.
     // List prices of developers.cloudflare.com/workers-ai/platform/pricing, read 2026-12-24. The page names no
     // price for cached input, so it is charged as fresh input. Thinking is on and its tokens are output tokens.
     model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
@@ -91,20 +93,6 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     // On bench on 2026-12-24 one of 41 calls thought until its limit, then 8192 tokens and 219 seconds; no other
     // passed 917 tokens.
     maxOutputTokens: 2048,
-  },
-  {
-    model: 'openai/gpt-5',
-    endpoint: 'compat',
-    tier: 'premium',
-    providerUsdPerMTokIn: 1.25,
-    providerUsdPerMTokOut: 10,
-    providerUsdPerMTokCacheRead: 0.125,
-    providerUsdPerMTokCacheWrite: 1.25,
-    creditsPerMTokIn: 1710,
-    creditsPerMTokOut: 13700,
-    creditsPerMTokCacheRead: 171,
-    creditsPerMTokCacheWrite: 1710,
-    maxOutputTokens: 4096,
   },
   {
     // Thinking is always on and its tokens are output tokens, in `max_tokens` and in the price.

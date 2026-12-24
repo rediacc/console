@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { REDIACC_DEFAULT_MODELS, REDIACC_TIERS } from '../../ai/rediacc-tier.js';
 import {
   type AiPriceRow,
   anthropicModelId,
@@ -59,6 +60,15 @@ describe('price table', () => {
     expect(findPriceRow('openai/not-sold')).toBeUndefined();
   });
 
+  it('sells no OpenAI model, and both default models of the tiers are still sold', () => {
+    // The operator's decision of 2026-12-24: OpenAI stays a provider of a customer's own key alone.
+    expect(findPriceRow('openai/gpt-5')).toBeUndefined();
+    expect(PRICE_TABLE.filter((row) => row.model.startsWith('openai/'))).toEqual([]);
+    for (const tier of REDIACC_TIERS) {
+      expect(findPriceRow(REDIACC_DEFAULT_MODELS[tier])?.tier).toBe(tier);
+    }
+  });
+
   it('sells Sonnet 5.6 at the decided rates and no longer sells the retired Sonnet 4.5', () => {
     // Operator decision 2026-12-23, over the list prices of platform.claude.com read the same day.
     expect(findPriceRow('anthropic/claude-sonnet-5.6')).toEqual({
@@ -75,7 +85,7 @@ describe('price table', () => {
       creditsPerMTokCacheWrite: 3425,
       maxOutputTokens: 4096,
     });
-    expect(PRICE_TABLE_VERSION).toBe(5);
+    expect(PRICE_TABLE_VERSION).toBe(6);
     expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();
   });
 
