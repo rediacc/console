@@ -8,7 +8,7 @@ WHAT RUNS. `secrets` always: the push carries the derived OPS_HEALTH_INGEST_TOKE
 
 STATES. Only an `active` or `suspended` company is reapplied; one still `onboarding` is resumed with `enterprise add`, with one exception below.
 
-A FAILED DEPLOY IS RETRIED (worklist #55dfdeff). When the ledger records `deploy` as `failed` (an add's deploy, or an earlier reapply's, refused by the migration guard or broken mid-way), a reapply runs the converge steps again (configs, secrets, deploy), so the company is redeployed from its stored row without being added again. Every step before `deploy` must be `done`; a missing one is refused by name. An `onboarding` company is admitted only on this path, and after the redeploy its remaining steps are still resumed with `enterprise add`.
+A FAILED DEPLOY IS RETRIED (worklist #55dfdeff). When the ledger records `deploy` as `failed` (an add's deploy, or an earlier reapply's, refused by the migration guard or broken mid-way), a reapply runs the converge steps again (configs, secrets, deploy), so the company is redeployed from its stored row without being added again. Every step before `deploy` must be `done`, or be a converge step that failed, which this run repeats; one that never ran is refused by name. An `onboarding` company is admitted only on this path, and after the redeploy its remaining steps are still resumed with `enterprise add`.
 
 NAMES STAY LOCAL. Every line this module prints and every error it returns names the key only: the company label and its opaque id are masked to the key.
 
@@ -133,17 +133,19 @@ def run(
     except onboarding.STEP_ERRORS as exc:
         return refuse("company %s: its control rows cannot be read: %s" % (label, exc))
     details = {s: d for s, (status, d) in recorded.items() if status == "done"}
-    retry = recorded.get("deploy", ("", ""))[0] == "failed"
+    # A step this run repeats may stand as failed: a reapply that stopped half way (2026-12-24, a mistyped --bao-path) left `secrets` failed, and no reapply could repeat it. One that never ran is still refused by name.
+    again = {s for s in onboarding.CONVERGE_STEPS if recorded.get(s, ("", ""))[0] == "failed"}
+    retry = "deploy" in again
     if state == ONBOARDING and not retry:
         return wrong_state()
     if retry:
-        unfinished = [s for s in BEFORE_DEPLOY if s not in details]
+        unfinished = [s for s in BEFORE_DEPLOY if s not in details and s not in again]
         if unfinished or not details.get("d1"):
             return refuse(
                 "company %s: its deploy failed, but %s never finished before it; resume it with `enterprise add`"
                 % (label, ", ".join(unfinished or ["d1"]))
             )
-    missing = [s for s in DONE_BEFORE if s not in details and not (retry and s == "deploy")]
+    missing = [s for s in DONE_BEFORE if s not in details and s not in again]
     if missing or not details.get("d1"):
         return refuse(
             "company %s has not finished %s; resume it with `enterprise add`"

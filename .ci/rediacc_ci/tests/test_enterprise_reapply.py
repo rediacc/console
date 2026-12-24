@@ -434,6 +434,22 @@ def test_a_failed_deploy_with_an_unfinished_earlier_step_is_refused_by_name():
     assert rec.calls == []
 
 
+@pytest.mark.parametrize("deploy_failed", [True, False])
+@pytest.mark.parametrize("step", ["configs", "secrets"])
+def test_a_reapply_that_stopped_half_way_can_be_repeated(step, deploy_failed):
+    """2026-12-24: a mistyped --bao-path left `secrets` failed beside the failed deploy, and every later reapply was refused."""
+    world = World()
+    world.seed()
+    if deploy_failed:
+        _fail_deploy(world)
+    outcome, _ = _run(world, Recorder(fail=step), deploy=True)
+    assert outcome.rc == 1
+    rec = Recorder()
+    outcome, _ = _run(world, rec, deploy=True)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == ["configs", "secrets", "deploy"]
+
+
 def test_a_retried_deploy_that_fails_again_is_recorded_failed():
     world = World()
     world.seed()
