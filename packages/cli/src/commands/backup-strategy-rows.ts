@@ -2,6 +2,14 @@ import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { configService } from '../services/config/config-resources.js';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../types/index.js';
 
+/**
+ * The machines a strategy runs on, as a cell. One bound to none says so in words: of a `-` here, an
+ * assistant said that the strategy covered every machine (bench test, 2026-12-24).
+ */
+export function machinesCell(machines: readonly string[] | undefined): string {
+  return machines?.length ? machines.join(',') : 'none (does not run)';
+}
+
 /** strategy name -> machines binding it, for reporting deployment reach. */
 export async function strategyBindings(): Promise<Map<string, string[]>> {
   const machines = await configService.listMachines();
@@ -38,9 +46,14 @@ function destinationCell(dest: BackupStrategyDestination): string {
 }
 
 /** One strategy as a row of `show`: the same fields in every format, so a script and a person read one document. */
-export function strategyRow(name: string, strategy: BackupStrategyConfig): Record<string, unknown> {
+export function strategyRow(
+  name: string,
+  strategy: BackupStrategyConfig,
+  machines: readonly string[] | undefined
+): Record<string, unknown> {
   return {
     name,
+    machines: machinesCell(machines),
     schedule: strategy.schedule,
     mode: strategy.mode ?? BACKUP_DEFAULTS.MODE,
     enabled: strategy.enabled !== false,

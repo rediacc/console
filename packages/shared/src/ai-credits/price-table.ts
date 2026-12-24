@@ -18,11 +18,13 @@
  * charged and the price version it was charged under, and nothing prices it again.
  *
  * The provider prices are the list prices at the time PRICE_TABLE_VERSION was
- * set; moving either side of a row bumps the version, which rides in the
+ * set. A credit price is the floor of `minCreditsPerMTok` rounded up to a whole credit and little more: the
+ * nightly reconcile computes a call's credits from that floor, gives back what was booked above it and alerts
+ * when an org's day is more than 2 percent away. Moving either side of a row bumps the version, which rides in the
  * `cf-aig-metadata` of every call so the reconcile compares like with like.
  */
 
-export const PRICE_TABLE_VERSION = 4;
+export const PRICE_TABLE_VERSION = 5;
 
 /** USD value of one credit. */
 export const CREDIT_USD = 0.001;
@@ -67,6 +69,8 @@ export interface AiPriceRow {
   creditsPerMTokOut: number;
   creditsPerMTokCacheRead: number;
   creditsPerMTokCacheWrite: number;
+  /** The most output one call may produce, thinking included, when it is less than the tier's own ceiling. */
+  maxOutputTokens?: number;
 }
 
 export const PRICE_TABLE: readonly AiPriceRow[] = [
@@ -80,10 +84,13 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     providerUsdPerMTokOut: 0.3,
     providerUsdPerMTokCacheRead: 0.1,
     providerUsdPerMTokCacheWrite: 0.1,
-    creditsPerMTokIn: 130,
-    creditsPerMTokOut: 370,
-    creditsPerMTokCacheRead: 130,
-    creditsPerMTokCacheWrite: 130,
+    creditsPerMTokIn: 121,
+    creditsPerMTokOut: 363,
+    creditsPerMTokCacheRead: 121,
+    creditsPerMTokCacheWrite: 121,
+    // On bench on 2026-12-24 one of 41 calls thought until its limit, then 8192 tokens and 219 seconds; no other
+    // passed 917 tokens.
+    maxOutputTokens: 2048,
   },
   {
     model: 'openai/gpt-5',

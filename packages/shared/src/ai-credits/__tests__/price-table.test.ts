@@ -74,7 +74,7 @@ describe('price table', () => {
       creditsPerMTokCacheRead: 137,
       creditsPerMTokCacheWrite: 3425,
     });
-    expect(PRICE_TABLE_VERSION).toBe(4);
+    expect(PRICE_TABLE_VERSION).toBe(5);
     expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();
   });
 
@@ -88,10 +88,11 @@ describe('price table', () => {
         providerUsdPerMTokOut: 0.3,
         providerUsdPerMTokCacheRead: 0.1,
         providerUsdPerMTokCacheWrite: 0.1,
-        creditsPerMTokIn: 130,
-        creditsPerMTokOut: 370,
-        creditsPerMTokCacheRead: 130,
-        creditsPerMTokCacheWrite: 130,
+        creditsPerMTokIn: 121,
+        creditsPerMTokOut: 363,
+        creditsPerMTokCacheRead: 121,
+        creditsPerMTokCacheWrite: 121,
+        maxOutputTokens: 2048,
       },
     ]);
   });

@@ -48,7 +48,7 @@ import {
   syncStrategyEnabledRules,
   withReplication,
 } from './backup-strategy-replication.js';
-import { strategyBindings, strategyRow } from './backup-strategy-rows.js';
+import { machinesCell, strategyBindings, strategyRow } from './backup-strategy-rows.js';
 
 /**
  * Refuse repo names the active config does not know. A typo in --include would otherwise schedule a backup of nothing (or, for exclude, of everything), and surface only as a missing snapshot. Every unknown name is reported at once, and the check runs before anything is written.
@@ -507,14 +507,13 @@ export function registerBackupStrategyCommands(backup: Command): void {
         const boundTo = await strategyBindings();
         const rows = names.map((name) => {
           const s = strategies[name];
-          const machines = boundTo.get(name);
           return {
             name,
             schedule: s.schedule,
             mode: s.mode ?? BACKUP_DEFAULTS.MODE,
             destinations: s.destinations.length,
             enabled: s.enabled !== false,
-            machines: machines?.length ? machines.join(',') : '-',
+            machines: machinesCell(boundTo.get(name)),
           };
         });
         // Rows go to stdout in every format (an empty list is `[]` under -o json); the notice is prose on stderr.
@@ -539,11 +538,15 @@ export function registerBackupStrategyCommands(backup: Command): void {
               t('commands.backup.strategy.show.notFound', { name: strategy })
             );
           }
-          outputService.print([strategyRow(strategy, found)], getOutputFormat());
+          const machines = (await strategyBindings()).get(strategy);
+          outputService.print([strategyRow(strategy, found, machines)], getOutputFormat());
           return;
         }
         const strategies = await configService.listBackupStrategies();
-        const rows = Object.entries(strategies).map(([name, s]) => strategyRow(name, s));
+        const boundTo = await strategyBindings();
+        const rows = Object.entries(strategies).map(([name, s]) =>
+          strategyRow(name, s, boundTo.get(name))
+        );
         outputService.print(rows, getOutputFormat());
         if (rows.length === 0) outputService.info(t('commands.backup.strategy.show.notConfigured'));
       } catch (error) {

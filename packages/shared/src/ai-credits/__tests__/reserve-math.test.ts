@@ -8,7 +8,12 @@ import {
   worstCaseCredits,
 } from '../reserve-math.js';
 
-const row = { ...PRICE_TABLE[0], creditsPerMTokIn: 1000, creditsPerMTokOut: 4000 };
+const row = {
+  ...PRICE_TABLE[0],
+  creditsPerMTokIn: 1000,
+  creditsPerMTokOut: 4000,
+  maxOutputTokens: MAX_TOKENS_CLAMP,
+};
 
 describe('reserve math', () => {
   it('estimates one input token per 3 bytes, rounding up', () => {
@@ -18,14 +23,18 @@ describe('reserve math', () => {
   });
 
   it('clamps max_tokens and defaults to the clamp', () => {
-    expect(clampMaxTokens(undefined)).toBe(MAX_TOKENS_CLAMP);
-    expect(clampMaxTokens(100_000)).toBe(MAX_TOKENS_CLAMP);
-    expect(clampMaxTokens(512.9)).toBe(512);
+    expect(clampMaxTokens({}, undefined)).toBe(MAX_TOKENS_CLAMP);
+    expect(clampMaxTokens({}, 100_000)).toBe(MAX_TOKENS_CLAMP);
+    expect(clampMaxTokens({}, 512.9)).toBe(512);
+    expect(clampMaxTokens({ maxOutputTokens: 2048 }, undefined)).toBe(2048);
+    expect(clampMaxTokens({ maxOutputTokens: 2048 }, 8192)).toBe(2048);
+    expect(clampMaxTokens({ maxOutputTokens: 2048 }, 100)).toBe(100);
+    expect(clampMaxTokens({ maxOutputTokens: 100_000 }, undefined)).toBe(MAX_TOKENS_CLAMP);
   });
 
   it('refuses a max_tokens below 1 or not finite', () => {
-    expect(() => clampMaxTokens(0)).toThrow(RangeError);
-    expect(() => clampMaxTokens(Number.NaN)).toThrow(RangeError);
+    expect(() => clampMaxTokens({}, 0)).toThrow(RangeError);
+    expect(() => clampMaxTokens({}, Number.NaN)).toThrow(RangeError);
   });
 
   it('computes the worst case from the body and the clamped output', () => {

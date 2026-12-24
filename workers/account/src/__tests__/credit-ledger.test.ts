@@ -151,6 +151,18 @@ describe('reserve refusals', () => {
     expect(core.reserve(request('d', { conversationId: 'other' }), NOW, false).ok).toBe(true);
   });
 
+  it('holds an answer on Standard to 2048 tokens, in the reservation too', () => {
+    const standard = PRICE_TABLE.find((row) => row.tier === 'standard');
+    if (!standard) throw new Error('no standard row');
+    const ask = request('r1', { model: standard.model, maxTokens: 8192 });
+    expect(funded().reserve(ask, NOW, false)).toMatchObject({
+      maxTokens: 2048,
+      credits: Math.ceil(
+        (1000 * standard.creditsPerMTokIn + 2048 * standard.creditsPerMTokOut) / 1_000_000
+      ),
+    });
+  });
+
   it('clamps max_tokens to 8192', () => {
     const answer = funded().reserve(request('r1', { maxTokens: 50_000 }), NOW, false);
     expect(answer.ok && answer.maxTokens).toBe(8192);
@@ -447,7 +459,7 @@ describe('a premium call on Sonnet 5.6', () => {
     expect(core.reserve(request('r1', premium), NOW, false)).toMatchObject({
       ok: true,
       credits: RESERVED,
-      priceVersion: 4,
+      priceVersion: 5,
     });
     // The provider counts thinking in the completion tokens, so 6,000 of these may be thinking.
     const done = core.commit(
@@ -460,7 +472,7 @@ describe('a premium call on Sonnet 5.6', () => {
       ok: true,
       charged: booked,
       balance: 1000 - booked,
-      history: { inputTokens: 9000, outputTokens: 7000, priceVersion: 4, tier: 'premium' },
+      history: { inputTokens: 9000, outputTokens: 7000, priceVersion: 5, tier: 'premium' },
     });
   });
 

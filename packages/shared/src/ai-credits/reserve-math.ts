@@ -41,16 +41,20 @@ export function estimateInputTokens(bodyBytes: number): number {
 }
 
 /**
- * The `max_tokens` a call is allowed: the request's own value capped at
- * MAX_TOKENS_CLAMP, or the cap when the request names none. A value below 1 is
+ * The `max_tokens` a call on `row` is allowed: the request's own value capped at the
+ * row's `maxOutputTokens` or MAX_TOKENS_CLAMP, or the cap when the request names none. A value below 1 is
  * refused rather than quietly raised, so the caller sees the bad request.
  */
-export function clampMaxTokens(requested: number | undefined): number {
-  if (requested === undefined) return MAX_TOKENS_CLAMP;
+export function clampMaxTokens(
+  row: Pick<AiPriceRow, 'maxOutputTokens'>,
+  requested: number | undefined
+): number {
+  const cap = Math.min(row.maxOutputTokens ?? MAX_TOKENS_CLAMP, MAX_TOKENS_CLAMP);
+  if (requested === undefined) return cap;
   if (!Number.isFinite(requested) || requested < 1) {
     throw new RangeError(`max_tokens must be a finite number of at least 1, got ${requested}`);
   }
-  return Math.min(Math.floor(requested), MAX_TOKENS_CLAMP);
+  return Math.min(Math.floor(requested), cap);
 }
 
 /** The price of a call in millionths of a credit. */
@@ -91,7 +95,7 @@ export function worstCaseCredits(
   requestedMaxTokens: number | undefined
 ): number {
   const input = dearestSplit(row, estimateInputTokens(bodyBytes));
-  return credits(row, input, clampMaxTokens(requestedMaxTokens));
+  return credits(row, input, clampMaxTokens(row, requestedMaxTokens));
 }
 
 /** A checked usage report as the split its row prices; cache counts past the prompt tokens never make a negative uncached count. */

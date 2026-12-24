@@ -222,7 +222,7 @@ export class CreditLedgerCore {
     const row = findPriceRow(req.model);
     if (!row) return { ok: false, code: 'MODEL_NOT_ALLOWED' };
 
-    const maxTokens = clampMaxTokens(req.maxTokens);
+    const maxTokens = clampMaxTokens(row, req.maxTokens);
     const credits = worstCaseCredits(row, req.bodyBytes, req.maxTokens);
 
     const ended = this.conversationRefusal(req.conversationId, credits);
