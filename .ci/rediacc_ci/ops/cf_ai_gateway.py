@@ -4,11 +4,13 @@
 
 WHAT IT DOES. Reads `.ci/config/ai-gateway.json`: `settings_defaults` merged with each `gateways.<id>` override gives the settings of gateway `<id>`. The run lists `.../ai-gateway/gateways`, then `POST`s a missing gateway, `PUT`s a drifted one and leaves a matching one alone, so a second run against unchanged JSON writes nothing and prints `0 change(s)`. Only the keys the JSON names are compared; a field it does not name is the dashboard's.
 
+A FIELD IT DOES NOT NAME IS KEPT. Cloudflare's update page does not say what a `PUT` does to an optional field it leaves out, `store_id` alone excepted (https://developers.cloudflare.com/api/resources/ai_gateway/methods/update/, read 2026-12-24). So the tool reads the gateway's record, sends its writable fields back under the JSON's settings, and reads the record again: a setting that did not take, or a kept field that changed, exits 1. A gateway with `otel` or `stripe` set is refused before the write, since those can hold a credential the record may not show as it is stored.
+
 MODES. `--dry-run` prints the settings each gateway would get and makes no request, so it reads no secret and needs no network. `--check` reads the gateways, writes nothing, and exits 1 when one is missing or a setting differs from the JSON (a hand change in the dashboard). Without either flag the run applies the JSON.
 
 AUTH. `CF_MANAGEMENT_TOKEN`, a token with AI Gateway Edit. The credential reaches curl on its stdin (`rediacc_ci.core.curl_stdin`), never argv, and is never printed.
 
-NOT HERE. The gateway spend limit, the Unified Billing top-up and the low-balance email have no API field; they are the operator's dashboard steps and sit under `dashboard_only` in the JSON.
+NOT HERE. The spend limit, the top-up and the low-balance email are the operator's dashboard steps and sit under `dashboard_only` in the JSON. The spend limit has an API field (`spend_limits`), which this tool keeps and never sets.
 """
 
 from __future__ import annotations
@@ -24,6 +26,32 @@ from rediacc_ci import paths
 from rediacc_ci.ops import cf_auth
 
 CONFIG_REL = ".ci/config/ai-gateway.json"
+
+
+# The optional fields the update page accepts besides those the JSON sets, sent back as the record holds them.
+KEPT_FIELDS = (
+    "authentication",
+    "byok_only",
+    "dlp",
+    "guardrails",
+    "log_classification",
+    "log_management",
+    "log_management_strategy",
+    "logpush",
+    "logpush_public_key",
+    "multiprovider_enabled",
+    "rate_limiting_technique",
+    "retry_backoff",
+    "retry_delay",
+    "retry_max_attempts",
+    "spend_limits",
+    "workers_ai_billing_mode",
+    "zdr",
+)
+# Kept by leaving it out, as the page says.
+OMITTED_FIELDS = ("store_id",)
+# Never sent back: each can hold a credential.
+CREDENTIAL_FIELDS = ("otel", "stripe")
 
 
 class GatewayError(Exception):
@@ -94,8 +122,54 @@ class Api:
     def create(self, gid: str, settings: dict) -> None:
         self._send("POST", self.base, {"id": gid, **settings})
 
+    def get(self, gid: str) -> dict:
+        record = self._send("GET", "%s/%s" % (self.base, gid)).get("result")
+        if not isinstance(record, dict):
+            raise GatewayError("reading gateway %s returned no record" % gid)
+        return record
+
     def update(self, gid: str, settings: dict) -> None:
-        self._send("PUT", "%s/%s" % (self.base, gid), {"id": gid, **settings})
+        self._send("PUT", "%s/%s" % (self.base, gid), settings)
+
+
+def create(api: Api, gid: str, settings: dict) -> None:
+    """Create `gid` and read it back; GatewayError when a setting did not take."""
+    api.create(gid, settings)
+    _require_taken(gid, api.get(gid), settings)
+
+
+def update(api: Api, gid: str, settings: dict) -> None:
+    """Set `settings` on `gid`, every other field as it was; GatewayError when the record read back says otherwise."""
+    before = api.get(gid)
+    held = [key for key in CREDENTIAL_FIELDS if before.get(key)]
+    if held:
+        raise GatewayError(
+            "gateway %s has %s set, which can hold a credential this tool must not send back; "
+            "nothing was written: change the settings in the dashboard" % (gid, " and ".join(held))
+        )
+    kept = {key: before[key] for key in KEPT_FIELDS if before.get(key) is not None}
+    api.update(gid, {**kept, **settings})
+    after = api.get(gid)
+    _require_taken(gid, after, settings)
+    # The names alone: a kept value is not this tool's to print.
+    changed = [
+        key
+        for key in (*KEPT_FIELDS, *OMITTED_FIELDS, *CREDENTIAL_FIELDS)
+        if key not in settings and (before.get(key) or None) != (after.get(key) or None)
+    ]
+    if changed:
+        raise GatewayError(
+            "updating gateway %s changed %s, which this tool does not manage; set it again in the dashboard"
+            % (gid, ", ".join(changed))
+        )
+
+
+def _require_taken(gid: str, record: dict, settings: dict) -> None:
+    missed = drift(record, settings)
+    if missed:
+        raise GatewayError(
+            "gateway %s was written, but its record still differs: %s" % (gid, "; ".join(missed))
+        )
 
 
 def dry_run(want: dict[str, dict], out: typing.TextIO) -> int:
@@ -116,7 +190,7 @@ def run(api: Api, want: dict[str, dict], check: bool, out: typing.TextIO | None 
             changes += 1
             print(("MISSING %s" if check else "CREATE %s") % gid, file=out)
             if not check:
-                api.create(gid, settings)
+                create(api, gid, settings)
             continue
         diffs = drift(have, settings)
         if not diffs:
@@ -125,7 +199,7 @@ def run(api: Api, want: dict[str, dict], check: bool, out: typing.TextIO | None 
         changes += 1
         print("%s %s: %s" % ("DRIFT" if check else "UPDATE", gid, "; ".join(diffs)), file=out)
         if not check:
-            api.update(gid, settings)
+            update(api, gid, settings)
     if check:
         print("%d gateway(s) differ from %s" % (changes, CONFIG_REL), file=out)
         return 1 if changes else 0

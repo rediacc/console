@@ -1,5 +1,5 @@
 {
-  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off, a rate limit. Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
+  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off, a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retry by the gateway, which the provider could bill twice for one booked call. Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
   "settings_defaults": {
     "collect_logs": true,
     "cache_ttl": null,
@@ -7,7 +7,10 @@
     "rate_limiting_interval": 60,
     "rate_limiting_limit": 600,
     "rate_limiting_technique": "sliding",
-    "authentication": true
+    "authentication": true,
+    "byok_only": true,
+    "multiprovider_enabled": false,
+    "retry_max_attempts": null
   },
   "gateways": {
     "rediacc-eu": {},
@@ -15,6 +18,6 @@
     "rediacc-asia": {}
   },
   "dashboard_only": {
-    "spend_limit": "The gateway spend limit, the Unified Billing top-up and the low-balance email have no API field; they are the operator's dashboard steps (PLAN-console-ai-credits.md AC12). The limit stays below the purchased balance."
+    "spend_limit": "The gateway spend limit, the top-up and the low-balance email are the operator's dashboard steps (PLAN-console-ai-credits.md AC12). The tool keeps a spend limit set there. The limit stays below the purchased balance."
   }
 }

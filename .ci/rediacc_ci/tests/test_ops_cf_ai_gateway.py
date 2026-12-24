@@ -24,6 +24,9 @@ KEYS = {
     "rate_limiting_limit",
     "rate_limiting_technique",
     "authentication",
+    "byok_only",
+    "multiprovider_enabled",
+    "retry_max_attempts",
 }
 
 RECORDED_GATEWAY = {
@@ -38,6 +41,9 @@ RECORDED_GATEWAY = {
     "rate_limiting_limit": 600,
     "rate_limiting_technique": "sliding",
     "authentication": True,
+    "byok_only": True,
+    "multiprovider_enabled": False,
+    "retry_max_attempts": None,
 }
 
 
@@ -51,8 +57,10 @@ class FakeAccount:
         self.sent.append((headers, options))
         doc = json.loads(body) if body else None
         self.calls.append((method, url, doc))
+        gid = url.rsplit("/", 1)[-1]
         if method == "GET":
-            return {"success": True, "result": list(self.gateways.values())}
+            one = self.gateways.get(gid)
+            return {"success": True, "result": one or list(self.gateways.values())}
         # A write always carries its body, in the tool and in this fake.
         if method == "POST":
             assert doc is not None, method
@@ -60,7 +68,10 @@ class FakeAccount:
             return {"success": True, "result": doc}
         if method == "PUT":
             assert doc is not None, method
-            self.gateways[doc["id"]] = {**self.gateways[doc["id"]], **doc}
+            # The harsh reading of a page that does not say: a field left out is gone, `store_id` excepted.
+            fixed = ("id", "account_id", "created_at", "store_id")
+            old = self.gateways[gid]
+            self.gateways[gid] = {**{k: old[k] for k in fixed if k in old}, **doc}
             return {"success": True, "result": doc}
         return {"success": False, "errors": [{"code": 1, "message": "no fake route"}]}
 
@@ -130,6 +141,78 @@ def test_apply_puts_a_drifted_gateway(monkeypatch, wanted):
     assert "cache_ttl 300 -> None" in out.getvalue()
 
 
+SPEND_LIMIT = {"enabled": True, "rules": [{"limit": 50, "limitType": "cost", "window": 86400}]}
+
+
+def test_an_update_keeps_what_the_dashboard_set(monkeypatch, wanted):
+    by_hand = {"spend_limits": SPEND_LIMIT, "log_management": 20000, "store_id": "store-1"}
+    api, fake = make_api(monkeypatch, [{**RECORDED_GATEWAY, "byok_only": False, **by_hand}])
+    assert cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO()) == 0
+    after = fake.gateways["rediacc-eu"]
+    assert {key: after[key] for key in by_hand} == by_hand
+    assert after["byok_only"] is True
+    sent = fake.writes()[0][2]
+    assert sent is not None
+    # Only fields the update page takes, and none that is null in the record.
+    assert set(sent) == KEYS | {"spend_limits", "log_management"}
+    # The record is read again after the write.
+    assert [c[0] for c in fake.calls][-2:] == ["PUT", "GET"]
+
+
+@pytest.mark.parametrize(
+    ("lost", "message"),
+    [
+        ({"spend_limits": None}, "changed spend_limits, which"),
+        ({"store_id": "other"}, "changed store_id, which"),
+        ({"byok_only": False}, "still differs: byok_only False -> True"),
+    ],
+)
+def test_an_update_that_did_not_end_as_sent_is_an_error(monkeypatch, wanted, lost, message):
+    record = {**RECORDED_GATEWAY, "cache_ttl": 300, "spend_limits": SPEND_LIMIT, "store_id": "s"}
+    api, fake = make_api(monkeypatch, [record])
+
+    def losing(method, url, headers, body=None, **options):
+        answer = fake(method, url, headers, body, **options)
+        if method == "PUT":
+            fake.gateways["rediacc-eu"].update(lost)
+        return answer
+
+    monkeypatch.setattr(cf_auth, "curl_json", losing)
+    with pytest.raises(cf_ai_gateway.GatewayError, match=message) as caught:
+        cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO())
+    assert "86400" not in str(caught.value)
+
+
+def test_a_created_gateway_is_read_back(monkeypatch, wanted):
+    api, fake = make_api(monkeypatch, [])
+
+    def losing(method, url, headers, body=None, **options):
+        answer = fake(method, url, headers, body, **options)
+        if method == "POST":
+            fake.gateways["rediacc-eu"]["byok_only"] = False
+        return answer
+
+    monkeypatch.setattr(cf_auth, "curl_json", losing)
+    with pytest.raises(cf_ai_gateway.GatewayError, match="byok_only False -> True"):
+        cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO())
+
+
+@pytest.mark.parametrize(
+    "held",
+    [
+        {"otel": [{"url": "https://o.example", "headers": {}, "authorization": "HELD-VALUE"}]},
+        {"stripe": {"authorization": "HELD-VALUE", "usage_events": []}},
+    ],
+)
+def test_a_gateway_that_may_hold_a_credential_is_not_written(monkeypatch, wanted, held):
+    api, fake = make_api(monkeypatch, [{**RECORDED_GATEWAY, "cache_ttl": 300, **held}])
+    with pytest.raises(cf_ai_gateway.GatewayError, match="nothing was written") as caught:
+        cf_ai_gateway.run(api, wanted, check=False, out=io.StringIO())
+    assert fake.writes() == []
+    assert next(iter(held)) in str(caught.value)
+    assert "HELD-VALUE" not in str(caught.value)
+
+
 def test_check_exits_1_on_a_hand_changed_setting_and_writes_nothing(monkeypatch, wanted):
     api, fake = make_api(monkeypatch, [{**RECORDED_GATEWAY, "collect_logs": False}])
     out = io.StringIO()
@@ -173,6 +256,10 @@ def test_committed_config_merges_defaults_for_every_region():
         assert settings["collect_logs"] is True
         assert settings["cache_ttl"] is None
         assert set(settings) == KEYS
+        # Cloudflare's own billing never steps in, and no call is sent to a provider twice.
+        assert settings["byok_only"] is True
+        assert settings["multiprovider_enabled"] is False
+        assert settings["retry_max_attempts"] is None
 
 
 def test_dry_run_reads_no_secret_and_makes_no_request(monkeypatch, capsys):
