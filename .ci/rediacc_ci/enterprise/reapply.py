@@ -174,9 +174,12 @@ def run(
                 masked("company %s: the configs drift check failed: %s" % (label, exc)),
             )
         drifted = want != details.get("configs", "")
-    steps = onboarding.CONVERGE_STEPS if drifted or deploy or retry else SECRETS_ONLY
+    unwritten = "configs" in again
+    steps = onboarding.CONVERGE_STEPS if drifted or deploy or retry or unwritten else SECRETS_ONLY
     if retry:
         why = "the last deploy failed"
+    elif unwritten:
+        why = "the last configs step failed"
     elif drifted:
         why = "configs drifted"
     else:

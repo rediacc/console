@@ -450,6 +450,19 @@ def test_a_reapply_that_stopped_half_way_can_be_repeated(step, deploy_failed):
     assert rec.calls == ["configs", "secrets", "deploy"]
 
 
+def test_a_failed_configs_step_is_repeated_without_being_asked_for():
+    world = World()
+    world.seed()
+    assert _run(world, Recorder(fail="configs"), deploy=True)[0].rc == 1
+    rec = Recorder()
+    actions = {k: v for k, v in rec.actions().items() if k != onboarding.CONFIGS_DIGEST}
+    lines: list[str] = []
+    outcome = reapply.run(KEY, query=world.query, actions=actions, now=lambda: T0, out=lines.append)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == ["configs", "secrets", "deploy"]
+    assert "the last configs step failed" in lines[0]
+
+
 def test_a_retried_deploy_that_fails_again_is_recorded_failed():
     world = World()
     world.seed()
