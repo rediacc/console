@@ -222,23 +222,34 @@ def _user_manager(process: pathlib.Path, parent: int) -> bool:
     return parent == 1 and name == "systemd" and argv[1:2] == [b"--user"]
 
 
-def _transient_unit(process: pathlib.Path) -> bool:
-    """Whether PROCESS runs in a unit `systemd-run` made, or in one that cannot be told. Such a command does not carry the environment of the session that started it."""
+def _transient_unit(process: pathlib.Path, transient: pathlib.Path) -> bool:
+    """Whether PROCESS runs in a service `systemd-run` made, or in a unit that cannot be told. Such a command does not carry the environment of the session that started it.
+
+    systemd keeps the file of every such unit in TRANSIENT, whatever name the caller chose. A scope is left out: its command stays a child of the session that made it, so the walk has met that session already, and every window of a desktop is a scope of its own.
+    """
     try:
-        unit = (process / "cgroup").read_text(encoding="utf-8", errors="replace").strip()
+        path = (process / "cgroup").read_text(encoding="utf-8", errors="replace").strip()
+        made = {one.name for one in transient.iterdir()}
     except OSError:
         return True
-    return not unit or unit.rsplit("/", 1)[-1].startswith("run-")
+    unit = path.rsplit("/", 1)[-1]
+    return not unit or (unit.endswith(".service") and unit in made)
 
 
-def is_agent(env: Mapping[str, str], proc_root: str = "/proc", pid: int | None = None) -> bool:
+def is_agent(
+    env: Mapping[str, str],
+    proc_root: str = "/proc",
+    pid: int | None = None,
+    transient: pathlib.Path | None = None,
+) -> bool:
     """True when ENV or the exec-time environment of this process or an ancestor carries an agent marker (packages/cli/src/utils/process-ancestry.ts), or when the ancestry cannot be followed to its top.
 
-    Stricter than the CLI's walk, which ends at the first process it cannot read: this tool reads every credential at once. The environment of a root process (`sshd`, `login`, `sudo`) is closed to it, so the walk goes on past it by `stat`, which every user may read: root needs no tool to read these credentials. The user's own `systemd --user` is closed as well and stands above every terminal window of a desktop, so it counts as known, unless what it started is a `systemd-run` unit. Any other closed environment, or a `stat` that cannot be read, leaves an ancestor unknown, and unknown is refused.
+    Stricter than the CLI's walk, which ends at the first process it cannot read: this tool reads every credential at once. The environment of a root process (`sshd`, `login`, `sudo`) is closed to it, so the walk goes on past it by `stat`, which every user may read: root needs no tool to read these credentials. The user's own `systemd --user` is closed as well and stands above every terminal window of a desktop, so it counts as known, unless what it started is a `systemd-run` service. Any other closed environment, or a `stat` that cannot be read, leaves an ancestor unknown, and unknown is refused.
     """
     if _marked(env):
         return True
     current = os.getpid() if pid is None else pid
+    units = transient or pathlib.Path("/run/user/%d/systemd/transient" % os.getuid())
     below: pathlib.Path | None = None
     for _ in range(MAX_WALK_DEPTH):
         if current <= 1:
@@ -253,7 +264,9 @@ def is_agent(env: Mapping[str, str], proc_root: str = "/proc", pid: int | None =
             raw = (base / "environ").read_bytes().decode("utf-8", "replace")
         except OSError:
             desktop = (
-                below is not None and _user_manager(base, parent) and not _transient_unit(below)
+                below is not None
+                and _user_manager(base, parent)
+                and not _transient_unit(below, units)
             )
             if _owner(base) != 0 and not desktop:
                 return True

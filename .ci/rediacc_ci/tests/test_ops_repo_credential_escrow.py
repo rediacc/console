@@ -340,26 +340,29 @@ def _desktop(tmp_path, monkeypatch, unit, comm="systemd", argv=("systemd", "--us
     (tmp_path / "30" / "cmdline").write_bytes(b"".join(b"%s\0" % a.encode() for a in argv))
     if unit:
         (tmp_path / "40" / "cgroup").write_text("0::/user.slice/app.slice/%s\n" % unit)
-    return root
+    # What systemd keeps for the units made at run time: one service of `systemd-run`, and the scope of every window.
+    (tmp_path / "transient").mkdir()
+    for made in ("innocent-name.service", "vte-spawn-1.scope", "tmux-spawn-2.scope"):
+        (tmp_path / "transient" / made).touch()
+    return root, 50, tmp_path / "transient"
 
 
 @pytest.mark.parametrize("unit", ["tmux.service", "vte-spawn-1.scope", "tmux-spawn-2.scope"])
 def test_a_terminal_window_of_a_desktop_is_a_person(tmp_path, monkeypatch, unit):
     """The first real run was refused here: `systemd --user` stands above every window, and its environment is closed."""
-    assert not escrow.is_agent({}, _desktop(tmp_path, monkeypatch, unit), 50)
+    assert not escrow.is_agent({}, *_desktop(tmp_path, monkeypatch, unit))
 
 
 def test_an_agent_in_a_terminal_window_is_still_an_agent(tmp_path, monkeypatch):
-    root = _desktop(tmp_path, monkeypatch, "tmux.service")
+    window = _desktop(tmp_path, monkeypatch, "tmux.service")
     (tmp_path / "50" / "environ").write_bytes(b"CLAUDECODE=1\0")
-    assert escrow.is_agent({}, root, 50)
+    assert escrow.is_agent({}, *window)
 
 
 @pytest.mark.parametrize(
     "odd",
     [
-        {"unit": "run-p1116724-i562837247.service"},
-        {"unit": "run-u12.scope"},
+        {"unit": "innocent-name.service"},
         {"unit": None},
         {"unit": "tmux.service", "comm": "daemon"},
         {"unit": "tmux.service", "argv": ("systemd", "--system")},
@@ -367,8 +370,13 @@ def test_an_agent_in_a_terminal_window_is_still_an_agent(tmp_path, monkeypatch):
     ],
 )
 def test_what_only_looks_like_a_terminal_window_is_refused(tmp_path, monkeypatch, odd):
-    """A `systemd-run` command carries nothing of the session that started it, and another closed process is unknown."""
-    assert escrow.is_agent({}, _desktop(tmp_path, monkeypatch, **odd), 50)
+    """A `systemd-run` command carries nothing of the session that started it, whatever name it gave itself, and another closed process is unknown."""
+    assert escrow.is_agent({}, *_desktop(tmp_path, monkeypatch, **odd))
+
+
+def test_a_folder_of_units_that_cannot_be_read_is_refused(tmp_path, monkeypatch):
+    root, pid, _units = _desktop(tmp_path, monkeypatch, "tmux.service")
+    assert escrow.is_agent({}, root, pid, tmp_path / "missing")
 
 
 def test_an_ancestry_that_cannot_be_followed_is_refused(tmp_path):
