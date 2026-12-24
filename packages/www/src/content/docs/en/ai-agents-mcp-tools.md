@@ -90,7 +90,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `machine_restart-services` | yes | Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. |
 | `machine_scan-keys` | no | Record the machine's SSH host keys in the local config. |
 | `machine_services` | no | List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |
-| `machine_setup` | no | Finish onboarding a machine: install the Rediacc server agent (renet) and prepare it to host repositories. |
+| `machine_setup` | no | Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. |
 | `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. |
 | `provider_add` | no | Add a cloud provider |
 | `provider_list` | no | List configured cloud providers for machine provisioning |

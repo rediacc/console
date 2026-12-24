@@ -20,6 +20,7 @@ import {
   type CostLogRefusal,
   type CostLogRow,
 } from '../../../packages/shared/src/ai-credits/index.js';
+import { WK_CF_API_BASE } from '../../../packages/shared/src/config/well-known.generated.js';
 import { isRecord } from './ai-egress-answer';
 
 interface AiCostsEnv {
@@ -84,7 +85,7 @@ function logUrl(
   page: number
 ) {
   const url = new URL(
-    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai-gateway/gateways/${encodeURIComponent(gatewayId)}/logs`
+    `${WK_CF_API_BASE}/accounts/${encodeURIComponent(accountId)}/ai-gateway/gateways/${encodeURIComponent(gatewayId)}/logs`
   );
   const eq = (key: string, value: string) => ({ key, operator: 'eq', value: [value] });
   url.searchParams.set('start_date', `${day}T00:00:00.000Z`);

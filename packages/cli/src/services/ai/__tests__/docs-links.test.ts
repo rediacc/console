@@ -1,4 +1,5 @@
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { WK_SITE_ORIGIN as SITE } from '@rediacc/shared/config/well-known.generated';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { expect, it } from 'vitest';
@@ -7,7 +8,6 @@ import { runAiTurn } from '../loop.js';
 import { docsPages } from '../search/tool.js';
 
 const PAGES = new Set(['repo-freeze', 'account-management']);
-const SITE = 'https://www.rediacc.com';
 
 /** What the page shows of a text that arrives in pieces of `size` characters. */
 function shown(text: string, size: number): string {

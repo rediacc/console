@@ -1707,7 +1707,7 @@
   },
   {
     "name": "machine_setup",
-    "description": "Finish onboarding a machine: install the Rediacc server agent (renet) and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+    "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",

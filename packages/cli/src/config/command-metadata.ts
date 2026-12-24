@@ -539,7 +539,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Finish onboarding a machine: install the Rediacc server agent (renet) and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running.',
+        'Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running.',
       excludeOptions: ['debug'],
     },
   },
