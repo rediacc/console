@@ -321,7 +321,7 @@ function registerList(machine: Command, program: Command): void {
     .command('list')
     .summary(t('commands.machine.list.descriptionShort'))
     .description(t('commands.machine.list.description'))
-    .option('--search <text>', t('options.searchInField', { field: 'name' }))
+    .option('--search <text>', t('options.searchInName'))
     // Closed set: --sort keys are exactly the columns of the output rows below.
     .addOption(
       new Option('--sort <field>', t('options.sortByField')).choices([

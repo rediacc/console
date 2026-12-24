@@ -48,7 +48,6 @@ import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { auditService } from './services/core/audit.js';
 import {
   chooseConsentLanguage,
-  getSupportedLanguages,
   handedOverConsentLanguage,
   setConsentLanguage,
 } from './services/core/context-language.js';
@@ -262,10 +261,7 @@ export function createCli(): Command {
     .showHelpAfterError(true)
     .option('-o, --output <format>', t('options.output'), parseOutputFormat, 'table')
     .option('--config <name>', t('options.config'))
-    .option(
-      '-l, --lang <code>',
-      t('options.lang', { languages: getSupportedLanguages().join('|') })
-    )
+    .option('-l, --lang <code>', t('options.lang'))
     .option('-q, --quiet', t('options.quiet'))
     .option('-y, --yes', t('options.yes'))
     .option(`${CONFIRM_GRAND_FLAG} <name>`, t('options.confirmGrand'))

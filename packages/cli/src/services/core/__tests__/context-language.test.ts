@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   chooseConsentLanguage,
   consentLanguage,
-  getSupportedLanguages,
   handedOverConsentLanguage,
   resetConsentLanguageForTests,
   setConsentLanguage,
@@ -72,8 +71,10 @@ describe('chooseConsentLanguage', () => {
     }
   });
 
-  it('offers the languages the consent texts hold', () => {
-    expect(getSupportedLanguages()).toEqual(Object.keys(CLI_CONSENT_TEXTS));
+  it('knows every language the consent texts are written in', () => {
+    const languages = Object.keys(CLI_CONSENT_TEXTS);
+    expect(languages).toContain('ko');
+    expect(languages.map((flag) => choose({ flag }, {}))).toEqual(languages);
   });
 });
 

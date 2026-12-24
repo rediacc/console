@@ -66,7 +66,7 @@ Each opt-in is the local half of one decision: an agent acts only where its opt-
 | `REDIACC_SKIP_ROUTER_RESTART` / `REDIACC_SKIP_SETUP_CHECK` | Renet execution skips (advanced). The router-restart skip affects mutating verbs only: read-only verbs never replace renet or restart the router. |
 | `REDIACC_DEFAULT_OUTPUT` | Default output format when `--output` is unset. |
 | `REDIACC_VSCODE_PATH` | Explicit VS Code executable path. |
-| `REDIACC_LANG` | CLI language override. |
+| `REDIACC_LANG` | Language of the texts that ask for consent, such as the Terms of Service. All other output of rdc is English. |
 | `REDIACC_FEEDBACK_HINT` | `0` turns off the `Unexpected? rdc feedback report --last` line a failing command prints (stderr in text mode, a `next` option in the JSON envelope). |
 | `REDIACC_TELEMETRY_DISABLED` / `REDIACC_TELEMETRY_ENDPOINT` | Telemetry opt-out / dev endpoint. |
 | `NO_COLOR` | Disables ANSI color (informal standard; any non-empty value). |

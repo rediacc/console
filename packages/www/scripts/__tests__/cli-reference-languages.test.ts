@@ -54,6 +54,11 @@ describe('the command reference in 13 languages: a translated frame around Engli
     }
   );
 
+  it('no text of the page shows a reader a raw {{value}} that rdc would have filled', () => {
+    const raw = page('en').body.match(/\{\{\s*\w+\s*\}\}/g) ?? [];
+    expect(raw).toEqual([]);
+  });
+
   it('control: the English page has anchors and links to compare', () => {
     const { body } = page('en');
     expect(anchorsOf(body).length).toBeGreaterThan(300);

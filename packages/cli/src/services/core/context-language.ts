@@ -27,10 +27,6 @@ function detectSystemLanguage(): ConsentLanguage {
   return normalizeLanguage([LC_ALL, LC_MESSAGES, LANG].find(Boolean) ?? '');
 }
 
-export function getSupportedLanguages(): string[] {
-  return Object.keys(CLI_CONSENT_TEXTS);
-}
-
 /**
  * The one order the consent language is chosen in: `--lang`, REDIACC_LANG, the saved setting, the system language.
  * The first one that is given decides; a value the texts are not written in means English and is never an error.
