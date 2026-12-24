@@ -8,9 +8,11 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-workers -- \\
       env PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory reap [--write] [--only NAME ...] [--unmasked]
 
-THE FILE. `.ci/config/cloud-inventory.json` is tracked and read at a tree, so a diff shows what was registered and the gate (`cf_leftovers --check`, check:ci-cf-inventory) reads the current set without folding a ledger. It is written only through these verbs (and the `create` helper below), never by hand: `load` refuses a hand-shaped row (an unknown kind or class, a missing owner, purpose, created_at or TTL, a row naming both or neither of `name` and `pattern`).
+THE FILE. `.ci/config/cloud-inventory.json` is tracked and read at a tree, so a diff shows what was registered and the gate (`cf_leftovers --check`, check:ci-cf-inventory) reads the current set without folding a ledger. It is written only through these verbs (and the `create` helper below), never by hand, `awaits_release` and a kept row's `ttl_hours` excepted, which no verb writes: `load` refuses a hand-shaped row (an unknown kind or class, a missing owner, purpose, created_at or TTL, a row naming both or neither of `name` and `pattern`).
 
 A ROW. `kind` (script, d1, bucket, queue, container, do, pages), `name` or `pattern` (a name family: `<n>` digits, `<w>` a lowercase word, `<region>` a regions.json id, `<run>` digits or `local` (a run off CI), `<attempt>` digits, `<sha8>` eight hex digits), `owner` (the repository path or plan that creates it), `purpose`, `created_at` (UTC, `%Y-%m-%dT%H:%M:%SZ`), `ttl_hours` (a positive integer, or `permanent`), `class` (`test`, `drill`, `preview`, `lab`, or `infra` for a permanent resource no deploy config carries), and `expired_at` once `expire` has run. An exact row expires at `created_at + ttl_hours` (or at `expired_at`); a pattern row never expires as a whole, because its instances are judged by their owner (the PR reaper for `pr-<n>`).
+
+WAITING FOR A RELEASE. `awaits_release` lists the declared objects production gets only with a coming release, such as the Durable Object of a new Worker class: `cf_leftovers --check` prints one as waiting instead of red, since the release needs the green pull request that declares it. A row carries `kind`, `name` (exact, never a pattern), `reason` (what it is and which release brings it, at least 20 characters), `added_at` and `expires_at` (UTC, at most 45 days later). `load` refuses any other shape; the gate judges the rest: an expired row, a row whose object is deployed, and a row whose object is not declared by shared regions alone are each red. The list is edited by hand, and a row goes once its release has deployed the object.
 
 THE CREATE HELPER. `create(kind, name, claim, run=...)` registers first and creates second, so a crash between the two leaves a registered row the reaper can expire, never an unregistered resource. A name a pattern or exact row already covers is not registered again. A `Claim` whose `carried_by` is `config:<rel>` is a name a deploy config carries (the bench buckets bench_preflight creates): the helper checks the config binds it as an object of that kind (`config_objects`: a bucket binding for a bucket, not a var or a D1 database of the same name) and writes no row, because the config is the row. `carried_by="registry"` is a name an existing row or pattern must already cover (a control database, a migration-test clone): nothing is written, and an uncovered name is refused before the create runs. `carried_by="control-d1"` is an Enterprise company resource the control database accounts for: no row is written and the name is never printed, because a company name must not reach a tracked file. `company_claim` picks between a lab row (a bench company labelled `proof-*` or the fake `acme`) and `control-d1`.
 
@@ -75,6 +77,10 @@ ROW_KEYS = frozenset(
         "expired_at",
     }
 )
+AWAITS_KEYS = frozenset({"kind", "name", "reason", "added_at", "expires_at"})
+AWAITS_MAX = datetime.timedelta(days=45)
+AWAITS_REASON_MIN = 20
+_EXACT_NAME = re.compile(r"[A-Za-z0-9._-]+")
 PLACEHOLDERS = {
     "n": "[0-9]+",
     "w": "[a-z]+",
@@ -251,6 +257,63 @@ def validate_row(raw: object, where: str = "row") -> Row:
     )
 
 
+@dataclasses.dataclass(frozen=True)
+class Awaiting:
+    """One `awaits_release` row: a declared object the account gets with a coming release."""
+
+    kind: str
+    name: str
+    reason: str
+    added_at: str
+    expires_at: str
+
+
+def validate_awaiting(raw: object, where: str = "awaits_release") -> Awaiting:
+    """An Awaiting from its JSON form, or InventoryError naming the first rule the row breaks."""
+    if not isinstance(raw, dict):
+        raise InventoryError("%s is not an object" % where)
+    extra = set(raw) - AWAITS_KEYS
+    if extra:
+        raise InventoryError("%s carries unknown key(s) %s" % (where, ", ".join(sorted(extra))))
+    kind = _text(raw, "kind", where)
+    if kind not in KINDS:
+        raise InventoryError("%s: kind %r is not one of %s" % (where, kind, ", ".join(KINDS)))
+    name = _text(raw, "name", where)
+    if not _EXACT_NAME.fullmatch(name):
+        raise InventoryError("%s: %r is no exact name; a pattern cannot wait" % (where, name))
+    reason = _text(raw, "reason", where)
+    if len(reason.strip()) < AWAITS_REASON_MIN:
+        raise InventoryError(
+            "%s: 'reason' says what the object is and which release brings it, in at least %d characters"
+            % (where, AWAITS_REASON_MIN)
+        )
+    added, expires = _text(raw, "added_at", where), _text(raw, "expires_at", where)
+    wait = parse_stamp(expires) - parse_stamp(added)
+    if wait <= datetime.timedelta(0):
+        raise InventoryError("%s: expires_at must lie after added_at" % where)
+    if wait > AWAITS_MAX:
+        raise InventoryError(
+            "%s: expires_at lies at most %d days after added_at" % (where, AWAITS_MAX.days)
+        )
+    return Awaiting(kind=kind, name=name, reason=reason, added_at=added, expires_at=expires)
+
+
+def awaiting(doc: dict[str, Any], where: str = INVENTORY_REL) -> list[Awaiting]:
+    """The validated `awaits_release` rows of DOC (none when the list is absent), an object named twice refused."""
+    raws = doc.get("awaits_release", [])
+    if not isinstance(raws, list):
+        raise InventoryError("%s: 'awaits_release' is not a list" % where)
+    out: list[Awaiting] = []
+    for i, raw in enumerate(raws):
+        row = validate_awaiting(raw, "%s awaits_release[%d]" % (where, i))
+        if any((r.kind, r.name) == (row.kind, row.name) for r in out):
+            raise InventoryError(
+                "%s: %s %s is in awaits_release twice" % (where, row.kind, row.name)
+            )
+        out.append(row)
+    return out
+
+
 def inventory_path(root: pathlib.Path | None = None) -> pathlib.Path:
     """The registry of ROOT; without one, the registry of the tree this module is in (not `paths.repo_root()`): the rows describe the code beside them, so a run from a scratch root (`REDIACC_CI_ROOT`) still reads the registry its own create sites are covered by."""
     return (root or CODE_ROOT) / INVENTORY_REL
@@ -261,7 +324,7 @@ def empty_doc() -> dict[str, Any]:
 
 
 def parse_doc(doc: object, where: str = INVENTORY_REL) -> dict[str, Any]:
-    """The validated document: every resource row checked, a duplicate (kind, name or pattern) refused."""
+    """The validated document: every resource row checked, a duplicate (kind, name or pattern) refused, and the `awaits_release` rows (`awaiting`)."""
     if not isinstance(doc, dict) or doc.get("schema") != SCHEMA:
         raise InventoryError("%s: not a schema %d inventory" % (where, SCHEMA))
     rows = doc.get("resources")
@@ -276,6 +339,7 @@ def parse_doc(doc: object, where: str = INVENTORY_REL) -> dict[str, Any]:
         if key in seen:
             raise InventoryError("%s: %s %s is registered twice" % (where, row.kind, row.label))
         seen.add(key)
+    awaiting(doc, where)
     doc.setdefault("targets", [])
     doc.setdefault("matrix", {})
     return doc

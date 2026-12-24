@@ -6,6 +6,8 @@ The tracked `.ci/config/cloud-inventory.json` is read as it is; every mutation r
 from __future__ import annotations
 
 import copy
+import dataclasses
+import datetime
 import json
 
 import pytest
@@ -289,3 +291,33 @@ def test_the_verbs_write_through_validation(tmp_path, monkeypatch, doc):
         != "proxy-eu"
     )
     monkeypatch.setattr(inv, "CODE_ROOT", ROOT)
+
+
+def test_every_tracked_awaits_row_names_an_object_only_a_shared_region_declares(doc):
+    """The offline half of the gate's rule: a row of a bench object or a misspelled name is red without a listing. Whether the object is deployed yet is the gate's to judge."""
+    declared: dict[tuple[str, str], set[str]] = {}
+    for target in inv.targets(ROOT, doc=doc):
+        for obj in target.resources:
+            declared.setdefault(obj, set()).add(target.kind)
+    for awaited in inv.awaiting(doc):
+        assert declared.get((awaited.kind, awaited.name)) == {"shared-region"}, awaited.name
+
+
+ACME_CREATED = "2026-12-08T12:00:43Z"
+
+
+@pytest.mark.parametrize(
+    ("kind", "name"),
+    [
+        ("container", "proxy-acme-orgexecutor"),
+        ("script", "account-acme"),
+        ("script", "proxy-acme"),
+    ],
+)
+def test_the_bench_test_company_is_kept_until_the_end_of_january(doc, kind, name):
+    """The rows end on 2027-01-31, counted from the creation they were registered with. A redeploy renews `created_at`, so the count here starts at the recorded one. When the company is reaped, this test goes with its rows."""
+    kept = next(r for r in inv.resources(doc) if (r.kind, r.name) == (kind, name))
+    assert "AI demonstration" in kept.purpose
+    kept = dataclasses.replace(kept, created_at=ACME_CREATED)
+    assert not kept.expired(datetime.datetime(2027, 1, 30, tzinfo=datetime.UTC))
+    assert kept.expired(datetime.datetime(2027, 2, 1, tzinfo=datetime.UTC))

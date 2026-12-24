@@ -18,9 +18,11 @@ Masking (agent/plans/PLAN-enterprise-isolation.md, N2): the housekeeping log is 
 
 THE CARRYING SET IS THE DEPLOY INVENTORY (agent/plans/PLAN-cloud-inventory.md, DI4). An object is carried when a target of `.ci/config/cloud-inventory.json` owns it, as `cf_inventory.targets()` resolves it: the regions.json fields of each shared region and bench, the Workers, D1, buckets, queues, Durable Object namespaces and containers of the wrangler configs each row names, and, for the gate and the report, every company of the production and bench control databases (`live_companies`, read through enterprise.registry; removed companies excluded). A config no row names carries nothing. The reverse direction is judged too: an object a target owns that the account lacks is `declared, not deployed` (a `dev` target excepted, since it never deploys there), printed and hashed by its alias for a company object, so no company label is printed or hashed.
 
+WAITING FOR A RELEASE. A new production object is declared on a branch and deployed only by the release that needs that branch green, so a declared object an `awaits_release` row of the inventory names exactly (kind and name, shape and 45-day limit in `cf_inventory`) is printed as `waits for the release until <date>` and is not red. The row excuses nothing else and cannot stay: it is red once expired, once its object is deployed (remove it, its work is done), with an `added_at` in the future, or when its object is not declared by shared regions alone, so a bench object cannot wait there.
+
 THE OWNER REGISTRY (agent/plans/PLAN-cloud-inventory.md, INV2). An object a row of `.ci/config/cloud-inventory.json` carries (an exact name, or a name family such as `pr-<n>`) is owned and no leftover; a Worker the registry carries owns its container applications and Durable Object namespaces, as a configured one does.
 
-THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, inventory, company listing or baseline, or credentials the store cannot supply, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
+THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone), and on an `awaits_release` row that may not wait. An unreadable listing, inventory, company listing or baseline, or credentials the store cannot supply, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
 
 WHERE THE CREDENTIALS COME FROM UNDER `--check`. The environment first; when either is unset, the gate hydrates itself through `rediacc_ci.core.bws_env` from the `cf-inventory` profile (the read-only CLOUDFLARE_INVENTORY_TOKEN the rotation tool mints as `cf-inventory-read`, bound as CLOUDFLARE_API_TOKEN), and from `deploy-workers` when the store cannot supply that one, because the ci-runner passes a gate no secret and a `${{ }}` env entry never reaches a local run. A machine with no bws token or no bws CLI cannot judge anything, so that one case is CANNOT RUN, exit 77, which the runner counts as blocked (scripts/ci-runner/pool.ts CANNOT_RUN) rather than red: an exit 2 there would stop every token-less ci:quick at the network preflight. A token the store refuses, or neither profile supplying both names, stays exit 2. In CI (ci-quality.yml, quality-security: the full gate on push and schedule, the read-only variant on a pull request from this repository; the token is same-repo in .ci/config/bws-pr-path.json) the step's environment carries the inventory token from bws-secrets and no store is asked.
 
@@ -842,6 +844,46 @@ def expired_rows(
     return out
 
 
+def awaiting_rows(root) -> list[cf_inventory.Awaiting]:
+    """The `awaits_release` rows of ROOT's inventory; one that does not parse raises CfError."""
+    try:
+        return cf_inventory.awaiting(cf_inventory.load(cf_inventory.inventory_path(root)))
+    except cf_inventory.InventoryError as exc:
+        raise CfError("the awaits_release list cannot be read: %s" % exc) from None
+
+
+def judge_awaiting(
+    rows: list[cf_inventory.Awaiting],
+    resolved: list[cf_inventory.Resolved],
+    live: set[tuple[str, str]],
+    now: datetime.datetime,
+) -> tuple[list[cf_inventory.Awaiting], list[tuple[cf_inventory.Awaiting, str]]]:
+    """(the rows whose object waits for its release, each other row with why it is red). A red row excuses nothing."""
+    waits: list[cf_inventory.Awaiting] = []
+    red: list[tuple[cf_inventory.Awaiting, str]] = []
+    for row in rows:
+        obj = (row.kind, row.name)
+        owners = [t for t in resolved if obj in t.resources]
+        others = [t.id for t in owners if t.kind != "shared-region"]
+        if others:
+            why = "%s declares it, and only an object of shared regions alone may wait" % (
+                ", ".join(others)
+            )
+        elif not owners:
+            why = "no shared region declares it"
+        elif obj in live:
+            why = "is deployed, so the row has done its work"
+        elif cf_inventory.parse_stamp(row.expires_at) <= now:
+            why = "expired %s, and the object is still not deployed" % row.expires_at
+        elif cf_inventory.parse_stamp(row.added_at) > now:
+            why = "added_at %s lies in the future" % row.added_at
+        else:
+            waits.append(row)
+            continue
+        red.append((row, why))
+    return waits, red
+
+
 def live_companies() -> list[dict]:
     """Every company not removed, of the production and the bench control databases (enterprise.registry over control_db's transport); an unreachable region raises CfError."""
     registry = importlib.import_module("rediacc_ci.enterprise.registry")
@@ -868,13 +910,14 @@ def check(
     drain: bool = False,
     companies=live_companies,
 ) -> int:
-    """check:ci-cf-inventory, both directions. 0 green; 1 red (a finding the baseline does not hold, a held id that is gone, a registered row past its TTL, a direction with no baseline, a baseline write that would add an id to a held direction, or a listing with no Worker); 2 UNCHECKED (an unreadable listing, inventory, company listing or baseline)."""
+    """check:ci-cf-inventory, both directions. 0 green; 1 red (a finding the baseline does not hold, a held id that is gone, a registered row past its TTL, an `awaits_release` row that may not wait, a direction with no baseline, a baseline write that would add an id to a held direction, or a listing with no Worker); 2 UNCHECKED (an unreadable listing, inventory, company listing or baseline)."""
     baseline_path = baseline_path or policy_paths.policy_path("cf-leftovers-baseline.json", root)
     now = now or cf_inventory.utc_now()
     try:
         if not cf_inventory.inventory_path(root).exists():
             raise CfError("%s does not exist" % cf_inventory.INVENTORY_REL)
         rows = registry_rows(root)
+        awaited = awaiting_rows(root)
         baseline = read_baseline(baseline_path)
         resolved = resolved_targets(root, companies)
         inv = read_inventory(account, token, get)
@@ -897,7 +940,11 @@ def check(
         shown = masker.mask(name)
         why = masker.mask(detail) + ("" if shown == name else "; company-shaped name, masked")
         current[leftover_id(kind, name)] = (kind, shown, why)
-    missing = declared_not_deployed(resolved, inv)
+    live = live_objects(inv)
+    waits, stale_awaits = judge_awaiting(awaited, resolved, live, now)
+    # Only an object of shared regions alone waits, so its shown name is its real one and no company alias can match.
+    waiting = {(row.kind, row.name) for row in waits}
+    missing = [m for m in declared_not_deployed(resolved, inv) if (m[1], m[2]) not in waiting]
     for target_id, kind, shown in missing:
         current[leftover_id("declared:" + kind, shown)] = (
             "declared:" + kind,
@@ -910,12 +957,11 @@ def check(
     # Every direction the file does not hold, a direction with no finding today included: the first write seeds it (empty or not), and from then on it only shrinks.
     unseeded = [d for d in DIRECTIONS if d not in directions]
     gone = sorted(i for i in held if i not in current)
-    live = live_objects(inv)
     stale_rows = expired_rows(rows, now)
     companies_judged = sum(1 for t in resolved if t.company)
     print("%s: scanned %s" % (GATE, ", ".join("%d %s" % (v, k) for k, v in scanned.items())))
     print(
-        "%s: %d target(s) (%d company), %d registry row(s); %d leftover(s), %d declared not deployed; %d held, %d new, %d held and gone, %d row(s) past TTL"
+        "%s: %d target(s) (%d company), %d registry row(s); %d leftover(s), %d declared not deployed; %d held, %d new, %d held and gone, %d row(s) past TTL, %d waiting for a release"
         % (
             GATE,
             len(resolved),
@@ -927,8 +973,19 @@ def check(
             len(new),
             len(gone),
             len(stale_rows),
+            len(waits),
         )
     )
+    for waiter in waits:
+        print(
+            "WAITS declared %-9s %s: waits for the release until %s (%s)"
+            % (
+                waiter.kind,
+                masker.mask(waiter.name),
+                waiter.expires_at,
+                masker.mask(waiter.reason),
+            )
+        )
     if drain:
         # THE ADD DECISION IS `shrink_only`'s, shared by every Python shrink-only baseline. A direction the file does not hold yet is seeded on this first write (`unseeded`), so only the held directions are compared.
         added = shrink_only.baseline_additions(
@@ -990,6 +1047,14 @@ def check(
                 else "absent from the account; drop the row with `cf_inventory forget %s %s`"
                 % (row.kind, forget_ref),
             )
+        )
+        red += 1
+    for stale, why in stale_awaits:
+        stale_id = cf_inventory.row_id(stale.kind, stale.name)
+        keys.append("cf:await:%s" % stale_id)
+        print(
+            "RED awaits   %-9s %s (id %s): %s; remove or correct its awaits_release row in %s"
+            % (stale.kind, masker.mask(stale.name), stale_id, why, cf_inventory.INVENTORY_REL)
         )
         red += 1
     for direction in unseeded:

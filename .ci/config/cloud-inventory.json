@@ -221,9 +221,9 @@
       "kind": "container",
       "name": "proxy-acme-orgexecutor",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
-      "purpose": "Enterprise lab company container",
+      "purpose": "Enterprise lab company container; the bench test company acme, kept until 2027-01-31 for the AI demonstration",
       "created_at": "2026-12-08T12:00:43Z",
-      "ttl_hours": 336,
+      "ttl_hours": 1296,
       "class": "lab"
     },
     {
@@ -644,9 +644,9 @@
       "kind": "script",
       "name": "account-acme",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
-      "purpose": "Enterprise lab company script",
+      "purpose": "Enterprise lab company script; the bench test company acme, kept until 2027-01-31 for the AI demonstration",
       "created_at": "2026-12-08T12:00:43Z",
-      "ttl_hours": 336,
+      "ttl_hours": 1296,
       "class": "lab"
     },
     {
@@ -752,9 +752,9 @@
       "kind": "script",
       "name": "proxy-acme",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
-      "purpose": "Enterprise lab company script",
+      "purpose": "Enterprise lab company script; the bench test company acme, kept until 2027-01-31 for the AI demonstration",
       "created_at": "2026-12-08T12:00:43Z",
-      "ttl_hours": 336,
+      "ttl_hours": 1296,
       "class": "lab"
     },
     {
@@ -1710,5 +1710,28 @@
         "max_age"
       ]
     }
-  }
+  },
+  "awaits_release": [
+    {
+      "kind": "do",
+      "name": "account-eu_FreeBudget",
+      "reason": "the Durable Object of the free daily AI budget per customer key; the first production release of the eu account Worker from branch 1121-1 brings it",
+      "added_at": "2026-12-24T18:44:06Z",
+      "expires_at": "2027-02-07T18:44:06Z"
+    },
+    {
+      "kind": "do",
+      "name": "account-us_FreeBudget",
+      "reason": "the Durable Object of the free daily AI budget per customer key; the first production release of the us account Worker from branch 1121-1 brings it",
+      "added_at": "2026-12-24T18:44:06Z",
+      "expires_at": "2027-02-07T18:44:06Z"
+    },
+    {
+      "kind": "do",
+      "name": "account-asia_FreeBudget",
+      "reason": "the Durable Object of the free daily AI budget per customer key; the first production release of the asia account Worker from branch 1121-1 brings it",
+      "added_at": "2026-12-24T18:44:06Z",
+      "expires_at": "2027-02-07T18:44:06Z"
+    }
+  ]
 }

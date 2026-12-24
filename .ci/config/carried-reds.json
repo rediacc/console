@@ -67,30 +67,6 @@
         "ingest:local-root-grants"
       ],
       "reason": "Off-box state on bench, not code: since 2026-12-24T16:21Z the root-grants check reports `personal_org.ambiguous` on bench-eu, because the operator's bench account owns a second organization beside its own 35eb74dc. It is 0fd3a781, 'Premium bench', made at 12:00Z that day by the side session cyber for the first Premium chats and no longer needed. The other targets report no drift (`root_grants --target all --dry-run`, 2026-12-24T17:33Z: three AMBER operator items, which are allowed). Lift: drop this entry when the organization is gone and the next probe posts green."
-    },
-    {
-      "gate": "check:ci-cf-inventory",
-      "findings": [
-        "cf:new:58e578c34d044c88",
-        "cf:new:6a69b3bd689754d6",
-        "cf:new:9f10461834684688",
-        "cf:ttl:eb72c9b4d7cab1a0",
-        "cf:ttl:61b4f1b783286fb1",
-        "cf:ttl:c1a402deae8b0bea"
-      ],
-      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The three `cf:ttl` keys are the Workers and the container of acme, the standing test company on bench that `enterprise proof signer` uses: its registry rows passed their TTL on 2026-12-22 and a redeploy of acme renews them, so nothing is reaped (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after the next acme redeploy."
-    },
-    {
-      "gate": "check:ci-cf-inventory-readonly",
-      "findings": [
-        "cf:new:58e578c34d044c88",
-        "cf:new:6a69b3bd689754d6",
-        "cf:new:9f10461834684688",
-        "cf:ttl:eb72c9b4d7cab1a0",
-        "cf:ttl:61b4f1b783286fb1",
-        "cf:ttl:c1a402deae8b0bea"
-      ],
-      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The three `cf:ttl` keys are the Workers and the container of acme, the standing test company on bench that `enterprise proof signer` uses: its registry rows passed their TTL on 2026-12-22 and a redeploy of acme renews them, so nothing is reaped (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after the next acme redeploy."
     }
   ]
 }

@@ -537,3 +537,163 @@ def test_a_refusal_after_a_tokenless_hydrate_does_not_claim_no_profile_could_be_
     err = capsys.readouterr().err
     assert "none of the" not in err
     assert "hydrated without both names" in err
+
+
+# --- awaits_release: a declared object the next release brings -------------------------------------
+
+
+def awaits(tree, *names, **changed):
+    """Write the awaits_release list: one row per name, added a day before T0 and ending 45 days after that."""
+    path = inv.inventory_path(tree)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    row = {
+        "kind": "bucket",
+        "reason": "the scratch bucket the next release brings",
+        "added_at": "2026-11-27T12:00:00Z",
+        "expires_at": "2027-01-11T12:00:00Z",
+        **changed,
+    }
+    doc["awaits_release"] = [{**row, "name": name} for name in names]
+    path.write_text(json.dumps(doc), encoding="utf-8")
+
+
+def findings(text):
+    return [ln for ln in text.splitlines() if ln.startswith("::finding::")]
+
+
+def test_a_declared_object_that_awaits_its_release_is_green_and_stays_printed(tree, capsys):
+    seed(tree)
+    awaits(tree, "configs-test")
+    assert gate(tree, listing(deployed=())) == 0
+    said = capsys.readouterr()
+    assert "configs-test: waits for the release until 2027-01-11T12:00:00Z" in said.out
+    assert "the scratch bucket the next release brings" in said.out
+    assert "1 waiting for a release" in said.out
+    assert "RED" not in said.out
+    assert findings(said.out + said.err) == []
+
+
+def test_an_ordinary_declared_object_that_is_not_deployed_stays_red(tree, capsys):
+    """The control: an awaits_release row excuses the object it names and no other."""
+    config = tree / "workers" / "account" / "wrangler.test.toml"
+    config.write_text(
+        config.read_text(encoding="utf-8")
+        + '[[r2_buckets]]\nbinding = "C"\nbucket_name = "scratch-configs-test"\n',
+        encoding="utf-8",
+    )
+    seed(tree)
+    awaits(tree, "configs-test")
+    assert gate(tree, listing(deployed=())) == 1
+    said = capsys.readouterr()
+    assert "RED declared bucket    scratch-configs-test " in said.out
+    assert "RED declared bucket    configs-test " not in said.out
+    assert findings(said.out + said.err) == [
+        "::finding::cf:new:%s" % cfl.leftover_id("declared:bucket", "scratch-configs-test")
+    ]
+
+
+def test_an_expired_awaits_row_is_red_and_excuses_nothing(tree, capsys):
+    seed(tree)
+    awaits(
+        tree,
+        "configs-test",
+        added_at="2026-11-01T12:00:00Z",
+        expires_at="2026-11-28T12:00:00Z",
+    )
+    assert gate(tree, listing(deployed=())) == 1
+    said = capsys.readouterr()
+    assert "RED awaits   bucket    configs-test" in said.out
+    assert "expired 2026-11-28T12:00:00Z" in said.out
+    assert "RED declared bucket    configs-test " in said.out
+    assert findings(said.out + said.err) == [
+        "::finding::cf:new:%s" % cfl.leftover_id("declared:bucket", "configs-test"),
+        "::finding::cf:await:%s" % inv.row_id("bucket", "configs-test"),
+    ]
+
+
+def test_an_awaits_row_added_in_the_future_is_red_and_excuses_nothing(tree, capsys):
+    """An `added_at` after today would stretch the 45 days."""
+    seed(tree)
+    awaits(tree, "configs-test", added_at="2026-12-28T12:00:00Z")
+    assert gate(tree, listing(deployed=())) == 1
+    out = capsys.readouterr().out
+    assert "added_at 2026-12-28T12:00:00Z lies in the future" in out
+    assert "RED declared bucket    configs-test " in out
+
+
+def test_an_awaits_row_whose_object_is_deployed_is_red_until_it_is_removed(tree, capsys):
+    seed(tree)
+    awaits(tree, "configs-test")
+    assert gate(tree, listing()) == 1
+    out = capsys.readouterr().out
+    assert "RED awaits   bucket    configs-test" in out
+    assert "is deployed, so the row has done its work" in out
+    awaits(tree)
+    assert gate(tree, listing()) == 0
+
+
+def test_an_awaits_row_that_names_nothing_declared_is_red(tree, capsys):
+    seed(tree)
+    awaits(tree, "configs-tset")
+    assert gate(tree, listing()) == 1
+    assert "no shared region declares it" in capsys.readouterr().out
+
+
+def test_an_awaits_row_of_another_kind_excuses_nothing(tree, capsys):
+    seed(tree)
+    awaits(tree, "configs-test", kind="queue")
+    assert gate(tree, listing(deployed=())) == 1
+    out = capsys.readouterr().out
+    assert "no shared region declares it" in out
+    assert "RED declared bucket    configs-test " in out
+
+
+@pytest.mark.parametrize("name", ["account-bench-test", "account-test"])
+def test_a_bench_object_cannot_wait_for_a_release(tree, capsys, name):
+    """A bench object is deployed from the branch, so it never waits; the second name is declared by the shared region as well and is no exception."""
+    (tree / "regions.json").write_text(
+        json.dumps({"regions": [{"id": "eu", "bench": {"workerName": name}}]}), "utf-8"
+    )
+    path = inv.inventory_path(tree)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["targets"].append(
+        {
+            "id": "bench:eu",
+            "kind": "bench",
+            "ref": {"bench": "eu"},
+            "owner": "regions.json",
+            "purpose": "the scratch bench",
+        }
+    )
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    seed(tree)
+    awaits(tree, name, kind="script")
+    assert gate(tree, listing(scripts=("pr-1",))) == 1
+    out = capsys.readouterr().out
+    assert "RED awaits   script    %s" % name in out
+    assert "bench:eu declares it, and only an object of shared regions alone may wait" in out
+    assert "RED declared script    %s " % name in out
+
+
+def test_a_malformed_awaits_list_is_unchecked_never_green(tree, capsys):
+    seed(tree)
+    awaits(tree, "configs-*")
+    assert gate(tree, listing(deployed=())) == 2
+    assert "UNCHECKED" in capsys.readouterr().err
+
+
+def test_an_awaits_row_never_prints_a_company_name(tree, capsys):
+    seed(tree)
+    awaits(tree, "account-secretco", kind="script", reason="brings account-secretco to production")
+    assert (
+        cfl.main(["--check"], get=listing(), root=tree, now=T0, companies=lambda: ["secretco"]) == 1
+    )
+    said = capsys.readouterr()
+    assert "secretco" not in said.out + said.err
+    assert "id %s" % inv.row_id("script", "account-secretco") in said.out
+
+
+def test_a_baseline_seed_never_takes_an_object_that_awaits_its_release(tree):
+    awaits(tree, "configs-test")
+    assert gate(tree, listing(deployed=()), "--write-baseline") == 0
+    assert held(tree) == {}

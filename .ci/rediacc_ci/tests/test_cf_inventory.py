@@ -424,3 +424,54 @@ def test_grep_create_scans_tracked_files_including_non_utf8_and_ignores_the_rest
     monkeypatch.setattr(paths, "repo_root", lambda: tmp_path)
     assert _grep_create(CREATE_ARGV, "sub") == {"sub/hit.py", "sub/latin1.py"}
     assert _grep_create(CREATE_ARGV, "nowhere") == set()
+
+
+# --- awaits_release -------------------------------------------------------------------------------
+
+AWAITS = {
+    "kind": "do",
+    "name": "account-eu_FreeBudget",
+    "reason": "the namespace the next release brings",
+    "added_at": "2026-12-24T12:00:00Z",
+    "expires_at": "2027-02-07T12:00:00Z",
+}
+
+
+def _awaits_doc(*rows) -> dict:
+    return {**inv.empty_doc(), "awaits_release": list(rows)}
+
+
+def test_an_awaits_row_of_exactly_45_days_loads_and_a_save_keeps_it(scratch):
+    doc = inv.parse_doc(_awaits_doc(AWAITS))
+    assert [(r.kind, r.name, r.expires_at) for r in inv.awaiting(doc)] == [
+        ("do", "account-eu_FreeBudget", "2027-02-07T12:00:00Z")
+    ]
+    scratch.write_text(inv.dump(doc), encoding="utf-8")
+    inv.register("queue", "q", owner="x.py", purpose="p", ttl_hours=1, cls="test", now=T0)
+    assert json.loads(scratch.read_text(encoding="utf-8"))["awaits_release"] == [AWAITS]
+
+
+@pytest.mark.parametrize(
+    ("changed", "says"),
+    [
+        ({"expires_at": "2027-02-07T12:00:01Z"}, "at most 45 days"),
+        ({"expires_at": "2026-12-24T12:00:00Z"}, "after added_at"),
+        ({"expires_at": "2027-02-07"}, "not a UTC stamp"),
+        ({"added_at": None}, "'added_at' is missing"),
+        ({"reason": "the next release  "}, "at least 20 characters"),
+        ({"kind": "worker"}, "is not one of"),
+        ({"name": "account-*_FreeBudget"}, "exact name"),
+        ({"name": "account-<region>_FreeBudget"}, "exact name"),
+        ({"pattern": "account-<region>"}, "unknown key"),
+    ],
+)
+def test_a_loose_awaits_row_is_refused(changed, says):
+    with pytest.raises(inv.InventoryError, match=re.escape(says)):
+        inv.parse_doc(_awaits_doc({**AWAITS, **changed}))
+
+
+def test_an_awaits_object_named_twice_or_a_list_of_another_shape_is_refused():
+    with pytest.raises(inv.InventoryError, match="twice"):
+        inv.parse_doc(_awaits_doc(AWAITS, {**AWAITS, "reason": "a second reason for the same"}))
+    with pytest.raises(inv.InventoryError, match="'awaits_release' is not a list"):
+        inv.parse_doc({**inv.empty_doc(), "awaits_release": {"do": "account-eu_FreeBudget"}})
