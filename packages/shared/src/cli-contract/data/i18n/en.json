@@ -532,6 +532,7 @@
   "commands.cluster.cleanup.nextForce": "If {{machine}} is gone for good, drop its membership without cleaning it.",
   "commands.cluster.cleanup.nodeGone": "Cluster \"{{cluster}}\" has no node at {{ip}}, so only the uninstall on {{machine}} is left.",
   "commands.cluster.cleanup.notCleaned": "{{machine}} still holds files and keys of cluster \"{{cluster}}\".",
+  "commands.cluster.cleanup.notMember": "Skipped {{machine}}: this config does not hold it as a member of cluster \"{{cluster}}\". Its node may still be in the cluster. To check, run \"rdc cluster kubeconfig {{cluster}}\" and then \"kubectl get nodes -o wide\"; to remove a node that is left, run \"kubectl delete node <node>\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "Pool \"{{pool}}\" of cluster \"{{cluster}}\" now has {{count}} node(s), but these removed machines still hold cluster files and keys: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "the uninstall is still running there (job {{job}})",
   "commands.cluster.create.baseDomainOption": "Base domain for cluster public DNS (else inherited from a sibling machine)",

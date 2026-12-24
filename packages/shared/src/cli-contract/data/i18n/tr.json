@@ -532,6 +532,7 @@
   "commands.cluster.cleanup.nextForce": "{{machine}} bir daha geri gelmeyecekse, temizlemeden küme üyeliğini kaldır.",
   "commands.cluster.cleanup.nodeGone": "\"{{cluster}}\" kümesinde {{ip}} adresinde bir düğüm yok; geriye yalnızca {{machine}} makinesindeki kaldırma işlemi kaldı.",
   "commands.cluster.cleanup.notCleaned": "{{machine}} makinesinde \"{{cluster}}\" kümesinin dosyaları ve anahtarları hâlâ duruyor.",
+  "commands.cluster.cleanup.notMember": "{{machine}} atlandı: bu yapılandırmada \"{{cluster}}\" kümesinin üyesi olarak görünmüyor. Düğümü hâlâ kümede olabilir. Kontrol etmek için önce \"rdc cluster kubeconfig {{cluster}}\", ardından \"kubectl get nodes -o wide\" komutunu çalıştırın; kalan bir düğümü kaldırmak için \"kubectl delete node <node>\" komutunu çalıştırın.",
   "commands.cluster.cleanup.scaledWithLeftovers": "\"{{cluster}}\" kümesinin \"{{pool}}\" havuzunda artık {{count}} düğüm var, ancak çıkarılan şu makinelerde küme dosyaları ve anahtarları hâlâ duruyor: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "kaldırma işlemi orada hâlâ sürüyor (iş {{job}})",
   "commands.cluster.create.baseDomainOption": "Kümenin genel DNS'i için temel alan adı (aksi takdirde bir kardeş makineden devralınır)",

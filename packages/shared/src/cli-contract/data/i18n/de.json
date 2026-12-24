@@ -532,6 +532,7 @@
   "commands.cluster.cleanup.nextForce": "Falls {{machine}} endgültig weg ist: die Mitgliedschaft ohne Bereinigung aufheben.",
   "commands.cluster.cleanup.nodeGone": "Der Cluster \"{{cluster}}\" hat keinen Knoten unter {{ip}}, daher fehlt nur noch die Deinstallation auf {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "Auf {{machine}} liegen noch Dateien und Schlüssel des Clusters \"{{cluster}}\".",
+  "commands.cluster.cleanup.notMember": "{{machine}} wurde übersprungen: Diese Konfiguration führt die Maschine nicht als Mitglied des Clusters \"{{cluster}}\". Ihr Knoten ist möglicherweise noch im Cluster. Zum Prüfen \"rdc cluster kubeconfig {{cluster}}\" und danach \"kubectl get nodes -o wide\" ausführen; einen übrig gebliebenen Knoten entfernt \"kubectl delete node <node>\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "Der Pool \"{{pool}}\" des Clusters \"{{cluster}}\" hat jetzt {{count}} Knoten, aber auf diesen entfernten Maschinen liegen noch Dateien und Schlüssel des Clusters: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "die Deinstallation läuft dort noch (Job {{job}})",
   "commands.cluster.create.baseDomainOption": "Basis-Domain für die öffentliche DNS des Clusters (sonst von einer benachbarten Maschine geerbt)",

@@ -532,6 +532,7 @@
   "commands.cluster.cleanup.nextForce": "如果 {{machine}} 已永久丢失，则不清理，直接解除其集群成员关系。",
   "commands.cluster.cleanup.nodeGone": "集群 \"{{cluster}}\" 中没有地址为 {{ip}} 的节点，因此只剩 {{machine}} 上的卸载。",
   "commands.cluster.cleanup.notCleaned": "{{machine}} 上仍留有集群 \"{{cluster}}\" 的文件和密钥。",
+  "commands.cluster.cleanup.notMember": "已跳过 {{machine}}：此配置中它不是集群 \"{{cluster}}\" 的成员。它的节点可能仍在集群中。如需检查，请先运行 \"rdc cluster kubeconfig {{cluster}}\"，再运行 \"kubectl get nodes -o wide\"；如需移除残留的节点，请运行 \"kubectl delete node <node>\"。",
   "commands.cluster.cleanup.scaledWithLeftovers": "集群 \"{{cluster}}\" 的节点池 \"{{pool}}\" 现有 {{count}} 个节点，但以下已移出的机器上仍留有集群文件和密钥：{{machines}}。",
   "commands.cluster.cleanup.stillRunning": "卸载仍在该机器上运行（作业 {{job}}）",
   "commands.cluster.create.baseDomainOption": "集群公共 DNS 的基础域名（否则从同级机器继承）",

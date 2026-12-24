@@ -532,6 +532,7 @@
   "commands.cluster.cleanup.nextForce": "Si {{machine}} a définitivement disparu, retirer son appartenance au cluster sans la nettoyer.",
   "commands.cluster.cleanup.nodeGone": "Le cluster \"{{cluster}}\" n'a aucun nœud à l'adresse {{ip}} ; il ne reste que la désinstallation sur {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "{{machine}} contient encore des fichiers et des clés du cluster \"{{cluster}}\".",
+  "commands.cluster.cleanup.notMember": "{{machine}} a été ignorée : cette configuration ne la compte pas parmi les membres du cluster \"{{cluster}}\". Son nœud est peut-être encore dans le cluster. Pour vérifier, exécutez \"rdc cluster kubeconfig {{cluster}}\" puis \"kubectl get nodes -o wide\" ; pour supprimer un nœud restant, exécutez \"kubectl delete node <node>\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "Le pool \"{{pool}}\" du cluster \"{{cluster}}\" compte maintenant {{count}} nœud(s), mais ces machines retirées contiennent encore des fichiers et des clés du cluster : {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "la désinstallation y est encore en cours (tâche {{job}})",
   "commands.cluster.create.baseDomainOption": "Domaine de base pour le DNS public du cluster (hérité d'une machine voisine à défaut)",

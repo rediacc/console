@@ -532,6 +532,7 @@
   "commands.cluster.cleanup.nextForce": "{{machine}} が二度と復帰しない場合は、クリーンアップせずにメンバーシップを解除する。",
   "commands.cluster.cleanup.nodeGone": "クラスター \"{{cluster}}\" に {{ip}} のノードはないため、残りは {{machine}} でのアンインストールだけです。",
   "commands.cluster.cleanup.notCleaned": "{{machine}} にクラスター \"{{cluster}}\" のファイルと鍵が残っています。",
+  "commands.cluster.cleanup.notMember": "{{machine}} をスキップしました。この設定では、クラスター \"{{cluster}}\" のメンバーとして登録されていません。ノードがまだクラスターに残っている可能性があります。確認するには \"rdc cluster kubeconfig {{cluster}}\"、続けて \"kubectl get nodes -o wide\" を実行してください。残っているノードは \"kubectl delete node <node>\" で削除できます。",
   "commands.cluster.cleanup.scaledWithLeftovers": "クラスター \"{{cluster}}\" のプール \"{{pool}}\" は {{count}} ノードになりましたが、取り外した次のマシンにはクラスターのファイルと鍵が残っています: {{machines}}。",
   "commands.cluster.cleanup.stillRunning": "アンインストールがまだ実行中です (ジョブ {{job}})",
   "commands.cluster.create.baseDomainOption": "クラスターの公開 DNS 用ベースドメイン（未指定の場合は兄弟マシンから継承）",
