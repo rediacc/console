@@ -811,7 +811,7 @@
     },
     {
       "path": "cluster destroy",
-      "purpose": "Destroys a cluster together with all of its members.",
+      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
       "notFor": [],
       "signature": "<cluster>",
       "example": "rdc cluster destroy <cluster>",
