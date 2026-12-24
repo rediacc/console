@@ -50,6 +50,18 @@ What the limits cannot do (seen on `rediacc-bench`, or read on Cloudflare's poli
 
 Apply with `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile ai-gateway -- env PYTHONPATH=.ci python3 -m rediacc_ci.ops.cf_ai_gateway`; `--check` compares and writes nothing.
 
+When a limit is spent, the chat says that a safety limit on our side was reached and that the credits are not used up (`ai-limit-reached`). A rate limit has its own answer (`ai-busy`).
+
+### The nightly check of a company
+
+The gateway log holds the calls of every company of a region, and the token that reads it cannot be narrowed to one. So no company Worker holds that token. The Worker `ai-costs-<region>` (benches: `ai-costs-bench-<region>`, `workers/proxy/src/ai-costs.ts`) reads the log and answers a company with its own calls only:
+
+- The company is named by the service binding's props, which the deploy writes. No argument names one.
+- An answer is one page of one finished UTC day, at most ten days old. It holds the reservation, the organization, the cost and whether the call failed. It holds no user, conversation or text.
+- The Worker has no public address.
+
+Deploy it before the first company config that binds it, because wrangler refuses a binding to a Worker that does not exist: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-ai-costs -- env PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_ai_costs --target <region>|bench-<region>`.
+
 To raise one, run `npm run settings -- set cf.<id> <value> --reason '<why>'` (ids from `npm run settings -- list`, for example `cf.workers_requests_month`), then run the command above without `--dry-run`. The API accepts only the product names it lists (`products_accepted_by_the_api` in the JSON). A name it refuses answers `17106 Invalid product selection.`, prints `UNAVAILABLE <product>` and fails the run.
 
 Two products have no alert: Workers Observability (ingestion and storage) and Containers. Every candidate name was refused on 2026-10-23, and the evidence sits under `notifications.unavailable`. They print `UNAVAILABLE <name> (recorded ...)` on each run without failing it. Their fallbacks:

@@ -1,4 +1,11 @@
 export {
+  COST_LOG_PAGE_SIZE,
+  type CostLog,
+  type CostLogPage,
+  type CostLogRefusal,
+  type CostLogRow,
+} from './cost-log.js';
+export {
   type AiPriceRow,
   type AiPriceTier,
   anthropicModelId,
