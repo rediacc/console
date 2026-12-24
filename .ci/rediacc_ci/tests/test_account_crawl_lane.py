@@ -1,5 +1,6 @@
-"""The crawl legs of test-account-e2e run every test the crawl spec declares outside the live bench run, each in one leg."""
+"""The crawl legs of test-account-e2e run every local crawl and every test of the session judge, each in one leg, and the four shard legs run none of them."""
 
+import json
 import re
 
 import yaml
@@ -7,6 +8,7 @@ import yaml
 from rediacc_ci import paths
 
 SPEC = paths.repo_root() / "private/account/e2e/tests/30-crawl/30-01-crawl.test.ts"
+SHARDS = paths.repo_root() / ".ci/config/shards/test-account-e2e.json"
 WORKFLOW = paths.repo_root() / ".github/workflows/ct-tests.yml"
 
 
@@ -40,3 +42,16 @@ def test_control_a_role_without_a_leg_and_a_title_in_two_legs_are_named():
     filters = ["local: admin", "admin"]
     assert uncovered(["local: admin", "local: guest"], filters) == ["local: admin", "local: guest"]
     assert uncovered(["local: admin"], filters[:1]) == []
+
+
+def test_no_shard_leg_runs_the_crawl_spec():
+    """The shard file is made by unit-enumerators.ts, which leaves the spec out; in both places each crawl would run twice."""
+    ids = [
+        unit
+        for leg in json.loads(SHARDS.read_text(encoding="utf-8"))["legs"]
+        for unit in leg["ids"]
+    ]
+    assert "account-e2e:30-crawl/30-00-controls.test.ts" in ids, (
+        "the shard file names its specs another way"
+    )
+    assert "account-e2e:30-crawl/%s" % SPEC.name not in ids
