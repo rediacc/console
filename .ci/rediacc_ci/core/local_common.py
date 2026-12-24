@@ -60,6 +60,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import threading
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths, proc
@@ -450,7 +451,8 @@ def write_stamp_hash(stamp_file: str, stamp_hash: str) -> None:
     """
     parent = os.path.dirname(stamp_file) or "."
     os.makedirs(parent, exist_ok=True)
-    fresh = "%s.%d" % (stamp_file, os.getpid())
+    # Two builders can be threads of one process, so the process id alone names one file for both.
+    fresh = "%s.%d.%d" % (stamp_file, os.getpid(), threading.get_ident())
     try:
         with open(fresh, "w", encoding="utf-8", errors="surrogateescape") as handle:
             handle.write(stamp_hash + "\n")

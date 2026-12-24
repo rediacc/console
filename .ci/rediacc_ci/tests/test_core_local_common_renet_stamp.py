@@ -5,6 +5,7 @@ A rebase-merge replays renet's commits under new SHAs with byte-identical trees.
 
 import os
 import subprocess
+import threading
 
 import pytest
 
@@ -209,3 +210,31 @@ def test_a_failed_stamp_write_leaves_the_old_stamp_and_no_extra_file(tmp_path, m
         local_common.write_stamp_hash(str(stamp), "second")
     assert local_common.read_stamp_hash(str(stamp)) == "first"
     assert [p.name for p in tmp_path.iterdir()] == ["renet.stamp"]
+
+
+def test_two_threads_write_one_stamp_without_taking_each_others_file(tmp_path, monkeypatch) -> None:
+    """Both threads hold their finished temporary file before either replaces the stamp; one shared name made the second replace fail."""
+    stamp = str(tmp_path / "packages.stamp")
+    both_written = threading.Barrier(2, timeout=10)
+    replace, errors = os.replace, []
+
+    def meet(src, dst) -> None:
+        both_written.wait()
+        replace(src, dst)
+
+    monkeypatch.setattr(local_common.os, "replace", meet)
+
+    def write(value: str) -> None:
+        try:
+            local_common.write_stamp_hash(stamp, value)
+        except OSError as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=write, args=(v,)) for v in ("one", "two")]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert local_common.read_stamp_hash(stamp) in ("one", "two")
+    assert [p.name for p in tmp_path.iterdir()] == ["packages.stamp"]
