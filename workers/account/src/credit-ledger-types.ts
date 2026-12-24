@@ -60,6 +60,9 @@ export type RefusalCode =
   | 'PLAN_NOT_ENTITLED'
   | 'ORG_BLOCKED'
   | 'GLOBAL_PAUSED'
+  | 'CONSENT_REQUIRED'
+  | 'COUNTRY_UNKNOWN'
+  | 'COUNTRY_NOT_SUPPORTED'
   | 'MODEL_NOT_ALLOWED'
   | 'INSUFFICIENT_CREDITS'
   | 'DAILY_CAP'
@@ -67,6 +70,16 @@ export type RefusalCode =
   | 'CONVERSATION_TOKEN_CAP'
   | 'LOOP_DEPTH'
   | 'DECLINED_CALLS';
+
+/** What the account server knows of an org's right to call Rediacc AI beside its plan, as of one reading of its records. */
+export interface AccessFacts {
+  /** The version of the consent text the org has accepted and not withdrawn, or null. */
+  consentVersion: number | null;
+  /** The country of its billing address, ISO 3166-1 alpha-2 in capitals, or null. Whether it is supported is decided here. */
+  country: string | null;
+  /** When the records were read, in ms. A push older than the last one changes nothing, so a slow one never undoes a withdrawal. */
+  asOf: number;
+}
 
 export interface ReserveRequest {
   reservationId: string;

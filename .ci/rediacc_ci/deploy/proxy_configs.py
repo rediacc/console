@@ -74,6 +74,9 @@ FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
 AI_SWITCH_VAR = "REDIACC_AI"
 AI_SWITCH_REL = (".ci", "config", "rediacc-ai.json")
 AI_SWITCH_VALUES = ("off", "on")
+# The text an organization accepts before it uses Rediacc AI, and the marker of a stand-in for it (AI_CONSENT_PLACEHOLDER there).
+AI_CONSENT_REL = ("packages", "shared", "src", "ai-credits", "consent.ts")
+AI_CONSENT_PLACEHOLDER_RE = re.compile(r"\$\{AI_CONSENT_PLACEHOLDER\}|: AI_CONSENT_PLACEHOLDER\b")
 CONTRACTS_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
 TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
@@ -716,7 +719,7 @@ def account_refusals(
 
 
 def production_ai_switch(root: pathlib.Path) -> str:
-    """What every production account config carries as REDIACC_AI, from .ci/config/rediacc-ai.json: `on` only beside a line that says the contracts with the model companies are in place."""
+    """What every production account config carries as REDIACC_AI, from .ci/config/rediacc-ai.json: `on` only beside a line that says the contracts with the model companies are in place, and only once the consent text is the final one."""
     rel = "/".join(AI_SWITCH_REL)
     try:
         doc = json.loads(root.joinpath(*AI_SWITCH_REL).read_text(encoding="utf-8"))
@@ -731,6 +734,17 @@ def production_ai_switch(root: pathlib.Path) -> str:
             "%s switches Rediacc AI on in production, but contracts_in_place is %r: it must name the date, who confirmed the contracts with the model companies, and which"
             % (rel, contracts)
         )
+    if value == "on":
+        consent = "/".join(AI_CONSENT_REL)
+        try:
+            text = root.joinpath(*AI_CONSENT_REL).read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ConfigError("%s cannot be read: %s" % (consent, exc)) from None
+        if AI_CONSENT_PLACEHOLDER_RE.search(text):
+            raise ConfigError(
+                "%s switches Rediacc AI on in production, but the consent text in %s is still the placeholder"
+                % (rel, consent)
+            )
     return value
 
 

@@ -2,7 +2,7 @@
   "$comment": [
     "The switch of Rediacc AI (the AI that Rediacc provides and meters in credits) on every production server: the three shared account Workers and each Enterprise company's own. Benches and bench companies are always on.",
     "`production` is what their configs carry as the var REDIACC_AI, `off` or `on`; workers/account/wrangler.{eu,us,asia}.toml must say the same, and a company's config is generated with it. The credit ledger refuses every call while the var is anything but `on` (packages/shared/src/ai-credits/switch.ts).",
-    "`contracts_in_place` must say, before `production` may be `on`, that the data contracts with the model companies are confirmed: the date, who confirmed it and which contracts, as `YYYY-MM-DD <who>: <which contracts>`. Empty means they are not. rediacc_ci.deploy.proxy_configs refuses the config otherwise."
+    "`contracts_in_place` must say, before `production` may be `on`, that the data contracts with the model companies are confirmed: the date, who confirmed it and which contracts, as `YYYY-MM-DD <who>: <which contracts>`. Empty means they are not. rediacc_ci.deploy.proxy_configs refuses the config otherwise, and also while the consent text in packages/shared/src/ai-credits/consent.ts is the placeholder."
   ],
   "production": "off",
   "contracts_in_place": ""

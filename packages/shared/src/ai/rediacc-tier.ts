@@ -94,6 +94,12 @@ export function isRediaccProfile(profile: Pick<Profile, 'baseURL' | 'preset'>): 
 export const CREDIT_REFUSAL_MESSAGES = {
   SWITCHED_OFF:
     'Rediacc AI is not available yet. Until then you can use the AI assistant with your own provider key.',
+  CONSENT_REQUIRED:
+    'Rediacc AI starts once an owner or administrator of the organization has accepted its terms, in the portal under Settings > Usage > AI.',
+  COUNTRY_UNKNOWN:
+    'Rediacc AI needs the country of the billing address of the organization. The owner fills in the billing profile in the portal; for a company with a server of its own, Rediacc support does it.',
+  COUNTRY_NOT_SUPPORTED:
+    'Rediacc AI is not offered in the country of the billing address of the organization. The AI assistant works there with your own provider key.',
   PLAN_NOT_ENTITLED: 'Rediacc AI credits need an enterprise plan.',
   ORG_BLOCKED: 'Rediacc AI is switched off for this organization.',
   GLOBAL_PAUSED: 'Rediacc AI is paused for every organization at the moment.',

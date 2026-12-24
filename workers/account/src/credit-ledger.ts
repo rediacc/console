@@ -1,14 +1,17 @@
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 import {
+  AI_CONSENT_VERSION,
   type AiPriceTier,
   actualCredits,
   clampMaxTokens,
   findPriceRow,
+  isSupportedCountry,
   PRICE_TABLE_VERSION,
   rediaccAiOn,
   worstCaseCredits,
 } from '../../../packages/shared/src/ai-credits/index.js';
 import {
+  type AccessFacts,
   type CommitAnswer,
   DEFAULT_LIMITS,
   type GrantLot,
@@ -86,6 +89,27 @@ export class CreditLedgerCore {
 
   setBlocked(on: boolean): void {
     this.setFlag('blocked', on);
+  }
+
+  private meta(key: string): string | undefined {
+    const value = this.one('SELECT value FROM meta WHERE key = ?', key)?.value;
+    return value === undefined || value === null ? undefined : String(value);
+  }
+
+  private setMeta(key: string, value: string): void {
+    this.sql.exec('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', key, value);
+  }
+
+  /** Takes what the account server read, unless a later reading came first. False when it was too old. */
+  setAccess(facts: AccessFacts): boolean {
+    if (facts.asOf < num(this.meta('access_as_of'))) return false;
+    this.setMeta('access_as_of', String(facts.asOf));
+    this.setMeta('country', facts.country ?? '');
+    this.setMeta(
+      'consent_version',
+      facts.consentVersion === null ? '' : String(facts.consentVersion)
+    );
+    return true;
   }
 
   /** Credits of unexpired lots, before open reservations. */
@@ -220,6 +244,13 @@ export class CreditLedgerCore {
     if (!this.flag('entitled')) return { ok: false, code: 'PLAN_NOT_ENTITLED' };
     if (this.flag('blocked')) return { ok: false, code: 'ORG_BLOCKED' };
     if (globalPaused) return { ok: false, code: 'GLOBAL_PAUSED' };
+    // An org the account server never told us about has no version here, and neither has one that accepted an older text.
+    if (this.meta('consent_version') !== String(AI_CONSENT_VERSION)) {
+      return { ok: false, code: 'CONSENT_REQUIRED' };
+    }
+    const country = this.meta('country');
+    if (!country) return { ok: false, code: 'COUNTRY_UNKNOWN' };
+    if (!isSupportedCountry(country)) return { ok: false, code: 'COUNTRY_NOT_SUPPORTED' };
     const row = findPriceRow(req.model);
     if (!row) return { ok: false, code: 'MODEL_NOT_ALLOWED' };
 
@@ -546,6 +577,11 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
 
   setEntitled(on: boolean): void {
     this.core.setEntitled(on);
+  }
+
+  /** Pushed by the account server when the org accepts or withdraws, and again every night. */
+  setAccess(facts: AccessFacts): boolean {
+    return this.core.setAccess(facts);
   }
 
   /** Pushed at once by the account routes when the org switch changes (D10). */

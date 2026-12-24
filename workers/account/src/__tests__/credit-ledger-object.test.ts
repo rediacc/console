@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
+import { AI_CONSENT_VERSION } from '../../../../packages/shared/src/ai-credits/index.js';
 import { FUTURE, request } from './helpers/credit-requests.js';
 
 vi.mock('cloudflare:workers', () => import('./helpers/cloudflare-workers.js'));
@@ -51,6 +52,7 @@ function durableObject(
   };
   const object = new CreditLedger(ctx as never, env as never);
   object.setEntitled(true);
+  object.setAccess({ consentVersion: AI_CONSENT_VERSION, country: 'DE', asOf: 1 });
   object.grant({ id: 'lot1', credits: 100_000, expiresAt: FUTURE, paymentReference: 'pay1' });
   return { object, inserted, alarm: () => alarm };
 }

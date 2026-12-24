@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { vi } from 'vitest';
+import { AI_CONSENT_VERSION } from '../../../../../packages/shared/src/ai-credits/index.js';
 import { FUTURE } from './credit-requests.js';
 
 vi.mock('cloudflare:workers', () => import('./cloudflare-workers.js'));
@@ -9,6 +10,9 @@ const { CreditLedgerCore, DEFAULT_LIMITS } = await import('../../credit-ledger.j
 /** The ledger core over a real SQLite database, as the ledger suites ask it. */
 
 export const NOW = Date.parse('2026-11-25T10:00:00.000Z');
+
+/** An org that has accepted the text in force, in a country of the list. */
+export const ACCESS = { consentVersion: AI_CONSENT_VERSION, country: 'DE', asOf: 1 };
 
 export function opened(limits = DEFAULT_LIMITS) {
   const db = new DatabaseSync(':memory:');
@@ -23,6 +27,7 @@ export function opened(limits = DEFAULT_LIMITS) {
     limits
   );
   core.setEntitled(true);
+  core.setAccess(ACCESS);
   return { core, db };
 }
 

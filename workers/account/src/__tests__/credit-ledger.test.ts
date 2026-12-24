@@ -1,10 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  AI_CONSENT_VERSION,
   PRICE_TABLE,
   PRICE_TABLE_VERSION,
 } from '../../../../packages/shared/src/ai-credits/index.js';
-import { funded, ledger, NOW, opened } from './helpers/credit-core.js';
+import { ACCESS, funded, ledger, NOW, opened } from './helpers/credit-core.js';
 import { FUTURE, request } from './helpers/credit-requests.js';
 
 vi.mock('cloudflare:workers', () => import('./helpers/cloudflare-workers.js'));
@@ -36,6 +37,71 @@ describe('reserve refusals', () => {
     expect(core.reserve(request('r1'), NOW, false)).toEqual({ ok: false, code: 'ORG_BLOCKED' });
     core.setBlocked(false);
     expect(core.reserve(request('r1'), NOW, true)).toEqual({ ok: false, code: 'GLOBAL_PAUSED' });
+  });
+
+  it.each([
+    ['an older text', AI_CONSENT_VERSION - 1],
+    ['a text this server does not know yet', AI_CONSENT_VERSION + 1],
+    ['nothing', null],
+  ])(
+    'refuses an org that accepted %s, holds no credit, and goes on once it accepts',
+    (_name, consentVersion) => {
+      const core = funded();
+      const before = core.balance(new Date(NOW).toISOString());
+      expect(core.setAccess({ ...ACCESS, consentVersion, asOf: 2 })).toBe(true);
+      expect(core.reserve(request('r1'), NOW, false)).toEqual({
+        ok: false,
+        code: 'CONSENT_REQUIRED',
+      });
+      expect(core.balance(new Date(NOW).toISOString())).toBe(before);
+      core.setAccess({ ...ACCESS, asOf: 3 });
+      expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
+    }
+  );
+
+  it.each([
+    ['no country', null, 'COUNTRY_UNKNOWN'],
+    ['an empty one', '', 'COUNTRY_UNKNOWN'],
+    ['Russia', 'RU', 'COUNTRY_NOT_SUPPORTED'],
+    ['Hong Kong, whose country is not listed', 'HK', 'COUNTRY_NOT_SUPPORTED'],
+    ['a code that is none', 'XX', 'COUNTRY_NOT_SUPPORTED'],
+  ])('refuses an org with %s, on every model, and holds no credit', (_name, country, code) => {
+    const core = funded();
+    const before = core.balance(new Date(NOW).toISOString());
+    core.setAccess({ ...ACCESS, country, asOf: 2 });
+    for (const { model } of PRICE_TABLE) {
+      expect(core.reserve(request('r1', { model }), NOW, false)).toEqual({ ok: false, code });
+    }
+    expect(core.balance(new Date(NOW).toISOString())).toBe(before);
+  });
+
+  it('serves an org in a territory of a listed country', () => {
+    const core = funded();
+    core.setAccess({ ...ACCESS, country: 'PR', asOf: 2 });
+    expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
+  });
+
+  it('refuses an org the account server never told about, entitled and funded as it is', () => {
+    const db = new DatabaseSync(':memory:');
+    const core = new CreditLedgerCore({
+      exec: (query, ...bindings) => {
+        const rows = db.prepare(query).all(...bindings);
+        return { toArray: () => rows };
+      },
+    });
+    core.setEntitled(true);
+    core.grant({ id: 'lot1', credits: 100_000, expiresAt: FUTURE, paymentReference: 'pay1' });
+    expect(core.reserve(request('r1'), NOW, false)).toEqual({
+      ok: false,
+      code: 'CONSENT_REQUIRED',
+    });
+  });
+
+  it('a push read before a withdrawal arrives after it and changes nothing', () => {
+    const core = funded();
+    core.setAccess({ ...ACCESS, consentVersion: null, asOf: 20 });
+    expect(core.setAccess({ ...ACCESS, asOf: 10 })).toBe(false);
+    expect(core.reserve(request('r1'), NOW, false)).toMatchObject({ code: 'CONSENT_REQUIRED' });
   });
 
   it('refuses a model absent from the price table', () => {
