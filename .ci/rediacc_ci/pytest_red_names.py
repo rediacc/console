@@ -92,6 +92,7 @@ class _Watch:
         self.say = say
         self.offset = 0
         self.count = 0
+        self.unreadable = False
 
     def drain(self) -> None:
         """Print the names written since the last look, whole lines only."""
@@ -100,6 +101,12 @@ class _Watch:
                 handle.seek(self.offset)
                 data = handle.read()
         except FileNotFoundError:
+            return
+        except OSError as exc:
+            # Said once; the suite's own output still names every red test at the end.
+            if not self.unreadable:
+                self.unreadable = True
+                self.say("pytest-red: the names cannot be read while the suite runs (%s)" % exc)
             return
         data = data[: data.rfind(b"\n") + 1]
         self.offset += len(data)

@@ -9,6 +9,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import time
 import types
 
 import pytest
@@ -157,6 +158,16 @@ def test_the_lines_are_capped_and_the_rest_is_counted(tmp_path):
     assert len(said) == 51
     assert said[0] == "pytest-red: t.py::test_0"
     assert said[-1] == "pytest-red: and 7 more, all named in %s" % names
+
+
+def test_an_unreadable_names_file_is_said_once_and_ends_nothing(tmp_path):
+    said: list[str] = []
+    names = tmp_path / "names"
+    names.mkdir()  # reading a directory raises an OSError that is no FileNotFoundError
+    with pytest_red_names.announce(names, said.append):
+        time.sleep(pytest_red_names.POLL_S * 2.5)
+    assert len(said) == 1
+    assert said[0].startswith("pytest-red: the names cannot be read")
 
 
 def test_a_green_run_says_nothing(tmp_path):
