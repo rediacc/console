@@ -1,0 +1,100 @@
+"""`scripts/dev/step_order.py`: which open code steps can be written in one shared worktree, and in which order."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+from typing import TYPE_CHECKING
+
+from rediacc_ci import paths
+
+if TYPE_CHECKING:
+    import pathlib
+
+_SPEC = importlib.util.spec_from_file_location(
+    "step_order", paths.from_root("scripts", "dev", "step_order.py")
+)
+assert _SPEC is not None
+assert _SPEC.loader is not None
+step_order = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(step_order)
+
+A = "PLAN-a.md"
+B = "PLAN-b.md"
+PLAN_A = """# PLAN: a
+
+- [x] S1 [writer] Done before.
+  Depends on: none.
+- [ ] S2 [writer] Next.
+  Depends on: S1.
+- [ ] S3 [writer] After it.
+  Owns: x.py. Depends on: S2. Accept: `true` rc 0
+- [ ] S4 [live] A run on bench.
+  Depends on: S3.
+- [ ] S5 [writer] Needs the run.
+  Depends on: S4.
+- [ ] S6 [writer] Names a step no plan holds.
+  Depends on: S99.
+- [ ] S7 [lead] The lead's own.
+  Depends on: none.
+"""
+PLAN_B = """# PLAN: b
+
+- [ ] T1 [writer] Waits on the other plan.
+  Depends on: PLAN-a.md#S3.
+"""
+CLASSES = {"S2": "CODE (CODE-START)", "S7": "CODE (CODE-LEAD)", "S4": "HAND-DRILL (on bench)"}
+
+
+def _run(tmp_path: pathlib.Path, capsys, *extra: str) -> tuple[str, list[list[str]]]:
+    survey = ["## tables"]
+    for name, text in ((A, PLAN_A), (B, PLAN_B)):
+        (tmp_path / name).write_text(text, encoding="utf-8")
+        survey.append("### %s" % name)
+        for (_plan, step), sig in step_order.signatures(name, text).items():
+            survey.append(
+                "| %s | %s | %s | none | e |" % (sig, step, CLASSES.get(step, "CODE (HELD)"))
+            )
+    (tmp_path / "survey.md").write_text("\n".join(survey) + "\n## Totals\n", encoding="utf-8")
+    out = tmp_path / "out.json"
+    argv = [str(tmp_path / "survey.md"), "--plans", str(tmp_path), "--json", str(out), *extra]
+    assert step_order.main(argv) == 0
+    rows = json.loads(out.read_text(encoding="utf-8"))
+    assert all(re.fullmatch(r"[0-9a-f]{8}", r["sig"]) for wave in rows for r in wave)
+    return capsys.readouterr().out, [[r["step"] for r in wave] for wave in rows]
+
+
+def test_a_step_follows_the_one_before_it_without_a_landing(tmp_path, capsys):
+    """S3 and T1 are HELD in the survey because S2 has not landed; in one tree they are the next waves."""
+    text, found = _run(tmp_path, capsys)
+    assert found == [["S2"], ["S3"], ["T1"]]
+    assert "5 code steps: 3 writable in 3 waves, 2 held" in text
+
+
+def test_a_step_behind_a_live_run_or_an_unknown_name_is_held_and_says_by_what(tmp_path, capsys):
+    text, found = _run(tmp_path, capsys)
+    assert not {"S5", "S6"} & {s for wave in found for s in wave}
+    assert "held by PLAN-a.md#S4: 1" in text
+    assert "held by PLAN-a.md#S99: 1" in text
+
+
+def test_a_step_of_another_session_is_left_out_with_what_waits_for_it(tmp_path, capsys):
+    mine = tmp_path / "without.txt"
+    mine.write_text("PLAN-a.md#S3\n", encoding="utf-8")
+    text, found = _run(tmp_path, capsys, "--without", str(mine))
+    assert found == [["S2"]]
+    assert "held by PLAN-a.md#S3: 1" in text
+
+
+def test_a_verdict_outranks_the_class_of_the_survey(tmp_path, capsys):
+    sig = step_order.signatures(A, PLAN_A)
+    steps = [
+        {"plan": "agent/plans/" + A, "sig": sig[(A, "S2")], "verdict": "waits-operator"},
+        {"plan": A, "sig": sig[(A, "S7")], "verdict": "code-to-write"},
+    ]
+    journal = tmp_path / "journal.jsonl"
+    rows = [{"type": "started"}, {"type": "result", "result": {"steps": steps}}]
+    journal.write_text("\n".join(map(json.dumps, rows)) + "\n", encoding="utf-8")
+    _text, found = _run(tmp_path, capsys, "--verdicts", str(journal))
+    assert found == [["S7"]]

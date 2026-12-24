@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-24T05:41:54.172Z",
+  "generatedAt": "2026-12-24T08:50:18.148Z",
   "legs": [
     {
       "index": 1,
@@ -67,6 +67,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_restart_wait.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_stale_floor.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_gitlinks.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_step_order.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_unblock_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_diagnostic_prefix_is_module_path.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_env_manifest_region.py",
