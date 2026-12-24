@@ -732,6 +732,15 @@
     },
     {
       "kind": "script",
+      "name": "ai-costs-bench-eu",
+      "owner": ".ci/rediacc_ci/deploy/deploy_ai_costs.py",
+      "purpose": "answers a company with the cost of its own AI calls",
+      "created_at": "2026-12-24T15:32:14Z",
+      "ttl_hours": "permanent",
+      "class": "infra"
+    },
+    {
+      "kind": "script",
       "pattern": "pr-<n>",
       "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
       "purpose": "per-PR preview Worker (old naming), reaped by cleanup_versions Phase 5b once its PR closes",
