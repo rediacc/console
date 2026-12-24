@@ -280,7 +280,7 @@ describe('AiEgress forward', () => {
     expect((await egress.fetch(messages())).status).toBe(200);
   });
 
-  it('asks once more, without a limit, when the answer does not start in time, on one reservation', async () => {
+  it('asks once more, with the longer limit, when the answer does not start in time, on one reservation', async () => {
     const slow = () =>
       Response.json(
         { success: false, error: [{ code: 2014 }], internalCode: 2014 },
@@ -300,11 +300,27 @@ describe('AiEgress forward', () => {
     await response.text();
     await settle();
     const limits = calls.upstream.map((sent) => sent.headers.get('cf-aig-request-timeout'));
-    expect(limits).toEqual(['10000', null]);
+    expect(limits).toEqual(['10000', '300000']);
     expect(calls.upstream[1]?.body).toEqual(calls.upstream[0]?.body);
     expect(calls.reserves).toHaveLength(1);
     expect(calls.commits).toHaveLength(1);
     expect(calls.releases).toHaveLength(0);
+  });
+
+  it('gives up after the second wait and frees the reservation', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () => Response.json({ success: false, internalCode: 2014 }, { status: 504 }),
+    });
+    expect((await egress.fetch(chat(valid()))).status).toBe(504);
+    await settle();
+    expect(calls.upstream).toHaveLength(2);
+    // Both waits together end before the ten minutes the ledger holds a reservation (RESERVATION_TTL_MS).
+    const waits = calls.upstream.map((sent) =>
+      Number(sent.headers.get('cf-aig-request-timeout') ?? Number.NaN)
+    );
+    expect((waits[0] ?? 0) + (waits[1] ?? 0)).toBeLessThan(10 * 60 * 1000);
+    expect(calls.releases).toHaveLength(1);
+    expect(calls.commits).toHaveLength(0);
   });
 
   it('does not repeat a call that failed for another reason, nor a Premium call', async () => {

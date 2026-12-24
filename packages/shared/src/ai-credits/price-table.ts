@@ -31,11 +31,10 @@ export const PRICE_TABLE_VERSION = 5;
 export const CREDIT_USD = 0.001;
 
 /**
- * The buffer for calls a provider bills and no customer pays, such as failed and declined ones (the operator's
- * decision of 2026-12-24). It began as the fee of Cloudflare's Unified Billing, hence the name; no call is paid
- * that way any more.
+ * The buffer in every credit price for calls a provider bills and no customer pays, such as failed and declined
+ * ones (the operator's decision of 2026-12-24).
  */
-export const UNIFIED_BILLING_FEE = 1.05;
+export const PRICE_BUFFER = 1.05;
 
 export type AiPriceTier = 'standard' | 'premium';
 
@@ -140,7 +139,7 @@ export function findPriceRow(
 
 /** The minimum credits per million tokens a provider price must be charged at. */
 export function minCreditsPerMTok(providerUsdPerMTok: number, tier: AiPriceTier): number {
-  return (providerUsdPerMTok * UNIFIED_BILLING_FEE * TIER_MARGIN[tier]) / CREDIT_USD;
+  return (providerUsdPerMTok * PRICE_BUFFER * TIER_MARGIN[tier]) / CREDIT_USD;
 }
 
 /** One margin failure: which row and which direction is priced below the floor. */

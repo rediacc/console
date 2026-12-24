@@ -180,7 +180,8 @@ export async function askGateway(
     });
   if (endpoint !== 'compat') return send();
   const first = await send(QUICK_START_MS);
-  return (await startTimedOut(first)) ? send() : first;
+  // The second wait has an end too, well inside the ten minutes the ledger holds the reservation.
+  return (await startTimedOut(first)) ? send(FIRST_PART_TIMEOUT_MS) : first;
 }
 
 /**

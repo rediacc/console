@@ -121,7 +121,8 @@ export interface GrantLot {
 /**
  * `reservations.est_tokens` and `conversations.tokens` held a conversation's use while its cap was counted in
  * tokens. Nothing reads them; they stay, at 0, so that a ledger made before still takes a row and the Worker can
- * be rolled back.
+ * be rolled back. A Worker rolled back to that time reads the 0 of every call made since, so its own cap no longer
+ * ends those chats; the call count and the org's daily cap still do.
  */
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS lots (id TEXT PRIMARY KEY, credits_granted INTEGER NOT NULL, credits_remaining INTEGER NOT NULL, expires_at TEXT NOT NULL, payment_reference TEXT NOT NULL)`,

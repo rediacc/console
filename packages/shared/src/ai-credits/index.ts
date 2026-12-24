@@ -7,10 +7,10 @@ export {
   type MarginViolation,
   marginViolations,
   minCreditsPerMTok,
+  PRICE_BUFFER,
   PRICE_TABLE,
   PRICE_TABLE_VERSION,
   TIER_MARGIN,
-  UNIFIED_BILLING_FEE,
 } from './price-table.js';
 export {
   actualCredits,
