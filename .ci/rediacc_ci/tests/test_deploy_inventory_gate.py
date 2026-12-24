@@ -6,12 +6,13 @@ Every case builds the gate's own fixture tree (`deploy_inventory._fixture`: two 
 from __future__ import annotations
 
 import json
+import os
 from typing import TYPE_CHECKING
 
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.core import bws_env
+from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.enterprise import company_probe, control_db, registry
 from rediacc_ci.housekeeping import cf_inventory, cf_leftovers
 from rediacc_ci.quality import deploy_inventory as DI
@@ -324,7 +325,8 @@ class _Store:
 
 def test_hydrate_with_no_bws_store_is_cannot_run(monkeypatch):
     """Review f90b52f7.4: no token or no binary is exit 77, never a refusal that reads as unchecked."""
-    for which in (bws_env.NO_TOKEN, bws_env.NO_BINARY):
+    no_openbao = bao_env.OpenBaoSource().no_token(dict(os.environ))
+    for which in (bws_env.NO_TOKEN, bws_env.NO_BINARY, no_openbao):
         _Store(monkeypatch, which)
         assert DI._hydrate() == DI.CANNOT_RUN_EXIT
 

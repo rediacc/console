@@ -1106,9 +1106,9 @@ def _gate_credentials(hydrate, profiles: tuple[str, ...] = CREDENTIAL_PROFILES) 
             lines = list(refusal.lines)
             for line in lines:
                 print(line, file=sys.stderr)
-            if lines in (bws_env.NO_TOKEN, bws_env.NO_BINARY):
+            if bws_env.nothing_to_ask(refusal):
                 print(
-                    "%s: CANNOT RUN: no Cloudflare credentials and no bws store to fetch them from; never green"
+                    "%s: CANNOT RUN: no Cloudflare credentials and no secret store to fetch them from; never green"
                     % GATE,
                     file=sys.stderr,
                 )

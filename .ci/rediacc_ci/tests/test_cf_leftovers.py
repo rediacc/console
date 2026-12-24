@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 from typing import TYPE_CHECKING
 
 import pytest
 
-from rediacc_ci.core import bws_env
+from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.housekeeping import cf_inventory as inv
 from rediacc_ci.housekeeping import cf_leftovers as cfl
 
@@ -494,7 +495,7 @@ def test_set_credentials_never_ask_the_store(tree):
     assert check_with(tree, hydrate) == 0
 
 
-@pytest.mark.parametrize("which", ["NO_TOKEN", "NO_BINARY"])
+@pytest.mark.parametrize("which", ["NO_TOKEN", "NO_BINARY", "OpenBao"])
 def test_no_store_to_ask_cannot_run_and_is_never_green(tree, monkeypatch, capsys, which):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
@@ -502,6 +503,8 @@ def test_no_store_to_ask_cannot_run_and_is_never_green(tree, monkeypatch, capsys
 
     def hydrate(profile):
         asked.append(profile)
+        if which == "OpenBao":
+            raise bws_env.RefusalError(bao_env.OpenBaoSource().no_token(dict(os.environ)))
         raise bws_env.RefusalError(list(getattr(bws_env, which)))
 
     assert check_with(tree, hydrate) == cfl.CANNOT_RUN == 77

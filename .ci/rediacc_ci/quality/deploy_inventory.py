@@ -699,7 +699,7 @@ def _hydrate() -> int | None:
         try:
             child = cf_leftovers.hydrate_credentials(profile)
         except bws_env.RefusalError as refusal:
-            if list(refusal.lines) in (bws_env.NO_TOKEN, bws_env.NO_BINARY):
+            if bws_env.nothing_to_ask(refusal):
                 return CANNOT_RUN_EXIT
             continue
         if child.get("CLOUDFLARE_API_TOKEN") and not os.environ.get("CLOUDFLARE_API_TOKEN"):

@@ -877,6 +877,12 @@ def _say_store(store: str, said_by: str, err) -> None:
     )
 
 
+def nothing_to_ask(refusal: RefusalError, env: dict | None = None) -> bool:
+    """Whether `hydrate` refused because this host has no store to ask (no shared token of either store, or no `bws`), which a gate reports as "cannot run" and not as a finding."""
+    environ = dict(os.environ if env is None else env)
+    return refusal.lines in (NO_TOKEN, NO_BINARY, _openbao().OpenBaoSource().no_token(environ))
+
+
 def _openbao():
     """`bao_env`, by name at the call: it imports this module."""
     return importlib.import_module("rediacc_ci.core.bao_env")
