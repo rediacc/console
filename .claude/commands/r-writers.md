@@ -1,7 +1,7 @@
 ---
 description: Run one round over the Promoted plans, from the survey to writers, live runs, landings, ticks and the report.
 argument-hint: "[ask] [plan names or parts of them, e.g. 'backup proxy'; empty = every unfinished Promoted plan; 'ask' = ask for the permits that would move stuck boxes]"
-allowed-tools: Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(.claude/hooks/stop/worklist.py --writers-now-survey:*), Bash(.claude/hooks/stop/worklist.py --survey-judge:*), Bash(.claude/hooks/stop/worklist.py --writers-now-start:*), Bash(.claude/hooks/stop/worklist.py --migrate * --all --plans), Bash(.claude/hooks/stop/worklist.py --migrate * --candidates), Bash(.claude/hooks/stop/worklist.py --plan-investigate:*), Bash(.claude/hooks/stop/worklist.py --plan-tick:*), Bash(.claude/hooks/stop/worklist.py --arm-from-survey:*), Bash(.claude/hooks/stop/worklist.py --armed-list:*), Bash(.claude/hooks/stop/worklist.py --live-proof:*), Bash(.claude/hooks/stop/worklist.py --box-audit:*), Bash(.claude/hooks/stop/worklist.py --add:*), Bash(.claude/hooks/stop/worklist.py --add-many:*), Bash(.claude/hooks/stop/worklist.py --lease:*), Bash(.claude/hooks/stop/worklist.py --update:*), Bash(.claude/hooks/stop/worklist.py --review-mark:*), Bash(git add:*), Bash(git commit:*), Bash(npm run login\:bench:*), Bash(git branch:*), Bash(git log:*), Bash(ls:*), Bash(sed:*), Bash(grep:*), Bash(date:*), Bash(uptime:*), Bash(nproc:*), Bash(python3 -c:*)
+allowed-tools: Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(.claude/hooks/stop/worklist.py --writers-now-survey:*), Bash(.claude/hooks/stop/worklist.py --survey-judge:*), Bash(.claude/hooks/stop/worklist.py --writers-now-start:*), Bash(.claude/hooks/stop/worklist.py --migrate * --all --plans), Bash(.claude/hooks/stop/worklist.py --migrate * --candidates), Bash(.claude/hooks/stop/worklist.py --plan-investigate:*), Bash(.claude/hooks/stop/worklist.py --plan-tick:*), Bash(.claude/hooks/stop/worklist.py --arm-from-survey:*), Bash(.claude/hooks/stop/worklist.py --armed-list:*), Bash(.claude/hooks/stop/worklist.py --live-proof:*), Bash(.claude/hooks/stop/worklist.py --box-audit:*), Bash(.claude/hooks/stop/worklist.py --add:*), Bash(.claude/hooks/stop/worklist.py --add-many:*), Bash(.claude/hooks/stop/worklist.py --lease:*), Bash(.claude/hooks/stop/worklist.py --update:*), Bash(.claude/hooks/stop/worklist.py --review-mark:*), Bash(git add:*), Bash(git commit:*), Bash(npm run login\:bench:*), Bash(python3 scripts/dev/full_check.py:*), Bash(python3 scripts/dev/red_jobs.py:*), Bash(.ci/scripts/ci/ci-trace.py:*), Bash(git branch:*), Bash(git log:*), Bash(ls:*), Bash(sed:*), Bash(grep:*), Bash(date:*), Bash(uptime:*), Bash(nproc:*), Bash(python3 -c:*)
 ---
 
 ## Facts
@@ -59,7 +59,7 @@ A `[writer]` box waits only for what its own `Depends on:` names, or for the wri
 
 ### 2. The lead's own batch, before any new writer
 
-1. **Pipeline first.** `PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_backlog` answers REPAIR, DRAIN, BUILD or UNKNOWN. Under REPAIR or DRAIN no new code lease starts: only repairs, writers inside an existing lease and live runs do, while the queue is landed and the set-aside leases are rechecked.
+1. **Pipeline first.** `PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_backlog` answers REPAIR, DRAIN, BUILD or UNKNOWN. Under REPAIR or DRAIN no new code lease starts: only repairs, writers inside an existing lease and live runs do, while the queue is landed and the set-aside leases are rechecked. Under every answer, finished work lands before new work is written: a written step that is not landed holds everything behind it and grows more conflicts each day (measured: the largest quick gain was work already written).
 2. **A gate red on the tip** (`./run.sh worktree land --queue --status`) is repaired in the main checkout and committed by path with that gate at rc=0, never through a lease (ASKED:2026-12-19T06:07Z).
 3. **PRESENT boxes.** Check the cited evidence against the tree, then `worklist.py --plan-investigate <me> <plan> <sig> present <kind>:<token> -- <evidence> --write` and `--plan-tick <me> <plan> <sig> '<evidence>' --write`. A box whose evidence does not hold goes back to its real class.
 4. **Unlock steps** of the survey's *Lead steps that come first*, since startable clusters name them.
@@ -118,9 +118,16 @@ A spawn refused by `block_plan_concurrency` is queued: its item is leased to `wo
 1. Spot-check the report against the files (CLAUDE.md rule 3). Each `FOLLOW-UP` line is staffed into the same lease before it lands, never after.
 2. `./run.sh worktree land <id> --all --me <me>` picks, regenerates, runs the accepts, ticks and collects the tree. Read the rc of every `step` line. Several leases go through `land --queue <id>... --me <me>`, `--keep` keeps the tree for the next link of a chain, `land <id>` alone is the dry reading, and `./run.sh worktree refresh <id>` moves a lease whose gitlink moved.
 3. A clean pick is not verified again. After a conflicted one the file is re-read whole and the accepts run again.
-4. A box ticks with the landed sha, never the lease's own. `worklist.py --apply-ticks <me>` lists the ticks finished writers reported, and `--write` applies the ready ones.
+4. A box ticks with the landed sha, never the lease's own, and only after the lead has run one of its accept commands (measured: about a quarter of the "done" answers of agents did not hold). `worklist.py --apply-ticks <me>` lists the ticks finished writers reported, and `--write` applies the ready ones.
 
 A writer killed by an API error is resumed with the `RESUME:` line the hook prints, never spawned again.
+
+**Large leases and side sessions** land in one order, fixed early and written down with the shas, and with who must deploy or land what first. The rules:
+
+- The next lease is brought onto the tip while the full check of the one before it runs, so its conflicts are solved in time that is otherwise a wait. A generated file is never merged by hand: it is generated once after the last pick.
+- Nothing is committed or picked in a tree whose landing runs. The commits wait in a list.
+- A side session refreshes once, onto ONE named sha, when its turn comes, not after each landing before it.
+- A change that can lose data, open access or charge a customer gets a fresh reader before it lands, and again after its fixes: an agent that has not seen the work, is given the diff and not the conclusion, and is asked for the worst case. The lead checks the worst claims in the code (measured: such readers found real data loss that every test had passed).
 
 ### 8. Tick once, gate once, push
 
@@ -128,8 +135,11 @@ The order is fixed, because a tick touches plan files and voids the `ci:quick` r
 
 1. The last landing, and any freshness bump (`npm run pins -- bump <id>`).
 2. The tick batch: every writer's report and every evidence file, each line checked against its commit or log, one `--plan-tick` at a time. One commit by path takes the ticks (paths in `live-runs.md`, *Ticks*) with the survey's ledger rows, plan, review and STATE changes of this session.
-3. `npm run ci:quick` once, beside `npm run vm:check -- --commit <sha> --changed` when the push range touches the VM trigger paths.
-4. The push.
+3. One full check for the whole batch: `python3 scripts/dev/full_check.py run --log <file>` in the background. It asks what is cheap first (uncommitted code, missing reviews, red GitHub jobs without a mark, findings from outside, the tests of the changed files, each changed test file alone) and starts `npm run ci:quick` only when nothing stops it (measured: an error found in minutes instead of at the end of the run). No second test run goes beside it. `npm run vm:check -- --commit <sha> --changed` runs beside it when the push range touches the VM trigger paths.
+4. The push of exactly the tested commit. Commits made during the run wait for the next one.
+5. GitHub, at the first red and not at the next push: `.ci/scripts/ci/ci-trace.py --wait` as a background call ends at the first failed job, then `python3 scripts/dev/red_jobs.py collect <run>` records every red one. Each gets its cause and a mark (`fixed`, `outside`, `open`), and a job that cannot run on this machine says why. The label `no-auto-cancel` on the draft PR lets every job report, so one run shows all errors. A job red on GitHub and green here points at something only this machine has: a folder, an identity, a tool, a private checkout.
+
+While the full check runs, the lead prepares the next landing, reads reports and answers questions. A red it prints on the way is fixed at once, not at its end. A red that GitHub sees too is repaired, never added to `carried-reds.json`.
 
 A read-only `sonnet` agent reads that one gate run: per red it names the commit, its lease (from the `-x` line) and the author, and resumes the author with the gate's output. A red with no author left goes to the review writer. It starts no second run.
 
@@ -137,7 +147,7 @@ A read-only `sonnet` agent reads that one gate run: per red it names the commit,
 
 A GITHUB or TIME box gets one worklist item naming the run, merge or date that settles it, and later rounds only count it. Near the merge these boxes ride the `operational-reason` label, with a row in `agent/ledgers/operational-reasons.jsonl` per signature, or a post-merge plan in `QUEUE.md`.
 
-OPERATOR questions go in one batched `AskUserQuestion`, the recommended option first, and only when no ruling settles them and a probe showed the session cannot.
+OPERATOR questions are asked early in the round, few and in plain words with an example, in one batched `AskUserQuestion`, the recommended option first, and only when no ruling settles them and a probe showed the session cannot.
 
 **Permits.** Right after the survey, group the boxes stuck on a gate, a window or a permit by reason, leaving out what a merge or a CI run settles, and turn the top ten into the permit that would move each, with its consequence. The report names them. With `ask` in the arguments (never a plan word) they are asked before any writer or runner starts: up to four per question batch, the riskier permit first and labelled, the conservative one beside it. Each answer is recorded with its `ASKED:<minute>Z` and one item naming the boxes it moves, before anything acts on it. With the operator away, each becomes a `[?]` whose DEFAULT is the conservative option.
 

@@ -1,7 +1,7 @@
 ---
 description: Finish as many tasks as possible as soon as possible, in the scope the operator names. Switches the Stop hook to off so the context stays on the work, finds what is already done, writes everything else in one shared worktree with workflows in dependency order, has a second agent try to refute each part, then lands it with one full check. Free text after the command is the scope (a plan, an area, an item list, `all`), plus `keep` to leave the hook's level alone.
 argument-hint: "<scope: plan names, an area, item ids or `all`> [keep]"
-allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(grep:*), Bash(git log:*), Bash(git diff:*), Bash(git status:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/wl_wake.py:*), Bash(python3 scripts/dev/step_order.py:*), Bash(./run.sh worktree lease:*), Bash(./run.sh worktree refresh:*), Bash(./run.sh worktree land:*), Bash(./run.sh worktree leases:*), Workflow, Skill(workflow-authoring)
+allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(grep:*), Bash(git log:*), Bash(git diff:*), Bash(git status:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/wl_wake.py:*), Bash(python3 scripts/dev/step_order.py:*), Bash(python3 scripts/dev/full_check.py:*), Bash(python3 scripts/dev/red_jobs.py:*), Bash(.ci/scripts/ci/ci-trace.py:*), Bash(./run.sh worktree lease:*), Bash(./run.sh worktree refresh:*), Bash(./run.sh worktree land:*), Bash(./run.sh worktree leases:*), Workflow, Skill(workflow-authoring)
 ---
 
 ## Now
@@ -26,7 +26,7 @@ The operator invoked `/r-sprint $ARGUMENTS`. The scope is that text and nothing 
 
 Compile the survey (`worklist.py --writers-now-survey <me> <path> --dry-run`), then start one read-only workflow of 6 to 10 agents over the steps of the scope that look finished or unclear: each reads the step whole, finds its code, runs its acceptance commands and answers `done`, `nearly-done`, `code-to-write`, `retired` or what it waits for.
 
-The lead repeats a sample of the acceptance commands, then ticks what is done, with the commit that landed the code. A clause that was not run is named in the tick, and a clause without a test keeps the step open. On 2026-12-24 ten minutes of this ticked 15 steps, one of which held back 19 others.
+The lead repeats a sample of the acceptance commands, then ticks what is done, with the commit that landed the code. A clause that was not run is named in the tick, and a clause without a test keeps the step open. This comes first because one tick can free many steps behind it (measured), and work that is written but not landed goes before anything new.
 
 ### 3. Put the rest in order
 
@@ -49,8 +49,8 @@ Read every open step and every finding of the workflow. A security gap, a wrong 
 ### 6. Land once
 
 1. One round for what the tracks left out on purpose: the other languages, then the generators, then the migration numbers.
-2. The quick checks first, side by side, each with its own exit code: formatter, types, prose, contract, hashes, the package tests that were touched, and `wl_review.py --check`. A full run costs up to an hour, and each small red found in it costs another.
-3. One landing (`./run.sh worktree land <id> --all --me <me>`), one full check, the backup drill for the same commit, one push of exactly the tested commit.
+2. The cheap questions before the landing, side by side, each with its own exit code: formatter, types, prose, contract, hashes and the package tests that were touched.
+3. One landing (`./run.sh worktree land <id> --all --me <me>`), then the full check, the push and the GitHub errors as in `/r-writers` steps 7 and 8, with the backup drill for the same commit before the push.
 4. Ticks after the landing, each from its own acceptance commands on the landed tree.
 5. The live checks bundled per target: one deploy, then the whole list of that target (`/r-drill`).
 

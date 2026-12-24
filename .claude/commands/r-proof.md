@@ -27,7 +27,7 @@ The operator invoked `/r-proof $ARGUMENTS`. It moves plan steps from "code lande
 One cycle holds the proof tree at a time, and its lanes run side by side: `./run.sh worktree proof cycle --me <me> --at <sha> --targets vm,bench,hostinger`, as a background call with `timeout: 7200000`.
 
 - **The snapshot** is the newest commit that no running land batch is still checking: the development tip when no batch runs, else the commit before that batch's first pick.
-- **What is left out**: a target whose steps are all proven or all wait on an unfinished step. `vm` is named only when an owed step waits on a VM proof, since a full VM run takes 45 to 67 minutes.
+- **What is left out**: a target whose steps are all proven or all wait on an unfinished step. `vm` is named only when an owed step waits on a VM proof, since its lane is the longest.
 - **May it start**: the "May a run start" lines above. A refusal for a lock or a pause is final for now. A refusal for load waits for the next look; the wake timer brings it.
 - **Hostinger** runs its checks at any hour. An engine update there restarts every repository, so it runs only between 02:00 and 06:00 German time and starts early enough for the restart to begin by 05:15. No check forks, enters or changes a repository of the `protected` list at any hour. The proof tool enforces both from the `protected` list in `.ci/config/proof-tiers.json` (`.ci/rediacc_ci/proof/protected.py`): a refused step prints `held` with the reason, runs nothing and reds nothing. Hand-typed commands are not covered by it, so the same limits are kept by hand there.
 - **Never**: production as an automatic lane, wiping production or hostinger data, a check loosened to go faster.
@@ -39,7 +39,8 @@ The lanes take minutes to an hour, and the session is free. In parallel, without
 - the improvement chosen at the end of the previous cycle (step 5), written inline with its failing test first;
 - the hand-run checks of the open plan steps, which no cycle collects: `/r-drill` (`.claude/commands/r-drill.md`) for each target the running cycle does not hold;
 - read-only agents, several in one message, for independent questions: why a step went red, what an untimed stretch of the last run was;
-- the reds of the previous cycle that need a code fix.
+- the reds of the previous cycle that need a code fix;
+- the red GitHub jobs without a mark (`python3 scripts/dev/red_jobs.py check`).
 
 A stop that waits arms the wake timer: `python3 .claude/hooks/stop/wl_wake.py <me> --owed-ok '<what runs>'`, as its own background call with `timeout: 2400000`.
 
