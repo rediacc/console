@@ -213,68 +213,23 @@ export async function verifyRunDescriptor(
     );
   }
   const actual = await describeRun(entry, opened, stepKey);
-  compareDescriptor(
-    clear,
-    actual,
-    ['pathKey', 'requestId', 'digest', 'preview', 'grand'],
-    'sealed request'
-  );
+  compareDescriptor(clear, actual);
   return actual;
 }
 
-function compareDescriptor(
-  clear: RunDescriptor,
-  actual: Omit<RunDescriptor, 'digest' | 'keyRef'> & Partial<Pick<RunDescriptor, 'digest'>>,
-  fields: ReadonlyArray<'pathKey' | 'requestId' | 'digest' | 'preview' | 'grand'>,
-  noun: string
-): void {
-  for (const field of fields) {
+function compareDescriptor(clear: RunDescriptor, actual: RunDescriptor): void {
+  for (const field of ['pathKey', 'requestId', 'digest', 'preview', 'grand'] as const) {
     if (clear[field] !== actual[field]) {
       throw new ExecChannelError(
-        `The run descriptor's ${field} does not match the ${noun}.`,
+        `The run descriptor's ${field} does not match the sealed request.`,
         'EXEC_RUN_DESCRIPTOR_MISMATCH'
       );
     }
   }
   if (canonicalTarget(clear.target) !== canonicalTarget(actual.target)) {
     throw new ExecChannelError(
-      `The run descriptor's target does not match the ${noun}.`,
+      "The run descriptor's target does not match the sealed request.",
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
   }
-}
-
-/**
- * The account server's check of a clear run's descriptor (AP17): every field it can recompute from the clear
- * request (path key, request id, preview, grand, target) must match, and the keyed digest, which it cannot
- * recompute without the config's step key, is answered for the admission to consume. Throws
- * EXEC_RUN_DESCRIPTOR_MISMATCH naming the first field that differs, or when no descriptor is carried.
- */
-export function clearRunDigest(
-  clear: RunDescriptor | null,
-  entry: DescribedCommand,
-  request: DescribedRequest
-): string {
-  if (!clear) {
-    throw new ExecChannelError(
-      'A run that needs an approval carries no descriptor.',
-      'EXEC_RUN_DESCRIPTOR_MISMATCH'
-    );
-  }
-  compareDescriptor(
-    clear,
-    {
-      pathKey: request.pathKey,
-      requestId: request.requestId,
-      preview: isPreviewRun(entry, request.params),
-      grand: targetsGrand(entry, request),
-      target: consoleTargetOf(entry, {
-        params: request.params,
-        positionals: request.positionals ?? {},
-      }),
-    },
-    ['pathKey', 'requestId', 'preview', 'grand'],
-    'clear request'
-  );
-  return clear.digest;
 }

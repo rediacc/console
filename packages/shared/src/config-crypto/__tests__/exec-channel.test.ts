@@ -45,7 +45,6 @@ import {
   HandoffBindingError,
 } from '../handoff.js';
 import {
-  clearRunDigest,
   decodeRunDescriptor,
   describeRun,
   encodeRunDescriptor,
@@ -602,6 +601,7 @@ describe('run descriptor', () => {
       { ...honest, grand: false },
       { ...honest, preview: true },
       { ...honest, requestId: 'r-10' },
+      { ...honest, pathKey: 'repo up' },
       { ...honest, digest: '0'.repeat(64) },
       { ...honest, target: { ref: 'other' } },
       { ...honest, target: {} },
@@ -697,27 +697,6 @@ describe('run descriptor', () => {
     expect(await refusal(verifyRunDescriptor(honest, entry, request, otherKey))).toBe(
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
-  });
-
-  it('answers a clear run digest only when every field the server can recompute matches', async () => {
-    if (!entry) throw new Error('repo delete is not in the contract');
-    const request = {
-      pathKey: 'repo delete',
-      requestId: 'r-9',
-      params: {},
-      positionals: { ref: 'app' },
-    };
-    const honest = await describeRun(entry, request, STEP_KEY);
-    expect(clearRunDigest(honest, entry, request)).toBe(honest.digest);
-    for (const lie of [
-      { ...honest, grand: false },
-      { ...honest, requestId: 'r-10' },
-      { ...honest, pathKey: 'repo up' },
-      { ...honest, target: { ref: 'other' } },
-    ]) {
-      expect(() => clearRunDigest(lie, entry, request)).toThrow(ExecChannelError);
-    }
-    expect(() => clearRunDigest(null, entry, request)).toThrow(ExecChannelError);
   });
 });
 
