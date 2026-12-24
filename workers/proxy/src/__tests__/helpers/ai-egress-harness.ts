@@ -24,6 +24,7 @@ export const PREMIUM = 'anthropic/claude-sonnet-5.6';
 export const ACCOUNT = 'acct1';
 export const GATEWAY = 'rediacc-eu';
 export const TOKEN = 'aig-secret';
+export const ANTHROPIC_KEY = 'anthropic-secret';
 
 const NAMES = { idFromName: (name: string) => ({ toString: () => `id:${name}` }) };
 
@@ -94,6 +95,7 @@ export function setup(options: Options = {}) {
     ORG_EXECUTOR: NAMES,
     CREDITS: credits,
     AI_GATEWAY_TOKEN: TOKEN,
+    AI_ANTHROPIC_KEY: ANTHROPIC_KEY,
     AI_GATEWAY_ID: GATEWAY,
     AI_GATEWAY_ACCOUNT_ID: ACCOUNT,
     ...options.env,

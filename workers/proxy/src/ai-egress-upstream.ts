@@ -1,9 +1,10 @@
 /**
  * Where a metered AI call leaves for, how it signs in there, what it may ask for, and which refusals are
  * about our own account (`AiEgress`, ai-egress.ts). Both endpoints of the price table are on the region's AI
- * Gateway: `compat` is `/compat/chat/completions`, `messages` its provider-native `/anthropic/v1/messages`,
- * where Anthropic's key is the one stored in the gateway and no key travels with the call
- * (https://developers.cloudflare.com/ai-gateway/usage/providers/anthropic/, read 2026-12-23).
+ * Gateway: `compat` is `/compat/chat/completions`, `messages` its provider-native `/anthropic/v1/messages`.
+ * That one takes Anthropic's key from the call, beside the gateway's own token: a key on the request comes
+ * before anything the gateway holds or bills
+ * (https://developers.cloudflare.com/ai-gateway/features/unified-billing/#credential-precedence, read 2026-12-24).
  */
 
 import {
@@ -15,11 +16,12 @@ import { isRecord } from './ai-egress-answer';
 
 type Endpoint = AiPriceRow['endpoint'];
 
-/** The region's gateway and the Worker secret that opens it. */
+/** The region's gateway, the Worker secret that opens it, and the provider's key for a `messages` call. */
 interface Gateway {
   accountId: string;
   gatewayId: string;
   token: string;
+  anthropicKey?: string | undefined;
 }
 
 /** The ids of one call, for the gateway log the reconcile reads. */
@@ -108,10 +110,11 @@ function anthropicHeaders(from: Headers): Record<string, string> {
 /** How long the gateway waits for the first part of an answer, in milliseconds; the ledger holds a reservation for ten minutes. */
 const FIRST_PART_TIMEOUT_MS = 300_000;
 
-/** What a Messages call carries besides the sign-in. No provider key: one on the request would win over the stored one. */
-function messagesHeaders(from: Headers): Record<string, string> {
+/** What a Messages call carries besides the sign-in; the egress makes none without a key. */
+function messagesHeaders(anthropicKey: string, from: Headers): Record<string, string> {
   return {
-    // With no stored key the gateway refuses the call; Cloudflare's own billing never pays for it.
+    'x-api-key': anthropicKey,
+    // Should the key be missing at the gateway after all, it refuses the call; Cloudflare's own billing never pays.
     'cf-aig-no-wholesale': 'true',
     'cf-aig-request-timeout': String(FIRST_PART_TIMEOUT_MS),
     ...anthropicHeaders(from),
@@ -121,14 +124,14 @@ function messagesHeaders(from: Headers): Record<string, string> {
 /** Every header the call carries; of the container's own (`from`), only the checked protocol headers. */
 export function gatewayHeaders(
   endpoint: Endpoint,
-  { token }: Gateway,
+  { token, anthropicKey }: Gateway,
   ids: CallIds,
   from: Headers
 ): Record<string, string> {
   return {
     'content-type': 'application/json',
     'cf-aig-authorization': `Bearer ${token}`,
-    ...(endpoint === 'messages' ? messagesHeaders(from) : {}),
+    ...(endpoint === 'messages' ? messagesHeaders(anthropicKey ?? '', from) : {}),
     'cf-aig-metadata': aiMetadata(ids),
     // R22: metadata-only gateway logs, so no prompt or completion body is stored.
     'cf-aig-collect-log-payload': 'false',

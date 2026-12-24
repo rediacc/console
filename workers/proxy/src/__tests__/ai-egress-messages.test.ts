@@ -19,6 +19,7 @@ import { WK_CF_AI_GATEWAY_BASE } from '../../../../packages/shared/src/config/we
 import { AI_COMPAT_PATH, AI_MESSAGES_PATH } from '../ai-egress';
 import {
   ACCOUNT,
+  ANTHROPIC_KEY,
   chat,
   codeOf,
   GATEWAY,
@@ -44,7 +45,7 @@ afterEach(() => {
 });
 
 describe('a Messages call leaving the egress', () => {
-  it('goes to the Anthropic address of the gateway with its token, no provider key and no fallback billing', async () => {
+  it('goes to the Anthropic address of the gateway with its token, our key and no fallback billing', async () => {
     const { egress, calls } = setup();
     await egress.fetch(
       messages(
@@ -73,10 +74,43 @@ describe('a Messages call leaving the egress', () => {
     expect(header('cf-aig-collect-log-payload')).toBe('false');
     expect(header('anthropic-version')).toBe('2023-06-01');
     expect(header('anthropic-beta')).toBe('thinking-binding-controls-2026-08-01');
-    expect(header('x-api-key')).toBeNull();
+    // The Worker's key, never the one the container sent.
+    expect(header('x-api-key')).toBe(ANTHROPIC_KEY);
     expect(JSON.parse(header('cf-aig-metadata') ?? '{}')).toMatchObject({ org_id: ORG });
     // The ledger keeps the id of the price row.
     expect(calls.reserves[0]?.request.model).toBe(PREMIUM);
+  });
+
+  it('is refused before any reservation on a Worker without the key, which Standard does not need', async () => {
+    const { egress, calls } = setup({ env: { AI_ANTHROPIC_KEY: undefined } });
+    const response = await egress.fetch(messages());
+    expect(response.status).toBe(503);
+    expect(await codeOf(response)).toBe('ai-unavailable');
+    expect(calls.reserves).toHaveLength(0);
+    expect(calls.upstream).toHaveLength(0);
+    expect((await egress.fetch(chat(valid()))).status).toBe(200);
+    // And Standard never carries it.
+    expect(calls.upstream[0]?.headers.get('x-api-key')).toBeNull();
+  });
+
+  it('keeps the key out of every answer and log line, also when the upstream repeats it in a header', async () => {
+    const said: unknown[] = [];
+    for (const level of ['log', 'info', 'warn', 'error'] as const) {
+      vi.spyOn(console, level).mockImplementation((...args) => void said.push(...args));
+    }
+    for (const status of [200, 400, 401, 429, 500]) {
+      const { egress } = setup({
+        upstream: (request) =>
+          Response.json(
+            { type: 'error', error: { type: 'x', message: 'refused' } },
+            { status, headers: { 'x-echo': request.headers.get('x-api-key') ?? '' } }
+          ),
+      });
+      const response = await egress.fetch(messages());
+      const seen = JSON.stringify([[...response.headers], await response.text(), said]);
+      expect(seen).not.toContain(ANTHROPIC_KEY);
+      expect(seen).not.toContain(TOKEN);
+    }
   });
 
   it('takes a model only in the format of its price row', async () => {

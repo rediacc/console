@@ -71,6 +71,8 @@ export interface Env {
   CREDITS?: Service<CreditsRpc>;
   /** Secret: a gateway-scoped Cloudflare token for `cf-aig-authorization`, never a provider key. */
   AI_GATEWAY_TOKEN?: string;
+  /** Secret: Anthropic's key for the Premium calls (src/ai-egress.ts). A deploy without it answers them with `ai-unavailable`. */
+  AI_ANTHROPIC_KEY?: string;
   /** The region's AI Gateway id, `rediacc-<region>` (.ci/config/ai-gateway.json). */
   AI_GATEWAY_ID?: string;
   /** The Cloudflare account that owns the gateway. */
