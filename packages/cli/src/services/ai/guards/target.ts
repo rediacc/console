@@ -9,6 +9,7 @@
 
 import { isStateChanging, unresolvedTargetProblem } from '../config-refs.js';
 import { cliInContainerStop } from './cli-in-container.js';
+import { stoppedDeleteHold } from './delete-with-copies.js';
 import type { GuardModule } from './pipeline.js';
 import {
   deleteBeforeRestoreStop,
@@ -29,7 +30,8 @@ export const targetGuard: GuardModule = {
     noteRestoreWish(call);
     if (!isStateChanging(call.entry)) return null;
     // A restore is read whole first: its one refusal says all that has to change.
-    const restore = deleteBeforeRestoreStop(call) ?? restoreInputStop(call);
+    const restore =
+      deleteBeforeRestoreStop(call) ?? stoppedDeleteHold(call) ?? restoreInputStop(call);
     if (restore) return restore;
     const { params, positionals } = call.command;
     const problem = unresolvedTargetProblem(call.entry, params, positionals, call.config);

@@ -22,6 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
+import { clearAskedDeletes } from '../guards/delete-with-copies.js';
 import { clearTurnLedgers } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { AI_TARGET_AMBIGUOUS, AI_TARGET_NOT_NAMED, provenanceGuard } from '../guards/provenance.js';
@@ -125,6 +126,7 @@ const reasonOf = (answer: unknown): string => (answer as { reason: string }).rea
 
 beforeEach(() => {
   clearTurnLedgers();
+  clearAskedDeletes();
   clearWantedRestores();
 });
 

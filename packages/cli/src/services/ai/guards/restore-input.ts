@@ -191,7 +191,7 @@ const WANTED_MAX = 2048;
 type Talk = Pick<GuardCall, 'principal' | 'facts'>;
 
 /** The conversation of a call; null for a host with none, which remembers nothing. */
-function talkOf({ principal, facts }: Talk): string | null {
+export function talkOf({ principal, facts }: Talk): string | null {
   if (facts.requestIdOf === null) return null;
   return [principal.orgId, principal.userId, facts.requestIdOf('')].join('\u0000');
 }

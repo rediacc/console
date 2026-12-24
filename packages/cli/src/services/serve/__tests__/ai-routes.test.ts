@@ -918,7 +918,7 @@ describe('POST /v1/ai/chat', () => {
     };
     const seen: Parameters<typeof authorize>[0][] = [];
     const mock = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_delete', { ref: 'shop' }), textStep('Asked.')],
+      doStream: [toolCallStep('repo_down', { ref: 'shop' }), textStep('Asked.')],
     });
     const hono = app(withAi('caller-model'), {
       agentGrants: {

@@ -31,6 +31,7 @@ import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
+import { deleteWithCopiesStop } from './delete-with-copies.js';
 import { normalisedRef, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 import { wordsOf } from './said-words.js';
@@ -266,5 +267,6 @@ function provenanceCheck(call: GuardCall): GuardStop | null {
 /** The `named-targets` slot (Design 1): chat only, before policy. */
 export const provenanceGuard: GuardModule = {
   slot: 'named-targets',
-  check: provenanceCheck,
+  // A named original still has its copies to answer for before it is deleted.
+  check: (call) => provenanceCheck(call) ?? deleteWithCopiesStop(call),
 };

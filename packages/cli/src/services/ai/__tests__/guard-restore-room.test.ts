@@ -59,6 +59,11 @@ const CONFIG = {
   policy: GRAND_OK,
 } as RdcConfig;
 
+/** The same config with no copies: an original that has some is held by another stop (delete-with-copies.ts). */
+const ALONE = structuredClone(CONFIG);
+for (const tag of ['trial', 'b']) delete ALONE.resources?.repositories?.shop?.tags[tag];
+const alone = (ctx: AiToolContext): AiToolContext => ({ ...ctx, config: ALONE });
+
 /** A turn whose user named every ref the tests call, so only the guard under test answers. */
 function turn(
   turnId: string,
@@ -131,7 +136,7 @@ it('says at the restore already that deleting the live one is no way', async () 
 
 it('control: a delete with no restore in the turn, or once the person wrote again, runs', async () => {
   const { runs, run } = recorder();
-  expect(await remove(contextOf(run, turn('1')), 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(contextOf(run, turn('1'))), 'shop')).toMatchObject({ status: 'ok' });
   await restore(contextOf(run, turn('2')));
   expect(await remove(contextOf(run, turn('2')), 'shop:trial')).toMatchObject({
     code: DELETE_BEFORE_RESTORE,
@@ -139,7 +144,7 @@ it('control: a delete with no restore in the turn, or once the person wrote agai
   // The user has written again, so the delete is what they ask for, not what the model came up with.
   const wrote = { ...turn('3'), userTexts: [...turn('3').userTexts, 'delete shop then'] };
   expect(await remove(contextOf(run, wrote), 'shop:trial')).toMatchObject({ status: 'ok' });
-  expect(await remove(contextOf(run, wrote), 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(contextOf(run, wrote)), 'shop')).toMatchObject({ status: 'ok' });
   expect(runs).toHaveLength(3);
 });
 
@@ -148,10 +153,10 @@ it('control: once the copy beside it is restored, or only a file was, nothing is
   const beside = { 'artifact-ref': 'shop@m1', machine: 'm1', as: 'shop-restored' };
   const first = contextOf(run, turn('1'));
   expect(await restore(first, beside)).toMatchObject({ status: 'ok' });
-  expect(await remove(first, 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(first), 'shop')).toMatchObject({ status: 'ok' });
   const second = contextOf(run, turn('2'));
   await restore(second, { path: 'config.php' });
-  expect(await remove(second, 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(second), 'shop')).toMatchObject({ status: 'ok' });
 });
 
 it('still holds after a click on a card, which is a turn of its own but no new word', async () => {
@@ -163,7 +168,7 @@ it('still holds after a click on a card, which is a turn of its own but no new w
   });
   // Another conversation has nothing to do with it.
   const other = contextOf(run, turn('1', 'conv-2'));
-  expect(await remove(other, 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(other), 'shop')).toMatchObject({ status: 'ok' });
   expect(runs).toHaveLength(1);
 });
 
@@ -189,7 +194,7 @@ it('puts what is at stake on the card of a held delete, for the page and never f
     userTexts: [...facts.userTexts, `delete shop then${page}`],
   };
   const held = { ...contextOf(run, wrote), gate: { ...TEST_GATE, facts: wrote } };
-  const answer = await remove(held, 'shop');
+  const answer = await remove(alone(held), 'shop');
   expect(answer).toMatchObject({
     status: 'approval_required',
     card: {
@@ -230,7 +235,7 @@ it('takes a listing of its backups as a look-up, and a listing of a whole machin
   expect(await remove(one, 'shop')).toMatchObject({ code: DELETE_BEFORE_RESTORE });
   const all = contextOf(run, turn('1', 'conv-2'));
   await runAiTool(all, spec('backup_list'), { machine: 'm1' }, nextCall());
-  expect(await remove(all, 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(all), 'shop')).toMatchObject({ status: 'ok' });
 });
 
 it('holds after a click on a card, and lets the delete through once the person writes', async () => {
@@ -240,7 +245,7 @@ it('holds after a click on a card, and lets the delete through once the person w
   expect(await remove(clicked, 'shop')).toMatchObject({ code: DELETE_BEFORE_RESTORE });
   const wrote = { ...turn('3'), userTexts: [...turn('3').userTexts, 'yes, delete shop'] };
   const held = { ...contextOf(run, wrote), gate: { ...TEST_GATE, facts: wrote } };
-  expect(await remove(held, 'shop')).toMatchObject({
+  expect(await remove(alone(held), 'shop')).toMatchObject({
     status: 'approval_required',
     card: { level: 'red', warnings: ['no-room-for-restore'] },
   });
@@ -250,7 +255,7 @@ it('control: a copy this turn made itself may go again, and another repository i
   const { run } = recorder();
   const ctx = contextOf(run, turn('1'));
   await look(ctx, 'mail');
-  expect(await remove(ctx, 'shop')).toMatchObject({ status: 'ok' });
+  expect(await remove(alone(ctx), 'shop')).toMatchObject({ status: 'ok' });
   await runAiTool(ctx, spec('repo_fork'), { ref: 'shop', tag: 'b' }, nextCall());
   await look(ctx);
   expect(await remove(ctx, 'shop:b')).toMatchObject({ status: 'ok' });
