@@ -133,8 +133,11 @@ export async function opsTutorialUnits(repoRoot: string): Promise<Unit[]> {
   return pairs.map(({ slug }) => ({ id: `tutorial:${slug}` }));
 }
 
+/** The portal crawl, which runs in legs of its own (the `crawl-*` entries of test-account-e2e's matrix in ct-tests.yml, one per role) and so is no unit of the four legs. */
+export const ACCOUNT_CRAWL_SPEC = '30-crawl/30-01-crawl.test.ts';
+
 /**
- * `test-account-e2e`. One unit per spec file (99 measured 2026-09-26), except every file
+ * `test-account-e2e`. One unit per spec file but the crawl (ACCOUNT_CRAWL_SPEC), except every file
  * under `10-stripe/` folds into ONE mutex unit: the plan's own table records that only the
  * leg holding that unit may start `stripe listen`, because two listeners on one sandbox
  * both receive every webhook.
@@ -153,15 +156,22 @@ export async function accountE2eUnits(repoRoot: string): Promise<Unit[]> {
   if (files.length === 0) {
     throw new Error(`VACUOUS: accountE2eUnits: ${dir} holds no *.test.ts file.`);
   }
+  if (!files.includes(ACCOUNT_CRAWL_SPEC)) {
+    throw new Error(
+      `accountE2eUnits: ${ACCOUNT_CRAWL_SPEC} is gone from ${dir}. It is left out of the legs because the crawl-* legs of test-account-e2e run it; name its new path here and check their titles.`
+    );
+  }
   files.sort((a, b) => Number(a > b) - Number(a < b));
-  return files.map((f) => ({
-    id: `account-e2e:${f}`,
-    // 10-stripe and 12-stripe-e2e both drive the one real Stripe sandbox, so they share a leg (CI run 36277725732 scattered 12-stripe-e2e with no webhook forwarder).
-    mutex:
-      f.startsWith('10-stripe/') || f.startsWith('12-stripe-e2e/')
-        ? 'account-e2e-stripe-sandbox'
-        : undefined,
-  }));
+  return files
+    .filter((f) => f !== ACCOUNT_CRAWL_SPEC)
+    .map((f) => ({
+      id: `account-e2e:${f}`,
+      // 10-stripe and 12-stripe-e2e both drive the one real Stripe sandbox, so they share a leg (CI run 36277725732 scattered 12-stripe-e2e with no webhook forwarder).
+      mutex:
+        f.startsWith('10-stripe/') || f.startsWith('12-stripe-e2e/')
+          ? 'account-e2e-stripe-sandbox'
+          : undefined,
+    }));
 }
 
 interface PlaywrightListSuite {

@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-24T10:40:43.705Z",
+  "generatedAt": "2026-12-24T10:49:19.662Z",
   "legs": [
     {
       "index": 1,
@@ -1129,6 +1129,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_designed_failure.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_log_capture.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_schedule_exemption.py",
+        "pytest:.ci/rediacc_ci/tests/test_account_crawl_lane.py",
         "pytest:.ci/rediacc_ci/tests/test_advisory_watch.py",
         "pytest:.ci/rediacc_ci/tests/test_build_generate_cli_manifest.py",
         "pytest:.ci/rediacc_ci/tests/test_catalog_lifecycle.py",

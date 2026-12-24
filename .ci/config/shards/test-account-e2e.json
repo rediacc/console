@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 4,
-  "generatedAt": "2026-12-23T20:29:49.704Z",
+  "generatedAt": "2026-12-24T10:49:19.250Z",
   "legs": [
     {
       "index": 1,
@@ -140,7 +140,6 @@
         "account-e2e:07-navigation/07-90-live-sidebar.test.ts",
         "account-e2e:27-console/27-30-ai-feedback.test.ts",
         "account-e2e:27-console/27-41-ai-task-card.test.ts",
-        "account-e2e:30-crawl/30-01-crawl.test.ts",
         "account-e2e:20-config-storage/20-90-live-unlock-prf.test.ts",
         "account-e2e:20-config-storage/20-93-live-company.test.ts",
         "account-e2e:28-advisories/28-01-advisories.test.ts",

@@ -99,7 +99,8 @@
     "and 'E2E Backup Browse-At' (seeded 9.0 at PLAN-e2e-browse-at-ci B6, 2026-10-21; measured 7.0, job 119710934780 at 7m00s). The seed derivations are in git history before commit 9c568c99e.",
     "'Report schedule' (ci.yml report-schedule, 2026-11-07) is SEEDED 1.0, not measured: it runs only on the weekly schedule event, so no sampled pull_request run holds it, and it has never run. It is two steps (a secrets fetch and one ingest POST of at most 3 attempts at 20 s) under timeout-minutes 5. Replace the seed with the p90 of the first scheduled run when a refresh that samples the schedule class has one.",
     "'Build (Renet) / Proxy Wrangler Dev' (ci-build-renet.yml proxy-wrangler-dev, 2026-11-23) is SEEDED 4.0, not measured: the job landed after the last sampled green run and has never completed in a sample. It does the work of its sibling 'Proxy image smoke' (measured 1.8) plus a CLI bundle build and one wrangler dev start bounded by the gate's own ready wait, under timeout-minutes 15. Replace the seed with its p90 when a refresh samples a run that holds it.",
-    "'OPS Tests / On-premise lane' (ci-ops-test.yml onprem-lane, 2026-11-24) is SEEDED 10.0, not measured: the job has never run in CI. It is the sum of its steps' local costs (the on-premise server image build, the stack start and enrollment, the smoke suite and teardown, each timed on the author's machine at under 4 minutes) plus the runner setup of its sibling OPS jobs, under timeout-minutes 15. Replace the seed with its p90 when a refresh samples a run that holds it."
+    "'OPS Tests / On-premise lane' (ci-ops-test.yml onprem-lane, 2026-11-24) is SEEDED 10.0, not measured: the job has never run in CI. It is the sum of its steps' local costs (the on-premise server image build, the stack start and enrollment, the smoke suite and teardown, each timed on the author's machine at under 4 minutes) plus the runner setup of its sibling OPS jobs, under timeout-minutes 15. Replace the seed with its p90 when a refresh samples a run that holds it.",
+    "'Tests + Infra / Account E2E (crawl-customer/4)', '(crawl-admin/4)' and '(crawl-partner/4)' (ct-tests.yml test-account-e2e, 2026-12-24) are SEEDED 9.0 each, not measured: no crawl has run in a leg of its own. The three crawls took about 19 minutes together under load inside Account E2E (4/4), a third of that is 6.4, and setup is 2.5, under timeout-minutes 15. The split between the roles is unknown. Replace each seed with its measured time."
   ],
   "refreshed_at": "2026-11-29T10:36:08Z",
   "concurrency": 20,
@@ -1763,6 +1764,9 @@
     "Tests + Infra / Renet (integration, 3/3)": 6.0,
     "Tests + Infra / Renet (integration, 1/3)": 7.0,
     "Tests + Infra / E2E K8s Ceph": 14.8,
+    "Tests + Infra / Account E2E (crawl-customer/4)": 9.0,
+    "Tests + Infra / Account E2E (crawl-admin/4)": 9.0,
+    "Tests + Infra / Account E2E (crawl-partner/4)": 9.0,
     "Tests + Infra / Account E2E (1/4)": 7.5,
     "Tests + Infra / Renet (integration, 2/3)": 4.6,
     "Tests + Infra / Renet (go, 1/2)": 7.4,

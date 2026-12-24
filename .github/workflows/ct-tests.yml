@@ -3483,6 +3483,21 @@ jobs:
         # against a throwaway Vaultwarden vault) is derived the same way, and
         # that leg fails unless the spec ran: none skipped, none retried.
         shard: [1, 2, 3, 4]
+        # THE PORTAL CRAWL (30-crawl/30-01-crawl.test.ts), one leg per role beside
+        # the four. The three crawls took about 19 minutes together under load, so
+        # leg 4, which held them, was stopped at the limit (run 51546866952). They
+        # share nothing: each logs its own role in against the backend its own leg
+        # starts. unit-enumerators.ts leaves the spec out of the four legs, and
+        # test_account_crawl_lane.py holds these titles to the tests it declares.
+        # Legs of this job and not a job of their own: check:ci-bws-pr-path lets no
+        # new job fetch this job's release-only secrets on a pull request.
+        include:
+          - shard: crawl-customer
+            titles: 'local: customer|Crawl session judge'
+          - shard: crawl-admin
+            titles: 'local: admin'
+          - shard: crawl-partner
+            titles: 'local: partner'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -3558,14 +3573,20 @@ jobs:
         run: |
           pair="$(PYTHONPATH=.ci python3 -m rediacc_ci.testrun.start_account --emit-pair)"
           eval "$pair"
-          PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --shard-manifest .ci/config/shards/test-account-e2e.json --shard "${{ matrix.shard }}/4"
+          if [[ -n "$CRAWL_TITLES" ]]; then
+            PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --grep "$CRAWL_TITLES"
+          else
+            PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --shard-manifest .ci/config/shards/test-account-e2e.json --shard "${{ matrix.shard }}/4"
+          fi
         env:
+          CRAWL_TITLES: ${{ matrix.titles }}
           ACCOUNT_SERVER_API_KEY: ${{ env.BWS_ACCOUNT_SERVER_API_KEY }}
           ACCOUNT_JWT_SECRET: ${{ env.BWS_ACCOUNT_JWT_SECRET }}
           ROOT_EMAIL: ${{ env.BWS_ROOT_EMAIL }}
       - name: Upload E2E report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: failure()
+        # A leg stopped at its limit keeps its report too.
+        if: failure() || cancelled()
         with:
           name: account-e2e-report-s${{ matrix.shard }}-${{ github.sha }}
           path: |
@@ -3581,8 +3602,9 @@ jobs:
       # (private/account/e2e/playwright.config.ts) writes results.json whether the
       # run passed or failed, so `always()` + `ignore` here only covers a crash
       # before Playwright ever started.
+      # Not for a crawl leg, whose spec is no unit of the split.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: always()
+        if: always() && !matrix.titles
         with:
           name: unit-durations-test-account-e2e-s${{ matrix.shard }}-${{ github.sha }}
           path: private/account/e2e/reports/e2e/results.json
