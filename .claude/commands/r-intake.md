@@ -43,7 +43,7 @@ The mapping the Plan agent applies, and the lead checks:
 | pnpm, yarn | npm at the pinned version; `npm run install:natives` after an install |
 | ESLint, stylelint, Prettier, lint-staged, husky | Biome (with Grit plugins) and `check:ci-*` gates, each with a planted-defect control and three-point wiring; the repo's own git hooks |
 | feature branches, one PR per piece | one `MMDD-N` branch and one PR; writers in leases; commits by path with `PR-TASK:` and `Plan-Box:` trailers; submodule commits first, then the gitlink |
-| translations edited beside each change | English first, ONE i18n owner per round, 12 locales naturalized per docs/i18n/CONVENTIONS.md |
+| translations edited beside each change | website, portal and mails only: English first, ONE i18n owner per round, 12 locales naturalized per docs/i18n/CONVENTIONS.md; rdc and renet are English only |
 | free prose | no em dashes, no first or second person (docs/agent-reference/prose-style.md) |
 | a suppression to get past a check | an allowlist entry with a `BLOCKER:` reason, or the root fix (docs/agent-reference/suppressions.md) |
 

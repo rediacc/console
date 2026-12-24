@@ -36,7 +36,7 @@ One build exists: licence-enforcing, with the production public key baked in. Th
 - `pkg/daemon`, `pkg/router`, `pkg/dockerproxy`, `pkg/dockerpolicy`: the per-network daemon, the router and the Docker policy proxy.
 - `pkg/embed`: the `go:embed` assets.
 - `pkg/infra`, `pkg/orchestration`: KVM, Docker, SSH and the `ops` cluster lifecycle.
-- `pkg/i18n`: catalogs per locale; the i18n checks run inside `check:ci-renet`.
+- `pkg/i18n`: one English catalog (`locales/en.go`); renet is English only, and the i18n checks run inside `check:ci-renet`.
 
 ## Adding a function end to end
 

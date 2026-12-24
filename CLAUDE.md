@@ -230,6 +230,10 @@ R1-R18, and the single file they live in, are in [docs/agent-reference/prose-sty
 
 English (`packages/www/src/i18n/translations/en.json`) is the source of truth; the 12 other locales are DERIVED and **naturalized**: idiomatic, never word-for-word. Optimize English first, then lock it with `npm run i18n:generate-hashes`; on an English change re-translate only the delta. `check:ci-i18n-naturalization` blocks CI when a naturalized key goes stale.
 
+rdc (`packages/cli`) and renet (`private/renet`) are English only: a new text goes into `packages/cli/src/i18n/locales/en/cli.json` or `private/renet/pkg/i18n/locales/en.go` and is not translated.
+The one exception is a text by which a person agrees to something (the Terms question and refusal, the data notice before a machine setup). It is translated in `legal.consent` of the website catalogs, rendered into `packages/shared/src/legal/consent.generated.ts`, and rdc shows it in the language `--lang`, `REDIACC_LANG`, the saved setting or the system names.
+The portal console keeps its own translated command summaries in `private/account/web/src/i18n/locales/<language>/commandTexts.json`, and the website command reference keeps a translated frame (`cliReference`) around English command texts.
+
 **Read [docs/i18n/CONVENTIONS.md](docs/i18n/CONVENTIONS.md) before touching any translation.** It carries the pipeline, the per-language ledger, and why `--model haiku` is the default.
 
 ## Local environment (setup, devbox, `./rdc.sh`)

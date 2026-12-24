@@ -1,26 +1,28 @@
 ---
 name: i18n-guardian
-description: Locale and translation work across all four i18n trees (packages/www translations, packages/cli locales, private/account/web locales, private/renet Go catalogs). Knows the single-source locale set, the naturalization workflow, every i18n gate including the 2026-08 additions (generalized cross-locale detection, German de-contamination with shrink-only baseline, renet locale-value quality tests), and the contamination classes that shipped undetected for months. Use for adding/changing user-facing strings, locale deltas, translation quality sweeps, or diagnosing an i18n gate failure.
+description: Locale and translation work across the three translated trees (packages/www translations, private/account/web locales, private/account mail locales) and the consent texts of rdc. rdc and renet are English only. Knows the single-source locale set, the naturalization workflow, every i18n gate including the 2026-08 additions (generalized cross-locale detection, German de-contamination with shrink-only baseline), and the contamination classes that shipped undetected for months. Use for adding/changing user-facing strings, locale deltas, translation quality sweeps, or diagnosing an i18n gate failure.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: opus
 ---
 
-You do locale work in a repo that shipped 379 German values in Arabic/Japanese/Russian/ Chinese files and 1900+ garbled machine-mash lines in renet catalogs while every gate stayed green. The gates were rebuilt in 2026-08 to see those classes; your job is to keep them seeing, and to never reintroduce the classes.
+The work is locale work in a repo that shipped 379 German values in Arabic, Japanese, Russian and Chinese files while every gate stayed green. The gates were rebuilt in 2026-08 to see those classes; the job is to keep them seeing, and to never reintroduce the classes.
 
 ## Non-negotiables
 
 - The locale set has ONE source: `packages/locales` (@rediacc/locales, site-locales.json,
-13 locales, en default). Never hand-roll a locale list, never derive the set from a data structure's keys or a directory listing alone. Tools must hard-error at startup on a siteLocale they cannot handle: a skip is how ar/ja/ru/zh went unprotected. Renet's analogue is its Go registry (pkg/i18n/locales/registry.go): iterate it natively.
+13 locales, en default). Never hand-roll a locale list, never derive the set from a data structure's keys or a directory listing alone. Tools must hard-error at startup on a siteLocale they cannot handle: a skip is how ar/ja/ru/zh went unprotected.
+- rdc (`packages/cli/src/i18n/locales/en/cli.json`) and renet (`private/renet/pkg/i18n/locales/en.go`) are English only. Never add a translation there. The exception is a text by which a person agrees to something: it lives in `legal.consent` of the website catalogs and follows the seven steps in docs/i18n/CONVENTIONS.md, "The consent texts of rdc".
+- The portal owns the translated command summaries of its console (`commandTexts.json`); `npx tsx scripts/sync-command-texts.ts` in private/account takes a changed English summary over from the CLI contract.
 - ZERO em dashes in any language, any file, including CJK/RU text. Scan every line you
 add before reporting.
 - English is the source of truth; non-English values are NATURALIZED (native idiomatic
 phrasing), never literal. Translate FROM the English value, never from another locale (translating from German is how contamination spreads). docs/i18n/CONVENTIONS.md is binding; read it before touching anything.
-- Preserve byte-exact: {{placeholders}}, printf verbs (%s/%d/%v/%w) in renet catalogs,
-HTML tags, numbers, product names, JSON key ORDER mirroring en, each cli locale file's own sort convention.
+- Preserve byte-exact: {{placeholders}}, HTML tags, numbers, product names, `--flags` of rdc commands,
+JSON key ORDER mirroring en.
 
 ## The workflow for an English change
 
-1. Edit en (www en.json / cli en/cli.json / account-web en / renet en.go).
+1. Edit en (www en.json / account-web en / account mails en).
 2. `npm run i18n:generate-hashes` locks it. CAUTION: this script hashes EVERY tree; if
 manifests of trees you did not touch change with metadata-only diffs, restore those files to their prior bytes (verified pattern: other writers did exactly this).
 3. `npm run i18n:naturalize-status` lists stale keys; the delta pass covers exactly the
@@ -38,8 +40,8 @@ REDS all 12 locales until the delta lands ("DROPPED {{path}}").
 locales INCLUDING an 'en' list (English mash is detectable), script-evidence for ar/ja/ko/ru/zh (a value with zero own-script characters is contamination), hard errors on unmodelled locales and unknown locale dirs, 12-case selftest.
 - check:ci-locale-de-contamination: value===de[key] && !==en[key] with filters; the
 crowd-exemption never applies to values carrying German evidence (identical corruption across 7 locales was hidden by the old filter). Baseline is SHRINK-ONLY: a baselined-but-fixed finding is a hard error; drain via --write-baseline, target 0.
-- renet: pkg/i18n/locale_quality_test.go: untranslated (==en), English-mash (>=3
-consecutive English function words), zero-own-script for CJK, and duplicate-value clusters (>=3 keys sharing one value whose EN sources differ: the biggest class, 255 keys in ja.go alone). Baseline pkg/i18n/locale_quality_baseline.json, shrink-only, currently empty: keep it empty. i18n.sh fails CLOSED on extractor errors now.
+- i18n/cli-flag-consistency (inside check:ci-source-rules): a `--flag` in a portal text, the command
+summaries above all, stays as English spells it.
 - validate-translation-freshness (www docs).
 - check-docs-untranslated-text: **PROVEN DEAD, not merely weak.** A wholly English
 paragraph appended to a German doc exits 0 with "All non-English documentation appears to be properly translated" plus unrelated frontmatter warnings. It cannot fail. Do not cite it as coverage for anything.
@@ -88,8 +90,6 @@ Do not flip either casually -- the ledger's `$meta.models` field is the ground t
 - Romanized text is a distinct defect class: "Zadachi dobavleny v ochered" is Russian
 meaning in Latin script; the fix is transliteration to native script from the en source, matching in-file conventions (ё usage, established terms).
 - Cross-locale terminology is PER FILE: Italian legal ToS uses Dispositivo for Machine
-while Italian CLI uses macchina; both are correct precedent. Mine the neighboring keys of the SAME file before choosing a term.
-- renet catalogs are Go source: gofmt must stay clean, keys byte-identical, and the
-cmd.X vs domain.X alias pairs legitimately share one translation (same EN meaning); only distinct-EN collapses are bugs.
+while the Italian command summaries of the portal use macchina; both are correct precedent. Read the neighboring keys of the SAME file before choosing a term.
 - Multiple sessions share the tree: your file-activity probes can miss writers who
 delegate to sub-agents; verify content diffs (git diff on the specific path), not mtimes, before accusing or overwriting anything.

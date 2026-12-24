@@ -89,7 +89,7 @@ rdc machine add <source> --ip <ip> --user <user>        # no `machine setup`: no
 rdc repo import-check -m <source> --to <machine> -o json      # or --path <dir> for a source tree, or neither for this computer
 ```
 
-1. Read `data.apps[]`. `verdict` is `ready`, `needs-changes`, `needs-container`, `cannot-move` or `unknown`; `reasons[].code` and `changes[].code` are stable, the messages follow the language.
+1. Read `data.apps[]`. `verdict` is `ready`, `needs-changes`, `needs-container`, `cannot-move` or `unknown`; `reasons[].code` and `changes[].code` are stable, the messages are English.
 2. Tell the user the verdicts and everything in `notSeen`. Never turn `unknown` into a guess: name what was missing.
 3. For `ready` and `needs-changes`, follow `plan.steps` in order. Write `plan.rediaccfile` as the Rediaccfile, make the `changes` in a copy of the compose file, and use `plan.compose` when the app has none.
 4. A step with `changesSource: true` stops or starts the app on the source. Ask the user before each one, and never copy a running database's files.

@@ -1,13 +1,13 @@
 # i18n conventions (read this before touching translations)
 
-This repo localizes `packages/www` into 12 languages. **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates enforce them: the `quality-i18n` lane and `npm run check:lint`. Replay the lane's `check:ci-i18n-*` gates locally with `npm run ci -- --only 'check:ci-i18n-*'`; `--lane` needs a sharded lane, and `quality-i18n` has no shard manifest.
+This repo localizes the website (`packages/www`), the portal and the mails (`private/account`) into 12 languages. rdc and renet are English only, except the consent texts of rdc (below). **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates enforce them: the `quality-i18n` lane and `npm run check:lint`. Replay the lane's `check:ci-i18n-*` gates locally with `npm run ci -- --only 'check:ci-i18n-*'`; `--lane` needs a sharded lane, and `quality-i18n` has no shard manifest.
 
 ## 1. English is the source — keep it natural, then lock it
 
 - English (`packages/www/src/i18n/translations/en.json`) must read as **natural, daily
 language**: grade 5-7 for marketing copy; precise and technical for docs. Clear, natural English is easier to translate well; convoluted or jargon-heavy English produces awkward translations.
 - English is optimized **first**, then **locked**: after any English value change, run
-`npm run i18n:generate-hashes` (updates `.translation-hashes.json`, the per-key English CRC32 manifest) so the freshness gates pass. The bare form rewrites every surface's manifest; `npm run i18n:generate-hashes -- --surface <name>` (`www`, `cli`, `account-web`, `account-emails`, repeatable, unknown names are an error) rewrites only that surface's manifest and prints the manifests written, which keeps parallel translators on different surfaces from colliding.
+`npm run i18n:generate-hashes` (updates `.translation-hashes.json`, the per-key English CRC32 manifest) so the freshness gates pass. The bare form rewrites every surface's manifest; `npm run i18n:generate-hashes -- --surface <name>` (`www`, `account-web`, `account-emails`, repeatable, unknown names are an error) rewrites only that surface's manifest and prints the manifests written, which keeps parallel translators on different surfaces from colliding.
 - Every English change cascades to 12 languages. Avoid churning English after
 translating — it re-stales the translations of the changed keys.
 
@@ -66,6 +66,11 @@ rdc is English. Only a text by which a person agrees to something is translated:
 5. Show it with `consentText('<key>', { token: value })` from `packages/cli/src/i18n/consent.ts`, never with `t()`. A token without a value throws.
 6. Store `consentLanguage()` (`packages/cli/src/services/core/context-language.ts`) beside a saved answer, and send that stored language later.
 7. `npm run check:ci-terms-version` fails on a missing language, a different token or an HTML tag.
+
+## The command texts of the portal and the website
+
+- The console of the portal shows a translated summary of each command and the reason why a command cannot run there. These texts are the portal's own: `private/account/web/src/i18n/locales/<language>/commandTexts.json`. After a summary changes in rdc, `npx tsx scripts/sync-command-texts.ts` in `private/account` takes over the English and lists what to translate. Option help, long descriptions and examples are English there.
+- The command reference of the website keeps its title, headings and table heads in every language (`cliReference` in the website catalogs). Its command texts come from the English `packages/cli/src/i18n/locales/en/cli.json`.
 
 ## 5. For AI sessions specifically
 

@@ -1800,8 +1800,7 @@ Plus the four registration/regeneration duties:
 7. **`DOMAIN_MODULES`** — any new top-level domain needs an entry, or the plane gate hard-fails.
 8. **`PROXY_EXCLUSIONS`** — re-key it (every rename silently breaks a key and makes the
 command proxyable), and give every new machine-plane leaf a proxy verdict plus a user-facing refusal reason. **`DETACH_EXCLUSIONS` (R-P4-2v2) is its sibling with the same failure mode** — key it by the NEW tree's paths from birth; a stale key silently makes a command detachable.
-9. **i18n** (`packages/cli/src/i18n/locales/*/cli.json`) — a moved command whose key moves in
-`en/cli.json` needs all 13 locales moved in lockstep, or `descriptionKey` silently goes `null` (§4.9). Keep English descriptions unique per leaf.
+9. **i18n** (`packages/cli/src/i18n/locales/en/cli.json`, the only language of rdc): a moved command moves its key in the same commit, or `descriptionKey` silently goes `null` (§4.9). Keep English descriptions unique per leaf.
 
 ### 8.4 Housekeeping found in passing
 
