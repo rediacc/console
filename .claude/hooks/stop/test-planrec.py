@@ -33,6 +33,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest import mock
 
 import wl_checks as K
 import wl_core as _C
@@ -693,14 +694,10 @@ def _no_batch(cmd, *args, _real=subprocess.run, **kwargs):
     return _real(cmd, *args, **kwargs)
 
 
-_run, _limit = R.subprocess.run, R.ONE_BY_ONE_S
-R.subprocess.run = _no_batch
-try:
+with mock.patch.object(subprocess, "run", _no_batch):
     control("...also when the batch read fails", R.ledger_history(ROOT), hist)
-    R.ONE_BY_ONE_S = 0
-    control("...and past the time limit it stops asking", R.ledger_history(ROOT), [])
-finally:
-    R.subprocess.run, R.ONE_BY_ONE_S = _run, _limit
+    with mock.patch.object(R, "ONE_BY_ONE_S", 0):
+        control("...and past the time limit it stops asking", R.ledger_history(ROOT), [])
 control("...oldest first", hist[0][0], BEFORE)
 falsy(
     "the older ledger does not attest the tick",

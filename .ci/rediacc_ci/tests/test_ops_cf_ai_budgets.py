@@ -5,10 +5,14 @@ from __future__ import annotations
 import io
 import json
 import pathlib
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from rediacc_ci.ops import cf_ai_budgets, cf_ai_gateway
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 REAL_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "config" / "ai-gateway.json"
 GID = "rediacc-eu"
@@ -21,7 +25,7 @@ RAW = [
 class FakePolicies:
     """One gateway's policies. `allowed` is what the test address answers, `lost` a field each write drops."""
 
-    def __init__(self, stored: list[dict] = (), allowed: bool = True, lost: str = ""):
+    def __init__(self, stored: Sequence[dict] = (), allowed: bool = True, lost: str = ""):
         self.stored = {str(i): {"id": str(i), **p} for i, p in enumerate(stored)}
         self.allowed, self.lost = allowed, lost
         self.writes: list[tuple[str, str]] = []
@@ -145,17 +149,22 @@ def test_the_committed_budgets_stay_inside_what_the_operator_allowed():
 
 
 def test_the_run_puts_the_budgets_on_every_gateway(monkeypatch):
-    seen = []
-    monkeypatch.setattr(
-        cf_ai_budgets, "sync", lambda _api, gid, _want, check, _out: seen.append((gid, check)) or 1
-    )
+    seen: list[tuple[str, bool]] = []
+
+    def one_open(_api, gid, _want, check, _out):
+        seen.append((gid, check))
+        return 1
+
+    monkeypatch.setattr(cf_ai_budgets, "sync", one_open)
 
     class Gateways:
         def list(self):
             return {"a": {"id": "a"}}
 
+    api = cast("cf_ai_gateway.Api", Gateways())
+
     budgets = cf_ai_budgets.load(RAW)
     out = io.StringIO()
-    assert cf_ai_gateway.run(Gateways(), {"a": {}, "b": {}}, True, out, budgets) == 1
+    assert cf_ai_gateway.run(api, {"a": {}, "b": {}}, True, out, budgets) == 1
     # `b` does not exist yet, so a check has no budgets of it to read.
     assert seen == [("a", True)]

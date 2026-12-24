@@ -156,7 +156,7 @@ class Api:
     def update(self, gid: str, settings: dict) -> None:
         self._send("PUT", "%s/%s" % (self.base, gid), settings)
 
-    def policies(self, gid: str) -> list[dict]:
+    def policies(self, gid: str) -> typing.Sequence[dict]:
         """Every policy of `gid`; a gateway takes at most 100, which is one page."""
         result = self._send("GET", "%s/%s/policies?per_page=100" % (self.base, gid)).get("result")
         if not isinstance(result, list):

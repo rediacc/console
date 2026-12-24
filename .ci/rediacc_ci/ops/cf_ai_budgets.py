@@ -26,7 +26,7 @@ class BudgetError(Exception):
 
 
 class PolicyApi(typing.Protocol):
-    def policies(self, gid: str) -> list[dict]: ...
+    def policies(self, gid: str) -> typing.Sequence[dict]: ...
     def policy_write(self, method: str, gid: str, path: str, payload: dict | None) -> dict: ...
 
 
@@ -85,7 +85,9 @@ def differences(have: dict, want: dict) -> dict:
     return {key: value for key, value in want.items() if have.get(key) != value}
 
 
-def _plan(gid: str, have: list[dict], want: list[dict]) -> tuple[dict[str, dict], list[dict]]:
+def _plan(
+    gid: str, have: typing.Sequence[dict], want: typing.Sequence[dict]
+) -> tuple[dict[str, dict], list[dict]]:
     """The policies of the gateway by name, and the budgets the JSON no longer names; BudgetError for a policy that is not a budget of ours."""
     foreign = sorted(
         str(p.get("name")) for p in have if not str(p.get("name")).startswith(NAME_PREFIX)

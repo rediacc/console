@@ -194,7 +194,8 @@ class _Machines(lic.License):
     def setup(self, monkeypatch: pytest.MonkeyPatch, legs: str, held: dict[str, str]) -> None:
         self.o.legs = legs
         self.o.vm_ip, self.o.vm2_ip = "one", "two"
-        self.held, self.did = held, []
+        self.held = held
+        self.did: list[str] = []
         self.fails: set[str] = set()
         self.datastore_made = True
         self.repo_guid = APP
@@ -298,6 +299,11 @@ def test_the_run_ends_with_the_cleanup(drill, monkeypatch) -> None:
             monkeypatch.setattr(lab, name, lambda n=name: order.append(n))
     monkeypatch.setattr(lab.machine_legs, "preflight", lambda: None)
     monkeypatch.setattr(lab.machine_legs, "run", lambda: order.append("machine legs"))
-    monkeypatch.setattr(drill, "summary", lambda: order.append("summary") or 0)
+
+    def summary() -> int:
+        order.append("summary")
+        return 0
+
+    monkeypatch.setattr(drill, "summary", summary)
     lab.run_all()
     assert order[-4:] == ["leg_f_dto_boundary", "machine legs", "clear_datastore", "summary"]
