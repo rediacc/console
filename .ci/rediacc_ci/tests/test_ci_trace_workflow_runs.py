@@ -470,3 +470,17 @@ def test_one_run_as_json_is_one_document_that_names_its_commit(
     snapshots(ct, monkeypatch, [("completed", verdict, [job])])
     assert ct.main(["--run", "39902213758", "--json"]) == rc
     assert json.loads(capsys.readouterr().out)["head_sha"] == "c" * 40
+
+
+@pytest.mark.usefixtures("quiet")
+def test_a_run_red_without_a_failed_job_says_why_in_its_json(ct, monkeypatch, capsys):
+    snapshots(
+        ct,
+        monkeypatch,
+        [("completed", "success", [{"name": "Build", "conclusion": "success"}])],
+        workflow=ct.wl_ci.CONSOLE_CI_WORKFLOW,
+    )
+    assert ct.main(["--run", "39902213758", "--json"]) == 1
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["failing"] == []
+    assert answer["reason"]

@@ -13,7 +13,7 @@ WHY. A full check takes most of an hour, and each small red found at its end cos
 
 The full check itself then runs with `--stop-on-cheap-red`, so its own short checks end it before the long ones start. No check is skipped, and a pass here is no receipt: only the full check writes one.
 
-The base is the commit of the last full check this tool started, else `origin/<branch>`.
+The base is the commit of the last full check that passed, so a change stays in the early questions until it has, else `origin/<branch>`.
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ CODE = (
     "private",
     "scripts",
     "workers",
+    "agent/ledgers/ci-reds.jsonl",
 )
 RECORDS = (
     ".ci/config/resprofile-baseline.json",
@@ -59,6 +60,7 @@ RECORDS = (
     "private/concierge",
 )
 NO_TESTS = 5
+CRASH = "Traceback (most recent call last)"
 
 Answer = tuple[int, str]
 
@@ -72,26 +74,37 @@ def carried(text: str) -> dict[str, set[str]]:
 
 
 def not_carried(log: str, held: dict[str, set[str]]) -> list[str]:
-    """Every red of a full check's log that no entry carries: a gate without an entry, or a finding its entry does not name."""
-    out: list[str] = []
+    """Every red of a full check's log that no entry carries: a gate without an entry, a finding its entry does not name, or a failed gate that names no finding at all."""
+    red: dict[str, set[str]] = {}
     gate = None
+    crashed = set()
     for raw in log.splitlines():
         line = ANSI.sub("", raw)
         result = re.match(r"(FAIL|  ok)\s+(\S+)", line)
         if result:
             gate = result[2] if result[1] == "FAIL" else None
-            if gate and gate not in held:
-                out.append(f"{gate}: the check itself")
+            if gate:
+                red.setdefault(gate, set())
         finding = re.match(r"::finding::(\S+)", line)
-        if finding and gate and gate in held and finding[1] not in held[gate]:
-            out.append(f"{gate}: {finding[1]}")
-    return list(dict.fromkeys(out))
+        if gate and finding:
+            red[gate].add(finding[1])
+        elif gate and line.startswith(CRASH):
+            crashed.add(gate)
+    out: list[str] = []
+    for name, keys in red.items():
+        if name not in held:
+            out.append(f"{name}: the check itself")
+        elif not keys or name in crashed:
+            out.append(f"{name}: failed for a reason it does not name")
+        out += [f"{name}: {key}" for key in sorted(keys - held.get(name, keys))]
+    return out
 
 
 def outside(output: str, rc: int, held: set[str]) -> list[str]:
-    """What stops a run in the output of an outside check: a finding nobody carries, or a red that names none."""
+    """What stops a run in the output of an outside check: a finding nobody carries, or a red that is no verdict (no key, a crash, a signal)."""
     keys = set(re.findall(r"::finding::(\S+)", output))
-    return sorted(keys - held) or (["red without a finding key"] if rc and not keys else [])
+    broken = rc not in (0, 1) or CRASH in output or (rc == 1 and not keys)
+    return sorted(keys - held) + (["failed for a reason it does not name"] if broken else [])
 
 
 def dirty(porcelain: str) -> list[str]:
@@ -257,7 +270,7 @@ def pre(base: str) -> int:
 
 
 def last_base() -> str:
-    """The commit of the last full check while it is an ancestor of HEAD, else the pushed branch."""
+    """The commit of the last full check that passed while it is an ancestor of HEAD, else the pushed branch."""
     if LAST.exists():
         sha = LAST.read_text(encoding="utf-8").strip()
         if sha and call("git", "merge-base", "--is-ancestor", sha, "HEAD")[0] == 0:
@@ -293,8 +306,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb == "pre":
         return 0
     head = call("git", "rev-parse", "HEAD")[1].strip()
-    LAST.parent.mkdir(parents=True, exist_ok=True)
-    LAST.write_text(head + "\n", encoding="utf-8")
     print(f"full check of {head[:12]}, log {args.log}", flush=True)
     with args.log.open("w", encoding="utf-8") as out:
         rc = subprocess.run(
@@ -309,6 +320,9 @@ def main(argv: list[str] | None = None) -> int:
     if not ended(rc, args.log.read_text(encoding="utf-8", errors="replace")):
         print("STOP the full check did not reach its end, so its log proves nothing")
         return 1
+    if not reds:
+        LAST.parent.mkdir(parents=True, exist_ok=True)
+        LAST.write_text(head + "\n", encoding="utf-8")
     return reds
 
 

@@ -8,7 +8,7 @@
 
 WHY. A push starts a run on GitHub, and its errors were read only when somebody asked. The same cause then came back in the next run, or a fixed one was looked for again. A program records each red job; finding the cause stays the reader's work.
 
-THE MARKS. `fixed` names a commit and needs `--fix`; it becomes proven when the same job passes in a later run that holds the commit, which `collect` sees by itself. `outside` is a cause no commit of this repository can remove. `open` is a known cause that is not fixed yet. `--not-here` says why the job cannot be run on this machine (another processor, another system, a cloud account).
+THE MARKS. `fixed` names a commit and needs `--fix`; it becomes proven when the same job passes in a later run that holds the commit, which `collect` sees by itself. A fix inside a submodule is named by the commit here that brings it. `outside` is a cause no commit of this repository can remove. `open` is a known cause that is not fixed yet. `--not-here` says why the job cannot be run on this machine (another processor, another system, a cloud account).
 
 A job that is red again after its fix is recorded as a new red, without a mark, with the earlier job in `again`.
 

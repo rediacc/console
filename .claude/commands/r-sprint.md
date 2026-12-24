@@ -49,7 +49,7 @@ Read every open step and every finding of the workflow. A security gap, a wrong 
 ### 6. Land once
 
 1. One round for what the tracks left out on purpose: the other languages, then the generators, then the migration numbers.
-2. The cheap questions before the landing, side by side, each with its own exit code: formatter, types, prose, contract, hashes and the package tests that were touched.
+2. The cheap questions before the landing, side by side, each with its own exit code: formatter, types, prose, contract, hashes, the package tests that were touched, and `wl_review.py --check`.
 3. One landing (`./run.sh worktree land <id> --all --me <me>`), then the full check, the push and the GitHub errors as in `/r-writers` steps 7 and 8, with the backup drill for the same commit before the push.
 4. Ticks after the landing, each from its own acceptance commands on the landed tree.
 5. The live checks bundled per target: one deploy, then the whole list of that target (`/r-drill`).

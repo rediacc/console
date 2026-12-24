@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import types
+
+import pytest
 
 from rediacc_ci import paths
 
@@ -45,6 +48,26 @@ def test_a_new_finding_of_a_carried_gate_is_red():
     ) == ["check:a: a:two"]
 
 
+def test_a_carried_gate_that_names_no_finding_is_red():
+    assert full_check.not_carried("FAIL check:a 3s\nsegfault\n", HELD) == [
+        "check:a: failed for a reason it does not name"
+    ]
+
+
+def test_a_carried_gate_that_crashed_after_its_finding_is_red():
+    log = "FAIL check:a 3s\n::finding::a:one\nTraceback (most recent call last):\n"
+    assert full_check.not_carried(log, HELD) == ["check:a: failed for a reason it does not name"]
+
+
+def test_a_gate_listed_twice_is_judged_once():
+    assert (
+        full_check.not_carried(
+            "FAIL check:a 3s\n  ok check:b 1s\nFAIL check:a\n::finding::a:one\n", HELD
+        )
+        == []
+    )
+
+
 def test_a_gate_without_an_entry_is_red_through_colour_codes():
     assert full_check.not_carried("\x1b[31mFAIL check:b 3s\x1b[0m\n::finding::b:x\n", HELD) == [
         "check:b: the check itself"
@@ -52,14 +75,25 @@ def test_a_gate_without_an_entry_is_red_through_colour_codes():
 
 
 def test_a_finding_under_a_passing_gate_is_not_counted():
-    assert full_check.not_carried("FAIL check:a 3s\n  ok check:b 1s\n::finding::b:x\n", HELD) == []
+    assert (
+        full_check.not_carried(
+            "FAIL check:a 3s\n::finding::a:one\n  ok check:b 1s\n::finding::b:x\n", HELD
+        )
+        == []
+    )
 
 
 def test_an_outside_red_without_a_key_still_stops():
-    assert full_check.outside("Traceback", 1, {"a:one"}) == ["red without a finding key"]
+    assert full_check.outside("Traceback", 1, {"a:one"}) == ["failed for a reason it does not name"]
     assert full_check.outside("::finding::a:one\n", 1, {"a:one"}) == []
     assert full_check.outside("::finding::a:one\n::finding::a:new\n", 1, {"a:one"}) == ["a:new"]
     assert full_check.outside("all fine", 0, set()) == []
+    assert full_check.outside(
+        "::finding::a:one\nTraceback (most recent call last):\n", 1, {"a:one"}
+    ) == ["failed for a reason it does not name"]
+    assert full_check.outside("::finding::a:one\n", 137, {"a:one"}) == [
+        "failed for a reason it does not name"
+    ]
 
 
 def test_only_a_run_that_reached_its_end_can_pass():
@@ -93,3 +127,19 @@ def test_every_later_stop_is_printed_together(monkeypatch, capsys):
     assert full_check.pre("base") == 1
     out = capsys.readouterr().out
     assert [x for x in ("STOP outside", "STOP changed", "STOP alone") if x not in out] == []
+
+
+@pytest.mark.parametrize(("code", "moved"), [(0, True), (1, False), (5, False)])
+def test_only_a_passed_run_moves_the_base(monkeypatch, tmp_path, code, moved):
+    monkeypatch.setattr(full_check, "LAST", tmp_path / "base")
+    monkeypatch.setattr(full_check, "pre", lambda _base: 0)
+    monkeypatch.setattr(full_check, "last_base", lambda: "b")
+    monkeypatch.setattr(full_check, "call", lambda *_a, **_k: (0, "c" * 40))
+
+    def run(_args, stdout, **_kwargs):
+        stdout.write(END if code == 0 else "FAIL check:new 1s\n" + END)
+        return types.SimpleNamespace(returncode=code)
+
+    monkeypatch.setattr(full_check.subprocess, "run", run)
+    assert full_check.main(["run", "--log", str(tmp_path / "log")]) == (0 if moved else 1)
+    assert (tmp_path / "base").exists() is moved

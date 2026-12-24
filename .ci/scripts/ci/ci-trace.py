@@ -384,6 +384,8 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
                         "head_sha": next((j["head_sha"] for j in jobs if j.get("head_sha")), ""),
                         "failing": failed,
                         "waiting": live,
+                        # Why a run whose jobs all passed is still not green (CI Complete missing or red).
+                        "reason": "" if failed or gate["verdict"] == "green" else gate["reason"],
                     },
                     indent=2,
                     sort_keys=True,
