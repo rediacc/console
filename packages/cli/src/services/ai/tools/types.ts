@@ -42,6 +42,11 @@ export interface AiToolContext {
   config: RdcConfig;
   /** The agent grant a grant-bound chat runs under; absent for a chat bound to none. */
   agentGrant?: AgentGrantOverrides;
+  /**
+   * The person sits at this chat and works on their own config, so a change to an original is held for their
+   * approval instead of refused for a missing opt-in (CL13). Never set for a grant-bound chat or a hosted call.
+   */
+  askForOriginals?: true;
   /** Dispatches an authorized command; the loop host passes `dispatchCommand` with its executor. */
   run: (run: AiToolRun) => Promise<DispatchOutcome>;
   /** The enforcement point of `decide`; the executor's own (`ServeDeps.authorize`) when a route passes it, else `authorize`. */

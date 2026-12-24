@@ -749,15 +749,17 @@ describe('POST /v1/ai/chat', () => {
       }
     );
     const events = aiEvents(await lines(response));
-    expect(seen).toHaveLength(1);
-    expect(seen[0]?.agentGrant).toEqual({
-      allowGrandRepos: false,
-      allowClusterOps: false,
-    });
-    expect(seen[0]?.principal.userId).toBe('user-owner');
+    // Judged as the chat's agent, then once more as if the person had approved this one repository, to
+    // learn whether asking them makes sense. Neither takes anything from the body, and no policy opens it.
+    expect(seen.map(({ agentGrant }) => agentGrant)).toEqual([
+      { allowGrandRepos: false, allowClusterOps: false },
+      { allowGrandRepos: ['shop'], allowClusterOps: false },
+    ]);
+    expect(new Set(seen.map(({ principal }) => principal.userId))).toEqual(new Set(['user-owner']));
+    expect(events.map((e) => e.type)).not.toContain('approval_required');
     expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
       ok: false,
-      output: { status: 'refused', code: 'AGENT_OPT_IN_MISSING' },
+      output: { status: 'refused', code: 'GRAND_REPO_DENIED' },
     });
   });
 
@@ -2196,31 +2198,48 @@ describe('the approval token, end to end', () => {
     expect(started()).toBe(1);
   });
 
-  it("refuses the agent's create of a grand repo in Skip mode, and dispatches nothing", async () => {
-    // A policy that admits grand repos leaves only the agent opt-in to refuse; one that does not refuses at the ceiling.
-    const GRAND_OK: PolicyDocument = {
-      ...OPEN,
-      defaults: { ...OPEN.defaults, allowGrandRepos: true },
-    };
-    const cases = [
-      { policy: GRAND_OK, code: 'AGENT_OPT_IN_MISSING' },
-      { policy: OPEN, code: 'GRAND_REPO_DENIED' },
-    ];
-    for (const { policy, code } of cases) {
-      const { hono, store, started } = flow(policy);
-      store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
-      toolOf = {
-        name: 'repo_create',
-        input: { name: 'billing', machine: 'm1', size: '1G' },
-      };
-      const events = await turnEvents(hono);
-      expect(events.map((e) => e.type)).not.toContain('approval_required');
-      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
-        ok: false,
-        output: { status: 'refused', code },
-      });
-      expect(started()).toBe(0);
-    }
+  /** A policy that admits originals leaves only the agent's opt-in open, which the person gives per command. */
+  const GRAND_OK: PolicyDocument = {
+    ...OPEN,
+    defaults: { ...OPEN.defaults, allowGrandRepos: true },
+  };
+  const CREATE = { name: 'repo_create', input: { name: 'billing', machine: 'm1', size: '1G' } };
+
+  it('holds the making of an original for its approval in Skip mode too, and refuses it at the ceiling', async () => {
+    const open = flow(GRAND_OK);
+    open.store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    toolOf = CREATE;
+    const held = await turnEvents(open.hono);
+    expect(held.find((e) => e.type === 'approval_required')).toMatchObject({
+      code: 'ORIGINAL_NEEDS_APPROVAL',
+      risk: 'grand',
+      card: { subject: 'original', name: 'billing' },
+    });
+    expect(open.started()).toBe(0);
+
+    const closed = flow(OPEN);
+    closed.store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    const refused = await turnEvents(closed.hono);
+    expect(refused.map((e) => e.type)).not.toContain('approval_required');
+    expect(refused.find((e) => e.type === 'tool_result')).toMatchObject({
+      ok: false,
+      output: { status: 'refused', code: 'GRAND_REPO_DENIED' },
+    });
+    expect(closed.started()).toBe(0);
+  });
+
+  it('runs it once after a passkey approval, and never on a click without one', async () => {
+    const { hono, started } = flow(GRAND_OK);
+    toolOf = CREATE;
+    const held = await pendingApproval(hono);
+    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(403);
+    expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+    expect(started()).toBe(0);
+    const again = await pendingApproval(hono);
+    const tapped = answer(again, { stepUpMethod: 'passkey' });
+    expect((await post(hono, AI_ROUTES.approval, tapped, LEG_TOKEN)).status).toBe(200);
+    expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+    expect(started()).toBe(1);
   });
 
   it('reads a mode the policy disabled as Ask', async () => {

@@ -6,7 +6,12 @@ import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
-import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
+import {
+  type AgentGrantOverrides,
+  authorize,
+  PolicyDenied,
+  resolveExecutorTarget,
+} from '../../serve/policy.js';
 import { uncheckedNote } from '../advisory-gaps.js';
 import { approvalCardOf } from '../approval-card.js';
 import { riskOf } from '../autonomy.js';
@@ -22,6 +27,7 @@ import {
   type GuardCall,
   modeHold,
   NO_CONVERSATION_FACTS,
+  type PolicyAnswer,
   runGuardChecks,
   shapeGuardResult,
   usableGate,
@@ -52,12 +58,14 @@ function printedOutput(outcome: DispatchOutcome, status: 'ok' | 'warnings' | 'fa
   return [printedOf(outcome), ...failure].filter(Boolean).join('\n');
 }
 
-/** authorize() for one call; null on `allow`, the `PolicyDenied` decision otherwise. */
-function policyAnswer(
+/** The code of a change to an original held for the person's approval in their own chat. */
+export const ORIGINAL_NEEDS_APPROVAL = 'ORIGINAL_NEEDS_APPROVAL';
+
+/** What `authorize()` answers one call under an agent's opt-ins: null on `allow`, the `PolicyDenied` decision otherwise. */
+function judged(
   ctx: AiToolContext,
-  entry: ContractCommand,
-  target: DecisionTarget,
-  machineName: string | undefined,
+  { entry, target, machineName }: Judged,
+  agentGrant: AgentGrantOverrides,
   granted: boolean
 ): PolicyDenied['decision'] | null {
   try {
@@ -68,7 +76,7 @@ function policyAnswer(
       target,
       machineName,
       // The agent principal: authorize() makes the principal an agent exactly when a grant is passed.
-      agentGrant: ctx.agentGrant ?? NO_GRANT,
+      agentGrant,
       ...(granted ? { confirmation: { granted: true } } : {}),
     });
     return null;
@@ -76,6 +84,33 @@ function policyAnswer(
     if (!(error instanceof PolicyDenied)) throw error;
     return error.decision;
   }
+}
+
+/** One call as policy judges it. */
+interface Judged {
+  entry: ContractCommand;
+  target: DecisionTarget;
+  machineName: string | undefined;
+}
+
+/**
+ * Policy's answer for one call. In the person's own chat a missing opt-in for an original is a question to
+ * them, not a refusal (CL13, Design 7): the call is held for its card, and an approval judges it again with
+ * an opt-in naming that one repository. The policy is the ceiling in both: what it closes stays refused.
+ */
+function policyAnswer(ctx: AiToolContext, call: Judged, granted: boolean): PolicyAnswer | null {
+  const own = ctx.agentGrant ?? NO_GRANT;
+  const decision = judged(ctx, call, own, granted);
+  const name = call.target.repo?.name;
+  if (decision?.code !== 'AGENT_OPT_IN_MISSING' || !ctx.askForOriginals || !name) return decision;
+  const named = { allowGrandRepos: [name], allowClusterOps: false };
+  const opened = judged(ctx, call, named, true);
+  if (opened || granted) return opened;
+  return {
+    verdict: 'needs_confirmation',
+    code: ORIGINAL_NEEDS_APPROVAL,
+    reason: `"rdc ${call.entry.pathKey}" changes or makes the original repository ${name}, so it waits for the user's approval.`,
+  };
 }
 
 /**
@@ -145,7 +180,7 @@ async function decideCall(
       const stop = await decideStep(
         gate,
         call,
-        (granted) => policyAnswer(ctx, call.entry, target, machineName, granted),
+        (granted) => policyAnswer(ctx, { entry: call.entry, target, machineName }, granted),
         ctx.config && unknownRefProblem(entry, params, positionals, ctx.config),
         policy
       );

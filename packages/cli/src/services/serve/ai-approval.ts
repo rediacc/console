@@ -14,12 +14,13 @@ import {
 import { auditApproval, auditRefusal } from '../ai/approval-audit.js';
 import { approvalCardOf } from '../ai/approval-card.js';
 import { isGrandTarget } from '../ai/autonomy.js';
+import { callTargetRef } from '../ai/tools.js';
 import { effectivePolicyOf } from '../config/policy-record.js';
 import { toolRequestId } from './ai-chat-tools.js';
 import type { ApprovalRequest } from './ai-routes.js';
 import { prepareCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent } from './deps.js';
-import { clusterSubjectOf, resolveExecutorTarget } from './policy.js';
+import { resolveExecutorTarget } from './policy.js';
 import type { SessionPrincipal } from './sessions.js';
 
 /** Refusal code of an approval of a destructive or grand-repo command that names no step-up method. */
@@ -84,14 +85,13 @@ export async function judgeApproval(
 > {
   const { pathKey, params, positionals } = body.command;
   const { entry } = prepareCommand(pathKey, params, positionals);
+  // The run's own way to its target: a create or a restore names its repository in a place of its own, and a
+  // second way of reading it let a new original be approved without the step-up.
+  const machineName =
+    stringOf(entry.machineOption, params) ?? stringOf(entry.machinePositional, positionals);
   const target = await resolveExecutorTarget(
     entry,
-    {
-      ref: stringOf(entry.repoOption, params) ?? stringOf(entry.repoPositional, positionals),
-      machine:
-        stringOf(entry.machineOption, params) ?? stringOf(entry.machinePositional, positionals),
-      subject: clusterSubjectOf(entry, positionals),
-    },
+    callTargetRef(entry, { params, positionals }, machineName),
     config
   );
   const grand = isGrandTarget(target);

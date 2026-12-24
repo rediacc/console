@@ -445,6 +445,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
     config: currentRunConfig(handle.config),
     // The agent principal: set here from the verified session, never from the request body.
     agentGrant: handle.overrides,
+    ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
     authorize: host.deps.authorize,
     run: () => Promise.reject(new Error('This tool call has no dispatcher.')),
     onEvent: (toolCallId, event) => host.forward({ kind: 'event', event, toolCallId }),

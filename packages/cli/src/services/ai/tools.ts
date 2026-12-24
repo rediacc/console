@@ -47,7 +47,7 @@ export {
   targetFrom,
   VIEW_SWITCHES,
 } from './tools/request.js';
-export { runAiTool, runStatusOf } from './tools/run.js';
+export { ORIGINAL_NEEDS_APPROVAL, runAiTool, runStatusOf } from './tools/run.js';
 export {
   type AiToolContext,
   type AiToolResult,

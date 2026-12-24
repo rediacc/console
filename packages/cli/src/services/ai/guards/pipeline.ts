@@ -226,6 +226,9 @@ export function modeHold(
   return { verdict: 'held', ...hold };
 }
 
+/** What policy answers a call it does not allow; the chat's own question about an original has a code of its own. */
+export type PolicyAnswer = Omit<PolicyDenied['decision'], 'code'> & { code: string };
+
 /**
  * The `decide` core step: policy's refusal first (an unknown name only adds its note), then the fix
  * hold, read before any grant is spent, a policy confirmation's included, so a grant an approval
@@ -236,7 +239,7 @@ export function modeHold(
 export async function decideStep(
   gate: AiToolGate,
   call: GuardCall,
-  policyAnswer: (granted: boolean) => PolicyDenied['decision'] | null,
+  policyAnswer: (granted: boolean) => PolicyAnswer | null,
   unknownRef: string | false | undefined,
   policy: { confirmedByGrant: boolean }
 ): Promise<GuardStop | null> {
@@ -259,7 +262,7 @@ export async function decideStep(
 
 /** The refusal of a policy answer before any hold or grant, as a guard stop. */
 function refusalFirst(
-  decision: PolicyDenied['decision'] | null,
+  decision: PolicyAnswer | null,
   unknownRef: string | false | undefined
 ): GuardStop | null {
   if (decision && decision.verdict !== 'needs_confirmation') {
