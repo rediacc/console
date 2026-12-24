@@ -1216,7 +1216,7 @@ def collect_unit_durations(
     bucket_titles: Mapping[str, str] | None = None,
     by_run: dict[str, dict[int, list[float]]] | None = None,
 ) -> tuple[dict[str, dict[str, list[float]]], list[str]]:
-    """`({lane: {unit id: [ms, ...]}}, [lane with ZERO matching artifacts across every run_id])`.
+    """`({lane: {unit id: [ms, ...]}}, [lane with ZERO matching artifacts across every run_id, when each run's list came])`.
 
     `by_run`, when given, is filled with `{unit id: {run id: [ms, ...]}}` in the order of `run_ids`: the same samples, kept apart by the run that produced them, which is what `unit_run_stats` counts a unit's evidence in.
 
@@ -1226,11 +1226,14 @@ def collect_unit_durations(
     hits: dict[str, int] = dict.fromkeys(lanes, 0)
     wanted: list[tuple[int, str, str, Any]] = []
     expired = 0
+    # Lanes of a run whose list never came. "Not read" is no "not there": on 2026-12-24 one dropped connection made three lanes read as missing.
+    unread: set[str] = set()
     for run_id in run_ids:
         try:
             artifacts = list_artifacts(repo, run_id)
         except ghx.GhError as exc:
             log.warn("budget_report: could not list artifacts for run %s: %s" % (run_id, exc))
+            unread.update(lanes)
             continue
         for lane in lanes:
             prefix = "unit-durations-%s-" % lane
@@ -1278,8 +1281,14 @@ def collect_unit_durations(
             per_lane[lane].setdefault(unit_id, []).append(ms)
             if by_run is not None:
                 by_run.setdefault(unit_id, {}).setdefault(run_id, []).append(ms)
-    missing = [lane for lane in lanes if hits[lane] == 0]
-    return per_lane, missing
+    empty = [lane for lane in lanes if hits[lane] == 0]
+    unjudged = [lane for lane in empty if lane in unread]
+    if unjudged:
+        log.warn(
+            "budget_report: GitHub did not answer for every run, so whether these lanes have artifacts is not judged: %s"
+            % ", ".join(unjudged)
+        )
+    return per_lane, [lane for lane in empty if lane not in unread]
 
 
 # T3.1: the shard manifest's own "bucket greps" (a job display name for check 2's now-empty `job_p90_minutes`, and a describe-block split for the three `#partN` units this box's BLOCKER named as unsampled).

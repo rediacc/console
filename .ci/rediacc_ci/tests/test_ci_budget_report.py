@@ -388,6 +388,20 @@ def test_collect_unit_durations_reports_a_lane_with_zero_artifacts_rather_than_s
     assert missing == ["test-account-e2e"]
 
 
+@pytest.mark.parametrize(("fails", "expected"), [(True, []), (False, ["a", "b"])])
+def test_collect_unit_durations_never_calls_an_unlisted_lane_missing(capsys, fails, expected):
+    """2026-12-24: "error connecting to api.github.com" on one of four runs, and three lanes read as having no artifacts."""
+
+    def fake_list(_repo, run_id):
+        if fails and run_id == 2:
+            raise br.ghx.GhError(["gh", "api"], 1, "error connecting", br.ghx.FAILURE_FAILED)
+        return []
+
+    _, missing = br.collect_unit_durations(GH_REPO, [1, 2], ["a", "b"], list_artifacts=fake_list)
+    assert missing == expected
+    assert ("is not judged: a, b" in "".join(capsys.readouterr())) is fails
+
+
 def test_collect_unit_durations_passes_over_an_expired_artifact_without_downloading_it():
     """The repository keeps artifacts 3 days and the run sample spans 14 (SAMPLE_MAX_AGE_DAYS), so older runs list their zips as `expired`. Those are never downloaded; a live sibling still is, and a lane left with only expired artifacts is reported missing rather than read as measured."""
     blob = _zip_with(

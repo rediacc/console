@@ -31,8 +31,6 @@ export {
   type GrantLot,
   HISTORY_RETRY_MS,
   type HistoryRow,
-  type LedgerLimits,
-  type LedgerSql,
   RESERVATION_TTL_MS,
   type ReserveAnswer,
   type ReserveRequest,
