@@ -516,6 +516,7 @@ describe('a needs_confirmation answer', () => {
         code: expect.any(String),
       },
     ]);
+    // A host with no user turns draws no card.
     expect(AiEventSchema.parse(events[0])).toEqual(events[0]);
     expect(runs).toHaveLength(0);
   });

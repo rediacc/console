@@ -164,7 +164,7 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
       }
       const { grand, destructive } = judged;
 
-      const { remember, ...answer } = body;
+      const { remember, typedName: _, ...answer } = body;
       const verdict = await ai.approvals.submit({ ...answer, principal, destructive, grand });
       if (!verdict.ok) {
         return c.json({ error: verdict.message, code: verdict.code }, verdict.status);

@@ -520,6 +520,7 @@ class TurnFold {
       risk: approval.risk,
       reason: approval.reason,
       code: approval.code,
+      ...(approval.card ? { card: approval.card } : {}),
     });
   }
 

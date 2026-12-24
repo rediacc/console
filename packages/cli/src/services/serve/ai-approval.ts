@@ -2,6 +2,7 @@
  * The approval and mode judgements of ai-routes.ts: the modes the policy disables for a caller, and what the executor makes of an approval (destructive, grand repo, step-up). Moved out so the route module stays under the line budget.
  */
 
+import { isTypedName } from '@rediacc/shared/ai/approval-card';
 import { isPreviewRun, isStepUpMethod } from '@rediacc/shared/auth';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -11,6 +12,7 @@ import {
   disabledAiModes,
 } from '@rediacc/shared/policy';
 import { auditApproval, auditRefusal } from '../ai/approval-audit.js';
+import { approvalCardOf } from '../ai/approval-card.js';
 import { isGrandTarget } from '../ai/autonomy.js';
 import { effectivePolicyOf } from '../config/policy-record.js';
 import { toolRequestId } from './ai-chat-tools.js';
@@ -22,6 +24,9 @@ import type { SessionPrincipal } from './sessions.js';
 
 /** Refusal code of an approval of a destructive or grand-repo command that names no step-up method. */
 export const AI_APPROVAL_STEPUP_REQUIRED = 'AI_APPROVAL_STEPUP_REQUIRED';
+
+/** Refusal code of an approval whose card asks for a name that was not typed, or not that one. */
+export const AI_APPROVAL_NAME_REQUIRED = 'AI_APPROVAL_NAME_REQUIRED';
 
 /** A request these routes refuse before any policy work. */
 export class BadAiRequest extends Error {}
@@ -44,10 +49,25 @@ function stringOf(name: string | null, bag: Record<string, unknown>): string | u
   return typeof value === 'string' ? value : undefined;
 }
 
+/** The refusal of an approval without the name its card asks for, which is worked out again here. */
+function nameRefusal(
+  { command, typedName }: ApprovalRequest,
+  { entry, target }: { entry: ContractCommand; target: DecisionTarget },
+  config: RdcConfig | undefined
+): Record<string, unknown> | undefined {
+  const name = approvalCardOf({ entry, command, target, config, userTexts: [] }).typedName;
+  if (name === undefined || isTypedName(typedName, name)) return undefined;
+  return {
+    error: `Approving "rdc ${command.pathKey}" needs the name "${name}" typed. If the page shows no field for it, reload the page.`,
+    code: AI_APPROVAL_NAME_REQUIRED,
+    typedName: name,
+  };
+}
+
 /**
  * What the executor itself makes of an approval: whether the command is destructive (and not a
- * preview) and whether its target is a grand repo, and the refusal of an approval of either that
- * names no step-up method.
+ * preview) and whether its target is a grand repo, and the refusal of an approval that lacks the step-up
+ * method or the typed name it needs.
  */
 export async function judgeApproval(
   body: ApprovalRequest,
@@ -76,18 +96,24 @@ export async function judgeApproval(
   );
   const grand = isGrandTarget(target);
   const destructive = entry.severity === 'destructive' && !isPreviewRun(entry, params);
-  const needsStepUp = body.decision === 'approve' && (grand || destructive);
-  if (!needsStepUp || isStepUpMethod(body.stepUpMethod)) {
-    return { grand, destructive, repo: target.repo?.name ?? null, entry, target };
-  }
-  const why = grand ? `targets the grand repo "${target.repo?.name}"` : 'is destructive';
+  const judged = { grand, destructive, repo: target.repo?.name ?? null, entry, target };
+  if (body.decision !== 'approve') return judged;
+  const refusal = stepUpRefusal(body, judged) ?? nameRefusal(body, judged, config);
+  return refusal ? { refusal } : judged;
+}
+
+/** The refusal of an approval of a destructive or grand-repo command that names no step-up method. */
+function stepUpRefusal(
+  { command, stepUpMethod }: ApprovalRequest,
+  { grand, destructive, repo }: { grand: boolean; destructive: boolean; repo: string | null }
+): Record<string, unknown> | undefined {
+  if (!(grand || destructive) || isStepUpMethod(stepUpMethod)) return undefined;
+  const why = grand ? `targets the grand repo "${repo}"` : 'is destructive';
   return {
-    refusal: {
-      error: `Approving "rdc ${pathKey}" needs a fresh re-authentication: the command ${why}.`,
-      code: AI_APPROVAL_STEPUP_REQUIRED,
-      grand,
-      destructive,
-    },
+    error: `Approving "rdc ${command.pathKey}" needs a fresh re-authentication: the command ${why}.`,
+    code: AI_APPROVAL_STEPUP_REQUIRED,
+    grand,
+    destructive,
   };
 }
 

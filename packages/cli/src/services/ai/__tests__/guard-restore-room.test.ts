@@ -19,6 +19,7 @@ import {
   RESTORE_INPUT,
   wantedRestores,
 } from '../guards/restore-input.js';
+import { modelOutputOf } from '../tool-results.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
 
 const OWNER: SessionPrincipal = {
@@ -171,4 +172,32 @@ it('keeps that a restore is wanted for the card of a later delete, until it ran'
   const beside = { 'artifact-ref': 'shop@m1', machine: 'm1', as: 'shop-restored' };
   await restore(contextOf(run, later), beside);
   expect([...wantedRestores({ principal: OWNER, facts: later })]).toEqual([]);
+});
+
+it('puts what is at stake on the card of a held delete, for the page and never for the model', async () => {
+  const { run } = recorder();
+  const page = '\n{"page":{"path":"/console"}}';
+  const facts = { ...turn('1'), userTexts: [`restore shop from yesterday${page}`] };
+  await restore(contextOf(run, facts));
+  // They write again, so the delete is held for their approval instead of refused.
+  const wrote = {
+    ...facts,
+    turnId: '2',
+    userTexts: [...facts.userTexts, `delete shop then${page}`],
+  };
+  const held = { ...contextOf(run, wrote), gate: { ...TEST_GATE, facts: wrote } };
+  const answer = await remove(held, 'shop');
+  expect(answer).toMatchObject({
+    status: 'approval_required',
+    card: {
+      level: 'red',
+      subject: 'original',
+      name: 'shop',
+      machine: 'm1',
+      typedName: 'shop',
+      said: 'delete shop then',
+      warnings: ['no-room-for-restore'],
+    },
+  });
+  expect(JSON.stringify(modelOutputOf(answer))).not.toContain('typedName');
 });

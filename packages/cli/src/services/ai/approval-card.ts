@@ -18,8 +18,10 @@ import { isPreviewRun } from '@rediacc/shared/auth';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import type { DecisionTarget } from '@rediacc/shared/policy';
-import { grandTagsOf } from '../config/config-resources-resolve.js';
+import { grandTagsOf, resolveRepoKey } from '../config/config-resources-resolve.js';
+import { flattenRepositories } from '../config/resource-state.js';
 
 /** Destructive by severity, but what they stop or drop comes back with one command. */
 const COMES_BACK: ReadonlySet<string> = new Set([
@@ -44,7 +46,8 @@ export interface ApprovalCardInput {
   entry: ContractCommand;
   command: AiApprovalCommand;
   target: DecisionTarget;
-  config: RdcConfig;
+  /** Absent on a host with no config open; a copy then names no original. */
+  config: RdcConfig | undefined;
   /** The person's own texts, oldest first. */
   userTexts: readonly string[];
   /** Families a restore is wanted for (guards/restore-input.ts). */
@@ -58,13 +61,24 @@ const familyOf = (name: string): string => name.split(':')[0] ?? name;
 const named = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
+/** The machine a repository is on: the one the command names, else the one the config places it on. */
+function homeOf(name: string, { target, config }: ApprovalCardInput): string | undefined {
+  const families = config?.resources?.repositories;
+  const repos = flattenRepositories(families, undefined);
+  const record = repos[resolveRepoKey(repos, name, grandTagsOf(families)) ?? ''];
+  if (target.machine || !record) return target.machine;
+  return (
+    machineOfPlacement(record.placement, config?.resources?.datastores ?? {}).machine ?? undefined
+  );
+}
+
 /** The repository of a call: an original unless its recorded identity says it is a copy. */
 function repoSubject(repo: NonNullable<DecisionTarget['repo']>, input: ApprovalCardInput): Subject {
-  const { machine } = input.target;
+  const machine = homeOf(repo.name, input);
   const at = machine ? { machine } : {};
   if (repo.state !== 'fork') return { subject: 'original', name: repo.name, ...at };
   const family = familyOf(repo.name);
-  const known = grandTagsOf(input.config.resources?.repositories)[family] !== undefined;
+  const known = grandTagsOf(input.config?.resources?.repositories)[family] !== undefined;
   return { subject: 'copy', name: repo.name, ...at, ...(known ? { original: family } : {}) };
 }
 

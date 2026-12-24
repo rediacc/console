@@ -52,7 +52,7 @@ import {
   AgentSessionRefused,
   AgentSessionUnavailable,
 } from '../agent-grant-session.js';
-import { AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
+import { AI_APPROVAL_NAME_REQUIRED, AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
 import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
 import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
 import { SessionRedactor } from '../ai-redactor.js';
@@ -269,6 +269,7 @@ function approval(
     decision?: 'approve' | 'reject';
     stepUpMethod?: string | null;
     params?: object;
+    typedName?: string;
   } = {}
 ) {
   return {
@@ -278,6 +279,7 @@ function approval(
     decision: extra.decision ?? 'approve',
     command: { pathKey, params: extra.params ?? {}, positionals: { ref } },
     stepUpMethod: extra.stepUpMethod === undefined ? null : extra.stepUpMethod,
+    ...(extra.typedName === undefined ? {} : { typedName: extra.typedName }),
   };
 }
 
@@ -430,6 +432,36 @@ describe('POST /v1/ai/approval', () => {
     );
     expect(preview.status).toBe(200);
     expect(submitted).toHaveLength(1);
+  });
+
+  it('refuses the loss of an original without its name typed, from a page that knows no such field too', async () => {
+    for (const typedName of [undefined, '', 'Shop', 'shop:trial']) {
+      const answer = await post(
+        app(fleetConfig()),
+        AI_ROUTES.approval,
+        approval('repo delete', 'shop', { stepUpMethod: 'passkey', typedName }),
+        LEG_TOKEN
+      );
+      expect(answer).toMatchObject({
+        status: 403,
+        body: { code: AI_APPROVAL_NAME_REQUIRED, typedName: 'shop' },
+      });
+    }
+    expect(submitted).toEqual([]);
+  });
+
+  it('admits it with the name typed, and asks for none on a copy or a rejection', async () => {
+    const send = (body: ReturnType<typeof approval>) =>
+      post(app(fleetConfig()), AI_ROUTES.approval, body, LEG_TOKEN);
+    const tapped = { stepUpMethod: 'passkey' };
+    const typed = approval('repo delete', 'shop', { ...tapped, typedName: ' shop ' });
+    expect((await send(typed)).status).toBe(200);
+    expect((await send(approval('repo delete', 'shop:trial', tapped))).status).toBe(200);
+    const no = approval('repo delete', 'shop', { decision: 'reject' });
+    expect((await send(no)).status).toBe(200);
+    expect(submitted).toHaveLength(3);
+    // The ledger binds the command; the typed name is the route's own check.
+    expect(submitted[0]).not.toHaveProperty('typedName');
   });
 
   it('lets a rejection through without a step-up', async () => {

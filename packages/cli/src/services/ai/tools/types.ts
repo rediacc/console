@@ -1,5 +1,6 @@
 /** The types an AI tool call is built from: the host's runner contract, the context, the result and the registry spec. */
 
+import type { AiApprovalCard } from '@rediacc/shared/ai/approval-card';
 import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { DecisionNext } from '@rediacc/shared/policy';
@@ -105,6 +106,8 @@ export type AiToolResult =
       /** The exact command an approval covers; the approval token is bound to its hash. */
       command: AiApprovalCommand;
       risk: AiApprovalRisk;
+      /** What the approval card shows (approval-card.ts), for the page only; absent on a host with no user turns. */
+      card?: AiApprovalCard;
     };
 
 /** The opt-ins of an agent bound to no grant: none, so `decide()` sees `source: 'none'`. */

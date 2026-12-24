@@ -146,9 +146,9 @@ export function shapeOutput(
 
 /**
  * The keys of a tool result the page reads and the model never does: the raw copy, its redaction
- * spans and the summary.
+ * spans, the summary and the facts of an approval card.
  */
-const PAGE_ONLY_KEYS = new Set(['raw', 'redactions', 'summary']);
+const PAGE_ONLY_KEYS = new Set(['raw', 'redactions', 'summary', 'card']);
 
 /** What the model reads of a tool result: everything but the page-only keys. */
 export function modelOutputOf(output: unknown): ToolResultOutput {

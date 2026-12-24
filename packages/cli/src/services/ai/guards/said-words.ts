@@ -29,6 +29,12 @@ function namesOf(attached: unknown): string[] {
   return Object.values(ref).filter((name): name is string => typeof name === 'string');
 }
 
+/** What the person typed, without the page's line of data. */
+export function typedOf(message: string): string {
+  const at = message.lastIndexOf('\n');
+  return dataOf(message.slice(at + 1)) ? message.slice(0, Math.max(at, 0)) : message;
+}
+
 export function wordsOf(message: string): string {
   const at = message.lastIndexOf('\n');
   const data = dataOf(message.slice(at + 1));

@@ -31,6 +31,7 @@
  */
 
 import { z } from 'zod';
+import { AiApprovalCardSchema } from '../ai/approval-card.js';
 import { AiFormLayoutSchema, AskFormInputSchema } from '../ai/form.js';
 import { AiQuestionsSchema } from '../ai/question.js';
 import { AiSuggestionsSchema } from '../ai/suggestion.js';
@@ -357,6 +358,8 @@ export const AiEventSchema = z.discriminatedUnion('type', [
      * `AI_HOLD_DATA_LOSS` are fix holds an approval never releases (PLAN-ai-security-fixes-mobile FX1).
      */
     code: z.string().max(64).optional(),
+    /** What the approval card shows; absent from an executor that does not send it yet. */
+    card: AiApprovalCardSchema.optional(),
   }),
   z.object({
     type: z.literal('plan'),

@@ -8,6 +8,7 @@ import type { DecisionTarget } from '@rediacc/shared/policy';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
 import { uncheckedNote } from '../advisory-gaps.js';
+import { approvalCardOf } from '../approval-card.js';
 import { riskOf } from '../autonomy.js';
 import { configAnswer } from '../config-answer.js';
 import { isStateChanging, unknownRefProblem } from '../config-refs.js';
@@ -25,6 +26,8 @@ import {
   shapeGuardResult,
   usableGate,
 } from '../guards/pipeline.js';
+import { wantedRestores } from '../guards/restore-input.js';
+import { typedOf } from '../guards/said-words.js';
 import { substitutedCommand } from '../guards/secrets.js';
 import { shapeOutput } from '../tool-results.js';
 import { callTargetRef, prepareCall, type requestOf, targetFrom } from './request.js';
@@ -152,7 +155,22 @@ async function decideCall(
     'mode-hold': async () =>
       call.grantSpent ? null : modeHold(gate, command, await gate.hold(call)),
   });
-  return { answer: stop ? answerOf(stop, command, risk) : null, call };
+  return { answer: stop ? withCard(answerOf(stop, command, risk), call) : null, call };
+}
+
+/** A held call with what its approval card shows; a host with no user turns draws no card. */
+function withCard(answer: AiToolResult, call: GuardCall): AiToolResult {
+  if (answer.status !== 'approval_required' || call.facts.turnId === null) return answer;
+  const { entry, command, target, config, facts } = call;
+  const card = approvalCardOf({
+    entry,
+    command,
+    target,
+    config,
+    userTexts: facts.userTexts.map(typedOf),
+    restoring: wantedRestores(call),
+  });
+  return { ...answer, card };
 }
 
 /** The envelope that stands in for an empty output of a state-changing call (guards/envelope.ts). */

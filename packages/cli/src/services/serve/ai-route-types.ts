@@ -40,6 +40,8 @@ export const ApprovalRequestSchema = z.strictObject({
   decision: z.enum(['approve', 'reject']),
   command: ApprovedCommandSchema,
   stepUpMethod: z.enum(STEP_UP_METHODS).nullable(),
+  /** The name the person typed on a card that asks for it (ai-approval.ts compares it). */
+  typedName: z.string().max(256).optional(),
   /**
    * Keep an allowance for this command in this conversation (a `caution` command only): on the
    * repos named (one or several), or on any repo (`*`).
