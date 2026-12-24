@@ -3,6 +3,7 @@
 A rebase-merge replays renet's commits under new SHAs with byte-identical trees. bin/renet stamps `vcs.revision`, and `npm run vm:check` refuses a binary whose revision is not the checkout (renet-build-mismatch). On 2026-10-23 the stamp held only the tree fingerprint, so `./rdc.sh --version` found it current and never rebuilt, and vm:check refused on every run (c32bb4884efa built, 0a89e786caef checked out).
 """
 
+import os
 import subprocess
 
 import pytest
@@ -183,3 +184,14 @@ def test_a_refused_rebuild_drops_the_stamp_of_the_earlier_good_build(tmp_path, m
         local_common.ensure_renet_built(other)
     assert len(builds) == 2
     assert not stamp.exists(), "a refused build left the earlier stamp in place"
+
+
+def test_a_stamp_written_in_one_tree_leaves_a_hard_linked_one_alone(tmp_path) -> None:
+    """A lease is seeded with hard links, so a write in place moved the stamp of every tree at once and each built renet again."""
+    ours, theirs = tmp_path / "ours.stamp", tmp_path / "theirs.stamp"
+    ours.write_text("first\n", encoding="utf-8")
+    os.link(ours, theirs)
+    local_common.write_stamp_hash(str(ours), "second")
+    assert local_common.read_stamp_hash(str(ours)) == "second"
+    assert local_common.read_stamp_hash(str(theirs)) == "first"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["ours.stamp", "theirs.stamp"]

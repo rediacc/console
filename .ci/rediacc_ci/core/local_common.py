@@ -444,12 +444,16 @@ def write_stamp_hash(stamp_file: str, stamp_hash: str) -> None:
 
     `printf '%s\\n'` APPENDS A NEWLINE, which `read_stamp_hash` removes again (Rule T fix C5); the file format is the twin's.
 
+    THE FILE IS REPLACED, never written in place. A lease is seeded with hard links to the main checkout's stamps, so one build's write in place changed the stamp of every tree at once, and each of them built again (69 trees on 2026-12-24, a proof tree in the middle of its run among them).
+
     `mkdir -p "$(dirname "$stamp_file")"`, and `dirname` answers `.` for a bare name where `os.path.dirname` answers the empty string. Getting that wrong turns a relative stamp path into a `mkdir("")`.
     """
     parent = os.path.dirname(stamp_file) or "."
     os.makedirs(parent, exist_ok=True)
-    with open(stamp_file, "w", encoding="utf-8", errors="surrogateescape") as handle:
+    fresh = "%s.%d" % (stamp_file, os.getpid())
+    with open(fresh, "w", encoding="utf-8", errors="surrogateescape") as handle:
         handle.write(stamp_hash + "\n")
+    os.replace(fresh, stamp_file)
 
 
 # --------------------------------------------------------------------------- version ordering ---------------------------------------------------------------------------
