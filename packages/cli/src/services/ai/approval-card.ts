@@ -153,7 +153,10 @@ export function approvalCardOf(input: ApprovalCardInput): AiApprovalCard {
   const level = levelOf(subject.subject, loss, input.entry.pathKey);
   const warnings = warningsOf(input, loss);
   const mayStopAsking =
-    level === 'plain' && subject.subject === 'copy' && !ALWAYS_ASKS.has(input.entry.pathKey);
+    level === 'plain' &&
+    subject.subject === 'copy' &&
+    input.entry.severity === 'caution' &&
+    !ALWAYS_ASKS.has(input.entry.pathKey);
   return {
     level,
     ...subject,
@@ -165,4 +168,11 @@ export function approvalCardOf(input: ApprovalCardInput): AiApprovalCard {
       dontAskFor: mayStopAsking ? subject.name : undefined,
     }),
   };
+}
+
+/** The copy "don't ask" may cover for a call, or null where its card offers none and every run asks. */
+export function dontAskNameOf(
+  call: Pick<ApprovalCardInput, 'entry' | 'command' | 'target'>
+): string | null {
+  return approvalCardOf({ ...call, config: undefined, userTexts: [] }).dontAskFor ?? null;
 }

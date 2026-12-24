@@ -1885,56 +1885,70 @@ describe('the approval token, end to end', () => {
       };
     };
 
-    it('approves for one repo: the answer names the allowance, the panel lists it, and another repo still asks', async () => {
+    it("don't ask on this copy: other commands on it run, another copy, a loss and an original still ask", async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: ['shop:trial'] } })
+        answer(held, { remember: { repos: ['shop:trial'], hours: 2 } })
       );
       expect(approved.status).toBe(200);
       expect(approved.body).toMatchObject({
-        allowance: { pathKey: 'repo up', repos: ['shop:trial'] },
+        allowance: { pathKey: 'dont-ask/2', repos: ['shop:trial'] },
       });
       const listed = await listOf(hono);
       expect(listed.approved).toMatchObject([
         { toolCallId: held.toolCallId, pathKey: 'repo up', repo: 'shop:trial' },
       ]);
-      expect(listed.allowances).toMatchObject([{ pathKey: 'repo up', repos: ['shop:trial'] }]);
+      expect(listed.allowances).toMatchObject([{ pathKey: 'dont-ask/2', repos: ['shop:trial'] }]);
       await turnEvents(hono); // consumes the grant
-      // Another flag on the same repo runs on the allowance.
-      toolOf = {
-        name: 'repo_up',
-        input: { ref: 'shop:trial', no_start: true },
-      };
+      toolOf = { name: 'repo_exec', input: { ref: 'shop:trial', cmd: 'ls' } };
       expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
       expect(started()).toBe(2);
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      for (const asks of [
+        { name: 'repo_up', input: { ref: 'shop:other' } },
+        { name: 'repo_down', input: { ref: 'shop:trial' } },
+      ]) {
+        toolOf = asks;
+        const types = (await turnEvents(hono)).map((e) => e.type);
+        expect(types, JSON.stringify(asks)).toContain('approval_required');
+      }
+      // An original is not reached at all: this caller has no opt-in for one.
+      toolOf = { name: 'repo_up', input: { ref: 'shop' } };
+      await turnEvents(hono);
       expect(started()).toBe(2);
     });
 
-    it('a several-repos allowance admits each repo it names and holds any other', async () => {
-      const { hono, started } = flow();
+    it('an organization that disabled Skip gets no permission kept, and none handed in counts', async () => {
+      const { hono, started } = flow({
+        ...OPEN,
+        defaults: { ...OPEN.defaults, aiModesDisabled: ['skip'] },
+      });
       const held = await pendingApproval(hono);
-      // The user picks the repos; the set need not name the approved call's own repo.
-      const approved = await post(
-        hono,
-        AI_ROUTES.approval,
-        answer(held, { remember: { repos: ['shop:other', 'mail:t1'] } })
-      );
-      expect(approved.status).toBe(200);
-      expect((await listOf(hono)).allowances).toMatchObject([
-        { pathKey: 'repo up', repos: ['mail:t1', 'shop:other'] },
-      ]);
+      const remember = { repos: ['shop:trial'], hours: 1 };
+      const approved = await post(hono, AI_ROUTES.approval, answer(held, { remember }));
+      expect(approved.body).not.toHaveProperty('allowance');
       await turnEvents(hono); // consumes the grant
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
-      expect(started()).toBe(2);
-      toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
-      expect(started()).toBe(2);
+      const allowance = {
+        id: 'al-1',
+        pathKey: 'dont-ask/1',
+        repos: ['shop:trial'],
+        createdAt: new Date().toISOString(),
+      };
+      const turn = aiEvents(await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })));
+      expect(turn.map((e) => e.type)).toContain('approval_required');
+      expect(started()).toBe(1);
+    });
+
+    it('keeps no permission for another copy than the card names', async () => {
+      const { hono } = flow();
+      const held = await pendingApproval(hono);
+      const remember = { repos: ['shop:other'], hours: 1 };
+      const approved = await post(hono, AI_ROUTES.approval, answer(held, { remember }));
+      expect(approved.status).toBe(200);
+      expect(approved.body).not.toHaveProperty('allowance');
+      expect((await listOf(hono)).allowances).toEqual([]);
     });
 
     it('an allowance from one turn holds in a later turn after an executor restart, from the list the account hands in', async () => {
@@ -1943,14 +1957,14 @@ describe('the approval token, end to end', () => {
       const approved = await post(
         first.hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' } })
+        answer(held, { remember: { repos: ['shop:trial'], hours: 1 } })
       );
       const { allowance } = approved.body as { allowance: ListedAllowance };
-      expect(allowance).toMatchObject({ pathKey: 'repo up', repos: '*' });
+      expect(allowance).toMatchObject({ pathKey: 'dont-ask/1', repos: ['shop:trial'] });
 
       // A restart: a fresh executor (fresh store and ledger) holds nothing of the earlier turn.
       const restarted = flow();
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
       expect((await turnEvents(restarted.hono)).map((e) => e.type)).toContain('approval_required');
       expect(restarted.started()).toBe(0);
       // The account hands the conversation's allowances to the turn, and the call runs on it.
@@ -1974,7 +1988,7 @@ describe('the approval token, end to end', () => {
       const approved = await post(
         first.hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' } })
+        answer(held, { remember: { repos: ['shop:trial'], hours: 1 } })
       );
       const { allowance } = approved.body as { allowance: ListedAllowance };
 
@@ -1992,7 +2006,7 @@ describe('the approval token, end to end', () => {
         endJob: () => Promise.resolve(),
       } as unknown as ServeDeps['runIndex'];
       const restarted = flow(OPEN, { runIndex });
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
       const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
       // The account's start (console-ai.ts taskExecutorBody): one user message, the task id, the stored allowances.
       const accepted = await post(
@@ -2003,7 +2017,7 @@ describe('the approval token, end to end', () => {
           messages: [
             {
               role: 'user',
-              content: 'Investigate shop:other.\n{"context":{"kind":"repo"}}',
+              content: 'Investigate shop:trial.\n{"context":{"kind":"repo"}}',
             },
           ],
           taskId,
@@ -2022,16 +2036,22 @@ describe('the approval token, end to end', () => {
       expect(begun).toContainEqual(expect.objectContaining({ pathKey: 'ai.task', runId: taskId }));
     });
 
-    it('approves for all repos: the panel lists the allowance, and revoking it makes the next call ask again', async () => {
+    it('ending a permission makes the next call ask again', async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
       expect(
-        (await post(hono, AI_ROUTES.approval, answer(held, { remember: { repos: '*' } }))).status
+        (
+          await post(
+            hono,
+            AI_ROUTES.approval,
+            answer(held, { remember: { repos: ['shop:trial'], hours: 1 } })
+          )
+        ).status
       ).toBe(200);
       const [allowance] = (await listOf(hono)).allowances;
-      expect(allowance).toMatchObject({ pathKey: 'repo up', repos: '*' });
+      expect(allowance).toMatchObject({ pathKey: 'dont-ask/1', repos: ['shop:trial'] });
       await turnEvents(hono);
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      toolOf = { name: 'repo_exec', input: { ref: 'shop:trial', cmd: 'ls' } };
       expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
       expect(started()).toBe(2);
 
@@ -2052,10 +2072,19 @@ describe('the approval token, end to end', () => {
       });
     });
 
-    it('refuses the retired scope words and an empty repo set', async () => {
+    it('refuses the retired forms, a set without an end or of several repos, and other hours', async () => {
       const { hono } = flow();
       const held = await pendingApproval(hono);
-      for (const remember of ['repo', 'all', { repos: [] }]) {
+      const repos = ['shop:trial'];
+      for (const remember of [
+        'repo',
+        { repos },
+        { repos: '*', hours: 1 },
+        { repos: [], hours: 1 },
+        { repos: [...repos, 'shop:other'], hours: 1 },
+        { repos, hours: 3 },
+        { repos, hours: 24 },
+      ]) {
         expect((await post(hono, AI_ROUTES.approval, answer(held, { remember }))).status).toBe(400);
       }
     });
@@ -2080,7 +2109,7 @@ describe('the approval token, end to end', () => {
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' }, stepUpMethod: 'passkey' }),
+        answer(held, { remember: { repos: ['shop:trial'], hours: 1 }, stepUpMethod: 'passkey' }),
         LEG_TOKEN
       );
       expect(approved.status).toBe(200);
@@ -2096,9 +2125,9 @@ describe('the approval token, end to end', () => {
       toolOf = { name: 'repo_down', input: { ref: 'shop:trial' } };
       const allowance = {
         id: 'al-1',
-        pathKey: 'repo down',
-        repos: '*',
-        createdAt: '2026-11-30T12:00:00.000Z',
+        pathKey: 'dont-ask/8',
+        repos: ['shop:trial'],
+        createdAt: new Date().toISOString(),
       };
       const turn = aiEvents(await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })));
       expect(turn.map((e) => e.type)).toContain('approval_required');
@@ -2110,9 +2139,9 @@ describe('the approval token, end to end', () => {
       toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
       const allowance = {
         id: 'al-forged',
-        pathKey: 'repo up',
-        repos: '*',
-        createdAt: '2026-11-30T12:00:00.000Z',
+        pathKey: 'dont-ask/8',
+        repos: ['shop:other'],
+        createdAt: new Date().toISOString(),
       };
       const refused = await chat(hono, { ...CHAT, allowances: [allowance] });
       expect(refused.status).toBe(403);
@@ -2485,7 +2514,7 @@ describe('the approval token, end to end', () => {
     hono: Hono,
     rows: Map<string, unknown[]>,
     held: { approvalToken: string; toolCallId: string; command: object },
-    remember?: { repos: string[] | '*' }
+    remember?: { repos: string[]; hours: number }
   ) {
     if (!rows.has(CHAT.conversationId)) {
       return Promise.resolve({
@@ -2511,7 +2540,9 @@ describe('the approval token, end to end', () => {
     });
     expect(typeof stored[0]?.titleSealed).toBe('string');
 
-    expect((await pageApproval(hono, rows, held, { repos: ['shop:trial'] })).status).toBe(200);
+    expect((await pageApproval(hono, rows, held, { repos: ['shop:trial'], hours: 1 })).status).toBe(
+      200
+    );
     const ran = await turnEvents(hono);
     expect(ran.map((e) => e.type)).not.toContain('approval_required');
     expect(started()).toBe(1);

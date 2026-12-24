@@ -211,110 +211,88 @@ describe('AiConversationStore', () => {
     expect(store.get({ ...principal, userId: 'user-other' }, 'conv-1')).toBe('ask');
   });
 
-  it('matches a one-repo allowance on the same command and repo only', () => {
-    const store = new AiConversationStore();
-    store.allow(principal, 'conv-1', { pathKey: 'repo up', repos: ['shop:trial'] });
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:trial' })).toBe(
-      true
-    );
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:other' })).toBe(
-      false
-    );
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: null })).toBe(false);
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo down', repo: 'shop:trial' })).toBe(
-      false
-    );
-    expect(store.allows(principal, 'conv-2', { pathKey: 'repo up', repo: 'shop:trial' })).toBe(
-      false
-    );
-    expect(
-      store.allows({ ...principal, userId: 'user-other' }, 'conv-1', {
-        pathKey: 'repo up',
-        repo: 'shop:trial',
-      })
-    ).toBe(false);
-  });
+  /** A store whose clock the test moves. */
+  function clocked() {
+    const clock = { now: Date.parse('2026-12-24T08:00:00.000Z') };
+    const store = new AiConversationStore(() => new Date(clock.now));
+    return { store, later: (hours: number) => (clock.now += hours * 3_600_000) };
+  }
 
-  it('matches a several-repos allowance on each repo it names and holds every other', () => {
-    const store = new AiConversationStore();
-    const several = store.allow(principal, 'conv-1', {
-      pathKey: 'repo up',
-      repos: ['shop:b', 'shop:a', 'shop:a'],
-    });
-    expect(several.repos).toEqual(['shop:a', 'shop:b']);
-    for (const repo of ['shop:a', 'shop:b']) {
-      expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo })).toBe(true);
+  it('stops asking on one copy in one conversation of one person, whatever the command', () => {
+    const { store } = clocked();
+    store.allow(principal, 'conv-1', { repo: 'shop:trial', hours: 1 });
+    expect(store.allows(principal, 'conv-1', 'shop:trial')).toBe(true);
+    for (const repo of ['shop:other', 'shop', null]) {
+      expect(store.allows(principal, 'conv-1', repo), String(repo)).toBe(false);
     }
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:c' })).toBe(false);
-    // The same set in another order is the same allowance.
-    expect(
-      store.allow(principal, 'conv-1', { pathKey: 'repo up', repos: ['shop:b', 'shop:a'] }).id
-    ).toBe(several.id);
+    expect(store.allows(principal, 'conv-2', 'shop:trial')).toBe(false);
+    const other = { ...principal, userId: 'user-other' };
+    expect(store.allows(other, 'conv-1', 'shop:trial')).toBe(false);
   });
 
-  it('matches an all-repos allowance on the same command, any repo', () => {
-    const store = new AiConversationStore();
-    const all = store.allow(principal, 'conv-1', { pathKey: 'repo up', repos: '*' });
-    expect(all).toMatchObject({ repos: '*' });
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'mail:t1' })).toBe(true);
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: null })).toBe(true);
-    expect(store.allows(principal, 'conv-1', { pathKey: 'repo down', repo: 'mail:t1' })).toBe(
-      false
-    );
-  });
-
-  it('restores the allowances the account keeps into a fresh store, replacing what it held', () => {
-    const before = new AiConversationStore();
-    const kept = before.allow(principal, 'conv-1', { pathKey: 'repo up', repos: ['shop:a'] });
-    // An executor restart: a fresh store holds nothing until the next turn hands the list in.
-    const after = new AiConversationStore();
-    expect(after.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:a' })).toBe(false);
-    after.allow(principal, 'conv-1', { pathKey: 'repo down', repos: '*' });
-    after.restoreAllowances(principal, 'conv-1', [kept]);
-    expect(after.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:a' })).toBe(true);
-    expect(after.allows(principal, 'conv-1', { pathKey: 'repo down', repo: 'shop:a' })).toBe(false);
-    expect(after.approvals(principal, 'conv-1').allowances).toEqual([kept]);
-  });
-
-  it('lists approvals and allowances, keeps an equal allowance once, and revokes by id', () => {
-    const store = new AiConversationStore(() => new Date('2026-11-30T12:00:00Z'));
-    const rule = { pathKey: 'repo up', repos: ['shop:trial'] };
-    const first = store.allow(principal, 'conv-1', rule);
-    expect(store.allow(principal, 'conv-1', rule).id).toBe(first.id);
-    store.recordApproved(principal, 'conv-1', {
-      toolCallId: 'c1',
-      pathKey: 'repo up',
-      repo: 'shop:trial',
-      allowanceId: first.id,
-    });
-    expect(store.approvals(principal, 'conv-1')).toEqual({
-      approved: [
-        {
-          toolCallId: 'c1',
-          pathKey: 'repo up',
-          repo: 'shop:trial',
-          allowanceId: first.id,
-          approvedAt: '2026-11-30T12:00:00.000Z',
-        },
-      ],
-      allowances: [{ ...rule, id: first.id, createdAt: '2026-11-30T12:00:00.000Z' }],
-    });
-    const call = { pathKey: 'repo up', repo: 'shop:trial' };
-    expect(store.revoke(principal, 'conv-1', 'nope')).toBe(false);
-    expect(store.revoke(principal, 'conv-1', first.id)).toBe(true);
-    expect(store.allows(principal, 'conv-1', call)).toBe(false);
+  it('asks again when the time is over, and lists it no longer', () => {
+    const { store, later } = clocked();
+    store.allow(principal, 'conv-1', { repo: 'shop:trial', hours: 2 });
+    later(1.99);
+    expect(store.allows(principal, 'conv-1', 'shop:trial')).toBe(true);
+    later(0.01);
+    expect(store.allows(principal, 'conv-1', 'shop:trial')).toBe(false);
     expect(store.approvals(principal, 'conv-1').allowances).toEqual([]);
+  });
+
+  it('counts from the last time it was given, and keeps one per copy', () => {
+    const { store, later } = clocked();
+    store.allow(principal, 'conv-1', { repo: 'shop:trial', hours: 8 });
+    const shorter = store.allow(principal, 'conv-1', { repo: 'shop:trial', hours: 1 });
+    store.allow(principal, 'conv-1', { repo: 'shop:b', hours: 1 });
+    const { allowances } = store.approvals(principal, 'conv-1');
+    expect(allowances.map(({ repos }) => repos)).toEqual([['shop:trial'], ['shop:b']]);
+    expect(allowances[0]?.id).toBe(shorter.id);
+    later(1);
+    expect(store.allows(principal, 'conv-1', 'shop:trial')).toBe(false);
+  });
+
+  it('restores what has time left after a restart, and nothing that had no end', () => {
+    const { store, later } = clocked();
+    const kept = store.allow(principal, 'conv-1', { repo: 'shop:a', hours: 4 });
+    const over = { ...kept, id: 'over', repos: ['shop:b'], createdAt: '2026-12-24T01:00:00.000Z' };
+    const endless = { ...kept, id: 'old', pathKey: 'repo exec', repos: '*' as const };
+    later(1);
+    store.restoreAllowances(principal, 'conv-1', [over, endless, kept]);
+    expect(store.approvals(principal, 'conv-1').allowances).toEqual([kept]);
+    expect(store.allows(principal, 'conv-1', 'shop:a')).toBe(true);
+    expect(store.allows(principal, 'conv-1', 'shop:b')).toBe(false);
+    store.restoreAllowances(principal, 'conv-1', []);
+    expect(store.allows(principal, 'conv-1', 'shop:a')).toBe(false);
+  });
+
+  it('lists what was approved, and ends a permission by its id', () => {
+    const { store } = clocked();
+    const allowance = store.allow(principal, 'conv-1', { repo: 'shop:trial', hours: 1 });
+    const approved = {
+      toolCallId: 'c1',
+      pathKey: 'repo exec',
+      repo: 'shop:trial',
+      allowanceId: allowance.id,
+    };
+    store.recordApproved(principal, 'conv-1', approved);
+    expect(store.approvals(principal, 'conv-1')).toEqual({
+      approved: [{ ...approved, approvedAt: '2026-12-24T08:00:00.000Z' }],
+      allowances: [allowance],
+    });
+    expect(store.revoke(principal, 'conv-1', 'nope')).toBe(false);
+    expect(store.revoke(principal, 'conv-1', allowance.id)).toBe(true);
+    expect(store.allows(principal, 'conv-1', 'shop:trial')).toBe(false);
     expect(store.approvals(principal, 'conv-1').approved).toHaveLength(1);
   });
 
-  it('keeps the newest allowance at the cap by dropping the oldest', () => {
-    const store = new AiConversationStore();
-    const rule = (n: number) => ({ pathKey: 'repo up', repos: [`shop:${n}`] });
-    const call = (n: number) => ({ pathKey: 'repo up', repo: `shop:${n}` });
-    for (let n = 0; n < 50; n += 1) store.allow(principal, 'conv-1', rule(n));
-    store.allow(principal, 'conv-1', rule(50));
-    expect(store.allows(principal, 'conv-1', call(50))).toBe(true);
-    expect(store.allows(principal, 'conv-1', call(0))).toBe(false);
-    expect(store.allows(principal, 'conv-1', call(1))).toBe(true);
+  it('keeps the newest permission at the cap by dropping the oldest', () => {
+    const { store } = clocked();
+    for (let n = 0; n <= 50; n += 1) {
+      store.allow(principal, 'conv-1', { repo: `shop:${n}`, hours: 1 });
+    }
+    expect(store.allows(principal, 'conv-1', 'shop:50')).toBe(true);
+    expect(store.allows(principal, 'conv-1', 'shop:0')).toBe(false);
+    expect(store.allows(principal, 'conv-1', 'shop:1')).toBe(true);
   });
 });

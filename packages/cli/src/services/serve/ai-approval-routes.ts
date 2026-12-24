@@ -102,22 +102,24 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
   });
 
   /**
-   * Record one approval (`ai.modes.recordApproved`) and mint the allowance it asked for when it may keep one: an
-   * allowance only ever covers a caution command, so a grand or destructive one always asks.
+   * Record one approval (`ai.modes.recordApproved`) and mint the "don't ask" it carries when the command's card
+   * offers one: for a copy, on what can be undone, unless the organization disabled it.
    */
   function recordApproved(
     principal: SessionPrincipal,
     body: ApprovalRequest,
-    judged: { grand: boolean; destructive: boolean; repo: string | null },
+    judged: { dontAskFor: string | undefined; repo: string | null },
     remember: ApprovalRequest['remember']
   ): AiAllowance | undefined {
     if (body.decision !== 'approve') return undefined;
     const { pathKey } = body.command;
     const { repo } = judged;
-    const kept = judged.grand || judged.destructive ? undefined : remember;
-    const allowance = kept
-      ? ai.modes.allow(principal, body.conversationId, { pathKey, repos: kept.repos })
-      : undefined;
+    // Only what the card offered: this copy, and never where every run has to ask.
+    const offered = judged.dontAskFor;
+    const allowance =
+      remember && offered !== undefined && remember.repos[0] === offered
+        ? ai.modes.allow(principal, body.conversationId, { repo: offered, hours: remember.hours })
+        : undefined;
     ai.modes.recordApproved(principal, body.conversationId, {
       toolCallId: body.toolCallId,
       pathKey,
@@ -170,7 +172,8 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
         return c.json({ error: verdict.message, code: verdict.code }, verdict.status);
       }
       await recordApproval(deps.audit, ai.approvals, principal, body, judged);
-      const allowance = recordApproved(principal, body, judged, remember);
+      const disabled = disabledModesFor(config, principal).includes('skip');
+      const allowance = recordApproved(principal, body, judged, disabled ? undefined : remember);
       await tasks.answer(principal, body);
       return approvalAnswer(c, body, allowance);
     } catch (error) {

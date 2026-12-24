@@ -107,7 +107,7 @@ describe('AI_HOLD_DATA_LOSS', () => {
     }
   });
 
-  it('a * allowance never clears a data-loss hold, in any mode', async () => {
+  it('"don\'t ask" never clears a data-loss hold, in any mode', async () => {
     const store = new AiConversationStore();
     const principal = {
       orgId: 'org-1',
@@ -116,8 +116,8 @@ describe('AI_HOLD_DATA_LOSS', () => {
       userEmail: 'm@example.com',
       orgRole: 'member' as const,
     };
-    store.allow(principal, 'conv-1', { pathKey: 'repo merge', repos: '*' });
-    const allowed = store.allows(principal, 'conv-1', { pathKey: 'repo merge', repo: 'shop' });
+    store.allow(principal, 'conv-1', { repo: 'shop:trial', hours: 8 });
+    const allowed = store.allows(principal, 'conv-1', 'shop:trial');
     expect(allowed).toBe(true);
     for (const mode of MODES) {
       const hold = await holdOf(await context(), MERGE, 'caution', { mode, allowed });

@@ -2,6 +2,7 @@
 
 import { fixRunContextSchema } from '@rediacc/shared/advisory';
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
+import { AI_DONT_ASK_HOURS } from '@rediacc/shared/ai/approval-card';
 import {
   AI_CHAT_FORM_FIELDS,
   AI_CHAT_REPLY_ERROR_FIELDS,
@@ -42,10 +43,13 @@ export const AllowanceReposSchema = z.union([
 ]);
 
 /**
- * What an approval asks to keep (operator ruling 2026-11-30): an allowance for the approved command
- * on the repos the user picked (one or several), or on any repo (`*`).
+ * What an approval asks to keep (operator ruling of 2026-12-22): not to be asked on one copy for 1, 2, 4 or
+ * 8 hours. The earlier form, a repo set without an end, is refused.
  */
-export const RememberSchema = z.strictObject({ repos: AllowanceReposSchema });
+export const RememberSchema = z.strictObject({
+  repos: z.array(AllowanceRepoSchema).length(1),
+  hours: z.literal(AI_DONT_ASK_HOURS),
+});
 
 /** One allowance the account keeps with the conversation, as it hands it to a turn. */
 export const AllowanceSchema = z.strictObject({

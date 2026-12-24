@@ -9,11 +9,11 @@
  *   - a grand-repo target and a destructive command wait in every mode, Skip included;
  *   - a `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
  *     (judge.ts), a judge failure being a block;
- *   - a conversation allowance (one the user asked for when approving, operator asks 2026-11-30)
- *     lets a `caution` command run in any mode: for the same command on the repos it names (one
- *     or several), or on any repo (`*`). It never reaches a grand or destructive hold, and it is
- *     read only after `decide()` allowed, so the policy stays the ceiling. The user can list and
- *     revoke the allowances, and see what the conversation approved, from the chat's panel. The
+ *   - "don't ask on this copy" (operator rulings of 2026-12-22 and 2026-12-24) lets a `caution` command
+ *     run on one named fork for one to eight hours. It never reaches a grand or destructive hold, nor a
+ *     command whose card offers no such permission (approval-card.ts), and it is read only after
+ *     `decide()` allowed, so the policy stays the ceiling. The user can list and end it, and see what
+ *     the conversation approved, from the chat. The
  *     account keeps the allowances with the conversation and hands them to every turn
  *     (`restoreAllowances`), so they outlive an executor restart until the user revokes them.
  *
@@ -44,6 +44,11 @@ import {
   planHash,
   type StepKey,
 } from '@rediacc/shared/advisory';
+import {
+  type AI_DONT_ASK_HOURS,
+  dontAskRule,
+  dontAskUntil,
+} from '@rediacc/shared/ai/approval-card';
 import { readsGrandOnlyRun } from '@rediacc/shared/auth';
 import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
 import type { AiDisableableMode, DecisionTarget } from '@rediacc/shared/policy';
@@ -52,6 +57,9 @@ import type { SessionPrincipal } from '../serve/sessions.js';
 
 /** The mode a conversation starts in (D4): every action asks. */
 export const DEFAULT_AI_MODE: AiMode = 'ask';
+
+/** The hours one permission may last. */
+export type DontAskHours = (typeof AI_DONT_ASK_HOURS)[number];
 
 /** Codes of the holds the gate places on a command `decide()` allowed. */
 export const AI_HOLD_GRAND = 'AI_HOLD_GRAND';
@@ -73,10 +81,16 @@ const MAX_ALLOWANCES = 50;
 /** Approved commands listed per conversation; the oldest is forgotten beyond this. */
 const MAX_APPROVED = 100;
 
-/** The repos an allowance covers: the refs it names (one or several), or `*` for any repo. */
+/**
+ * The repos an allowance names. "Don't ask" names one copy; the wider sets are what older conversations
+ * stored, which cover nothing any more.
+ */
 export type AiAllowanceRepos = string[] | '*';
 
-/** One standing allowance of a conversation. */
+/**
+ * One "don't ask on this copy" permission of a conversation (operator ruling of 2026-12-22): `pathKey` is
+ * the rule with its hours (shared/ai/approval-card.ts), `repos` the copy.
+ */
 export interface AiAllowance {
   id: string;
   pathKey: string;
@@ -102,16 +116,6 @@ export interface AiConversationApprovals {
 
 const keyOf = (principal: SessionPrincipal, conversationId: string): string =>
   `${principal.orgId}\u0000${principal.userId}\u0000${conversationId}`;
-
-/** A repo set in one order with no repeats, so equal sets compare equal. */
-function normalRepos(repos: AiAllowanceRepos): AiAllowanceRepos {
-  return repos === '*' ? '*' : [...new Set(repos)].sort((a, b) => (a < b ? -1 : 1));
-}
-
-function sameRepos(a: AiAllowanceRepos, b: AiAllowanceRepos): boolean {
-  if (a === '*' || b === '*') return a === b;
-  return a.length === b.length && a.every((repo, i) => repo === b[i]);
-}
 
 /** The mode the gate enforces: the stored one, or Ask when the policy disabled it. */
 export function effectiveMode(mode: AiMode, disabled: readonly AiDisableableMode[]): AiMode {
@@ -164,57 +168,55 @@ export class AiConversationStore {
     return this.modes.get(keyOf(principal, conversationId)) ?? DEFAULT_AI_MODE;
   }
 
-  /**
-   * Add an allowance for this command on these repos, or on any repo (`*`); an equal one (the same
-   * command and repo set) is kept as it is.
-   */
+  /** Stop asking on one copy for `hours`; a new permission takes the place of the copy's earlier one. */
   allow(
     principal: SessionPrincipal,
     conversationId: string,
-    rule: { pathKey: string; repos: AiAllowanceRepos }
+    rule: { repo: string; hours: DontAskHours }
   ): AiAllowance {
     const key = keyOf(principal, conversationId);
-    const list = this.allowanceSets.get(key) ?? [];
-    const repos = normalRepos(rule.repos);
-    const same = list.find((a) => a.pathKey === rule.pathKey && sameRepos(a.repos, repos));
-    if (same) return same;
+    const others = (this.allowanceSets.get(key) ?? []).filter(
+      ({ repos }) => !repos.includes(rule.repo)
+    );
     const allowance: AiAllowance = {
       id: randomUUID(),
-      pathKey: rule.pathKey,
-      repos,
+      pathKey: dontAskRule(rule.hours),
+      repos: [rule.repo],
       createdAt: this.now().toISOString(),
     };
     // At the cap the oldest makes room, so the allowance just asked for is the one kept.
-    this.allowanceSets.set(key, [...list, allowance].slice(-MAX_ALLOWANCES));
+    this.allowanceSets.set(key, [...others, allowance].slice(-MAX_ALLOWANCES));
     return allowance;
   }
 
   /**
    * Replace the conversation's allowances with the ones the account keeps for it, handed in at the
    * start of every turn: an executor that restarted holds the user's allowances again, and one the
-   * user revoked while this executor was away is gone.
+   * user revoked while this executor was away is gone. What has no end, as every permission had before
+   * 2026-12-24, and what is over is left out.
    */
   restoreAllowances(
     principal: SessionPrincipal,
     conversationId: string,
     allowances: readonly AiAllowance[]
   ): void {
-    const restored = allowances.map((a) => ({ ...a, repos: normalRepos(a.repos) }));
-    this.allowanceSets.set(keyOf(principal, conversationId), restored.slice(-MAX_ALLOWANCES));
+    this.allowanceSets.set(
+      keyOf(principal, conversationId),
+      allowances.filter((a) => this.isOpen(a)).slice(-MAX_ALLOWANCES)
+    );
   }
 
-  /** Whether an allowance of the conversation covers this command on this repo. */
-  allows(
-    principal: SessionPrincipal,
-    conversationId: string,
-    call: { pathKey: string; repo: string | null }
-  ): boolean {
+  /** Whether a permission is one of this kind and has time left. */
+  private isOpen(allowance: AiAllowance): boolean {
+    const until = dontAskUntil(allowance);
+    return until !== undefined && this.now().getTime() < until;
+  }
+
+  /** Whether the person said not to ask on this copy, and the time is not over. */
+  allows(principal: SessionPrincipal, conversationId: string, repo: string | null): boolean {
+    if (repo === null) return false;
     const list = this.allowanceSets.get(keyOf(principal, conversationId)) ?? [];
-    return list.some(
-      (a) =>
-        a.pathKey === call.pathKey &&
-        (a.repos === '*' || (call.repo !== null && a.repos.includes(call.repo)))
-    );
+    return list.some((a) => a.repos !== '*' && a.repos.includes(repo) && this.isOpen(a));
   }
 
   /** Revoke one allowance; false when the conversation holds none by that id. */
@@ -244,7 +246,7 @@ export class AiConversationStore {
     const key = keyOf(principal, conversationId);
     return {
       approved: [...(this.approvedLists.get(key) ?? [])],
-      allowances: [...(this.allowanceSets.get(key) ?? [])],
+      allowances: (this.allowanceSets.get(key) ?? []).filter((a) => this.isOpen(a)),
     };
   }
 }

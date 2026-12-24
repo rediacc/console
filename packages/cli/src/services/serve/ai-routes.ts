@@ -83,6 +83,7 @@ import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { type Context, type Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
+import { dontAskNameOf } from '../ai/approval-card.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
@@ -291,10 +292,10 @@ export function registerAiRoutes(
           mode: effectiveMode(ai.modes.get(principal, conversationId), disabled),
           risk: call.risk,
           pathKey: call.command.pathKey,
-          allowed: ai.modes.allows(principal, conversationId, {
-            pathKey: call.command.pathKey,
-            repo: call.target.repo?.name ?? null,
-          }),
+          // An organization that disabled Skip disabled "don't ask" with it.
+          allowed:
+            !disabled.includes('skip') &&
+            ai.modes.allows(principal, conversationId, dontAskNameOf(call)),
           judge: () => judged(principal, profile, body, call, session.redactor),
           ...(fix ? { fix: await fixHoldState(fix, call, chatStepKey(session)) } : {}),
         });

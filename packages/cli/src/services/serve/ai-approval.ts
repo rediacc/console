@@ -52,10 +52,8 @@ function stringOf(name: string | null, bag: Record<string, unknown>): string | u
 /** The refusal of an approval without the name its card asks for, which is worked out again here. */
 function nameRefusal(
   { command, typedName }: ApprovalRequest,
-  { entry, target }: { entry: ContractCommand; target: DecisionTarget },
-  config: RdcConfig | undefined
+  name: string | undefined
 ): Record<string, unknown> | undefined {
-  const name = approvalCardOf({ entry, command, target, config, userTexts: [] }).typedName;
   if (name === undefined || isTypedName(typedName, name)) return undefined;
   return {
     error: `Approving "rdc ${command.pathKey}" needs the name "${name}" typed. If the page shows no field for it, reload the page.`,
@@ -77,6 +75,8 @@ export async function judgeApproval(
       grand: boolean;
       destructive: boolean;
       repo: string | null;
+      /** The copy the card offers "don't ask" for; undefined where it offers none. */
+      dontAskFor: string | undefined;
       entry: ContractCommand;
       target: DecisionTarget;
     }
@@ -96,9 +96,17 @@ export async function judgeApproval(
   );
   const grand = isGrandTarget(target);
   const destructive = entry.severity === 'destructive' && !isPreviewRun(entry, params);
-  const judged = { grand, destructive, repo: target.repo?.name ?? null, entry, target };
+  const card = approvalCardOf({ entry, command: body.command, target, config, userTexts: [] });
+  const judged = {
+    grand,
+    destructive,
+    repo: target.repo?.name ?? null,
+    entry,
+    target,
+    dontAskFor: card.dontAskFor,
+  };
   if (body.decision !== 'approve') return judged;
-  const refusal = stepUpRefusal(body, judged) ?? nameRefusal(body, judged, config);
+  const refusal = stepUpRefusal(body, judged) ?? nameRefusal(body, card.typedName);
   return refusal ? { refusal } : judged;
 }
 

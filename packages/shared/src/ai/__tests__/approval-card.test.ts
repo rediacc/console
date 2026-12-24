@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AI_DONT_ASK_HOURS, AiApprovalCardSchema, isTypedName } from '../approval-card.js';
+import {
+  AI_DONT_ASK_HOURS,
+  AiApprovalCardSchema,
+  dontAskRule,
+  dontAskUntil,
+  isTypedName,
+} from '../approval-card.js';
 
 describe('the facts of an approval card', () => {
   const red = {
@@ -36,4 +42,14 @@ it('compares a typed name exactly, but for the space around it', () => {
 it('offers one hour first and eight at most', () => {
   expect(AI_DONT_ASK_HOURS[0]).toBe(1);
   expect(Math.max(...AI_DONT_ASK_HOURS)).toBe(8);
+});
+
+it('ends a permission by its own hours, and reads no other rule as one', () => {
+  const createdAt = '2026-12-24T08:00:00.000Z';
+  const until = (pathKey: string, at = createdAt) => dontAskUntil({ pathKey, createdAt: at });
+  expect(until(dontAskRule(2))).toBe(Date.parse('2026-12-24T10:00:00.000Z'));
+  for (const other of ['repo up', 'dont-ask/3', 'dont-ask/24', 'dont-ask/', 'x dont-ask/1']) {
+    expect(until(other), other).toBeUndefined();
+  }
+  expect(until(dontAskRule(1), 'soon')).toBeUndefined();
 });

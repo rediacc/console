@@ -66,3 +66,17 @@ export const AI_DONT_ASK_HOURS = [1, 2, 4, 8] as const;
 export function isTypedName(typed: string | undefined, name: string): boolean {
   return typed !== undefined && typed.trim() === name;
 }
+
+/** The `pathKey` of a "don't ask" permission: it covers no one command but a copy, for these hours. */
+const DONT_ASK_RULE = /^dont-ask\/([1248])$/;
+
+export function dontAskRule(hours: (typeof AI_DONT_ASK_HOURS)[number]): string {
+  return `dont-ask/${hours}`;
+}
+
+/** When a "don't ask" permission ends, in epoch milliseconds; undefined for any other rule or an unreadable one. */
+export function dontAskUntil(rule: { pathKey: string; createdAt: string }): number | undefined {
+  const hours = DONT_ASK_RULE.exec(rule.pathKey)?.[1];
+  const since = Date.parse(rule.createdAt);
+  return hours === undefined || Number.isNaN(since) ? undefined : since + Number(hours) * 3_600_000;
+}
