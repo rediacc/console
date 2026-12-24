@@ -34,13 +34,7 @@ import {
   streamFacts,
   withFacts,
 } from './ai-egress-answer';
-import {
-  gatewayHeaders,
-  gatewayUrl,
-  ownRefusal,
-  passedHeaders,
-  soldMessagesCall,
-} from './ai-egress-upstream';
+import { askGateway, ownRefusal, passedHeaders, soldMessagesCall } from './ai-egress-upstream';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
@@ -426,18 +420,13 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
         token: AI_GATEWAY_TOKEN,
         anthropicKey,
       };
-      const { endpoint } = admitted.row;
-      upstream = await fetch(gatewayUrl(endpoint, gateway), {
-        method: 'POST',
-        headers: gatewayHeaders(
-          endpoint,
-          gateway,
-          { orgId, userId, conversationId, reservationId },
-          request.headers
-        ),
-        body: clampedBody(admitted, reserved.maxTokens),
-        signal: request.signal,
-      });
+      upstream = await askGateway(
+        admitted.row.endpoint,
+        gateway,
+        { orgId, userId, conversationId, reservationId },
+        request,
+        clampedBody(admitted, reserved.maxTokens)
+      );
     } catch {
       release();
       return refuseAi('upstream-unreachable', 502, method, url);

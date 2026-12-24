@@ -110,6 +110,29 @@ function anthropicHeaders(from: Headers): Record<string, string> {
 /** How long the gateway waits for the first part of an answer, in milliseconds; the ledger holds a reservation for ten minutes. */
 const FIRST_PART_TIMEOUT_MS = 300_000;
 
+/**
+ * How long a `compat` call waits for the first part of its answer before it is asked once more, in milliseconds.
+ * Of 75 calls to Gemma 4 on 2026-12-24, 71 began within 4 seconds and four after 11, 34, 39 and 78; the call
+ * after each of the three slowest began within 3 seconds. The gateway's own retry is not used: its last attempt keeps the
+ * same limit (seen 2026-12-24), so two slow starts would end in an error.
+ */
+const QUICK_START_MS = 10_000;
+
+/** Whether the gateway gave up waiting for the first part of an answer; its log then names no cost. */
+async function startTimedOut(upstream: Response): Promise<boolean> {
+  if (upstream.status !== 504) return false;
+  const text = await upstream
+    .clone()
+    .text()
+    .catch(() => '');
+  try {
+    const body: unknown = JSON.parse(text);
+    return isRecord(body) && gatewayCode(body) === 2014;
+  } catch {
+    return false;
+  }
+}
+
 /** What a Messages call carries besides the sign-in; the egress makes none without a key. */
 function messagesHeaders(anthropicKey: string, from: Headers): Record<string, string> {
   return {
@@ -122,20 +145,42 @@ function messagesHeaders(anthropicKey: string, from: Headers): Record<string, st
 }
 
 /** Every header the call carries; of the container's own (`from`), only the checked protocol headers. */
-export function gatewayHeaders(
+function gatewayHeaders(
   endpoint: Endpoint,
   { token, anthropicKey }: Gateway,
   ids: CallIds,
-  from: Headers
+  from: Headers,
+  startWithinMs?: number
 ): Record<string, string> {
   return {
     'content-type': 'application/json',
     'cf-aig-authorization': `Bearer ${token}`,
+    ...(startWithinMs === undefined ? {} : { 'cf-aig-request-timeout': String(startWithinMs) }),
     ...(endpoint === 'messages' ? messagesHeaders(anthropicKey ?? '', from) : {}),
     'cf-aig-metadata': aiMetadata(ids),
     // R22: metadata-only gateway logs, so no prompt or completion body is stored.
     'cf-aig-collect-log-payload': 'false',
   };
+}
+
+/** Sends one admitted call; a `compat` one whose answer does not start in time is asked once more, on the same reservation. */
+export async function askGateway(
+  endpoint: Endpoint,
+  gateway: Gateway,
+  ids: CallIds,
+  request: Request,
+  body: string
+): Promise<Response> {
+  const send = (startWithinMs?: number) =>
+    fetch(gatewayUrl(endpoint, gateway), {
+      method: 'POST',
+      headers: gatewayHeaders(endpoint, gateway, ids, request.headers, startWithinMs),
+      body,
+      signal: request.signal,
+    });
+  if (endpoint !== 'compat') return send();
+  const first = await send(QUICK_START_MS);
+  return (await startTimedOut(first)) ? send() : first;
 }
 
 /**

@@ -280,6 +280,44 @@ describe('AiEgress forward', () => {
     expect((await egress.fetch(messages())).status).toBe(200);
   });
 
+  it('asks once more, without a limit, when the answer does not start in time, on one reservation', async () => {
+    const slow = () =>
+      Response.json(
+        { success: false, error: [{ code: 2014 }], internalCode: 2014 },
+        { status: 504 }
+      );
+    let asked = 0;
+    const { egress, calls, settle } = setup({
+      upstream: () => {
+        asked += 1;
+        return asked === 1
+          ? slow()
+          : Response.json({ choices: [], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+      },
+    });
+    const response = await egress.fetch(chat(valid()));
+    expect(response.status).toBe(200);
+    await response.text();
+    await settle();
+    const limits = calls.upstream.map((sent) => sent.headers.get('cf-aig-request-timeout'));
+    expect(limits).toEqual(['10000', null]);
+    expect(calls.upstream[1]?.body).toEqual(calls.upstream[0]?.body);
+    expect(calls.reserves).toHaveLength(1);
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.releases).toHaveLength(0);
+  });
+
+  it('does not repeat a call that failed for another reason, nor a Premium call', async () => {
+    const other = setup({ upstream: () => new Response('no', { status: 504 }) });
+    expect((await other.egress.fetch(chat(valid()))).status).toBe(504);
+    expect(other.calls.upstream).toHaveLength(1);
+    const premium = setup({
+      upstream: () => Response.json({ internalCode: 2014 }, { status: 504 }),
+    });
+    await premium.egress.fetch(messages());
+    expect(premium.calls.upstream).toHaveLength(1);
+  });
+
   it('refuses the retired Sonnet 4.5 before any reservation', async () => {
     const { egress, calls } = setup();
     const response = await egress.fetch(chat(valid({ model: 'anthropic/claude-sonnet-4-5' })));
