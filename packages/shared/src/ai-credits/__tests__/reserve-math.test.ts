@@ -137,10 +137,31 @@ describe('reserve math', () => {
       expect(weigh({ completionTokens: 1000 })).toBe(5000);
     });
 
-    it('is never below the real call when it is the estimate', () => {
-      expect(worstCaseWeight(sonnet, 60_000, 1000)).toBe(
-        weigh({ promptTokens: 20_000, cacheWriteTokens: 20_000, completionTokens: 1000 })
-      );
-    });
+    it.each(PRICE_TABLE)(
+      'stays within the worst case however the estimate splits on $model',
+      (sold) => {
+        const [bytes, cap] = [60_000, 1000];
+        const promptTokens = estimateInputTokens(bytes);
+        // The shares of the prompt read from and written to the cache, and of the output cap used.
+        const splits = [
+          [0, 0, 1],
+          [1, 0, 1],
+          [0, 1, 1],
+          [0.5, 0.25, 1],
+          [0.25, 0.75, 1],
+          [0, 1, 0],
+        ];
+        const weights = splits.map(([read, write, output]) =>
+          actualWeight(sold, {
+            promptTokens,
+            completionTokens: cap * output,
+            cacheReadTokens: promptTokens * read,
+            cacheWriteTokens: promptTokens * write,
+          })
+        );
+        // The dearest split reaches it, so the worst case is the bound and not a figure above it.
+        expect(Math.max(...weights)).toBe(worstCaseWeight(sold, bytes, cap));
+      }
+    );
   });
 });
