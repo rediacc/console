@@ -36,6 +36,7 @@ SPEC = {
 def _tree(tmp_path, *, rotation_mode: int | None = 0o600, spec=None):
     (tmp_path / ".ci" / "config").mkdir(parents=True)
     (tmp_path / bws_env.SUPPLY_REL).write_text(json.dumps(spec or SPEC), encoding="utf-8")
+    (tmp_path / bws_env.STORE_REL).write_text('{"store": "bitwarden"}', encoding="utf-8")
     xdg = tmp_path / "xdg"
     (xdg / "rediacc").mkdir(parents=True)
     (xdg / "rediacc").chmod(0o700)

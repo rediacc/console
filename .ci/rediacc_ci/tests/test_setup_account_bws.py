@@ -22,6 +22,9 @@ def _root(tmp_path):
     (root / "private" / "account").mkdir(parents=True)
     (root / "private" / "account" / "package.json").write_text("{}\n", encoding="utf-8")
     (root / ".ci" / "config").mkdir(parents=True)
+    (root / ".ci" / "config" / "secret-store.json").write_text(
+        '{"store": "bitwarden"}', encoding="utf-8"
+    )
     (root / ".ci" / "config" / "bws-secret-map.json").write_text(
         '{"project": "p", "secrets": {"ACCOUNT_ED25519_PUBLIC_KEY": {"id": "1"}}}',
         encoding="utf-8",

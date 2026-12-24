@@ -5,6 +5,7 @@ WHAT IS PINNED. The action resolves names through the map before any network cal
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import stat
@@ -18,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.core import bao_env
+from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.well_known import BAO_ORIGIN
 
 if TYPE_CHECKING:
@@ -772,3 +773,368 @@ def test_classes_verb_refuses_an_unknown_class_and_a_missing_map(tmp_path):
     missing = _classes(tmp_path / "x", "all", doc=None)
     assert missing.returncode == 1
     assert "cannot read" in missing.stderr
+
+
+# ---------------------------------------------------------------- one setting, two stores
+
+BWS_RELEASE, BWS_ADMIN = "bws-release-fixture", "bws-admin-fixture"
+
+# Answers `bws secret list` per token, and leaves a line in `calls`, so a test can say that Bitwarden was not read.
+FAKE_BWS = """#!/bin/bash
+here="$(dirname "$0")"
+echo call >> "$here/calls"
+case "$BWS_ACCESS_TOKEN" in
+  bws-release-fixture) cat "$here/release.json" ;;
+  bws-admin-fixture) cat "$here/admin.json" ;;
+  *) echo "Error: [401 Unauthorized]" >&2; exit 1 ;;
+esac
+"""
+
+PROFILES: dict[str, dict] = {
+    "req": {"required": ["A_NAME > LOCAL_A"], "optional": ["OPT_NAME"]},
+    "opt": {"optional": ["OPT_NAME"]},
+    "early": {"required": ["ADMIN_ONLY"]},
+    "adm": {"token_file": "bws-admin-token", "required": ["ADMIN_ONLY"]},
+    "adm-opt": {"token_file": "bws-admin-token", "optional": ["ADMIN_ONLY"]},
+    "passes": {"token_file": "bws-admin-token", "required": ["ADMIN_ONLY"], "passes_token": True},
+    "parked": {"required": ["__A_NAME > LOCAL_A"]},
+}
+PLACES = {
+    "A_NAME": "ci/main/A_NAME",
+    "OPT_NAME": "ci/main/OPT_NAME",
+    "ADMIN_ONLY": "admin/ADMIN_ONLY",
+}
+HELD = {"A_NAME": "a-v", "OPT_NAME": "o-v", "ADMIN_ONLY": "adm-v"}
+
+
+class Both:
+    """One root whose profiles both stores can serve, each through its own fake with the same values."""
+
+    def __init__(self, tmp: Path, bao: FakeBao, held: dict[str, str] | None = None) -> None:
+        held = HELD if held is None else held
+        self.bao, self.bin, self.cfg = bao, tmp / "bin", tmp / "xdg" / "rediacc"
+        self.config = tmp / "repo" / ".ci" / "config"
+        self.config.mkdir(parents=True)
+        _map(self.config, PLACES)
+        rows = {n: {"id": "1"} for n in PLACES}
+        self._json("bws-secret-map.json", {"project": "p", "secrets": rows})
+        consumers = {n: {"why": "fixture", **body} for n, body in PROFILES.items()}
+        self._json("secret-supply.json", {"consumers": consumers})
+        self.setting()
+        self.bin.mkdir()
+        listing = [{"key": n, "value": v} for n, v in held.items()]
+        (self.bin / "admin.json").write_text(json.dumps(listing), encoding="utf-8")
+        (self.bin / "release.json").write_text(json.dumps(listing), encoding="utf-8")
+        (self.bin / "bws").write_text(FAKE_BWS, encoding="utf-8")
+        (self.bin / "bws").chmod(0o755)
+        bao.store.update({PLACES[n]: v for n, v in held.items()})
+        bao.tokens = {TOKEN, ADMIN_TOKEN}
+        self.cfg.mkdir(parents=True, mode=0o700)
+        self.token("release", BWS_RELEASE, TOKEN)
+        self.token("admin", BWS_ADMIN, ADMIN_TOKEN)
+        self.env = {
+            "PATH": os.environ["PATH"],
+            "HOME": str(tmp),
+            "XDG_CONFIG_HOME": str(tmp / "xdg"),
+            "BWS_ENV_ROOT": str(tmp / "repo"),
+            "BWS_BIN": str(self.bin / "bws"),
+            "BAO_ENV_ROOT": str(tmp / "repo"),
+            "BAO_ACTION_DIR": str(ACTION_DIR),
+            "BAO_ADDR": bao.addr,
+            "BAO_RETRY_DELAYS": "0",
+        }
+
+    def _json(self, name: str, body: object) -> None:
+        (self.config / name).write_text(json.dumps(body), encoding="utf-8")
+
+    def setting(self, store: object = "bitwarden", **exceptions: str) -> None:
+        self._json("secret-store.json", {"store": store, "exceptions": exceptions})
+
+    def files(self, kind: str) -> list[Path]:
+        return [self.cfg / ("%s-%s-token" % (store, kind)) for store in ("bws", "bao")]
+
+    def token(self, kind: str, bws: str, bao: str) -> None:
+        for path, text in zip(self.files(kind), (bws, bao), strict=True):
+            path.write_text(text + "\n", encoding="utf-8")
+            path.chmod(0o600)
+
+    def bws_read(self) -> bool:
+        return (self.bin / "calls").exists()
+
+    def hydrate(self, *names: str, **extra: str) -> tuple[dict[str, str], list[str], str]:
+        err = io.StringIO()
+        out, carried = bws_env.hydrate(list(names), {**self.env, **extra}, stderr=err)
+        return out, carried, err.getvalue()
+
+
+def _drop(*kinds: str):
+    return lambda rig: [f.unlink() for kind in kinds for f in rig.files(kind)]
+
+
+def _wide(rig: Both) -> None:
+    for f in rig.files("release"):
+        f.chmod(0o644)
+
+
+# (case, profiles, what is changed first, what the shell holds already, held values, the names bound or None for a refusal)
+CASES: list[tuple[str, list[str], Any, dict[str, str], dict[str, str], dict[str, str] | None]] = [
+    ("everything held", ["req"], None, {}, HELD, {"LOCAL_A": "a-v", "OPT_NAME": "o-v"}),
+    ("one profile twice", ["opt", "opt"], None, {}, HELD, {"OPT_NAME": "o-v"}),
+    ("optional absent", ["req"], None, {}, {"A_NAME": "a-v"}, {"LOCAL_A": "a-v"}),
+    ("optional empty", ["req"], None, {}, {**HELD, "OPT_NAME": ""}, {"LOCAL_A": "a-v"}),
+    ("required absent", ["req"], None, {}, {"OPT_NAME": "o-v"}, None),
+    ("required empty", ["req"], None, {}, {**HELD, "A_NAME": ""}, None),
+    (
+        "the shell wins",
+        ["req"],
+        None,
+        {"LOCAL_A": "sh"},
+        HELD,
+        {"LOCAL_A": "sh", "OPT_NAME": "o-v"},
+    ),
+    ("loaded already", ["req"], _drop("release"), {"REDIACC_BWS_PROFILES": "req"}, HELD, {}),
+    (
+        "one of two loaded",
+        ["req", "adm"],
+        _drop("release"),
+        {"REDIACC_BWS_PROFILES": "req"},
+        HELD,
+        {"ADMIN_ONLY": "adm-v"},
+    ),
+    ("no token, required", ["req"], _drop("release"), {}, HELD, None),
+    ("no token, optional only", ["opt"], _drop("release"), {}, HELD, {}),
+    (
+        "no token, required set",
+        ["req"],
+        _drop("release"),
+        {"LOCAL_A": "sh"},
+        HELD,
+        {"LOCAL_A": "sh"},
+    ),
+    ("empty token, required", ["req"], lambda r: r.token("release", "", ""), {}, HELD, None),
+    ("empty token, optional only", ["opt"], lambda r: r.token("release", "", ""), {}, HELD, {}),
+    ("wide token file", ["opt"], _wide, {}, HELD, None),
+    ("refused token", ["opt"], lambda r: r.token("release", "old", "hvs.old"), {}, HELD, None),
+    ("admin profile", ["adm"], _drop("release"), {}, HELD, {"ADMIN_ONLY": "adm-v"}),
+    ("no admin token, required", ["adm"], _drop("admin"), {}, HELD, None),
+    ("no admin token, optional", ["adm-opt"], _drop("admin"), {}, HELD, {}),
+    ("empty admin token", ["adm-opt"], lambda r: r.token("admin", "", ""), {}, HELD, None),
+    (
+        "the admin profile takes a shared name",
+        ["early", "adm"],
+        _drop("release"),
+        {},
+        HELD,
+        {"ADMIN_ONLY": "adm-v"},
+    ),
+    (
+        "the child gets the bws token",
+        ["passes"],
+        None,
+        {},
+        HELD,
+        {"ADMIN_ONLY": "adm-v", "BWS_ACCESS_TOKEN": BWS_RELEASE},
+    ),
+    ("no bws token to pass", ["passes"], _drop("release"), {}, HELD, None),
+    ("unknown profile", ["nobody"], None, {}, HELD, None),
+    ("parked name", ["parked"], None, {"LOCAL_A": "sh"}, HELD, None),
+]
+
+
+@pytest.mark.parametrize("store", ["bitwarden", "openbao"])
+@pytest.mark.parametrize(
+    ("names", "change", "shell", "held", "bound"), [c[1:] for c in CASES], ids=[c[0] for c in CASES]
+)
+def test_both_stores_answer_the_same_case_the_same_way(
+    tmp_path, bao, store, names, change, shell, held, bound
+):
+    rig = Both(tmp_path, bao, held)
+    rig.setting(store)
+    if change:
+        change(rig)
+    if bound is None:
+        with pytest.raises(bws_env.RefusalError) as refusal:
+            rig.hydrate(*names, **shell)
+        assert "\n".join(refusal.value.lines).strip()
+        return
+    out, carried, err = rig.hydrate(*names, **shell)
+    given = {**rig.env, **shell}
+    assert carried == list(dict.fromkeys(names))
+    assert out["REDIACC_BWS_PROFILES"] == ",".join(carried)
+    added = {k: v for k, v in out.items() if k != "REDIACC_BWS_PROFILES" and given.get(k) != v}
+    assert added == {k: v for k, v in bound.items() if shell.get(k) != v}
+    for value in HELD.values():
+        assert value not in err
+
+
+def test_the_direct_openbao_verb_takes_the_same_road(tmp_path, bao):
+    """`bao_env.hydrate` reads OpenBao whatever the setting says, and answers in the shape `bws_env.hydrate` does."""
+    rig = Both(tmp_path, bao)
+    out, carried = bao_env.hydrate(["req"], rig.env, stderr=io.StringIO())
+    assert (out["LOCAL_A"], carried) == ("a-v", ["req"])
+    assert not rig.bws_read()
+    _drop("release")(rig)
+    with pytest.raises(bao_env.RefusalError):
+        bao_env.hydrate(["req"], rig.env, stderr=io.StringIO())
+
+
+def test_the_committed_setting_is_whole():
+    doc = json.loads((ROOT / bws_env.STORE_REL).read_text(encoding="utf-8"))
+    assert doc["store"] in bws_env.STORES
+    assert set(doc["exceptions"]) <= set(bws_env.profiles({}))
+    assert set(doc["exceptions"].values()) <= set(bws_env.STORES)
+
+
+def test_the_setting_chooses_the_one_store_that_is_read_and_says_so(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    _out, _carried, err = rig.hydrate("req")
+    assert rig.bws_read()
+    assert bao.log == []
+    assert [x for x in err.splitlines() if "secrets come from" in x] == [
+        "rediacc_ci.core.bws_env: secrets come from bitwarden (.ci/config/secret-store.json)"
+    ]
+    (rig.bin / "calls").unlink()
+    rig.setting("openbao")
+    _out, _carried, err = rig.hydrate("req")
+    assert not rig.bws_read()
+    assert bao.log
+    assert "secrets come from openbao (.ci/config/secret-store.json)" in err
+
+
+def test_an_exception_moves_one_profile_and_the_override_moves_one_command(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    rig.setting("openbao", adm="bitwarden")
+    rig.hydrate("adm")
+    assert rig.bws_read()
+    assert bao.log == []
+    (rig.bin / "calls").unlink()
+    _out, _carried, err = rig.hydrate("adm", REDIACC_PROFILE_STORE="openbao")
+    assert not rig.bws_read()
+    assert "secrets come from openbao (REDIACC_PROFILE_STORE)" in err
+
+
+def test_profiles_of_two_stores_in_one_command_are_refused(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    rig.setting("openbao", adm="bitwarden")
+    with pytest.raises(bws_env.RefusalError) as refusal:
+        rig.hydrate("req", "adm")
+    text = "\n".join(refusal.value.lines)
+    assert "adm: bitwarden" in text
+    assert "req: openbao" in text
+    assert not rig.bws_read()
+    assert bao.log == []
+    # A profile the parent has loaded reads nothing, so it does not count.
+    assert rig.hydrate("req", "adm", REDIACC_BWS_PROFILES="adm")[0]["LOCAL_A"] == "a-v"
+
+
+def test_a_store_that_lacks_a_value_is_never_helped_by_the_other(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    rig.setting("openbao")
+    del bao.store["ci/main/A_NAME"]
+    with pytest.raises(bws_env.RefusalError):
+        rig.hydrate("req")
+    assert not rig.bws_read()
+    bao.close()
+    with pytest.raises(bws_env.RefusalError):
+        rig.hydrate("opt")
+    assert not rig.bws_read()
+
+
+@pytest.mark.parametrize(
+    ("text", "needle"),
+    [
+        (None, "secret-store.json"),
+        ("{nope", "secret-store.json"),
+        ("[]", "secret-store.json"),
+        ("{}", "store"),
+        ('{"store": "vault"}', "vault"),
+        ('{"store": ["openbao"]}', "store"),
+        ('{"store": "bitwarden", "exceptions": {"req": "both"}}', "both"),
+        ('{"store": "bitwarden", "exceptions": {"rek": "openbao"}}', "rek"),
+        ('{"store": "bitwarden", "exceptions": ["req"]}', "exceptions"),
+        ('{"store": "bitwarden", "exeptions": {}}', "exeptions"),
+    ],
+)
+def test_a_setting_nobody_can_follow_is_refused_and_nothing_is_read(tmp_path, bao, text, needle):
+    rig = Both(tmp_path, bao)
+    path = rig.config / "secret-store.json"
+    path.unlink()
+    if text is not None:
+        path.write_text(text, encoding="utf-8")
+    with pytest.raises(bws_env.RefusalError) as refusal:
+        rig.hydrate("req")
+    assert needle in "\n".join(refusal.value.lines)
+    assert not rig.bws_read()
+    assert bao.log == []
+
+
+def test_an_unknown_override_is_refused(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    with pytest.raises(bws_env.RefusalError) as refusal:
+        rig.hydrate("req", REDIACC_PROFILE_STORE="Bitwarden")
+    assert "REDIACC_PROFILE_STORE" in "\n".join(refusal.value.lines)
+    assert not rig.bws_read()
+
+
+@pytest.mark.parametrize("store", ["bitwarden", "openbao"])
+def test_load_follows_the_setting(tmp_path, bao, store):
+    rig = Both(tmp_path, bao, {"A_NAME": "a-v", "OPT_NAME": ""})
+    rig.setting(store)
+    err = io.StringIO()
+    asked = ["A_NAME > LOCAL_A", "OPT_NAME", "NOT_IN_MAP"]
+    resolved, missing, rc = bws_env.load(asked, env=rig.env, stderr=err)
+    assert (resolved, missing, rc) == ({"LOCAL_A": "a-v"}, ["OPT_NAME", "NOT_IN_MAP"], 1)
+    assert "secrets come from %s" % store in err.getvalue()
+    assert rig.bws_read() == (store == "bitwarden")
+    assert bool(bao.log) == (store == "openbao")
+    assert bws_env.load([], env=rig.env, stderr=err)[0] == {}
+    _drop("release")(rig)
+    with pytest.raises(bws_env.RefusalError):
+        bws_env.load(asked, env=rig.env, stderr=err)
+
+
+def test_the_names_verb_follows_the_exception_of_its_profile(tmp_path, bao, monkeypatch, capsys):
+    rig = Both(tmp_path, bao)
+    rig.setting("bitwarden", req="openbao")
+    for name, value in rig.env.items():
+        monkeypatch.setenv(name, value)
+    assert bws_env.main(["names", "--profile", "req"]) == 0
+    assert capsys.readouterr().out.split() == ["LOCAL_A"]
+    assert not rig.bws_read()
+
+
+def test_load_of_everything_asks_openbao_only_for_what_the_release_token_reads(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    rig.setting("openbao")
+    resolved, missing, rc = bws_env.load(env=rig.env, stderr=io.StringIO())
+    assert (resolved, missing, rc) == ({"A_NAME": "a-v", "OPT_NAME": "o-v"}, [], 0)
+    # Asked for by name, a value that token cannot read is absent, as it is in Bitwarden's release project.
+    assert bws_env.load(["ADMIN_ONLY"], env=rig.env, stderr=io.StringIO())[1] == ["ADMIN_ONLY"]
+    assert not [e for e in bao.log if "ADMIN_ONLY" in e["path"]]
+
+
+def test_a_refused_token_says_in_one_sentence_what_to_do(tmp_path, bao):
+    rig = Both(tmp_path, bao)
+    rig.setting("openbao")
+    rig.token("release", BWS_RELEASE, "hvs.EXPIREDabcdefghijklmnopqrstu")
+    proc = subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "req", "--", "true"],
+        env={**rig.env, "PYTHONPATH": str(ROOT / ".ci")},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert proc.returncode == 1, proc.stderr
+    assert "Traceback" not in proc.stderr
+    said = [x for x in proc.stderr.splitlines() if "refused the token" in x]
+    assert len(said) == 1, proc.stderr
+    assert str(rig.files("release")[1]) in said[0]
+    assert "scripts/dev/bao-rotate.py --kind release" in said[0]
+    assert "EXPIRED" not in proc.stderr
+
+
+def test_no_test_reads_the_real_openbao_token():
+    """The guard of conftest.py: a test that forgets its scratch directory is refused before the token file is opened."""
+    with pytest.raises(bws_env.RefusalError, match="no_real_bws_store"):
+        bao_env.read_token("release", {"HOME": "/home/nobody-here"})

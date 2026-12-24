@@ -93,8 +93,8 @@ import stat
 import subprocess
 import sys
 import time
-from collections.abc import Mapping
-from typing import Any
+from collections.abc import Callable, Mapping
+from typing import Any, Protocol
 
 from rediacc_ci import paths, proc
 from rediacc_ci.core import env as envfile
@@ -252,6 +252,13 @@ PARKED_PREFIX = "__"
 # Where `exec --profile` finds its profiles: the `consumers` object of the secret-supply spec, which `check:ci-secret-supply` validates against the vault map.
 SUPPLY_REL = os.path.join(".ci", "config", "secret-supply.json")
 
+# Which store the profiles are read from: one committed setting (`store`, plus `exceptions` per profile), and a variable that overrides it for one command and its children.
+STORE_REL = os.path.join(".ci", "config", "secret-store.json")
+STORE_OVERRIDE_ENV = "REDIACC_PROFILE_STORE"
+BITWARDEN = "bitwarden"
+OPENBAO = "openbao"
+STORES = (BITWARDEN, OPENBAO)
+
 # The profiles an `exec` has already hydrated, comma-separated. A nested `./run.sh` inherits its parent's environment, so a profile listed here is skipped instead of fetched twice.
 PROFILES_ENV = "REDIACC_BWS_PROFILES"
 
@@ -357,6 +364,9 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       exists are refused. The read-back prints `NAME -> __NAME MATCH` only when
       the same id now carries `__NAME` with an unchanged value and NAME is gone.
       A parked name is never mapped, bound or fetched (PARKED_PATTERN).
+
+`exec`, `names` and `cache-to` read the store .ci/config/secret-store.json names, and
+REDIACC_PROFILE_STORE=bitwarden|openbao overrides it for one command. Every other verb is Bitwarden's own.
 
 There is deliberately no verb that prints a VALUE; see the module docstring.
 """
@@ -795,15 +805,92 @@ def with_admin_token(env: dict | None = None) -> dict:
     return environ
 
 
+def store_setting(env: Mapping[str, str] | None = None) -> tuple[str, dict[str, str]]:
+    """(the store of every profile, the profiles that differ) from the committed setting. Raises `RefusalError` for a file nobody can follow: a guess would read the store the operator has just left."""
+    path = os.path.join(root(None if env is None else dict(env)), STORE_REL)
+
+    def refuse(why: str) -> RefusalError:
+        return RefusalError(["rediacc_ci.core.bws_env: %s %s." % (path, why)])
+
+    try:
+        with open(path, encoding="utf-8") as handle:
+            doc = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise refuse("cannot be read (%s)" % type(exc).__name__) from None
+    if not isinstance(doc, dict):
+        raise refuse("is not a JSON object")
+    unknown = sorted(set(doc) - {"$why", "store", "exceptions"})
+    if unknown:
+        raise refuse("has unknown key(s): %s" % " ".join(unknown))
+    exceptions = doc.get("exceptions", {})
+    if not isinstance(exceptions, dict):
+        raise refuse("has `exceptions` that are not an object of profile and store")
+    for where, value in (("store", doc.get("store")), *exceptions.items()):
+        if value not in STORES:
+            raise refuse("says %r for `%s`; it takes %s" % (value, where, " or ".join(STORES)))
+    return doc["store"], exceptions
+
+
+def chosen_store(
+    names: list[str], environ: Mapping[str, str], known: Mapping[str, Any] | None = None
+) -> tuple[str, str]:
+    """(the ONE store that `names` are read from, what said so). `known` is the profile table; an exception for a profile outside it refuses.
+
+    There is no way from one store to the other here: a store that fails or lacks a value is a refusal, and profiles of two stores in one command are refused too.
+    """
+    override = environ.get(STORE_OVERRIDE_ENV, "")
+    if override:
+        if override not in STORES:
+            raise RefusalError(
+                [
+                    "rediacc_ci.core.bws_env: %s is %r; it takes %s."
+                    % (STORE_OVERRIDE_ENV, override, " or ".join(STORES))
+                ]
+            )
+        return override, STORE_OVERRIDE_ENV
+    default, exceptions = store_setting(environ)
+    strange = sorted(set(exceptions) - set(known)) if known is not None else []
+    if strange:
+        raise RefusalError(
+            [
+                "rediacc_ci.core.bws_env: `exceptions` of %s names unknown profile(s): %s"
+                % (STORE_REL, " ".join(strange))
+            ]
+        )
+    per_profile = {n: exceptions.get(n, default) for n in names}
+    if len(set(per_profile.values())) > 1:
+        raise RefusalError(
+            [
+                "rediacc_ci.core.bws_env: one command reads one store, and %s gives these profiles two: %s."
+                % (STORE_REL, ", ".join("%s: %s" % kv for kv in sorted(per_profile.items()))),
+                "  Set %s for this command, or change the exceptions." % STORE_OVERRIDE_ENV,
+            ]
+        )
+    return next(iter(per_profile.values()), default), STORE_REL
+
+
+def _say_store(store: str, said_by: str, err) -> None:
+    print(
+        "rediacc_ci.core.bws_env: secrets come from %s (%s)" % (store, said_by),
+        file=err,
+    )
+
+
+def _openbao():
+    """`bao_env`, by name at the call: it imports this module."""
+    return importlib.import_module("rediacc_ci.core.bao_env")
+
+
 def load(
     names: list[str] | None = None,
     *,
     env: dict | None = None,
     stderr=None,
+    for_profiles: list[str] | None = None,
 ) -> tuple[dict[str, str], list[str], int]:
     """The twin's `bws_env_load`, minus the `export`. (resolved, missing, rc).
 
-    `resolved` maps NAME to value for every name that came back non-empty. The caller decides what to do with it; nothing here writes it anywhere, prints it, or puts it in `os.environ`.
+    `resolved` maps NAME to value for every name that came back non-empty. The caller decides what to do with it; nothing here writes it anywhere, prints it, or puts it in `os.environ`. The store is the one `chosen_store` names for `for_profiles`, or for everything when no profile is named.
 
     `rc` is the twin's return code: 1 if anything was absent or empty, else 0. The five preconditions (a parked spec, then the twin's four: the token, the binary, the map file, and a readable listing) raise `RefusalError` instead of returning, because they are a different kind of answer -- the twin cannot say "0 exported" for them, it stops before the fetch (review d3b47b36.2).
     """
@@ -813,7 +900,13 @@ def load(
         refusal = parked_refusal(parse_specs(list(names)), "load")
         if refusal:
             raise RefusalError(refusal)
-    environ = with_token(env)
+    environ = dict(os.environ if env is None else env)
+    store, said_by = chosen_store(for_profiles or [], environ)
+    _say_store(store, said_by, err)
+    if store == OPENBAO:
+        wanted, held = _openbao().lookup(names, environ)
+        return _resolve(wanted, lambda name: held.get(name, ""), err)
+    environ = with_token(environ)
     bws = binary(environ)
     if not bws:
         raise RefusalError(NO_BINARY)
@@ -830,15 +923,21 @@ def load(
     # THE DEFAULT SET IS PARSED THROUGH THE SAME GRAMMAR AS AN EXPLICIT ONE, even though a map key can never carry a `>`. Running both paths through `parse_specs` means the alias-free case is not a second code path that could drift; a map name simply parses to `(name, name)`, which is what the twin did implicitly.
     # `None` is the whole map; an empty list asks for nothing and resolves nothing.
     wanted = parse_specs(mapped_names(path) if names is None else list(names))
+    return _resolve(wanted, lambda name: pick(rows, name), err)
 
+
+def _resolve(
+    wanted: list[tuple[str, str]], value_of: Callable[[str], str], err
+) -> tuple[dict[str, str], list[str], int]:
+    """`load`'s answer from what one store holds, the same for both stores."""
     resolved: dict[str, str] = {}
     missing: list[str] = []
     for name, local in wanted:
         if not name:
             continue
-        value = pick(rows, name)
+        value = value_of(name)
         if not value:
-            # THE STORE NAME IS REPORTED, NOT THE LOCAL ONE. What is absent is an entry in Bitwarden, and a reader sent to look for the local alias would search the store for a name that was never meant to be there.
+            # THE STORE NAME IS REPORTED, NOT THE LOCAL ONE. What is absent is an entry in the store, and a reader sent to look for the local alias would search the store for a name that was never meant to be there.
             missing.append(name)
             continue
         resolved[local] = value
@@ -937,14 +1036,14 @@ def main(argv: list[str]) -> int:
         print(USAGE, file=sys.stderr)
         return 2
     try:
-        specs = _names_specs(rest)
+        specs, named = _names_specs(rest)
     except RefusalError as refusal:
         for line in refusal.lines:
             print(line, file=sys.stderr)
         return 2
     try:
         # `None` (the whole map) only when nothing was asked for: a profile with no required spec resolves nothing rather than everything.
-        resolved, _missing, rc = load(specs if rest else None)
+        resolved, _missing, rc = load(specs if rest else None, for_profiles=named)
     except RefusalError as refusal:
         for line in refusal.lines:
             print(line, file=sys.stderr)
@@ -954,8 +1053,8 @@ def main(argv: list[str]) -> int:
     return rc
 
 
-def _names_specs(argv: list[str]) -> list[str]:
-    """The SPECs `names` resolves: its positional SPECs plus the REQUIRED specs of each `--profile P`.
+def _names_specs(argv: list[str]) -> tuple[list[str], list[str]]:
+    """The SPECs `names` resolves, its positional SPECs plus the REQUIRED specs of each `--profile P`, and those profiles.
 
     Any other argument that starts with `-` refuses, so a mistyped flag is never looked up as a store name and reported "absent or empty in the store", which reads as a broken vault entry.
     """
@@ -986,7 +1085,7 @@ def _names_specs(argv: list[str]) -> list[str]:
         specs.extend(
             name if name == local else "%s > %s" % (name, local) for name, local in required
         )
-    return specs
+    return specs, profile_names
 
 
 def _cache_verb(target: str, names: list[str]) -> int:
@@ -1190,19 +1289,95 @@ def profile_specs(
     return list(required.values()), list(optional.values())
 
 
+class Source(Protocol):
+    """One store, as `fill` reads it. `token_file` is a profile's own, "" for the shared token."""
+
+    def token(self, token_file: str, env: dict) -> str:
+        """The token, "" when its file is missing or empty. Raises `RefusalError` for a file others can read."""
+
+    def token_path(self, token_file: str, env: dict) -> str: ...
+
+    def no_token(self, env: dict) -> list[str]:
+        """The refusal lines for a missing shared token."""
+
+    def token_help(self) -> str:
+        """How a profile's own token file comes to be."""
+
+    def read(
+        self, token: str, token_file: str, required: list[str], optional: list[str], env: dict
+    ) -> dict[str, str]:
+        """name -> value for each name the store holds. Raises `RefusalError` when it cannot be read."""
+
+    def label(self, name: str, env: dict) -> str:
+        """How a name that is absent is told."""
+
+
+class BitwardenSource:
+    """`bws`, one listing per token."""
+
+    def token(self, token_file: str, env: dict) -> str:
+        return read_profile_token(token_file, env) if token_file else read_token(env)
+
+    def token_path(self, token_file: str, env: dict) -> str:
+        return profile_token_path(token_file, env) if token_file else token_path(env)
+
+    def no_token(self, env: dict) -> list[str]:
+        del env
+        return NO_TOKEN
+
+    def token_help(self) -> str:
+        return "Only the operator creates it (mode 0600); the steps are in private/account/CLAUDE.md, Secret Rotation."
+
+    def read(
+        self, token: str, token_file: str, required: list[str], optional: list[str], env: dict
+    ) -> dict[str, str]:
+        del token_file
+        fetch_env = dict(env, **{ACCESS_ENV: token})
+        bws = binary(fetch_env)
+        if not bws:
+            raise RefusalError(NO_BINARY)
+        rows = listing(bws, fetch_env)
+        return {n: pick(rows, n) for n in required + optional}
+
+    def label(self, name: str, env: dict) -> str:
+        del env
+        return name
+
+
 def hydrate(
     names: list[str], env: dict | None = None, stderr=None
 ) -> tuple[dict[str, str], list[str]]:
     """The child environment for `exec`, and the profiles it now carries. Raises `RefusalError`.
 
-    THE SHELL WINS, as with `env_file_load`: a name already non-empty in the environment is neither fetched nor replaced. When every name is already present no store call is made at all, which is how a CI job that hydrated through `.github/actions/bws-secrets` runs without a token of its own.
-
-    WITH NO TOKEN, it proceeds only when every REQUIRED name is present; the absent optional names are listed by name on stderr. A missing required name, or one the store lacks, is a refusal: there is no fallback to a file.
+    The values come from the ONE store `chosen_store` names for the profiles that still need one, told on stderr. The rules are `fill`'s, whichever store it is.
     """
     err = sys.stderr if stderr is None else stderr
     environ = dict(os.environ if env is None else env)
-    done = [p for p in environ.get(PROFILES_ENV, "").split(",") if p]
     table = profiles(environ)
+
+    def source(needing: list[str]) -> Source:
+        store, said_by = chosen_store(needing, environ, table)
+        _say_store(store, said_by, err)
+        return _openbao().OpenBaoSource() if store == OPENBAO else BitwardenSource()
+
+    return fill(names, environ, table, source, err)
+
+
+def fill(
+    names: list[str],
+    environ: dict[str, str],
+    table: dict[str, dict],
+    source_for: Callable[[list[str]], Source],
+    err,
+) -> tuple[dict[str, str], list[str]]:
+    """`environ` with the profiles' names bound, and the profiles it now carries: the one set of rules for both stores. `source_for` gets the profiles that need a value, and is not called when none does.
+
+    THE SHELL WINS, as with `env_file_load`: a name already non-empty in the environment is neither fetched nor replaced. When every name is already present no store call is made at all, which is how a CI job that hydrated through `.github/actions/bws-secrets` runs without a token of its own.
+
+    WITH NO TOKEN, it proceeds only when every REQUIRED name is present; the absent optional names are listed by name on stderr. A missing required name, or one the store lacks, is a refusal: there is no fallback to a file or to the other store.
+    """
+    environ = dict(environ)
+    done = [p for p in environ.get(PROFILES_ENV, "").split(",") if p]
     names = list(dict.fromkeys(names))
     # Validates every requested name, inherited ones included: an unknown profile is a typo whether or not a parent claims to have run it. A parked spec in any of them is refused the same way, before any fetch and whether or not the environment already carries the name.
     req_all, opt_all = profile_specs(table, names)
@@ -1230,20 +1405,21 @@ def hydrate(
                 if spec in need and spec[1] not in claimed:
                     claimed.add(spec[1])
                     g.append(spec)
+    missing = {*need_req, *need_opt}
+    needing = [n for n in wanted if missing & {s for half in per_profile[n] for s in half}]
+    if needing:
+        source = source_for(needing)
     for token_file, (g_req, g_opt) in groups.items():
         if not (g_req or g_opt):
             continue
+        token = source.token(token_file, environ)
         if token_file:
-            token = read_profile_token(token_file, environ)
-            if (
-                not token
-                and not g_req
-                and not os.path.exists(profile_token_path(token_file, environ))
-            ):
+            token_at = source.token_path(token_file, environ)
+            if not token and not g_req and not os.path.exists(token_at):
                 print(
                     "rediacc_ci.core.bws_env: the token file %s is missing; %d optional name(s) left unset: %s"
                     % (
-                        profile_token_path(token_file, environ),
+                        token_at,
                         len(g_opt),
                         " ".join(s[1] for s in g_opt),
                     ),
@@ -1254,28 +1430,27 @@ def hydrate(
                 raise RefusalError(
                     [
                         "rediacc_ci.core.bws_env: the token file %s is missing or empty."
-                        % profile_token_path(token_file, environ),
-                        "  Profile(s) %s read their own store with it and never with the shared token. Only the operator creates it (mode 0600); the steps are in private/account/CLAUDE.md, Secret Rotation."
-                        % " ".join(n for n in wanted if table[n].get("token_file") == token_file),
+                        % token_at,
+                        "  Profile(s) %s read their own store with it and never with the shared token. %s"
+                        % (
+                            " ".join(n for n in wanted if table[n].get("token_file") == token_file),
+                            source.token_help(),
+                        ),
                     ]
                 )
-        else:
-            token = read_token(environ)
         if not token:
             if g_req:
-                raise RefusalError(NO_TOKEN)
+                raise RefusalError(source.no_token(environ))
             print(
                 "rediacc_ci.core.bws_env: no token; %d optional name(s) left unset: %s"
                 % (len(g_opt), " ".join(s[1] for s in g_opt)),
                 file=err,
             )
             continue
-        fetch_env = dict(environ, **{ACCESS_ENV: token})
-        bws = binary(fetch_env)
-        if not bws:
-            raise RefusalError(NO_BINARY)
-        rows = listing(bws, fetch_env)
-        absent_req = [n for n, _l in g_req if not pick(rows, n)]
+        held = source.read(
+            token, token_file, [n for n, _l in g_req], [n for n, _l in g_opt], environ
+        )
+        absent_req = [source.label(n, environ) for n, _l in g_req if not held.get(n)]
         if absent_req:
             raise RefusalError(
                 [
@@ -1284,7 +1459,7 @@ def hydrate(
                     *MISSING_TAIL,
                 ]
             )
-        absent_opt = [n for n, _l in g_opt if not pick(rows, n)]
+        absent_opt = [source.label(n, environ) for n, _l in g_opt if not held.get(n)]
         if absent_opt:
             print(
                 "rediacc_ci.core.bws_env: %d optional name(s) absent in the store, left unset: %s"
@@ -1292,7 +1467,7 @@ def hydrate(
                 file=err,
             )
         for name, local in g_req + g_opt:
-            value = pick(rows, name)
+            value = held.get(name)
             if value:
                 resolved[local] = value
     environ.update(resolved)
@@ -1683,16 +1858,12 @@ def _mismatch(names: list[str], behind: list[str]) -> str:
 
 def _openbao_alone(names: list[str]) -> str:
     """Why Bitwarden may not take one of `names` (`bao_env.bitwarden_refusal`), or ""."""
-    # By name at the call: bao_env imports this module.
-    return importlib.import_module("rediacc_ci.core.bao_env").bitwarden_refusal(names)
+    return _openbao().bitwarden_refusal(names)
 
 
 def _second_store(values: dict[str, str]) -> list[str]:
     """Copy what Bitwarden just took to OpenBao; the names OpenBao did not take, each told with its repair. Bitwarden keeps the new value either way."""
-    # By name at the call: bao_env imports this module.
-    bao_env = importlib.import_module("rediacc_ci.core.bao_env")
-
-    return bao_env.second_store(values)
+    return _openbao().second_store(values)
 
 
 def _put_args(argv: list[str]) -> tuple[str, str, str, bool] | str:
@@ -2023,4 +2194,5 @@ def _park_verb(names: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    # Through the importable module: `bao_env` imports that one, and its refusals are no `RefusalError` of a second copy named `__main__`.
+    sys.exit(importlib.import_module("rediacc_ci.core.bws_env").main(sys.argv[1:]))

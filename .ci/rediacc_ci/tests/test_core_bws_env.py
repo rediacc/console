@@ -78,6 +78,7 @@ def fixture(root, listing: str, *, with_bws: bool = True, bws_body: str | None =
     (root / ".ci" / "config").mkdir(parents=True, exist_ok=True)
     (root / "listing.json").write_text(listing, encoding="utf-8")
     (root / ".ci" / "config" / "bws-secret-map.json").write_text(MAP, encoding="utf-8")
+    (root / bws_env.STORE_REL).write_text('{"store": "bitwarden"}', encoding="utf-8")
     if with_bws:
         body = bws_body or (
             "#!/bin/bash\n"
@@ -109,12 +110,17 @@ def env_for(root, with_token: bool = True) -> dict:
     return diff.env_for(**overrides)
 
 
+# The line `load` prints before it reads. The twin knew one store, so no recording has it; `test_core_bao_env.py` pins it.
+STORE_LINE = "rediacc_ci.core.bws_env: secrets come from bitwarden (.ci/config/secret-store.json)\n"
+
+
 def run_port(names: list[str], env: dict, root) -> tuple[int, str, str]:
-    """The port, over one fixture, with the fixture root masked out of both streams."""
+    """The port, over one fixture, with the fixture root masked out of both streams and the store line left out."""
     args = " ".join("'%s'" % n for n in names)
     code, out, err = diff.bash_streams(
         "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env names %s" % args, env=env
     )
+    err = err.replace(STORE_LINE, "")
     return code, frozen.mask_root(out, root), frozen.mask_root(err, root)
 
 
@@ -387,7 +393,9 @@ def test_exec_refuses_an_unknown_profile_and_a_missing_required_name(tmp_path) -
     assert "required name(s) absent or empty in the store: NOPE" in err
     code, _out, err = _exec(env_for(root, with_token=False), "--profile p", "true")
     assert code == 1
-    assert err.splitlines() == bws_env.NO_TOKEN, "no token and a required name unset: refuse"
+    assert err.replace(STORE_LINE, "").splitlines() == bws_env.NO_TOKEN, (
+        "no token and a required name unset: refuse"
+    )
     code, _out, _err = _exec(
         {**env_for(root, with_token=False), "ALPHA_TOKEN": "x"}, "--profile p", "true"
     )
@@ -809,9 +817,10 @@ def test_diagnostics_are_prefixed_with_the_module_name() -> None:
 
 def test_names_specs_expands_a_profile_to_its_required_specs() -> None:
     """`names --profile P` resolves the profile's REQUIRED specs, after any positional SPEC."""
-    specs = bws_env._names_specs(["EXTRA", "--profile", "grafana-smtp"])
+    specs, named = bws_env._names_specs(["EXTRA", "--profile", "grafana-smtp"])
     assert specs == ["EXTRA", "AWS_SES_ACCESS_KEY_ID_EU", "AWS_SES_SMTP_PASSWORD_EU"]
-    assert bws_env._names_specs(["--profile=grafana-smtp"]) == specs[1:]
+    assert named == ["grafana-smtp"]
+    assert bws_env._names_specs(["--profile=grafana-smtp"]) == (specs[1:], named)
 
 
 def test_names_specs_refuses_an_unknown_flag_instead_of_looking_it_up() -> None:

@@ -54,6 +54,9 @@ def fixture(directory, listing: str) -> None:
     )
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     (directory / ".ci" / "config" / "bws-secret-map.json").write_text(MAP, encoding="utf-8")
+    (directory / ".ci" / "config" / "secret-store.json").write_text(
+        '{"store": "bitwarden"}', encoding="utf-8"
+    )
 
 
 def run_load(gate, directory, *names: str, no_token: bool = False) -> str:

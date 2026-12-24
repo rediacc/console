@@ -1548,6 +1548,7 @@
       "REDIACC_NO_DOCKER",
       "REDIACC_NPM_RUNTIME",
       "REDIACC_PID_WAIT_PROCFS",
+      "REDIACC_PROFILE_STORE",
       "REDIACC_PYTEST_REAL_DIST",
       "REDIACC_REVIEW_LAND_TEST_PROCFS",
       "REDIACC_SMOKE_NO_DOCKER",
@@ -2094,7 +2095,6 @@
         "BWS_SERVER_URL",
         "HOME",
         "REDIACC_BAO_SECOND_STORE_OF",
-        "REDIACC_BWS_PROFILES",
         "XDG_CONFIG_HOME"
       ],
       ".ci/rediacc_ci/core/bws_env.py": [
@@ -2108,6 +2108,7 @@
         "HOME",
         "PATH",
         "REDIACC_BWS_PROFILES",
+        "REDIACC_PROFILE_STORE",
         "XDG_CONFIG_HOME"
       ],
       ".ci/rediacc_ci/core/common.py": [

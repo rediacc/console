@@ -19,6 +19,29 @@ Each row is the class, the name, the OpenBao path and the reason (archive and bi
 
 Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`. A moved name moves in the live store too.
 
+## Which store the profiles are read from
+
+`.ci/config/secret-store.json` says it for every profile of `secret-supply.json`: `"store"` is `bitwarden` or `openbao`, and `"exceptions"` gives single profiles the other one, as in `{"rotation": "bitwarden"}`. `bws_env exec`, `names` and `cache-to`, and every tool that hydrates a profile, follow it and print `secrets come from <store> (<what said so>)` on stderr. With no value left to read, nothing is read and nothing is printed.
+
+- **One store per command.** When it fails or lacks a value the command is refused; the other store is never asked. Profiles of two stores in one command are refused as well.
+- **For one command:** `REDIACC_PROFILE_STORE=openbao <command>`. It goes before the exceptions, and the children of that command inherit it. It is never exported in a shell profile.
+- **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token that has expired is renewed with `scripts/dev/bao-rotate.py --kind release` or `--kind admin`, on the host. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
+- **Writes do not follow the setting**; the next section holds for them. `bws_env compare` always reads Bitwarden, and `bao_env exec` always reads OpenBao.
+
+## Policies and login roles on the live server
+
+`.ci/config/bao-policies/` holds what each token may read (`policies/`) and who may log in from CI (`roles/`). Both are rendered from the map.
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies check --as root                # policies and local tokens
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root [--dry-run]    # writes unless --dry-run
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-check --as root           # login roles, every difference by field
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root           # lists what it would write
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root --write   # writes and reads back
+```
+
+The role commands take a role from the commit only: a role changed in the working tree is refused until it is committed. A live role that no file names stays red and is deleted by hand.
+
 ## Two stores until Bitwarden retires
 
 Bitwarden and OpenBao hold the same values. The rotation tool (`./run.sh rotation`), `bws_env store-from-env` and `bws_env put` write each value to Bitwarden first and to OpenBao once Bitwarden has accepted it, and read both back. When OpenBao does not take a value, the new one stays in Bitwarden, the run ends red and prints the repair:
