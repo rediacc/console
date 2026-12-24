@@ -3829,6 +3829,7 @@
         "stateCovered": "مغطى",
         "stateExtra": "يتجاوز خطتك منذ {{since}}",
         "stateRemoved": "أُزيل في {{removed}}، ويمكن أن يعود ابتداءً من {{from}}",
+        "stateRemovedAddable": "أُزيل في {{removed}}، ويمكن إضافته من جديد",
         "stateLapsed": "غير مستخدم منذ {{since}}",
         "list": {
           "descriptionShort": "سرد أجهزة خطتك",

@@ -3829,6 +3829,7 @@
         "stateCovered": "Couverte",
         "stateExtra": "Au-delà de votre forfait depuis le {{since}}",
         "stateRemoved": "Retirée le {{removed}}, retour possible à partir du {{from}}",
+        "stateRemovedAddable": "Retirée le {{removed}}, peut être ajoutée à nouveau",
         "stateLapsed": "Inutilisée depuis le {{since}}",
         "list": {
           "descriptionShort": "Lister les machines de votre forfait",

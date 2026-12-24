@@ -25,7 +25,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
     info: vi.fn(),
-    print: vi.fn(),
+    print: (text: string) => h.reports.push(text),
+    format: (rows: unknown) => JSON.stringify(rows),
     report: (line: string) => h.reports.push(line),
     warn: vi.fn(),
   },
@@ -41,7 +42,7 @@ import {
   planMachine,
   planMachines,
 } from '../../services/account/__tests__/plan-machines-fixture.js';
-import { registerPlanMachinesCommands } from '../plan-machines.js';
+import { registerPlanMachinesCommands, renderPlanMachines } from '../plan-machines.js';
 
 const VIEW = planMachines({
   machines: [
@@ -105,6 +106,29 @@ describe('rdc plan machines', () => {
     h.confirm.mockResolvedValue(true);
     await run('remove', 'web');
     expect(change()).toEqual([WEB, 'remove', {}]);
+  });
+
+  it.each([
+    ['the day before', -86_400_000, true],
+    ['one second before', -1000, true],
+    ['at that moment', 0, false],
+    ['the day after', 86_400_000, false],
+  ])('a removed machine names its return day only until then: %s', async (_name, after, waits) => {
+    const returns = Date.parse('2026-12-27T09:00:00.000Z');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(returns + after);
+    try {
+      const gone = planMachine(OLD, {
+        state: 'removed',
+        removedAt: '2026-12-20T09:00:00.000Z',
+        returnsAt: new Date(returns).toISOString(),
+      });
+      await renderPlanMachines(planMachines({ machines: [gone] }));
+      const text = h.reports.join('\n');
+      expect(/back possible from/.test(text)).toBe(waits);
+      expect(/can be added again/.test(text)).toBe(!waits);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('chooses the extra machine, and takes the choice back', async () => {

@@ -61,6 +61,11 @@ function stateText(machine: PlanMachine, overSince: string | null): string {
     case 'extra':
       return t('commands.plan.machines.stateExtra', { since: machineTime(overSince) });
     case 'removed':
+      if (Date.now() >= Date.parse(machine.returnsAt ?? '')) {
+        return t('commands.plan.machines.stateRemovedAddable', {
+          removed: machineTime(machine.removedAt),
+        });
+      }
       return t('commands.plan.machines.stateRemoved', {
         removed: machineTime(machine.removedAt),
         from: machineTime(machine.returnsAt),

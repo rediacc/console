@@ -3829,6 +3829,7 @@
         "stateCovered": "포함됨",
         "stateExtra": "{{since}}부터 요금제 초과",
         "stateRemoved": "{{removed}}에 제거됨, {{from}}부터 복귀 가능",
+        "stateRemovedAddable": "{{removed}}에 제거됨, 다시 추가 가능",
         "stateLapsed": "{{since}}부터 사용 안 함",
         "list": {
           "descriptionShort": "요금제의 머신 목록 보기",

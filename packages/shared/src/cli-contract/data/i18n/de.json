@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "Nicht in Gebrauch seit {{since}}",
   "commands.plan.machines.stateNew": "Neu bis {{until}}",
   "commands.plan.machines.stateRemoved": "Entfernt am {{removed}}, Rückkehr möglich ab {{from}}",
+  "commands.plan.machines.stateRemovedAddable": "Entfernt am {{removed}}, kann wieder hinzugefügt werden",
   "commands.plan.machines.undo.description": "Macht die Entfernung einer Maschine rückgängig. Das geht nur kurze Zeit nach der Entfernung; die Liste zeigt, bis wann.",
   "commands.plan.machines.undo.descriptionShort": "Entfernung einer Maschine rückgängig machen",
   "commands.plan.names.business": "Business",

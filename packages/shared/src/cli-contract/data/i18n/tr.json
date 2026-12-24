@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "{{since}} tarihinden beri kullanılmıyor",
   "commands.plan.machines.stateNew": "{{until}} tarihine kadar yeni",
   "commands.plan.machines.stateRemoved": "{{removed}} tarihinde kaldırıldı, {{from}} tarihinden itibaren dönebilir",
+  "commands.plan.machines.stateRemovedAddable": "{{removed}} tarihinde kaldırıldı, yeniden eklenebilir",
   "commands.plan.machines.undo.description": "Bir makinenin kaldırılmasını geri alır. Bu yalnızca kaldırmadan sonra kısa bir süre mümkündür; liste ne zamana kadar olduğunu gösterir.",
   "commands.plan.machines.undo.descriptionShort": "Bir makinenin kaldırılmasını geri al",
   "commands.plan.names.business": "Business",

@@ -3829,6 +3829,7 @@
         "stateCovered": "已覆盖",
         "stateExtra": "自 {{since}} 起超出套餐",
         "stateRemoved": "已于 {{removed}} 移除，可从 {{from}} 起恢复",
+        "stateRemovedAddable": "已于 {{removed}} 移除，可重新添加",
         "stateLapsed": "自 {{since}} 起未使用",
         "list": {
           "descriptionShort": "列出套餐中的机器",

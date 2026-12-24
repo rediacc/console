@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "غير مستخدم منذ {{since}}",
   "commands.plan.machines.stateNew": "جديد حتى {{until}}",
   "commands.plan.machines.stateRemoved": "أُزيل في {{removed}}، ويمكن أن يعود ابتداءً من {{from}}",
+  "commands.plan.machines.stateRemovedAddable": "أُزيل في {{removed}}، ويمكن إضافته من جديد",
   "commands.plan.machines.undo.description": "يتراجع عن إزالة جهاز. هذا ممكن لفترة قصيرة فقط بعد الإزالة، وتعرض القائمة حتى متى.",
   "commands.plan.machines.undo.descriptionShort": "التراجع عن إزالة جهاز",
   "commands.plan.names.business": "Business",

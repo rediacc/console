@@ -3829,6 +3829,7 @@
         "stateCovered": "Coperta",
         "stateExtra": "Oltre il suo piano dal {{since}}",
         "stateRemoved": "Rimossa il {{removed}}, può tornare dal {{from}}",
+        "stateRemovedAddable": "Rimossa il {{removed}}, può essere aggiunta di nuovo",
         "stateLapsed": "Non in uso dal {{since}}",
         "list": {
           "descriptionShort": "Elencare le macchine del piano",

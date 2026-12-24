@@ -3829,6 +3829,7 @@
         "stateCovered": "Покрыта тарифом",
         "stateExtra": "Сверх тарифа с {{since}}",
         "stateRemoved": "Удалена {{removed}}, вернуть можно с {{from}}",
+        "stateRemovedAddable": "Удалена {{removed}}, можно добавить снова",
         "stateLapsed": "Не используется с {{since}}",
         "list": {
           "descriptionShort": "Список машин вашего тарифа",

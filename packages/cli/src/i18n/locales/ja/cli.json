@@ -3829,6 +3829,7 @@
         "stateCovered": "対象",
         "stateExtra": "{{since}} からプラン超過",
         "stateRemoved": "{{removed}} に削除、{{from}} から復帰可能",
+        "stateRemovedAddable": "{{removed}} に削除、再び追加可能",
         "stateLapsed": "{{since}} から未使用",
         "list": {
           "descriptionShort": "プランのマシンを一覧表示する",

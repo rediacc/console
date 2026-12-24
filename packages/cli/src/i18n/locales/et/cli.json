@@ -3829,6 +3829,7 @@
         "stateCovered": "Kaetud",
         "stateExtra": "Üle paketi alates {{since}}",
         "stateRemoved": "Eemaldatud {{removed}}, tagasi võimalik alates {{from}}",
+        "stateRemovedAddable": "Eemaldatud {{removed}}, saab uuesti lisada",
         "stateLapsed": "Pole kasutuses alates {{since}}",
         "list": {
           "descriptionShort": "Teie paketi masinate loend",

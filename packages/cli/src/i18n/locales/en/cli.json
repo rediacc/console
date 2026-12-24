@@ -3877,6 +3877,7 @@
         "stateCovered": "Covered",
         "stateExtra": "Over your plan since {{since}}",
         "stateRemoved": "Removed on {{removed}}, back possible from {{from}}",
+        "stateRemovedAddable": "Removed on {{removed}}, can be added again",
         "stateLapsed": "Not in use since {{since}}",
         "list": {
           "descriptionShort": "List the machines of your plan",

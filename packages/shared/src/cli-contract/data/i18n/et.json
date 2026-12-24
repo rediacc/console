@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "Pole kasutuses alates {{since}}",
   "commands.plan.machines.stateNew": "Uus kuni {{until}}",
   "commands.plan.machines.stateRemoved": "Eemaldatud {{removed}}, tagasi võimalik alates {{from}}",
+  "commands.plan.machines.stateRemovedAddable": "Eemaldatud {{removed}}, saab uuesti lisada",
   "commands.plan.machines.undo.description": "Võtab masina eemaldamise tagasi. See on võimalik ainult lühikest aega pärast eemaldamist; loend näitab, mis ajani.",
   "commands.plan.machines.undo.descriptionShort": "Masina eemaldamise tagasivõtmine",
   "commands.plan.names.business": "Business",

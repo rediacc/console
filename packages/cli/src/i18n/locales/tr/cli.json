@@ -3829,6 +3829,7 @@
         "stateCovered": "Kapsamda",
         "stateExtra": "{{since}} tarihinden beri planınızın üzerinde",
         "stateRemoved": "{{removed}} tarihinde kaldırıldı, {{from}} tarihinden itibaren dönebilir",
+        "stateRemovedAddable": "{{removed}} tarihinde kaldırıldı, yeniden eklenebilir",
         "stateLapsed": "{{since}} tarihinden beri kullanılmıyor",
         "list": {
           "descriptionShort": "Planınızdaki makineleri listele",

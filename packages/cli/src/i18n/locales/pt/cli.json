@@ -3829,6 +3829,7 @@
         "stateCovered": "Coberta",
         "stateExtra": "Acima do seu plano desde {{since}}",
         "stateRemoved": "Removida em {{removed}}, pode voltar a partir de {{from}}",
+        "stateRemovedAddable": "Removida em {{removed}}, pode ser adicionada novamente",
         "stateLapsed": "Sem uso desde {{since}}",
         "list": {
           "descriptionShort": "Listar as máquinas do seu plano",

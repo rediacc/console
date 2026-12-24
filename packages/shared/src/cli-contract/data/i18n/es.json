@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "Sin uso desde {{since}}",
   "commands.plan.machines.stateNew": "Nueva hasta {{until}}",
   "commands.plan.machines.stateRemoved": "Quitada el {{removed}}, puede volver a partir de {{from}}",
+  "commands.plan.machines.stateRemovedAddable": "Quitada el {{removed}}, se puede volver a añadir",
   "commands.plan.machines.undo.description": "Deshace la retirada de una máquina. Solo es posible durante un breve tiempo después de quitarla; la lista muestra hasta cuándo.",
   "commands.plan.machines.undo.descriptionShort": "Deshacer la retirada de una máquina",
   "commands.plan.names.business": "Business",

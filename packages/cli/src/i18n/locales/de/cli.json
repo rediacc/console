@@ -3829,6 +3829,7 @@
         "stateCovered": "Abgedeckt",
         "stateExtra": "Über Ihrem Tarif seit {{since}}",
         "stateRemoved": "Entfernt am {{removed}}, Rückkehr möglich ab {{from}}",
+        "stateRemovedAddable": "Entfernt am {{removed}}, kann wieder hinzugefügt werden",
         "stateLapsed": "Nicht in Gebrauch seit {{since}}",
         "list": {
           "descriptionShort": "Maschinen Ihres Tarifs auflisten",

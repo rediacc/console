@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "Не используется с {{since}}",
   "commands.plan.machines.stateNew": "Новая до {{until}}",
   "commands.plan.machines.stateRemoved": "Удалена {{removed}}, вернуть можно с {{from}}",
+  "commands.plan.machines.stateRemovedAddable": "Удалена {{removed}}, можно добавить снова",
   "commands.plan.machines.undo.description": "Отменяет удаление машины. Это возможно только короткое время после удаления; список показывает, до какого момента.",
   "commands.plan.machines.undo.descriptionShort": "Отменить удаление машины",
   "commands.plan.names.business": "Business",

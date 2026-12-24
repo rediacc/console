@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "{{since}} から未使用",
   "commands.plan.machines.stateNew": "{{until}} まで新規",
   "commands.plan.machines.stateRemoved": "{{removed}} に削除、{{from}} から復帰可能",
+  "commands.plan.machines.stateRemovedAddable": "{{removed}} に削除、再び追加可能",
   "commands.plan.machines.undo.description": "マシンの削除を取り消します。取り消せるのは削除後の短い間だけで、期限は一覧に表示されます。",
   "commands.plan.machines.undo.descriptionShort": "マシンの削除を取り消す",
   "commands.plan.names.business": "Business",

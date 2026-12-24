@@ -1485,6 +1485,7 @@
   "commands.plan.machines.stateLapsed": "自 {{since}} 起未使用",
   "commands.plan.machines.stateNew": "{{until}} 之前为新机器",
   "commands.plan.machines.stateRemoved": "已于 {{removed}} 移除，可从 {{from}} 起恢复",
+  "commands.plan.machines.stateRemovedAddable": "已于 {{removed}} 移除，可重新添加",
   "commands.plan.machines.undo.description": "撤销机器的移除。只能在移除后的短时间内进行；列表会显示截止时间。",
   "commands.plan.machines.undo.descriptionShort": "撤销机器的移除",
   "commands.plan.names.business": "Business",
