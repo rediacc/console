@@ -35,7 +35,8 @@ import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
 import { cleanClusterMachines, leftoverError } from './cluster-cleanup.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
-import { installK8s, scaleK8sPool } from './cluster-kube.js';
+import { installK8s, leavingMachines, scaleK8sPool } from './cluster-kube.js';
+import { refuseHeldDatastores } from './cluster-membership.js';
 import { kvmVmUser, provisionKvmCluster, teardownKvmCluster } from './kvm-provisioner.js';
 
 const TOFU_CLUSTER_DIR = join(getConfigDir(), 'tofu', 'clusters');
@@ -488,6 +489,9 @@ export async function scaleCluster(
   if (targetCount > currentCount) {
     await growPool(clusterName, cluster, pool, targetCount, currentCount);
   }
+  // Before the first machine: a removed member leaves the config, and with it the record of where its datastore is mounted.
+  const leaving = await leavingMachines(clusterName, pool.name, targetCount, currentCount);
+  for (const { name } of leaving.members) await refuseHeldDatastores(name);
   const removed = await scaleK8sPool(clusterName, pool, targetCount, currentCount, options.debug);
 
   // Persist the new pool count.

@@ -86,7 +86,8 @@
         "nextClean": "Remove the cluster files from {{machine}}.",
         "nextForce": "If {{machine}} is gone for good, drop its membership without cleaning it.",
         "letGo": "{{machine}} was not cleaned ({{reason}}). Its membership in cluster \"{{cluster}}\" is dropped, and any cluster files and keys on it remain.",
-        "nodeGone": "Cluster \"{{cluster}}\" has no node at {{ip}}, so only the uninstall on {{machine}} is left."
+        "nodeGone": "Cluster \"{{cluster}}\" has no node at {{ip}}, so only the uninstall on {{machine}} is left.",
+        "notMember": "Skipped {{machine}}: this config does not hold it as a member of cluster \"{{cluster}}\". Its node may still be in the cluster. To check, run \"rdc cluster kubeconfig {{cluster}}\" and then \"kubectl get nodes -o wide\"; to remove a node that is left, run \"kubectl delete node <node>\"."
       },
       "kubeconfig": {
         "descriptionShort": "Fetch and cache a cluster kubeconfig",

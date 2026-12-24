@@ -605,6 +605,7 @@
         "nextForce": "Si {{machine}} a définitivement disparu, retirer son appartenance au cluster sans la nettoyer.",
         "nodeGone": "Le cluster \"{{cluster}}\" n'a aucun nœud à l'adresse {{ip}} ; il ne reste que la désinstallation sur {{machine}}.",
         "notCleaned": "{{machine}} contient encore des fichiers et des clés du cluster \"{{cluster}}\".",
+        "notMember": "{{machine}} a été ignorée : cette configuration ne la compte pas parmi les membres du cluster \"{{cluster}}\". Son nœud est peut-être encore dans le cluster. Pour vérifier, exécutez \"rdc cluster kubeconfig {{cluster}}\" puis \"kubectl get nodes -o wide\" ; pour supprimer un nœud restant, exécutez \"kubectl delete node <node>\".",
         "scaledWithLeftovers": "Le pool \"{{pool}}\" du cluster \"{{cluster}}\" compte maintenant {{count}} nœud(s), mais ces machines retirées contiennent encore des fichiers et des clés du cluster : {{machines}}.",
         "stillRunning": "la désinstallation y est encore en cours (tâche {{job}})"
       },

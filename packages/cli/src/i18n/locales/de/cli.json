@@ -605,6 +605,7 @@
         "nextForce": "Falls {{machine}} endgültig weg ist: die Mitgliedschaft ohne Bereinigung aufheben.",
         "nodeGone": "Der Cluster \"{{cluster}}\" hat keinen Knoten unter {{ip}}, daher fehlt nur noch die Deinstallation auf {{machine}}.",
         "notCleaned": "Auf {{machine}} liegen noch Dateien und Schlüssel des Clusters \"{{cluster}}\".",
+        "notMember": "{{machine}} wurde übersprungen: Diese Konfiguration führt die Maschine nicht als Mitglied des Clusters \"{{cluster}}\". Ihr Knoten ist möglicherweise noch im Cluster. Zum Prüfen \"rdc cluster kubeconfig {{cluster}}\" und danach \"kubectl get nodes -o wide\" ausführen; einen übrig gebliebenen Knoten entfernt \"kubectl delete node <node>\".",
         "scaledWithLeftovers": "Der Pool \"{{pool}}\" des Clusters \"{{cluster}}\" hat jetzt {{count}} Knoten, aber auf diesen entfernten Maschinen liegen noch Dateien und Schlüssel des Clusters: {{machines}}.",
         "stillRunning": "die Deinstallation läuft dort noch (Job {{job}})"
       },

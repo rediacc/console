@@ -17,6 +17,7 @@
 
 import { DEFAULTS } from '@rediacc/shared/config';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import { t } from '../../i18n/index.js';
 import type { ClusterConfig, ClusterPool } from '../../types/index.js';
 import { getCluster } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
@@ -397,7 +398,7 @@ export async function installK8s(
 /**
  * Scale a k8s pool: add agents (join) or remove agents from the control plane (which drains them). Returns the removed
  * members; the caller uninstalls them (cluster-cleanup.ts) once the new pool count is recorded. A machine of the pool's
- * range that is no longer a member of this cluster is left alone.
+ * range that is no member of this cluster is named and left alone.
  * Ceph pool scaling is reported as a follow-up (cephadm orch host add/OSD).
  */
 export async function scaleK8sPool(
@@ -445,17 +446,43 @@ export async function scaleK8sPool(
     return [];
   }
 
-  const machines = new Map((await configService.listMachines()).map((m) => [m.name, m.config]));
+  const { members, others } = await leavingMachines(
+    clusterName,
+    pool.name,
+    targetCount,
+    currentCount
+  );
+  for (const machine of others) {
+    outputService.warn(t('commands.cluster.cleanup.notMember', { cluster: clusterName, machine }));
+  }
   const removed: string[] = [];
-  for (let i = currentCount; i > targetCount; i--) {
-    const name = `${clusterName}-${pool.name}-${i}`;
-    const machine = machines.get(name);
-    // No record, or a record of another cluster: no member of this one.
-    if (machine?.cluster?.cluster !== clusterName) continue;
-    await removeAgentNode(clusterName, machine.ip, control.name, debug);
+  for (const { name, ip } of members) {
+    await removeAgentNode(clusterName, ip, control.name, debug);
     removed.push(name);
   }
   return removed;
+}
+
+/**
+ * The machines a scale-down takes out of a pool, highest number first. `others` are the names in that range the config does
+ * not hold as members of this cluster: no record, or one that names another cluster or none.
+ */
+export async function leavingMachines(
+  clusterName: string,
+  poolName: string,
+  targetCount: number,
+  currentCount: number
+): Promise<{ members: { name: string; ip: string }[]; others: string[] }> {
+  const machines = new Map((await configService.listMachines()).map((m) => [m.name, m.config]));
+  const members: { name: string; ip: string }[] = [];
+  const others: string[] = [];
+  for (let i = currentCount; i > targetCount; i--) {
+    const name = `${clusterName}-${poolName}-${i}`;
+    const machine = machines.get(name);
+    if (machine?.cluster?.cluster === clusterName) members.push({ name, ip: machine.ip });
+    else others.push(name);
+  }
+  return { members, others };
 }
 
 /**

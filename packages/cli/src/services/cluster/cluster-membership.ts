@@ -20,7 +20,7 @@ import { getCluster } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
-import { evictLeftover, isLeftover, recordedCluster, saysNoSuchNode } from './cluster-cleanup.js';
+import { evictLeftover, isLeftover, isNodeGone, recordedCluster } from './cluster-cleanup.js';
 import { runClusterPhase } from './cluster-job.js';
 import { allocateAgentNetworkId } from './cluster-kube.js';
 
@@ -158,8 +158,8 @@ async function attachedDatastoresOn(machineName: string): Promise<string[]> {
     .map(([name]) => name);
 }
 
-/** The single-mounter refusal of `cluster evict`; `force` turns it into a warning. */
-async function refuseHeldDatastores(machineName: string, force?: boolean): Promise<void> {
+/** The single-mounter refusal of `cluster evict`, and of a scale-down before it removes the machine; `force` turns it into a warning. */
+export async function refuseHeldDatastores(machineName: string, force?: boolean): Promise<void> {
   const held = await attachedDatastoresOn(machineName);
   if (held.length > 0) {
     // Single-mounter safety (spec 03 §5.5): refuse a node that still mounts a named datastore, unless --force, the honest path for a DEAD node whose datastore must be recovered/fenced separately (it will not detach cleanly).
@@ -211,7 +211,7 @@ export async function evictCluster(
   try {
     await runEviction(clusterName, machineName, machine.ip, control.name, startTime, options);
   } catch (error) {
-    if (!saysNoSuchNode(error, machine.ip)) throw error;
+    if (!isNodeGone(error)) throw error;
     outputService.warn(
       t('commands.cluster.cleanup.nodeGone', {
         cluster: clusterName,
@@ -262,14 +262,14 @@ async function runEviction(
   }
 }
 
-/** The uninstall failure of an eviction that waits for its second phase, by machine; a machine without an entry has no waiting command. */
-const uninstallFailures = new Map<string, CliExitError | undefined>();
+/** The second-phase failure of an eviction that waits for its second phase, by machine; a machine without an entry has no waiting command. */
+const uninstallFailures = new Map<string, Error | undefined>();
 
 /**
  * The second phase of `cluster evict`, once the control plane dropped the Node (★ #20): that is only HALF an eviction, since
- * the machine still runs its own k3s agent and would try to rejoin on reboot. The step never throws: a failed step stays on
- * its ticket and would run again later, on a machine that may have joined a cluster again by then. The waiting command throws
- * the failure instead; with none waiting (`rdc job wait`, the finished-while-away notice) it is a warning with the command.
+ * the machine still runs its own k3s agent and would try to rejoin on reboot. The step throws nothing, whatever failed (the
+ * uninstall, a config write): a failed step stays on its ticket and would run again later, on a machine that may have joined
+ * a cluster again by then. The waiting command throws the failure instead; with none waiting (`rdc job wait`, the finished-while-away notice) it is a warning with the command.
  */
 bindStepHandler('evictClusterTail', async ({ params }) => {
   const machineName = String(params.member);
@@ -281,12 +281,13 @@ bindStepHandler('evictClusterTail', async ({ params }) => {
       startedAt: String(params.startedAt),
     });
   } catch (error) {
-    if (!(error instanceof CliExitError)) throw error;
+    const failure = error instanceof Error ? error : new Error(String(error));
     if (uninstallFailures.has(machineName)) {
-      uninstallFailures.set(machineName, error);
+      uninstallFailures.set(machineName, failure);
       return;
     }
-    const commands = error.next?.options?.map((o) => `${o.description} ${o.run}`) ?? [];
-    outputService.warn([error.message, ...(error.details ?? []), ...commands].join('\n'));
+    const { details = [], next } = failure instanceof CliExitError ? failure : {};
+    const commands = next?.options?.map((o) => `${o.description} ${o.run}`) ?? [];
+    outputService.warn([failure.message, ...details, ...commands].join('\n'));
   }
 });

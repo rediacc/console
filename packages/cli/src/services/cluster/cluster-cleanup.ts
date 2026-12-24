@@ -20,6 +20,7 @@ import { outputService } from '../core/output.js';
 import { JobDispatchedError } from '../jobs/command-job.js';
 import { type PlannedStep, planStep } from '../jobs/steps.js';
 import {
+  ClusterPhaseFailedError,
   type ClusterPhaseOptions,
   ClusterPhasePendingError,
   type ClusterPhaseResult,
@@ -147,15 +148,16 @@ export function leftoverError(message: string, leftovers: LeftoverMachine[]): Cl
   });
 }
 
-/**
- * Whether a failed `kube_node_remove` says that no node has this address, as after an eviction whose uninstall failed.
- * renet answers in the operator's language; every one of its texts keeps the word InternalIP followed by the address.
- */
-export function saysNoSuchNode(error: unknown, ip: string): boolean {
-  const [, rest] = messageOf(error).split('InternalIP', 2);
-  if (rest === undefined) return false;
-  const at = rest.indexOf(ip);
-  return at >= 0 && !/^[.:]?[0-9a-f]/i.test(rest.slice(at + ip.length));
+/** renet's exit code for "the control plane answered, and no node has this address" (kubeNodeNotFoundExit, cmd/renet/kube_node.go). */
+const KUBE_NODE_NOT_FOUND_EXIT_CODE = 21;
+
+/** Whether a failed node removal means the node is already gone, as after an eviction whose uninstall failed. A failed lookup, drain or delete has another code. */
+export function isNodeGone(error: unknown): boolean {
+  return (
+    error instanceof ClusterPhaseFailedError &&
+    error.functionName === 'kube_node_remove' &&
+    error.exitCode === KUBE_NODE_NOT_FOUND_EXIT_CODE
+  );
 }
 
 /** The cluster's record, or undefined when the config no longer holds it. */

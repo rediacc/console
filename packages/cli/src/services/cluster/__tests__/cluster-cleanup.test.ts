@@ -48,11 +48,14 @@ let refused: Set<string>;
 /** Machines whose uninstall outlives the attach window. */
 let running: Set<string>;
 /** What `kube_node_remove` fails with; undefined lets it pass. */
-let removalError: string | undefined;
+let removalError: { exitCode: number; error: string } | undefined;
+/** What the step runner reports for a step that threw, and so stays on its ticket. */
+let stepFailures: string[];
 /** `state.datastores`: which machine mounts which named datastore. */
 let datastores: Record<string, { attachedTo?: string }>;
 let restoreJobDeps: () => void;
 
+const warnings = () => vi.mocked(outputService.warn).mock.calls.map(([line]) => String(line));
 const uninstalls = () => calls.filter((c) => c.fn === 'kube_uninstall');
 const caught = (run: Promise<void>) =>
   run.then(
@@ -66,6 +69,7 @@ beforeEach(() => {
   refused = new Set();
   running = new Set();
   removalError = undefined;
+  stepFailures = [];
   datastores = {};
   clusters = {
     prod: {
@@ -126,25 +130,28 @@ beforeEach(() => {
     events.push('teardown');
     return Promise.resolve();
   });
-  restoreJobDeps = installJobDeps((o) => {
-    const mount = (o.params as { mount_path?: string }).mount_path;
-    calls.push({ fn: o.functionName, machine: o.machineName, mount });
-    events.push(`${o.functionName} ${o.machineName}`);
-    if (running.has(o.machineName)) {
-      return Promise.resolve({ success: true, state: 'running', jobId: 'job-7' } as never);
-    }
-    if (o.functionName === 'kube_node_remove' && removalError) {
-      return Promise.resolve({ success: false, exitCode: 1, error: removalError } as never);
-    }
-    const fails =
-      o.functionName === 'kube_uninstall' &&
-      (refused.has(o.machineName) || refused.has(`${o.machineName} ${mount}`));
-    return Promise.resolve(
-      (fails
-        ? { success: false, exitCode: 1, error: 'no route to host' }
-        : { success: true }) as never
-    );
-  });
+  restoreJobDeps = installJobDeps(
+    (o) => {
+      const mount = (o.params as { mount_path?: string }).mount_path;
+      calls.push({ fn: o.functionName, machine: o.machineName, mount });
+      events.push(`${o.functionName} ${o.machineName}`);
+      if (running.has(o.machineName)) {
+        return Promise.resolve({ success: true, state: 'running', jobId: 'job-7' } as never);
+      }
+      if (o.functionName === 'kube_node_remove' && removalError) {
+        return Promise.resolve({ success: false, ...removalError } as never);
+      }
+      const fails =
+        o.functionName === 'kube_uninstall' &&
+        (refused.has(o.machineName) || refused.has(`${o.machineName} ${mount}`));
+      return Promise.resolve(
+        (fails
+          ? { success: false, exitCode: 1, error: 'no route to host' }
+          : { success: true }) as never
+      );
+    },
+    (line) => stepFailures.push(line)
+  );
 });
 
 afterEach(() => {
@@ -341,6 +348,8 @@ describe('cluster scale down cleans the machines that leave', () => {
       expect(uninstalls().map((c) => c.machine)).toEqual(others);
       expect(calls.filter((c) => c.fn === 'kube_node_remove')).toHaveLength(2);
       expect(clusters.prod.pools[1].count).toBe(0);
+      expect(warnings()).toContainEqual(expect.stringContaining(missing));
+      expect(warnings().join()).toContain('kubectl delete node');
     }
   );
 
@@ -349,7 +358,23 @@ describe('cluster scale down cleans the machines that leave', () => {
     await shrink(2);
     expect(calls).toEqual([]);
     expect(machines['prod-w-3'].cluster?.cluster).toBe('other');
+    expect(warnings()).toEqual([expect.stringContaining('prod-w-3')]);
     expect(clusters.prod.pools[1].count).toBe(2);
+  });
+
+  it('a member that still mounts a datastore stops the scale-down before any machine is touched', async () => {
+    datastores = { 'ds-alpha': { attachedTo: 'prod-w-2' } };
+    await expect(shrink(1)).rejects.toThrow(/"prod-w-2" still mounts datastore\(s\) ds-alpha/);
+    expect(calls).toEqual([]);
+    expect(clusters.prod.pools[1].count).toBe(3);
+    expect(Object.keys(machines)).toContain('prod-w-3');
+  });
+
+  it('control: a datastore on a member that stays does not stop it', async () => {
+    datastores = { 'ds-alpha': { attachedTo: 'prod-w-1' } };
+    await shrink(1);
+    expect(uninstalls()).toHaveLength(2);
+    expect(warnings()).toEqual([]);
   });
 
   it('control: machines that stay in the pool, and machines joined by hand, are not touched', async () => {
@@ -394,7 +419,7 @@ describe('cluster evict whose uninstall fails', () => {
     // The control plane dropped the node the first time, so renet finds none at this address now.
     refused.clear();
     calls = [];
-    removalError = 'renet exited with code 1: no cluster node has InternalIP 10.0.1.1';
+    removalError = { exitCode: 21, error: 'no cluster node has InternalIP 10.0.1.1' };
     await evictCluster('own1', {});
     expect(calls.map((c) => [c.fn, c.machine])).toEqual([
       ['kube_node_remove', 'prod-cp-1'],
@@ -412,23 +437,24 @@ describe('cluster evict whose uninstall fails', () => {
   });
 
   it.each([
-    'renet exited with code 1: Kein Clusterknoten hat die InternalIP 10.0.1.1',
-    'renet exited with code 1: InternalIP 10.0.1.1을(를) 가진 클러스터 노드가 없습니다',
-    'renet exited with code 1: لا توجد عقدة في العنقود لها InternalIP بالقيمة 10.0.1.1',
-  ])('reads "no such node" in the language renet answers in: %s', async (message) => {
-    removalError = message;
-    await evictCluster('own1', {});
-    expect(uninstalls()).toHaveLength(1);
-  });
+    'kubectl drain w1: no cluster node has InternalIP 10.0.1.1',
+    'kubectl delete node w1: InternalIP 10.0.1.1: connection refused',
+  ])(
+    'a failure that only names the address stops before the machine is touched: %s',
+    async (error) => {
+      removalError = { exitCode: 1, error };
+      await expect(evictCluster('own1', {})).rejects.toThrow(/kube_node_remove/);
+      expect(uninstalls()).toEqual([]);
+      expect(machines.own1.cluster).toEqual({ cluster: 'prod', pool: 'w' });
+    }
+  );
 
-  it.each([
-    'renet exited with code 1: list nodes: connection refused',
-    'renet exited with code 1: no cluster node has InternalIP 10.0.1.10',
-  ])('control: any other failure of the node removal uninstalls nothing: %s', async (message) => {
-    removalError = message;
-    await expect(evictCluster('own1', {})).rejects.toThrow(/kube_node_remove/);
-    expect(uninstalls()).toEqual([]);
-    expect(machines.own1.cluster).toEqual({ cluster: 'prod', pool: 'w' });
+  it('a failing config write is the error of the command, and no step stays on the ticket to run again', async () => {
+    refused.add('own1');
+    vi.mocked(configService.updateMachine).mockRejectedValue(new Error('config is locked'));
+    const error = await caught(evictCluster('own1', { force: true }));
+    expect(error?.message).toContain('config is locked');
+    expect(stepFailures).toEqual([]);
   });
 });
 
