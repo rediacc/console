@@ -6158,7 +6158,7 @@
   {
     "id": "search-27528",
     "content": "全局选项",
-    "body": "每个命令都支持以下全局标志： | 标志 | 描述 | |------|-------------| | --output | Output format (table|json|yaml|csv). Override default with REDIACC_DEFAULT_OUTPUT. | | --config | Use specific config for this command | | --lang | Language override ({{languages}}) | | --force | Skip confirmation prompts | --- <a id=\"cli-local-group-config\"></a>",
+    "body": "每个命令都支持以下全局标志： | 标志 | 描述 | |------|-------------| | --output | Output format (table|json|yaml|csv). Override default with REDIACC_DEFAULT_OUTPUT. | | --config | Use specific config for this command | | --lang | Language of the texts that ask for consent, such as the Terms of Service (en, de, tr and so on); all other output is English | | --force | Skip confirmation prompts | --- <a id=\"cli-local-group-config\"></a>",
     "excerpt": "每个命令都支持以下全局标志： | 标志 | 描述 | |------|-------------| | --output | Output format (table|json|yaml|csv). Override default with REDIACC_DEFAULT_OUTPUT. | |...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
@@ -6530,8 +6530,8 @@
   {
     "id": "search-27559",
     "content": "3.1 list",
-    "body": "List machines rdc machine list [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --search <text> | Search in {{field}} | 否 | - | | --sort <field> | Sort by field | 否 | - | | --desc | Sort in descending order | 否 | - | <a id=\"cli-local-machine-list-card\"></a> 此命令回答的问题 list machines what machines exist show the servers which machines are configured list hosts 适用于 list machines what machines exist <a id=\"cli-local-machine-health\"></a>",
-    "excerpt": "List machines rdc machine list [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --search <text> | Search in {{field}} |...",
+    "body": "List machines rdc machine list [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --search <text> | Search in name | 否 | - | | --sort <field> | Sort by field | 否 | - | | --desc | Sort in descending order | 否 | - | <a id=\"cli-local-machine-list-card\"></a> 此命令回答的问题 list machines what machines exist show the servers which machines are configured list hosts 适用于 list machines what machines exist <a id=\"cli-local-machine-health\"></a>",
+    "excerpt": "List machines rdc machine list [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --search <text> | Search in name | 否 | -...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "31-list",
@@ -8474,7 +8474,7 @@
   {
     "id": "search-27721",
     "content": "19.6 cert",
-    "body": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate request. <a id=\"cli-local-server-cert-apply\"></a> #### apply Move a free-tier server to a delegation certificate from the logged-in account, or from --cert rdc server cert apply <domain> [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --cert <file> | Delegation certificate file for an offline install; it must name the key generated on the machine | 否 | - | | -m, --machine <name> | Machine the server runs on, when this device holds no install record for the domain | 否 | - | | --repo <name> | Repository the server runs in (default: elite) | 否 | - | <a id=\"cli-local-server-cert-mint\"></a> #### mint Mint a licence certificate for an offline box's request (run online, logged in) rdc server cert mint [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --request <file> | The delegation request file the offline install wrote | 是 | - | | --out <file> | File to write the certificate to | 是 | - | | --force | Replace the file or directory when it already exists | 否 | - | --- <a id=\"cli-local-group-update\"></a>",
+    "body": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate request. <a id=\"cli-local-server-cert-apply\"></a> #### apply Move a free-tier server to a delegation certificate from the logged-in account, or from --cert rdc server cert apply <domain> [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --cert <file> | Delegation certificate file for an offline install; it must name the key generated on the machine | 否 | - | | -m, --machine <name> | Machine the server runs on, when this device holds no install record for the domain | 否 | - | | --repo <name> | Repository the server runs in (default: elite) | 否 | - | <a id=\"cli-local-server-cert-mint\"></a> #### mint Mint a license certificate for an offline box's request (run online, logged in) rdc server cert mint [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --request <file> | The delegation request file the offline install wrote | 是 | - | | --out <file> | File to write the certificate to | 是 | - | | --force | Replace the file or directory when it already exists | 否 | - | --- <a id=\"cli-local-group-update\"></a>",
     "excerpt": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate requ...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
@@ -8558,8 +8558,8 @@
   {
     "id": "search-27728",
     "content": "22.1 terms",
-    "body": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses. rdc legal terms [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --json | Print machine-readable JSON | 否 | - | <a id=\"cli-local-legal-terms-card\"></a> 此命令回答的问题 show the terms which terms were accepted what is the terms version show legal documents terms of service acceptance 适用于 show the terms which terms were accepted <a id=\"cli-local-legal-credits\"></a>",
-    "excerpt": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive...",
+    "body": "Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses. rdc legal terms [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --json | Print machine-readable JSON | 否 | - | <a id=\"cli-local-legal-terms-card\"></a> 此命令回答的问题 show the terms which terms were accepted what is the terms version show legal documents terms of service acceptance 适用于 show the terms which terms were accepted <a id=\"cli-local-legal-credits\"></a>",
+    "excerpt": "Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its chec...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "221-terms",
