@@ -5232,6 +5232,9 @@ export const GATES: readonly GateSpec[] = [
     ],
     lists: [
       '',
+      // Only a cold vitest cache, the state of a CI checkout, looks for .ci/config/package.json; a warm trace drops these two, and the plan records then lose a reader (2026-12-03, 2026-12-24).
+      '.ci',
+      '.ci/config',
       'packages',
       'packages/cli/src/adapters',
       'packages/cli/src/services/ai',
