@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import type { TLSSocket } from 'node:tls';
 import { type AccountFetchError, accountServerFetch } from '../account/account-client.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
-import { getEffectiveConfigName } from '../config/config-name.js';
+import { childRdcGlobals } from '../core/child-rdc.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { certToBase64, parseSignedCert } from './cert.js';
@@ -32,12 +32,12 @@ function rdcBinary(): { command: string; prefix: string[] } {
   return { command: process.execPath, prefix: [process.argv[1]] };
 }
 
-/** A child `rdc` under this run's config: stdout captured, stderr (its progress) passed through. */
+/** A child `rdc` under this run's config and consent language: stdout captured, stderr (its progress) passed through. */
 const STDERR_KEEP = 8192;
 
 function runRdc(argv: string[]): Promise<ProcResult> {
   const bin = rdcBinary();
-  const args = [...bin.prefix, '--config', getEffectiveConfigName(), ...argv];
+  const args = [...bin.prefix, ...childRdcGlobals(), ...argv];
   return new Promise((resolve) => {
     const child = spawn(bin.command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';

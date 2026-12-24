@@ -100,3 +100,10 @@ it('a command dispatched for one executor request leaves the process language al
   expect(consentLanguage()).toBe('fr');
   expect(process.env.RDC_CONSENT_LANG).toBe('fr');
 });
+
+it('a request that names no language speaks the one its serving rdc was started with', async () => {
+  vi.stubEnv('LANG', 'es_ES.UTF-8');
+  await languageOf(['--lang', 'de']);
+  const context: CommandRequestContext = { output: createOutputState(), stdout: [], stderr: [] };
+  expect(await runInRequestContext(context, () => languageOf([]))).toBe('de');
+});

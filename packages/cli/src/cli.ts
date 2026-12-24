@@ -155,8 +155,9 @@ function commandInputs(command: Command): CommandInputs {
   return { args: command.args, options: command.opts(), globals };
 }
 
-// The executor daemon runs for the client that spawned it, so it takes the language that client chose from the terminal of the person; its own system language says nothing. Any other command chooses anew, an inherited hand-over included.
+// The executor daemon runs for the client that spawned it, so it takes the language that client chose from the terminal of the person; its own system language says nothing. Any other command chooses anew, an inherited hand-over included. An executor request without `--lang` sets nothing, so it speaks the language its serving rdc was started with.
 async function applyConsentLanguage(commandPath: string, flag: string | undefined): Promise<void> {
+  if (currentRequestContext() && !flag) return;
   const handedOver =
     commandPath === EXECUTOR_DAEMON_COMMAND ? handedOverConsentLanguage() : undefined;
   setConsentLanguage(

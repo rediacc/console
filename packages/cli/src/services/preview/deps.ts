@@ -13,8 +13,8 @@ import { askConfirm } from '../../utils/prompt.js';
 import { VERSION } from '../../version.js';
 import { fetchServerInfo } from '../account/account-client.js';
 import { readAccountPointer } from '../account/account-pointer.js';
-import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
+import { childRdcGlobals } from '../core/child-rdc.js';
 import { outputService } from '../core/output.js';
 import { writeStderr } from '../core/request-context.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
@@ -119,8 +119,7 @@ function licenceDeps(restoredCli: string, names: Map<string, string>): LicenceDe
     relicense: async (machine, guid) => {
       const repo = names.get(guid) ?? guid;
       const result = await runCli(restoredCli, [
-        '--config',
-        getEffectiveConfigName(),
+        ...childRdcGlobals(),
         'plan',
         'refresh',
         '--repo',
@@ -170,7 +169,7 @@ async function switchBackServer(
   if (outcome === 'switched') return { status: 'switched' };
   const reprovision = await runCli(
     previewKeptBinaryPath(),
-    ['--config', getEffectiveConfigName(), 'machine', 'setup', machine, '--yes'],
+    [...childRdcGlobals(), 'machine', 'setup', machine, '--yes'],
     { REDIACC_ALLOW_DOWNGRADE: '1' }
   );
   if (reprovision.code === 0) return { status: 'switched' };

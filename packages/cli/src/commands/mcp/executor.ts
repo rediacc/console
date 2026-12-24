@@ -18,6 +18,7 @@ import { BackgroundEnvelopeSchema } from '@rediacc/shared/cli-contract/wire';
 import { DECISION_CODES, type DecisionCode } from '@rediacc/shared/policy';
 import { t } from '../../i18n/index.js';
 import { buildEnvelope } from '../../services/ai/guards/envelope.js';
+import { consentLanguage } from '../../services/core/context-language.js';
 import { JOB_CLIENT_ENV } from '../../services/jobs/attach.js';
 import { CONFIRM_GRAND_FLAG } from '../../utils/command-policy.js';
 import { hasAttachWindow } from './tool-factory.js';
@@ -219,6 +220,8 @@ export async function executeRdcCommand(
   if (options.configName) {
     args.push('--config', options.configName);
   }
+  // The refusals a child gives, the Terms one above all, are in the language this server was started with.
+  args.push('--lang', consentLanguage());
   args.push(...argv, '--output', 'json', '--yes', '--quiet');
   if (options.background) args.push('--background');
   if (options.confirm !== undefined) args.push(CONFIRM_GRAND_FLAG, options.confirm);

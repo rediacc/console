@@ -108,7 +108,7 @@ function termsRefusalMessage(): string {
   return noticeFor('cli-flag-unattended');
 }
 
-/** The language a stored acceptance was given in. A record that names none the notices are written in sends the language of today. */
+/** The language a stored acceptance was given in. A record that names none the notices are written in sends the language of today. An rdc older than the field drops it when it writes the same config, so a config shared with one can reach that case again. */
 function languageRead(stored: Pick<StoredTermsAcceptance, 'language'>): ConsentLanguage {
   const { language } = stored;
   return language !== undefined && Object.hasOwn(CONSENT_NOTICES, language)

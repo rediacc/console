@@ -7,7 +7,7 @@
  */
 import { spawn } from 'node:child_process';
 import { stripVTControlCharacters } from 'node:util';
-import { getEffectiveConfigName } from '../config/config-name.js';
+import { childRdcGlobals } from '../core/child-rdc.js';
 import { writeStderr } from '../core/request-context.js';
 
 /** One step's outcome; `detail` carries the child's last error line, at most 500 characters. */
@@ -47,12 +47,12 @@ export function failureDetail(stderr: string, code: number): string {
 }
 
 /**
- * Run `rdc <argv>` under this run's config. The child's stdout and stderr both reach this
+ * Run `rdc <argv>` under this run's config and consent language. The child's stdout and stderr both reach this
  * process's stderr as progress, so the parent's stdout stays one document in `--output json`.
  */
 function runRdc(argv: string[]): Promise<StepRun> {
   const bin = rdcBinary();
-  const args = [...bin.prefix, '--config', getEffectiveConfigName(), ...argv];
+  const args = [...bin.prefix, ...childRdcGlobals(), ...argv];
   return new Promise((resolve) => {
     const child = spawn(bin.command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let stderr = '';
