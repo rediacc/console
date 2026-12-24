@@ -5146,8 +5146,11 @@ export const GATES: readonly GateSpec[] = [
       'tsconfig.json',
       'workers/**',
     ],
+    // `.ci` and `.ci/config` appear only in a trace on a COLD vitest cache, the state a CI checkout starts in (Node looks for a package.json beside ops-health.json). A trace on a warm cache drops them: keep them, or check:ci-pytest goes red over the readers of the plan records, as on 2026-12-24.
     lists: [
       '',
+      '.ci',
+      '.ci/config',
       'packages',
       'packages/cli/src/adapters',
       'packages/cli/src/services/ai',
