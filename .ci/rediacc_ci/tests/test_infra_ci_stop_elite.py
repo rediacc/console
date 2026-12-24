@@ -283,7 +283,7 @@ def test_the_shim_is_one_effective_line_naming_the_port() -> None:
         if line.strip() and not line.strip().startswith("#") and line.strip() != "set -euo pipefail"
     ]
     assert len(lines) == 1, lines
-    assert lines[0].endswith('exec python3 -m %s "$@"' % SHIM_MODULE), lines[0]
+    assert lines[0].endswith('exec python3 -P -m %s "$@"' % SHIM_MODULE), lines[0]
     assert os.access(TWIN, os.X_OK), "the breakpoint scripts test -x on this path"
 
 

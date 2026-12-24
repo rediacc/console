@@ -910,7 +910,7 @@ SHIMMED_TWINS = frozenset(
 )
 SHIM_LINE_RE = re.compile(
     r'^PYTHONPATH="\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)/\.\./\.\.\$\{PYTHONPATH:\+:\$PYTHONPATH\}" '
-    r'exec python3 -m (?P<module>rediacc_ci(?:\.\w+)+) "\$@"$'
+    r'exec python3 (?:-P )?-m (?P<module>rediacc_ci(?:\.\w+)+) "\$@"$'
 )
 MAIN_GUARD_RE = re.compile(r"""^if\s+__name__\s*==\s*['"]__main__['"]\s*:""", re.MULTILINE)
 

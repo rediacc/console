@@ -260,7 +260,7 @@ def _effective_lines(path: pathlib.Path) -> list[str]:
 def test_the_shim_is_one_effective_line_naming_the_port() -> None:
     lines = _effective_lines(TWIN)
     assert len(lines) == 1, lines
-    assert lines[0].endswith('exec python3 -m %s "$@"' % SHIM_MODULE), lines[0]
+    assert lines[0].endswith('exec python3 -P -m %s "$@"' % SHIM_MODULE), lines[0]
     assert os.access(TWIN, os.X_OK), "the breakpoint scripts test -x on this path"
 
 
@@ -269,11 +269,12 @@ def test_the_shim_names_an_importable_module() -> None:
 
 
 @pytest.mark.usefixtures("shim_only")
-def test_the_shim_run_from_elsewhere_with_no_token_is_refused_by_the_port() -> None:
-    """Run from /tmp with no GITHUB_TOKEN: the shim finds the package through its own location, and the port's refusal is what comes back."""
+def test_the_shim_run_from_elsewhere_with_no_token_is_refused_by_the_port(tmp_path) -> None:
+    """Run from another folder with no GITHUB_TOKEN: the shim finds the package through its own location, a `glob.py` that lies there is not loaded for the library's (`-P`), and the port's refusal is what comes back."""
+    (tmp_path / "glob.py").write_text("raise SystemExit(9)\n", encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_TOKEN", "PYTHONPATH")}
     proc = subprocess.run(
-        [str(TWIN)], capture_output=True, env=env, check=False, cwd="/tmp", timeout=60
+        [str(TWIN)], capture_output=True, env=env, check=False, cwd=tmp_path, timeout=60
     )
     assert proc.returncode == 1, (proc.returncode, proc.stderr)
     assert proc.stderr == "✗ GITHUB_TOKEN environment variable is required\n".encode(), proc.stderr
