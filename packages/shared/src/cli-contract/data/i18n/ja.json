@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "各マシンに再び接続できるようになったら、そのマシンのコマンドを実行してください。",
   "commands.cluster.cleanup.nextClean": "{{machine}} からクラスターのファイルを削除する。",
   "commands.cluster.cleanup.nextForce": "{{machine}} が二度と復帰しない場合は、クリーンアップせずにメンバーシップを解除する。",
+  "commands.cluster.cleanup.nodeGone": "クラスター \"{{cluster}}\" に {{ip}} のノードはないため、残りは {{machine}} でのアンインストールだけです。",
   "commands.cluster.cleanup.notCleaned": "{{machine}} にクラスター \"{{cluster}}\" のファイルと鍵が残っています。",
   "commands.cluster.cleanup.scaledWithLeftovers": "クラスター \"{{cluster}}\" のプール \"{{pool}}\" は {{count}} ノードになりましたが、取り外した次のマシンにはクラスターのファイルと鍵が残っています: {{machines}}。",
   "commands.cluster.cleanup.stillRunning": "アンインストールがまだ実行中です (ジョブ {{job}})",

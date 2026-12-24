@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "Выполните команду для каждой машины, когда она снова станет доступна.",
   "commands.cluster.cleanup.nextClean": "Удалить файлы кластера с машины {{machine}}.",
   "commands.cluster.cleanup.nextForce": "Если машина {{machine}} потеряна навсегда, снять её членство в кластере без очистки.",
+  "commands.cluster.cleanup.nodeGone": "В кластере \"{{cluster}}\" нет узла с адресом {{ip}}, поэтому осталось только удаление на машине {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "На машине {{machine}} ещё остались файлы и ключи кластера \"{{cluster}}\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "В пуле \"{{pool}}\" кластера \"{{cluster}}\" теперь узлов: {{count}}, но на этих выведенных машинах ещё остались файлы и ключи кластера: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "удаление там ещё выполняется (задание {{job}})",

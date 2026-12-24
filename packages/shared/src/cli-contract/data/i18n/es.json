@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "Ejecute el comando para cada máquina cuando vuelva a estar accesible.",
   "commands.cluster.cleanup.nextClean": "Eliminar los archivos del clúster de {{machine}}.",
   "commands.cluster.cleanup.nextForce": "Si {{machine}} ya no va a volver, retirar su pertenencia al clúster sin limpiarla.",
+  "commands.cluster.cleanup.nodeGone": "El clúster \"{{cluster}}\" no tiene ningún nodo en {{ip}}, así que solo falta la desinstalación en {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "{{machine}} aún conserva archivos y claves del clúster \"{{cluster}}\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "El pool \"{{pool}}\" del clúster \"{{cluster}}\" tiene ahora {{count}} nodo(s), pero estas máquinas retiradas aún conservan archivos y claves del clúster: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "la desinstalación sigue en curso allí (trabajo {{job}})",

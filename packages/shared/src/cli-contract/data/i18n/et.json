@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "Käivita käsk iga masina jaoks, kui see on taas kättesaadav.",
   "commands.cluster.cleanup.nextClean": "Eemalda klastri failid masinast {{machine}}.",
   "commands.cluster.cleanup.nextForce": "Kui masin {{machine}} on jäädavalt kadunud, eemalda selle klastriliikmesus ilma puhastamata.",
+  "commands.cluster.cleanup.nodeGone": "Klastris \"{{cluster}}\" ei ole aadressil {{ip}} ühtegi sõlme, seega jääb üle vaid eemaldamine masinas {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "Masinas {{machine}} on endiselt klastri \"{{cluster}}\" faile ja võtmeid.",
   "commands.cluster.cleanup.scaledWithLeftovers": "Klastri \"{{cluster}}\" sõlmepesas \"{{pool}}\" on nüüd {{count}} sõlm(e), kuid nendes eemaldatud masinates on endiselt klastri faile ja võtmeid: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "eemaldamine seal alles käib (töö {{job}})",

@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "Her makineye yeniden erişilebildiğinde o makinenin komutunu çalıştırın.",
   "commands.cluster.cleanup.nextClean": "Küme dosyalarını {{machine}} makinesinden sil.",
   "commands.cluster.cleanup.nextForce": "{{machine}} bir daha geri gelmeyecekse, temizlemeden küme üyeliğini kaldır.",
+  "commands.cluster.cleanup.nodeGone": "\"{{cluster}}\" kümesinde {{ip}} adresinde bir düğüm yok; geriye yalnızca {{machine}} makinesindeki kaldırma işlemi kaldı.",
   "commands.cluster.cleanup.notCleaned": "{{machine}} makinesinde \"{{cluster}}\" kümesinin dosyaları ve anahtarları hâlâ duruyor.",
   "commands.cluster.cleanup.scaledWithLeftovers": "\"{{cluster}}\" kümesinin \"{{pool}}\" havuzunda artık {{count}} düğüm var, ancak çıkarılan şu makinelerde küme dosyaları ve anahtarları hâlâ duruyor: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "kaldırma işlemi orada hâlâ sürüyor (iş {{job}})",

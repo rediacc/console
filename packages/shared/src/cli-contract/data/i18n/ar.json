@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "شغّل الأمر لكل جهاز بمجرد أن يصبح الوصول إليه ممكنًا من جديد.",
   "commands.cluster.cleanup.nextClean": "إزالة ملفات العنقود من {{machine}}.",
   "commands.cluster.cleanup.nextForce": "إذا فُقد {{machine}} نهائيًا، فألغِ عضويته في العنقود دون تنظيفه.",
+  "commands.cluster.cleanup.nodeGone": "لا توجد في العنقود \"{{cluster}}\" عقدة بالعنوان {{ip}}، لذا لم يتبقَّ سوى إزالة التثبيت على {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "لا تزال ملفات العنقود \"{{cluster}}\" ومفاتيحه موجودة على {{machine}}.",
   "commands.cluster.cleanup.scaledWithLeftovers": "أصبح عدد العقد في التجمع \"{{pool}}\" من العنقود \"{{cluster}}\" هو {{count}}، لكن ملفات العنقود ومفاتيحه لا تزال موجودة على هذه الأجهزة المُزالة: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "لا تزال إزالة التثبيت جارية هناك (المهمة {{job}})",

@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "Run the command for each machine once it is reachable again.",
   "commands.cluster.cleanup.nextClean": "Remove the cluster files from {{machine}}.",
   "commands.cluster.cleanup.nextForce": "If {{machine}} is gone for good, drop its membership without cleaning it.",
+  "commands.cluster.cleanup.nodeGone": "Cluster \"{{cluster}}\" has no node at {{ip}}, so only the uninstall on {{machine}} is left.",
   "commands.cluster.cleanup.notCleaned": "{{machine}} still holds files and keys of cluster \"{{cluster}}\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "Pool \"{{pool}}\" of cluster \"{{cluster}}\" now has {{count}} node(s), but these removed machines still hold cluster files and keys: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "the uninstall is still running there (job {{job}})",

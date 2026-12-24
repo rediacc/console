@@ -530,6 +530,7 @@
   "commands.cluster.cleanup.next": "Führen Sie den Befehl für jede Maschine aus, sobald sie wieder erreichbar ist.",
   "commands.cluster.cleanup.nextClean": "Die Cluster-Dateien von {{machine}} entfernen.",
   "commands.cluster.cleanup.nextForce": "Falls {{machine}} endgültig weg ist: die Mitgliedschaft ohne Bereinigung aufheben.",
+  "commands.cluster.cleanup.nodeGone": "Der Cluster \"{{cluster}}\" hat keinen Knoten unter {{ip}}, daher fehlt nur noch die Deinstallation auf {{machine}}.",
   "commands.cluster.cleanup.notCleaned": "Auf {{machine}} liegen noch Dateien und Schlüssel des Clusters \"{{cluster}}\".",
   "commands.cluster.cleanup.scaledWithLeftovers": "Der Pool \"{{pool}}\" des Clusters \"{{cluster}}\" hat jetzt {{count}} Knoten, aber auf diesen entfernten Maschinen liegen noch Dateien und Schlüssel des Clusters: {{machines}}.",
   "commands.cluster.cleanup.stillRunning": "die Deinstallation läuft dort noch (Job {{job}})",
