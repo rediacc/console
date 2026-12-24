@@ -87,18 +87,84 @@ export interface TermsState {
   readonly latest: LegalDocumentVersion;
 }
 
-/** The Terms of Service at an instant. */
+/** The notice Terms and Privacy Policy promise before a material change takes effect. */
+export const LEGAL_NOTICE_DAYS = 30;
+const HOUR_MS = 3_600_000;
+
+/**
+ * The first day a change can apply to a user whose mail goes out at `sentAt`: the first UTC midnight after
+ * LEGAL_NOTICE_DAYS full days. The extra hour covers the time the mail takes, so the day named in it is never early.
+ */
+export function noticeAppliesFrom(sentAt: Date): string {
+  const day = utcDate(new Date(sentAt.getTime() + (LEGAL_NOTICE_DAYS * 24 + 1) * HOUR_MS));
+  return utcDate(new Date(Date.parse(`${day}T00:00:00Z`) + 24 * HOUR_MS));
+}
+
+/** A notice mail that went out: the version it announced and the day it named. */
+export interface LegalNoticeSent {
+  readonly version: string;
+  readonly appliesFrom: string;
+}
+
+/** What one account knows of a document; an account server counts the notice period for each account. */
+export interface LegalReader {
+  /** The version the account accepted, or the day the account was created: it came under everything up to here. */
+  readonly known: string;
+  readonly notices: readonly LegalNoticeSent[];
+}
+
+/** The later of two UTC days, YYYY-MM-DD. */
+export function laterDay(a: string, b: string): string {
+  return a.localeCompare(b, 'en') > 0 ? a : b;
+}
+
+/**
+ * The versions that have a day for `reader`, each with that day as `effective`. A material version later than what the
+ * reader knows applies on its published date or on the day the mail named, whichever is later, and has no day while no
+ * mail went out. A correction never applies before the change whose text it corrects.
+ */
+function datedFor(
+  reader: LegalReader,
+  versions: readonly LegalDocumentVersion[]
+): LegalDocumentVersion[] {
+  const out: LegalDocumentVersion[] = [];
+  let changeDay: string | undefined = '';
+  for (const v of versions) {
+    if (v.material && v.version > reader.known) {
+      changeDay = reader.notices.find((n) => n.version === v.version)?.appliesFrom;
+    } else if (v.material) {
+      changeDay = v.effective;
+    }
+    if (changeDay !== undefined) out.push({ ...v, effective: laterDay(v.effective, changeDay) });
+  }
+  return out;
+}
+
+/**
+ * A document's versions at an instant (the Terms by default). Without a `reader` the published dates decide: that is
+ * the answer for the public, for an anonymous machine and for a new account. With one, `effective` is the day that
+ * applies to that account, and a version nobody mailed the account about is neither current nor upcoming.
+ */
 export function termsAt(
   now: Date,
-  versions: readonly LegalDocumentVersion[] = documentVersions('terms-of-service')
+  versions: readonly LegalDocumentVersion[] = documentVersions('terms-of-service'),
+  reader?: LegalReader
 ): TermsState {
   const today = utcDate(now);
-  const inForce = versions.filter((v) => v.effective <= today);
-  const current = inForce.length > 0 ? inForce[inForce.length - 1] : versions[0];
-  const ahead = versions.filter((v) => v.material && v.effective > today);
-  const upcoming = ahead.length > 0 ? ahead[ahead.length - 1] : undefined;
+  const dated = reader ? datedFor(reader, versions) : versions;
+  const current = dated.filter((v) => v.effective <= today).at(-1) ?? versions[0];
+  const upcoming = dated
+    .filter((v) => v.material && v.effective > today && v.version > current.version)
+    .at(-1);
   const latest = versions[versions.length - 1];
   return upcoming ? { current, upcoming, latest } : { current, latest };
+}
+
+/** The newest material version after the first one: what existing accounts are mailed about, in force or not. */
+export function announcedVersion(
+  versions: readonly LegalDocumentVersion[]
+): LegalDocumentVersion | undefined {
+  return versions.slice(1).findLast((v) => v.material);
 }
 
 /**

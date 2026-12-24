@@ -85,6 +85,17 @@ afterAll(() => {
   expect(process.exit).toBe(realExit);
 });
 
+/** The standing the account server answers for one account. */
+const STANDING = {
+  current: {
+    version: '2026-11-11',
+    sha256: 'c',
+    url: 'https://x.test/c.txt',
+    effective: '2026-11-11',
+  },
+  upcoming: null,
+};
+
 describe('rdc legal terms --json', () => {
   it('terms.version equals the manifest and accepted comes from state when anonymous', async () => {
     m.getCurrent.mockResolvedValue({
@@ -117,6 +128,7 @@ describe('rdc legal terms --json', () => {
   it('logged in reads the acceptance from the account server', async () => {
     m.tokenState.mockReturnValue({ kind: 'ready', token: {}, serverUrl: 'x' });
     m.fetch.mockResolvedValue({
+      ...STANDING,
       accepted: {
         version: '2026-03-15',
         acceptedAt: '2026-11-11T09:00:00Z',
@@ -130,6 +142,28 @@ describe('rdc legal terms --json', () => {
       method: 'web-checkbox',
       source: 'account',
     });
+  });
+
+  it('logged in shows the version and the day that apply to this account, not the published dates', async () => {
+    m.tokenState.mockReturnValue({ kind: 'ready', token: {}, serverUrl: 'x' });
+    m.fetch.mockResolvedValue({
+      ...STANDING,
+      upcoming: {
+        version: '2099-01-01',
+        sha256: 'u',
+        url: 'https://x.test/u.txt',
+        effective: '2099-02-20',
+      },
+      accepted: null,
+    });
+    const info = await collectLegalInfo(new Date('2099-06-01T00:00:00Z'));
+    expect(info.terms).toEqual({
+      version: '2026-11-11',
+      sha256: 'c',
+      effective: '2026-11-11',
+      archiveUrl: 'https://x.test/c.txt',
+    });
+    expect(info.upcoming).toEqual({ version: '2099-01-01', effective: '2099-02-20' });
   });
 
   it('a server that cannot answer leaves the acceptance unknown, flagged unreachable', async () => {
@@ -177,7 +211,7 @@ describe('rdc legal terms --json', () => {
 
   it('a reachable server with no acceptance on record is plainly not accepted', async () => {
     m.tokenState.mockReturnValue({ kind: 'ready', token: {}, serverUrl: 'x' });
-    m.fetch.mockResolvedValue({ accepted: null });
+    m.fetch.mockResolvedValue({ ...STANDING, accepted: null });
     const info = await collectLegalInfo();
     expect(info.acceptedUnreachable).toBe(false);
     const out = renderLegal(info);

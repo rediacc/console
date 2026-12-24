@@ -3,6 +3,7 @@ import {
   LEGAL_ENTITY,
   LEGAL_URLS,
   type LegalDocumentId,
+  type LegalDocumentVersion,
   termsAt,
 } from '@rediacc/shared/legal';
 import type { Command } from 'commander';
@@ -46,7 +47,18 @@ export interface LegalInfo {
   thirdPartyNotices: string;
 }
 
+interface TermsRef {
+  version: string;
+  sha256: string;
+  /** The archive URL of the version. */
+  url: string;
+  effective: string;
+}
+
 interface TermsStatusResponse {
+  /** What applies to this account: the server counts the notice period from the mail it sent. */
+  current: TermsRef;
+  upcoming: TermsRef | null;
   accepted?: { version?: string; acceptedAt?: string; method?: string } | null;
 }
 
@@ -55,31 +67,62 @@ function answeredWithStatus(error: unknown): boolean {
   return typeof (error as { status?: unknown } | null)?.status === 'number';
 }
 
-/** The acceptance the account server holds, or null when it holds none. */
-async function accountAcceptance(): Promise<AcceptedTerms | null> {
-  const { accepted } = await accountServerFetch<TermsStatusResponse>(TERMS_STATUS_PATH);
-  if (!accepted?.version) return null;
+/** The Terms as they stand for this config, and the acceptance on record. */
+interface TermsStanding {
+  current: TermsRef;
+  upcoming?: TermsRef;
+  accepted: AcceptedTerms | null;
+  unreachable: boolean;
+}
+
+/** The published dates, from the manifest bundled with the CLI: the answer without an account. */
+function publishedTerms(now: Date): Pick<TermsStanding, 'current' | 'upcoming'> {
+  const ref = (v: LegalDocumentVersion): TermsRef => ({
+    version: v.version,
+    sha256: v.sha256,
+    url: v.archiveUrl,
+    effective: v.effective,
+  });
+  const { current, upcoming } = termsAt(now);
+  return { current: ref(current), ...(upcoming ? { upcoming: ref(upcoming) } : {}) };
+}
+
+/** The account server's answer: which version applies to this account from which day, and what it accepted. */
+async function accountTerms(): Promise<TermsStanding> {
+  const { accepted, current, upcoming } =
+    await accountServerFetch<TermsStatusResponse>(TERMS_STATUS_PATH);
   return {
-    version: accepted.version,
-    acceptedAt: accepted.acceptedAt ?? null,
-    method: accepted.method ?? null,
-    source: 'account',
+    current,
+    ...(upcoming ? { upcoming } : {}),
+    accepted: accepted?.version
+      ? {
+          version: accepted.version,
+          acceptedAt: accepted.acceptedAt ?? null,
+          method: accepted.method ?? null,
+          source: 'account',
+        }
+      : null,
+    unreachable: false,
   };
 }
 
-/** The acceptance on record: the account server's answer when logged in, this config's state when anonymous. A server that cannot answer leaves it unknown, flagged `unreachable`. */
-async function acceptedTerms(): Promise<{ accepted: AcceptedTerms | null; unreachable: boolean }> {
+/**
+ * The account server's answer when logged in, the published dates with this config's own acceptance when anonymous. A
+ * server that cannot answer leaves the acceptance unknown, flagged `unreachable`, beside the published dates.
+ */
+async function termsStanding(now: Date): Promise<TermsStanding> {
   if (getSubscriptionTokenState().kind === 'ready') {
     try {
-      return { accepted: await accountAcceptance(), unreachable: false };
+      return await accountTerms();
     } catch (error) {
       // A server that ANSWERED with an error status (401, 500) is not unreachable: surface its refusal instead of labelling it a network failure.
       if (answeredWithStatus(error)) throw error;
-      return { accepted: null, unreachable: true };
+      return { ...publishedTerms(now), accepted: null, unreachable: true };
     }
   }
   const stored = (await configService.getCurrent())?.state?.terms;
   return {
+    ...publishedTerms(now),
     accepted: stored
       ? {
           version: stored.version,
@@ -94,8 +137,7 @@ async function acceptedTerms(): Promise<{ accepted: AcceptedTerms | null; unreac
 
 export async function collectLegalInfo(now = new Date()): Promise<LegalInfo> {
   const lang = consentLanguage();
-  const state = termsAt(now);
-  const { accepted, unreachable } = await acceptedTerms();
+  const { current, upcoming, accepted, unreachable } = await termsStanding(now);
   const documents = Object.values(LEGAL_DOCUMENTS)
     .filter((doc) => doc !== undefined)
     .map((doc) => ({
@@ -106,14 +148,12 @@ export async function collectLegalInfo(now = new Date()): Promise<LegalInfo> {
   return {
     documents,
     terms: {
-      version: state.current.version,
-      sha256: state.current.sha256,
-      effective: state.current.effective,
-      archiveUrl: state.current.archiveUrl,
+      version: current.version,
+      sha256: current.sha256,
+      effective: current.effective,
+      archiveUrl: current.url,
     },
-    ...(state.upcoming
-      ? { upcoming: { version: state.upcoming.version, effective: state.upcoming.effective } }
-      : {}),
+    ...(upcoming ? { upcoming: { version: upcoming.version, effective: upcoming.effective } } : {}),
     accepted,
     acceptedUnreachable: unreachable,
     entity: {

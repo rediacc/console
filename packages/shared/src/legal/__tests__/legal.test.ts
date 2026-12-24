@@ -14,6 +14,7 @@ import { normalizeDigits, numberValues } from '../../subscription/prose-numbers.
 import { RULE_NUMBER_WORDS } from '../../subscription/rule-number-words.js';
 import {
   ACCEPTANCE_METHODS,
+  announcedVersion,
   CONSENT_MARKUP,
   CONSENT_NOTICES,
   CONSENT_VARIANTS,
@@ -24,6 +25,7 @@ import {
   LEGAL_ENTITY,
   LEGAL_URLS,
   type LegalDocumentVersion,
+  noticeAppliesFrom,
   noticeSha256,
   privacyVersionAt,
   satisfies,
@@ -91,6 +93,79 @@ describe('termsAt', () => {
     expect(versions[0].archiveUrl).toBe(`${LEGAL_URLS.archiveBase}terms-of-service-2026-03-15.txt`);
     const state = termsAt(new Date());
     expect(state.latest).toBe(versions[versions.length - 1]);
+  });
+});
+
+describe('termsAt for one account', () => {
+  const at = (day: string, known: string, ...notices: [string, string][]) => {
+    const { current, upcoming } = termsAt(new Date(`${day}T12:00:00Z`), VERSIONS, {
+      known,
+      notices: notices.map(([version, appliesFrom]) => ({ version, appliesFrom })),
+    });
+    return [current.version, upcoming?.version, upcoming?.effective];
+  };
+
+  it('a change nobody mailed the account about is neither current nor upcoming, whatever the date', () => {
+    expect(at('2026-06-15', '2026-04-01')).toEqual(['2026-04-01', undefined, undefined]);
+    // The correction of 2026-06-10 carries the unannounced text, so it waits as well.
+    expect(at('2030-01-01', '2026-04-01')).toEqual(['2026-04-01', undefined, undefined]);
+  });
+
+  it('a mail later than the published date moves the day, for the change and for its correction', () => {
+    const late: [string, string] = ['2026-06-01', '2026-08-20'];
+    expect(at('2026-08-19', '2026-04-01', late)).toEqual([
+      '2026-04-01',
+      '2026-06-01',
+      '2026-08-20',
+    ]);
+    expect(at('2026-08-20', '2026-04-01', late)).toEqual(['2026-06-10', undefined, undefined]);
+  });
+
+  it('an early mail never moves the published date forward', () => {
+    const early: [string, string] = ['2026-06-01', '2026-06-20'];
+    expect(at('2026-06-30', '2026-04-01', early)).toEqual([
+      '2026-04-01',
+      '2026-06-01',
+      '2026-07-01',
+    ]);
+    expect(at('2026-07-01', '2026-04-01', early)).toEqual(['2026-06-10', undefined, undefined]);
+  });
+
+  it('an account that already knows the version follows the published date without a mail', () => {
+    expect(at('2026-07-01', '2026-06-05')).toEqual(['2026-06-10', undefined, undefined]);
+  });
+
+  it('a later change that applies first replaces an earlier one still ahead', () => {
+    const more = [...VERSIONS, v('2026-06-20', '2026-07-20', true)];
+    const state = termsAt(new Date('2026-08-01T00:00:00Z'), more, {
+      known: '2026-04-01',
+      notices: [
+        { version: '2026-06-01', appliesFrom: '2026-09-01' },
+        { version: '2026-06-20', appliesFrom: '2026-07-21' },
+      ],
+    });
+    expect(state.current.version).toBe('2026-06-20');
+    expect(state.upcoming).toBeUndefined();
+  });
+});
+
+describe('noticeAppliesFrom', () => {
+  it('is the first UTC midnight that leaves thirty full days after the mail', () => {
+    expect(noticeAppliesFrom(new Date('2027-01-20T10:00:00Z'))).toBe('2027-02-20');
+    for (const sent of ['2027-01-20T00:00:00Z', '2027-01-20T22:59:00Z', '2027-01-20T23:59:59Z']) {
+      const days =
+        (Date.parse(`${noticeAppliesFrom(new Date(sent))}T00:00:00Z`) - Date.parse(sent)) /
+        86_400_000;
+      expect(days, sent).toBeGreaterThan(30);
+      expect(days, sent).toBeLessThan(31.1);
+    }
+  });
+});
+
+describe('announcedVersion', () => {
+  it('is the newest material version, never the first one, which changed nothing', () => {
+    expect(announcedVersion(VERSIONS)?.version).toBe('2026-06-01');
+    expect(announcedVersion(VERSIONS.slice(0, 2))).toBeUndefined();
   });
 });
 
