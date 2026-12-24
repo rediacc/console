@@ -16,7 +16,7 @@ import subprocess
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.core import devbox
+from rediacc_ci.core import bao_env, devbox
 
 HOOK = paths.from_root(".devcontainer", "devbox-bws.sh")
 DEST = "/etc/profile.d/zz-devbox-bws.sh"
@@ -140,6 +140,22 @@ def test_the_default_token_path_is_the_read_only_home_bind() -> None:
     # rdc CLI's state stays writable while the root credential does not.
     assert ".config/rediacc/bws-release-token:ro" in lines
     assert lines.index(".config/rediacc:") < lines.index(".config/rediacc/bws-release-token:ro")
+
+
+@pytest.mark.parametrize("kind", ["release", "admin"])
+def test_the_openbao_tokens_a_profile_reads_with_are_bound_read_only_once_they_exist(
+    tmp_path, kind: str
+) -> None:
+    relative = ".config/rediacc/" + bao_env.TOKEN_FILES[kind]
+    assert devbox.HOME_BINDS.index(".config/rediacc:") < devbox.HOME_BINDS.index(relative + ":ro")
+    box, out = _box({"PATH": "/usr/bin:/bin", "HOME": str(tmp_path)})
+    source, dest = str(tmp_path / relative), devbox.DEVBOX_CONTAINER_HOME + "/" + relative
+    assert box.invoke("_devbox_bind_if_present", [source, dest, "ro"]) == 0
+    assert out.getvalue() == b""
+    (tmp_path / relative).parent.mkdir(parents=True)
+    (tmp_path / relative).write_text("x\n", encoding="utf-8")
+    assert box.invoke("_devbox_bind_if_present", [source, dest, "ro"]) == 0
+    assert out.getvalue().decode().split() == ["-v", "%s:%s:ro" % (source, dest)]
 
 
 def script_binds() -> list[tuple[str, ...]]:

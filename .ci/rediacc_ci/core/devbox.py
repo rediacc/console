@@ -219,7 +219,7 @@ SCRIPT_BINDS = (
 # `DEVBOX_CORE_LEASE_DEST`, `.ci/lib/devbox.sh` (commit c09452412): where the host's core lease pool is bound inside the container.
 DEVBOX_CORE_LEASE_DEST = "/run/rediacc-cores"
 # `devbox_home_binds`, `.ci/lib/devbox.sh:478-490`: host files bound by NAME into the container user's home, "<path relative to $HOME>:<mode>" (mode empty for read-write). Credentials and agent config are named rather than the whole $HOME: ~/.ssh and cloud credentials stay out of the container.
-# .config/rediacc/bws-release-token is the console's own bootstrap credential. Its directory is the rdc CLI's READ-WRITE state, so the FILE is bound read-only on top of that directory bind (listed after it): a CLI or E2E run in the container can neither delete nor rewrite it.
+# .config/rediacc/bws-release-token is the console's own bootstrap credential. Its directory is the rdc CLI's READ-WRITE state, so the FILE is bound read-only on top of that directory bind (listed after it): a CLI or E2E run in the container can neither delete nor rewrite it. The two OpenBao tokens a profile can read with (release and admin) are bound the same way, each only when the host has it; `bao-rotate` therefore runs on the host.
 HOME_BINDS = (
     ".gitconfig:ro",
     ".git-credentials:ro",
@@ -228,6 +228,8 @@ HOME_BINDS = (
     ".claude.json:",
     ".config/rediacc:",
     ".config/rediacc/bws-release-token:ro",
+    ".config/rediacc/bao-release-token:ro",
+    ".config/rediacc/bao-admin-token:ro",
 )
 
 # `devbox_status`'s four routes, `.ci/lib/devbox.sh:986-989`, already split the way `IFS=: read -r _ _label _suffix _hint` splits them: (label, suffix, hint). The driver's `status` scenario is what proves the split, because a mis-split hint would move the 502 row.

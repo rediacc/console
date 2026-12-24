@@ -504,8 +504,14 @@ PORT_ADDED_DRIFT_ROW = re.compile(
 )
 
 
+# The OpenBao token files the port binds beside the Bitwarden one: two more rows of `devbox_home_binds`, hex-encoded in the transcript.
+PORT_ADDED_HOME_BINDS = "".join(
+    pair + "\n" for pair in devbox.HOME_BINDS if pair.startswith(".config/rediacc/bao-")
+)
+
+
 def _fold_port_additions(new_out: str) -> str:
-    folded = PORT_ADDED_WORDS.sub("", new_out)
+    folded = PORT_ADDED_WORDS.sub("", new_out.replace(PORT_ADDED_HOME_BINDS.encode().hex(), ""))
     return PORT_ADDED_DRIFT_ROW.sub("", PORT_ADDED_CALL.sub("", folded))
 
 
