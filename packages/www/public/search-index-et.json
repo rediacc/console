@@ -22070,8 +22070,8 @@
   {
     "id": "search-12277",
     "content": "Kuised hoidla litsentsi väljastused",
-    "body": "Portaali kasutuse leht ja rdc plan status -m <machine> näitavad jooksva kalendrikuu arvu (UTC). Arv sisaldab esmaseid väljastusi ja värskendusi, mis tagastavad uue allkirjastatud litsentsi. Ebaõnnestunud katseid ja muutumatuid partiikirjeid ei loeta.",
-    "excerpt": "Portaali kasutuse leht ja rdc plan status -m <machine> näitavad jooksva kalendrikuu arvu (UTC). Arv sisaldab esmaseid väljastusi ja värskendusi, mis t...",
+    "body": "Portaali kasutuse leht ja rdc plan status -m <machine> näitavad jooksva kalendrikuu arvu (UTC). Rakendus läheb arvesse üks kord masina ja kuu kohta. Järgmine litsents samale rakendusele samas masinas, näiteks käsuga rdc plan refresh, ei lähe arvesse. Arvesse ei lähe ka masina enda uuendused ega ebaõnnestunud katsed.",
+    "excerpt": "Portaali kasutuse leht ja rdc plan status -m <machine> näitavad jooksva kalendrikuu arvu (UTC). Rakendus läheb arvesse üks kord masina ja kuu kohta. J...",
     "category": "Documentation",
     "page": "/et/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

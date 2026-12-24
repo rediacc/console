@@ -22070,8 +22070,8 @@
   {
     "id": "search-14359",
     "content": "Émissions mensuelles de licences de dépôt",
-    "body": "La page d'utilisation du portail et rdc plan status -m <machine> affichent le compte du mois calendaire en cours (UTC). Le compte inclut les premières émissions et les rafraîchissements qui renvoient une licence nouvellement signée. Les tentatives échouées et les entrées de lot inchangées ne sont pas comptées.",
-    "excerpt": "La page d'utilisation du portail et rdc plan status -m <machine> affichent le compte du mois calendaire en cours (UTC). Le compte inclut les premières...",
+    "body": "La page d'utilisation du portail et rdc plan status -m <machine> affichent le compte du mois calendaire en cours (UTC). Une application compte une fois par machine et par mois. Une autre licence pour elle sur cette machine, par exemple avec rdc plan refresh, ne compte pas. Les renouvellements faits par la machine et les tentatives échouées ne comptent pas non plus.",
+    "excerpt": "La page d'utilisation du portail et rdc plan status -m <machine> affichent le compte du mois calendaire en cours (UTC). Une application compte une foi...",
     "category": "Documentation",
     "page": "/fr/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

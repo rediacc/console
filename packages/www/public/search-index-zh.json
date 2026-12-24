@@ -22070,8 +22070,8 @@
   {
     "id": "search-28933",
     "content": "每月的仓库许可证签发数",
-    "body": "门户用量页面和 rdc plan status -m <machine> 显示当前日历月（UTC）的计数。该计数包括首次签发，以及返回新签名许可证的刷新。失败的尝试和未变化的批量条目不计入。",
-    "excerpt": "门户用量页面和 rdc plan status -m <machine> 显示当前日历月（UTC）的计数。该计数包括首次签发，以及返回新签名许可证的刷新。失败的尝试和未变化的批量条目不计入。",
+    "body": "门户用量页面和 rdc plan status -m <machine> 显示当前日历月（UTC）的计数。每个应用在每台机器上每月计一次。在同一台机器上为同一应用再次签发的许可证（例如通过 rdc plan refresh）不计入。机器自身的续期和失败的尝试也不计入。",
+    "excerpt": "门户用量页面和 rdc plan status -m <machine> 显示当前日历月（UTC）的计数。每个应用在每台机器上每月计一次。在同一台机器上为同一应用再次签发的许可证（例如通过 rdc plan refresh）不计入。机器自身的续期和失败的尝试也不计入。",
     "category": "Documentation",
     "page": "/zh/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

@@ -22070,8 +22070,8 @@
   {
     "id": "search-18523",
     "content": "月ごとのリポジトリライセンスの発行数",
-    "body": "ポータルの使用状況のページと、rdc plan status -m <machine>には、現在の暦月（UTC）の件数が表示されます。件数には、初回の発行と、新しく署名されたライセンスを返す更新が含まれます。失敗した試行や、変更のないバッチのエントリは、数えられません。",
-    "excerpt": "ポータルの使用状況のページと、rdc plan status -m <machine>には、現在の暦月（UTC）の件数が表示されます。件数には、初回の発行と、新しく署名されたライセンスを返す更新が含まれます。失敗した試行や、変更のないバッチのエントリは、数えられません。",
+    "body": "ポータルの使用状況のページと、rdc plan status -m <machine>には、現在の暦月（UTC）の件数が表示されます。アプリは、マシンごとに月1回数えられます。同じマシンで同じアプリに再び発行されたライセンス（rdc plan refreshによるものなど）は数えられません。マシン自身による更新と、失敗した試行も数えられません。",
+    "excerpt": "ポータルの使用状況のページと、rdc plan status -m <machine>には、現在の暦月（UTC）の件数が表示されます。アプリは、マシンごとに月1回数えられます。同じマシンで同じアプリに再び発行されたライセンス（rdc plan refreshによるものなど）は数えられません。マシン自...",
     "category": "Documentation",
     "page": "/ja/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

@@ -22070,8 +22070,8 @@
   {
     "id": "search-16441",
     "content": "Emissioni mensili di licenze di repository",
-    "body": "La pagina di utilizzo del portale e rdc plan status -m <machine> mostrano il conteggio del mese di calendario corrente (UTC). Il conteggio comprende le prime emissioni e gli aggiornamenti che restituiscono una licenza firmata di nuovo. Non vengono contati i tentativi falliti e le voci di batch invariate.",
-    "excerpt": "La pagina di utilizzo del portale e rdc plan status -m <machine> mostrano il conteggio del mese di calendario corrente (UTC). Il conteggio comprende l...",
+    "body": "La pagina di utilizzo del portale e rdc plan status -m <machine> mostrano il conteggio del mese di calendario corrente (UTC). Un'app conta una volta per macchina e mese. Un'altra licenza per la stessa app su quella macchina, per esempio con rdc plan refresh, non conta. Non contano nemmeno i rinnovi della macchina stessa e i tentativi falliti.",
+    "excerpt": "La pagina di utilizzo del portale e rdc plan status -m <machine> mostrano il conteggio del mese di calendario corrente (UTC). Un'app conta una volta p...",
     "category": "Documentation",
     "page": "/it/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

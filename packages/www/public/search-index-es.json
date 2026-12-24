@@ -22070,8 +22070,8 @@
   {
     "id": "search-10195",
     "content": "Emisiones mensuales de licencias de repositorio",
-    "body": "La página de uso del portal y rdc plan status -m <machine> muestran el recuento del mes natural en curso (UTC). El recuento incluye las emisiones por primera vez y las actualizaciones que devuelven una licencia firmada de nuevo. Los intentos fallidos y las entradas de lote sin cambios no se cuentan.",
-    "excerpt": "La página de uso del portal y rdc plan status -m <machine> muestran el recuento del mes natural en curso (UTC). El recuento incluye las emisiones por...",
+    "body": "La página de uso del portal y rdc plan status -m <machine> muestran el recuento del mes natural en curso (UTC). Una app cuenta una vez por máquina y mes. Otra licencia para ella en esa máquina, por ejemplo con rdc plan refresh, no cuenta. Tampoco cuentan las renovaciones de la propia máquina ni los intentos fallidos.",
+    "excerpt": "La página de uso del portal y rdc plan status -m <machine> muestran el recuento del mes natural en curso (UTC). Una app cuenta una vez por máquina y m...",
     "category": "Documentation",
     "page": "/es/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

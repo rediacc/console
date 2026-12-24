@@ -22070,8 +22070,8 @@
   {
     "id": "search-6031",
     "content": "Monatliche Ausstellungen von Repository-Lizenzen",
-    "body": "Die Nutzungsseite des Portals und rdc plan status -m <machine> zeigen die Zahl für den laufenden Kalendermonat (UTC). Die Zahl umfasst Erstausstellungen und Aktualisierungen, die eine neu signierte Lizenz zurückgeben. Fehlgeschlagene Versuche und unveränderte Batch-Einträge werden nicht gezählt.",
-    "excerpt": "Die Nutzungsseite des Portals und rdc plan status -m <machine> zeigen die Zahl für den laufenden Kalendermonat (UTC). Die Zahl umfasst Erstausstellung...",
+    "body": "Die Nutzungsseite des Portals und rdc plan status -m <machine> zeigen die Zahl für den laufenden Kalendermonat (UTC). Eine App zählt einmal pro Maschine und Monat. Eine weitere Lizenz für sie dort, zum Beispiel durch rdc plan refresh, zählt nicht. Auch eigene Erneuerungen der Maschine und fehlgeschlagene Versuche zählen nicht.",
+    "excerpt": "Die Nutzungsseite des Portals und rdc plan status -m <machine> zeigen die Zahl für den laufenden Kalendermonat (UTC). Eine App zählt einmal pro Maschi...",
     "category": "Documentation",
     "page": "/de/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",

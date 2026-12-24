@@ -22070,8 +22070,8 @@
   {
     "id": "search-26851",
     "content": "Aylık depo lisansı düzenlemeleri",
-    "body": "Portal kullanım sayfası ve rdc plan status -m <machine>, mevcut takvim ayı (UTC) için sayıyı gösterir. Sayı, ilk kez yapılan düzenlemeleri ve yeni imzalanmış bir lisans döndüren yenilemeleri içerir. Başarısız denemeler ve değişmeyen toplu girdiler sayılmaz.",
-    "excerpt": "Portal kullanım sayfası ve rdc plan status -m <machine>, mevcut takvim ayı (UTC) için sayıyı gösterir. Sayı, ilk kez yapılan düzenlemeleri ve yeni imz...",
+    "body": "Portal kullanım sayfası ve rdc plan status -m <machine>, mevcut takvim ayı (UTC) için sayıyı gösterir. Bir uygulama, makine ve ay başına bir kez sayılır. Aynı uygulama için o makinede alınan başka bir lisans, örneğin rdc plan refresh ile, sayılmaz. Makinenin kendi yenilemeleri ve başarısız denemeler de sayılmaz.",
+    "excerpt": "Portal kullanım sayfası ve rdc plan status -m <machine>, mevcut takvim ayı (UTC) için sayıyı gösterir. Bir uygulama, makine ve ay başına bir kez sayıl...",
     "category": "Documentation",
     "page": "/tr/docs/subscription-licensing-slots",
     "fragment": "monthly-repository-license-issuances",
