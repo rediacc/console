@@ -39,8 +39,8 @@ const REPEAT_MS = 24 * 3_600_000;
 const RETRY_MS = 60_000;
 const MAX_RETRY_MS = 3_600_000;
 
-type Topic = 'account' | 'outage';
-const TOPICS: readonly Topic[] = ['account', 'outage'];
+const TOPICS = ['account', 'outage'] as const;
+type Topic = (typeof TOPICS)[number];
 
 interface Told {
   /** What ops-health took last; '' for good. */
