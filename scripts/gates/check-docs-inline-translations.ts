@@ -19,7 +19,7 @@
  *
  * Exit codes:
  *   0 - All inline translation keys are valid
- *   1 - Some keys are invalid or inconsistent (including line number mismatches)
+ *   1 - Some keys are invalid or inconsistent (including line number mismatches), or a language has no slot at all
  *
  * ---- gate ----
  * step: Docs inline translations
@@ -79,6 +79,14 @@ export function slotProblems(slotKey: string, roots?: Parameters<typeof slotText
     );
   }
   return [...problems];
+}
+
+/** The refusal of a run that read no slot for some language, or null. Every language has its command reference page, which is written in slots. */
+export function emptySubject(slotsByLanguage: ReadonlyMap<string, number>): string | null {
+  const unread = LANGUAGES.filter((lang) => !slotsByLanguage.get(lang));
+  return unread.length === 0
+    ? null
+    : `VACUOUS: no slot was read in the docs of these languages: ${unread.join(', ')}`;
 }
 
 /**
@@ -270,12 +278,7 @@ function main(): void {
   const errors: string[] = [];
   let totalKeys = 0;
   const filesWithKeys = new Set<string>();
-
-  // Check if docs directory exists
-  if (!fs.existsSync(DOCS_DIR)) {
-    console.log('\u001B[33m!\u001B[0m Docs directory not found, skipping inline translation check');
-    process.exit(0);
-  }
+  const slotsByLanguage = new Map<string, number>();
 
   // CHECKS 1-3: every slot has a text for every language
   console.log('Checking inline translation keys in documentation...\n');
@@ -292,11 +295,16 @@ function main(): void {
     totalKeys += keys.length;
 
     const relPath = path.relative(DOCS_DIR, file);
+    const lang = relPath.split(path.sep)[0];
+    slotsByLanguage.set(lang, (slotsByLanguage.get(lang) ?? 0) + keys.length);
 
     for (const key of new Set(keys)) {
       for (const problem of slotProblems(key)) errors.push(`${relPath}: ${problem}`);
     }
   }
+
+  const unread = emptySubject(slotsByLanguage);
+  if (unread !== null) errors.push(unread);
 
   // CHECKS 2-6: Cross-MD consistency
   if (errors.length === 0) {
@@ -326,13 +334,7 @@ function main(): void {
     process.exit(1);
   }
 
-  if (totalKeys === 0) {
-    console.log(
-      '\u001B[32m\u2713\u001B[0m No inline translation keys found in documentation (none to validate)\n'
-    );
-  } else {
-    console.log('\u001B[32m\u2713\u001B[0m All inline translation keys are valid and consistent\n');
-  }
+  console.log('\u001B[32m\u2713\u001B[0m All inline translation keys are valid and consistent\n');
 
   process.exit(0);
 }

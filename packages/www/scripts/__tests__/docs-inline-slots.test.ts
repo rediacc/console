@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { SITE_LOCALES } from '@rediacc/locales';
 import { afterEach, describe, expect, it } from 'vitest';
-import { slotProblems } from '../../../../scripts/gates/check-docs-inline-translations.js';
+import {
+  emptySubject,
+  slotProblems,
+} from '../../../../scripts/gates/check-docs-inline-translations.js';
 
 const made: string[] = [];
 afterEach(() => {
@@ -48,5 +51,20 @@ describe('check:ci-i18n-docs-inline: each slot against the catalog the page read
       '{{t:web.title}} names no namespace the site can fill',
     ]);
     expect(slotProblems('cli.options force', roots())).toHaveLength(1);
+  });
+});
+
+describe('check:ci-i18n-docs-inline: a run that read nothing is refused', () => {
+  const full = () => new Map(SITE_LOCALES.map((lang) => [lang as string, 2]));
+
+  it('no slot at all, and one language without a slot, are named', () => {
+    expect(emptySubject(new Map())).toContain(SITE_LOCALES.join(', '));
+    const slots = full();
+    slots.delete('de');
+    expect(emptySubject(slots)).toMatch(/no slot.*: de$/);
+  });
+
+  it('control: a slot in every language is a subject', () => {
+    expect(emptySubject(full())).toBeNull();
   });
 });
