@@ -325,6 +325,7 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/terms/version': { kind: 'public' },
   '/state/terms/sha256': { kind: 'public' },
   '/state/terms/acceptedAt': { kind: 'public' },
+  '/state/terms/language': { kind: 'public' },
   '/state/terms/method': { kind: 'public' },
   '/state/licenseContact/server': { kind: 'identifier' },
   '/state/licenseContact/confirmedAt': { kind: 'public' },

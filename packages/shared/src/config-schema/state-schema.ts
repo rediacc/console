@@ -226,6 +226,8 @@ export const StateSchema = z.object({
       sha256: z.string(),
       acceptedAt: z.string(),
       method: z.enum(['cli-prompt', 'cli-flag-unattended']),
+      /** The language the consent notice was shown in; absent in a record written before the field. A plain string, so a language this build does not know still reads. */
+      language: z.string().optional(),
     })
     .optional(),
 
