@@ -158,8 +158,9 @@ def copy(
                     else:
                         verdict = "holds a value now, left alone"
                     break
-                wrote = True
                 bao.write(path, held[name])
+                # Only now: after a refused write, a value found there is another writer's.
+                wrote = True
                 verdict = "match" if bao.read(path) == held[name] else "MISMATCH after the write"
             except bao_env.RefusalError as exc:
                 verdict = str(exc).splitlines()[0]

@@ -172,6 +172,34 @@ def test_fill_knows_its_own_write_again_and_never_writes_over_another(capsys):
     assert bao.writes == [TABLE["C_MISSING"]]
 
 
+class OvertakenBao(FakeBao):
+    """Another writer stores `value` between the check and the first write, whose answer is a refusal."""
+
+    def __init__(self, value: str) -> None:
+        super().__init__()
+        self.value = value
+
+    def write(self, path, value):
+        assert value == HELD["C_MISSING"]
+        self.writes.append(path)
+        self.kv[path] = self.value
+        raise bao_env.RefusalError("writing %s failed: HTTP 503 (unavailable)" % path)
+
+
+@pytest.mark.parametrize(
+    ("value", "code", "said"),
+    [
+        (HELD["C_MISSING"], 0, "C_MISSING ci/local/C_MISSING match"),
+        (SECRET + "-other", 1, "C_MISSING ci/local/C_MISSING holds a value now, left alone"),
+    ],
+)
+def test_after_a_refused_write_a_value_found_there_is_not_called_ours(capsys, value, code, said):
+    bao = OvertakenBao(value)
+    assert _main(bao, "fill", "--write") == code
+    assert said in capsys.readouterr().out
+    assert bao.writes == [TABLE["C_MISSING"]]
+
+
 def test_a_value_that_does_not_read_back_is_a_failure():
     bao = FakeBao(lose=(TABLE["C_MISSING"],))
     assert _main(bao, "fill", "--write") == 1
