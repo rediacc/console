@@ -223,7 +223,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J19',
     steps: ['updateClusterRecord', 'removeClusterMembers', 'recordClusterAudit'],
     exception: 'the tofu or KVM legs stay local (section 24)',
-    note: 'shrink runs kube_prep_fork and kube_node_remove',
+    note: 'shrink runs kube_node_remove on the control plane, then kube_uninstall on each removed machine',
   },
   'cluster snapshot create': {
     form: 'precondition',

@@ -395,7 +395,9 @@ export async function installK8s(
 }
 
 /**
- * Scale a k8s pool: add agents (join) or remove agents (drain + node remove).
+ * Scale a k8s pool: add agents (join) or remove agents from the control plane (which drains them). Returns the removed
+ * members; the caller uninstalls them (cluster-cleanup.ts) once the new pool count is recorded. A machine of the pool's
+ * range that is no longer a member of this cluster is left alone.
  * Ceph pool scaling is reported as a follow-up (cephadm orch host add/OSD).
  */
 export async function scaleK8sPool(
@@ -404,7 +406,7 @@ export async function scaleK8sPool(
   targetCount: number,
   currentCount: number,
   debug?: boolean
-): Promise<void> {
+): Promise<string[]> {
   const cluster = await getCluster(clusterName);
   const members = await resolveK8sMembers(clusterName, k8sPoolsOf(cluster));
   const control = members.find((m) => K8S_SERVER_ROLES.has(m.role));
@@ -415,7 +417,8 @@ export async function scaleK8sPool(
     const tokenRes = await dispatch(
       'kube_join_token',
       control.name,
-      { mount_path: mount, network_id: 0 },
+      // The control plane's own install lives in its datastore, never under the agents' path.
+      { mount_path: controlDatastoreMount(clusterName), network_id: 0 },
       { debug, capture: true }
     );
     const token = /K10[^"\s]+/.exec(tokenRes.stdout ?? '')?.[0];
@@ -438,16 +441,35 @@ export async function scaleK8sPool(
         { debug }
       );
     }
-  } else {
-    for (let i = currentCount; i > targetCount; i--) {
-      const name = `${clusterName}-${pool.name}-${i}`;
-      await dispatch('kube_prep_fork', name, { mount_path: mount, node: name }, { debug });
-      await dispatch(
-        'kube_node_remove',
-        control.name,
-        { mount_path: mount, node: name },
-        { debug }
-      );
-    }
+    return [];
   }
+
+  const removed: string[] = [];
+  for (let i = currentCount; i > targetCount; i--) {
+    const name = `${clusterName}-${pool.name}-${i}`;
+    if (await removeAgentNode(clusterName, name, control.name, debug)) removed.push(name);
+  }
+  return removed;
+}
+
+/**
+ * Drain and delete one member's node on the control plane; false for a machine that is no member of this cluster. The same
+ * call as `cluster evict`: it needs no answer from the leaving machine, and it finds the node by address, since k3s names
+ * nodes by hostname.
+ */
+async function removeAgentNode(
+  clusterName: string,
+  name: string,
+  controlName: string,
+  debug?: boolean
+): Promise<boolean> {
+  const machine = await configService.getLocalMachine(name);
+  if (machine.cluster?.cluster !== clusterName) return false;
+  await dispatch(
+    'kube_node_remove',
+    controlName,
+    { mount_path: controlDatastoreMount(clusterName), node_ip: machine.ip },
+    { debug }
+  );
+  return true;
 }

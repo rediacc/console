@@ -12,7 +12,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
-import type { ClusterConfig, ClusterPool } from '../../types/index.js';
+import { t } from '../../i18n/index.js';
+import { type ClusterConfig, type ClusterPool, EXIT_CODES } from '../../types/index.js';
 import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import {
   getCluster,
@@ -32,6 +33,7 @@ import { generateClusterTfJson } from '../tofu/cluster-tf-generator.js';
 import { TofuExecutor } from '../tofu/executor.js';
 import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver.js';
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
+import { cleanClusterMachines, leftoverError } from './cluster-cleanup.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
 import { installK8s, scaleK8sPool } from './cluster-kube.js';
 import { kvmVmUser, provisionKvmCluster, teardownKvmCluster } from './kvm-provisioner.js';
@@ -383,13 +385,39 @@ async function removeClusterMachines(clusterName: string, cluster: ClusterConfig
   }
 }
 
-/** Destroy a cluster: tofu destroy, remove materialized machines + the record. */
+/**
+ * The members that outlive the cluster. Membership is the machine's own `cluster` record; the provider deletes exactly
+ * the machines the pools declare (`<cluster>-<pool>-<1..count>`), so every other member stays: one joined by hand, or one
+ * an earlier scale-down could not clean.
+ */
+async function stayingMembers(clusterName: string, cluster: ClusterConfig): Promise<string[]> {
+  const deleted = new Set(
+    cluster.pools.flatMap((pool) =>
+      Array.from({ length: pool.count }, (_, i) => `${clusterName}-${pool.name}-${i + 1}`)
+    )
+  );
+  return (await configService.listMachines())
+    .filter((m) => m.config.cluster?.cluster === clusterName && !deleted.has(m.name))
+    .map((m) => m.name);
+}
+
+/**
+ * Destroy a cluster: uninstall the machines that stay, tear the infrastructure down, remove the materialized machines and
+ * the record. A machine that could not be cleaned stops nothing; it is named in the error the command ends with.
+ */
 export async function destroyCluster(
   clusterName: string,
   options: DestroyClusterOptions = {}
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
+
+  const leftovers = await cleanClusterMachines(
+    clusterName,
+    await stayingMembers(clusterName, cluster),
+    undefined,
+    options.debug
+  );
 
   // Remove DNS before the machines (removeClusterDnsRecords reads the control node's infra, which disappears with the machine records).
   await removeControlNodeDns(clusterName, cluster);
@@ -400,10 +428,19 @@ export async function destroyCluster(
   auditService.recordOperation({
     functionName: 'cluster_destroy',
     machineName: clusterName,
-    success: true,
-    exitCode: 0,
+    success: leftovers.length === 0,
+    exitCode: leftovers.length === 0 ? 0 : EXIT_CODES.INFRA_FAILED,
     durationMs: Date.now() - startTime,
   });
+  if (leftovers.length > 0) {
+    throw leftoverError(
+      t('commands.cluster.cleanup.destroyedWithLeftovers', {
+        cluster: clusterName,
+        machines: leftovers.map((l) => l.machine).join(', '),
+      }),
+      leftovers
+    );
+  }
   outputService.success(`Cluster "${clusterName}" destroyed.`);
 }
 
@@ -415,7 +452,8 @@ export interface ScaleClusterOptions {
 
 /**
  * Scale a pool up or down: materialize/remove members, then per pool role add
- * k8s agents (join) or remove them (drain + node remove). Ceph pool scaling
+ * k8s agents (join) or remove them (drain + node remove, then the uninstall on
+ * the machine: a scale-down deletes no machine, so each one stays). Ceph pool scaling
  * (cephadm orch host add/OSD) is reported as a follow-up.
  */
 export async function scaleCluster(
@@ -446,43 +484,67 @@ export async function scaleCluster(
     );
   }
 
-  // Materialize new member machine records before joining (scale-up), or leave records for the operator to prune after draining (scale-down).
+  // Materialize new member machine records before joining (scale-up); a scale-down drops them at the end.
   if (targetCount > currentCount) {
     await growPool(clusterName, cluster, pool, targetCount, currentCount);
   }
-  await scaleK8sPool(clusterName, pool, targetCount, currentCount, options.debug);
+  const removed = await scaleK8sPool(clusterName, pool, targetCount, currentCount, options.debug);
 
   // Persist the new pool count.
   await configService.updateCluster(clusterName, {
     pools: cluster.pools.map((p) => (p.name === pool.name ? { ...p, count: targetCount } : p)),
   });
 
+  // After the count is recorded: from here a removed node is out of the cluster whatever its machine answers, and `cluster evict` can still clean it.
+  const leftovers = await cleanClusterMachines(clusterName, removed, cluster, options.debug);
   if (targetCount < currentCount) {
-    await removeClusterMembersAbove(clusterName, pool.name, targetCount, currentCount);
+    await removeClusterMembersAbove(
+      clusterName,
+      pool.name,
+      targetCount,
+      currentCount,
+      leftovers.map((l) => l.machine)
+    );
   }
 
   auditService.recordOperation({
     functionName: 'cluster_scale',
     machineName: clusterName,
-    success: true,
-    exitCode: 0,
+    success: leftovers.length === 0,
+    exitCode: leftovers.length === 0 ? 0 : EXIT_CODES.INFRA_FAILED,
     durationMs: Date.now() - startTime,
   });
+  if (leftovers.length > 0) {
+    throw leftoverError(
+      t('commands.cluster.cleanup.scaledWithLeftovers', {
+        cluster: clusterName,
+        pool: pool.name,
+        count: targetCount,
+        machines: leftovers.map((l) => l.machine).join(', '),
+      }),
+      leftovers
+    );
+  }
   outputService.success(
     `Cluster "${clusterName}" pool "${options.pool}" scaled ${currentCount} -> ${targetCount}.`
   );
 }
 
-/** Remove materialized member records for drained scale-down nodes. */
+/** Remove materialized member records for drained scale-down nodes, but not a leftover's or one another cluster holds now. */
 async function removeClusterMembersAbove(
   clusterName: string,
   poolName: string,
   targetCount: number,
-  currentCount: number
+  currentCount: number,
+  leftovers: string[]
 ): Promise<void> {
   for (let i = currentCount; i > targetCount; i--) {
+    const name = `${clusterName}-${poolName}-${i}`;
+    if (leftovers.includes(name)) continue;
     try {
-      await removeMachineAndPlace(`${clusterName}-${poolName}-${i}`);
+      const holder = (await configService.getLocalMachine(name)).cluster?.cluster;
+      if (holder !== undefined && holder !== clusterName) continue;
+      await removeMachineAndPlace(name);
     } catch {
       // Member record may not exist; ignore.
     }

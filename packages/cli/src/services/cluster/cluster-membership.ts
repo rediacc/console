@@ -19,6 +19,12 @@ import { configService } from '../config/config-resources.js';
 import { auditService } from '../core/audit.js';
 import { outputService } from '../core/output.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
+import {
+  evictLeftover,
+  isLeftover,
+  recordedCluster,
+  uninstallClusterNode,
+} from './cluster-cleanup.js';
 import { runClusterPhase } from './cluster-job.js';
 import { allocateAgentNetworkId } from './cluster-kube.js';
 
@@ -173,6 +179,13 @@ export async function evictCluster(
   }
   const clusterName = machine.cluster.cluster;
 
+  // A machine `cluster destroy` or `cluster scale` could not clean: the control plane holds no node of it any more. Its datastores stay attached, so none has to move first.
+  const cluster = await recordedCluster(clusterName);
+  if (!cluster || isLeftover(clusterName, machineName, cluster)) {
+    await evictLeftover(clusterName, machineName, cluster, options);
+    return;
+  }
+
   const held = await attachedDatastoresOn(machineName);
   if (held.length > 0) {
     // Single-mounter safety (spec 03 §5.5): refuse a node that still mounts a named datastore, unless --force, the honest path for a DEAD node whose datastore must be recovered/fenced separately (it will not detach cleanly).
@@ -189,7 +202,6 @@ export async function evictCluster(
     }
   }
 
-  const cluster = await getCluster(clusterName);
   const control = controlMember(clusterName, cluster);
   const controlMount = controlDatastoreMount(clusterName);
 
@@ -225,26 +237,22 @@ bindStepHandler('evictClusterTail', async ({ params }) => {
   const machineName = String(params.member);
   const clusterName = String(params.cluster);
   const debug = params.debug === true;
-  // ★ #20: the control plane forgetting the Node is only HALF an eviction. The evicted machine still runs its own k3s agent (systemd unit, kubelet, its containers) against a cluster that no longer knows it, and it would try to rejoin on reboot. The node-side k3s is uninstalled ON THE EVICTED MACHINE, against its own cluster image mount. Best-effort: a DEAD node cannot be reached, and refusing to finish the eviction because the corpse will not answer is exactly the failure --force exists for. The control-plane half already succeeded, so the machine is out of the cluster either way. The deregistration and the audit line ride the uninstall's ticket; when the uninstall fails they are written here instead.
+  const cluster = await recordedCluster(clusterName);
+  // ★ #20: the control plane forgetting the Node is only HALF an eviction. The evicted machine still runs its own k3s agent (systemd unit, kubelet, its containers) against a cluster that no longer knows it, and it would try to rejoin on reboot. The node-side k3s is uninstalled ON THE EVICTED MACHINE, against the mount its k3s state lives under (cluster-cleanup.ts). Best-effort: a DEAD node cannot be reached, and refusing to finish the eviction because the corpse will not answer is exactly the failure --force exists for. The control-plane half already succeeded, so the machine is out of the cluster either way. The deregistration and the audit line ride the uninstall's ticket; when the uninstall fails they are written here instead.
   try {
-    const closing = await runClusterPhase(
-      'kube_uninstall',
-      machineName,
-      { mount_path: clusterMount(clusterName) },
-      {
-        debug,
-        label: 'Membership step',
-        verb: 'cluster evict',
-        steps: [
-          planStep('updateMachineCluster', { machine: machineName }),
-          planStep('recordClusterAudit', {
-            function: 'cluster_evict',
-            machine: machineName,
-            startedAt: String(params.startedAt),
-          }),
-        ],
-      }
-    );
+    const closing = await uninstallClusterNode(clusterName, machineName, cluster, {
+      debug,
+      label: 'Membership step',
+      verb: 'cluster evict',
+      steps: [
+        planStep('updateMachineCluster', { machine: machineName }),
+        planStep('recordClusterAudit', {
+          function: 'cluster_evict',
+          machine: machineName,
+          startedAt: String(params.startedAt),
+        }),
+      ],
+    });
     if (closing.pending) return;
   } catch (err) {
     outputService.warn(

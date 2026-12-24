@@ -594,6 +594,19 @@
       }
     },
     "cluster": {
+      "cleanup": {
+        "cleaned": "Masinas {{machine}} ei ole enam klastri \"{{cluster}}\" faile.",
+        "cleaning": "Klastri \"{{cluster}}\" failide eemaldamine masinast {{machine}}...",
+        "destroyedWithLeftovers": "Klaster \"{{cluster}}\" on hävitatud, kuid nendes masinates on endiselt selle failid ja võtmed: {{machines}}.",
+        "failed": "Masinat {{machine}} ei õnnestunud puhastada: {{reason}}",
+        "letGo": "Masinat {{machine}} ei puhastatud ({{reason}}). See ei kuulu enam klastrisse \"{{cluster}}\", kuid seal leiduvad klastri failid ja võtmed jäävad alles.",
+        "next": "Käivita käsk iga masina jaoks, kui see on taas kättesaadav.",
+        "nextClean": "Eemalda klastri failid masinast {{machine}}.",
+        "nextForce": "Kui masin {{machine}} on jäädavalt kadunud, eemalda selle klastriliikmesus ilma puhastamata.",
+        "notCleaned": "Masinas {{machine}} on endiselt klastri \"{{cluster}}\" faile ja võtmeid.",
+        "scaledWithLeftovers": "Klastri \"{{cluster}}\" sõlmepesas \"{{pool}}\" on nüüd {{count}} sõlm(e), kuid nendes eemaldatud masinates on endiselt klastri faile ja võtmeid: {{machines}}.",
+        "stillRunning": "eemaldamine seal alles käib (töö {{job}})"
+      },
       "create": {
         "baseDomainOption": "Klastri avaliku DNS-i alusdomeen (muidu päritud kõrvalmasinast)",
         "cidrOption": "Privaatvõrgu CIDR (nt 10.0.0.0/24)",

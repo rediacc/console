@@ -594,6 +594,19 @@
       }
     },
     "cluster": {
+      "cleanup": {
+        "cleaned": "Auf {{machine}} liegen keine Dateien des Clusters \"{{cluster}}\" mehr.",
+        "cleaning": "Dateien des Clusters \"{{cluster}}\" werden von {{machine}} entfernt...",
+        "destroyedWithLeftovers": "Der Cluster \"{{cluster}}\" ist gelöscht, aber auf diesen Maschinen liegen noch seine Dateien und Schlüssel: {{machines}}.",
+        "failed": "{{machine}} konnte nicht bereinigt werden: {{reason}}",
+        "letGo": "{{machine}} wurde nicht bereinigt ({{reason}}). Die Mitgliedschaft im Cluster \"{{cluster}}\" ist aufgehoben; vorhandene Cluster-Dateien und Schlüssel bleiben auf der Maschine.",
+        "next": "Führen Sie den Befehl für jede Maschine aus, sobald sie wieder erreichbar ist.",
+        "nextClean": "Die Cluster-Dateien von {{machine}} entfernen.",
+        "nextForce": "Falls {{machine}} endgültig weg ist: die Mitgliedschaft ohne Bereinigung aufheben.",
+        "notCleaned": "Auf {{machine}} liegen noch Dateien und Schlüssel des Clusters \"{{cluster}}\".",
+        "scaledWithLeftovers": "Der Pool \"{{pool}}\" des Clusters \"{{cluster}}\" hat jetzt {{count}} Knoten, aber auf diesen entfernten Maschinen liegen noch Dateien und Schlüssel des Clusters: {{machines}}.",
+        "stillRunning": "die Deinstallation läuft dort noch (Job {{job}})"
+      },
       "create": {
         "baseDomainOption": "Basis-Domain für die öffentliche DNS des Clusters (sonst von einer benachbarten Maschine geerbt)",
         "cidrOption": "Privates Netzwerk-CIDR (z. B. 10.0.0.0/24)",

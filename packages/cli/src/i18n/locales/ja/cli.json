@@ -594,6 +594,19 @@
       }
     },
     "cluster": {
+      "cleanup": {
+        "cleaned": "{{machine}} にクラスター \"{{cluster}}\" のファイルは残っていません。",
+        "cleaning": "{{machine}} からクラスター \"{{cluster}}\" のファイルを削除しています...",
+        "destroyedWithLeftovers": "クラスター \"{{cluster}}\" は破棄されましたが、次のマシンにはそのファイルと鍵が残っています: {{machines}}。",
+        "failed": "{{machine}} をクリーンアップできませんでした: {{reason}}",
+        "letGo": "{{machine}} はクリーンアップされていません ({{reason}})。クラスター \"{{cluster}}\" のメンバーシップは解除されましたが、マシン上のクラスターのファイルと鍵はそのまま残ります。",
+        "next": "各マシンに再び接続できるようになったら、そのマシンのコマンドを実行してください。",
+        "nextClean": "{{machine}} からクラスターのファイルを削除する。",
+        "nextForce": "{{machine}} が二度と復帰しない場合は、クリーンアップせずにメンバーシップを解除する。",
+        "notCleaned": "{{machine}} にクラスター \"{{cluster}}\" のファイルと鍵が残っています。",
+        "scaledWithLeftovers": "クラスター \"{{cluster}}\" のプール \"{{pool}}\" は {{count}} ノードになりましたが、取り外した次のマシンにはクラスターのファイルと鍵が残っています: {{machines}}。",
+        "stillRunning": "アンインストールがまだ実行中です (ジョブ {{job}})"
+      },
       "create": {
         "baseDomainOption": "クラスターの公開 DNS 用ベースドメイン（未指定の場合は兄弟マシンから継承）",
         "cidrOption": "プライベートネットワークの CIDR（例: 10.0.0.0/24）",

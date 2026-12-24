@@ -76,7 +76,7 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'vscode serve stop':
     'runs a script as the repo user, not root, and a job runs as a root unit (J0b finding 9)',
   'cluster destroy':
-    'local tofu or KVM teardown and HTTP only, with no SSH leg (section 24 tofu row)',
+    'local tofu or KVM teardown and HTTP (section 24 tofu row) after one attached kube_uninstall job per machine that stays; the teardown must not start before those finished',
   'cluster kubeconfig': NO_RENET,
   'machine access push': NO_RENET,
   'machine infra tls pull': NO_RENET,

@@ -835,19 +835,25 @@ describe('cluster fork, migrate and rehearse (one job per phase, driven through 
         { name: 'cp', role: 'k8s-server', count: 1 },
         { name: 'ag', role: 'k8s-agent', count: 3 },
       ];
+      cfg.getLocalMachine.mockImplementation((name: string) =>
+        Promise.resolve({
+          ip: machines[name]?.ip ?? '10.0.9.9',
+          cluster: { cluster: 'c1', pool: name.split('-')[1] },
+        })
+      );
     });
     afterEach(() => {
       clusterConfig.pools = [...base];
     });
 
-    it('shrink: each removed member is a prep job on it, then a removal job on the control plane, highest first', async () => {
+    it('shrink: every removal job runs on the control plane first, then an uninstall job on each removed member, highest first', async () => {
       await cluster('scale', 'c1', '--pool', 'ag', '--count', '1');
 
       expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
-        ['kube_prep_fork', 'c1-ag-3'],
         ['kube_node_remove', 'c1-cp-1'],
-        ['kube_prep_fork', 'c1-ag-2'],
         ['kube_node_remove', 'c1-cp-1'],
+        ['kube_uninstall', 'c1-ag-3'],
+        ['kube_uninstall', 'c1-ag-2'],
       ]);
       expect(provision.updateCluster).toHaveBeenCalledOnce();
       expect(provision.removeMachine.mock.calls.map((call) => call[0])).toEqual([
@@ -864,7 +870,7 @@ describe('cluster fork, migrate and rehearse (one job per phase, driven through 
         /still running/
       );
 
-      expect(executed.map((o) => o.functionName)).toEqual(['kube_prep_fork', 'kube_node_remove']);
+      expect(executed.map((o) => o.functionName)).toEqual(['kube_node_remove']);
       expect(provision.updateCluster).not.toHaveBeenCalled();
       expect(provision.removeMachine).not.toHaveBeenCalled();
     });

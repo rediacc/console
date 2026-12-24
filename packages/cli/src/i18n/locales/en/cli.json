@@ -74,6 +74,19 @@
         "confirm": "Destroy cluster \"{{name}}\" and all its members?",
         "aborted": "Aborted."
       },
+      "cleanup": {
+        "cleaning": "Removing the files of cluster \"{{cluster}}\" from {{machine}}...",
+        "failed": "Could not clean {{machine}}: {{reason}}",
+        "stillRunning": "the uninstall is still running there (job {{job}})",
+        "cleaned": "{{machine}} no longer holds any files of cluster \"{{cluster}}\".",
+        "destroyedWithLeftovers": "Cluster \"{{cluster}}\" is destroyed, but these machines still hold its files and keys: {{machines}}.",
+        "scaledWithLeftovers": "Pool \"{{pool}}\" of cluster \"{{cluster}}\" now has {{count}} node(s), but these removed machines still hold cluster files and keys: {{machines}}.",
+        "notCleaned": "{{machine}} still holds files and keys of cluster \"{{cluster}}\".",
+        "next": "Run the command for each machine once it is reachable again.",
+        "nextClean": "Remove the cluster files from {{machine}}.",
+        "nextForce": "If {{machine}} is gone for good, drop its membership without cleaning it.",
+        "letGo": "{{machine}} was not cleaned ({{reason}}). Its membership in cluster \"{{cluster}}\" is dropped, and any cluster files and keys on it remain."
+      },
       "kubeconfig": {
         "descriptionShort": "Fetch and cache a cluster kubeconfig",
         "description": "Fetch the kubeconfig from the cluster control node over SSH and cache it locally (0600) for kubectl.",

@@ -198,7 +198,9 @@ function registerDestroy(cluster: Command): void {
           return;
         }
       }
-      await destroyCluster(name, { force: options.force, debug: options.debug });
+      await withClusterVerb('cluster destroy', () =>
+        destroyCluster(name, { force: options.force, debug: options.debug })
+      );
     });
 }
 

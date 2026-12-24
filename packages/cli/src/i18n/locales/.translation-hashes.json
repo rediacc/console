@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3893,
-    "sourceCommit": "1df73713b23432b4a6d581933c9ad1505a705f4c"
+    "keyCount": 3904,
+    "sourceCommit": "47b3ec2f04f70e93bf3fcc569cbc8d172c83efee"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -549,6 +549,17 @@
     "commands.backup.verify.starting": "10d32493",
     "commands.backup.verify.storeEmpty": "7c454163",
     "commands.backup.verify.verdictUnreadable": "6afd439c",
+    "commands.cluster.cleanup.cleaned": "16ca9773",
+    "commands.cluster.cleanup.cleaning": "42c0465e",
+    "commands.cluster.cleanup.destroyedWithLeftovers": "3609d659",
+    "commands.cluster.cleanup.failed": "44c036b0",
+    "commands.cluster.cleanup.letGo": "f11e9252",
+    "commands.cluster.cleanup.next": "92979e47",
+    "commands.cluster.cleanup.nextClean": "81b44678",
+    "commands.cluster.cleanup.nextForce": "a9c0bf16",
+    "commands.cluster.cleanup.notCleaned": "35ed76e0",
+    "commands.cluster.cleanup.scaledWithLeftovers": "8614e767",
+    "commands.cluster.cleanup.stillRunning": "cfd915ca",
     "commands.cluster.create.baseDomainOption": "1c1244f2",
     "commands.cluster.create.cidrOption": "4c7c998b",
     "commands.cluster.create.controlDsBackendOption": "fbf5b834",

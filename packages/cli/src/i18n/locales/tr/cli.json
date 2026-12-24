@@ -594,6 +594,19 @@
       }
     },
     "cluster": {
+      "cleanup": {
+        "cleaned": "{{machine}} makinesinde artık \"{{cluster}}\" kümesine ait dosya yok.",
+        "cleaning": "\"{{cluster}}\" kümesinin dosyaları {{machine}} makinesinden siliniyor...",
+        "destroyedWithLeftovers": "\"{{cluster}}\" kümesi yok edildi, ancak şu makinelerde kümenin dosyaları ve anahtarları hâlâ duruyor: {{machines}}.",
+        "failed": "{{machine}} temizlenemedi: {{reason}}",
+        "letGo": "{{machine}} temizlenmedi ({{reason}}). \"{{cluster}}\" kümesindeki üyeliği kaldırıldı; üzerindeki küme dosyaları ve anahtarları olduğu gibi kalıyor.",
+        "next": "Her makineye yeniden erişilebildiğinde o makinenin komutunu çalıştırın.",
+        "nextClean": "Küme dosyalarını {{machine}} makinesinden sil.",
+        "nextForce": "{{machine}} bir daha geri gelmeyecekse, temizlemeden küme üyeliğini kaldır.",
+        "notCleaned": "{{machine}} makinesinde \"{{cluster}}\" kümesinin dosyaları ve anahtarları hâlâ duruyor.",
+        "scaledWithLeftovers": "\"{{cluster}}\" kümesinin \"{{pool}}\" havuzunda artık {{count}} düğüm var, ancak çıkarılan şu makinelerde küme dosyaları ve anahtarları hâlâ duruyor: {{machines}}.",
+        "stillRunning": "kaldırma işlemi orada hâlâ sürüyor (iş {{job}})"
+      },
       "create": {
         "baseDomainOption": "Kümenin genel DNS'i için temel alan adı (aksi takdirde bir kardeş makineden devralınır)",
         "cidrOption": "Özel ağ CIDR'i (ör. 10.0.0.0/24)",
