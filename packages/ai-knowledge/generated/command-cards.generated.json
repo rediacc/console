@@ -1917,7 +1917,7 @@
         "at": "2026-12-24",
         "sourceHash": "cfaa79c3982aa6203e1088d5cf6c56c8c05ab5c9e96dd39e3ac7e4ad94263d4d"
       },
-      "sourcesHash": "c682998ba9e31f2d840bd58a400017cf91fc2cbed025e8f1f179b44f0aa2b0a4"
+      "sourcesHash": "a389af638493272f0a0eef22161282b9d2bc8c5abd141b2ebb3dd763a9f1df78"
     },
     "machine access remove": {
       "purpose": "Unbinds an access key from a machine.",

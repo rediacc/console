@@ -1471,7 +1471,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/drills | 29 | .py 29 |
 | .ci/rediacc_ci/drills/privdrop-probe | 1 | (none) 1 |
 | .ci/rediacc_ci/drills/windows | 10 | .ps1 9, .cmd 1 |
-| .ci/rediacc_ci/enterprise | 18 | .py 18 |
+| .ci/rediacc_ci/enterprise | 19 | .py 19 |
 | .ci/rediacc_ci/env | 2 | .py 2 |
 | .ci/rediacc_ci/feedback | 9 | .py 9 |
 | .ci/rediacc_ci/housekeeping | 10 | .py 10 |
@@ -1492,7 +1492,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 19 | .py 19 |
 | .ci/rediacc_ci/testrun/onprem_suites | 10 | .py 10 |
-| .ci/rediacc_ci/tests | 886 | .py 886 |
+| .ci/rediacc_ci/tests | 887 | .py 887 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
