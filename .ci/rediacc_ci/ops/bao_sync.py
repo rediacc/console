@@ -6,7 +6,9 @@
 
 EVERY WRITER WRITES BOTH: the rotation tool and `bws_env store-from-env`/`put` write Bitwarden first and OpenBao second, and end red when OpenBao did not take the value, naming `repair`. This module is the check and the repair behind them.
 
-CHECK compares each name of `.ci/config/bao-secret-map.json` in both stores and names the ones that differ, that OpenBao lacks, or that only OpenBao holds. The `bin` class (retired names) is counted and not compared. Exit 1 on a difference or a missing value. It is run by hand: no CI job holds a token for both stores.
+HELD BY OPENBAO ALONE. The names of the map's `classes.openbao_only` (private keys; operator, 2026-12-24) never get a copy in Bitwarden: every Bitwarden writer refuses them, and `fill` and `repair` do too. OpenBao's own backup is the only net under them.
+
+CHECK compares each name of `.ci/config/bao-secret-map.json` in both stores and names the ones that differ, that OpenBao lacks, that only OpenBao holds without the map saying so, or that Bitwarden holds against the map. The `bin` class (retired names) is counted and not compared. Exit 1 on a difference or a missing value. It is run by hand: no CI job holds a token for both stores.
 
 FILL copies the names OpenBao lacks; without `--write` it only says which. A path that holds a value is never overwritten. Each failed name is tried once more, and the third failure in a row ends the run.
 
@@ -30,15 +32,13 @@ if TYPE_CHECKING:
 
 TAG = "bao_sync: "
 RETIRED = "admin/bin/"
-SAME, DIFFERENT, MISSING, ONLY_BAO, NOWHERE, UNREADABLE = (
-    "same",
-    "different",
-    "missing in OpenBao",
-    "only in OpenBao",
-    "in neither store",
-    "not readable",
-)
-RED = (DIFFERENT, MISSING, NOWHERE, UNREADABLE)
+SAME, ALONE = "same", "held by OpenBao alone, as the map says"
+GREEN = (SAME, ALONE)
+DIFFERENT, MISSING = "different", "missing in OpenBao"
+UNLISTED = "only in OpenBao, and the map does not say so"
+COPIED = "also in Bitwarden, where it must not be"
+LOST = "missing in OpenBao, and no other store holds it"
+NOWHERE, UNREADABLE = "in neither store", "not readable"
 MAX_FAILURES_IN_A_ROW = 3
 PAUSE_S = 0.3
 
@@ -86,8 +86,24 @@ def bitwarden_values() -> dict[str, str]:
     return out
 
 
+def _verdict(ours: str, theirs: str, alone: bool) -> str:
+    """One name's state from Bitwarden's value, OpenBao's, and whether the map lists it as held by OpenBao alone."""
+    if alone:
+        if ours:
+            return COPIED
+        return ALONE if theirs else LOST
+    if ours and theirs:
+        return SAME if ours == theirs else DIFFERENT
+    if ours:
+        return MISSING
+    return UNLISTED if theirs else NOWHERE
+
+
 def compare(
-    table: Mapping[str, str], held: Mapping[str, str], read: Callable[[str], str | None]
+    table: Mapping[str, str],
+    alone: set[str],
+    held: Mapping[str, str],
+    read: Callable[[str], str | None],
 ) -> dict[str, str]:
     """{name: verdict} of every mapped name but the retired ones."""
     out: dict[str, str] = {}
@@ -100,18 +116,13 @@ def compare(
         except bao_env.RefusalError:
             out[name] = UNREADABLE
             continue
-        if ours and theirs:
-            out[name] = SAME if ours == theirs else DIFFERENT
-        elif ours:
-            out[name] = MISSING
-        else:
-            out[name] = ONLY_BAO if theirs else NOWHERE
+        out[name] = _verdict(ours, theirs, name in alone)
     return out
 
 
 def report(table: Mapping[str, str], verdicts: Mapping[str, str]) -> None:
     for name, verdict in verdicts.items():
-        if verdict != SAME:
+        if verdict not in GREEN:
             print("%s %s %s" % (name, table[name], verdict))
     counts = collections.Counter(verdicts.values())
     retired = sum(1 for path in table.values() if path.startswith(RETIRED))
@@ -180,21 +191,21 @@ def main(
     args = parser.parse_args(argv)
     try:
         bao, held = store(), values()
-        table = bao.doc["secrets"]
+        table, alone = bao.doc["secrets"], bao_env.openbao_only(bao.doc)
         if args.verb == "repair":
-            unknown = [n for n in args.names if n not in table or not held.get(n)]
+            unknown = [n for n in args.names if n not in table or n in alone or not held.get(n)]
             if unknown:
                 raise SyncError(
-                    "nothing was written: not in %s, or without a value in Bitwarden: %s"
+                    "nothing was written: not in %s, listed there as held by OpenBao alone, or without a value in Bitwarden: %s"
                     % (bao_env.MAP_REL, ", ".join(unknown))
                 )
             return 1 if copy(args.names, table, held, bao, overwrite=True) else 0
-        verdicts = compare(table, held, bao.read)
+        verdicts = compare(table, alone, held, bao.read)
         report(table, verdicts)
         if args.verb == "fill" and args.write:
             lacking = [n for n, v in verdicts.items() if v == MISSING]
             return 1 if copy(lacking, table, held, bao, overwrite=False) else 0
-        return 1 if any(v in RED for v in verdicts.values()) else 0
+        return 0 if all(v in GREEN for v in verdicts.values()) else 1
     except (SyncError, bao_env.RefusalError) as exc:
         print(TAG + str(exc), file=sys.stderr)
         return 1

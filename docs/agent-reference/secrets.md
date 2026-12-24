@@ -29,6 +29,8 @@ PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync check           # every differ
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync fill [--write]  # copy only what OpenBao lacks
 ```
 
+**Names OpenBao holds alone.** `classes.openbao_only` of the map lists the private keys and similar names that never get a copy in Bitwarden (operator, 2026-12-24). Every Bitwarden writer refuses them; store one with `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env store-from-env '<NAME> > <LOCAL>'`. For these names `check` is red when Bitwarden holds one, or when OpenBao does not. OpenBao's own backup is their only net.
+
 Do not rotate again after such a run: the new credential is in use. Nothing runs `check` on a schedule, because no CI job holds a token for both stores, so run it by hand after a change made in the Bitwarden web vault. `bws_env park` renames in Bitwarden alone.
 
 ## Find a listed name without a value

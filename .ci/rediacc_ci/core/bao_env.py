@@ -37,7 +37,7 @@ from rediacc_ci import paths, proc
 from rediacc_ci.core import bws_env
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterable, Mapping
     from types import ModuleType
 
 USAGE = __doc__.split("\n\n", 2)[1]
@@ -373,6 +373,30 @@ def _get_verb(argv: list[str]) -> int:
             fh.write(value)
     print("%s %s present" % (name, path))
     return 0
+
+
+# ------------------------------------------------------------------ names OpenBao alone holds
+
+
+def openbao_only(doc: dict) -> set[str]:
+    """The names of `classes.openbao_only`: private keys and their like, which never get a copy in Bitwarden (operator, 2026-12-24)."""
+    classes = doc.get("classes")
+    listed = classes.get("openbao_only") if isinstance(classes, dict) else None
+    return {str(n) for n in listed if str(n)} if isinstance(listed, list) else set()
+
+
+def bitwarden_refusal(names: Iterable[str]) -> str:
+    """Why Bitwarden may not take `names`, or "". A checkout without the map refuses nothing: it lists nothing."""
+    try:
+        alone = sorted(set(names) & openbao_only(load_map()))
+    except RefusalError:
+        return ""
+    if not alone:
+        return ""
+    return (
+        "%s is held by OpenBao alone and never written to Bitwarden. Store it with: PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env store-from-env '%s > LOCAL'"
+        % (", ".join(alone), alone[0])
+    )
 
 
 # ------------------------------------------------------------------ the second store

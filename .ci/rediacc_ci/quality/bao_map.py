@@ -254,7 +254,7 @@ WHY = [
     "Which OpenBao KV v2 path each secret NAME is read from (%s, field `value` of the latest version), and who may read it."
     % BAO_ORIGIN,
     ".github/actions/bao-secrets and rediacc_ci.core.bao_env translate NAME -> path through this file, so workflows name secrets, never paths.",
-    "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local), plus `reasons`, a NAME -> one-line reason for every archive and bin name (the gate refuses one without; `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes archive|bin|admin|all` lists them). Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
+    "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local), plus `reasons`, a NAME -> one-line reason for every archive and bin name (the gate refuses one without; `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes archive|bin|admin|all` lists them), and `openbao_only`, the names OpenBao alone holds, which every Bitwarden writer refuses. Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
     "Everything else is GENERATED, never hand-edited: derived from `classes`, .ci/config/bws-secret-map.json (the names), .ci/config/bws-pr-path.json (the pr-safe class), the bws-secrets and bao-secrets requests of every workflow (with each job's environment) and the consumer profiles of .ci/config/secret-supply.json; .ci/config/bao-policies/ is rendered from the blocks below.",
     "Split by reader (operator ruling ASKED:2026-12-10T10:31Z): ci/pr-safe/ (every role), ci/main/ (role `main` and the release roles), ci/deploy/ (release roles only), ci/local/ (the local release token only), admin/, admin/archive/ (kept for future use) and admin/bin/ (unused), all three the local admin token's, enterprise/_shared/ and enterprise/<id>/.",
     "`pending` lists the names nothing reads and no class list holds yet: no bao path, printed by the gate on every run until a list takes them.",
@@ -388,6 +388,11 @@ def normalize_classes(raw: object) -> dict[str, list[str]]:
     """The class lists as given, each sorted and de-duplicated WITHIN itself (a name in two lists is kept in both, for rule 4 to name)."""
     raw = raw if isinstance(raw, dict) else {}
     return {c: sorted({str(n) for n in (raw.get(c) or []) if str(n)}) for c in CLASS_PREFIX}
+
+
+def normalize_openbao_only(raw: object) -> list[str]:
+    """`classes.openbao_only`: the names OpenBao alone holds, sorted. It places nothing: each name sits in a class list or is placed by the rules like any other."""
+    return sorted(bao_env.openbao_only({"classes": raw}))
 
 
 def normalize_reasons(raw: object) -> dict[str, str]:
@@ -527,7 +532,11 @@ def generate(
         "field": FIELD,
         "mounts": MOUNTS,
         "ruling": RULING,
-        "classes": {**lists, "reasons": reasons},
+        "classes": {
+            **lists,
+            "openbao_only": normalize_openbao_only(raw_classes),
+            "reasons": reasons,
+        },
         "pending": pending,
         "scopes": scopes,
         "grants": grants,
@@ -829,6 +838,25 @@ def archive_problems(doc: dict) -> list[str]:
     return problems
 
 
+def openbao_only_problems(doc: dict, bws_map: dict) -> list[str]:
+    """Rule 10: a name held by OpenBao alone has a path there, not a retired one, and the Bitwarden map does not hold it."""
+    held = bws_map.get("secrets") or {}
+    problems: list[str] = []
+    for name in normalize_openbao_only(doc.get("classes")):
+        lead = "%s: %s is listed as held by OpenBao alone and" % (MAP_REL, name)
+        path = str((doc.get("secrets") or {}).get(name) or "")
+        if not path:
+            problems.append("%s has no path; put it in a class list" % lead)
+        elif path.startswith(BIN):
+            problems.append("%s sits under %s, where retired names go" % (lead, BIN))
+        if name in held:
+            problems.append(
+                "%s %s holds it too; a private key lives in OpenBao only (operator, 2026-12-24)"
+                % (lead, BWS_MAP_REL)
+            )
+    return problems
+
+
 def reason_problems(doc: dict) -> list[str]:
     """Rule 9: every archive and bin name carries a one-line reason in `classes.reasons`, and no reason names a name outside those two lists."""
     listed = _listed(doc)
@@ -1000,6 +1028,7 @@ def _selftest_inputs() -> tuple[dict, dict, list[dict], dict, dict]:
         "archive": ["OLD_1"],
         "bin": ["UNUSED_1"],
         "local": ["KEEP_1"],
+        "openbao_only": ["CF_ROTATION_TOKEN"],
         "reasons": {"OLD_1": "kept for a later reader", "UNUSED_1": "retired with its service"},
     }
     return bws, prp, requests, consumers, classes
@@ -1092,6 +1121,21 @@ def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | N
         ("clean placement", placement_problems(good, prp), None),
         ("clean archive", archive_problems(good), None),
         ("clean reasons", reason_problems(good), None),
+        ("clean openbao-only", openbao_only_problems(good, bws), None),
+        (
+            "openbao-only name Bitwarden holds too",
+            openbao_only_problems(
+                doc_with(lambda d: d["classes"]["openbao_only"].append("KEEP_1")), bws
+            ),
+            "KEEP_1",
+        ),
+        (
+            "openbao-only name without a path",
+            openbao_only_problems(
+                doc_with(lambda d: d["classes"]["openbao_only"].append("GHOST_1")), bws
+            ),
+            "GHOST_1",
+        ),
         (
             "archive name without a reason",
             reason_problems(doc_with(lambda d: d["classes"]["reasons"].pop("OLD_1"))),
@@ -1299,6 +1343,7 @@ def _verdict(
         problems += placement_problems(doc, pr_path)
         problems += archive_problems(doc)
         problems += reason_problems(doc)
+        problems += openbao_only_problems(doc, bws_map)
         problems += consumer_problems(doc, consumers)
         problems += policy_file_problems(doc, committed_policy_files())
     requested = 0

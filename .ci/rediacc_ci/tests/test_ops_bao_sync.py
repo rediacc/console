@@ -25,7 +25,10 @@ HELD = {n: "%s-%s" % (SECRET, n) for n in ("A_SAME", "B_DIFFERS", "C_MISSING", "
 
 class FakeBao(bao_sync.Bao):
     def __init__(self, refuse: tuple[str, ...] = (), lose: tuple[str, ...] = ()) -> None:
-        self.doc = {"secrets": dict(TABLE)}
+        self.doc = {
+            "secrets": dict(TABLE),
+            "classes": {"openbao_only": ["D_ONLY_BAO"]},
+        }
         self.kv = {
             TABLE["A_SAME"]: HELD["A_SAME"],
             TABLE["B_DIFFERS"]: SECRET + "-old",
@@ -61,8 +64,7 @@ def test_check_names_each_difference_writes_nothing_and_prints_no_value(capsys):
     assert out.splitlines() == [
         "B_DIFFERS ci/main/B_DIFFERS different",
         "C_MISSING ci/local/C_MISSING missing in OpenBao",
-        "D_ONLY_BAO admin/D_ONLY_BAO only in OpenBao",
-        "bao_sync: different 1, missing in OpenBao 1, only in OpenBao 1, same 1, retired, not compared 1",
+        "bao_sync: different 1, held by OpenBao alone, as the map says 1, missing in OpenBao 1, same 1, retired, not compared 1",
     ]
     assert bao.writes == []
     assert SECRET not in out
@@ -72,7 +74,37 @@ def test_check_is_green_when_the_stores_agree(capsys):
     bao = FakeBao()
     bao.kv.update({TABLE[n]: v for n, v in HELD.items()})
     assert _main(bao, "check") == 0
-    assert "only in OpenBao 1" in capsys.readouterr().out
+    assert "held by OpenBao alone, as the map says 1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("in_bitwarden", "in_openbao", "listed", "verdict"),
+    [
+        (False, True, True, None),
+        (True, True, True, "also in Bitwarden, where it must not be"),
+        (True, False, True, "also in Bitwarden, where it must not be"),
+        (False, False, True, "missing in OpenBao, and no other store holds it"),
+        (False, True, False, "only in OpenBao, and the map does not say so"),
+    ],
+)
+def test_check_holds_a_name_of_openbao_alone_to_the_map(
+    in_bitwarden, in_openbao, listed, verdict, capsys
+):
+    bao = FakeBao()
+    bao.kv.update({TABLE[n]: v for n, v in HELD.items()})
+    if not in_openbao:
+        del bao.kv[TABLE["D_ONLY_BAO"]]
+    if not listed:
+        bao.doc["classes"] = {}
+    held = {**HELD, **({"D_ONLY_BAO": SECRET} if in_bitwarden else {})}
+    assert _main(bao, "check", held=held) == (0 if verdict is None else 1)
+    said = "D_ONLY_BAO admin/D_ONLY_BAO %s" % verdict
+    assert (said in capsys.readouterr().out.splitlines()) is (verdict is not None)
+    # Neither writing verb touches it, whatever Bitwarden holds.
+    before = bao.kv.get(TABLE["D_ONLY_BAO"])
+    _main(bao, "fill", "--write", held=held)
+    assert _main(bao, "repair", "D_ONLY_BAO", held=held) == 1
+    assert bao.kv.get(TABLE["D_ONLY_BAO"]) == before
 
 
 def test_fill_copies_only_what_is_missing_and_only_with_write(capsys):
@@ -218,3 +250,37 @@ def test_a_token_that_only_bitwarden_took_must_not_be_made_again():
         onprem_license_account.store(
             "t", "s", {}, lambda _argv, _env: (bws_env.SECOND_STORE_RC, "")
         )
+
+
+@pytest.mark.parametrize("verb", ["store-from-env", "put"])
+def test_bitwarden_never_takes_a_name_of_openbao_alone(verb, tmp_path):
+    """Refused before `bws` or the writer runs, naming the command that stores it."""
+    root = store_test._fixture(tmp_path / verb)
+    config = root / ".ci" / "config"
+    config.mkdir(parents=True)
+    doc = {
+        "secrets": {"DEMO_KEY_DEV": "admin/DEMO_KEY_DEV"},
+        "classes": {"openbao_only": ["DEMO_KEY_DEV"]},
+    }
+    (config / "bao-secret-map.json").write_text(json.dumps(doc), encoding="utf-8")
+    value = root / "value"
+    value.write_text(store_test.VALUE, encoding="utf-8")
+    value.chmod(0o600)
+    argv = {
+        "store-from-env": "store-from-env --create 'DEMO_KEY_DEV > DEMO_KEY'",
+        "put": "put DEMO_KEY_DEV --from-file %s --update" % value,
+    }[verb]
+    code, out, err = store_test._run(root, argv=argv, extra={"BAO_ENV_ROOT": str(root)})
+    assert code == 1
+    assert out == ""
+    assert "DEMO_KEY_DEV is held by OpenBao alone" in err
+    assert "rediacc_ci.core.bao_env store-from-env" in err
+    assert store_test._spawns(root) == []
+
+
+def test_the_writer_itself_refuses_a_name_of_openbao_alone(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        bao_env, "load_map", lambda: {"secrets": {}, "classes": {"openbao_only": ["SEED"]}}
+    )
+    said = bws_env.write_secret(str(tmp_path), {"op": "create", "key": "SEED", "value": SECRET}, {})
+    assert "held by OpenBao alone" in str(said)

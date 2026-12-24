@@ -164,7 +164,7 @@ def test_write_places_every_name_by_its_reader(tree):
     assert s["ENTERPRISE_PEPPER"] == "enterprise/_shared/ENTERPRISE_PEPPER"
     assert s["ROT_TOKEN"] == "admin/ROT_TOKEN"
     assert doc["pending"] == ["OLD_ONE", "UNUSED_ONE"]
-    assert doc["classes"] == {**CLASSES, "reasons": {}}
+    assert doc["classes"] == {**CLASSES, "openbao_only": [], "reasons": {}}
     assert list(s) == sorted(s)
     assert (tree / gate.POLICY_DIR_REL / "policies" / "main.hcl").is_file()
     assert (tree / gate.POLICY_DIR_REL / "roles" / "release.json").is_file()
@@ -332,6 +332,28 @@ def test_real_tree_is_green_and_accounts_for_every_name():
     placed = set(committed["secrets"]) | set(committed["pending"])
     assert set(bws["secrets"]) | listed == placed
     assert not any(p.startswith("ci/release/") for p in committed["secrets"].values())
+
+
+def test_a_name_held_by_openbao_alone_is_mapped_and_unknown_to_bitwarden(tree):
+    _edit_map(tree, lambda d: d["classes"]["admin"].append("SEED_ONE"))
+    _edit_map(tree, lambda d: d["classes"].update(openbao_only=["SEED_ONE"]))
+    _write(tree)
+    assert _run(tree).returncode == 0
+    assert _map(tree)["classes"]["openbao_only"] == ["SEED_ONE"]
+    # A name Bitwarden's map holds has a copy there, and a name without a path has no store at all.
+    _edit_map(tree, lambda d: d["classes"]["openbao_only"].append("OLD_ONE"))
+    _write(tree)
+    _red(tree, "OLD_ONE is listed as held by OpenBao alone and .ci/config/bws-secret-map.json")
+    _edit_map(tree, lambda d: d["classes"].update(openbao_only=["SEED_ONE", "GHOST_ONE"]))
+    _write(tree)
+    _red(tree, "GHOST_ONE is listed as held by OpenBao alone and has no path")
+
+
+def test_the_real_map_marks_the_twelve_names_openbao_alone_holds():
+    committed = json.loads((ROOT / gate.MAP_REL).read_text())
+    alone = committed["classes"]["openbao_only"]
+    assert len(alone) == 12
+    assert {committed["secrets"][n].rsplit("/", 1)[0] for n in alone} == {"admin"}
 
 
 def test_the_real_map_gives_every_archive_and_bin_name_a_reason():

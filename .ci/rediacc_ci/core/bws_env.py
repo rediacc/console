@@ -1381,6 +1381,9 @@ def write_secret(account_dir: str, request: dict, env: dict) -> str | None:
 
     argv is the constant WRITER_ARGV and nothing else: no field of the request, the value least of all, is ever an argument. Success is exit 0 AND stdout being exactly the id asked for (for a create, which asks for none, exactly one entry id), so a writer that printed anything more is a failure too, and its stdout is never relayed.
     """
+    alone = _openbao_alone([str(request.get("key") or "")])
+    if alone:
+        return alone
     # Its own process group, so a timeout kills the node/tsx grandchild npx spawned and no late write lands after the verb reported failure.
     try:
         proc = subprocess.Popen(
@@ -1434,6 +1437,10 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
     THE VALUE NEVER REACHES ARGV. `bws secret edit --value <VALUE>` is the only edit bws 2.1.0 offers, and argv is world-readable through /proc/<pid>/cmdline. The write goes through `private/account/scripts/rotation/bws-write.ts` instead, which encrypts client-side and speaks the Secrets Manager REST API (its `lib/bws-api.ts`); the request, value included, travels on its STDIN, the token in its environment. The REST edit replaces key, note and project together, so the request carries the ones `bws secret list` reported for the entry. The child prints only the id; its stderr is relayed because bws-write's errors name the operation and HTTP status and never a value.
     """
     specs = parse_specs(raw_specs)
+    alone = _openbao_alone([name for name, _l in specs])
+    if alone:
+        print("rediacc_ci.core.bws_env: store-from-env: %s" % alone, file=sys.stderr)
+        return 1
     missing_local = [local for _n, local in specs if not os.environ.get(local)]
     if missing_local:
         print(
@@ -1559,6 +1566,12 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
     return _second_store({name: os.environ[local] for name, local in specs})
 
 
+def _openbao_alone(names: list[str]) -> str:
+    """Why Bitwarden may not take one of `names` (`bao_env.bitwarden_refusal`), or ""."""
+    # By name at the call: bao_env imports this module.
+    return importlib.import_module("rediacc_ci.core.bao_env").bitwarden_refusal(names)
+
+
 def _second_store(values: dict[str, str]) -> int:
     """Copy what Bitwarden just took to OpenBao: 0, or SECOND_STORE_RC when OpenBao did not take it. Bitwarden keeps the new value either way."""
     # By name at the call: bao_env imports this module.
@@ -1653,6 +1666,10 @@ def _put_verb(argv: list[str]) -> int:
         print("rediacc_ci.core.bws_env: %s" % parsed, file=sys.stderr)
         return 2
     name, path, project, update = parsed
+    alone = _openbao_alone([name])
+    if alone:
+        print(tag + alone, file=sys.stderr)
+        return 1
     value, why = _read_value_file(path)
     if value is None:
         print(tag + why, file=sys.stderr)

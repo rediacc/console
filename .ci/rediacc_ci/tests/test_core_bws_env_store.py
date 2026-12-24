@@ -88,7 +88,12 @@ def _fixture(root, *, with_writer: bool = True):
     return root
 
 
-def _run(root, *, extra: dict | None = None) -> tuple[int, str, str]:
+def _run(
+    root,
+    *,
+    extra: dict | None = None,
+    argv: str = "store-from-env 'DEMO_KEY_DEV > DEMO_KEY'",
+) -> tuple[int, str, str]:
     env = diff.env_for(
         PATH="%s:/usr/local/bin:/usr/bin:/bin" % (root / "bin"),
         BWS_ENV_ROOT=str(root),
@@ -99,7 +104,7 @@ def _run(root, *, extra: dict | None = None) -> tuple[int, str, str]:
         **(extra or {}),
     )
     return diff.bash_streams(
-        "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env store-from-env 'DEMO_KEY_DEV > DEMO_KEY'",
+        "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env %s" % argv,
         env=env,
     )
 
