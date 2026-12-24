@@ -105,6 +105,8 @@ export const CREDIT_REFUSAL_MESSAGES = {
   'route-not-allowed': 'The Rediacc AI endpoint refused this request path.',
   'ai-unconfigured': 'Rediacc AI is not configured in this region.',
   'ai-unavailable': 'Rediacc AI is not available at the moment.',
+  'ai-limit-reached':
+    'Rediacc AI has reached a safety limit on our side and is paused for now. Your credits are not used up. Please try again later or contact support.',
   'ai-busy': 'Rediacc AI is busy at the moment. Try again in a minute.',
   'body-too-large': 'The request is too large for the Rediacc AI endpoint.',
   'invalid-request': 'The Rediacc AI endpoint could not read this request.',

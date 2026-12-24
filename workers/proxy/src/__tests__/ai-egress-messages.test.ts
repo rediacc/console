@@ -256,6 +256,16 @@ const gatewayError = (status: number, code: number) => () =>
     { status }
   );
 
+/** The gateway's answer when a policy's budget is spent, as seen on the bench gateway on 2026-12-24. */
+const spentBudget = (status: number) => () =>
+  Response.json(
+    {
+      success: false,
+      error: { message: 'Spending limit exceeded', bucket: 'SECRET-WORDS', spent: 2, limit: 2 },
+    },
+    { status }
+  );
+
 /** What became of a call the upstream answered with `upstream`. */
 async function refusedWith(upstream: () => Response | Promise<Response>) {
   const { egress, calls, settle } = setup({ upstream });
@@ -273,25 +283,33 @@ describe('a Messages call that fails', () => {
   });
 
   it.each([
+    ['a policy of our gateway', () => spentBudget(429)()],
+    ['an older limit of our gateway', gatewayError(429, 2045)],
+  ])('says so, in words of its own, when the budget of %s is spent', async (_name, upstream) => {
+    const { status, text } = await refusedWith(upstream);
+    expect(status).toBe(503);
+    expect(JSON.parse(text)).toMatchObject({ code: 'ai-limit-reached' });
+    expect(text).not.toContain('SECRET-WORDS');
+  });
+
+  it.each([
+    ['the rate limit of the gateway', gatewayError(429, 2003)],
+    ['a 429 with no body', () => new Response(null, { status: 429 })],
+    ['a 429 that is not JSON', () => new Response('Spending limit exceeded', { status: 429 })],
+    [
+      'a provider whose error uses the same words',
+      anthropicError(429, 'rate_limit_error', 'Rate: Spending limit exceeded'),
+    ],
+  ])('takes %s for busy, never for a spent budget', async (_name, upstream) => {
+    const { status, text } = await refusedWith(upstream);
+    expect(status).toBe(429);
+    expect(JSON.parse(text)).toMatchObject({ code: 'ai-busy' });
+  });
+
+  it.each([
     ['an empty provider balance', gatewayError(402, 2021)],
     ['an empty Cloudflare balance', gatewayError(402, 2052)],
-    ['a spent budget of our gateway', gatewayError(429, 2045)],
-    [
-      'a spent budget policy of our gateway',
-      () =>
-        Response.json(
-          {
-            success: false,
-            error: {
-              message: 'Spending limit exceeded',
-              bucket: 'SECRET-WORDS',
-              spent: 2,
-              limit: 2,
-            },
-          },
-          { status: 429 }
-        ),
-    ],
+    ['the words of a spent budget in a status of another kind', spentBudget(400)],
     ['no stored key', gatewayError(400, 2044)],
     ['no gateway of that name', gatewayError(400, 2001)],
     ['a rejected key', gatewayError(401, 2009)],

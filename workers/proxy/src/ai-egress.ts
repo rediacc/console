@@ -14,7 +14,7 @@
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id`, `price_version` and `company_id` (D7; the last from this Worker's own config, never from the container), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
- * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A refusal about our own key, payment or spend limit is answered as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`ownRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
+ * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A spent budget of our gateway is answered as 503 `ai-limit-reached`, any other refusal about our own key, payment or spend limit as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`ownRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
  *
  * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the ledger counts it, and ends a conversation after a few such calls.
  */
@@ -450,8 +450,8 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
 }
 
 /**
- * The answer to a refused call, by what `ownRefusal` makes of it: 503 `ai-unavailable` when it is about our
- * account or names our organization, 429 `ai-busy` with the upstream's `retry-after` when it is our rate
+ * The answer to a refused call, by what `ownRefusal` makes of it: 503 `ai-limit-reached` when a budget of our
+ * gateway is spent, 503 `ai-unavailable` when it is about our account otherwise or names our organization, 429 `ai-busy` with the upstream's `retry-after` when it is our rate
  * limit, and otherwise the upstream's own status and words.
  */
 async function refusedAnswer(upstream: Response, method: string, url: URL): Promise<Response> {
@@ -460,7 +460,7 @@ async function refusedAnswer(upstream: Response, method: string, url: URL): Prom
   if (code === undefined) {
     return new Response(upstream.body, { status, headers: passedHeaders(upstream.headers) });
   }
-  if (code === 'ai-unavailable') {
+  if (code !== 'ai-busy') {
     console.error(`proxy: ai egress: our account was refused upstream with ${status}`);
     return refuseAi(code, 503, method, url);
   }
