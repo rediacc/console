@@ -207,20 +207,49 @@ def _distro(name: str) -> m.Distro:
     return m.DISTROS[name]
 
 
-def test_lock_passes_with_a_nonvacuous_control_on_dnf() -> None:
-    run = FakeExec(
+# `dnf upgrade` on CentOS Stream 10 with the lock lifted (captured 2026-12-24): a conflict, and no transaction.
+DNF4_CONFLICT = """Error:
+ Problem 1: package librados2-2:19.2.8-1.el10s.x86_64 from rediacc-ceph-squid requires libthrift-0.20.0.so()(64bit), but none of the providers can be installed
+  - cannot install the best update candidate for package thrift-0.20.0-4.el10_1.x86_64
+ Problem 2: package librados2-2:19.2.8-1.el10s.x86_64 from rediacc-ceph-squid requires libthrift-0.20.0.so()(64bit), but none of the providers can be installed
+  - cannot install the best update candidate for package ceph-common-2:19.2.3-1.el10s.x86_64
+"""
+
+
+def _lock_exec(locked: m.Result, unlocked: m.Result, lift: str) -> FakeExec:
+    return FakeExec(
         [
-            (
-                ("dnf", "upgrade", "--assumeno", "--disableplugin=versionlock"),
-                m.Result(1, DNF4_UNLOCKED, ""),
-            ),
-            (("dnf", "upgrade", "--assumeno"), m.Result(1, DNF4_LOCKED, "")),
+            (("dnf", "upgrade", "--assumeno", lift), unlocked),
+            (("dnf", "upgrade", "--assumeno"), locked),
         ]
     )
-    v = m.check_lock(_distro("oracle-10"), run)
+
+
+VERSIONLOCK = "--disableplugin=versionlock"
+EXCLUDES = "--setopt=disable_excludes=*"
+
+
+@pytest.mark.parametrize(
+    ("unlocked", "says"),
+    [
+        (m.Result(1, DNF4_UNLOCKED, ""), "the dry run offers ceph-common"),
+        (m.Result(1, "", DNF4_CONFLICT), "tries to move ceph-common and stops"),
+    ],
+)
+def test_lock_passes_with_a_nonvacuous_control_on_dnf(unlocked: m.Result, says: str) -> None:
+    run = _lock_exec(m.Result(1, DNF4_LOCKED, ""), unlocked, VERSIONLOCK)
+    v = m.check_lock(_distro("centos-stream-10"), run)
     assert v.ok
     assert not v.warning
-    assert ["dnf", "upgrade", "--assumeno", "--disableplugin=versionlock"] in run.calls
+    assert says in v.detail
+
+
+def test_a_conflict_that_names_no_ceph_package_is_no_control() -> None:
+    other = (
+        "  - cannot install the best update candidate for package thrift-0.20.0-4.el10_1.x86_64\n"
+    )
+    run = _lock_exec(m.Result(1, DNF4_LOCKED, ""), m.Result(1, "", other), VERSIONLOCK)
+    assert "VACUOUS" in m.check_lock(_distro("centos-stream-10"), run).warning
 
 
 def test_lock_fails_when_the_locked_run_moves_ceph() -> None:
@@ -230,19 +259,34 @@ def test_lock_fails_when_the_locked_run_moves_ceph() -> None:
     assert "ceph-common" in v.detail
 
 
-def test_lock_fails_when_the_dry_run_never_resolved() -> None:
-    run = FakeExec([(("dnf", "upgrade"), m.Result(1, "", "Error: Failed to download metadata"))])
+@pytest.mark.parametrize("stderr", ["Error: Failed to download metadata", DNF4_CONFLICT])
+def test_lock_fails_when_the_dry_run_never_resolved(stderr: str) -> None:
+    run = FakeExec([(("dnf", "upgrade"), m.Result(1, "", stderr))])
     v = m.check_lock(_distro("rocky-10"), run)
     assert not v.ok
     assert "did not resolve" in v.detail
 
 
+def test_lock_fails_when_ceph_is_not_installed() -> None:
+    # Run 51546866952: the install had failed, and the lock check passed on a host without Ceph.
+    run = FakeExec(
+        [
+            (("rpm", "-q"), m.Result(1, "package ceph-common is not installed\n", "")),
+            (("dnf", "upgrade"), m.Result(1, DNF4_LOCKED, "")),
+        ]
+    )
+    v = m.check_lock(_distro("centos-stream-10"), run)
+    assert not v.ok
+    assert "not installed" in v.detail
+
+
 def test_lock_warns_when_the_control_offers_nothing() -> None:
-    run = FakeExec([(("dnf", "upgrade"), m.Result(1, DNF5_LOCKED, ""))])
+    locked = m.Result(1, DNF5_LOCKED, "")
+    run = _lock_exec(locked, locked, EXCLUDES)
     v = m.check_lock(_distro("fedora-43"), run)
     assert v.ok
     assert "VACUOUS" in v.warning
-    assert ["dnf", "upgrade", "--assumeno", "--setopt=disable_excludes=*"] in run.calls
+    assert ["dnf", "upgrade", "--assumeno", EXCLUDES] in run.calls
 
 
 def test_lock_on_zypper_reads_only_the_upgrade_sections() -> None:
@@ -322,10 +366,7 @@ def test_run_checks_runs_every_step_even_after_a_failure() -> None:
             (("rpm", "-q", "podman"), m.Result(1, "", "")),
             (("sh",), m.Result(1, "", "")),
             (("rbd",), m.Result(0, "ceph version 19.2.3 (x) squid (stable)\n", "")),
-            (
-                ("dnf", "upgrade", "--assumeno", "--setopt=disable_excludes=*"),
-                m.Result(1, DNF5_UNLOCKED, ""),
-            ),
+            (("dnf", "upgrade", "--assumeno", EXCLUDES), m.Result(1, DNF5_UNLOCKED, "")),
             (("dnf", "upgrade"), m.Result(1, DNF5_LOCKED, "")),
         ]
     )

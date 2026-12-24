@@ -40,9 +40,12 @@ WHAT `run` PROVES, per distro:
   * THE LOCK: an upgrade dry run (`dnf upgrade --assumeno`, `zypper -n up --dry-run`) lists no Ceph package.
     zypper prints a notice naming every LOCKED package before the transaction, so only its "going to be
     upgraded" and "going to be downgraded" sections are read, never a grep over the whole output (P2's
-    finding). On dnf the same dry run is repeated with the lock lifted as a CONTROL: it must list a Ceph
-    package, or the lock check could not have failed; an empty control is a warning, since it only means
-    the repository has no newer build yet;
+    finding). On dnf the same dry run is repeated with the lock lifted as a CONTROL: dnf must then try to move
+    a Ceph package, or the lock check could not have failed. The attempt shows as a transaction row, or as the
+    error "cannot install the best update candidate for package ceph-common...": on CentOS Stream 10 every
+    newer Ceph build links a library EPEL replaced, so there the unlocked upgrade stops on that error. A
+    control without either is a warning, since it only means the repository has no newer build yet. A host
+    without ceph-common fails the check, since nothing is held there;
   * `renet setup --gpu-resolve-only` for AMD and for Nvidia (box P5): the GPU repository setup for real,
     then a resolve-only install.
 
@@ -136,6 +139,11 @@ CEPH_NAME = re.compile(
 # One dnf transaction row: ` name arch version repo size`, or dnf5's `   replacing name arch ...`.
 DNF_ROW = re.compile(
     r"^\s+(?:replacing\s+)?(?P<name>\S+)\s+(?:x86_64|aarch64|noarch|i686)\s+\S+\s+\S+"
+)
+# dnf4's line for an update it wanted but could not install; the name ends before `-[epoch:]version-release.arch`.
+DNF_BLOCKED = re.compile(
+    r"cannot install the best update candidate for package (\S+?)-(?:\d+:)?\d[^-\s]*-[^-\s]+$",
+    re.MULTILINE,
 )
 # Markers that the dnf dry run resolved at all: without one, "no Ceph row" proves nothing.
 DNF_RESOLVED = (
@@ -261,6 +269,12 @@ def dnf_ceph_rows(stdout: str) -> list[str]:
         if m and CEPH_NAME.match(m["name"]) and m["name"] not in names:
             names.append(m["name"])
     return names
+
+
+def dnf_blocked_ceph(text: str) -> list[str]:
+    """Ceph packages a failed dnf upgrade names as an update it wanted and could not install."""
+    names = DNF_BLOCKED.findall(text)
+    return list(dict.fromkeys(n for n in names if CEPH_NAME.match(n)))
 
 
 def zypper_changed(stdout: str) -> list[str]:
@@ -517,6 +531,8 @@ def upgrade_dry_run(d: Distro, unlocked: bool) -> list[str]:
 
 def check_lock(d: Distro, run: Callable[[Sequence[str]], Result]) -> Verdict:
     name = "lock: upgrade moves no Ceph package"
+    if run(["rpm", "-q", "ceph-common"]).rc != 0:
+        return Verdict(name, False, "ceph-common is not installed, so there is no lock to judge")
     res = run(upgrade_dry_run(d, unlocked=False))
     if not resolved(d.manager, res.stdout):
         return Verdict(
@@ -540,6 +556,13 @@ def check_lock(d: Distro, run: Callable[[Sequence[str]], Result]) -> Verdict:
     offered = dnf_ceph_rows(control.stdout)
     if offered:
         return Verdict(name, True, f"locked; unlocked, the dry run offers {', '.join(offered[:3])}")
+    stopped = dnf_blocked_ceph(control.stdout + "\n" + control.stderr)
+    if stopped:
+        return Verdict(
+            name,
+            True,
+            f"locked; unlocked, dnf tries to move {', '.join(stopped[:3])} and stops on a dependency",
+        )
     return Verdict(
         name,
         True,
