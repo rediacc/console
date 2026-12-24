@@ -129,6 +129,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Brief: package/docs/07-agent-workflow.md section 2 step 7 and section 4 ("every new English string has an i18n key in all 13 locales").
     (corrected 2026-12-18, lead d778be9d, PLAN-sma-content-translation.md#200c078c CT13, R37) the CS10 keys are naturalized inside the one Sonnet wave of PLAN-sma-content-translation.md#b5b9f7da (CT11), so CS11 is ticked with CT11's landed sha instead of a separate wave.
     (ticked) 2026-12-24T19:58:18Z by d778be9d: npm run check:ci-i18n-completeness and  rc=0 on commit:489de5847e, all 12 languages of today's list
+    (corrected 2026-12-24, lead d778be9d) The tick names check:ci-i18n-placeholders, which no longer exists: check:ci-locale-values took its place (7cef85102e). It had not run when the step was ticked, and it was red then on three new Arabic texts outside this step. They are corrected, and it ran with rc 0 after that.
 
 ### Phase P4: live proof
 
