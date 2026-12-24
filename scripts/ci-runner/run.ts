@@ -2338,9 +2338,10 @@ async function heavyLockTimerSelftest(
         if (notices.length === 5) first.kill('SIGKILL');
       },
     });
+    // Only the five up to the kill: after it the gate's own core_lease takes the lock, and a notice that fires before its acquired line is read rightly names that new owner, which a loaded host showed (2026-12-24).
     require_(
-      notices.length >= 2 &&
-        notices.every(
+      notices.length >= 5 &&
+        notices.slice(0, 5).every(
           (l) =>
             l.includes('selftest:heavy-wait-then-short') &&
             l.includes(`held by ${other} (pid ${first.pid}`) &&
