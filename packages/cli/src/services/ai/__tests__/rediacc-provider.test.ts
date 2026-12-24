@@ -72,7 +72,7 @@ describe('rediacc tier model', () => {
     expect(seen[0]?.headers.get('x-api-key')).toBeNull();
     expect(seen[0]?.redirect).toBe('error');
     expect(seen[0]?.body).toMatchObject({
-      model: 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
       stream: true,
     });
   });

@@ -7,12 +7,13 @@ import type { AiPriceTier } from '../../../packages/shared/src/ai-credits/index.
  */
 
 export const DEFAULT_MAX_STREAMS = 3;
-/** What one conversation may cost, in fresh input tokens of the model each call ran on. */
-export const DEFAULT_CONVERSATION_TOKEN_CAP = 200_000;
+/** What one conversation may cost in credits, on any model: what 200,000 fresh input tokens of Claude Sonnet 5.6 cost. */
+export const DEFAULT_CONVERSATION_CREDIT_CAP = 548;
 /**
- * Model calls one conversation may make. The cap above is what ends a chat: a call that reads a tool
- * list of 20,000 tokens from the cache weighs at least 1,000, so 200 of them reach it. This count stops
- * what the cap cannot see, calls that weigh next to nothing, such as a short loop or refused calls.
+ * Model calls one conversation may make. The cap above is what ends a chat: a call that carries a tool list
+ * of 20,000 tokens costs at least 3 credits, on Premium read from the cache and on Standard as fresh input, so
+ * 200 of them reach it. This count stops what the cap does not see: calls that cost next to nothing, such as a
+ * short loop or refused calls.
  */
 export const DEFAULT_LOOP_DEPTH = 200;
 /**
@@ -35,7 +36,7 @@ export const PAUSE_CACHE_MS = 30 * 1000;
 
 export interface LedgerLimits {
   maxStreams: number;
-  conversationTokenCap: number;
+  conversationCreditCap: number;
   loopDepth: number;
   declinedCalls: number;
   dailyCreditCap: number;
@@ -43,7 +44,7 @@ export interface LedgerLimits {
 
 export const DEFAULT_LIMITS: LedgerLimits = {
   maxStreams: DEFAULT_MAX_STREAMS,
-  conversationTokenCap: DEFAULT_CONVERSATION_TOKEN_CAP,
+  conversationCreditCap: DEFAULT_CONVERSATION_CREDIT_CAP,
   loopDepth: DEFAULT_LOOP_DEPTH,
   declinedCalls: DEFAULT_DECLINED_CALLS,
   dailyCreditCap: DEFAULT_DAILY_CREDIT_CAP,
@@ -117,11 +118,17 @@ export interface GrantLot {
   paymentReference: string;
 }
 
+/**
+ * `reservations.est_tokens` and `conversations.tokens` held a conversation's use while its cap was counted in
+ * tokens. Nothing reads them; they stay, at 0, so that a ledger made before still takes a row and the Worker can
+ * be rolled back.
+ */
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS lots (id TEXT PRIMARY KEY, credits_granted INTEGER NOT NULL, credits_remaining INTEGER NOT NULL, expires_at TEXT NOT NULL, payment_reference TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS reservations (id TEXT PRIMARY KEY, credits INTEGER NOT NULL, user_id TEXT NOT NULL, conversation_id TEXT NOT NULL, model TEXT NOT NULL, tier TEXT NOT NULL, est_tokens INTEGER NOT NULL, price_version INTEGER NOT NULL, created_ms INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, credits INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, tokens INTEGER NOT NULL, calls INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS conversation_costs (conversation_id TEXT PRIMARY KEY, credits INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS declines (conversation_id TEXT PRIMARY KEY, calls INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS history_outbox (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, row_json TEXT NOT NULL)`,

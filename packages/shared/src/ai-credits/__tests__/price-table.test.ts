@@ -74,8 +74,26 @@ describe('price table', () => {
       creditsPerMTokCacheRead: 137,
       creditsPerMTokCacheWrite: 3425,
     });
-    expect(PRICE_TABLE_VERSION).toBe(3);
+    expect(PRICE_TABLE_VERSION).toBe(4);
     expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();
+  });
+
+  it('sells Gemma 4 on Standard, cached input at the price of fresh input, and no longer Llama 3.3', () => {
+    expect(PRICE_TABLE.filter((row) => row.tier === 'standard')).toEqual([
+      {
+        model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
+        endpoint: 'compat',
+        tier: 'standard',
+        providerUsdPerMTokIn: 0.1,
+        providerUsdPerMTokOut: 0.3,
+        providerUsdPerMTokCacheRead: 0.1,
+        providerUsdPerMTokCacheWrite: 0.1,
+        creditsPerMTokIn: 130,
+        creditsPerMTokOut: 370,
+        creditsPerMTokCacheRead: 130,
+        creditsPerMTokCacheWrite: 130,
+      },
+    ]);
   });
 
   it("names a row by Anthropic's own id, which the gateway's Anthropic address takes", () => {

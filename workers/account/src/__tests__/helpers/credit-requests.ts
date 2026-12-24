@@ -1,8 +1,7 @@
-import { PRICE_TABLE } from '../../../../../packages/shared/src/ai-credits/index.js';
-
 /** What the credit ledger suites ask the ledger for. */
 
-export const MODEL = PRICE_TABLE[0]?.model ?? '';
+/** The dearer model, so that a small call still costs several credits. */
+export const MODEL = 'anthropic/claude-sonnet-5.6';
 /** An expiry no suite reaches. */
 export const FUTURE = '2027-11-25T10:00:00.000Z';
 

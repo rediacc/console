@@ -19,7 +19,7 @@ import {
 import { executorName } from '../../placement';
 
 export const ORG = 'org-a';
-export const MODEL = 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const MODEL = 'workers-ai/@cf/google/gemma-4-26b-a4b-it';
 export const PREMIUM = 'anthropic/claude-sonnet-5.6';
 export const ACCOUNT = 'acct1';
 export const GATEWAY = 'rediacc-eu';
@@ -98,6 +98,8 @@ export function setup(options: Options = {}) {
     AI_ANTHROPIC_KEY: ANTHROPIC_KEY,
     AI_GATEWAY_ID: GATEWAY,
     AI_GATEWAY_ACCOUNT_ID: ACCOUNT,
+    ENVIRONMENT: 'bench',
+    AI_BENCH_TIERS: 'standard',
     ...options.env,
   };
   const egress = new AiEgress(ctx as never, env as never);

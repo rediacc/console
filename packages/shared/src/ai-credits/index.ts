@@ -14,12 +14,10 @@ export {
 } from './price-table.js';
 export {
   actualCredits,
-  actualWeight,
   BYTES_PER_INPUT_TOKEN,
   clampMaxTokens,
   estimateInputTokens,
   MAX_TOKENS_CLAMP,
   type TokenUsage,
   worstCaseCredits,
-  worstCaseWeight,
 } from './reserve-math.js';

@@ -31,6 +31,7 @@ import {
   codeOf,
   GATEWAY,
   MODEL,
+  messages,
   ORG,
   setup,
   TOKEN,
@@ -263,6 +264,20 @@ describe('AiEgress forward', () => {
     expect(metadata.reservation_id).toBe(
       (calls.reserves[0] as { request: CreditReserveRequest }).request.reservationId
     );
+  });
+
+  it.each([
+    ['production, whatever its var says', { ENVIRONMENT: 'edge' }],
+    ['a Worker that names no environment', { ENVIRONMENT: undefined }],
+    ['a bench without the var', { AI_BENCH_TIERS: undefined }],
+  ])('refuses the tier held back before any reservation on %s', async (_name, env) => {
+    const { egress, calls } = setup({ env });
+    const response = await egress.fetch(chat(valid()));
+    expect(response.status).toBe(403);
+    expect(await codeOf(response)).toBe('model-not-allowed');
+    expect(calls.reserves).toHaveLength(0);
+    expect(calls.upstream).toHaveLength(0);
+    expect((await egress.fetch(messages())).status).toBe(200);
   });
 
   it('refuses the retired Sonnet 4.5 before any reservation', async () => {

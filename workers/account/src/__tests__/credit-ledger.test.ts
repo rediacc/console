@@ -19,7 +19,7 @@ const { CreditLedgerCore, DEFAULT_LIMITS, RESERVATION_TTL_MS } = await import(
 
 const NOW = Date.parse('2026-11-25T10:00:00.000Z');
 
-function ledger(limits = DEFAULT_LIMITS) {
+function opened(limits = DEFAULT_LIMITS) {
   const db = new DatabaseSync(':memory:');
   const core = new CreditLedgerCore(
     {
@@ -32,8 +32,10 @@ function ledger(limits = DEFAULT_LIMITS) {
     limits
   );
   core.setEntitled(true);
-  return core;
+  return { core, db };
 }
+
+const ledger = (limits = DEFAULT_LIMITS) => opened(limits).core;
 
 function funded(credits = 100_000, limits = DEFAULT_LIMITS) {
   const core = ledger(limits);
@@ -88,23 +90,35 @@ describe('reserve refusals', () => {
     expect(core.reserve(request('d'), NOW, false)).toEqual({ ok: false, code: 'TOO_MANY_STREAMS' });
   });
 
-  it('ends a conversation once it has cost the cap, and leaves another one alone', () => {
-    const core = funded(100_000, { ...DEFAULT_LIMITS, conversationTokenCap: 20_000 });
-    expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
-    core.commit('r1', { promptTokens: 19_999, completionTokens: 0 }, NOW);
-    expect(core.reserve(request('r2'), NOW, false).ok).toBe(true);
-    core.commit('r2', { promptTokens: 1, completionTokens: 0 }, NOW);
-    expect(core.reserve(request('r3'), NOW, false)).toEqual({
-      ok: false,
-      code: 'CONVERSATION_TOKEN_CAP',
-    });
-    expect(core.reserve(request('r4', { conversationId: 'c2' }), NOW, false).ok).toBe(true);
-  });
+  it.each(PRICE_TABLE)(
+    'ends a conversation on $model at the same cap in credits, and leaves another one alone',
+    ({ model, creditsPerMTokIn }) => {
+      const core = funded();
+      const ask = (id: string, conversationId = 'c1') =>
+        core.reserve(request(id, { model, conversationId }), NOW, false);
+      const spend = (id: string, credits: number) =>
+        core.commit(
+          id,
+          {
+            promptTokens: Math.floor((credits * 1_000_000) / creditsPerMTokIn),
+            completionTokens: 0,
+          },
+          NOW
+        );
+      expect(ask('r1').ok).toBe(true);
+      expect(spend('r1', 547)).toMatchObject({ charged: 547 });
+      expect(ask('r2').ok).toBe(true);
+      expect(spend('r2', 1)).toMatchObject({ charged: 1 });
+      expect(ask('r3')).toEqual({ ok: false, code: 'CONVERSATION_TOKEN_CAP' });
+      expect(ask('r4', 'c2').ok).toBe(true);
+    }
+  );
 
   it('counts a call still open at its worst case, and refuses one that alone passes the cap', () => {
-    const limits = { ...DEFAULT_LIMITS, conversationTokenCap: 10_000 };
+    const one = funded().reserve(request('r1'), NOW, false);
+    const worst = one.ok ? one.credits : 0;
+    const limits = { ...DEFAULT_LIMITS, conversationCreditCap: 2 * worst };
     const core = funded(100_000, limits);
-    // 1,000 estimated input tokens and 1,000 output tokens at nearly eight fresh tokens each.
     expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
     expect(core.reserve(request('r2'), NOW, false).ok).toBe(true);
     const ended = { ok: false, code: 'CONVERSATION_TOKEN_CAP' };
@@ -112,6 +126,19 @@ describe('reserve refusals', () => {
     expect(funded(100_000, limits).reserve(request('r1', { maxTokens: 8192 }), NOW, false)).toEqual(
       ended
     );
+  });
+
+  it('works on a ledger made while the cap was counted in tokens, whose old count no longer ends a chat', () => {
+    const { core, db } = opened();
+    core.grant({ id: 'lot1', credits: 1000, expiresAt: FUTURE, paymentReference: 'pay1' });
+    db.prepare("INSERT INTO conversations (id, tokens, calls) VALUES ('c1', 200000, 3)").all();
+    db.prepare(
+      `INSERT INTO reservations (id, credits, user_id, conversation_id, model, tier, est_tokens, price_version, created_ms) VALUES ('old', 9, 'u1', 'c1', 'gone/model', 'standard', 24000, 3, ${NOW})`
+    ).all();
+    expect(core.reserve(request('r1'), NOW, false).ok).toBe(true);
+    expect(core.commit('old', { promptTokens: 1, completionTokens: 1 }, NOW)).toMatchObject({
+      charged: 9,
+    });
   });
 
   it('refuses past the loop depth of a conversation', () => {
@@ -420,7 +447,7 @@ describe('a premium call on Sonnet 5.6', () => {
     expect(core.reserve(request('r1', premium), NOW, false)).toMatchObject({
       ok: true,
       credits: RESERVED,
-      priceVersion: 3,
+      priceVersion: 4,
     });
     // The provider counts thinking in the completion tokens, so 6,000 of these may be thinking.
     const done = core.commit(
@@ -433,7 +460,7 @@ describe('a premium call on Sonnet 5.6', () => {
       ok: true,
       charged: booked,
       balance: 1000 - booked,
-      history: { inputTokens: 9000, outputTokens: 7000, priceVersion: 3, tier: 'premium' },
+      history: { inputTokens: 9000, outputTokens: 7000, priceVersion: 4, tier: 'premium' },
     });
   });
 
@@ -504,7 +531,7 @@ describe('a long premium conversation', () => {
     }));
   });
 
-  it('control: calls that weigh nothing end at the call count', () => {
+  it('control: calls that cost nothing end at the call count', () => {
     const core = funded(1_000_000);
     const nothing = { promptTokens: 0, completionTokens: 0 };
     let calls = 0;

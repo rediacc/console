@@ -269,6 +269,21 @@ def test_the_drill_var_in_the_dev_config_is_refused() -> None:
     assert "vars.EGRESS_DRILL_PROBE is not one a dev config may carry" in out, out
 
 
+def test_the_held_back_ai_tier_is_offered_on_the_eu_bench_alone() -> None:
+    assert tomllib.loads(real("bench-eu"))["vars"]["AI_BENCH_TIERS"] == "standard"
+    for key in ("eu", "us", "asia", "dev"):
+        text = plant(real(key), "[vars]\n", '[vars]\nAI_BENCH_TIERS = "standard"\n')
+        out = refusals(text, key)
+        assert "vars.AI_BENCH_TIERS is not one a %s config may carry" % key in out, out
+
+
+@pytest.mark.parametrize("value", ["", "gold", "standard, premium"])
+def test_an_unknown_bench_tier_is_refused(value: str) -> None:
+    text = plant(real("bench-eu"), 'AI_BENCH_TIERS = "standard"', 'AI_BENCH_TIERS = "%s"' % value)
+    out = refusals(text, "bench-eu")
+    assert any("vars.AI_BENCH_TIERS is" in line and "not a comma" in line for line in out), out
+
+
 def test_a_missing_v2_migration_is_refused() -> None:
     text = plant(
         real("eu"),

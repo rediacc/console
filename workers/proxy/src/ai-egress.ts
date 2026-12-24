@@ -9,7 +9,7 @@
  *   1. only a `POST` to one of those two paths with no query is admitted (403 `route-not-allowed`);
  *   2. an unconfigured Worker (no `CREDITS` binding, `AI_GATEWAY_TOKEN`, `AI_GATEWAY_ID` or `AI_GATEWAY_ACCOUNT_ID`) answers 503 `ai-unconfigured`;
  *   3. the body is read to at most `MAX_AI_BODY_BYTES` (413 `body-too-large`) and must be a JSON object naming a string `model` and a `messages` array (400 `invalid-request`), and a Messages call may carry only what its price row covers (ai-egress-upstream.ts `soldMessagesCall`);
- *   4. a model absent from the price table, or called in the other format, is 403 `model-not-allowed`, and a Messages call on a Worker without the provider's key (`AI_ANTHROPIC_KEY`) is 503 `ai-unavailable`, both before any reservation (D2);
+ *   4. a model absent from the price table, of a tier not offered here (`offeredTiers`), or called in the other format, is 403 `model-not-allowed`, and a Messages call on a Worker without the provider's key (`AI_ANTHROPIC_KEY`) is 503 `ai-unavailable`, both before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
@@ -20,6 +20,7 @@
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
+import { REDIACC_OFFERED_TIERS } from '../../../packages/shared/src/ai/rediacc-tier.js';
 import {
   type AiPriceRow,
   anthropicModelId,
@@ -123,6 +124,15 @@ export interface AiEgressEnv {
   AI_GATEWAY_ACCOUNT_ID?: string;
   /** Secret: Anthropic's key for a Messages call. It goes to the gateway and nowhere else: not to the container, a log or an answer. */
   AI_ANTHROPIC_KEY?: string;
+  ENVIRONMENT?: string;
+  /** Var of the eu bench alone (proxy_configs refuses it elsewhere): tiers to offer there before customers get them, comma-separated. */
+  AI_BENCH_TIERS?: string;
+}
+
+/** The tiers a call may use on this Worker: the offered ones, and on bench those its var adds. */
+function offeredTiers(env: Pick<AiEgressEnv, 'ENVIRONMENT' | 'AI_BENCH_TIERS'>): readonly string[] {
+  if (env.ENVIRONMENT !== 'bench') return REDIACC_OFFERED_TIERS;
+  return [...REDIACC_OFFERED_TIERS, ...(env.AI_BENCH_TIERS ?? '').split(',')];
 }
 
 /** The status of a refusal code the map does not name: forbidden, never a pass. */
@@ -317,14 +327,17 @@ interface AdmittedRequest {
 async function admitRequest(
   request: Request,
   url: URL,
-  hasAnthropicKey: boolean
+  env: AiEgressEnv
 ): Promise<AdmittedRequest | Response> {
   const { method } = request;
   const text = await boundedBody(request, MAX_AI_BODY_BYTES);
   if (text === undefined) return refuseAi('body-too-large', 413, method, url);
   const admitted = admitCall(text, method, url);
   if (admitted instanceof Response) return admitted;
-  if (admitted.row.endpoint === 'messages' && !hasAnthropicKey) {
+  if (!offeredTiers(env).includes(admitted.row.tier)) {
+    return refuseAi('model-not-allowed', 403, method, url);
+  }
+  if (admitted.row.endpoint === 'messages' && !env.AI_ANTHROPIC_KEY) {
     return refuseAi('ai-unavailable', 503, method, url);
   }
   const userId = idHeader(request, AI_USER_HEADER);
@@ -377,7 +390,7 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     if (!(CREDITS && AI_GATEWAY_TOKEN && AI_GATEWAY_ID && AI_GATEWAY_ACCOUNT_ID)) {
       return refuseAi('ai-unconfigured', 503, method, url);
     }
-    const call = await admitRequest(request, url, Boolean(anthropicKey));
+    const call = await admitRequest(request, url, this.env);
     if (call instanceof Response) return call;
     const { admitted, userId, conversationId, bodyBytes } = call;
 

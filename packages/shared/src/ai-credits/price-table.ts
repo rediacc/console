@@ -22,7 +22,7 @@
  * `cf-aig-metadata` of every call so the reconcile compares like with like.
  */
 
-export const PRICE_TABLE_VERSION = 3;
+export const PRICE_TABLE_VERSION = 4;
 
 /** USD value of one credit. */
 export const CREDIT_USD = 0.001;
@@ -71,17 +71,19 @@ export interface AiPriceRow {
 
 export const PRICE_TABLE: readonly AiPriceRow[] = [
   {
-    model: 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    // List prices of developers.cloudflare.com/workers-ai/platform/pricing, read 2026-12-24. The page names no
+    // price for cached input, so it is charged as fresh input. Thinking is on and its tokens are output tokens.
+    model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
     endpoint: 'compat',
     tier: 'standard',
-    providerUsdPerMTokIn: 0.293,
-    providerUsdPerMTokOut: 2.253,
-    providerUsdPerMTokCacheRead: 0.293,
-    providerUsdPerMTokCacheWrite: 0.293,
-    creditsPerMTokIn: 360,
-    creditsPerMTokOut: 2730,
-    creditsPerMTokCacheRead: 360,
-    creditsPerMTokCacheWrite: 360,
+    providerUsdPerMTokIn: 0.1,
+    providerUsdPerMTokOut: 0.3,
+    providerUsdPerMTokCacheRead: 0.1,
+    providerUsdPerMTokCacheWrite: 0.1,
+    creditsPerMTokIn: 130,
+    creditsPerMTokOut: 370,
+    creditsPerMTokCacheRead: 130,
+    creditsPerMTokCacheWrite: 130,
   },
   {
     model: 'openai/gpt-5',

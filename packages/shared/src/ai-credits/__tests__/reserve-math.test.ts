@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { findPriceRow, PRICE_TABLE } from '../price-table.js';
+import { PRICE_TABLE } from '../price-table.js';
 import {
   actualCredits,
-  actualWeight,
   clampMaxTokens,
   estimateInputTokens,
   MAX_TOKENS_CLAMP,
-  type TokenUsage,
   worstCaseCredits,
-  worstCaseWeight,
 } from '../reserve-math.js';
 
 const row = { ...PRICE_TABLE[0], creditsPerMTokIn: 1000, creditsPerMTokOut: 4000 };
@@ -124,44 +121,30 @@ describe('reserve math', () => {
     });
   });
 
-  describe('the weight of a call against its conversation', () => {
-    const sonnet = findPriceRow('anthropic/claude-sonnet-5.6');
-    if (!sonnet) throw new Error('no row for the premium model');
-    const weigh = (usage: Partial<TokenUsage>) =>
-      actualWeight(sonnet, { promptTokens: 0, completionTokens: 0, ...usage });
-
-    it('counts each kind of token by its price against a fresh input token', () => {
-      expect(weigh({ promptTokens: 20_000 })).toBe(20_000);
-      expect(weigh({ promptTokens: 20_000, cacheReadTokens: 20_000 })).toBe(1000);
-      expect(weigh({ promptTokens: 20_000, cacheWriteTokens: 20_000 })).toBe(25_000);
-      expect(weigh({ completionTokens: 1000 })).toBe(5000);
-    });
-
-    it.each(PRICE_TABLE)(
-      'the heaviest of these splits of the estimate weighs exactly the worst case on $model',
-      (sold) => {
-        const [bytes, cap] = [60_000, 1000];
-        const promptTokens = estimateInputTokens(bytes);
-        // The shares of the prompt read from and written to the cache, and of the output cap used.
-        const splits = [
-          [0, 0, 1],
-          [1, 0, 1],
-          [0, 1, 1],
-          [0.5, 0.25, 1],
-          [0.25, 0.75, 1],
-          [0, 1, 0],
-        ];
-        const weights = splits.map(([read, write, output]) =>
-          actualWeight(sold, {
-            promptTokens,
-            completionTokens: cap * output,
-            cacheReadTokens: promptTokens * read,
-            cacheWriteTokens: promptTokens * write,
-          })
-        );
-        // The dearest split reaches it, so the worst case is the bound and not a figure above it.
-        expect(Math.max(...weights)).toBe(worstCaseWeight(sold, bytes, cap));
-      }
-    );
-  });
+  it.each(PRICE_TABLE)(
+    'the dearest of these splits of the estimate costs exactly the worst case on $model',
+    (sold) => {
+      const [bytes, cap] = [60_000, 1000];
+      const promptTokens = estimateInputTokens(bytes);
+      // The shares of the prompt read from and written to the cache, and of the output cap used.
+      const splits = [
+        [0, 0, 1],
+        [1, 0, 1],
+        [0, 1, 1],
+        [0.5, 0.25, 1],
+        [0.25, 0.75, 1],
+        [0, 1, 0],
+      ];
+      const costs = splits.map(([read, write, output]) =>
+        actualCredits(sold, {
+          promptTokens,
+          completionTokens: cap * output,
+          cacheReadTokens: promptTokens * read,
+          cacheWriteTokens: promptTokens * write,
+        })
+      );
+      // The dearest split reaches it, so the worst case is the bound and not a figure above it.
+      expect(Math.max(...costs)).toBe(worstCaseCredits(sold, bytes, cap));
+    }
+  );
 });

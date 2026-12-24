@@ -95,7 +95,7 @@ def test_budgets_are_created_in_order_tested_and_then_left_alone():
     assert fake.writes == [("POST", "budget-daily"), ("POST", "budget-monthly")]
     assert "BUDGET CREATE rediacc-eu budget-daily: 2 USD" in text
     assert fake.tested == [
-        "workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "workers-ai/@cf/google/gemma-4-26b-a4b-it",
         "anthropic/claude-sonnet-5-6",
     ]
     assert sync(fake) == (0, "")

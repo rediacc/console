@@ -16,7 +16,7 @@ MAX_ALERTS = 5
 NAME_PREFIX = "budget-"
 # (provider, model) of a Standard and a Premium call, as packages/shared/src/ai-credits/price-table.ts sells them.
 SAMPLES = (
-    ("workers-ai", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"),
+    ("workers-ai", "@cf/google/gemma-4-26b-a4b-it"),
     ("anthropic", "claude-sonnet-5-6"),
 )
 

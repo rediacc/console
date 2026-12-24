@@ -9,6 +9,7 @@ import {
   isRediaccProfile,
   REDIACC_AI_BASE_URLS,
   REDIACC_DEFAULT_MODELS,
+  REDIACC_OFFERED_TIERS,
   REDIACC_TIERS,
   rediaccChoice,
 } from '../rediacc-tier.js';
@@ -26,6 +27,14 @@ describe('rediacc tier', () => {
       model: 'anthropic/claude-sonnet-5.6',
       contextTokens: 200_000,
     });
+  });
+
+  it('standard runs on Gemma 4 with room for the output in its window of 256000, and is held back', () => {
+    expect(buildRediaccProfile('standard')).toMatchObject({
+      model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
+      contextTokens: 200_000,
+    });
+    expect(REDIACC_OFFERED_TIERS).toEqual(['premium']);
   });
 
   it('each tier speaks the format of its price row, at the base URL the egress admits it on', () => {

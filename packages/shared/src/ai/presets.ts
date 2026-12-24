@@ -128,7 +128,7 @@ export const PRESETS: readonly Preset[] = [
     authScheme: 'bearer',
     baseURLTemplate: `${WK_CF_API_BASE}/accounts/{accountId}/ai/v1`,
     placeholders: [{ name: 'accountId', label: 'Cloudflare account id', pattern: ACCOUNT_SEGMENT }],
-    suggestedModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    suggestedModel: '@cf/google/gemma-4-26b-a4b-it',
     capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
   },
   {

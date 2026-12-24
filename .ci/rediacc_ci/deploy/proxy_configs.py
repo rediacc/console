@@ -72,7 +72,9 @@ CAP = "25"
 HEAVY_CAP = "5"
 EXECUTOR_VARS = ("EXECUTOR_CAP", "EXECUTOR_HEAVY_CAP")
 # The bench config alone may carry the reachability drill's probe redirect (PLAN-org-executor-connect-timeout-relocate box E15); any other target carrying it is refused as a var it may not carry.
-BENCH_OPTIONAL_VARS = frozenset({"EGRESS_DRILL_PROBE"})
+# AI_BENCH_TIERS offers an AI tier on that bench before customers get it (workers/proxy/src/ai-egress.ts).
+BENCH_OPTIONAL_VARS = frozenset({"AI_BENCH_TIERS", "EGRESS_DRILL_PROBE"})
+AI_TIERS = ("standard", "premium")
 # A company config may carry the opt-in IP allowlist (workers/proxy/src/ip-allowlist.ts) and reports the stable channel (PLAN-enterprise-isolation.md ruling 12).
 COMPANY_OPTIONAL_VARS = frozenset({"ALLOW_IPS"})
 COMPANY_ENVIRONMENT = "stable"
@@ -409,6 +411,13 @@ def _optional_var_refusals(variables: dict, optional: frozenset[str]) -> list[st
         reason = allow_ips_refusal(variables["ALLOW_IPS"])
         if reason:
             out.append(reason)
+    if "AI_BENCH_TIERS" in optional and "AI_BENCH_TIERS" in variables:
+        tiers = variables["AI_BENCH_TIERS"]
+        if not isinstance(tiers, str) or any(t not in AI_TIERS for t in tiers.split(",")):
+            out.append(
+                "vars.AI_BENCH_TIERS is %r, not a comma-separated list of %s"
+                % (tiers, " and ".join(AI_TIERS))
+            )
     if "EGRESS_DRILL_PROBE" in optional and "EGRESS_DRILL_PROBE" in variables:
         valid = (
             isinstance(raw, str)

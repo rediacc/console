@@ -23,21 +23,28 @@ export const REDIACC_AI_BASE_URLS: Readonly<Record<AiPriceRow['endpoint'], strin
 };
 
 export const REDIACC_TIERS = ['standard', 'premium'] as const;
+/**
+ * The tiers a customer may call; the egress refuses any other before a reservation. Standard is held back
+ * until bench has shown its chats through the portal and a refused question for a secret value. The eu bench
+ * alone adds it, through its Worker var `AI_BENCH_TIERS`.
+ */
+export const REDIACC_OFFERED_TIERS: readonly (typeof REDIACC_TIERS)[number][] = ['premium'];
 export type RediaccTier = (typeof REDIACC_TIERS)[number];
 
 /** The model each choice runs on; both rows must exist in the price table with the same tier. */
 export const REDIACC_DEFAULT_MODELS: Readonly<Record<RediaccTier, string>> = {
-  standard: 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  standard: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',
   premium: 'anthropic/claude-sonnet-5.6',
 };
 
 /**
- * The context in tokens each tier offers. Workers AI's llama-3.3-70b-instruct-fp8-fast serves 24000.
- * Claude Sonnet 5.6 serves 1000000, but the tier stays at 200000: a call reserves its whole input at
- * the dearest rate, and one that weighs more than a conversation's cap is refused.
+ * The context in tokens each tier offers. Gemma 4 serves 256000 (developers.cloudflare.com/workers-ai/models,
+ * read 2026-12-24), output included, so the tier leaves room for the output and for the estimate's error.
+ * Claude Sonnet 5.6 serves 1000000, but the tier stays at 200000: a call reserves its whole input at the
+ * dearest rate, and one that can cost more than a conversation's cap is refused.
  */
 export const REDIACC_CONTEXT_TOKENS: Readonly<Record<RediaccTier, number>> = {
-  standard: 24_000,
+  standard: 200_000,
   premium: 200_000,
 };
 
