@@ -39,12 +39,12 @@ export const TIER_MARGIN: Readonly<Record<AiPriceTier, number>> = {
 };
 
 export interface AiPriceRow {
-  /** Model id exactly as the gateway endpoint of the row takes it. */
+  /** Model id as the ledger books it and a `compat` call names it; a `messages` call names {@link anthropicModelId}. */
   model: string;
   /**
    * The Cloudflare endpoint that serves the model, which also fixes the format of its calls: `compat`
-   * is the gateway's `/compat/chat/completions` in the OpenAI chat format, `messages` the REST API's
-   * `/ai/v1/messages` in the Anthropic Messages format, the one format the catalog lists for Claude
+   * is the gateway's `/compat/chat/completions` in the OpenAI chat format, `messages` its
+   * `/anthropic/v1/messages` in the Anthropic Messages format, the one format the catalog lists for Claude
    * Sonnet 5.6 (developers.cloudflare.com/ai/models/anthropic/claude-sonnet-5.6, read 2026-12-23).
    */
   endpoint: 'compat' | 'messages';
@@ -104,6 +104,11 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     creditsPerMTokCacheWrite: 3425,
   },
 ];
+
+/** Anthropic's own id of a row model: `claude-sonnet-5-6` for `anthropic/claude-sonnet-5.6`. */
+export function anthropicModelId(model: string): string {
+  return model.replace(/^anthropic\//, '').replaceAll('.', '-');
+}
 
 /** The row for a model, or undefined when the model is not sold. */
 export function findPriceRow(

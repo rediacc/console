@@ -1,16 +1,15 @@
 /**
- * Where a metered AI call leaves for, how it signs in there, and what it may ask for (`AiEgress`,
- * ai-egress.ts). A price row names its endpoint: `compat` is the gateway's own host, `messages` the
- * Cloudflare REST API's `/ai/v1/messages`, which takes the same gateway-scoped token (AI Gateway Run)
- * as a bearer and the gateway by header
- * (https://developers.cloudflare.com/ai-gateway/usage/rest-api/, read 2026-12-23).
+ * Where a metered AI call leaves for, how it signs in there, what it may ask for, and which refusals are
+ * about our own account (`AiEgress`, ai-egress.ts). Both endpoints of the price table are on the region's AI
+ * Gateway: `compat` is `/compat/chat/completions`, `messages` its provider-native `/anthropic/v1/messages`,
+ * where Anthropic's key is the one stored in the gateway and no key travels with the call
+ * (https://developers.cloudflare.com/ai-gateway/usage/providers/anthropic/, read 2026-12-23).
  */
 
 import {
   type AiPriceRow,
   PRICE_TABLE_VERSION,
 } from '../../../packages/shared/src/ai-credits/index.js';
-import { WK_CF_API_BASE } from '../../../packages/shared/src/config/well-known.generated.js';
 import { isRecord } from './ai-egress-answer';
 
 type Endpoint = AiPriceRow['endpoint'];
@@ -35,10 +34,8 @@ export function gatewayUrl(
   endpoint: Endpoint,
   { accountId, gatewayId }: Pick<Gateway, 'accountId' | 'gatewayId'>
 ): string {
-  const account = encodeURIComponent(accountId);
-  return endpoint === 'messages'
-    ? `${WK_CF_API_BASE}/accounts/${account}/ai/v1/messages`
-    : `https://gateway.ai.cloudflare.com/v1/${account}/${encodeURIComponent(gatewayId)}/compat/chat/completions`;
+  const gateway = `https://gateway.ai.cloudflare.com/v1/${encodeURIComponent(accountId)}/${encodeURIComponent(gatewayId)}`;
+  return `${gateway}/${endpoint === 'messages' ? 'anthropic/v1/messages' : 'compat/chat/completions'}`;
 }
 
 /** The `cf-aig-metadata` value of D7: five entries, the join key of the reconcile. */
@@ -107,18 +104,15 @@ function anthropicHeaders(from: Headers): Record<string, string> {
   };
 }
 
-/** How a call signs in at `endpoint`, with the protocol headers its format needs. */
-function endpointHeaders(
-  endpoint: Endpoint,
-  { gatewayId, token }: Gateway,
-  from: Headers
-): Record<string, string> {
-  if (endpoint === 'compat') return { 'cf-aig-authorization': `Bearer ${token}` };
+/** How long the gateway waits for the first part of an answer, in milliseconds; the ledger holds a reservation for ten minutes. */
+const FIRST_PART_TIMEOUT_MS = 300_000;
+
+/** What a Messages call carries besides the sign-in. No provider key: one on the request would win over the stored one. */
+function messagesHeaders(from: Headers): Record<string, string> {
   return {
-    authorization: `Bearer ${token}`,
-    'cf-aig-gateway-id': gatewayId,
-    // Prompt cache and thinking blocks belong to one provider, so a call never moves to another one.
-    'cf-aig-allowed-providers': 'anthropic',
+    // With no stored key the gateway refuses the call; Cloudflare's own billing never pays for it.
+    'cf-aig-no-wholesale': 'true',
+    'cf-aig-request-timeout': String(FIRST_PART_TIMEOUT_MS),
     ...anthropicHeaders(from),
   };
 }
@@ -126,15 +120,54 @@ function endpointHeaders(
 /** Every header the call carries; of the container's own (`from`), only the checked protocol headers. */
 export function gatewayHeaders(
   endpoint: Endpoint,
-  gateway: Gateway,
+  { token }: Gateway,
   ids: CallIds,
   from: Headers
 ): Record<string, string> {
   return {
     'content-type': 'application/json',
-    ...endpointHeaders(endpoint, gateway, from),
+    'cf-aig-authorization': `Bearer ${token}`,
+    ...(endpoint === 'messages' ? messagesHeaders(from) : {}),
     'cf-aig-metadata': aiMetadata(ids),
     // R22: metadata-only gateway logs, so no prompt or completion body is stored.
     'cf-aig-collect-log-payload': 'false',
   };
+}
+
+/**
+ * Gateway error codes about our gateway, its stored key or its balance: no gateway of that name (seen
+ * 2026-12-23, on no page), key rejected, AI Gateway off, no key stored, no billing allowed, payment refused
+ * and balance too low
+ * (https://developers.cloudflare.com/ai-gateway/reference/troubleshooting/, read 2026-12-23).
+ */
+const ACCOUNT_CODES: ReadonlySet<unknown> = new Set([2001, 2009, 2021, 2042, 2044, 2049, 2052]);
+
+/** Anthropic's words for a spend limit we set (HTTP 400) and for our tier's monthly cap (HTTP 429); no field tells the first apart (https://platform.claude.com/docs/en/api/rate-limits, read 2026-12-24). */
+const SPEND_LIMIT = /^You have reached your (?:specified )?(?:workspace )?API usage limits/;
+
+/** The gateway's own code in an error body, or undefined. */
+function gatewayCode(body: Record<string, unknown>): unknown {
+  const [first] = Array.isArray(body.error) ? body.error : [];
+  return body.internalCode ?? (isRecord(first) ? first.code : undefined);
+}
+
+/**
+ * Whether a refused call failed on our account with the gateway or the provider, which the customer can
+ * neither see nor change: the key, the payment, a spend limit. The credentials of a call are always ours, so
+ * every 401, 402 and 403 is.
+ */
+export async function isOurAccount(upstream: Response): Promise<boolean> {
+  if ([401, 402, 403].includes(upstream.status)) return true;
+  if (![400, 429].includes(upstream.status)) return false;
+  try {
+    const body: unknown = await upstream.clone().json();
+    if (!isRecord(body)) return false;
+    const message = isRecord(body.error) ? body.error.message : undefined;
+    return (
+      ACCOUNT_CODES.has(gatewayCode(body)) ||
+      (typeof message === 'string' && SPEND_LIMIT.test(message))
+    );
+  } catch {
+    return false;
+  }
 }

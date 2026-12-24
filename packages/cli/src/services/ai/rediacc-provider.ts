@@ -24,6 +24,7 @@ import {
   type Profile,
   REDIACC_AI_BASE_URLS,
 } from '@rediacc/shared/ai';
+import { anthropicModelId } from '@rediacc/shared/ai-credits';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { LanguageModel } from 'ai';
 
@@ -146,11 +147,6 @@ function soldBody(body: string, model: string): string {
   });
 }
 
-/** Anthropic's own id of a price row model: `claude-sonnet-5-6` for `anthropic/claude-sonnet-5.6`. */
-function anthropicIdOf(model: string): string {
-  return model.replace(/^anthropic\//, '').replaceAll('.', '-');
-}
-
 /** The AI SDK model of a Rediacc tier profile. */
 export function createRediaccModel(
   profile: Profile,
@@ -170,7 +166,7 @@ export function createRediaccModel(
           ...init,
           ...(typeof init?.body === 'string' ? { body: soldBody(init.body, profile.model) } : {}),
         }),
-    })(anthropicIdOf(profile.model));
+    })(anthropicModelId(profile.model));
   }
   return createOpenAICompatible({
     name: 'rediacc',

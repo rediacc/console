@@ -95,6 +95,7 @@ export const CREDIT_REFUSAL_MESSAGES = {
   DECLINED_CALLS: 'The model declined several times in this conversation. Start a new one.',
   'route-not-allowed': 'The Rediacc AI endpoint refused this request path.',
   'ai-unconfigured': 'Rediacc AI is not configured in this region.',
+  'ai-unavailable': 'Rediacc AI is not available at the moment.',
   'body-too-large': 'The request is too large for the Rediacc AI endpoint.',
   'invalid-request': 'The Rediacc AI endpoint could not read this request.',
   'model-not-allowed': 'This model is not sold on the Rediacc tier.',

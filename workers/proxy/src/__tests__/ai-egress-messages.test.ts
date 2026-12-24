@@ -15,7 +15,6 @@ vi.mock('cloudflare:workers', () => ({
   },
 }));
 
-import { WK_CF_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { AI_COMPAT_PATH, AI_MESSAGES_PATH } from '../ai-egress';
 import {
   ACCOUNT,
@@ -44,7 +43,7 @@ afterEach(() => {
 });
 
 describe('a Messages call leaving the egress', () => {
-  it('goes to the REST API with the gateway token, one provider and the checked protocol headers', async () => {
+  it('goes to the Anthropic address of the gateway with its token, no provider key and no fallback billing', async () => {
     const { egress, calls } = setup();
     await egress.fetch(
       messages(
@@ -57,23 +56,28 @@ describe('a Messages call leaving the egress', () => {
       )
     );
     const sent = calls.upstream[0];
-    expect(sent?.url).toBe(`${WK_CF_API_BASE}/accounts/${ACCOUNT}/ai/v1/messages`);
+    expect(sent?.url).toBe(
+      `https://gateway.ai.cloudflare.com/v1/${ACCOUNT}/${GATEWAY}/anthropic/v1/messages`
+    );
     expect(sent?.body).toEqual({
       ...valid(),
-      model: PREMIUM,
+      model: 'claude-sonnet-5-6',
       stream: true,
       max_tokens: 512,
       system: [{ type: 'text', text: 's', cache_control: FIVE_MINUTES }],
     });
     const header = (name: string) => sent?.headers.get(name);
-    expect(header('authorization')).toBe(`Bearer ${TOKEN}`);
-    expect(header('cf-aig-gateway-id')).toBe(GATEWAY);
-    expect(header('cf-aig-allowed-providers')).toBe('anthropic');
+    expect(header('cf-aig-authorization')).toBe(`Bearer ${TOKEN}`);
+    expect(header('cf-aig-no-wholesale')).toBe('true');
+    expect(header('cf-aig-request-timeout')).toBe('300000');
+    expect(header('authorization')).toBeNull();
     expect(header('cf-aig-collect-log-payload')).toBe('false');
     expect(header('anthropic-version')).toBe('2023-06-01');
     expect(header('anthropic-beta')).toBe('thinking-binding-controls-2026-08-01');
     expect(header('x-api-key')).toBeNull();
     expect(JSON.parse(header('cf-aig-metadata') ?? '{}')).toMatchObject({ org_id: ORG });
+    // The ledger keeps the id of the price row.
+    expect(calls.reserves[0]?.request.model).toBe(PREMIUM);
   });
 
   it('takes a model only in the format of its price row', async () => {
@@ -208,5 +212,133 @@ describe('booking a Messages answer', () => {
     expect(await booked([START, BLOCK, error])).toEqual({ ...PROMPT, completionTokens: 512 });
     // Control: with no usage at all the reservation is booked in full.
     expect(await booked([error])).toBeUndefined();
+  });
+});
+
+const anthropicError = (status: number, type: string, message: string) => () =>
+  Response.json({ type: 'error', error: { type, message } }, { status });
+const gatewayError = (status: number, code: number) => () =>
+  Response.json(
+    { success: false, error: [{ code, message: 'SECRET-WORDS' }], internalCode: code },
+    { status }
+  );
+
+/** What became of a call the upstream answered with `upstream`. */
+async function refusedWith(upstream: () => Response | Promise<Response>) {
+  const { egress, calls, settle } = setup({ upstream });
+  const response = await egress.fetch(messages({ stream: true }));
+  const text = await response.text();
+  await settle();
+  expect(calls.commits).toHaveLength(0);
+  expect(calls.releases).toHaveLength(1);
+  return { status: response.status, text };
+}
+
+describe('a Messages call that fails', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  it.each([
+    ['an empty provider balance', gatewayError(402, 2021)],
+    ['an empty Cloudflare balance', gatewayError(402, 2052)],
+    ['no stored key', gatewayError(400, 2044)],
+    ['no gateway of that name', gatewayError(400, 2001)],
+    ['a rejected key', gatewayError(401, 2009)],
+    ['billing that is not allowed', gatewayError(403, 2049)],
+    ['a billing error', anthropicError(402, 'billing_error', 'SECRET-WORDS')],
+    [
+      'our own spend limit',
+      anthropicError(
+        400,
+        'invalid_request_error',
+        'You have reached your specified API usage limits. SECRET-WORDS'
+      ),
+    ],
+    [
+      'the monthly cap of our tier',
+      anthropicError(
+        429,
+        'rate_limit_error',
+        'You have reached your API usage limits: SECRET-WORDS'
+      ),
+    ],
+  ])('charges nothing and names none of our account for %s', async (_name, upstream) => {
+    const { status, text } = await refusedWith(upstream);
+    expect(status).toBe(503);
+    expect(JSON.parse(text)).toMatchObject({ code: 'ai-unavailable' });
+    expect(text).not.toContain('SECRET-WORDS');
+  });
+
+  it.each([
+    ['a request the provider cannot read', 400, 'invalid_request_error'],
+    ['a rate limit', 429, 'rate_limit_error'],
+    ['a provider failure', 500, 'api_error'],
+    ['a gateway timeout before the first part', 504, 'timeout_error'],
+    ['an overloaded provider', 529, 'overloaded_error'],
+  ])('control: charges nothing for %s and passes it on', async (_name, status, type) => {
+    const answer = await refusedWith(anthropicError(status, type, 'as sent'));
+    expect(answer.status).toBe(status);
+    expect(answer.text).toContain('as sent');
+  });
+
+  /** A stream that sends the prompt's usage and one block, and then does what `then` says. */
+  const started =
+    (then: (controller: ReadableStreamDefaultController<Uint8Array>) => void) => () => {
+      let sent = false;
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (sent) return then(controller);
+            sent = true;
+            controller.enqueue(
+              new TextEncoder().encode(
+                [START, BLOCK].map((e) => `data: ${JSON.stringify(e)}\n\n`).join('')
+              )
+            );
+          },
+        }),
+        { headers: { 'content-type': 'text/event-stream' } }
+      );
+    };
+
+  it('books a stream that breaks once, with its prompt and the whole output cap', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: started((controller) => controller.error(new Error('connection lost'))),
+    });
+    const response = await egress.fetch(messages({ stream: true }));
+    await expect(response.text()).rejects.toThrow('connection lost');
+    await settle();
+    expect(calls.commits.map((c) => c.usage)).toEqual([{ ...PROMPT, completionTokens: 512 }]);
+    expect(calls.releases).toHaveLength(0);
+  });
+
+  it('books a stream that stalls and is given up once, the same way', async () => {
+    const { egress, calls, settle } = setup({ upstream: started(() => undefined) });
+    const response = await egress.fetch(messages({ stream: true }));
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+    await reader.cancel();
+    await settle();
+    expect(calls.commits.map((c) => c.usage)).toEqual([{ ...PROMPT, completionTokens: 512 }]);
+    expect(calls.releases).toHaveLength(0);
+  });
+
+  it('releases a call given up while the provider has not answered', async () => {
+    const controller = new AbortController();
+    const { egress, calls, settle } = setup({
+      upstream: (request) =>
+        new Promise((_resolve, reject) => {
+          request.signal.addEventListener('abort', () => reject(new Error('aborted')));
+          controller.abort();
+        }),
+    });
+    const response = await egress.fetch(
+      new Request(messages({ stream: true }), { signal: controller.signal })
+    );
+    expect(await codeOf(response)).toBe('upstream-unreachable');
+    await settle();
+    expect(calls.releases).toHaveLength(1);
+    expect(calls.commits).toHaveLength(0);
   });
 });

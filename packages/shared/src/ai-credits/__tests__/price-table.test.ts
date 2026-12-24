@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type AiPriceRow,
+  anthropicModelId,
   findPriceRow,
   marginViolations,
   PRICE_TABLE,
@@ -75,5 +76,9 @@ describe('price table', () => {
     });
     expect(PRICE_TABLE_VERSION).toBe(3);
     expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();
+  });
+
+  it("names a row by Anthropic's own id, which the gateway's Anthropic address takes", () => {
+    expect(anthropicModelId('anthropic/claude-sonnet-5.6')).toBe('claude-sonnet-5-6');
   });
 });

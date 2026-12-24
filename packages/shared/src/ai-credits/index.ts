@@ -1,6 +1,7 @@
 export {
   type AiPriceRow,
   type AiPriceTier,
+  anthropicModelId,
   CREDIT_USD,
   findPriceRow,
   type MarginViolation,

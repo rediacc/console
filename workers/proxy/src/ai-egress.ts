@@ -14,13 +14,17 @@
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
- * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released.
+ * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A refusal about our own key, payment or spend limit is answered as 503 `ai-unavailable`, never in the provider's words (`isOurAccount`).
  *
  * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the ledger counts it, and ends a conversation after a few such calls.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { type AiPriceRow, findPriceRow } from '../../../packages/shared/src/ai-credits/index.js';
+import {
+  type AiPriceRow,
+  anthropicModelId,
+  findPriceRow,
+} from '../../../packages/shared/src/ai-credits/index.js';
 import {
   type AnswerFacts,
   bookedUsage,
@@ -29,7 +33,7 @@ import {
   streamFacts,
   withFacts,
 } from './ai-egress-answer';
-import { gatewayHeaders, gatewayUrl, soldMessagesCall } from './ai-egress-upstream';
+import { gatewayHeaders, gatewayUrl, isOurAccount, soldMessagesCall } from './ai-egress-upstream';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
@@ -201,7 +205,9 @@ function admitCall(text: string, method: string, url: URL): AdmittedCall | Respo
 
 /** The body forwarded: output caps clamped to the reservation's, and usage reporting forced on for a stream. */
 function clampedBody({ body, row }: AdmittedCall, maxTokens: number): string {
-  if (row.endpoint === 'messages') return JSON.stringify({ ...body, max_tokens: maxTokens });
+  if (row.endpoint === 'messages') {
+    return JSON.stringify({ ...body, model: anthropicModelId(row.model), max_tokens: maxTokens });
+  }
   const out: Record<string, unknown> = { ...body };
   if ('max_completion_tokens' in out) out.max_completion_tokens = maxTokens;
   if ('max_tokens' in out || !('max_completion_tokens' in out)) out.max_tokens = maxTokens;
@@ -408,12 +414,19 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     }
     if (!upstream.ok) {
       release();
-      return upstream;
+      return refusedAnswer(upstream, method, url);
     }
     return meterBody(upstream, reserved.maxTokens, (usage) => {
       this.ctx.waitUntil(commitQuietly(CREDITS, orgId, reservationId, usage));
     });
   }
+}
+
+/** The answer to a refused call: the upstream's own, or ours when it is about our account with it. */
+async function refusedAnswer(upstream: Response, method: string, url: URL): Promise<Response> {
+  if (!(await isOurAccount(upstream))) return upstream;
+  console.error(`proxy: ai egress: our account was refused upstream with ${upstream.status}`);
+  return refuseAi('ai-unavailable', 503, method, url);
 }
 
 /** Commit once; a failure is logged, and the ledger's alarm commits the reservation in full after its TTL. */
