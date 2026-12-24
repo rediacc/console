@@ -183,6 +183,7 @@ import _gate_args
 from rediacc_ci import paths
 from rediacc_ci.controls import git_isolated, plant
 from rediacc_ci.quality import plan_lifecycle as PL
+from rediacc_ci.quality import plan_renames
 
 ROOT = pathlib.Path(
     os.environ.get("PLAN_RECORD_ROOT") or pathlib.Path(__file__).resolve().parents[3]
@@ -955,7 +956,7 @@ def _named_by_git_history(root, rel, path):
     """Whether `path` is a git-tracked former name of `rel`.
 
     For when the stub that used to assert this on disk (`Status: moved` / `Moved-To:`) has since been deleted.
-    `git log --follow` walks the rename graph through the deletion just as reliably as through a live stub -- `agent/plans/PLAN-lint-css-ci-wiring.md`'s own history shows a `C099` copy from `agent/PLAN-lint-css-ci-wiring.md` at `fce51e202`, so this recovers exactly what the stub used to assert without needing it to still exist.
+    `plan_renames` walks the rename graph through the deletion just as reliably as through a live stub -- `agent/plans/PLAN-lint-css-ci-wiring.md`'s own history shows a `C099` copy from `agent/PLAN-lint-css-ci-wiring.md` at `fce51e202`, so this recovers exactly what the stub used to assert without needing it to still exist.
     Returns `False` on anything git cannot answer (no repo, no history, no match) rather than guessing.
     """
     return path in _follow_names(root, rel)
@@ -964,44 +965,26 @@ def _named_by_git_history(root, rel, path):
 def _former_paths_by_git_history(root, rel):
     """{str} -- every git-tracked former name of `rel`, `rel` itself excluded.
 
-    The reverse of `_named_by_git_history`'s question: instead of "was `path` once this file's name", this asks "what were ALL of this file's names". Same `--follow` walk, same fallback role -- for when the stub `attested_under_any_path` would otherwise read through has been deleted.
+    The reverse of `_named_by_git_history`'s question: instead of "was `path` once this file's name", this asks "what were ALL of this file's names". Same rename walk, same fallback role -- for when the stub `attested_under_any_path` would otherwise read through has been deleted.
     """
     return set(_follow_names(root, rel)) - {rel}
 
 
 @functools.cache
 def _follow_names(root, rel):
-    """frozenset -- every name `git log --follow` reports for `rel`, walked ONCE per path.
+    """Every name `rel` has had, itself included, and a git FAILURE ends the run instead of reading as "no former names".
 
-    The walk is the whole cost of this gate: profiled 2026-09-24 at 517s wall, 223s of it in 131 calls to `_former_paths_by_git_history` and 47s in 35 to `_named_by_git_history`, the same `--follow` walk repeated for the same plan because `problems_for` runs once in the verdict and again in `census_row`. The history cannot change during one run, so one walk per path answers every later ask.
+    An empty answer is a verdict here: R1 then reports a record's legacy Full-Text path as naming somebody else's document, which is what a failed lazy fetch did to `agent/plans/PLAN-greenlight-verify-at-read.md` on PR #591 (job 110286643458). The walk is `plan_renames.former_names`: one per run for every record, where this gate spent 140 s of quality-branch on one per record (2026-12-24).
     """
-    names = follow_walk(root, rel)
-    return frozenset(line.strip() for line in names.splitlines() if line.strip())
-
-
-def follow_walk(root, rel):
-    """`git log --follow --name-only` for `rel`, and a git FAILURE ends the run instead of reading as "no former names".
-
-    `_git` answers "" on a non-zero exit, and here "" is a verdict: R1 then reports a record's legacy Full-Text path as naming somebody else's document. CI's quality-branch job clones with `filter: blob:none`, so `--follow`'s rename detection lazily fetches blobs, and PR #591's run on 5c6b23156 (job 110286643458) reported `agent/plans/PLAN-greenlight-verify-at-read.md` red for a path the same walk names on a full clone.
-    """
-    # Three tries: the same walk answered correctly on a blobless clone of that head and from refs/pull/591/merge, so the failure is transient, and a lazy fetch that fails once is retried rather than judged.
-    for _ in range(3):
-        r = subprocess.run(
-            ["git", "-C", str(root), "log", "--follow", "--name-only", "--format=", "--", rel],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if r.returncode == 0:
-            break
-    if r.returncode != 0:
+    try:
+        return frozenset({rel, *plan_renames.former_names(root, rel)})
+    except plan_renames.RenamesUnreadableError as exc:
         print(
-            "CANNOT SEE: `git log --follow -- %s` exited %d, so this gate cannot tell a record's former paths from somebody else's: %s"
-            % (rel, r.returncode, r.stderr.strip() or "(no stderr)"),
+            "CANNOT SEE: %s, so this gate cannot tell a record's former paths (%s) from somebody else's"
+            % (exc, rel),
             file=sys.stderr,
         )
         sys.exit(1)
-    return r.stdout.strip()
 
 
 def problems_for(root, rel, text, current_ledger):
@@ -2063,18 +2046,18 @@ def selftest():
             ),
             "neither this record's own path",
         )
-        # R1 BLINDNESS: a `--follow` walk git cannot answer ends the run; it is never read as "no former names", which is how a transient fetch failure turned a correct record red on PR #591.
+        # R1 BLINDNESS: a rename walk git cannot answer ends the run; it is never read as "no former names", which is how a transient fetch failure turned a correct record red on PR #591.
         blind_said = io.StringIO()
         real_stderr, sys.stderr = sys.stderr, blind_said
         try:
-            follow_walk(root / "not-a-repo", rel)
+            _follow_names(root / "not-a-repo", rel)
             blind_exit = None
         except SystemExit as stop:
             blind_exit = stop.code
         finally:
             sys.stderr = real_stderr
         ck(
-            "R1: a failed --follow walk exits non-zero instead of judging, and names git's error",
+            "R1: a failed rename walk exits non-zero instead of judging, and names git's error",
             blind_exit == 1 and "CANNOT SEE" in blind_said.getvalue(),
             f"got {blind_exit!r}, {blind_said.getvalue()!r}",
         )

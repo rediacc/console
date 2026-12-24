@@ -980,8 +980,10 @@ def ledger_history(root, ledger_rel=LEDGER_REL):
     # One request for every version the walk below reads, in a partial clone (`wl_review.prefetch_diff_blobs`).
     importlib.import_module("wl_review").prefetch_diff_blobs(root, "HEAD", ledger_rel)
     log = _git_out(root, "log", "--reverse", "--format=%H", "--", ledger_rel)
-    for sha in (log or "").split():
-        raw = _git_out(root, "show", "%s:%s" % (sha, ledger_rel))
+    shas = (log or "").split()
+    for sha, raw in zip(
+        shas, _batch_blobs(root, ["%s:%s" % (s, ledger_rel) for s in shas]), strict=True
+    ):
         if not raw:
             continue
         try:
@@ -990,6 +992,38 @@ def ledger_history(root, ledger_rel=LEDGER_REL):
             # A commit whose ledger does not parse is SKIPPED, not fatal: the walk is looking for the first commit that attests a sig, and an unparseable intermediate cannot attest anything.
             continue
     return out
+
+
+def _batch_blobs(root, names):
+    """The bytes of each object in `names` (`<sha>:<path>`), in order, from one `git cat-file --batch`; None for a name that resolves to nothing. One process per version was 1,544 processes and a quarter of check:ci-plan-implementation's local run on 2026-12-24. A git that fails, or stops early, answers None for what it did not print, as a failed `git show` did."""
+    out: list[bytes | None] = []
+    if names:
+        try:
+            r = subprocess.run(
+                ["git", "-C", str(root), "cat-file", "--batch"],
+                input=("\n".join(names) + "\n").encode("utf-8"),
+                capture_output=True,
+                timeout=300,
+                check=False,
+            )
+            data = r.stdout
+        except (OSError, subprocess.SubprocessError):
+            data = b""
+        pos = 0
+        while pos < len(data) and len(out) < len(names):
+            eol = data.find(b"\n", pos)
+            if eol < 0:
+                break
+            head = data[pos:eol].split()
+            pos = eol + 1
+            # `<oid> <type> <size>` precedes a body; a name git cannot resolve prints one `<name> missing` line and no body.
+            if len(head) == 3 and head[2].isdigit():
+                size = int(head[2])
+                out.append(data[pos : pos + size])
+                pos += size + 1
+            else:
+                out.append(None)
+    return out + [None] * (len(names) - len(out))
 
 
 def ledger_at(root, commit, ledger_rel=LEDGER_REL):

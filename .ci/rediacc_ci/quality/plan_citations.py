@@ -916,13 +916,19 @@ def _parent_line(lines, idx):
     return None
 
 
-def corrected(root, kind, token, fixes):
-    """True when a correction line re-points `token` at a replacement of the same kind that resolves today."""
+def _in_absent(kind, token, skip_prefixes):
+    """True for a PATH citation into a submodule this checkout does not hold. An object or gate token that happens to start with those characters is not one."""
+    return kind in ("fileline", "plan") and any(token.startswith(p + "/") for p in skip_prefixes)
+
+
+def corrected(root, kind, token, fixes, skip_prefixes=()):
+    """True when a correction line re-points `token` at a replacement of the same kind that resolves today, or that points into a submodule in `skip_prefixes`: a citation written straight into that submodule is not judged here either, and refusing only the corrected ones named 60 good pointers dead in quality-branch, which checks out no submodule (run 51546866952, 2026-12-24)."""
     new = fixes.get(token)
     if not new:
         return False
-    return any(k == kind and not unresolved(root, k, t)[0] for k, t in citations(new)) and any(
-        k == kind for k, _t in citations(new)
+    return any(
+        k == kind and (_in_absent(k, t, skip_prefixes) or not unresolved(root, k, t)[0])
+        for k, t in citations(new)
     )
 
 
@@ -962,12 +968,9 @@ def findings_for(root, rows, skip_prefixes=()):
                 break
             parent = _parent_line(texts[rel], parent)
         for kind, token in citations(text):
-            if fixes and corrected(root, kind, token, fixes):
+            if fixes and corrected(root, kind, token, fixes, skip_prefixes):
                 continue
-            # Only a PATH citation can point into a submodule. An object or gate token that happens to start with those characters is not excused.
-            if kind in ("fileline", "plan") and any(
-                token.startswith(p + "/") for p in skip_prefixes
-            ):
+            if _in_absent(kind, token, skip_prefixes):
                 continue
             bad, why = unresolved(root, kind, token)
             if bad:
@@ -1664,9 +1667,7 @@ def plan_report(root, rel, skip_prefixes=()):
             shape["uncommitted_lines"] += 1
         for kind, token in cites:
             shape["citations"] += 1
-            if kind in ("fileline", "plan") and any(
-                token.startswith(p + "/") for p in skip_prefixes
-            ):
+            if _in_absent(kind, token, skip_prefixes):
                 shape["skipped_absent_submodule"] += 1
                 continue
             bad, why = unresolved(root, kind, token)

@@ -162,6 +162,7 @@ from rediacc_ci import controls, paths
 paths.on_sys_path(paths.hooks_stop_dir())
 
 try:
+    import wl_core
     import wl_planbox as PB
     import wl_plandeps as D
     import wl_planfile as PF
@@ -1018,6 +1019,7 @@ def _git(root: pathlib.Path, *args: str) -> str | None:
         capture_output=True,
         text=True,
         check=False,
+        env=wl_core.commit_only_env(args),
     )
     out = r.stdout if r.returncode == 0 else None
     if key is not None and (out is not None or (args[0] == "merge-base" and r.returncode == 1)):

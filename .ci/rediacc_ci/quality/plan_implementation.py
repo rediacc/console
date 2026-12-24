@@ -38,7 +38,6 @@ lane: quality-branch
 from __future__ import annotations
 
 import ast
-import concurrent.futures
 import datetime as dt
 import functools
 import hashlib
@@ -58,6 +57,7 @@ from unittest import mock
 from rediacc_ci import log, paths
 from rediacc_ci.controls import plant
 from rediacc_ci.quality import plan_impl_facts as PIF
+from rediacc_ci.quality import plan_renames
 from rediacc_ci.review.successor import (  # the rebase successor map lives in one shared module
     lazy_successor_of,
     make_successor_of,
@@ -823,19 +823,6 @@ def controls_fired(enforce, planfile, planrec=None, preflight=None):
         driven.append(label)
         if not fired:
             missed.append(label)
-
-    # THE PREFETCH PARSER (raw_diff_blobs): a gitlink on EITHER side is dropped, a deleted side's null id is dropped, and a short line is skipped; a regular blob on both sides is kept. A gitlink that reached the batch made the whole fetch exit 128 (measured 2026-10-03).
-    _g = "a" * 40
-    _b1, _b2 = "b" * 40, "c" * 40
-    _raw = "\n".join(
-        [
-            ":160000 100644 %s %s T\tsub" % (_g, _b1),
-            ":100644 160000 %s %s T\tsub2" % (_b2, _g),
-            ":000000 100644 %s %s A\tnew" % ("0" * 40, _b1),
-            ":100644 100644 %s %s" % (_b1, _b2),
-        ]
-    )
-    caught("prefetch parser keeps gitlinks out of the batch", raw_diff_blobs(_raw) == {_b1, _b2})
 
     # CONTROL 0 -- HEALTHY. Every judge must be silent on clean input, or every red below means nothing.
     if clock_findings([]):
@@ -1810,30 +1797,14 @@ DRIVEN_LABELS: list[str] = []
 MIN_CONTROLS = 15
 
 
-def raw_diff_blobs(raw):
-    """The blob ids both sides of a `git log --raw --no-abbrev` listing name, gitlinks and the null id excluded.
-
-    `:<oldmode> <newmode> <oldsha> <newsha> <status>\t<path>`. Each side is judged by its OWN mode: a gitlink (160000) names a commit in a SUBMODULE's repository, and asking this remote for it fails the whole prefetch batch. The old mode carries the leading colon.
-    """
-    out = set()
-    for ln in raw.splitlines():
-        parts = ln.split()
-        if not ln.startswith(":") or len(parts) < 5:
-            continue
-        for mode, sha in ((parts[0].lstrip(":"), parts[2]), (parts[1], parts[3])):
-            if mode != "160000" and sha.strip("0"):
-                out.add(sha)
-    return out
-
-
-PREFETCH_PATHS = ("agent/plans", LEDGER_REL)
+PREFETCH_PATHS = (*plan_renames.PLAN_HOMES, LEDGER_REL)
 
 
 def prefetch_partial_clone(root):
     """In a partial clone, fetch every blob this gate will read in ONE request; elsewhere do nothing. Returns a one-line note, or "".
 
     CI's quality-branch job checks out with `filter: blob:none`, so each historical blob this gate opens arrives by its own lazy fetch: 235 `show <sha>:.ci/config/plan-boxes.json` (the ledger history), 143 patch-id diffs and 16 `log --follow` walks took 187 s of a 193 s run in a blob-less clone (GIT_TRACE2, 2026-10-03) and, with the ancestry fetches, pushed Quality / Branch over its 12-minute
-    budget twice. The read set is every historical blob under PREFETCH_PATHS plus both sides of every branch commit's diff; `--missing=print` names the absent ones without fetching, and one `fetch --stdin` brings them. A failure here only costs speed, never the verdict: the reads still fall back to lazy fetches.
+    budget twice. The read set is every historical blob under PREFETCH_PATHS; `--missing=print` names the absent ones without fetching, and one `fetch --stdin` brings them. The blobs of the branch's own diffs are not fetched here: only `git patch-id` reads them, for the commits no review record names, and `wl_review.patch_ids` fetches those itself (on a 10,615-commit branch the diffs name 67,051 blobs, 241 MB packed, against 17,460 and 11 MB for these paths, 2026-12-24). A failure here only costs speed, never the verdict: the reads still fall back to lazy fetches.
     """
 
     def out(*args):
@@ -1865,22 +1836,6 @@ def prefetch_partial_clone(root):
     missing: set[str] = {
         ln[1:].split()[0] for ln in listed.stdout.splitlines() if ln.startswith("?")
     }
-    base = out("merge-base", "origin/main", "HEAD").strip()
-    if base:
-        raw = out(
-            "log", "--no-renames", "--raw", "--no-abbrev", "--format=", "-m", "%s..HEAD" % base
-        )
-        missing.update(raw_diff_blobs(raw))
-        have = subprocess.run(
-            ["git", "-C", str(root), "cat-file", "--batch-check"],
-            input="\n".join(sorted(missing)),
-            capture_output=True,
-            text=True,
-            check=False,
-            env=env,
-        ).stdout
-        present = {ln.split()[0] for ln in have.splitlines() if ln and not ln.endswith("missing")}
-        missing -= present
     if not missing:
         return "prefetch: partial clone, nothing missing"
     r = subprocess.run(
@@ -1911,7 +1866,9 @@ def prefetch_partial_clone(root):
 
 
 # Read-only git verbs whose answer cannot change within one run over a fixed tree. strace on 2026-11-20 counted about 25,700 calls through the planrec helpers carrying only about 2,850 distinct argument lists.
-MEMO_GIT_VERBS = frozenset({"rev-parse", "show", "merge-base", "log", "cat-file", "ls-tree"})
+MEMO_GIT_VERBS = frozenset(
+    {"rev-parse", "show", "merge-base", "log", "cat-file", "ls-tree", "symbolic-ref", "worktree"}
+)
 
 
 def memo_git_reads(module, names=("_git_out", "_git_raw", "_git_ok")):
@@ -2165,7 +2122,14 @@ def main(argv=None) -> int:
             commit_date,
             clock.get("baseline_at"),
         )
-        prefetch_follow(rel for rel, *_ in judged)
+        # resolve_here asks commit_is_reachable about every `commit:` pointer; two git calls answer all of them, where one pair per pointer was 3,956 processes (2026-12-24). Dropped with the other run memos.
+        from rediacc_ci.quality import plan_citations
+
+        plan_citations.prime_commits(
+            REPO_ROOT,
+            [t for row in rows for k, t in (row.get("pointers") or []) if k == "commit"],
+        )
+        _MEMO_UNDO.append(lambda: plan_citations.prime_commits(REPO_ROOT, []))
         successor_of = lazy_successor_of(REPO_ROOT, base, planrec, facts=_RUN.facts)
         canon_memo: dict[str, str] = {}
 
@@ -2321,64 +2285,14 @@ def row_under_any_path(rows, rel, sig, follow_names=(), box_text="", canon=None)
     return loose[-1] if loose else None
 
 
-_FOLLOW: dict[str, tuple[str, ...]] = {}
-
-
-def prefetch_follow(rels, workers=8):
-    """Fill `_FOLLOW` for every path in `rels` at once: each `git log --follow` is an independent read of ~0.45 s, and 88 of them run serially were 39 s of this gate on 2026-11-20. follow_names keeps its exact semantics (same command, same retries, same exit on a git failure); only the order of the walks changes."""
-    todo = sorted({r for r in rels if r not in _FOLLOW})
-    if len(todo) < 2:
-        return
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(follow_names, todo))
-
-
+@functools.cache
 def follow_names(rel):
-    """`git log --follow` names of `rel`, once per path per run, and across runs through the fact cache keyed on the last commit that touched `rel` (P1)."""
-    if rel not in _FOLLOW and _RUN.facts is not None:
-        last = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "rev-list", "-1", "HEAD", "--", rel],
-            capture_output=True,
-            text=True,
-            check=False,
-        ).stdout.strip()
-        _FOLLOW[rel] = _RUN.facts.follow(rel, last, _follow_walk)
-    return _follow_walk(rel)
-
-
-def _follow_walk(rel):
-    """The walk itself: `git log --follow` names of `rel`, memoized in _FOLLOW."""
-    if rel not in _FOLLOW:
-        # A git failure ends the run instead of reading as "no pre-move paths", the same blindness check_plan_record.follow_walk closes; three tries absorb a transient lazy fetch on CI's blob:none clone.
-        for _ in range(3):
-            r = subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(REPO_ROOT),
-                    "log",
-                    "--follow",
-                    "--name-only",
-                    "--format=",
-                    "--",
-                    rel,
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if r.returncode == 0:
-                break
-        if r.returncode != 0:
-            print(
-                "CANNOT SEE: `git log --follow -- %s` exited %d: %s"
-                % (rel, r.returncode, r.stderr.strip() or "(no stderr)"),
-                file=sys.stderr,
-            )
-            sys.exit(1)
-        out = r.stdout.strip()
-        _FOLLOW[rel] = tuple(sorted({ln.strip() for ln in out.splitlines() if ln.strip()} - {rel}))
-    return _FOLLOW[rel]
+    """Every former path of the plan at `rel`. A history git cannot read ends the run instead of reading as "no pre-move paths"."""
+    try:
+        return plan_renames.former_names(REPO_ROOT, rel)
+    except plan_renames.RenamesUnreadableError as exc:
+        print("CANNOT SEE the former paths of %s: %s" % (rel, exc), file=sys.stderr)
+        sys.exit(1)
 
 
 def absent_submodules(root):

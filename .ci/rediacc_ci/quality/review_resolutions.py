@@ -308,7 +308,16 @@ def branch_history(root: pathlib.Path, base: str) -> History | None:
     hist = parse_history(out)
 
     def subject_of(sha: str) -> str | None:
-        rc2, got = _git(root, "log", "-1", "--format=%s", "%s^{commit}" % sha, "--")
+        # Lazy fetch off: in quality-branch's blob:none clone a reviewed commit that is not on the branch is absent, and git asked GitHub for each of 1,414 of them, one round trip per sha (2026-12-24). Absent is the answer, and None judges the record.
+        rc2, got = _git(
+            root,
+            "log",
+            "-1",
+            "--format=%s",
+            "%s^{commit}" % sha,
+            "--",
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        )
         return got.strip("\n") if rc2 == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
     hist.subject_of = subject_of

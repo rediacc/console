@@ -1425,12 +1425,15 @@ def _computed_patch_ids(repo, rev_range, shas):
     return {row[1]: row[0] for row in pairs if len(row) == 2}
 
 
-def patch_ids(repo, rev_range):
-    """`{sha: patch-id}` for every non-merge commit of `rev_range`: the same value `patch_id` gives each commit, read from the patch-id cache, with only the commits the cache lacks computed in chunks of PATCH_ID_CHUNK, each saved as it finishes (1759 commits took 19 s one by one and 5 s batched; 9459 cached commits read in 0.08 s, measured 2026-12-20). An empty commit has no diff and no entry, as `patch_id` returns "" for it; the cache records it as "" so it is not recomputed. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when a git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
-    rc, listed = git(repo, "rev-list", "--no-merges", rev_range, timeout=120)
-    if rc != 0:
-        return None
-    shas = listed.split()
+def patch_ids(repo, rev_range, only=None):
+    """`{sha: patch-id}` for every non-merge commit of `rev_range`, or for just the commits in `only` when it is given (a list, taken as it is, so `rev_range` is not listed): the same value `patch_id` gives each commit, read from the patch-id cache, with only the commits the cache lacks computed in chunks of PATCH_ID_CHUNK, each saved as it finishes (1759 commits took 19 s one by one and 5 s batched; 9459 cached commits read in 0.08 s, measured 2026-12-20). An empty commit has no diff and no entry, as `patch_id` returns "" for it; the cache records it as "" so it is not recomputed. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when a git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
+    if only is None:
+        rc, listed = git(repo, "rev-list", "--no-merges", rev_range, timeout=120)
+        if rc != 0:
+            return None
+        shas = listed.split()
+    else:
+        shas = list(only)
     if not shas:
         return {}
     path = _patch_id_cache_path(repo)

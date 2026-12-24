@@ -128,3 +128,24 @@ def test_a_timed_out_rev_list_leaves_the_reachable_objects_unread(monkeypatch, t
     monkeypatch.setattr(P, "_rev", lambda _root, _ref: "0" * 40)
     P._REACHABLE_OBJECTS.clear()
     assert P._reachable_objects(tmp_path) is None
+
+
+def test_a_correction_into_an_absent_submodule_stands_and_a_dead_one_does_not(tmp_path):
+    """quality-branch checks out no submodule: a box corrected to `private/sub/x.ts:3` is not judged there, as a direct citation of it is not, while a correction to a dead path of this repository, and the same correction in a checkout that holds the submodule, are findings."""
+    root = tmp_path / "repo"
+    plan = root / "agent" / "plans" / "PLAN-z.md"
+    plan.parent.mkdir(parents=True)
+    (root / "package.json").write_text("{}", encoding="utf-8")
+
+    def found(target, absent):
+        plan.write_text(
+            "- [x] T1 cites `Gone.tsx:50`.\n  (corrected 2026-12-20, lead) Gone.tsx:50 now at %s\n"
+            % target,
+            encoding="utf-8",
+        )
+        rows = [("agent/plans/PLAN-z.md", 1, plan.read_text(encoding="utf-8").splitlines()[0])]
+        return [f[3] for f in P.findings_for(root, rows, absent)]
+
+    assert found("private/sub/x.ts:3", ("private/sub",)) == []
+    assert found("private/sub/x.ts:3", ()) == ["Gone.tsx:50"]
+    assert found("src/dead.ts:3", ("private/sub",)) == ["Gone.tsx:50"]

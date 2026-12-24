@@ -408,12 +408,3 @@ def test_the_memo_is_dropped_when_main_raises(gate):
 
 def test_main_is_wrapped_so_its_memo_never_outlives_it(gate):
     assert getattr(gate.main, "__wrapped__", None) is not None, "main must carry drops_git_memo"
-
-
-def test_prefetch_follow_matches_the_serial_walk(gate):
-    rels = ["agent/plans/PLAN-two-track-merge-dev.md", "agent/plans/QUEUE.md", "agent/INDEX.md"]
-    gate._FOLLOW.clear()
-    serial = {r: gate.follow_names(r) for r in rels}
-    gate._FOLLOW.clear()
-    gate.prefetch_follow(rels)
-    assert {r: gate._FOLLOW[r] for r in rels} == serial
