@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-24T08:50:18.148Z",
+  "generatedAt": "2026-12-24T10:40:43.705Z",
   "legs": [
     {
       "index": 1,
@@ -488,6 +488,7 @@
         "pytest:.ci/rediacc_ci/tests/test_release_preview.py",
         "pytest:.ci/rediacc_ci/tests/test_release_verify_artifact_attestation.py",
         "pytest:.ci/rediacc_ci/tests/test_review_standing_orders_brief.py",
+        "pytest:.ci/rediacc_ci/tests/test_review_successor.py",
         "pytest:.ci/rediacc_ci/tests/test_run_bare.py",
         "pytest:.ci/rediacc_ci/tests/test_runtmp.py",
         "pytest:.ci/rediacc_ci/tests/test_security_actionlint.py",
@@ -672,6 +673,7 @@
         "pytest:.ci/rediacc_ci/tests/test_renet_test_map_stop.py",
         "pytest:.ci/rediacc_ci/tests/test_review_review_table.py",
         "pytest:.ci/rediacc_ci/tests/test_root_login.py",
+        "pytest:.ci/rediacc_ci/tests/test_scope_completeness_skip.py",
         "pytest:.ci/rediacc_ci/tests/test_scratch_tmp.py",
         "pytest:.ci/rediacc_ci/tests/test_security_ci_workflow_invariants.py",
         "pytest:.ci/rediacc_ci/tests/test_security_dependency_inventory.py",
@@ -853,6 +855,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_label_inventory.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_implementation.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_live_proof_snapshot.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_plan_renames.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_pool_writer_safety.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_review_comments.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_seams.py",
@@ -945,6 +948,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_env_shell_vars.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_submodule_deps.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_worklist_env_registry.py",
+        "pytest:.ci/rediacc_ci/tests/test_branch_lane_lazy_fetch.py",
         "pytest:.ci/rediacc_ci/tests/test_build_build_pages.py",
         "pytest:.ci/rediacc_ci/tests/test_build_cli_musl.py",
         "pytest:.ci/rediacc_ci/tests/test_build_ensure_nfpm.py",

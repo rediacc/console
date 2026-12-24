@@ -157,7 +157,7 @@ export function hasPemBody(text: string): boolean {
 }
 
 /**
- * Submodules whose own tracked files are scanned beside the root's: `git ls-files` and `git grep` at the root stop at a gitlink, so a submodule's files are invisible to them. A submodule that is not checked out (the quality-security job inits none) contributes nothing.
+ * Submodules whose own tracked files are scanned beside the root's: `git ls-files` and `git grep` at the root stop at a gitlink, so a submodule's files are invisible to them. A submodule that is not checked out contributes nothing, and its fixtures then read as gone, so the gate runs in quality-code, which holds it.
  */
 const SCANNED_SUBMODULES = ['private/ai-lab'];
 
