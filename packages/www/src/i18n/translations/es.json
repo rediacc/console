@@ -3297,7 +3297,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de entrada en vigor: 16 de enero de 2027",
+        "effectiveDate": "Fecha de entrada en vigor: 28 de enero de 2027",
         "title": "Nuestro compromiso de privacidad"
       },
       "meta": {
@@ -3311,7 +3311,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Podemos actualizar esta Política de privacidad de vez en cuando. Los cambios se publican en esta página con una nueva fecha de entrada en vigor y, si son importantes, también se notifican por correo electrónico a los titulares de cuentas al menos treinta (30) días antes de que surtan efecto. Los cambios en el funcionamiento de la aceptación de las Condiciones del servicio siguen el procedimiento de modificación previsto en las <a href=\"terms-of-service\">Condiciones del servicio</a>."
+            "Podemos actualizar esta Política de privacidad de vez en cuando. Los cambios se publican en esta página con una nueva fecha de entrada en vigor y, si son importantes, también se notifican por correo electrónico a los titulares de cuentas al menos treinta (30) días antes de que surtan efecto. Si su organización tiene su propio servidor de cuentas de Rediacc, un cambio importante surte efecto para los usuarios de la organización en esa fecha o treinta (30) días después de que ese servidor haya enviado el correo electrónico, lo que ocurra más tarde. Los cambios en el funcionamiento de la aceptación de las Condiciones del servicio siguen el procedimiento de modificación previsto en las <a href=\"terms-of-service\">Condiciones del servicio</a>."
           ],
           "id": "changes",
           "title": "10. Cambios en esta política"
@@ -8583,7 +8583,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de entrada en vigor: 17 de enero de 2027",
+        "effectiveDate": "Fecha de entrada en vigor: 28 de enero de 2027",
         "title": "Condiciones del servicio"
       },
       "meta": {
@@ -8622,7 +8622,7 @@
         "changes": {
           "content": [
             "Rediacc puede actualizar estas Condiciones. Cada versión se publica con su identificador de versión, su fecha de entrada en vigor y su suma de verificación, y las versiones anteriores siguen disponibles en el archivo enlazado en esta página.",
-            "Cuando se trata de un cambio importante, Rediacc se lo notifica por correo electrónico a la dirección de la Cuenta y en el sitio web al menos treinta (30) días antes de que surta efecto. Un cambio importante solo le vincula cuando usted lo acepta mediante un acto expreso de los descritos en la Sección 2; hasta entonces, Rediacc puede limitar el acceso a la Plataforma y la emisión de licencias a los pasos necesarios para revisar y aceptar la nueva versión. Si no lo acepta, puede dejar de utilizar los Servicios y cancelar su Suscripción, y se le reembolsarán las tarifas prepagadas correspondientes al período posterior a la entrada en vigor del cambio.",
+            "Cuando se trata de un cambio importante, Rediacc se lo notifica por correo electrónico a la dirección de la Cuenta y en el sitio web al menos treinta (30) días antes de que surta efecto. Si su organización tiene su propio servidor de cuentas de Rediacc, un cambio importante surte efecto para los usuarios de la organización en esa fecha o treinta (30) días después de que ese servidor haya enviado el correo electrónico, lo que ocurra más tarde. Un cambio importante solo le vincula cuando usted lo acepta mediante un acto expreso de los descritos en la Sección 2; hasta entonces, Rediacc puede limitar el acceso a la Plataforma y la emisión de licencias a los pasos necesarios para revisar y aceptar la nueva versión. Si no lo acepta, puede dejar de utilizar los Servicios y cancelar su Suscripción, y se le reembolsarán las tarifas prepagadas correspondientes al período posterior a la entrada en vigor del cambio.",
             "Un cambio que no sea importante, como una corrección o aclaración que no reduzca sus derechos, surte efecto desde su publicación."
           ],
           "id": "changes",

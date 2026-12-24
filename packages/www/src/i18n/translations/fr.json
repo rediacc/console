@@ -3299,7 +3299,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 16 janvier 2027",
+        "effectiveDate": "Date d'entrée en vigueur : 28 janvier 2027",
         "title": "Notre engagement en matière de confidentialité"
       },
       "meta": {
@@ -3313,7 +3313,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Nous pouvons mettre à jour cette Politique de confidentialité de temps à autre. Les modifications sont publiées sur cette page avec une nouvelle date d'entrée en vigueur, et les modifications importantes sont en outre notifiées par e-mail aux titulaires de compte au moins trente (30) jours avant leur prise d'effet. Les modifications relatives au fonctionnement de l'acceptation des Conditions d'utilisation suivent la procédure de modification prévue dans les <a href=\"terms-of-service\">Conditions d'utilisation</a>."
+            "Nous pouvons mettre à jour cette Politique de confidentialité de temps à autre. Les modifications sont publiées sur cette page avec une nouvelle date d'entrée en vigueur, et les modifications importantes sont en outre notifiées par e-mail aux titulaires de compte au moins trente (30) jours avant leur prise d'effet. Si votre organisation dispose de son propre serveur de comptes Rediacc, une modification importante prend effet pour ses utilisateurs à cette date ou trente (30) jours après l'envoi de l'e-mail par ce serveur, la date la plus tardive étant retenue. Les modifications relatives au fonctionnement de l'acceptation des Conditions d'utilisation suivent la procédure de modification prévue dans les <a href=\"terms-of-service\">Conditions d'utilisation</a>."
           ],
           "id": "changes",
           "title": "10. Modifications de cette politique"
@@ -8592,7 +8592,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 17 janvier 2027",
+        "effectiveDate": "Date d'entrée en vigueur : 28 janvier 2027",
         "title": "Conditions d'utilisation"
       },
       "meta": {
@@ -8631,7 +8631,7 @@
         "changes": {
           "content": [
             "Rediacc peut mettre à jour les présentes Conditions. Chaque version est publiée avec son identifiant de version, sa date d'entrée en vigueur et sa somme de contrôle, et les versions antérieures restent disponibles dans l'archive accessible depuis cette page.",
-            "En cas de modification substantielle, Rediacc vous en informe par e-mail à l'adresse du Compte et sur le site web au moins trente (30) jours avant sa prise d'effet. Une modification substantielle ne vous lie qu'une fois que vous l'avez acceptée par un acte exprès décrit à la Section 2 ; d'ici là, Rediacc peut limiter l'accès à la Plateforme et la délivrance de licences aux seules étapes nécessaires pour examiner et accepter la nouvelle version. Si vous n'acceptez pas, vous pouvez cesser d'utiliser les Services et résilier votre Abonnement, et les frais prépayés pour la période postérieure à la prise d'effet de la modification vous sont remboursés.",
+            "En cas de modification substantielle, Rediacc vous en informe par e-mail à l'adresse du Compte et sur le site web au moins trente (30) jours avant sa prise d'effet. Si votre organisation dispose de son propre serveur de comptes Rediacc, une modification substantielle prend effet pour ses utilisateurs à cette date ou trente (30) jours après l'envoi de l'e-mail par ce serveur, la date la plus tardive étant retenue. Une modification substantielle ne vous lie qu'une fois que vous l'avez acceptée par un acte exprès décrit à la Section 2 ; d'ici là, Rediacc peut limiter l'accès à la Plateforme et la délivrance de licences aux seules étapes nécessaires pour examiner et accepter la nouvelle version. Si vous n'acceptez pas, vous pouvez cesser d'utiliser les Services et résilier votre Abonnement, et les frais prépayés pour la période postérieure à la prise d'effet de la modification vous sont remboursés.",
             "Une modification non substantielle, telle qu'une correction ou une clarification qui ne réduit pas vos droits, prend effet dès sa publication."
           ],
           "id": "changes",

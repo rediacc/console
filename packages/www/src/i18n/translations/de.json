@@ -3301,7 +3301,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 16. Januar 2027",
+        "effectiveDate": "Gültig ab: 28. Januar 2027",
         "title": "Unser Datenschutzversprechen"
       },
       "meta": {
@@ -3315,7 +3315,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Änderungen werden auf dieser Seite mit einem neuen Datum des Inkrafttretens veröffentlicht; wesentliche Änderungen teilen wir Kontoinhabern außerdem mindestens dreißig (30) Tage vor ihrem Inkrafttreten per E-Mail mit. Änderungen daran, wie die Annahme der Nutzungsbedingungen funktioniert, folgen dem Änderungsverfahren in den <a href=\"terms-of-service\">Nutzungsbedingungen</a>."
+            "Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Änderungen werden auf dieser Seite mit einem neuen Datum des Inkrafttretens veröffentlicht; wesentliche Änderungen teilen wir Kontoinhabern außerdem mindestens dreißig (30) Tage vor ihrem Inkrafttreten per E-Mail mit. Hat Ihre Organisation einen eigenen Rediacc-Account-Server, tritt eine wesentliche Änderung für deren Nutzer an diesem Datum oder dreißig (30) Tage nach dem Versand der E-Mail durch diesen Server in Kraft, je nachdem, was später eintritt. Änderungen daran, wie die Annahme der Nutzungsbedingungen funktioniert, folgen dem Änderungsverfahren in den <a href=\"terms-of-service\">Nutzungsbedingungen</a>."
           ],
           "id": "changes",
           "title": "10. Änderungen dieser Richtlinie"
@@ -8586,7 +8586,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 17. Januar 2027",
+        "effectiveDate": "Gültig ab: 28. Januar 2027",
         "title": "Nutzungsbedingungen"
       },
       "meta": {
@@ -8625,7 +8625,7 @@
         "changes": {
           "content": [
             "Rediacc kann diese Bedingungen aktualisieren. Jede Version wird mit Versionskennung, Datum des Inkrafttretens und Prüfsumme veröffentlicht, und frühere Versionen bleiben im auf dieser Seite verlinkten Archiv verfügbar.",
-            "Bei einer wesentlichen Änderung informiert Rediacc Sie mindestens dreißig (30) Tage vor ihrem Inkrafttreten per E-Mail an die Adresse des Kontos und auf der Website. Eine wesentliche Änderung bindet Sie erst, wenn Sie sie durch eine in Abschnitt 2 beschriebene ausdrückliche Handlung annehmen; bis dahin kann Rediacc den Zugang zur Plattform und die Lizenzausstellung auf die Schritte beschränken, die zum Prüfen und Annehmen der neuen Version nötig sind. Nehmen Sie nicht an, können Sie die Nutzung der Dienste beenden und Ihr Abonnement kündigen; bereits im Voraus bezahlte Entgelte für den Zeitraum nach Inkrafttreten der Änderung werden erstattet.",
+            "Bei einer wesentlichen Änderung informiert Rediacc Sie mindestens dreißig (30) Tage vor ihrem Inkrafttreten per E-Mail an die Adresse des Kontos und auf der Website. Hat Ihre Organisation einen eigenen Rediacc-Account-Server, tritt eine wesentliche Änderung für deren Nutzer an diesem Datum oder dreißig (30) Tage nach dem Versand der E-Mail durch diesen Server in Kraft, je nachdem, was später eintritt. Eine wesentliche Änderung bindet Sie erst, wenn Sie sie durch eine in Abschnitt 2 beschriebene ausdrückliche Handlung annehmen; bis dahin kann Rediacc den Zugang zur Plattform und die Lizenzausstellung auf die Schritte beschränken, die zum Prüfen und Annehmen der neuen Version nötig sind. Nehmen Sie nicht an, können Sie die Nutzung der Dienste beenden und Ihr Abonnement kündigen; bereits im Voraus bezahlte Entgelte für den Zeitraum nach Inkrafttreten der Änderung werden erstattet.",
             "Eine Änderung, die nicht wesentlich ist, etwa eine Korrektur oder Klarstellung, die Ihre Rechte nicht schmälert, tritt mit der Veröffentlichung in Kraft."
           ],
           "id": "changes",

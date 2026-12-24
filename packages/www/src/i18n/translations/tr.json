@@ -3279,7 +3279,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 16 Ocak 2027",
+        "effectiveDate": "Yürürlük Tarihi: 28 Ocak 2027",
         "title": "Gizlilik Taahhüdümüz"
       },
       "meta": {
@@ -3293,7 +3293,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Değişiklikler güncellenmiş bir yürürlük tarihiyle bu sayfada yayımlanır; esaslı değişiklikler ise yürürlüğe girmelerinden en az otuz (30) gün önce hesap sahiplerine e-postayla da bildirilir. Hizmet Koşullarının kabul edilme biçimindeki değişiklikler, <a href=\"terms-of-service\">Hizmet Koşullarındaki</a> değişiklik prosedürünü izler."
+            "Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Değişiklikler güncellenmiş bir yürürlük tarihiyle bu sayfada yayımlanır; esaslı değişiklikler ise yürürlüğe girmelerinden en az otuz (30) gün önce hesap sahiplerine e-postayla da bildirilir. Kuruluşunuzun kendi Rediacc hesap sunucusu varsa esaslı bir değişiklik, kuruluşunuzun kullanıcıları için bu tarihte veya söz konusu sunucunun e-postayı göndermesinden otuz (30) gün sonra, hangisi daha geç ise o tarihte yürürlüğe girer. Hizmet Koşullarının kabul edilme biçimindeki değişiklikler, <a href=\"terms-of-service\">Hizmet Koşullarındaki</a> değişiklik prosedürünü izler."
           ],
           "id": "changes",
           "title": "10. Bu Politikadaki Değişiklikler"
@@ -8552,7 +8552,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 17 Ocak 2027",
+        "effectiveDate": "Yürürlük Tarihi: 28 Ocak 2027",
         "title": "Hizmet Koşulları"
       },
       "meta": {
@@ -8591,7 +8591,7 @@
         "changes": {
           "content": [
             "Rediacc bu Koşulları güncelleyebilir. Her sürüm; sürüm tanımlayıcısı, yürürlük tarihi ve sağlama toplamıyla yayımlanır ve önceki sürümler bu sayfada bağlantısı verilen arşivde erişilebilir kalır.",
-            "Esaslı bir değişiklikte Rediacc, değişiklik yürürlüğe girmeden en az otuz (30) gün önce Hesap adresine e-postayla ve web sitesinde sizi bilgilendirir. Esaslı bir değişiklik, ancak Bölüm 2'de açıklanan açık bir eylemle kabul ettiğinizde sizi bağlar; o zamana kadar Rediacc, Platforma erişimi ve lisans vermeyi yeni sürümü incelemek ve kabul etmek için gereken adımlarla sınırlayabilir. Kabul etmezseniz Hizmetleri kullanmayı bırakabilir ve Aboneliğinizi iptal edebilirsiniz; değişikliğin yürürlüğe girmesinden sonraki döneme ait ödenmiş ücretler iade edilir.",
+            "Esaslı bir değişiklikte Rediacc, değişiklik yürürlüğe girmeden en az otuz (30) gün önce Hesap adresine e-postayla ve web sitesinde sizi bilgilendirir. Kuruluşunuzun kendi Rediacc hesap sunucusu varsa esaslı bir değişiklik, kuruluşunuzun kullanıcıları için bu tarihte veya söz konusu sunucunun e-postayı göndermesinden otuz (30) gün sonra, hangisi daha geç ise o tarihte yürürlüğe girer. Esaslı bir değişiklik, ancak Bölüm 2'de açıklanan açık bir eylemle kabul ettiğinizde sizi bağlar; o zamana kadar Rediacc, Platforma erişimi ve lisans vermeyi yeni sürümü incelemek ve kabul etmek için gereken adımlarla sınırlayabilir. Kabul etmezseniz Hizmetleri kullanmayı bırakabilir ve Aboneliğinizi iptal edebilirsiniz; değişikliğin yürürlüğe girmesinden sonraki döneme ait ödenmiş ücretler iade edilir.",
             "Düzeltme veya haklarınızı azaltmayan bir açıklama gibi esaslı olmayan bir değişiklik yayımlandığında yürürlüğe girer."
           ],
           "id": "changes",

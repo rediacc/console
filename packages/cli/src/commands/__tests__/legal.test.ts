@@ -121,6 +121,14 @@ describe('rdc legal terms --json', () => {
     expect(m.fetch).not.toHaveBeenCalled();
   });
 
+  it('lists a stored acceptance of a version the manifest does not declare', async () => {
+    const terms = { version: '2026-12-05', sha256: 'x', acceptedAt: '2026-12-06T10:00:00.000Z' };
+    m.getCurrent.mockResolvedValue({ state: { terms: { ...terms, method: 'cli-prompt' } } });
+    const info = await collectLegalInfo();
+    expect(info.accepted).toMatchObject({ version: '2026-12-05', source: 'config' });
+    expect(renderLegal(info)).toContain('2026-12-05');
+  });
+
   it('anonymous with nothing stored reports not accepted', async () => {
     expect((await collectLegalInfo()).accepted).toBeNull();
   });

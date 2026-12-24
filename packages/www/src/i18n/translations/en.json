@@ -1827,7 +1827,7 @@
       },
       "hero": {
         "title": "Our Privacy Commitment",
-        "effectiveDate": "Effective Date: January 16, 2027"
+        "effectiveDate": "Effective Date: January 28, 2027"
       },
       "toc": {
         "title": "Table of Contents"
@@ -2002,7 +2002,7 @@
           "id": "changes",
           "title": "10. Changes to This Policy",
           "content": [
-            "We may update this Privacy Policy from time to time. Changes are posted on this page with an updated effective date, and material changes are also notified by email to account holders at least thirty (30) days before they take effect. Changes to how acceptance of the Terms of Service works follow the change procedure in the <a href=\"terms-of-service\">Terms of Service</a>."
+            "We may update this Privacy Policy from time to time. Changes are posted on this page with an updated effective date, and material changes are also notified by email to account holders at least thirty (30) days before they take effect. If your organization has its own Rediacc account server, a material change takes effect for its users on that date or thirty (30) days after that server has sent the email, whichever is later. Changes to how acceptance of the Terms of Service works follow the change procedure in the <a href=\"terms-of-service\">Terms of Service</a>."
           ]
         }
       },
@@ -2022,7 +2022,7 @@
       },
       "hero": {
         "title": "Terms of Service",
-        "effectiveDate": "Effective Date: January 17, 2027"
+        "effectiveDate": "Effective Date: January 28, 2027"
       },
       "toc": {
         "title": "Table of Contents"
@@ -2428,7 +2428,7 @@
           "title": "24. Changes to These Terms",
           "content": [
             "Rediacc may update these Terms. Each version is published with its version identifier, effective date and checksum, and earlier versions remain available in the archive linked on this page.",
-            "For a material change, Rediacc notifies you by email to the Account address and on the website at least thirty (30) days before it takes effect. A material change binds you only once you accept it by an express act described in Section 2; until you do, Rediacc may limit access to the Platform and license issuance to the steps needed to review and accept the new version. If you do not accept, you may stop using the Services and cancel your Subscription, and any prepaid fees for the period after the change takes effect are refunded.",
+            "For a material change, Rediacc notifies you by email to the Account address and on the website at least thirty (30) days before it takes effect. If your organization has its own Rediacc account server, a material change takes effect for its users on that date or thirty (30) days after that server has sent the email, whichever is later. A material change binds you only once you accept it by an express act described in Section 2; until you do, Rediacc may limit access to the Platform and license issuance to the steps needed to review and accept the new version. If you do not accept, you may stop using the Services and cancel your Subscription, and any prepaid fees for the period after the change takes effect are refunded.",
             "A change that is not material, such as a correction or clarification that does not reduce your rights, takes effect when published."
           ]
         },

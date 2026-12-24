@@ -3286,7 +3286,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 16. jaanuar 2027",
+        "effectiveDate": "Jõustumiskuupäev: 28. jaanuar 2027",
         "title": "Meie privaatsuskohustus"
       },
       "meta": {
@@ -3300,7 +3300,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Võime seda privaatsuspoliitikat aeg-ajalt uuendada. Muudatused avaldatakse sellel lehel uuendatud jõustumiskuupäevaga ning olulistest muudatustest teavitatakse kontode omanikke lisaks e-kirjaga vähemalt kolmkümmend (30) päeva enne nende jõustumist. Teenuse kasutustingimuste aktsepteerimise korra muudatuste suhtes kehtib <a href=\"terms-of-service\">teenuse kasutustingimuste</a> muutmise kord."
+            "Võime seda privaatsuspoliitikat aeg-ajalt uuendada. Muudatused avaldatakse sellel lehel uuendatud jõustumiskuupäevaga ning olulistest muudatustest teavitatakse kontode omanikke lisaks e-kirjaga vähemalt kolmkümmend (30) päeva enne nende jõustumist. Kui teie organisatsioonil on oma Rediacci kontoserver, jõustub oluline muudatus organisatsiooni kasutajate suhtes sel kuupäeval või kolmkümmend (30) päeva pärast seda, kui see server on e-kirja saatnud, olenevalt sellest, kumb on hilisem. Teenuse kasutustingimuste aktsepteerimise korra muudatuste suhtes kehtib <a href=\"terms-of-service\">teenuse kasutustingimuste</a> muutmise kord."
           ],
           "id": "changes",
           "title": "10. Muudatused selles poliitikas"
@@ -8553,7 +8553,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 17. jaanuar 2027",
+        "effectiveDate": "Jõustumiskuupäev: 28. jaanuar 2027",
         "title": "Teenuse kasutustingimused"
       },
       "meta": {
@@ -8592,7 +8592,7 @@
         "changes": {
           "content": [
             "Rediacc võib neid tingimusi uuendada. Iga versioon avaldatakse koos versioonitunnuse, jõustumiskuupäeva ja kontrollsummaga ning varasemad versioonid jäävad kättesaadavaks sellel lehel viidatud arhiivis.",
-            "Olulise muudatuse korral teavitab Rediacc teid e-kirjaga konto aadressil ja veebisaidil vähemalt kolmkümmend (30) päeva enne selle jõustumist. Oluline muudatus seob teid alles siis, kui nõustute sellega jaotises 2 kirjeldatud selgesõnalise toiminguga; seni võib Rediacc piirata juurdepääsu platvormile ja litsentside väljastamist uue versiooni läbivaatamiseks ja aktsepteerimiseks vajalike sammudega. Kui te ei nõustu, võite teenuste kasutamise lõpetada ja tellimuse tühistada ning muudatuse jõustumisele järgneva perioodi eest ettemakstud tasud tagastatakse.",
+            "Olulise muudatuse korral teavitab Rediacc teid e-kirjaga konto aadressil ja veebisaidil vähemalt kolmkümmend (30) päeva enne selle jõustumist. Kui teie organisatsioonil on oma Rediacci kontoserver, jõustub oluline muudatus organisatsiooni kasutajate suhtes sel kuupäeval või kolmkümmend (30) päeva pärast seda, kui see server on e-kirja saatnud, olenevalt sellest, kumb on hilisem. Oluline muudatus seob teid alles siis, kui nõustute sellega jaotises 2 kirjeldatud selgesõnalise toiminguga; seni võib Rediacc piirata juurdepääsu platvormile ja litsentside väljastamist uue versiooni läbivaatamiseks ja aktsepteerimiseks vajalike sammudega. Kui te ei nõustu, võite teenuste kasutamise lõpetada ja tellimuse tühistada ning muudatuse jõustumisele järgneva perioodi eest ettemakstud tasud tagastatakse.",
             "Muudatus, mis ei ole oluline, näiteks parandus või selgitus, mis ei vähenda teie õigusi, jõustub avaldamisel."
           ],
           "id": "changes",

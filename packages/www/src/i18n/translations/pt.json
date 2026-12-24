@@ -3292,7 +3292,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 16 de janeiro de 2027",
+        "effectiveDate": "Data de entrada em vigor: 28 de janeiro de 2027",
         "title": "O Nosso Compromisso com a Privacidade"
       },
       "meta": {
@@ -3306,7 +3306,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Podemos atualizar esta Política de Privacidade periodicamente. As alterações são publicadas nesta página com uma data de entrada em vigor atualizada e, no caso das alterações materiais, são também comunicadas por correio eletrónico aos titulares de conta, com pelo menos trinta (30) dias de antecedência. As alterações ao modo como funciona a aceitação dos Termos de Serviço seguem o procedimento de alteração previsto nos <a href=\"terms-of-service\">Termos de Serviço</a>."
+            "Podemos atualizar esta Política de Privacidade periodicamente. As alterações são publicadas nesta página com uma data de entrada em vigor atualizada e, no caso das alterações materiais, são também comunicadas por correio eletrónico aos titulares de conta, com pelo menos trinta (30) dias de antecedência. Se a sua organização tiver o seu próprio servidor de contas Rediacc, uma alteração material produz efeitos para os utilizadores da organização nessa data ou trinta (30) dias depois de esse servidor ter enviado a mensagem de correio eletrónico, consoante o que ocorrer mais tarde. As alterações ao modo como funciona a aceitação dos Termos de Serviço seguem o procedimento de alteração previsto nos <a href=\"terms-of-service\">Termos de Serviço</a>."
           ],
           "id": "changes",
           "title": "10. Alterações a Esta Política"
@@ -8577,7 +8577,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 17 de janeiro de 2027",
+        "effectiveDate": "Data de entrada em vigor: 28 de janeiro de 2027",
         "title": "Termos de Serviço"
       },
       "meta": {
@@ -8616,7 +8616,7 @@
         "changes": {
           "content": [
             "A Rediacc pode atualizar estes Termos. Cada versão é publicada com o seu identificador de versão, a data de entrada em vigor e a soma de verificação, e as versões anteriores continuam disponíveis no arquivo indicado nesta página.",
-            "No caso de uma alteração material, a Rediacc notifica-o por correio eletrónico para o endereço da Conta e no sítio web, com pelo menos trinta (30) dias de antecedência relativamente à sua entrada em vigor. Uma alteração material só o vincula depois de a aceitar através de um ato expresso descrito na Secção 2; até lá, a Rediacc pode limitar o acesso à Plataforma e a emissão de licenças aos passos necessários para analisar e aceitar a nova versão. Se não aceitar, pode deixar de utilizar os Serviços e cancelar a sua Subscrição, sendo reembolsados os preços pré-pagos relativos ao período posterior à entrada em vigor da alteração.",
+            "No caso de uma alteração material, a Rediacc notifica-o por correio eletrónico para o endereço da Conta e no sítio web, com pelo menos trinta (30) dias de antecedência relativamente à sua entrada em vigor. Se a sua organização tiver o seu próprio servidor de contas Rediacc, uma alteração material produz efeitos para os utilizadores da organização nessa data ou trinta (30) dias depois de esse servidor ter enviado a mensagem de correio eletrónico, consoante o que ocorrer mais tarde. Uma alteração material só o vincula depois de a aceitar através de um ato expresso descrito na Secção 2; até lá, a Rediacc pode limitar o acesso à Plataforma e a emissão de licenças aos passos necessários para analisar e aceitar a nova versão. Se não aceitar, pode deixar de utilizar os Serviços e cancelar a sua Subscrição, sendo reembolsados os preços pré-pagos relativos ao período posterior à entrada em vigor da alteração.",
             "Uma alteração que não seja material, como uma correção ou um esclarecimento que não reduza os seus direitos, produz efeitos quando é publicada."
           ],
           "id": "changes",

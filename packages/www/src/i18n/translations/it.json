@@ -3305,7 +3305,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 16 gennaio 2027",
+        "effectiveDate": "Data di efficacia: 28 gennaio 2027",
         "title": "Il Nostro Impegno per la Privacy"
       },
       "meta": {
@@ -3319,7 +3319,7 @@
       "sections": {
         "changes": {
           "content": [
-            "Possiamo aggiornare questa Informativa sulla privacy di tanto in tanto. Le modifiche vengono pubblicate in questa pagina con una nuova data di efficacia e, se rilevanti, vengono comunicate anche via email ai titolari di account almeno trenta (30) giorni prima della loro entrata in vigore. Le modifiche al modo in cui funziona l'accettazione dei Termini di servizio seguono la procedura di modifica prevista nei <a href=\"terms-of-service\">Termini di servizio</a>."
+            "Possiamo aggiornare questa Informativa sulla privacy di tanto in tanto. Le modifiche vengono pubblicate in questa pagina con una nuova data di efficacia e, se rilevanti, vengono comunicate anche via email ai titolari di account almeno trenta (30) giorni prima della loro entrata in vigore. Se la vostra organizzazione dispone di un proprio server degli account Rediacc, una modifica rilevante ha effetto per i suoi utenti in tale data oppure trenta (30) giorni dopo l'invio dell'email da parte di quel server, a seconda di quale data sia successiva. Le modifiche al modo in cui funziona l'accettazione dei Termini di servizio seguono la procedura di modifica prevista nei <a href=\"terms-of-service\">Termini di servizio</a>."
           ],
           "id": "changes",
           "title": "10. Modifiche alla Presente Informativa"
@@ -8606,7 +8606,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 17 gennaio 2027",
+        "effectiveDate": "Data di efficacia: 28 gennaio 2027",
         "title": "Termini di servizio"
       },
       "meta": {
@@ -8645,7 +8645,7 @@
         "changes": {
           "content": [
             "Rediacc può aggiornare i presenti Termini. Ogni versione è pubblicata con il relativo identificativo di versione, la data di efficacia e il checksum, e le versioni precedenti restano disponibili nell'archivio collegato in questa pagina.",
-            "Per una modifica sostanziale, Rediacc vi avvisa via email all'indirizzo dell'Account e sul sito web almeno trenta (30) giorni prima che abbia effetto. Una modifica sostanziale vi vincola solo quando la accettate con un atto espresso descritto nella Sezione 2; fino ad allora, Rediacc può limitare l'accesso alla Piattaforma e il rilascio delle licenze alle sole operazioni necessarie per esaminare e accettare la nuova versione. Se non accettate, potete smettere di usare i Servizi e annullare il vostro Abbonamento, e i corrispettivi prepagati per il periodo successivo all'efficacia della modifica vengono rimborsati.",
+            "Per una modifica sostanziale, Rediacc vi avvisa via email all'indirizzo dell'Account e sul sito web almeno trenta (30) giorni prima che abbia effetto. Se la vostra organizzazione dispone di un proprio server degli account Rediacc, una modifica sostanziale ha effetto per i suoi utenti in tale data oppure trenta (30) giorni dopo l'invio dell'email da parte di quel server, a seconda di quale data sia successiva. Una modifica sostanziale vi vincola solo quando la accettate con un atto espresso descritto nella Sezione 2; fino ad allora, Rediacc può limitare l'accesso alla Piattaforma e il rilascio delle licenze alle sole operazioni necessarie per esaminare e accettare la nuova versione. Se non accettate, potete smettere di usare i Servizi e annullare il vostro Abbonamento, e i corrispettivi prepagati per il periodo successivo all'efficacia della modifica vengono rimborsati.",
             "Una modifica non sostanziale, come una correzione o un chiarimento che non riduce i vostri diritti, ha effetto dalla pubblicazione."
           ],
           "id": "changes",
