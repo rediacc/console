@@ -383,13 +383,6 @@ jobs:
           echo "$STATUS"
           BRIDGE_IP=$(echo "$STATUS" | jq -r '.data.vms[0].ip')
           echo "bridge_ip=$BRIDGE_IP" >> "$GITHUB_OUTPUT"
-          # `ops status` lists every CONFIGURED VM (absent ones included), so
-          # select workers by id, never by array position. Worker 12 does not
-          # exist yet at this point — its IP still resolves from the config.
-          WORKER_IP=$(echo "$STATUS" | jq -r '.data.vms[] | select(.id == 11) | .ip')
-          echo "worker_ip=$WORKER_IP" >> "$GITHUB_OUTPUT"
-          WORKER2_IP=$(echo "$STATUS" | jq -r '.data.vms[] | select(.id == 12) | .ip')
-          echo "worker2_ip=$WORKER2_IP" >> "$GITHUB_OUTPUT"
 
       - name: "Verify: ping connectivity"
         run: ping -c 3 -W 5 "${{ steps.status.outputs.bridge_ip }}"
@@ -432,6 +425,24 @@ jobs:
           sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs \
             ops up --skip-orchestration -o json
 
+      - name: "Tutorial prep: worker addresses"
+        # Read only after the second worker exists: `ops status` on a --basic
+        # fleet lists the basic VMs alone, so worker 12 has no row before it is
+        # created. Workers are selected by id, never by array position, and
+        # `jq -e` stops here, naming the VM, when one has no address.
+        id: tutorial-workers
+        shell: bash
+        run: |
+          STATUS=$(sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs ops status -o json)
+          worker_ip() {
+            jq -er --argjson id "$1" '.data.vms[] | select(.id == $id) | .ip | select(. != null and . != "")' <<<"$STATUS" ||
+              { echo "::error::ops status lists no address for worker VM $1" >&2; echo "$STATUS" >&2; return 1; }
+          }
+          WORKER_IP=$(worker_ip 11)
+          WORKER2_IP=$(worker_ip 12)
+          echo "worker_ip=$WORKER_IP" >> "$GITHUB_OUTPUT"
+          echo "worker2_ip=$WORKER2_IP" >> "$GITHUB_OUTPUT"
+
       - name: "Tutorial prep: Docker Hub auth on worker VMs"
         # `rdc repo up` runs renet via sudo on the worker, so image pulls
         # through the per-repo daemon read root's docker config. Written over
@@ -439,8 +450,8 @@ jobs:
         # `rdc machine setup` runs inside the tutorials' preambles.
         env:
           SSH_KEY: ${{ runner.temp }}/renet/staging/.ssh/id_rsa
-          WORKER_IP: ${{ steps.status.outputs.worker_ip }}
-          WORKER2_IP: ${{ steps.status.outputs.worker2_ip }}
+          WORKER_IP: ${{ steps.tutorial-workers.outputs.worker_ip }}
+          WORKER2_IP: ${{ steps.tutorial-workers.outputs.worker2_ip }}
           DOCKERHUB_USERNAME: ${{ env.BWS_DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ env.BWS_DOCKERHUB_TOKEN }}
         shell: bash
@@ -465,8 +476,8 @@ jobs:
       - name: "Tutorial sequence (shard ${{ matrix.shard }}/${{ matrix.shard_of }}, website order)"
         env:
           TUTORIAL_RDC_CMD: node ${{ github.workspace }}/packages/cli/dist/cli-bundle.cjs
-          TUTORIAL_MACHINE_IP: ${{ steps.status.outputs.worker_ip }}
-          TUTORIAL_BACKUP_HOST: ${{ steps.status.outputs.worker2_ip }}
+          TUTORIAL_MACHINE_IP: ${{ steps.tutorial-workers.outputs.worker_ip }}
+          TUTORIAL_BACKUP_HOST: ${{ steps.tutorial-workers.outputs.worker2_ip }}
           TUTORIAL_SSH_KEY: ${{ runner.temp }}/renet/staging/.ssh/id_rsa
           TUTORIAL_CHAR_DELAY: '0'
           TUTORIAL_LOG_DIR: ${{ runner.temp }}/tutorial-logs

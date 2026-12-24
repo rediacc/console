@@ -312,6 +312,17 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+      # The job log names the failed test only; its assertion and the VM's output
+      # are in the per-test files, as the E2E Workers legs upload them. The name
+      # stays outside the aggregator's `e2e-probe-result-*` pattern.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: failure() || cancelled()
+        with:
+          name: e2e-probe-logs-${{ matrix.probe.slug }}-${{ github.sha }}
+          path: packages/e2e-tests/reports/bridge-logs/
+          retention-days: 3
+          if-no-files-found: ignore
+
       - name: Fix VM image ownership for cache save
         if: always()
         run: sudo chown -R "$(whoami)" "$RUNNER_TEMP/renet/disks" 2>/dev/null || true
