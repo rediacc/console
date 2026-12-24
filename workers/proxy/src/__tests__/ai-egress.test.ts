@@ -16,6 +16,7 @@ vi.mock('cloudflare:workers', () => ({
 }));
 
 import { PRICE_TABLE_VERSION } from '../../../../packages/shared/src/ai-credits/index.js';
+import { WK_CF_AI_GATEWAY_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import {
   AI_COMPAT_PATH,
   AI_CONVERSATION_HEADER,
@@ -234,7 +235,7 @@ describe('AiEgress forward', () => {
     const sent = calls.upstream[0];
     expect(sent?.url).toBe(gatewayUrl('compat', { accountId: ACCOUNT, gatewayId: GATEWAY }));
     expect(sent?.url).toBe(
-      `https://gateway.ai.cloudflare.com/v1/${ACCOUNT}/${GATEWAY}/compat/chat/completions`
+      `${WK_CF_AI_GATEWAY_BASE}/${ACCOUNT}/${GATEWAY}/compat/chat/completions`
     );
     expect(sent?.headers.get('cf-aig-authorization')).toBe(`Bearer ${TOKEN}`);
     expect(sent?.headers.get('cf-aig-collect-log-payload')).toBe('false');

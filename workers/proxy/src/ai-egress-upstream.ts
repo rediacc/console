@@ -10,6 +10,7 @@ import {
   type AiPriceRow,
   PRICE_TABLE_VERSION,
 } from '../../../packages/shared/src/ai-credits/index.js';
+import { WK_CF_AI_GATEWAY_BASE } from '../../../packages/shared/src/config/well-known.generated.js';
 import { isRecord } from './ai-egress-answer';
 
 type Endpoint = AiPriceRow['endpoint'];
@@ -34,7 +35,7 @@ export function gatewayUrl(
   endpoint: Endpoint,
   { accountId, gatewayId }: Pick<Gateway, 'accountId' | 'gatewayId'>
 ): string {
-  const gateway = `https://gateway.ai.cloudflare.com/v1/${encodeURIComponent(accountId)}/${encodeURIComponent(gatewayId)}`;
+  const gateway = `${WK_CF_AI_GATEWAY_BASE}/${encodeURIComponent(accountId)}/${encodeURIComponent(gatewayId)}`;
   return `${gateway}/${endpoint === 'messages' ? 'anthropic/v1/messages' : 'compat/chat/completions'}`;
 }
 

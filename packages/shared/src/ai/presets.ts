@@ -13,6 +13,7 @@
  */
 import {
   WK_ANTHROPIC_API_BASE,
+  WK_CF_AI_GATEWAY_BASE,
   WK_CF_API_BASE,
   WK_OPENAI_API_BASE,
 } from '../config/well-known.generated.js';
@@ -135,7 +136,7 @@ export const PRESETS: readonly Preset[] = [
     label: 'Cloudflare AI Gateway (BYOK)',
     format: 'openai-chat',
     authScheme: 'bearer',
-    baseURLTemplate: 'https://gateway.ai.cloudflare.com/v1/{accountId}/{gatewayId}/compat',
+    baseURLTemplate: `${WK_CF_AI_GATEWAY_BASE}/{accountId}/{gatewayId}/compat`,
     placeholders: [
       { name: 'accountId', label: 'Cloudflare account id', pattern: ACCOUNT_SEGMENT },
       { name: 'gatewayId', label: 'Gateway id', pattern: ACCOUNT_SEGMENT },

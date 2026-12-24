@@ -15,6 +15,7 @@ vi.mock('cloudflare:workers', () => ({
   },
 }));
 
+import { WK_CF_AI_GATEWAY_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { AI_COMPAT_PATH, AI_MESSAGES_PATH } from '../ai-egress';
 import {
   ACCOUNT,
@@ -56,9 +57,7 @@ describe('a Messages call leaving the egress', () => {
       )
     );
     const sent = calls.upstream[0];
-    expect(sent?.url).toBe(
-      `https://gateway.ai.cloudflare.com/v1/${ACCOUNT}/${GATEWAY}/anthropic/v1/messages`
-    );
+    expect(sent?.url).toBe(`${WK_CF_AI_GATEWAY_BASE}/${ACCOUNT}/${GATEWAY}/anthropic/v1/messages`);
     expect(sent?.body).toEqual({
       ...valid(),
       model: 'claude-sonnet-5-6',

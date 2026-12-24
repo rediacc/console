@@ -51,6 +51,7 @@ export const WK_OPERATOR_EMAIL = 'muhammed@rediacc.com';
 export const WK_NOTIFY_NOREPLY_EMAIL = 'noreply@notify.rediacc.cloud';
 export const WK_ACCOUNT_DEV_PORT = 4800;
 export const WK_CF_API_BASE = 'https://api.cloudflare.com/client/v4';
+export const WK_CF_AI_GATEWAY_BASE = 'https://gateway.ai.cloudflare.com/v1';
 export const WK_GH_ORIGIN = 'https://github.com';
 export const WK_GH_API_BASE = 'https://api.github.com';
 export const WK_GO_DL_BASE = 'https://go.dev/dl';

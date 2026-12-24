@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { WK_ANTHROPIC_API_BASE } from '../../config/well-known.generated.js';
+import { WK_ANTHROPIC_API_BASE, WK_CF_AI_GATEWAY_BASE } from '../../config/well-known.generated.js';
 import {
   blindPointer,
   deriveFieldCommitmentKey,
@@ -43,7 +43,7 @@ const AI = {
     },
     gateway: {
       format: 'openai-chat' as const,
-      baseURL: 'https://gateway.ai.cloudflare.com/v1/acct/gw/compat',
+      baseURL: `${WK_CF_AI_GATEWAY_BASE}/acct/gw/compat`,
       authScheme: 'bearer' as const,
       model: 'openai/gpt-4.1',
       headers: { 'cf-aig-authorization': `Bearer ${GATEWAY_TOKEN}` },

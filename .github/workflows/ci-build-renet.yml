@@ -548,34 +548,7 @@ jobs:
 
       - name: Lint procwalk (scoped)
         shell: bash
-        run: |
-          cd private/renet
-          # Read from lint.sh, the pinned site, so this step cannot lag it.
-          GOLANGCI_VERSION="v$(sed -n 's/^GOLANGCI_VERSION="\([^"]*\)"$/\1/p' .ci/scripts/quality/lint.sh)"
-          [ "$GOLANGCI_VERSION" != "v" ] || { echo "::error::no GOLANGCI_VERSION in lint.sh"; exit 1; }
-          # Installer pinned to the RELEASE TAG, not master. Piping a script from
-          # a moving branch into sh means the thing being executed can change
-          # between two runs of the same commit; the tagged copy cannot. The
-          # installer itself then verifies the binary it fetches against the
-          # release checksums, so the binary was never the weak link -- the
-          # script fetch was.
-          # The installer calls `unzip` on the Windows archive, and the Windows image carries none (run 51509993074). Windows' own tar reads a zip, so it stands in under that name.
-          if [ "$RUNNER_OS" = Windows ] && ! command -v unzip >/dev/null 2>&1; then
-            shim="$(cygpath -u "$RUNNER_TEMP")/unzip-shim"
-            mkdir -p "$shim"
-            cat > "$shim/unzip" <<'SHIM'
-          #!/bin/sh
-          exec /c/Windows/System32/tar.exe -xf "$(cygpath -w "$1")"
-          SHIM
-            chmod +x "$shim/unzip"
-            export PATH="$shim:$PATH"
-          fi
-          # Retries: a single attempt makes one network blip a hard job failure,
-          # which is what killed run 33753814832 one download over.
-          curl -sSfL --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 10 \
-              "https://raw.githubusercontent.com/golangci/golangci-lint/${GOLANGCI_VERSION}/install.sh" | \
-              sh -s -- -b "$(go env GOPATH)/bin" "$GOLANGCI_VERSION"
-          "$(go env GOPATH)/bin/golangci-lint" run --timeout=10m --max-issues-per-linter=0 --max-same-issues=0 ./pkg/procwalk/...
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.infra.procwalk_lint
 
       - name: Test procwalk (native syscalls)
         shell: bash

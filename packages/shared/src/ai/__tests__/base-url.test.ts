@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   WK_ACCOUNT_EGRESS_HOST,
   WK_ANTHROPIC_API_BASE,
+  WK_CF_AI_GATEWAY_BASE,
   WK_OPENAI_API_BASE,
 } from '../../config/well-known.generated.js';
 import {
@@ -20,7 +21,7 @@ const refused = (url: string): string | null => {
 describe('validateBaseUrl', () => {
   it.each([
     WK_ANTHROPIC_API_BASE,
-    'https://gateway.ai.cloudflare.com/v1/acc/gw/compat',
+    `${WK_CF_AI_GATEWAY_BASE}/acc/gw/compat`,
     'https://litellm.example.org:8443/v1',
     'https://8.8.8.8/v1',
     'https://172.15.0.1/v1',

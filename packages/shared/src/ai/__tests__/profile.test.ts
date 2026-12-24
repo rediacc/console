@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { WK_ACCOUNT_EGRESS_HOST, WK_OPENAI_API_BASE } from '../../config/well-known.generated.js';
+import {
+  WK_ACCOUNT_EGRESS_HOST,
+  WK_CF_AI_GATEWAY_BASE,
+  WK_OPENAI_API_BASE,
+} from '../../config/well-known.generated.js';
 import { omitKey } from '../../utils/omit-key.js';
 import type { LocalEndpointPolicy } from '../base-url.js';
 import { buildProfile, getPreset, LOCAL_AI_BASE_URL, PRESETS } from '../presets.js';
@@ -180,9 +184,7 @@ describe('presets', () => {
     });
     expect(built.ok && built.profile.key).toBeUndefined();
     expect(built.ok && built.profile.byokOnly).toBe(true);
-    expect(built.ok && built.profile.baseURL).toBe(
-      'https://gateway.ai.cloudflare.com/v1/acc123/my-gw/compat'
-    );
+    expect(built.ok && built.profile.baseURL).toBe(`${WK_CF_AI_GATEWAY_BASE}/acc123/my-gw/compat`);
   });
 
   it('refuses a build without a model where the preset suggests none', () => {
