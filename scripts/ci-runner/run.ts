@@ -2341,12 +2341,14 @@ async function heavyLockTimerSelftest(
     // Only the five up to the kill: after it the gate's own core_lease takes the lock, and a notice that fires before its acquired line is read rightly names that new owner, which a loaded host showed (2026-12-24).
     require_(
       notices.length >= 5 &&
-        notices.slice(0, 5).every(
-          (l) =>
-            l.includes('selftest:heavy-wait-then-short') &&
-            l.includes(`held by ${other} (pid ${first.pid}`) &&
-            /\d+s so far/.test(l)
-        ),
+        notices
+          .slice(0, 5)
+          .every(
+            (l) =>
+              l.includes('selftest:heavy-wait-then-short') &&
+              l.includes(`held by ${other} (pid ${first.pid}`) &&
+              /\d+s so far/.test(l)
+          ),
       `CONTROL: a gate queued for the heavy lock with a 0.4 s notice interval must print at least two lines naming the gate, the holder (checkout and pid) and the wait so far, got ${JSON.stringify(notices)}`
     );
     require_(
@@ -2385,9 +2387,7 @@ async function heavyLockTimerSelftest(
 }
 
 /** A gate's `pytest-red:` lines reach the runner's stderr while the gate still runs (exec.ts `liveLines`), through real gate processes. The fake check ends green only once it sees the flag file the sink writes, so a line held until the gate ends reds it without any clock deciding the order. */
-async function liveLineSelftest(
-  require_: (cond: boolean, message: string) => void
-): Promise<void> {
+async function liveLineSelftest(require_: (cond: boolean, message: string) => void): Promise<void> {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-live-'));
   const seen = path.join(base, 'seen');
   const run = async (id: string, body: string, mergeOutput = false) => {
@@ -2426,7 +2426,7 @@ async function liveLineSelftest(
     );
     const many = await run(
       'selftest:live-many',
-      "for i in $(seq 40); do echo \"pytest-red: o$i\"; echo \"pytest-red: e$i\" >&2; done",
+      'for i in $(seq 40); do echo "pytest-red: o$i"; echo "pytest-red: e$i" >&2; done',
       true
     );
     require_(
@@ -7458,9 +7458,9 @@ function pytestScopeOf(input: {
   if (status === undefined || status === 'skipped') return undefined;
   if (status !== 'ok' || warnedFor(PYTEST_GATE, input.warned) !== undefined) return 'unknown';
   try {
-    const doc = JSON.parse(
-      fs.readFileSync(path.join(input.root, PYTEST_SCOPE_REL), 'utf8')
-    ) as { pytestScope?: unknown } | null;
+    const doc = JSON.parse(fs.readFileSync(path.join(input.root, PYTEST_SCOPE_REL), 'utf8')) as {
+      pytestScope?: unknown;
+    } | null;
     return known(doc?.pytestScope);
   } catch {
     return 'unknown';
@@ -9188,14 +9188,7 @@ async function runAdvance(
   };
   try {
     const priorAdvances = receipt.advances as Advance[] | undefined;
-    const advanced = advancedReceipt(
-      receipt,
-      plan.refresh,
-      gates,
-      plan.to,
-      step,
-      pytestScope
-    );
+    const advanced = advancedReceipt(receipt, plan.refresh, gates, plan.to, step, pytestScope);
     fs.writeFileSync(dest, `${JSON.stringify(advanced, null, 2)}\n`);
     const refreshed = plan.refresh.filter((id) => gates[id] === 0);
     if (refreshed.length > 0)
