@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "61992573097586c7"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "f6db5aca9d764765"
+sourceCommit: "fbfd598a3b52a1d50ac4f84ee4ff5f6b23a50839"
 ---
 
 # 구독 및 라이선스
@@ -51,7 +51,7 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 ## 라이선스 확인이 보내는 정보
 
-앱을 만들거나 복사, 이동, 복원할 때 `rdc`가 계정 서버에 라이선스를 요청합니다. 머신은 약 30일마다, 사본은 7일마다 스스로 라이선스를 갱신합니다. 실행 중인 앱에는 이 연결이 전혀 필요하지 않습니다.
+앱을 만들거나 복사, 이동, 복원할 때 `rdc`가 계정 서버에 라이선스를 요청합니다. 머신은 약 30일마다, 사본은 약 4일마다 스스로 라이선스를 갱신합니다. 실행 중인 앱에는 이 연결이 전혀 필요하지 않습니다.
 
 | 보내는 정보 | 목적 | 보관 기간 |
 |---|---|---|

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "61992573097586c7"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "f6db5aca9d764765"
+sourceCommit: "fbfd598a3b52a1d50ac4f84ee4ff5f6b23a50839"
 ---
 
 # 订阅与许可
@@ -51,7 +51,7 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 ## 许可证检查发送的内容
 
-创建、复制、迁移或恢复应用时，`rdc` 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本每 7 天一次。运行中的应用从不需要这种联系。
+创建、复制、迁移或恢复应用时，`rdc` 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本大约每 4 天一次。运行中的应用从不需要这种联系。
 
 | 发送内容 | 用途 | 保存时间 |
 |---|---|---|

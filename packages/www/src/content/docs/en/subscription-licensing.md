@@ -64,7 +64,7 @@ Setting `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` in the environment works as
 
 <!-- proof: license-request -->
 
-`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or every 7 days for a copy. Apps that run never need this contact.
+`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or about every 4 days for a copy. Apps that run never need this contact.
 
 | Sent | Purpose | Kept |
 |---|---|---|

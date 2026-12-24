@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "61992573097586c7"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "f6db5aca9d764765"
+sourceCommit: "fbfd598a3b52a1d50ac4f84ee4ff5f6b23a50839"
 ---
 
 # Abbonamento e licenze
@@ -51,7 +51,7 @@ Funziona anche impostare `REDIACC_TOKEN` e `REDIACC_ACCOUNT_SERVER` nell'ambient
 
 ## Cosa invia il controllo della licenza
 
-`rdc` chiede una licenza al server degli account quando un'app viene creata, copiata, spostata o ripristinata. La macchina la rinnova da sola, circa ogni 30 giorni, o ogni 7 giorni per una copia. Le app in esecuzione non hanno mai bisogno di questo contatto.
+`rdc` chiede una licenza al server degli account quando un'app viene creata, copiata, spostata o ripristinata. La macchina la rinnova da sola, circa ogni 30 giorni, o circa ogni 4 giorni per una copia. Le app in esecuzione non hanno mai bisogno di questo contatto.
 
 | Inviato | Scopo | Conservato |
 |---|---|---|

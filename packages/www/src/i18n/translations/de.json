@@ -249,7 +249,7 @@
       "cliRefusal": "Für eine Kostenlose Lizenz müssen die Nutzungsbedingungen von {{legalName}} unter {{termsUrl}} sowie die Datenschutzerklärung unter {{privacyUrl}} angenommen werden; für Nutzer in den Vereinigten Staaten sehen die Bedingungen ein individuelles Schiedsverfahren vor und schließen Sammelklagen aus. Dieser Lauf ist unbeaufsichtigt, daher wurde nichts angenommen oder abgerufen. Zum Annehmen übergeben Sie --accept-terms oder setzen Sie RDC_ACCEPT_TERMS=1; --yes allein nimmt nicht an. Die Bedingungen binden jeden, der diese Automatisierung ausführt.",
       "cliTermsDeclined": "Die Nutzungsbedingungen wurden nicht akzeptiert, daher wurde keine kostenlose Lizenz abgerufen.",
       "cliTermsUpcoming": "Die neuen Nutzungsbedingungen {{version}} gelten ab dem {{effective}}. Sie finden sie unter {{url}}.",
-      "cliContactNotice": "Diese Maschine nimmt Kontakt zu {{server}} auf, um Lizenzen zu erhalten und zu erneuern. Sie sendet einen Maschinencode, ihre Anzahl an CPUs und App-IDs, etwa alle 30 Tage, bei Kopien alle 7 Tage. Laufende Apps brauchen diesen Kontakt nicht. Einzelheiten: {{url}}.",
+      "cliContactNotice": "Diese Maschine nimmt Kontakt zu {{server}} auf, um Lizenzen zu erhalten und zu erneuern. Sie sendet einen Maschinencode, ihre Anzahl an CPUs und App-IDs, etwa alle 30 Tage, bei Kopien etwa alle 4 Tage. Laufende Apps brauchen diesen Kontakt nicht. Einzelheiten: {{url}}.",
       "cliContactQuestion": "Fortfahren?",
       "cliContactDeclined": "An der Maschine wurde nichts geändert."
     }
@@ -3039,7 +3039,7 @@
           {
             "id": "contact",
             "question": "Meldet sich die Software bei Rediacc?",
-            "answer": "Ja, um Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (alle 7 Tage bei einer Kopie). Laufende Apps brauchen das nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang."
+            "answer": "Ja, um Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (etwa alle 4 Tage bei einer Kopie). Laufende Apps brauchen das nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang."
           }
         ]
       },
@@ -3244,7 +3244,7 @@
         },
         "perLicense": "pro Lizenz",
         "taxDisclaimer": "Alle Preise in USD, ohne Steuern, Abgaben und Zölle.",
-        "licenseContact": "Die Software meldet sich bei Rediacc, um ihre Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (alle 7 Tage bei einer Kopie). Laufende Apps brauchen diesen Kontakt nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang.",
+        "licenseContact": "Die Software meldet sich bei Rediacc, um ihre Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (etwa alle 4 Tage bei einer Kopie). Laufende Apps brauchen diesen Kontakt nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang.",
         "licenseContactLink": "Was gesendet wird und wann",
         "vat": {
           "included": "Die Preise enthalten schätzungsweise {{rate}} % MwSt. für {{country}}. Unternehmen mit gültiger USt-IdNr. zahlen unter Umständen keine.",

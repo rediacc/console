@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "61992573097586c7"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "f6db5aca9d764765"
+sourceCommit: "fbfd598a3b52a1d50ac4f84ee4ff5f6b23a50839"
 ---
 
 # Tellimus ja litsentsid
@@ -51,7 +51,7 @@ Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskk
 
 ## Mida litsentsikontroll saadab
 
-`rdc` küsib kontoserverilt litsentsi, kui rakendus luuakse, kopeeritakse, teisaldatakse või taastatakse. Masin uuendab seda ise, umbes iga 30 päeva järel või koopia puhul iga 7 päeva järel. Töötavad rakendused seda ühendust ei vaja.
+`rdc` küsib kontoserverilt litsentsi, kui rakendus luuakse, kopeeritakse, teisaldatakse või taastatakse. Masin uuendab seda ise, umbes iga 30 päeva järel või koopia puhul umbes iga 4 päeva järel. Töötavad rakendused seda ühendust ei vaja.
 
 | Saadetakse | Eesmärk | Säilitatakse |
 |---|---|---|

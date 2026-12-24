@@ -65,7 +65,7 @@ describe('the license contact, before the first machine setup', () => {
     expect(h.confirm).toHaveBeenCalledTimes(1);
     const [asked] = h.confirm.mock.calls[0];
     expect(asked).toContain(WK_ACCOUNT_DEFAULT_ORIGIN);
-    expect(asked).toMatch(/machine code.*CPUs.*app IDs.*30 days.*7 days.*Continue\?$/);
+    expect(asked).toMatch(/machine code.*CPUs.*app IDs.*30 days.*about every 4 days.*Continue\?$/);
     expect(h.config.state).toMatchObject({
       reconciledAt: 'x',
       licenseContact: { server: WK_ACCOUNT_DEFAULT_ORIGIN },
@@ -77,7 +77,7 @@ describe('the license contact, before the first machine setup', () => {
     h.confirm.mockResolvedValue(false);
     await expect(confirmLicenseContact()).rejects.toThrow('An der Maschine wurde nichts geändert.');
     const [asked] = h.confirm.mock.calls[0];
-    expect(asked).toMatch(/^Diese Maschine nimmt Kontakt zu .*30 Tage.*7 Tage.* Fortfahren\?$/);
+    expect(asked).toMatch(/^Diese Maschine nimmt Kontakt zu .*30 Tage.*etwa alle 4 Tage.* Fortfahren\?$/);
     expect(asked).toContain(WK_ACCOUNT_DEFAULT_ORIGIN);
   });
 
@@ -99,7 +99,7 @@ describe('the license contact, before the first machine setup', () => {
     async (who) => {
       if (who === 'for an AI agent') h.agent = true;
       else terminal(false);
-      await expect(confirmLicenseContact()).rejects.toThrow(/7 days for copies.*--yes/);
+      await expect(confirmLicenseContact()).rejects.toThrow(/about every 4 days for copies.*--yes/);
       expect(h.confirm).not.toHaveBeenCalled();
       expect(h.config.state).toEqual({ reconciledAt: 'x' });
     }

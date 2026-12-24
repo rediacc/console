@@ -3030,7 +3030,7 @@
           {
             "id": "contact",
             "question": "O software contacta a Rediacc?",
-            "answer": "Sim, para obter e renovar licenças: quando cria, copia, move ou restaura uma aplicação, e aproximadamente a cada 30 dias (a cada 7 dias para uma cópia). As aplicações em execução nunca precisam disso. Também pode ter o seu próprio servidor de contas, com ou sem acesso à internet."
+            "answer": "Sim, para obter e renovar licenças: quando cria, copia, move ou restaura uma aplicação, e aproximadamente a cada 30 dias (aproximadamente a cada 4 dias para uma cópia). As aplicações em execução nunca precisam disso. Também pode ter o seu próprio servidor de contas, com ou sem acesso à internet."
           }
         ]
       },
@@ -3235,7 +3235,7 @@
         },
         "perLicense": "por licença",
         "taxDisclaimer": "Preços em USD, sem impostos ou taxas aplicáveis.",
-        "licenseContact": "O software contacta a Rediacc para obter e renovar as suas licenças: quando cria, copia, move ou restaura uma aplicação, e aproximadamente a cada 30 dias (a cada 7 dias para uma cópia). As aplicações em execução nunca precisam deste contacto. Também pode ter o seu próprio servidor de contas, com ou sem acesso à internet.",
+        "licenseContact": "O software contacta a Rediacc para obter e renovar as suas licenças: quando cria, copia, move ou restaura uma aplicação, e aproximadamente a cada 30 dias (aproximadamente a cada 4 dias para uma cópia). As aplicações em execução nunca precisam deste contacto. Também pode ter o seu próprio servidor de contas, com ou sem acesso à internet.",
         "licenseContactLink": "O que é enviado, e quando",
         "vat": {
           "included": "Os preços incluem, como estimativa, IVA de {{rate}} % para {{country}}. Uma empresa com número de IVA válido pode não pagar.",
@@ -9179,7 +9179,7 @@
   "legal": {
     "consent": {
       "cliContactDeclined": "Nada foi alterado na máquina.",
-      "cliContactNotice": "Esta máquina vai contactar {{server}} para obter e renovar licenças. Envia um código de máquina, o número de CPU e os ID das aplicações, cerca de 30 em 30 dias, ou de 7 em 7 dias para as cópias. As aplicações em execução não precisam deste contacto. Detalhes: {{url}}.",
+      "cliContactNotice": "Esta máquina vai contactar {{server}} para obter e renovar licenças. Envia um código de máquina, o número de CPU e os ID das aplicações, cerca de 30 em 30 dias, ou cerca de 4 em 4 dias para as cópias. As aplicações em execução não precisam deste contacto. Detalhes: {{url}}.",
       "cliContactQuestion": "Continuar?",
       "cliPrompt": "Uma Licença Gratuita exige a aceitação dos Termos de Serviço de {{legalName}} em {{termsUrl}}, com a Política de Privacidade em {{privacyUrl}}; para os utilizadores dos Estados Unidos, os Termos exigem arbitragem individual e renunciam a ações coletivas. Aceitar os Termos?",
       "cliRefusal": "Uma Licença Gratuita exige a aceitação dos Termos de Serviço de {{legalName}} em {{termsUrl}}, com a Política de Privacidade em {{privacyUrl}}; para os utilizadores dos Estados Unidos, os Termos exigem arbitragem individual e renunciam a ações coletivas. Esta execução decorre sem supervisão, pelo que nada foi aceite nem obtido. Para aceitar, indique --accept-terms ou defina RDC_ACCEPT_TERMS=1; só --yes não aceita. Os termos vinculam quem executar este automatismo.",

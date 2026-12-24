@@ -8,6 +8,7 @@
   "account": {
     "source": "private/account/src/services/subscription.service.ts",
     "originalRefreshDays": 30,
+    "copyRenewalDays": 4,
     "copyLicenseDays": 7
   }
 }

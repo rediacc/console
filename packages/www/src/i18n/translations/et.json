@@ -3024,7 +3024,7 @@
           {
             "id": "contact",
             "question": "Kas tarkvara võtab Rediacciga ühendust?",
-            "answer": "Jah, litsentside saamiseks ja uuendamiseks: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul iga 7 päeva järel). Töötavad rakendused seda ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma."
+            "answer": "Jah, litsentside saamiseks ja uuendamiseks: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul umbes iga 4 päeva järel). Töötavad rakendused seda ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma."
           }
         ]
       },
@@ -3229,7 +3229,7 @@
         },
         "perLicense": "litsentsi kohta",
         "taxDisclaimer": "Kõik hinnad on USA dollarites ja ei sisalda kohaldatavaid makse, tasusid ega tollimakse.",
-        "licenseContact": "Tarkvara võtab Rediacciga ühendust, et litsentse saada ja uuendada: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul iga 7 päeva järel). Töötavad rakendused seda ühendust ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma.",
+        "licenseContact": "Tarkvara võtab Rediacciga ühendust, et litsentse saada ja uuendada: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul umbes iga 4 päeva järel). Töötavad rakendused seda ühendust ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma.",
         "licenseContactLink": "Mida ja millal saadetakse",
         "vat": {
           "included": "Hindades on hinnanguliselt sees {{rate}}% käibemaks riigi {{country}} jaoks. Kehtiva käibemaksukohustuslase numbriga ettevõte ei pruugi seda maksta.",
@@ -9155,7 +9155,7 @@
   "legal": {
     "consent": {
       "cliContactDeclined": "Masinas ei muudetud midagi.",
-      "cliContactNotice": "See masin võtab litsentside saamiseks ja uuendamiseks ühendust serveriga {{server}}. Ta saadab masina koodi, oma protsessorite arvu ja rakenduste ID-d, umbes iga 30 päeva järel, koopiate puhul iga 7 päeva järel. Töötavad rakendused seda ühendust ei vaja. Üksikasjad: {{url}}.",
+      "cliContactNotice": "See masin võtab litsentside saamiseks ja uuendamiseks ühendust serveriga {{server}}. Ta saadab masina koodi, oma protsessorite arvu ja rakenduste ID-d, umbes iga 30 päeva järel, koopiate puhul umbes iga 4 päeva järel. Töötavad rakendused seda ühendust ei vaja. Üksikasjad: {{url}}.",
       "cliContactQuestion": "Kas jätkata?",
       "cliPrompt": "Tasuta litsents nõuab ettevõtte {{legalName}} teenuse kasutustingimustega nõustumist aadressil {{termsUrl}} koos privaatsuspoliitikaga aadressil {{privacyUrl}}; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobumist kollektiivhagidest. Kas nõustute tingimustega?",
       "cliRefusal": "Tasuta litsents nõuab ettevõtte {{legalName}} teenuse kasutustingimustega nõustumist aadressil {{termsUrl}} koos privaatsuspoliitikaga aadressil {{privacyUrl}}; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobumist kollektiivhagidest. See käivitus on järelevalveta, seega ei nõustutud millegagi ega laaditud midagi alla. Nõustumiseks edastage --accept-terms või määrake RDC_ACCEPT_TERMS=1; ainult --yes ei tähenda nõustumist. Tingimused seovad seda, kes seda automatiseerimist käitab.",

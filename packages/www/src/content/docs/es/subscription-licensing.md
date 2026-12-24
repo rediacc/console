@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: es
-sourceHash: "61992573097586c7"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "f6db5aca9d764765"
+sourceCommit: "fbfd598a3b52a1d50ac4f84ee4ff5f6b23a50839"
 ---
 
 # Suscripción y licencias
@@ -51,7 +51,7 @@ También sirve definir `REDIACC_TOKEN` y `REDIACC_ACCOUNT_SERVER` en el entorno.
 
 ## Qué envía la comprobación de licencia
 
-`rdc` pide una licencia al servidor de cuentas cuando se crea, copia, mueve o restaura una app. La máquina la renueva por sí sola, cada 30 días aproximadamente, o cada 7 días para una copia. Las apps en marcha nunca necesitan este contacto.
+`rdc` pide una licencia al servidor de cuentas cuando se crea, copia, mueve o restaura una app. La máquina la renueva por sí sola, cada 30 días aproximadamente, o cada 4 días aproximadamente para una copia. Las apps en marcha nunca necesitan este contacto.
 
 | Se envía | Finalidad | Se conserva |
 |---|---|---|

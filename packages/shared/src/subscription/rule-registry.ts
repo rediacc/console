@@ -290,28 +290,11 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
     unit: 'days',
     source: 'license-rule-values.ts copyLicenseDays (account computeRepoLicenseWindows)',
     topic: {
-      en: /\b(?:fork|copy)'s license lasts at most (?:\d+|\{\{copyDays\}\}) days\b|\ba copy's within (?:\d+|\{\{copyDays\}\}) days\b|\bevery (?:\d+|\{\{copyDays\}\}) days for a copy\b|\bfork licenses hard-expire\b/i,
+      en: /\b(?:fork|copy)'s license lasts at most (?:\d+|\{\{copyDays\}\}) days\b|\ba copy's within (?:\d+|\{\{copyDays\}\}) days\b|\bfork licenses hard-expire\b/i,
       placeholders: ['copyDays'],
       app: [],
     },
     statements: [
-      ...(['faq.items.#contact.answer', 'ui.licenseContact'] as const).map(
-        (key) =>
-          ({
-            surface: 'www',
-            key: `${PRICING}.${key}`,
-            mode: 'literal',
-            why: 'the sentence is approved as one text (licence-contact.md section 6) and carries both periods as figures',
-            expect: [LICENSE_RULE_VALUES.copyLicenseDays],
-          }) satisfies LiteralCatalogStatement
-      ),
-      {
-        surface: 'docs',
-        mode: 'literal',
-        file: 'subscription-licensing.md',
-        anchor: 'What the license check sends',
-        expect: [LICENSE_RULE_VALUES.copyLicenseDays],
-      },
       {
         surface: 'docs',
         mode: 'literal',
@@ -329,9 +312,52 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
     ],
     notStatedOn: [
       {
+        surface: 'www',
+        reason:
+          'the pricing page states how often a copy renews (copy-renewal-days), not when its license ends',
+      },
+      {
         surface: 'terms',
         reason:
           'the Terms leave license validity windows to the software (Section 7.3 grace and Section 8) and name no copy or refresh period',
+      },
+    ],
+  },
+  {
+    id: 'copy-renewal-days',
+    summary:
+      "A copy's (fork's) repository license is due for refresh after this many days, so the software contacts the account server about that often for a copy.",
+    value: LICENSE_RULE_VALUES.copyRenewalDays,
+    unit: 'days',
+    source: 'license-rule-values.ts copyRenewalDays (account computeRepoLicenseWindows)',
+    topic: {
+      en: /\bevery (?:\d+|\{\{copyRenewalDays\}\}) days for a copy\b/i,
+      placeholders: ['copyRenewalDays'],
+      app: [],
+    },
+    statements: [
+      ...(['faq.items.#contact.answer', 'ui.licenseContact'] as const).map(
+        (key) =>
+          ({
+            surface: 'www',
+            key: `${PRICING}.${key}`,
+            mode: 'literal',
+            why: 'the sentence is approved as one text (licence-contact.md section 6) and carries both periods as figures',
+            expect: [LICENSE_RULE_VALUES.copyRenewalDays],
+          }) satisfies LiteralCatalogStatement
+      ),
+      {
+        surface: 'docs',
+        mode: 'literal',
+        file: 'subscription-licensing.md',
+        anchor: 'What the license check sends',
+        expect: [LICENSE_RULE_VALUES.copyRenewalDays],
+      },
+    ],
+    notStatedOn: [
+      {
+        surface: 'terms',
+        reason: 'the Terms name no copy or refresh period (see copy-license-days)',
       },
     ],
   },

@@ -3,7 +3,7 @@
  * Enterprise Software License clause states a figure as "five (5)", and the word must name the digit beside it in
  * every language ("five (5)", "五(5)", "beş (5)" pass; "six (5)" and "five (6)" fail).
  *
- * Limited on purpose to the values the registry carries (2, 3, 5, 7, 13, 24, 30, 40, 72, 100), not a general number speller. Each
+ * Limited on purpose to the values the registry carries (2, 3, 4, 5, 7, 13, 24, 30, 40, 72, 100), not a general number speller. Each
  * entry lists every form a clause may use: the inflected forms of Russian, Estonian, Turkish and Arabic (case, gender,
  * the Arabic dual noun "two machines"), and both the native and Sino-Korean numerals. A value with no entry in a
  * language is a registry error the gate reports, never a pass.
@@ -39,6 +39,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   en: {
     2: ['two'],
     3: ['three'],
+    4: ['four'],
     5: ['five'],
     7: ['seven'],
     13: ['thirteen'],
@@ -62,6 +63,7 @@ export const RULE_NUMBER_WORDS: Readonly<
       'ساعتين',
     ],
     3: ['ثلاث', 'ثلاثة'],
+    4: ['أربع', 'أربعة'],
     5: ['خمس', 'خمسة'],
     7: ['سبع', 'سبعة'],
     13: ['ثلاثة عشر', 'ثلاث عشرة'],
@@ -74,6 +76,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   de: {
     2: ['zwei'],
     3: ['drei'],
+    4: ['vier'],
     5: ['fünf'],
     7: ['sieben'],
     13: ['dreizehn'],
@@ -86,6 +89,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   es: {
     2: ['dos'],
     3: ['tres'],
+    4: ['cuatro'],
     5: ['cinco'],
     7: ['siete'],
     13: ['trece'],
@@ -98,6 +102,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   et: {
     2: ['kaks', 'kahe', 'kahte'],
     3: ['kolm', 'kolme', 'kolmel'],
+    4: ['neli', 'nelja', 'neljas'],
     5: ['viis', 'viie', 'viit'],
     7: ['seitse', 'seitsme', 'seitset'],
     13: ['kolmteist', 'kolmeteist', 'kolmeteistkümne'],
@@ -110,6 +115,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   fr: {
     2: ['deux'],
     3: ['trois'],
+    4: ['quatre'],
     5: ['cinq'],
     7: ['sept'],
     13: ['treize'],
@@ -122,6 +128,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   it: {
     2: ['due'],
     3: ['tre'],
+    4: ['quattro'],
     5: ['cinque'],
     7: ['sette'],
     13: ['tredici'],
@@ -134,6 +141,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   ja: {
     2: ['二'],
     3: ['三'],
+    4: ['四'],
     5: ['五'],
     7: ['七'],
     13: ['十三'],
@@ -146,6 +154,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   ko: {
     2: ['두', '둘', '이'],
     3: ['세', '셋', '삼'],
+    4: ['넷', '네', '사'],
     5: ['다섯', '오'],
     7: ['일곱', '칠'],
     13: ['열셋', '십삼'],
@@ -158,6 +167,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   pt: {
     2: ['dois', 'duas'],
     3: ['três'],
+    4: ['quatro'],
     5: ['cinco'],
     7: ['sete'],
     13: ['treze'],
@@ -170,6 +180,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   ru: {
     2: ['два', 'две', 'двух', 'двум', 'двумя'],
     3: ['три', 'трёх', 'трех', 'трём', 'трем', 'тремя'],
+    4: ['четыре', 'четырёх', 'четырех', 'четырём', 'четырем', 'четырьмя'],
     5: ['пять', 'пяти', 'пятью'],
     7: ['семь', 'семи', 'семью'],
     13: ['тринадцать', 'тринадцати'],
@@ -182,6 +193,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   tr: {
     2: ['iki'],
     3: ['üç'],
+    4: ['dört', 'dördü'],
     5: ['beş'],
     7: ['yedi'],
     13: ['on üç'],
@@ -194,6 +206,7 @@ export const RULE_NUMBER_WORDS: Readonly<
   zh: {
     2: ['二', '两'],
     3: ['三'],
+    4: ['四'],
     5: ['五'],
     7: ['七'],
     13: ['十三'],

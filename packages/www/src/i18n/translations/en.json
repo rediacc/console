@@ -882,7 +882,7 @@
           {
             "id": "contact",
             "question": "Does the software contact Rediacc?",
-            "answer": "Yes, to get and renew licenses: when you create, copy, move or restore an app, and about every 30 days (every 7 days for a copy). Apps that run never need it. You can also run your own account server, with or without internet access."
+            "answer": "Yes, to get and renew licenses: when you create, copy, move or restore an app, and about every 30 days (about every 4 days for a copy). Apps that run never need it. You can also run your own account server, with or without internet access."
           }
         ]
       },
@@ -926,7 +926,7 @@
       },
       "ui": {
         "taxDisclaimer": "All prices are in USD and exclude applicable taxes, levies, and duties.",
-        "licenseContact": "The software contacts Rediacc to get and renew its licenses: when you create, copy, move or restore an app, and about every 30 days (every 7 days for a copy). Apps that run never need this contact. You can also run your own account server, with or without internet access.",
+        "licenseContact": "The software contacts Rediacc to get and renew its licenses: when you create, copy, move or restore an app, and about every 30 days (about every 4 days for a copy). Apps that run never need this contact. You can also run your own account server, with or without internet access.",
         "licenseContactLink": "What is sent, and when",
         "cta": {
           "enterprise": {
@@ -9163,7 +9163,7 @@
       "cliRefusal": "A Free license requires accepting the Terms of Service of {{legalName}} at {{termsUrl}}, with the Privacy Policy at {{privacyUrl}}; for United States users the Terms require individual arbitration and waive class actions. This run is unattended, so nothing was accepted or fetched. To accept, pass --accept-terms or set RDC_ACCEPT_TERMS=1; --yes alone does not accept. The terms bind whoever runs this automation.",
       "cliTermsDeclined": "The Terms of Service were not accepted, so no free license was fetched.",
       "cliTermsUpcoming": "New Terms of Service {{version}} take effect on {{effective}}. Read them at {{url}}.",
-      "cliContactNotice": "This machine will contact {{server}} to get and renew licenses. It sends a machine code, its number of CPUs and app IDs, about every 30 days, or every 7 days for copies. Running apps do not need this contact. Details: {{url}}.",
+      "cliContactNotice": "This machine will contact {{server}} to get and renew licenses. It sends a machine code, its number of CPUs and app IDs, about every 30 days, or about every 4 days for copies. Running apps do not need this contact. Details: {{url}}.",
       "cliContactQuestion": "Continue?",
       "cliContactDeclined": "Nothing was changed on the machine."
     }

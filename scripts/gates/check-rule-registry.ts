@@ -170,6 +170,7 @@ interface GeneratedValues {
     source: string;
     softLandingDays: number;
     originalRefreshDays: number;
+    copyRenewalDays: number;
     copyLicenseDays: number;
   };
 }
@@ -383,16 +384,18 @@ export function goHours(src: string, name: string): number | undefined {
   return m ? Number(m[1]) * (m[2] ? Number(m[2]) : 1) : undefined;
 }
 
-/** The account server's renewal windows: computeRepoLicenseWindows's refresh days. */
+/** The account server's renewal windows: computeRepoLicenseWindows's refresh days, and the end of a copy's license. */
 export function accountWindows(
   src: string
-): { originalRefreshDays: number; copyLicenseDays: number } | undefined {
+): { originalRefreshDays: number; copyRenewalDays: number; copyLicenseDays: number } | undefined {
   const refresh = /nowMs \+ \(kind === 'grand' \? (\d+) : (\d+)\) \* day/.exec(src);
   const forkHard = /const forkHardExpiryMs = Math\.min\([^;]*?nowMs \+ (\d+) \* day\);/.exec(src);
-  if (!refresh || !forkHard || forkHard[1] !== refresh[2]) return undefined;
+  // A copy that may renew only when it has ended has a gap without a license at every renewal.
+  if (!refresh || !forkHard || Number(refresh[2]) >= Number(forkHard[1])) return undefined;
   return {
     originalRefreshDays: Number(refresh[1]),
-    copyLicenseDays: Number(refresh[2]),
+    copyRenewalDays: Number(refresh[2]),
+    copyLicenseDays: Number(forkHard[1]),
   };
 }
 
@@ -418,10 +421,11 @@ function checkValueSources(src: Sources, notes: string[]): Findings {
     const w = accountWindows(src.account);
     if (!w) {
       out.push(
-        `V ${ACCOUNT_SUBSCRIPTION}: computeRepoLicenseWindows no longer has the shape the generator reads (nowMs + (kind === 'grand' ? N : M) * day; forkHardExpiryMs ending nowMs + M * day); update accountWindows()`
+        `V ${ACCOUNT_SUBSCRIPTION}: computeRepoLicenseWindows no longer has the shape the generator reads (nowMs + (kind === 'grand' ? N : M) * day; forkHardExpiryMs ending nowMs + E * day, M < E); update accountWindows()`
       );
     } else if (
       w.originalRefreshDays !== v.account.originalRefreshDays ||
+      w.copyRenewalDays !== v.account.copyRenewalDays ||
       w.copyLicenseDays !== v.account.copyLicenseDays
     ) {
       out.push(
@@ -1177,12 +1181,22 @@ const CONTROLS: Control[] = [
     },
   },
   {
-    name: 'V: the account renews a copy after 9 days and the JSON is not regenerated',
+    name: 'V: the account renews a copy after 6 days and the JSON is not regenerated',
     expect: `V ${VALUES_JSON}: the account server says`,
     plant: (s) => {
       s.account = [
         'const forkHardExpiryMs = Math.min(subscriptionExpiryMs ?? nowMs + 9 * day, nowMs + 9 * day);',
-        "nowMs + (kind === 'grand' ? 30 : 9) * day",
+        "nowMs + (kind === 'grand' ? 30 : 6) * day",
+      ].join('\n');
+    },
+  },
+  {
+    name: 'V: a copy may renew only on the day it ends',
+    expect: `V ${ACCOUNT_SUBSCRIPTION}: computeRepoLicenseWindows no longer has the shape`,
+    plant: (s) => {
+      s.account = [
+        'const forkHardExpiryMs = Math.min(subscriptionExpiryMs ?? nowMs + 7 * day, nowMs + 7 * day);',
+        "nowMs + (kind === 'grand' ? 30 : 7) * day",
       ].join('\n');
     },
   },

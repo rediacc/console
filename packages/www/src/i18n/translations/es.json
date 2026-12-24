@@ -249,7 +249,7 @@
       "cliRefusal": "Una Licencia gratuita requiere aceptar las Condiciones del servicio de {{legalName}} en {{termsUrl}}, junto con la Política de privacidad en {{privacyUrl}}; para los usuarios de Estados Unidos, las Condiciones exigen arbitraje individual y renuncian a las acciones colectivas. Esta ejecución es desatendida, así que no se aceptó ni se descargó nada. Para aceptar, pase --accept-terms o defina RDC_ACCEPT_TERMS=1; --yes por sí solo no acepta. Las condiciones obligan a quien ejecute esta automatización.",
       "cliTermsDeclined": "No se aceptaron los Términos del Servicio, así que no se obtuvo ninguna licencia gratuita.",
       "cliTermsUpcoming": "Los nuevos Términos del Servicio {{version}} entran en vigor el {{effective}}. Léalos en {{url}}.",
-      "cliContactNotice": "Esta máquina se pondrá en contacto con {{server}} para obtener y renovar licencias. Envía un código de máquina, su número de CPU y los ID de las aplicaciones, aproximadamente cada 30 días, o cada 7 días para las copias. Las aplicaciones en marcha no necesitan este contacto. Detalles: {{url}}.",
+      "cliContactNotice": "Esta máquina se pondrá en contacto con {{server}} para obtener y renovar licencias. Envía un código de máquina, su número de CPU y los ID de las aplicaciones, aproximadamente cada 30 días, o cada 4 días aproximadamente para las copias. Las aplicaciones en marcha no necesitan este contacto. Detalles: {{url}}.",
       "cliContactQuestion": "¿Continuar?",
       "cliContactDeclined": "No se cambió nada en la máquina."
     }
@@ -3035,7 +3035,7 @@
           {
             "id": "contact",
             "question": "¿El software contacta con Rediacc?",
-            "answer": "Sí, para obtener y renovar licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 7 días para una copia). Las apps en marcha nunca lo necesitan. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet."
+            "answer": "Sí, para obtener y renovar licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 4 días aproximadamente para una copia). Las apps en marcha nunca lo necesitan. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet."
           }
         ]
       },
@@ -3240,7 +3240,7 @@
         },
         "perLicense": "por licencia",
         "taxDisclaimer": "Precios en USD, sin incluir impuestos aplicables.",
-        "licenseContact": "El software contacta con Rediacc para obtener y renovar sus licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 7 días para una copia). Las apps en marcha nunca necesitan este contacto. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet.",
+        "licenseContact": "El software contacta con Rediacc para obtener y renovar sus licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 4 días aproximadamente para una copia). Las apps en marcha nunca necesitan este contacto. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet.",
         "licenseContactLink": "Qué se envía y cuándo",
         "vat": {
           "included": "Los precios incluyen, como estimación, un IVA del {{rate}} % para {{country}}. Una empresa con un número de IVA válido puede no pagarlo.",
