@@ -9,9 +9,9 @@ import { assertLandlockSelected } from './landlock';
 import { loginCliToAccount } from './licence';
 import { RenetFunctionsTestRunner } from './renet-functions/RenetFunctionsTestRunner';
 
-// Shared by suites 23a (migrate routing, keep-source, reconcile), 23b (migrate ordering, failed target, gc race) and 23c (a grand with its forks pushed and migrated): the two-worker fleet wiring, the isolated e2e-cli config, the config and bridge probes, and a teardown that removes exactly the repositories one suite names.
+// Shared by suites 23a (migrate routing, keep-source, reconcile), 23b (migrate ordering, failed target, gc race), 23c (a grand with its forks migrated) and 23d (a fork pushed beside its grand): the two-worker fleet wiring, the isolated e2e-cli config, the config and bridge probes, and a teardown that removes exactly the repositories one suite names.
 //
-// All three suites write the same e2e-cli config and 23a asserts that an UNFILTERED `config reconcile` reports no conflict, so no two may run at the same time against one fleet. CI runs them in separate legs of the full-integration job, each on its own fleet. The vm:check cli-migrate-23 leg (.ci/config/proof-tiers.json) and a local run take all three files in ONE playwright invocation on one fleet, which is safe only because `--workers 1` with `fullyParallel: false` runs the test-23 project one file at a time, 23a, 23b, then 23c by file name, so they are never concurrent.
+// All four suites write the same e2e-cli config and 23a asserts that an UNFILTERED `config reconcile` reports no conflict, so no two may run at the same time against one fleet. CI runs them in separate legs of the full-integration job, each on its own fleet. The vm:check cli-migrate-23 leg (.ci/config/proof-tiers.json) and a local run take all four files in ONE playwright invocation on one fleet, which is safe only because `--workers 1` with `fullyParallel: false` runs the test-23 project one file at a time, 23a to 23d by file name, so they are never concurrent.
 
 const workers = (process.env.VM_WORKERS ?? '').trim().split(/\s+/).filter(Boolean);
 export const canRun = workers.length >= 2;

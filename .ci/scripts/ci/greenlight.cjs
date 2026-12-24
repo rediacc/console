@@ -143,7 +143,7 @@ const CLOSURES = {
       'E2E Workers (oracle-10, 7/9)',
       'E2E Workers (oracle-10, 8/9)',
       'E2E Workers (oracle-10, 9/9)',
-      // test-e2e-full-integration (operator ruling #12755b25): the suites that rode leg 1's --also, on the same closure, as legs of their own; ubuntu is four legs (23a, 23b and 23c each on its own, "Split 23, no cap"). The names follow ct-tests.yml's matrix `part:` values, which read 1/3 to 3/3 while this list still named 1/2 and 2/2, so no run could greenlight this key.
+      // test-e2e-full-integration (operator ruling #12755b25): the suites that rode leg 1's --also, on the same closure, as legs of their own; ubuntu is four legs (23a, 23b, 23c and 23d each on its own, "Split 23, no cap"). The names follow ct-tests.yml's matrix `part:` values, which read 1/3 to 3/3 while this list still named 1/2 and 2/2, so no run could greenlight this key.
       'E2E Full Integration (ubuntu-24.04, 1/4)',
       'E2E Full Integration (ubuntu-24.04, 2/4)',
       'E2E Full Integration (ubuntu-24.04, 3/4)',

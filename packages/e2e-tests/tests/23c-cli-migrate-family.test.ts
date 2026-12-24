@@ -1,10 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { CliMigrateSuite, canRun, DS, M1, M2 } from '../src/utils/cliMigrateHarness';
 
-// Suite 23c, boxes M1 and F4 of agent/plans/PLAN-family-loop-migrate.md: extent sharing across a push to a second machine (test 1), and `rdc repo migrate` moving a grand together with its forks (tests 2-4). Gated on TWO worker VMs (machine-11 / machine-12) and, like 23a and 23b, never run at the same time as them on one fleet: all three share the e2e-cli config.
+// Suite 23c, box M1 of agent/plans/PLAN-family-loop-migrate.md: `rdc repo migrate` moving a grand with its forks in one command, and a family migrate killed half way that a re-run completes. Extent sharing across a push is suite 23d.
 const MIB = 1024 * 1024;
-const APP_SHARE = 'e2ecli-fam-share';
-const APP_CONTROL = 'e2ecli-fam-ctl';
 const APP_MOVE = 'e2ecli-fam-move';
 const APP_KILL = 'e2ecli-fam-kill';
 const TAG_A = 'fa';
@@ -14,7 +12,7 @@ test.describe
   .serial('rdc migrate moves a family (CLI-driven) @cli @migrate @landlock', () => {
     test.setTimeout(900_000);
 
-    const s = new CliMigrateSuite([APP_SHARE, APP_CONTROL, APP_MOVE, APP_KILL]);
+    const s = new CliMigrateSuite([APP_MOVE, APP_KILL]);
 
     // Fails closed rather than skipping: every config that selects 23c (CLI_SUITE=1 on CI, the vm:check cli-migrate-23 leg, a local run) is meant to have both workers, so a missing one is a broken fleet, not a reason to report nothing.
     test.beforeAll(async () => {
@@ -44,49 +42,7 @@ test.describe
       return { grand, forks };
     };
 
-    test('1. a seeded push of a fork shares its unwritten extents with the grand on the destination', async () => {
-      const rsync = await s.w1.executeViaBridge('rsync --version | head -1');
-      test.info().annotations.push({ type: 'rsync', description: rsync.stdout.trim() });
-
-      const grand = await s.seedRepo(APP_SHARE, () => '    true', '2G');
-      await s.writeRandom(s.w1, grand, 'grand.bin', 256);
-      const fork = await s.forkRepo(APP_SHARE, TAG_A);
-      await s.writeRandom(s.w1, fork, 'fork.bin', 64);
-      await s.unmount(s.w1, fork);
-      await s.unmount(s.w1, grand);
-
-      // The grand first, then the fork: the CLI seeds the fork's push from its parent and grand GUIDs.
-      const pushGrand = await s.cli.run(['repo', 'push', `${APP_SHARE}@${M1}`, '--to', M2]);
-      expect(pushGrand.code, `push grand: ${pushGrand.stderr.slice(-600)}`).toBe(0);
-      // The measure is what each push adds to machine-12's allocated data: a shared extent adds nothing. A per-image "Exclusive" count cannot tell, because every push also reflink-retains its image as a delta base there (see imageTotalBytes).
-      const beforeFork = await s.dataUsedBytes(s.w2);
-      const pushFork = await s.cli.run(['repo', 'push', `${APP_SHARE}:${TAG_A}@${M1}`, '--to', M2]);
-      expect(pushFork.code, `push fork: ${pushFork.stderr.slice(-600)}`).toBe(0);
-      const seeded = (await s.dataUsedBytes(s.w2)) - beforeFork;
-      expect(await s.imageExists(s.w2, fork), 'the fork image is missing on machine-12').toBe(true);
-
-      // Control: an independent repository with the same amount of data shares nothing on the destination, so a measure that cannot tell shared from unshared fails here. Its push is the same command as the measured fork push (no `--force`: the control is new on M2), so lineage is the only difference between the two.
-      const control = await s.seedRepo(APP_CONTROL, () => '    true', '2G');
-      await s.writeRandom(s.w1, control, 'control.bin', 256);
-      await s.unmount(s.w1, control);
-      const beforeControl = await s.dataUsedBytes(s.w2);
-      const pushControl = await s.cli.run(['repo', 'push', `${APP_CONTROL}@${M1}`, '--to', M2]);
-      expect(pushControl.code, `push control: ${pushControl.stderr.slice(-600)}`).toBe(0);
-      const unshared = (await s.dataUsedBytes(s.w2)) - beforeControl;
-
-      test
-        .info()
-        .annotations.push({ type: 'stored', description: `fork ${seeded} control ${unshared}` });
-      expect(
-        unshared,
-        'the control push stored no new data, so the measure cannot fail'
-      ).toBeGreaterThan(200 * MIB);
-      expect(seeded, 'the seeded fork rewrote extents it shares with its grand').toBeLessThan(
-        96 * MIB
-      );
-    });
-
-    test('2. a grand with two forks migrates in one command, placement flips once and sharing holds', async () => {
+    test('1. a grand with two forks migrates in one command, placement flips once and sharing holds', async () => {
       const writtenMib = 32;
       const { grand, forks } = await buildFamily(APP_MOVE, '1G', 96, writtenMib);
       expect(await s.placementOf(APP_MOVE)).toBe(M1);
@@ -114,7 +70,7 @@ test.describe
       );
     });
 
-    test('3. a migrate killed after the grand cutover leaves placement on the source and a re-run completes', async () => {
+    test('2. a migrate killed after the grand cutover leaves placement on the source and a re-run completes', async () => {
       const { grand, forks } = await buildFamily(APP_KILL, '1G', 64, 16);
 
       // The progress line of the second member means the grand's job finished its cutover; the process dies there.
@@ -152,7 +108,7 @@ test.describe
       }
     });
 
-    test('4. a fork ref still exits 2, refused as a fork ref', async () => {
+    test('3. a fork ref still exits 2, refused as a fork ref', async () => {
       // English pinned, so the refusal text below (commands.repo.migrate.forkRefError) is what an exit 2 must carry: any other usage error also exits 2.
       const fork = await s.cli.run([
         'repo',

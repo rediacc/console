@@ -826,13 +826,19 @@ def test_leg_a_proves_a_copy_counts_nothing_and_a_new_app_one_setup(
         drill.teardown()
 
 
+class _UnreadableMeter(_MeterLicense):
+    """A server whose answer holds no count."""
+
+    def meter_snapshot(self) -> str:
+        return "undefined:undefined"
+
+
 @pytest.mark.usefixtures("drill_root")
 def test_leg_a_does_not_pass_on_an_unreadable_count() -> None:
     drill = lib.Drill("license", selftest=False, keep_work=False)
     drill.init()
     try:
-        lic = _MeterLicense(drill, license_drill.Options())
-        lic.meter_snapshot = lambda: "undefined:undefined"  # type: ignore[method-assign]
+        lic = _UnreadableMeter(drill, license_drill.Options())
         lic.assert_fork_counts_nothing("undefined:undefined")
         assert drill.failures == 1
     finally:

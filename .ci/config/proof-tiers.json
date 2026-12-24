@@ -211,10 +211,10 @@
               "id": "cli-migrate-23",
               "kind": "external",
               "fleet": "two-workers",
-              "what": "suites 23a, 23b and 23c, rdc-driven repo migrate routing, ordering and family moves across two workers",
+              "what": "suites 23a, 23b, 23c and 23d, rdc-driven repo migrate routing, ordering, family moves and extent sharing across two workers",
               "cmd": [
                 "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11 12\"",
-                "CLI_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 23a-cli-migrate-routing --test 23b-cli-migrate-ordering --test 23c-cli-migrate-family --fail-on-skip"
+                "CLI_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 23a-cli-migrate-routing --test 23b-cli-migrate-ordering --test 23c-cli-migrate-family --test 23d-cli-migrate-sharing --fail-on-skip"
               ]
             },
             {
@@ -232,7 +232,8 @@
             "packages/e2e-tests/tests/migrate/18-dual-group-migrate.test.ts",
             "packages/e2e-tests/tests/23a-cli-migrate-routing.test.ts",
             "packages/e2e-tests/tests/23b-cli-migrate-ordering.test.ts",
-            "packages/e2e-tests/tests/23c-cli-migrate-family.test.ts"
+            "packages/e2e-tests/tests/23c-cli-migrate-family.test.ts",
+            "packages/e2e-tests/tests/23d-cli-migrate-sharing.test.ts"
           ],
           "ci_jobs": ["e2e_migrate", "e2e_workers"]
         },

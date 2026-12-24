@@ -28,7 +28,9 @@ export const REDIACC_TIERS = ['standard', 'premium'] as const;
  * until bench has shown its chats through the portal and a refused question for a secret value. The eu bench
  * alone adds it, through its Worker var `AI_BENCH_TIERS`.
  */
-export const REDIACC_OFFERED_TIERS: readonly (typeof REDIACC_TIERS)[number][] = ['premium'];
+export const REDIACC_OFFERED_TIERS = [
+  'premium',
+] as const satisfies readonly (typeof REDIACC_TIERS)[number][];
 export type RediaccTier = (typeof REDIACC_TIERS)[number];
 
 /** The model each choice runs on; both rows must exist in the price table with the same tier. */
