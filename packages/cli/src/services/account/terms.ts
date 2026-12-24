@@ -16,14 +16,14 @@ import {
   satisfies,
   termsAt,
 } from '@rediacc/shared/legal';
-import i18n from 'i18next';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
-import { t } from '../../i18n/index.js';
+import { consentText } from '../../i18n/consent.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
 import { askConfirm } from '../../utils/prompt.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
+import { type ConsentLanguage, consentLanguage } from '../core/context-language.js';
 import { yesGiven } from '../core/request-context.js';
 
 /** The two methods the CLI gives an acceptance by. */
@@ -43,9 +43,9 @@ interface StoredTermsAcceptance {
   sha256: string;
   acceptedAt: string;
   method: CliTermsMethod;
+  /** The language the notice was shown in. A record written before this field has none. */
+  language?: string;
 }
-
-type SiteLocale = keyof typeof CONSENT_NOTICES;
 
 /** Set by the global `--accept-terms` option for this process. */
 let acceptTermsFlag = false;
@@ -84,11 +84,6 @@ function acceptsTermsUnattended(): boolean {
   return acceptTermsFlag || process.env.RDC_ACCEPT_TERMS === '1';
 }
 
-function currentLocale(): SiteLocale {
-  const lang = (i18n.language || 'en').split('-')[0];
-  return lang in CONSENT_NOTICES ? (lang as SiteLocale) : 'en';
-}
-
 /** The newest Terms version: what a FREE request must have accepted. */
 function latestTerms() {
   return termsAt(new Date()).latest;
@@ -101,9 +96,9 @@ function fillTokens(text: string): string {
     .replaceAll('{{legalName}}', LEGAL_ENTITY.legalName);
 }
 
-/** The canonical notice for `method` in the CLI language, else English; a catalog with neither is a build defect. */
+/** The canonical notice for `method` in the consent language, which is the language the record names; a catalog without it is a build defect. */
 function noticeFor(method: CliTermsMethod): string {
-  const text = consentNotice(method, currentLocale()) || consentNotice(method, 'en');
+  const text = consentNotice(method, consentLanguage());
   if (!text) throw new Error(`legal: no ${method} consent notice in the shared legal module`);
   return fillTokens(text);
 }
@@ -113,13 +108,20 @@ function termsRefusalMessage(): string {
   return noticeFor('cli-flag-unattended');
 }
 
-function toBody(
-  stored: Pick<StoredTermsAcceptance, 'version' | 'sha256' | 'method'>
-): TermsAcceptance {
+/** The language a stored acceptance was given in. A record that names none the notices are written in sends the language of today. */
+function languageRead(stored: Pick<StoredTermsAcceptance, 'language'>): ConsentLanguage {
+  const { language } = stored;
+  return language !== undefined && Object.hasOwn(CONSENT_NOTICES, language)
+    ? (language as ConsentLanguage)
+    : consentLanguage();
+}
+
+/** The four fields the account server takes; the language travels as `locale`, which every server knows. */
+function toBody(stored: StoredTermsAcceptance): TermsAcceptance {
   return {
     version: stored.version,
     sha256: stored.sha256,
-    locale: currentLocale(),
+    locale: languageRead(stored),
     method: stored.method,
   };
 }
@@ -169,7 +171,7 @@ export async function ensureTermsAcceptance(): Promise<TermsAcceptance> {
     method = 'cli-flag-unattended';
   } else if (isInteractiveHuman()) {
     if (!(await askConfirm(noticeFor('cli-prompt'), false))) {
-      throw new ValidationError(t('errors.terms.declined'));
+      throw new ValidationError(consentText('cliTermsDeclined'));
     }
     method = 'cli-prompt';
   } else {
@@ -181,6 +183,7 @@ export async function ensureTermsAcceptance(): Promise<TermsAcceptance> {
     sha256: latest.sha256,
     acceptedAt: new Date().toISOString(),
     method,
+    language: consentLanguage(),
   };
   await storeAcceptance(stored);
   processAcceptance = toBody(stored);

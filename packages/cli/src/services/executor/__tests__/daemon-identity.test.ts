@@ -2,8 +2,9 @@
  * The daemon's environment scope: a client whose principal, server or
  * agent-mode switches differ from a daemon's reaches a daemon of its own.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setConfigNameOverride } from '../../config/config-name.js';
+import { resetConsentLanguageForTests, setConsentLanguage } from '../../core/context-language.js';
 import { daemonSocketPath, daemonSpawnArgv, environmentIdentity } from '../daemon/lifecycle.js';
 
 const base = {
@@ -34,6 +35,12 @@ describe('daemon environment identity', () => {
     expect(environmentIdentity({ ...base, RDC_ALLOW_STORED_KEY: '1' })).not.toBe(id);
   });
 
+  it('differs when the consent language differs, and not with LANG: the client chooses and hands it over', () => {
+    const id = environmentIdentity({ ...base, RDC_CONSENT_LANG: 'en' });
+    expect(environmentIdentity({ ...base, RDC_CONSENT_LANG: 'de' })).not.toBe(id);
+    expect(environmentIdentity({ ...base, RDC_CONSENT_LANG: 'en', LANG: 'de_DE.UTF-8' })).toBe(id);
+  });
+
   it("ignores the daemon's own plumbing and every variable that is neither REDIACC_* nor RDC_*", () => {
     const id = environmentIdentity(base);
     // The daemon sets REDIACC_SSH_LINGER_MS on itself before taking its identity, so counting it would make every hello stale.
@@ -55,6 +62,21 @@ describe('daemon socket scope', () => {
   afterEach(() => {
     if (saved === undefined) delete process.env.REDIACC_TOKEN;
     else process.env.REDIACC_TOKEN = saved;
+  });
+
+  it('gives a client with another consent language another daemon, and the same language the same one', () => {
+    vi.stubEnv('RDC_CONSENT_LANG', undefined);
+    try {
+      setConsentLanguage('de');
+      const german = daemonSocketPath();
+      setConsentLanguage('fr');
+      expect(daemonSocketPath()).not.toBe(german);
+      setConsentLanguage('de');
+      expect(daemonSocketPath()).toBe(german);
+    } finally {
+      vi.unstubAllEnvs();
+      resetConsentLanguageForTests();
+    }
   });
 
   it('gives a client with another REDIACC environment another socket, so neither evicts the other (review b3e07699.1)', () => {

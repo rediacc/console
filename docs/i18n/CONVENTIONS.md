@@ -55,6 +55,18 @@ changed since they were naturalized) and which are **never naturalized**.
 
 Keys outside the pipeline's surfaces (legal pages, `legal.consent`, `footer.legalLinks`) are naturalized by hand, and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix <key-prefix> [--lang <l>] [--write]` records their fingerprint so `check-i18n-ledger-growth` accepts them. It lists without `--write`, appends only keys with no ledger entry (an existing entry, stale or fresh, is never rewritten), refuses an empty prefix, and refuses a key whose locale value is missing, carries a different `{{placeholder}}` set, or is identical to English outside `.id`/`.slug` anchors and letter-free values.
 
+## The consent texts of rdc
+
+rdc is English. Only a text by which a person agrees to something is translated: it lives in `legal.consent` of the website catalogs, and rdc shows it in the consent language (`--lang`, `REDIACC_LANG`, the saved setting, the system language, English). To add one:
+
+1. Add the key, for example `cliUsageQuestion`, to `legal.consent` of all 13 `packages/www/src/i18n/translations/<locale>.json` files: plain text without HTML, with the same `{{tokens}}` in every language.
+2. Add the same name to `CLI_CONSENT_TEXT_NAMES` in `scripts/gen/gen-legal.ts`. `CONSENT_KEYS` stays untouched: its keys are the acceptance methods the account server knows.
+3. Run `npx tsx scripts/gen/gen-legal.ts --write`, which renders the text into `packages/shared/src/legal/consent.generated.ts`, and build `packages/shared`.
+4. Run `npm run i18n:generate-hashes -- --surface www` and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix legal.consent.<key> --write`.
+5. Show it with `consentText('<key>', { token: value })` from `packages/cli/src/i18n/consent.ts`, never with `t()`. A token without a value throws.
+6. Store `consentLanguage()` (`packages/cli/src/services/core/context-language.ts`) beside a saved answer, and send that stored language later.
+7. `npm run check:ci-terms-version` fails on a missing language, a different token or an HTML tag.
+
 ## 5. For AI sessions specifically
 
 - Never bulk-replace a locale file with literal/machine translations.

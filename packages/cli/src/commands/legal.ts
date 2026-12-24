@@ -1,4 +1,3 @@
-import { SITE_LOCALES } from '@rediacc/locales';
 import {
   LEGAL_DOCUMENTS,
   LEGAL_ENTITY,
@@ -7,11 +6,11 @@ import {
   termsAt,
 } from '@rediacc/shared/legal';
 import type { Command } from 'commander';
-import i18n from 'i18next';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
+import { consentLanguage } from '../services/core/context-language.js';
 import { outputService } from '../services/core/output.js';
 import { handleError } from '../utils/errors.js';
 import { registerCreditsCommand } from './credits.js';
@@ -45,13 +44,6 @@ export interface LegalInfo {
     registeredAddress: string;
   };
   thirdPartyNotices: string;
-}
-
-function documentLanguage(): (typeof SITE_LOCALES)[number] {
-  const lang = (i18n.language || 'en').split('-')[0];
-  return (SITE_LOCALES as readonly string[]).includes(lang)
-    ? (lang as (typeof SITE_LOCALES)[number])
-    : 'en';
 }
 
 interface TermsStatusResponse {
@@ -101,7 +93,7 @@ async function acceptedTerms(): Promise<{ accepted: AcceptedTerms | null; unreac
 }
 
 export async function collectLegalInfo(now = new Date()): Promise<LegalInfo> {
-  const lang = documentLanguage();
+  const lang = consentLanguage();
   const state = termsAt(now);
   const { accepted, unreachable } = await acceptedTerms();
   const documents = Object.values(LEGAL_DOCUMENTS)

@@ -7,6 +7,7 @@
 
 import { LEGAL_URLS } from '@rediacc/shared/legal';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
+import { consentText } from '../../i18n/consent.js';
 import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
@@ -23,7 +24,7 @@ export async function confirmLicenseContact(): Promise<void> {
   const known = (await configService.getCurrent())?.state?.licenseContact;
   if (known?.server === server) return;
 
-  const notice = t('commands.machine.setup.contactNotice', { server, url: LEGAL_URLS.privacy });
+  const notice = consentText('cliContactNotice', { server, url: LEGAL_URLS.privacy });
   if (yesGiven()) {
     outputService.info(notice);
     return;
@@ -31,8 +32,8 @@ export async function confirmLicenseContact(): Promise<void> {
   if (process.stdin.isTTY !== true || process.stdout.isTTY !== true || isAgentEnvironment()) {
     throw new ValidationError(`${notice} ${t('commands.machine.setup.contactNeedsYes')}`);
   }
-  if (!(await askConfirm(`${notice} ${t('commands.machine.setup.contactQuestion')}`))) {
-    throw new ValidationError(t('commands.machine.setup.contactDeclined'));
+  if (!(await askConfirm(`${notice} ${consentText('cliContactQuestion')}`))) {
+    throw new ValidationError(consentText('cliContactDeclined'));
   }
   await configFileStorage.updateState(configService.getEffectiveConfigName(), (config) => ({
     ...config,

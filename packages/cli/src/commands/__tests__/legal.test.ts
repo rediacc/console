@@ -49,6 +49,10 @@ vi.mock('../../services/telemetry/telemetry.js', () => ({
   telemetryService: { trackError: vi.fn(), shutdown: () => Promise.resolve() },
 }));
 
+import {
+  resetConsentLanguageForTests,
+  setConsentLanguage,
+} from '../../services/core/context-language.js';
 import { collectLegalInfo, registerLegalCommand, renderLegal } from '../legal.js';
 
 async function run(args: string[]): Promise<void> {
@@ -68,9 +72,11 @@ beforeEach(() => {
   }) as typeof process.exit);
   m.tokenState.mockReturnValue({ kind: 'missing' });
   m.getCurrent.mockResolvedValue({ state: {} });
+  setConsentLanguage('en');
 });
 
 afterEach(() => {
+  resetConsentLanguageForTests();
   exitSpy.mockRestore();
 });
 
@@ -188,6 +194,14 @@ describe('the legal command, human-readable output', () => {
     expect(out).toContain('rdc legal credits --licenses');
     expect(out).not.toMatch(/licensor/i);
     expect(out).toContain('commands.legal.notAccepted');
+  });
+
+  it('a document opens in the consent language, beside its English binding URL', async () => {
+    setConsentLanguage('de');
+    for (const doc of (await collectLegalInfo()).documents) {
+      expect(doc.url).toBe(doc.bindingUrl.replace('/en/', '/de/'));
+      expect(doc.bindingUrl).toContain('/en/');
+    }
   });
 
   it('every document has a page URL and an English binding URL', async () => {

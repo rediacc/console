@@ -136,7 +136,7 @@ const DAEMON_LOCAL_ENV = new Set([
 ]);
 
 /**
- * A digest of every `REDIACC_*` and `RDC_*` (`RDC_ACCEPT_TERMS`, `RDC_ALLOW_STORED_KEY`) variable but the daemon's own plumbing, folded
+ * A digest of every `REDIACC_*` and `RDC_*` (`RDC_ACCEPT_TERMS`, `RDC_ALLOW_STORED_KEY`, `RDC_CONSENT_LANG`) variable but the daemon's own plumbing, folded
  * into the socket scope. A daemon executes with the environment it was spawned
  * under, so a client whose token, account server or agent-mode switches differ
  * must not reach it: a daemon
@@ -144,7 +144,9 @@ const DAEMON_LOCAL_ENV = new Set([
  * another, and the server answered "Subscription not found" for a subscription
  * that token's re-seed had deleted (vm:check, 2026-10-15). A daemon spawned
  * without `REDIACC_AGENT` would likewise run an agent's command under the
- * operator's guards. Only the digest is kept, never a value.
+ * operator's guards. `LANG` and `LC_ALL` are no part of it: the client reads them, chooses
+ * the consent language and hands it over as `RDC_CONSENT_LANG`, so a person never meets the
+ * Terms in the language of another terminal. Only the digest is kept, never a value.
  */
 export function environmentIdentity(env: NodeJS.ProcessEnv = process.env): string {
   const lines = Object.keys(env)

@@ -31,7 +31,12 @@ vi.mock('@rediacc/shared/subscription', () => ({
   },
 }));
 vi.mock('@rediacc/shared/legal', () => ({
-  CONSENT_NOTICES: { en: {} },
+  CONSENT_NOTICES: { en: {}, de: {}, fr: {} },
+  CLI_CONSENT_TEXTS: {
+    en: { cliTermsDeclined: 'The Terms were not accepted.' },
+    de: { cliTermsDeclined: 'Die Bedingungen wurden nicht akzeptiert.' },
+    fr: { cliTermsDeclined: 'Conditions non acceptées.' },
+  },
   LEGAL_ENTITY: { legalName: 'Example Ltd' },
   LEGAL_URLS: {
     terms: 'https://example.test/en/terms',
@@ -39,10 +44,14 @@ vi.mock('@rediacc/shared/legal', () => ({
   },
   termsAt: () => ({ latest: m.latest }),
   satisfies: (accepted: string, required: string) => accepted >= required,
-  consentNotice: (method: string) =>
-    method === 'cli-prompt'
-      ? 'Terms of {{legalName}} at {{termsUrl}} and {{privacyUrl}}. Accept the Terms?'
-      : 'Unattended. Pass --accept-terms or set RDC_ACCEPT_TERMS=1. See {{termsUrl}}.',
+  consentNotice: (method: string, locale: string) => {
+    if (method === 'cli-flag-unattended') {
+      return 'Unattended. Pass --accept-terms or set RDC_ACCEPT_TERMS=1. See {{termsUrl}}.';
+    }
+    return locale === 'de'
+      ? 'Bedingungen akzeptieren?'
+      : 'Terms of {{legalName}} at {{termsUrl}} and {{privacyUrl}}. Accept the Terms?';
+  },
 }));
 vi.mock('../../../i18n/index.js', () => ({
   t: (key: string, vars?: Record<string, unknown>) =>
@@ -75,6 +84,7 @@ vi.mock('../../machine/machine-connection.js', () => ({
   withSharedOrPooledSftp: (sftp: unknown, _cfg: unknown, fn: (s: unknown) => unknown) => fn(sftp),
 }));
 
+import { resetConsentLanguageForTests, setConsentLanguage } from '../../core/context-language.js';
 import {
   issueFreeRepoLicense,
   resetFreeLicenseStateForTests,
@@ -100,6 +110,8 @@ function issue(): Promise<void> {
 beforeEach(() => {
   resetFreeLicenseStateForTests();
   resetTermsStateForTests();
+  resetConsentLanguageForTests();
+  setConsentLanguage('en');
   vi.clearAllMocks();
   m.latest = { version: '2026-11-11', sha256: 'a'.repeat(64) };
   m.tokenState.mockReturnValue({ kind: 'missing' });
@@ -196,7 +208,7 @@ describe('a terminal', () => {
 
   it('answering N fetches nothing and stores nothing', async () => {
     m.askConfirm.mockResolvedValue(false);
-    await expect(resolveLicenseAuthority(vi.fn())).rejects.toThrow('errors.terms.declined');
+    await expect(resolveLicenseAuthority(vi.fn())).rejects.toThrow('The Terms were not accepted.');
     expect(m.askConfirm).toHaveBeenCalledWith(expect.stringContaining('Accept the Terms?'), false);
     expect(m.fetch).not.toHaveBeenCalled();
     expect(m.updateState).not.toHaveBeenCalled();
@@ -236,6 +248,75 @@ describe('a terminal', () => {
     await resolveLicenseAuthority(vi.fn());
     expect(m.askConfirm).toHaveBeenCalledTimes(1);
   });
+});
+
+describe('the language of an acceptance', () => {
+  beforeEach(() => {
+    setTty(true);
+    m.askChoice.mockResolvedValue('free');
+  });
+
+  /** What the config holds after the last write. */
+  function savedTerms(): Record<string, unknown> {
+    return m.updateState.mock.calls[0][1]({ state: {} }).state.terms;
+  }
+
+  it('the question, the refusal and the saved record are in the language the person reads', async () => {
+    setConsentLanguage('de');
+    m.askConfirm.mockResolvedValue(false);
+    await expect(resolveLicenseAuthority(vi.fn())).rejects.toThrow(
+      'Die Bedingungen wurden nicht akzeptiert.'
+    );
+    expect(m.askConfirm).toHaveBeenCalledWith('Bedingungen akzeptieren?', false);
+
+    m.askConfirm.mockResolvedValue(true);
+    await resolveLicenseAuthority(vi.fn());
+    expect(savedTerms()).toMatchObject({ method: 'cli-prompt', language: 'de' });
+  });
+
+  it('a later request sends the language that was read, not the one of today', async () => {
+    m.getCurrent.mockResolvedValue({
+      state: {
+        terms: {
+          version: '2026-11-11',
+          sha256: 'a'.repeat(64),
+          acceptedAt: 'x',
+          method: 'cli-prompt',
+          language: 'de',
+        },
+      },
+    });
+    setConsentLanguage('fr');
+    await issue();
+    expect(m.askConfirm).not.toHaveBeenCalled();
+    // Exactly the four fields every account server knows: the saved field travels as `locale`.
+    expect(m.fetch.mock.calls[0][1].body.termsAcceptance).toEqual({
+      version: '2026-11-11',
+      sha256: 'a'.repeat(64),
+      locale: 'de',
+      method: 'cli-prompt',
+    });
+  });
+
+  it.each([undefined, 'xx', 'constructor'])(
+    'a record whose language is %j sends the language of today',
+    async (language) => {
+      m.getCurrent.mockResolvedValue({
+        state: {
+          terms: {
+            version: '2026-11-11',
+            sha256: 'a'.repeat(64),
+            acceptedAt: 'x',
+            method: 'cli-prompt',
+            ...(language ? { language } : {}),
+          },
+        },
+      });
+      setConsentLanguage('fr');
+      await issue();
+      expect(m.fetch.mock.calls[0][1].body.termsAcceptance.locale).toBe('fr');
+    }
+  );
 });
 
 describe('a ready token', () => {

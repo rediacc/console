@@ -1,6 +1,7 @@
 /** What the account server says about the Terms in its answers: a newer version announced, or an acceptance missing. */
 
 import { LEGAL_URLS } from '@rediacc/shared/legal';
+import { consentText } from '../../i18n/consent.js';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { writeStderr } from '../core/request-context.js';
@@ -35,7 +36,7 @@ export function warnUpcomingTerms(header: string | null): void {
   if (!upcoming) return;
   termsNoticeShown = true;
   writeStderr(
-    `${t('errors.terms.upcoming', { version: upcoming, effective: effective ?? '', url: url ?? '' })}\n`
+    `${consentText('cliTermsUpcoming', { version: upcoming, effective: effective ?? '', url: url ?? '' })}\n`
   );
 }
 

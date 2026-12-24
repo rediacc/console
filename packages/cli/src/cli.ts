@@ -37,7 +37,7 @@ import { registerToolsCommands } from './commands/tools.js';
 import { registerUpdateCommand } from './commands/update.js';
 import { registerVersionCommand } from './commands/version.js';
 import { registerVSCodeCommands } from './commands/vscode.js';
-import { changeLanguage, initI18n, SUPPORTED_LANGUAGES, t } from './i18n/index.js';
+import { t } from './i18n/index.js';
 import { setFreeLicenseRegion } from './services/account/free-license.js';
 import { getSubscriptionTokenState } from './services/account/subscription-auth.js';
 import { setAcceptTermsFlag } from './services/account/terms.js';
@@ -46,6 +46,12 @@ import { setInvocationCommand } from './services/config/push-visibility.js';
 import { registerSealRecovery } from './services/config/seal-recovery.js';
 import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { auditService } from './services/core/audit.js';
+import {
+  chooseConsentLanguage,
+  getSupportedLanguages,
+  handedOverConsentLanguage,
+  setConsentLanguage,
+} from './services/core/context-language.js';
 import { outputService } from './services/core/output.js';
 import {
   commandOutcome,
@@ -95,7 +101,7 @@ import { isDevBuild } from './utils/platform.js';
 import { VERSION } from './version.js';
 
 // Track if i18n has been initialized
-let i18nInitialized = false;
+const EXECUTOR_DAEMON_COMMAND = 'executor-daemon run';
 
 /**
  * Telemetry state of one command run, keyed by the Commander action command and not
@@ -150,13 +156,13 @@ function commandInputs(command: Command): CommandInputs {
   return { args: command.args, options: command.opts(), globals };
 }
 
-async function ensureI18n(language: string, explicitLang?: string): Promise<void> {
-  if (!i18nInitialized) {
-    await initI18n(language);
-    i18nInitialized = true;
-  } else if (explicitLang) {
-    await changeLanguage(language);
-  }
+// The executor daemon runs for the client that spawned it, so it takes the language that client chose from the terminal of the person; its own system language says nothing. Any other command chooses anew, an inherited hand-over included.
+async function applyConsentLanguage(commandPath: string, flag: string | undefined): Promise<void> {
+  const handedOver =
+    commandPath === EXECUTOR_DAEMON_COMMAND ? handedOverConsentLanguage() : undefined;
+  setConsentLanguage(
+    handedOver ?? chooseConsentLanguage({ flag, saved: await configService.getLanguage() })
+  );
 }
 
 async function setUserAndSubscriptionContext(): Promise<void> {
@@ -256,7 +262,10 @@ export function createCli(): Command {
     .showHelpAfterError(true)
     .option('-o, --output <format>', t('options.output'), parseOutputFormat, 'table')
     .option('--config <name>', t('options.config'))
-    .option('-l, --lang <code>', t('options.lang', { languages: SUPPORTED_LANGUAGES.join('|') }))
+    .option(
+      '-l, --lang <code>',
+      t('options.lang', { languages: getSupportedLanguages().join('|') })
+    )
     .option('-q, --quiet', t('options.quiet'))
     .option('-y, --yes', t('options.yes'))
     .option(`${CONFIRM_GRAND_FLAG} <name>`, t('options.confirmGrand'))
@@ -308,8 +317,11 @@ export function createCli(): Command {
         configService.setRuntimeConfig(opts.config);
       }
 
-      // Initialize or update i18n language. Before the proxy branch: a proxied run still renders here, so it needs its strings.
-      await ensureI18n(opts.lang ?? (await configService.getLanguage()), opts.lang);
+      // The language of the consent texts. Before the proxy branch: a proxied run still renders here.
+      await applyConsentLanguage(
+        commandPathOf(actionCommand),
+        thisCommand.getOptionValue('lang') as string | undefined
+      );
 
       // The option rules the command declares (utils/command-rules.ts) refuse a broken flag combination before anything else runs: before the proxy, the policy decision and the handler, with a message the contract carries too.
       try {

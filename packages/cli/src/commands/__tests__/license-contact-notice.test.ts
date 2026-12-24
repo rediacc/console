@@ -34,6 +34,7 @@ vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => h.agent
 vi.mock('../../utils/prompt.js', () => ({ askConfirm: h.confirm }));
 
 import { confirmLicenseContact } from '../../services/account/license-contact.js';
+import { setConsentLanguage } from '../../services/core/context-language.js';
 
 const tty = { in: process.stdin.isTTY, out: process.stdout.isTTY };
 function terminal(on: boolean): void {
@@ -49,6 +50,7 @@ describe('the license contact, before the first machine setup', () => {
     h.confirm.mockReset().mockResolvedValue(true);
     h.info.mockReset();
     vi.stubEnv('REDIACC_YES', '');
+    setConsentLanguage('en');
     terminal(true);
   });
   afterEach(() => {
@@ -68,6 +70,15 @@ describe('the license contact, before the first machine setup', () => {
       reconciledAt: 'x',
       licenseContact: { server: WK_ACCOUNT_DEFAULT_ORIGIN },
     });
+  });
+
+  it('asks and answers in the consent language', async () => {
+    setConsentLanguage('de');
+    h.confirm.mockResolvedValue(false);
+    await expect(confirmLicenseContact()).rejects.toThrow('An der Maschine wurde nichts geändert.');
+    const [asked] = h.confirm.mock.calls[0];
+    expect(asked).toMatch(/^Diese Maschine nimmt Kontakt zu .*30 Tage.*7 Tage.* Fortfahren\?$/);
+    expect(asked).toContain(WK_ACCOUNT_DEFAULT_ORIGIN);
   });
 
   it('asks again when the machines would contact another server', async () => {
