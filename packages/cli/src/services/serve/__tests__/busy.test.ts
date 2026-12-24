@@ -127,7 +127,7 @@ function clock() {
 }
 
 describe('the pending cards', () => {
-  const UP = { pathKey: 'repo up', params: {}, positionals: { ref: 'shop:trial' } };
+  const UP = { pathKey: 'repo trim', params: {}, positionals: { ref: 'shop:trial' } };
 
   it('counts a pending approval until its answer, and drops one past its TTL', async () => {
     const time = clock();
@@ -290,7 +290,7 @@ const PROFILE: Profile = {
 
 const AI: AiConfig = { providers: { main: PROFILE }, default: 'main' };
 
-/** `shop` is a grand repo; `shop:trial` is a fork of it, so `repo up shop:trial` needs no step-up. */
+/** `shop` is a grand repo; `shop:trial` is a fork of it, so `repo trim shop:trial` waits for a click and needs no step-up. */
 function chatConfig(): RdcConfig {
   return {
     schemaVersion: 3,
@@ -448,7 +448,7 @@ describe('the busy answer of the chat routes', () => {
     const { hono, answer } = chatApp(
       () =>
         new MockLanguageModelV4({
-          doStream: [toolCallStep('repo_up', { ref: 'shop:trial' }), textStep('Waiting.')],
+          doStream: [toolCallStep('repo_trim', { ref: 'shop:trial' }), textStep('Waiting.')],
         })
     );
     const held = (await chatTurn(hono)).find((e) => e.type === 'approval_required') as

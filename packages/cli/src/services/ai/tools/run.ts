@@ -201,6 +201,11 @@ function noteBeside(
   return note ? { note } : {};
 }
 
+/** The mark of a run nobody was asked about, since the person switched the questions off for its copy. */
+function unaskedMark(gate: AiToolGate, call: GuardCall): { unasked?: true } {
+  return call.grantSpent !== true && gate.unasked?.(call) === true ? { unasked: true } : {};
+}
+
 /** The result of a read the saved config answers, which asks no machine; it passed every guard a dispatched one passes. */
 function fromConfig(
   ctx: AiToolContext,
@@ -250,6 +255,8 @@ export async function runAiTool(
     return { status: 'refused', code: COMMAND_REJECTED, reason: substituted.reason };
   }
 
+  // Read before the run: the permission may end while it goes on.
+  const mark = unaskedMark(gate, decided.call);
   let settleStored: (raw: string | undefined) => void = () => undefined;
   const stored = new Promise<string | undefined>((resolve) => {
     settleStored = resolve;
@@ -279,6 +286,7 @@ export async function runAiTool(
       exitCode: result.exitCode,
       ...(result.errorCode ? { errorCode: result.errorCode } : {}),
       ...noteBeside(printed, decided.call, ctx.config),
+      ...mark,
       ...shaped,
     });
   } finally {

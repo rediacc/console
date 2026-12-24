@@ -358,7 +358,7 @@ describe('POST /v1/ai/approval', () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop:trial')
+      approval('repo trim', 'shop:trial')
     );
     expect(answer).toEqual({
       status: 200,
@@ -379,7 +379,11 @@ describe('POST /v1/ai/approval', () => {
   });
 
   it('refuses approving a grand-repo target without a step-up, whatever the account judged', async () => {
-    const answer = await post(app(fleetConfig()), AI_ROUTES.approval, approval('repo up', 'shop'));
+    const answer = await post(
+      app(fleetConfig()),
+      AI_ROUTES.approval,
+      approval('repo trim', 'shop')
+    );
     expect(answer.status).toBe(403);
     expect(answer.body).toMatchObject({
       code: AI_APPROVAL_STEPUP_REQUIRED,
@@ -393,7 +397,7 @@ describe('POST /v1/ai/approval', () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop', { stepUpMethod: 'passkey' }),
+      approval('repo trim', 'shop', { stepUpMethod: 'passkey' }),
       LEG_TOKEN
     );
     expect(answer.status).toBe(200);
@@ -405,7 +409,7 @@ describe('POST /v1/ai/approval', () => {
 
   it('refuses a step-up method named by a member token (no proxy:attest), so no tap is skipped', async () => {
     for (const [pathKey, ref] of [
-      ['repo up', 'shop'],
+      ['repo trim', 'shop'],
       ['repo down', 'shop:trial'],
     ] as const) {
       const answer = await post(
@@ -488,7 +492,7 @@ describe('POST /v1/ai/approval', () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop:trial')
+      approval('repo trim', 'shop:trial')
     );
     expect(answer).toEqual({
       status: 409,
@@ -498,10 +502,10 @@ describe('POST /v1/ai/approval', () => {
 
   it('refuses a body asserting grand, an unknown step-up method, and a non-proxyable command', async () => {
     const hono = app(fleetConfig());
-    const asserted = { ...approval('repo up', 'shop'), grand: false };
+    const asserted = { ...approval('repo trim', 'shop'), grand: false };
     expect((await post(hono, AI_ROUTES.approval, asserted)).status).toBe(400);
     expect(
-      (await post(hono, AI_ROUTES.approval, approval('repo up', 'shop', { stepUpMethod: 'sms' })))
+      (await post(hono, AI_ROUTES.approval, approval('repo trim', 'shop', { stepUpMethod: 'sms' })))
         .status
     ).toBe(400);
     const config = await post(hono, AI_ROUTES.approval, {
@@ -1004,7 +1008,7 @@ describe('POST /v1/ai/chat on a Rediacc tier profile', () => {
         }),
     });
     const chatModel = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_up', { ref: 'shop:trial' }), textStep('Done.')],
+      doStream: [toolCallStep('repo_trim', { ref: 'shop:trial' }), textStep('Done.')],
     });
     const hono = app(fleetConfig({ version: 1, defaults: { commands: { allow: ['*'] } } }), {
       modes: store,
@@ -1413,7 +1417,7 @@ describe('the approval token, end to end', () => {
     defaults: { commands: { allow: ['*'] } },
   };
   const UP_TRIAL = {
-    pathKey: 'repo up',
+    pathKey: 'repo trim',
     params: {},
     positionals: { ref: 'shop:trial' },
   };
@@ -1488,7 +1492,7 @@ describe('the approval token, end to end', () => {
   let toolOf: { name: string; input: Record<string, unknown> };
 
   beforeEach(() => {
-    toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
+    toolOf = { name: 'repo_trim', input: { ref: 'shop:trial' } };
   });
 
   async function turnEvents(hono: Hono) {
@@ -1586,7 +1590,7 @@ describe('the approval token, end to end', () => {
     const approved = await post(hono, AI_ROUTES.approval, answer(held));
     expect(approved.status).toBe(200);
     expect(audited).toContainEqual({
-      commandPath: 'ai approval repo up',
+      commandPath: 'ai approval repo trim',
       success: true,
     });
 
@@ -1677,8 +1681,8 @@ describe('the approval token, end to end', () => {
     const proposingTwice = () =>
       new MockLanguageModelV4({
         doStream: [
-          toolCallStep('repo_up', { ref: 'shop:trial' }),
-          toolCallStep('repo_up', { ref: 'shop:trial' }, 'call-2'),
+          toolCallStep('repo_trim', { ref: 'shop:trial' }),
+          toolCallStep('repo_trim', { ref: 'shop:trial' }, 'call-2'),
           textStep('Done.'),
         ],
       });
@@ -1810,7 +1814,7 @@ describe('the approval token, end to end', () => {
     const { hono, started } = flow();
     const held = await pendingApproval(hono);
     const other = answer(held, {
-      command: { pathKey: 'repo up', params: {}, positionals: { ref: 'shop' } },
+      command: { pathKey: 'repo trim', params: {}, positionals: { ref: 'shop' } },
       stepUpMethod: 'passkey',
     });
     const refused = await post(hono, AI_ROUTES.approval, other, LEG_TOKEN);
@@ -1842,13 +1846,23 @@ describe('the approval token, end to end', () => {
     });
   });
 
+  it('runs in a copy without a question what the signed table frees there, and asks for a shell command', async () => {
+    const { hono, started } = flow();
+    toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
+    expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+    expect(started()).toBe(1);
+    toolOf = { name: 'repo_exec', input: { ref: 'shop:trial', cmd: 'ls' } };
+    expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+    expect(started()).toBe(1);
+  });
+
   it('leaves no grant behind a rejection', async () => {
     const { hono, audited, started } = flow();
     const held = await pendingApproval(hono);
     const rejected = await post(hono, AI_ROUTES.approval, answer(held, { decision: 'reject' }));
     expect(rejected.status).toBe(200);
     expect(audited).toContainEqual({
-      commandPath: 'ai approval repo up',
+      commandPath: 'ai approval repo trim',
       success: false,
     });
     expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
@@ -1899,15 +1913,20 @@ describe('the approval token, end to end', () => {
       });
       const listed = await listOf(hono);
       expect(listed.approved).toMatchObject([
-        { toolCallId: held.toolCallId, pathKey: 'repo up', repo: 'shop:trial' },
+        { toolCallId: held.toolCallId, pathKey: 'repo trim', repo: 'shop:trial' },
       ]);
       expect(listed.allowances).toMatchObject([{ pathKey: 'dont-ask/2', repos: ['shop:trial'] }]);
       await turnEvents(hono); // consumes the grant
       toolOf = { name: 'repo_exec', input: { ref: 'shop:trial', cmd: 'ls' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+      const unasked = await turnEvents(hono);
+      expect(unasked.map((e) => e.type)).not.toContain('approval_required');
+      // The page marks what ran on the permission; the model reads nothing of it.
+      expect(unasked.find((e) => e.type === 'tool_result')).toMatchObject({
+        output: { unasked: true },
+      });
       expect(started()).toBe(2);
       for (const asks of [
-        { name: 'repo_up', input: { ref: 'shop:other' } },
+        { name: 'repo_trim', input: { ref: 'shop:other' } },
         { name: 'repo_down', input: { ref: 'shop:trial' } },
       ]) {
         toolOf = asks;
@@ -1915,7 +1934,7 @@ describe('the approval token, end to end', () => {
         expect(types, JSON.stringify(asks)).toContain('approval_required');
       }
       // An original is not reached at all: this caller has no opt-in for one.
-      toolOf = { name: 'repo_up', input: { ref: 'shop' } };
+      toolOf = { name: 'repo_trim', input: { ref: 'shop' } };
       await turnEvents(hono);
       expect(started()).toBe(2);
     });
@@ -1964,7 +1983,7 @@ describe('the approval token, end to end', () => {
 
       // A restart: a fresh executor (fresh store and ledger) holds nothing of the earlier turn.
       const restarted = flow();
-      toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
+      toolOf = { name: 'repo_trim', input: { ref: 'shop:trial' } };
       expect((await turnEvents(restarted.hono)).map((e) => e.type)).toContain('approval_required');
       expect(restarted.started()).toBe(0);
       // The account hands the conversation's allowances to the turn, and the call runs on it.
@@ -2006,7 +2025,7 @@ describe('the approval token, end to end', () => {
         endJob: () => Promise.resolve(),
       } as unknown as ServeDeps['runIndex'];
       const restarted = flow(OPEN, { runIndex });
-      toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
+      toolOf = { name: 'repo_trim', input: { ref: 'shop:trial' } };
       const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
       // The account's start (console-ai.ts taskExecutorBody): one user message, the task id, the stored allowances.
       const accepted = await post(
@@ -2136,7 +2155,7 @@ describe('the approval token, end to end', () => {
 
     it('refuses allowances a member token hands in itself, and runs nothing on them', async () => {
       const { hono, started } = flow();
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      toolOf = { name: 'repo_trim', input: { ref: 'shop:other' } };
       const allowance = {
         id: 'al-forged',
         pathKey: 'dont-ask/8',
@@ -2228,7 +2247,7 @@ describe('the approval token, end to end', () => {
     await turnEvents(hono);
     expect(started()).toBe(1);
     expect(seen[0]).toMatchObject({
-      command: { pathKey: 'repo up', argv: ['repo', 'up', 'shop:trial'] },
+      command: { pathKey: 'repo trim', argv: ['repo', 'trim', 'shop:trial'] },
     });
     verdict = 'block';
     const held = await pendingApproval(hono);
@@ -2246,11 +2265,11 @@ describe('the approval token, end to end', () => {
     verdict = 'block';
     for (let i = 0; i < 3; i += 1) await turnEvents(hono);
     const paths = audited.map((a) => `${a.commandPath}:${a.success}`);
-    expect(paths.filter((p) => p === 'ai judge repo up:true')).toHaveLength(1);
-    expect(paths.filter((p) => p === 'ai judge repo up:false')).toHaveLength(3);
+    expect(paths.filter((p) => p === 'ai judge repo trim:true')).toHaveLength(1);
+    expect(paths.filter((p) => p === 'ai judge repo trim:false')).toHaveLength(3);
     expect(paths.filter((p) => p === 'ai mode ask:true')).toHaveLength(1);
     // Every judge record and the fallback carry the tool call's request id, which joins them to the run.
-    for (const path of ['ai judge repo up', 'ai mode ask']) {
+    for (const path of ['ai judge repo trim', 'ai mode ask']) {
       const ids = requestIds.get(path) ?? [];
       expect(ids.length).toBeGreaterThan(0);
       expect(ids.every((id) => id === `${CHAT.conversationId}:call-1`)).toBe(true);
@@ -2388,7 +2407,7 @@ describe('the approval token, end to end', () => {
     });
     store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
     await turnEvents(hono);
-    const run = begun.find((r) => r.pathKey === 'repo up');
+    const run = begun.find((r) => r.pathKey === 'repo trim');
     expect(run?.followJob).toBeTypeOf('function');
     expect(await run?.followJob?.('job-9', 'm1')).toEqual({
       state: 'succeeded',
@@ -2745,7 +2764,7 @@ describe('POST /v1/ai/chat bug-report offer (AF4 of PLAN-console-ai-feedback)', 
     store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
     const generated: string[] = [];
     const mock = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_up', { ref: 'shop:trial' }), textStep('It failed.')],
+      doStream: [toolCallStep('repo_trim', { ref: 'shop:trial' }), textStep('It failed.')],
       doGenerate: (options) => {
         const system = JSON.stringify(options.prompt);
         const isDraft = system.includes('Write a bug report');
@@ -3070,7 +3089,7 @@ describe('fields only the account server sets (worklist #0b56e178)', () => {
     allowances: [
       {
         id: 'al-1',
-        pathKey: 'repo up',
+        pathKey: 'repo trim',
         repos: '*',
         createdAt: '2026-11-30T12:00:00Z',
       },

@@ -83,7 +83,7 @@ import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { type Context, type Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
-import { dontAskNameOf } from '../ai/approval-card.js';
+import { dontAskNameOf, runsUnasked } from '../ai/approval-card.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
@@ -284,7 +284,11 @@ export function registerAiRoutes(
     const { principal, config } = session.handle;
     const { conversationId } = body;
     const disabled = disabledModesFor(config, principal);
+    // An organization that disabled Skip disabled "don't ask" with it.
+    const unasked = (call: AiGateCall): boolean =>
+      !disabled.includes('skip') && ai.modes.allows(principal, conversationId, dontAskNameOf(call));
     return {
+      unasked,
       takeGrant: (command) => ai.approvals.takeGrant(principal, conversationId, command),
       hold: async (call) => {
         const fix = confirmedFix(cards, principal, body);
@@ -292,10 +296,8 @@ export function registerAiRoutes(
           mode: effectiveMode(ai.modes.get(principal, conversationId), disabled),
           risk: call.risk,
           pathKey: call.command.pathKey,
-          // An organization that disabled Skip disabled "don't ask" with it.
-          allowed:
-            !disabled.includes('skip') &&
-            ai.modes.allows(principal, conversationId, dontAskNameOf(call)),
+          allowed: unasked(call),
+          free: runsUnasked(call),
           judge: () => judged(principal, profile, body, call, session.redactor),
           ...(fix ? { fix: await fixHoldState(fix, call, chatStepKey(session)) } : {}),
         });

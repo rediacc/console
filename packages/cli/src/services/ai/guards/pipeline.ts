@@ -147,6 +147,8 @@ export interface AiToolGate {
    * spent; absent or null outside a fix conversation.
    */
   fixHold?(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
+  /** Whether a call runs only since the person switched the questions off for its copy; the page marks it. */
+  unasked?(call: AiGateCall): boolean;
   /**
    * The conversation facts the guard pipeline reads (guards/pipeline.ts): the user-authored texts
    * and answers, the turn id and the clock. Absent: {@link NO_CONVERSATION_FACTS}, so a guard that

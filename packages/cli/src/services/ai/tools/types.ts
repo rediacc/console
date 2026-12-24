@@ -89,6 +89,8 @@ export type AiToolResult =
       redactions?: RedactionSpan[];
       /** The bounded first lines of the view, which the page sends back and the stored reply keeps. */
       summary?: string;
+      /** It ran since the person switched the questions off for its copy; for the page only. */
+      unasked?: true;
     }
   | {
       /** `decide()` refused it, or `prepareCommand` did (`COMMAND_REJECTED`); nothing ran. */

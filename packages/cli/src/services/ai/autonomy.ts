@@ -7,7 +7,8 @@
  *   - a read (severity `none`) and a run that only reads the repo it names (a fork, or a plain
  *     snapshot; `readsGrandOnlyRun`) run in every mode;
  *   - a grand-repo target and a destructive command wait in every mode, Skip included;
- *   - a `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
+ *   - a `caution` command that the signed table frees on a fork, and that loses nothing there, runs;
+ *   - any other `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
  *     (judge.ts), a judge failure being a block;
  *   - "don't ask on this copy" (operator rulings of 2026-12-22 and 2026-12-24) lets a `caution` command
  *     run on one named fork for one to eight hours. It never reaches a grand or destructive hold, nor a
@@ -364,6 +365,8 @@ export function autonomyHold(args: {
   pathKey: string;
   /** A conversation allowance covers the call (it never reaches a grand or destructive hold). */
   allowed: boolean;
+  /** The signed table frees the call on its copy (approval-card.ts `runsUnasked`). */
+  free?: boolean;
   judge?: () => Promise<boolean>;
   /** The fix hold state of the call, in a conversation the account attached a fix run to. */
   fix?: AiFixHoldState;
@@ -374,7 +377,7 @@ export function autonomyHold(args: {
     if (hold) return Promise.resolve(hold);
     if (args.fix.planApproved) return Promise.resolve(null);
   }
-  if (risk === 'safe') return Promise.resolve(null);
+  if (risk === 'safe' || (risk === 'caution' && args.free)) return Promise.resolve(null);
   const always = alwaysHeld(risk, pathKey);
   return always ? Promise.resolve(always) : cautionHold(mode, pathKey, args.allowed, args.judge);
 }

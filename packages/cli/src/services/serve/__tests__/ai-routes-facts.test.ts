@@ -146,7 +146,7 @@ function upEachTurn(): MockLanguageModelV4 {
       n += 1;
       return Promise.resolve(
         prompt.at(-1)?.role === 'user'
-          ? toolStep('repo_up', { ref: 'shop:trial' }, `up-${n}`)
+          ? toolStep('repo_trim', { ref: 'shop:trial' }, `up-${n}`)
           : textStep('ok')
       );
     },
@@ -311,7 +311,7 @@ describe("the chat route's conversation facts", () => {
         doStream: () => {
           n += 1;
           if (n === 1) return Promise.resolve(toolStep('ask_user', { questions: CARD }, 'q1'));
-          if (n === 2) return Promise.resolve(toolStep('repo_up', { ref: 'shop:trial' }, 'up-1'));
+          if (n === 2) return Promise.resolve(toolStep('repo_trim', { ref: 'shop:trial' }, 'up-1'));
           return Promise.resolve(textStep('done'));
         },
       })
@@ -405,7 +405,9 @@ describe("the chat route's conversation facts", () => {
           const fresh =
             last?.role === 'user' ||
             (last?.role === 'tool' && JSON.stringify(last).includes('-which'));
-          return Promise.resolve(fresh ? toolStep('repo_up', { ref }, `up-${n}`) : textStep('ok'));
+          return Promise.resolve(
+            fresh ? toolStep('repo_trim', { ref }, `up-${n}`) : textStep('ok')
+          );
         },
       });
     }

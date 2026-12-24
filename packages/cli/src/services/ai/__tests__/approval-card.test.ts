@@ -3,7 +3,7 @@ import { CLI_CONTRACT, getCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
-import { type ApprovalCardInput, approvalCardOf } from '../approval-card.js';
+import { type ApprovalCardInput, approvalCardOf, runsUnasked } from '../approval-card.js';
 
 const guid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 const CONFIG = {
@@ -140,6 +140,41 @@ describe('what the person should know', () => {
       ['repo privilege grant', 'fork'],
     ] as const) {
       expect(card(pathKey, repo(state)).dontAskFor, `${pathKey} ${state}`).toBeUndefined();
+    }
+  });
+});
+
+describe('what runs in a copy without a question', () => {
+  const asks = (pathKey: string, target: DecisionTarget) => {
+    const entry = getCommand(pathKey);
+    if (!entry) throw new Error(`no command ${pathKey}`);
+    return !runsUnasked({ entry, command: { pathKey, params: {}, positionals: {} }, target });
+  };
+
+  it('is exactly what the signed table frees on a fork, but for shell commands and overwritten data', () => {
+    const free = CLI_CONTRACT.commands
+      .filter((c) => c.reversibility?.aiAccess === 'tool' && c.severity === 'caution')
+      .filter((c) => !asks(c.pathKey, repo('fork')))
+      .map((c) => c.pathKey);
+    expect(free.sort((a, b) => (a < b ? -1 : 1))).toEqual([
+      'backup reconcile',
+      'backup repair',
+      'backup restore',
+      'repo checkout',
+      'repo commit',
+      'repo create',
+      'repo fork',
+      'repo migrate',
+      'repo push',
+      'repo up',
+    ]);
+  });
+
+  it('is nothing on an original, on a repository that does not resolve, or without one', () => {
+    for (const target of [repo('grand'), repo('unresolved'), { isOpsVm: false }]) {
+      for (const pathKey of ['repo up', 'repo push', 'repo migrate', 'backup restore']) {
+        expect(asks(pathKey, target), pathKey).toBe(true);
+      }
     }
   });
 });

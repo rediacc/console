@@ -39,6 +39,8 @@ const OVERWRITES: ReadonlySet<string> = new Set(['repo merge', 'repo pull']);
 /** The commands "don't ask" never covers on a copy: what they lose, or open, reaches past the copy. */
 const ALWAYS_ASKS: ReadonlySet<string> = new Set(['repo policy set', 'repo privilege grant']);
 
+const SHELL = 'repo exec';
+
 const SAID_MAX = 300;
 
 /** The facts of one held call. */
@@ -175,4 +177,18 @@ export function dontAskNameOf(
   call: Pick<ApprovalCardInput, 'entry' | 'command' | 'target'>
 ): string | null {
   return approvalCardOf({ ...call, config: undefined, userTexts: [] }).dontAskFor ?? null;
+}
+
+/**
+ * Whether a call runs in a copy without a question (operator picture of 2026-12-24, part 6): the signed table
+ * frees it on a fork, and nothing is lost by it. A shell command can do anything, so it always asks, unless
+ * the person switched the questions off for that copy.
+ */
+export function runsUnasked(
+  call: Pick<ApprovalCardInput, 'entry' | 'command' | 'target'>
+): boolean {
+  const { entry, target } = call;
+  if (target.repo?.state !== 'fork' || entry.severity !== 'caution') return false;
+  if (entry.reversibility?.permitKind.fork !== 'none' || entry.pathKey === SHELL) return false;
+  return approvalCardOf({ ...call, config: undefined, userTexts: [] }).level === 'plain';
 }

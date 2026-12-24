@@ -297,11 +297,15 @@ function maskedCommand(command: AiApprovalCommand): AiApprovalCommand {
  */
 function maskedGate(gate: AiToolGate): AiToolGate {
   const fixHold = gate.fixHold?.bind(gate);
+  const unasked = gate.unasked?.bind(gate);
   return {
     takeGrant: (command) => gate.takeGrant(maskedCommand(command)),
     hold: (call) => gate.hold({ ...call, command: maskedCommand(call.command) }),
     ...(fixHold
       ? { fixHold: (call) => fixHold({ ...call, command: maskedCommand(call.command) }) }
+      : {}),
+    ...(unasked
+      ? { unasked: (call) => unasked({ ...call, command: maskedCommand(call.command) }) }
       : {}),
     ...(gate.facts ? { facts: gate.facts } : {}),
   };
@@ -313,10 +317,12 @@ export function chatGateOf(host: Pick<ChatToolHost, 'gate' | 'facts'>): AiToolGa
   const facts = host.facts ?? gate.facts;
   if (!facts) return gate;
   const fixHold = gate.fixHold?.bind(gate);
+  const unasked = gate.unasked?.bind(gate);
   return {
     takeGrant: (command) => gate.takeGrant(command),
     hold: (call) => gate.hold(call),
     ...(fixHold ? { fixHold } : {}),
+    ...(unasked ? { unasked } : {}),
     facts,
   };
 }
