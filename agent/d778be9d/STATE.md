@@ -1,24 +1,18 @@
-## SESSION d778be9d 2026-12-24T04:46:14Z
+## SESSION d778be9d 2026-12-24T21:49:07Z
 
-Branch 1121-1, main checkout, draft PR #607, PUSHED 2026-12-24T04:32Z at b1e4d240444c (account 9146c8fc, renet 021dc65b, ai-lab a5a93114, elite c21d9ea6 with PR elite #19). The operator is AWAY since 2026-12-23T20:16Z: no questions; r-drill and r-proof go on. B/ is .ci/cache/pause/d778be9d; resume.md there has the step detail.
+Branch 1121-1, draft PR #607 (label no-auto-cancel). PUSHED is still d9919a04b4dc. Tip f227f8291d plus UNCOMMITTED manifest.ts + gates.lock.json + 07-port-brief.md (inputs of three checks, message /tmp/gp/new/m31). On the tip: English only, Cloudflare fix, faster checks, cyber round one with all fixes, the assistant (ai), tools full_check.py and red_jobs.py. THE OPERATOR IS AWAY (said 21:0xZ: "I'm away from keyboard. You'll receive my custom command soon"): no questions, keep them. B/ is .ci/cache/pause/d778be9d, resume.md there has everything, newest last.
 
 ## Next action
-NEXT PUSH: the GitHub run of b1e4d240 had 6 red jobs, all explained: d51a808c9b (ruff for the runner selftest, unzip on Windows), elite PR #19, and Security, red until the operator lets 13 expired Cloudflare test resources be deleted (#13ca89f5). Before it: cyber's whole account suite in lease cyber-tap (he writes), the VM runner's report. Then a full run UNPINNED (`REDIACC_RUN_WEIGHT=16 npm run ci:quick > B/ciquick-25.log`, background plus a Monitor without a cut at its end), then `python3 B/keys.py B/ciquick-25.log` (no finding outside the carry list), drill backup and backup-onprem --commit, reviews committed, /tmp/gp/unproven.py 0, submodules at the gitlinks, `git push origin <sha>:1121-1`, ci-trace.py --ref 1121-1 --wait --until-final, first PR review (wl_prreview.py, #9eed78d9).
-Large commits (20 files and more) need "sampled N files ..." in a later commit message.
-
-## Overnight
-Full run 18 green but for carried findings; backup drills 862 and 34 passed. Run 17's receipt was refused, rightly: two new ops-health findings (a bench 403 at 02:43Z). The push guard reads the runner's LAST receipt on purpose; do not change that.
-Landed: cyber's 16 commits and 4 fixes (account 3edc7626, console d2235d8ef4, pointer 2c887b8f42), guard fix ff4b19fe98, live test fixes c9f4eb94 9146c8fc.
-Safe mode proven on bench (#c361f8d6), tick waits for four prerequisite plans.
-Parked with a DEFAULT: #787bc92e, #8001de1f, #797e71f0, #a1ad0131 (token for the missing AI gateway), #5233cf08 (RELEASE BLOCKER: dates of the legal texts, four decisions in B/cyber/legal-dates-proposal.md).
-For the operator: `export PYTHONPATH=.ci; python3 -m rediacc_ci.ops.repo_credential_escrow write`, `write --write`, `verify` (#2c4abfe7); an own prepaid Anthropic account (RD2); B/review/command-severity.md (CS12); #13ca89f5.
-On hold by the operator: leases 1779 and 1780, "everything together later". 1780 was refreshed onto 1df73713b2 (04:41Z), ai runs its suites.
+1. check:ci-ai-lab in manifest.ts (Edit tool only): the lab tests sim/src/__tests__/record.test.ts and holdout.test.ts spawn sim/src/run.ts, whose commitOf (line 122) runs git rev-parse HEAD, which no trace can pin. Fix: commitOf takes an env value the tests set, so tests ask no git; add private/account to its paths and '' , 'packages', 'private' to lists; commit in private/ai-lab, then pointer + m31 commit; check: npx tsx scripts/ci-runner/trace-honest.ts --mode trace --gate check:ci-ai-lab --gate check:ci-guard-mutations --gate check:test-shared.
+2. FULL RUN 43: bash /tmp/gp/start42.sh in the background (log ciquick-43.log; it reviews, commits records, asks the cheap questions, runs). Only ci-ops-health may be red (carried). Green -> drills ./run.sh drill backup --commit SHA and backup-onprem --commit SHA (SHA = .ci/cache/full-check-base), push submodules renet, account, ai-lab at the tested gitlinks, git push origin SHA:refs/heads/1121-1, then tell ai, cyber, partners; ci-trace.py --wait; red_jobs.py collect RUN and mark.
+3. WHILE IT RUNS pick cyber ROUND TWO from lease cyber-r2 (base 2af470a16f / 72bb2a4f6), with git -c rerere.enabled=false cherry-pick -x. ACCOUNT 0db91623d c98aaf27e 2e7c239ae 686870321 a43b25dc2 1c1237679 737f17e9a ecccf32e6 279467497 8f92488eb ae9c21dc5 4cc03bd10 220c2d828 d01fc65d9 then 02850576e; CONSOLE f9346e7591 ecc0050fd1 719de1ce6c b033cbbde0 ddfc5e2867 396dc54160 d51b5102bc 57cca14a15 fbcb73854a d80e31de66 0b54008248 9b150c9539 9837344679 9fa331ca54 92a34d2452 5b1c892943 57ea070f2d 7e09a58a15 1a0642fa9a then e2bb1fe9c7 f0fad68989. After it: i18n:generate-hashes, all generators, stdio-e2e -u, re-trace in a CLEAN lease (path-trace --write, never in the main checkout), a FRESH READER for money, consent and contract texts, run 44, push, ONE sha + last migration number 0241 to partners.
 
 ## Big pieces
-- VMs: runner acfc3eb10c1f5a88a runs suite 17 and one evict from the proof tree at b1e4d240444c (#901fa4da). Then tell cyber (uds 1157458): VM block.
-- Bench: after the VMs one proof cycle --targets bench from the tip (account before proxy), LP-bench (PLAN-license-machines 410d3ab0), LM-L1 (1a4dc280, B/cyber/licence-bench), bench runner list, #c40b7e57.
-- Follow-ups: #81c47ffa (time limit; voids trace receipts, so right AFTER a push), #532f83a2 (store entry), #9d0590b0 (plan ages from 12-26), #4cf43cb0, #5c16b846 (leases), #81b96244 #16d70969 #62ea0202 #a76c74ff #460d9d2e #8ac18070.
-- Security details #e0a94647 and S1: never in this repository.
+- OpenBao switch: writer ad8e74c3e7ad79d98 builds part one (code only, item #179d7b50); plan in resume.md "SWITCH TO BAO, PLAN"; every live step waits for the operator's yes HERE. cyber's own live step (bao_policies apply + pepper) waits for my word: pushed and writer landed. OpenBao backup every 5 min is LIVE and verified.
+- App move (migrate): cyber builds one state per copy; first runs on FRESH throwaway machines after the push, when the machine is quiet; takeover steps 0 and 0b too.
+- Paid AI path: only Anthropic; cyber a-d, mine AC18 log and AC16 compare after round two (resume.md). Six bench product defects #320ffc62, two tool defects #7368f959. Languages: 31 with partners' landing, then remove written 12/13 (#ec3d5d4a). Bare environment #4258aebf, time limits #6b869422.
+- QUESTIONS KEPT for the operator: live OpenBao session (roles, pepper, audit log, probe role); sign-ins together after the push; small budget for the AI soak.
+- Never ask again: play button MIDDLE, invitation code, admin by owner, lost keys by level, legal dates +35 days.
 
 ## Owed ticks
-PLAN-d1-eu-jurisdiction.md#741ec9c2 after its text is corrected; PLAN-land-queue-speed-2.md#703efdd4 (a full run is green but for carried findings).
+Sidebar X1 7937e2ed only after a bench deploy from the pushed branch; LV8 ccc9743b, LV9 550602c0, LV6, PC-L1, terms X1, R1 partly proven (B/drills/1121-1-20261224T2040Z-evidence-bench.md); 24 live-owed boxes.
