@@ -12,7 +12,7 @@ The work is locale work in a repo that shipped 379 German values in Arabic, Japa
 - The locale set has ONE source: `packages/locales` (@rediacc/locales, site-locales.json,
 13 locales, en default). Never hand-roll a locale list, never derive the set from a data structure's keys or a directory listing alone. Tools must hard-error at startup on a siteLocale they cannot handle: a skip is how ar/ja/ru/zh went unprotected.
 - rdc (`packages/cli/src/i18n/locales/en/cli.json`) and renet (`private/renet/pkg/i18n/locales/en.go`) are English only. Never add a translation there. The exception is a text by which a person agrees to something: it lives in `legal.consent` of the website catalogs and follows the seven steps in docs/i18n/CONVENTIONS.md, "The consent texts of rdc".
-- The portal owns the translated command summaries of its console (`commandTexts.json`); `npx tsx scripts/sync-command-texts.ts` in private/account takes a changed English summary over from the CLI contract.
+- The portal owns the translated command summaries of its console (`commandTexts.json`); `npx tsx scripts/sync-command-texts.ts` in private/account takes a changed English summary over from the CLI contract, drops its old translations and exits 1 until each language has a new one.
 - ZERO em dashes in any language, any file, including CJK/RU text. Scan every line you
 add before reporting.
 - English is the source of truth; non-English values are NATURALIZED (native idiomatic

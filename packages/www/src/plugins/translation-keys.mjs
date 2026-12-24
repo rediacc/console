@@ -6,8 +6,8 @@
  * the rendered page and nothing else. `scripts/generate-search-index.js` reads the same
  * markdown files independently, and it had no idea the placeholders existed, so every
  * locale's search index shipped the raw pattern to readers: 2,122 of them per index,
- * identical in all 13, a docs search for "backup" returning a title reading literally
- * `{{t:cli.docs.sectionTitles.backup}}`. Built HTML carried ZERO, which is exactly why it
+ * identical in all 13, a docs search for "backup" returning a title that was
+ * a raw slot. Built HTML carried ZERO, which is exactly why it
  * survived: the surface everyone looks at was clean and the one nobody looks at was not.
  *
  * So the resolution is now in one place and both consumers import it. `.mjs` rather than

@@ -169,7 +169,7 @@ function indexCollectionType(searchIndex, startingId, collectionDir, category, u
 
           // Resolve `{{t:...}}` exactly as the rendered page does. This generator reads
           // the markdown itself rather than going through Astro's remark pipeline, so without this the index shipped the raw placeholders: 2,122 per locale, and a
-          // docs search returned titles reading `{{t:cli.docs.sectionTitles.backup}}`.
+          // docs search returned titles that were raw slots.
           // The built HTML was clean the whole time, which is why nobody saw it.
           const content = resolveKeys(rawContent, langDir, filePath);
           if (typeof frontmatter.title === 'string')

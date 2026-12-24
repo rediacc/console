@@ -133,7 +133,7 @@ raise rather than an English fallback.
 - **Four lists exclude `en` structurally, not for coverage.** Mapping them to
 `SITE_LOCALES` causes silent data loss: `scaffold-tutorial-transcript-locales.js` would overwrite authored English transcripts with `TODO:` stubs; `translate-tutorial-transcripts.ts` would translate English into English over the source; the two freshness/untranslated checks would compare English to itself.
 - **The silent-fallback rule needs a distinction, not a blanket ban.**
-`packages/cli/src/i18n/config.ts:107-111` does `? base : 'en'` and that is **correct** — it normalizes untrusted input (`$LANG`, `--lang`). Use `assertSiteLocale()` only where the input is an internal invariant (manifest key, directory name). Conflating the two either crashes the CLI on a foreign `$LANG` or reintroduces the wrong-language bug.
+`knownLanguage` and its callers in `packages/cli/src/services/core/context-language.ts` fall back to English and that is **correct** — it normalizes untrusted input (`$LANG`, `--lang`). Use `assertSiteLocale()` only where the input is an internal invariant (manifest key, directory name). Conflating the two either crashes the CLI on a foreign `$LANG` or reintroduces the wrong-language bug.
 - **Adding a 14th locale becomes a compile error by design** — that is the feature, but it
 makes adding one a multi-file change. Say so rather than let someone find out mid-flight.
 - **`video-manifest.json` is a working-tree file** currently mid-migration, so a locally

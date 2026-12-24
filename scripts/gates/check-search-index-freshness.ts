@@ -124,7 +124,7 @@ for (const file of allFiles) {
  * the committed index against a freshly generated one, so a placeholder present in BOTH
  * is agreement, not a finding. Measured on 2026-08-18, every locale index carried 2,122 of
  * them and this gate was green. A reader searching the docs for "backup" got a result
- * titled `{{t:cli.docs.sectionTitles.backup}}`.
+ * titled with the raw slot of a section heading.
  *
  * The rendered pages were clean the whole time, because
  * `src/plugins/remark-resolve-translations.ts` resolves them inside Astro's markdown
@@ -136,7 +136,7 @@ const countPlaceholders = (text: string): string[] =>
   text.match(/\{\{t:[a-zA-Z]+\.[a-zA-Z0-9_.]+\}\}/g) ?? [];
 
 // CONTROL, both directions, inline on every run. A detector that matches nothing reports a clean index forever, which is precisely the failure this assertion exists to end.
-if (countPlaceholders('a {{t:cli.docs.tableHeaders.flag}} b').length !== 1) {
+if (countPlaceholders('a {{t:cliReference.tableHeaders.flag}} b').length !== 1) {
   fail(
     'control failed: the placeholder detector did not match a known-good placeholder.\n' +
       '  Every "no unresolved placeholders" result below would have been vacuous.'

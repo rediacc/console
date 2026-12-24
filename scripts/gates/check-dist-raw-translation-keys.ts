@@ -123,8 +123,8 @@ function controls(): ControlCase[] {
     ],
     [
       'CONTROL: an unresolved docs placeholder fires',
-      '<p>{{t:cli.docs.sectionTitles.backup}}</p>',
-      '{{t:cli.docs.sectionTitles.backup}}',
+      '<p>{{t:cliReference.sectionTitles.backup}}</p>',
+      '{{t:cliReference.sectionTitles.backup}}',
     ],
     ['SILENT: a correct page has no finding', '<h3>Pro</h3><a>Get started</a>', ''],
     [

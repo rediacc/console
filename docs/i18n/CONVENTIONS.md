@@ -64,12 +64,12 @@ rdc is English. Only a text by which a person agrees to something is translated:
 3. Run `npx tsx scripts/gen/gen-legal.ts --write`, which renders the text into `packages/shared/src/legal/consent.generated.ts`, and build `packages/shared`.
 4. Run `npm run i18n:generate-hashes -- --surface www` and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix legal.consent.<key> --write`.
 5. Show it with `consentText('<key>', { token: value })` from `packages/cli/src/i18n/consent.ts`, never with `t()`. A token without a value throws.
-6. Store `consentLanguage()` (`packages/cli/src/services/core/context-language.ts`) beside a saved answer, and send that stored language later.
-7. `npm run check:ci-terms-version` fails on a missing language, a different token or an HTML tag.
+6. Store `consentLanguage()` (`packages/cli/src/services/core/context-language.ts`) beside a saved answer, and send that stored language later. An rdc from before the field drops it when it writes the same config; the language of the day is sent then.
+7. `npm run check:ci-terms-version` fails on a missing language, a different token or an HTML tag; `npm run check:ci-locale-values` and `npm run check:cli-docs` fail on a flag or an `rdc` command that differs from the English.
 
 ## The command texts of the portal and the website
 
-- The console of the portal shows a translated summary of each command and the reason why a command cannot run there. These texts are the portal's own: `private/account/web/src/i18n/locales/<language>/commandTexts.json`. After a summary changes in rdc, `npx tsx scripts/sync-command-texts.ts` in `private/account` takes over the English and lists what to translate. Option help, long descriptions and examples are English there.
+- The console of the portal shows a translated summary of each command and the reason why a command cannot run there. These texts are the portal's own: `private/account/web/src/i18n/locales/<language>/commandTexts.json`. After a summary changes in rdc, `npx tsx scripts/sync-command-texts.ts` in `private/account` takes over the English, drops each translation of a changed text and lists what to translate; it exits 1 until every language has its text, and the hashes are regenerated after that. Option help, long descriptions and examples are English there.
 - The command reference of the website keeps its title, headings and table heads in every language (`cliReference` in the website catalogs). Its command texts come from the English `packages/cli/src/i18n/locales/en/cli.json`.
 
 ## 5. For AI sessions specifically
