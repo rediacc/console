@@ -29,6 +29,18 @@ function input(commands: AskFormInput['commands'], links?: AskFormInput['links']
 }
 
 describe('ask_form input', () => {
+  it('names the field that an underscore name means, and only then', () => {
+    const problems = (field: string) =>
+      formInputProblems(
+        input([{ pathKey: 'machine setup', values: { [field]: '/mnt/data' } }]),
+        entryOf
+      );
+    expect(problems('datastore_path')).toEqual([
+      'command 1 (machine setup) has no field datastore_path; its name is datastore-path',
+    ]);
+    expect(problems('disk_path')).toEqual(['command 1 (machine setup) has no field disk_path']);
+  });
+
   it('says that commands count from 0, before a link is written and when one counts from 1', () => {
     expect(JSON.stringify(z.toJSONSchema(AskFormInputSchema, { io: 'input' }))).toContain(
       'counted from 0'

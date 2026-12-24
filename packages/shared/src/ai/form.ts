@@ -45,6 +45,12 @@ export * from './form-answer.js';
 export * from './form-base.js';
 export * from './form-layout.js';
 
+/** The field an unknown name means: a tool of the chat writes the same option with underscores. */
+function meantField(entry: FormCommandEntry, name: string): string {
+  const dashed = name.replaceAll('_', '-');
+  return dashed !== name && fieldOf(entry, dashed) ? `; its name is ${dashed}` : '';
+}
+
 /** Why each prefilled value of a command is refused: undeclared, misfit, or a secret. */
 function valueProblems(
   at: string,
@@ -55,7 +61,7 @@ function valueProblems(
   for (const [name, value] of Object.entries(values)) {
     const field = fieldOf(entry, name);
     if (!field) {
-      problems.push(`${at} has no field ${name}`);
+      problems.push(`${at} has no field ${name}${meantField(entry, name)}`);
       continue;
     }
     const misfit = fitProblem(field, value);
