@@ -17,7 +17,7 @@ APPLY WRITES THE COMMITTED TEXT AND NOTHING ELSE. It PUTs the rendered HCL for e
 
 THE LOGIN ROLES are the files under `.ci/config/bao-policies/roles/`, live at `auth/gha/role/<name>`: who may log in as what, and for how long. `role-check` compares every field and names each difference; a live field the file does not name is one too, unless it holds the value that grants nothing. `role-apply` lists what it would write and exits 1; only `--write` writes, then reads each role back. The text comes from the commit, never from the working tree: a file or a map that differs from HEAD, which is how a wider role would get in unreviewed, is refused before any call. A live role no file names is red in both verbs and is never deleted here. The token role (`token-roles/`) is not covered.
 
-THE CREDENTIAL. The role verbs need `--as root`, since no committed policy reads `auth/gha/role`. `--as admin` (default) is `~/.config/rediacc/bao-admin-token`; the live admin policy reads `sys/policies/acl` but cannot write it, so `apply` needs `--as root`: the `root_token` of `~/.config/rediacc/bao-init.json`, kept active as the recovery path until OB10 (ruling R9). Both files must be 0600 in a 0700 directory. No token travels on argv, in the environment or in output.
+THE CREDENTIAL. The role verbs need `--as root`, since no committed policy reads `auth/gha/role`. `--as admin` (default) is `~/.config/rediacc/bao-admin-token`; the committed admin policy grants nothing on `sys/policies/acl`, so once it is live both `check` and `apply` need `--as root`: the `root_token` of `~/.config/rediacc/bao-init.json`, kept active as the recovery path until OB10 (ruling R9). Both files must be 0600 in a 0700 directory. No token travels on argv, in the environment or in output.
 
 Exit 0 in sync or applied and verified, 1 drift or a refused write, 2 a refusal before any call (argv, a token file, the map, an uncommitted role) or a live store that could not be read.
 
@@ -402,6 +402,33 @@ def role_apply(doc: dict, token: str, want: dict[str, dict], *, write: bool) -> 
     return rc
 
 
+def why_unread(doc: dict, kind: str, token: str, exc: Exception, exc_kind: str) -> str:
+    """What to do about a live read that failed. A 403 alone does not say whether the token is dead or lacks the right, so the token is asked about itself, which every live token may do."""
+    bc = bao_env.client()
+    said = "%s (%s)" % (exc, exc_kind)
+    if exc_kind != bc.CREDENTIAL:
+        return "%s. Is %s the address of OpenBao, and is it up?" % (said, bao_env.addr(doc))
+    path = (
+        os.path.join(bao_env.token_dir(), INIT_FILE) if kind == "root" else bao_env.token_path(kind)
+    )
+    try:
+        data = _call(doc, "GET", "auth/token/lookup-self", token).get("data") or {}
+    except bc.BaoError as asked:
+        if asked.kind != bc.CREDENTIAL:
+            return "%s, and the token could not be looked up (%s)" % (said, asked.kind)
+        renew = (
+            ": renew it with scripts/dev/bao-rotate.py --kind %s" % kind if kind != "root" else ""
+        )
+        return "%s. The token in %s has expired or was revoked%s" % (said, path, renew)
+    carries = ", ".join(sorted(p for p in data.get("policies") or [] if p != "default"))
+    return "%s. The token in %s is valid and carries %s, which has no right on that path%s" % (
+        said,
+        path,
+        carries or "no policy",
+        "" if kind == "root" else ": use --as root",
+    )
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="bao_policies", description=__doc__.split("\n\n", 1)[0], allow_abbrev=False
@@ -443,13 +470,13 @@ def main(argv: list[str]) -> int:
             return check(doc, token)
         return apply(doc, token, dry_run=args.dry_run)
     except bc.BaoError as exc:
-        hint = ""
-        if about_roles and exc.kind == bc.CREDENTIAL and args.kind != "root":
-            hint = "; the login roles are read and written with --as root"
         print(
             TAG
-            + "reading the live %s failed (%s)%s"
-            % ("roles" if about_roles else "policies", exc.kind, hint),
+            + "reading the live %s failed: %s"
+            % (
+                "roles" if about_roles else "policies",
+                why_unread(doc, args.kind, token, exc, exc.kind),
+            ),
             file=sys.stderr,
         )
         return 2

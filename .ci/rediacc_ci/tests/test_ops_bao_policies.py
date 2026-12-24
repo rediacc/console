@@ -49,6 +49,7 @@ class FakeBao:
         self.policies = dict(policies)
         self.bindings = dict(bindings)
         self.writers: set[str] = {TOKENS["root"]}
+        self.readers = set(TOKENS.values())
         self.calls: list[tuple[str, str]] = []
 
     def request(self, method, url, *, token="", body=None, **_kw):
@@ -59,6 +60,10 @@ class FakeBao:
             if token not in self.bindings:
                 raise bc.BaoError("denied", bc.CREDENTIAL)
             return {"data": {"policies": self.bindings[token]}}
+        if token not in self.readers:
+            raise bc.BaoError(
+                "%s /v1/%s: HTTP 403 (permission denied)" % (method, path), bc.CREDENTIAL
+            )
         if path == "sys/policies/acl" and method == "LIST":
             return {"data": {"keys": sorted(self.policies)}}
         if path.startswith("sys/policies/acl/"):
@@ -211,6 +216,40 @@ def test_apply_with_a_token_that_cannot_write_policies_is_a_refusal_naming_the_p
     assert "release" in cap.err
     assert "credential" in cap.err
     _no_token(cap.out + cap.err)
+
+
+@pytest.mark.parametrize("verb", ["check", "apply"])
+def test_a_refused_read_says_whether_the_token_or_its_right_is_missing(rig, capsys, verb):
+    """On 2026-12-24 the live check ended with "reading the live policies failed (credential)", which names neither."""
+    fake, cfg = rig
+    fake.readers = {TOKENS["root"]}
+    assert bao_policies.main([verb]) == 2
+    err = capsys.readouterr().err
+    assert "sys/policies/acl" in err
+    assert "is valid and carries local-admin" in err
+    assert "--as root" in err
+    del fake.bindings[TOKENS["admin"]]
+    assert bao_policies.main([verb]) == 2
+    err = capsys.readouterr().err
+    assert "has expired or was revoked" in err
+    assert str(cfg / "bao-admin-token") in err
+    assert "bao-rotate.py --kind admin" in err
+    _no_token(err)
+
+
+@pytest.mark.parametrize("kind", ["TRANSIENT", "WIRING"])
+def test_a_store_that_does_not_answer_as_openbao_names_the_address(rig, monkeypatch, capsys, kind):
+    bc = bao_env.client()
+
+    def request(*_a, **_kw):
+        raise bc.BaoError("GET /v1/sys: connection failed", getattr(bc, kind))
+
+    monkeypatch.setattr(bc, "request", request)
+    assert rig
+    assert bao_policies.main(["check"]) == 2
+    err = capsys.readouterr().err
+    assert "http://127.0.0.1:9" in err
+    assert "connection failed" in err
 
 
 def test_apply_never_writes_root_or_default(rig):
