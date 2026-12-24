@@ -1917,7 +1917,7 @@
         "at": "2026-12-07",
         "sourceHash": "5f3e97ec71c760b47156446383bb833bdfc9604869e2e6c8d1e020b31b9e3030"
       },
-      "sourcesHash": "eae832c1a914bd08756894ff57bb08ba69dc2c26bf0d57ac889d7345276bd17d"
+      "sourcesHash": "c682998ba9e31f2d840bd58a400017cf91fc2cbed025e8f1f179b44f0aa2b0a4"
     },
     "machine access remove": {
       "purpose": "Unbinds an access key from a machine.",
@@ -2025,7 +2025,7 @@
         "at": "2026-12-07",
         "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
       },
-      "sourcesHash": "5a9e2e7898a84f145dfcf9b353bfe28fa607b6855fdcfe8558856e841f54d758"
+      "sourcesHash": "fd63374b81b5d0f2347b63b013b1dd2747d46a410947769ab336f82f699f17f9"
     },
     "machine converge": {
       "purpose": "Moves stale repository daemons onto the current runtime layout.",
@@ -2160,7 +2160,7 @@
         "at": "2026-12-07",
         "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "cc1bffded74204c3f506aea3929b3f7442122757d82d2fdcc3348a8637e16983"
+      "sourcesHash": "3e80381fda2cbaab62d977c8f1a86a77c890bb808dd0011a5fc838f896cd0243"
     },
     "machine infra set": {
       "purpose": "Sets the infrastructure configuration of a machine.",
@@ -2187,7 +2187,7 @@
         "at": "2026-12-07",
         "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "6e550abbf8e905da4e71fdc27012139caa7dc5b9d4edec264af76a41d498f77b"
+      "sourcesHash": "5a12da278a678106b21afdf88bb2132c62b342c88e45e2bdd0095e031362db38"
     },
     "machine infra show": {
       "purpose": "Shows the infrastructure configuration of a machine.",
@@ -2214,7 +2214,7 @@
         "at": "2026-12-07",
         "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "e19acef99d808a376c002bb89f86a004dce96e6e2862bfaf0379d15cca3cdbfe"
+      "sourcesHash": "e11551d6c44959de4cbbd375b10509a1cf5ce7b42c88e4ef4bbd7a3b56548bc8"
     },
     "machine infra tls clear": {
       "purpose": "Removes the cached TLS certificates.",
@@ -2241,7 +2241,7 @@
         "at": "2026-12-07",
         "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "7048ccd1c73b0d2a1da26797e199b90143ab5004adef144baed5bd5182baf93e"
+      "sourcesHash": "b49bc36dc1866ab2204d142934b9745762e8235e529d887ea26bde09a69633cd"
     },
     "machine infra tls push": {
       "purpose": "Uploads the cached TLS certificates to a machine.",
@@ -2268,7 +2268,7 @@
         "at": "2026-12-07",
         "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "bda80d81cc5a0a5c571ea21213a5162b0f6b9b534dea2e3700fbbf9e8093a3a6"
+      "sourcesHash": "9a8275d2d15d2fb591311ade9463869dacefdbfeb5b736d959ea5796c38168f2"
     },
     "machine infra tls status": {
       "purpose": "Shows the inventory of cached certificates.",
@@ -2295,7 +2295,7 @@
         "at": "2026-12-07",
         "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
       },
-      "sourcesHash": "a1c6c359113eaf7f97982363aa645f085e7267d30963234fda2b3a12b75862ca"
+      "sourcesHash": "2c74cc3597b81ea4dea4f08f42f2200d33f5874eb02a46ae9b927958432b0d32"
     },
     "machine list": {
       "purpose": "Lists the machines in the config.",
@@ -2322,7 +2322,7 @@
         "at": "2026-12-07",
         "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
       },
-      "sourcesHash": "58b3f44bcd92ad6d6c0da57d2a7f6d8b915dd360dad8113a0969756f3b2c587b"
+      "sourcesHash": "74b2976836d69b43cd006c924002168dad1c1dfc19014ee8df4767666f8e19ea"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2403,7 +2403,7 @@
         "at": "2026-12-07",
         "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
       },
-      "sourcesHash": "ecd9f357e8669a3858aac40648c9b0fdbaffde5cf19858be3a1757d234d1daeb"
+      "sourcesHash": "433821d8cda8f8c3e22dc03addfb1311cefe2745fa44469650a5d799433f5198"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2484,7 +2484,7 @@
         "at": "2026-12-07",
         "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
       },
-      "sourcesHash": "e63040d1803f62a3fd34e217cae51388e336b6a79ff3f1a4d0ba198fd8db80c0"
+      "sourcesHash": "e26d7ab4fb4dab60359cb816c69f9c35ebbd9395d3ee2ccd5d7a8cee20b9c154"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2511,7 +2511,7 @@
         "at": "2026-12-07",
         "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
       },
-      "sourcesHash": "4e4fb6a89458a55582b9771f9d50cb93e4b34c6acb99af4e426738df0a127110"
+      "sourcesHash": "105cac6b954996114ea58fa9c9605fb4d4f346efb63ece2e44545c14d8570e14"
     },
     "machine status": {
       "purpose": "Shows the status of a machine.",

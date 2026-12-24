@@ -4,24 +4,12 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '4d2f1568fea82502';
+export const CLI_CONTRACT_VERSION = '13e3f38b0752212a';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "4d2f1568fea82502",
+  "version": "13e3f38b0752212a",
   "languages": [
-    "ar",
-    "de",
-    "en",
-    "es",
-    "et",
-    "fr",
-    "it",
-    "ja",
-    "ko",
-    "pt",
-    "ru",
-    "tr",
-    "zh"
+    "en"
   ],
   "commands": [
     {
@@ -9475,7 +9463,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.legal.description",
-      "label": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
+      "label": "Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
       "summaryKey": "commands.legal.descriptionShort",
       "summary": "Show the legal documents, the Terms version and the acceptance on record",
       "severity": "none",
@@ -10785,7 +10773,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "options.searchInField",
+          "descriptionKey": "options.searchInName",
           "label": "Search in name"
         },
         {
@@ -21405,9 +21393,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.server.licence.mint.descriptionShort",
-      "label": "Mint a licence certificate for an offline box's request (run online, logged in)",
+      "label": "Mint a license certificate for an offline box's request (run online, logged in)",
       "summaryKey": "commands.server.licence.mint.descriptionShort",
-      "summary": "Mint a licence certificate for an offline box's request (run online, logged in)",
+      "summary": "Mint a license certificate for an offline box's request (run online, logged in)",
       "severity": "caution",
       "options": [
         {

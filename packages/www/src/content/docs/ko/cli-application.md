@@ -7,7 +7,7 @@ order: 2
 language: ko
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "691ff1a864a5cbb2"
+sourceHash: "af223f2fcc2b0333"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -980,7 +980,7 @@ rdc machine list [options]
 
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
-| `--search <text>` | {{t:cli.options.searchInField}} | {{t:cliReference.optionLabels.no}} | - |
+| `--search <text>` | {{t:cli.options.searchInName}} | {{t:cliReference.optionLabels.no}} | - |
 | `--sort <field>` | {{t:cli.options.sortByField}} | {{t:cliReference.optionLabels.no}} | - |
 | `--desc` | {{t:cli.options.sortDesc}} | {{t:cliReference.optionLabels.no}} | - |
 

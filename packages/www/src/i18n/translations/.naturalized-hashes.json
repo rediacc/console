@@ -17656,7 +17656,8 @@
       "cliReference.outputFormats.closing": "a09fc958",
       "cliReference.supplements.config.afterDescription": "a5f71e95",
       "cliReference.supplements.config.init.afterDescription": "3a72c6ef",
-      "cliReference.supplements.machine.health.afterDescription": "c8233878"
+      "cliReference.supplements.machine.health.afterDescription": "c8233878",
+      "cliReference.optionLabels.no": "f22e0cbd"
     },
     "fr": {
       "announcement.text": "bdefce2e",
@@ -23534,7 +23535,8 @@
       "cliReference.outputFormats.closing": "a09fc958",
       "cliReference.supplements.config.afterDescription": "a5f71e95",
       "cliReference.supplements.config.init.afterDescription": "3a72c6ef",
-      "cliReference.supplements.machine.health.afterDescription": "c8233878"
+      "cliReference.supplements.machine.health.afterDescription": "c8233878",
+      "cliReference.admonitions.note": "6f8f552a"
     },
     "it": {
       "announcement.text": "bdefce2e",
@@ -29409,7 +29411,9 @@
       "cliReference.outputFormats.closing": "a09fc958",
       "cliReference.supplements.config.afterDescription": "a5f71e95",
       "cliReference.supplements.config.init.afterDescription": "3a72c6ef",
-      "cliReference.supplements.machine.health.afterDescription": "c8233878"
+      "cliReference.supplements.machine.health.afterDescription": "c8233878",
+      "cliReference.tableHeaders.flag": "71c644a4",
+      "cliReference.optionLabels.no": "f22e0cbd"
     },
     "pt": {
       "announcement.text": "bdefce2e",
@@ -35286,7 +35290,8 @@
       "cliReference.outputFormats.closing": "a09fc958",
       "cliReference.supplements.config.afterDescription": "a5f71e95",
       "cliReference.supplements.config.init.afterDescription": "3a72c6ef",
-      "cliReference.supplements.machine.health.afterDescription": "c8233878"
+      "cliReference.supplements.machine.health.afterDescription": "c8233878",
+      "cliReference.tableHeaders.flag": "71c644a4"
     },
     "ar": {
       "announcement.text": "bdefce2e",

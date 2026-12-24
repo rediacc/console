@@ -2364,7 +2364,7 @@ Run diagnostic checks on the CLI environment: Node.js version, the Rediacc serve
 
 ### rdc legal terms
 
-Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.
+Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.
 
 **Options:**
 
@@ -2883,7 +2883,7 @@ Move a free-tier server to a delegation certificate from the logged-in account, 
 
 ### rdc server cert mint
 
-Mint a licence certificate for an offline box's request (run online, logged in)
+Mint a license certificate for an offline box's request (run online, logged in)
 
 **Options:**
 

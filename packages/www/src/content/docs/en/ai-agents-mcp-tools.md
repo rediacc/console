@@ -72,7 +72,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `job_status` | no | Show a detached job's status |
 | `job_wait` | no | Wait up to 50 s for a job to finish. |
 | `legal_credits` | no | Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs. |
-| `legal_terms` | no | Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |
+| `legal_terms` | no | Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |
 | `machine_access_show` | no | Show the access keys bound to a machine and the ranges each resolves to there |
 | `machine_add` | no | Register an existing machine you can reach over SSH. |
 | `machine_containers` | no | List Docker containers on a machine. |

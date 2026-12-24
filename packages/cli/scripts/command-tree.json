@@ -344,7 +344,7 @@
           "options": [
             {
               "flags": "--search <text>",
-              "descriptionKey": "options.searchInField",
+              "descriptionKey": "options.searchInName",
               "mandatory": false,
               "defaultValue": null
             },
