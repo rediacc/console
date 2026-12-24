@@ -148,8 +148,6 @@ describe('pending steps', () => {
 
 describe('migratePlacement family flag', () => {
   async function runPlacement(params: Record<string, unknown>) {
-    const { initI18n } = await import('../../../i18n/index.js');
-    await initI18n('en');
     setRepositoryPlacement.mockClear();
     const handler = await resolveStepHandler('migratePlacement');
     const step = planStep('migratePlacement', params);

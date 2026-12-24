@@ -362,7 +362,7 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
   'server cert mint': row(
     'R machine handoff',
     CLICK,
-    "Mint a licence certificate for an offline box's request (run online, logged in). Changes state that its inverse command restores."
+    "Mint a license certificate for an offline box's request (run online, logged in). Changes state that its inverse command restores."
   ),
   'server install': row(
     'R machine handoff',

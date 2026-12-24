@@ -38,7 +38,6 @@ vi.mock('../../services/jobs/remote-deps.js', () => ({
 }));
 
 const { registerJobCommands } = await import('../job.js');
-const { initI18n } = await import('../../i18n/index.js');
 
 const JOB_ID = 'j1a2b-0123abcd';
 let base: string;
@@ -66,8 +65,7 @@ async function run(...args: string[]): Promise<void> {
   await program.parseAsync(['node', 'rdc', 'job', ...args]);
 }
 
-beforeEach(async () => {
-  await initI18n('en');
+beforeEach(() => {
   vi.clearAllMocks();
   process.exitCode = undefined;
   base = mkdtempSync(join(tmpdir(), 'rdc-job-wait-'));

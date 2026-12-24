@@ -7,8 +7,8 @@
  * introspection, stopping a daemon, or checking what it has warmed.
  *
  * Text here is plain hardcoded English on purpose: this is a debug/ops surface
- * with no place in the translated help tree (mirroring the `run` escape hatch and
- * the detached-job hints), so it does not pull i18n keys into 13 locales.
+ * with no place in the help tree of the catalog (mirroring the `run` escape hatch and
+ * the detached-job hints), so it adds no text key to the catalog.
  */
 
 import type { Command } from 'commander';

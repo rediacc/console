@@ -158,13 +158,15 @@ describe('ConfigServiceBase remote integration', () => {
         account: { team: 'ops', userEmail: 'a@example.com', region: 'eu' },
       });
       mockAdapterInstance.pull.mockRejectedValue(new Error('cannot renew config tokens'));
-      delete process.env.REDIACC_LANG;
+      vi.stubEnv('REDIACC_LANG', 'fr');
 
       expect(await service.getTeam()).toBe('ops');
       expect(await service.getUserEmail()).toBe('a@example.com');
       expect(await service.getRegion()).toBe('eu');
+      // The saved value alone: chooseConsentLanguage weighs it against REDIACC_LANG and the system language.
       expect(await service.getLanguage()).toBe('de');
       expect(mockAdapterInstance.pull).not.toHaveBeenCalled();
+      vi.unstubAllEnvs();
     });
 
     it('answer empty when the file cannot be read', async () => {

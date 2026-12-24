@@ -3,4 +3,4 @@
  * The texts by which a person agrees to something are translated and come from `consentText` in consent.ts.
  */
 
-export { initI18n, t } from './config.js';
+export { t } from './config.js';

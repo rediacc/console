@@ -63,8 +63,7 @@ import {
   createDescriptionResolver,
   flattenHelpNamespaces,
   GLOBAL_OPTION_LONGS,
-  listLocales,
-  loadLocale,
+  loadEnglish,
   walkContractCommands,
 } from './lib/command-tree-lib.js';
 import {
@@ -112,7 +111,7 @@ function resolveGroup(domain: string): CommandGroup | null {
 
 // ---------- Build ----------
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 const walked = walkContractCommands(cli, resolver);
 
 /**
@@ -580,7 +579,8 @@ if (metadataProblems.length > 0) {
   process.exit(1);
 }
 
-const languages = listLocales();
+// The texts of the contract are English; the portal keeps its own translated summaries.
+const languages = ['en'];
 
 // The MCP-layer codes (POLICY_DENIED and its siblings) carry an origin, since the executor's MCP routes raise them, but they are the MCP registry's own family, never the contract's: the registry refuses a code in both.
 const errorCodes: ContractErrorCode[] = listErrorCodeOrigins()
@@ -632,17 +632,15 @@ fs.writeFileSync(
   'utf-8'
 );
 
-for (const lang of languages) {
-  const strings = Object.fromEntries(
-    [...flattenHelpNamespaces(loadLocale(lang))].sort(([a], [b]) => a.localeCompare(b))
-  );
-  // tree-write: safe outputDir is --output when given; check_cli_contract.py always passes a TemporaryDirectory
-  fs.writeFileSync(
-    path.join(outputDir, 'i18n', `${lang}.json`),
-    JSON.stringify(strings, null, 2) + '\n',
-    'utf-8'
-  );
-}
+const strings = Object.fromEntries(
+  [...flattenHelpNamespaces(loadEnglish())].sort(([a], [b]) => a.localeCompare(b))
+);
+// tree-write: safe outputDir is --output when given; check_cli_contract.py always passes a TemporaryDirectory
+fs.writeFileSync(
+  path.join(outputDir, 'i18n', 'en.json'),
+  JSON.stringify(strings, null, 2) + '\n',
+  'utf-8'
+);
 
 // ---------- Report ----------
 

@@ -132,7 +132,7 @@ function unknownRepoMessage(decision: Decision, command: DecisionCommand, name: 
   return `${message}\n\n${t('errors.agent.unresolvedRepoOptIn', { name })}`;
 }
 
-/** The translated message of a refusal, chosen by its stable code. */
+/** The message of a refusal, chosen by its stable code. */
 function decisionMessage(
   decision: Decision,
   command: DecisionCommand,
@@ -167,7 +167,7 @@ function decisionMessage(
   }
 }
 
-/** A refusal as the CLI error: the translated message, then the code, the reason and the way past. */
+/** A refusal as the CLI error: the message, then the code, the reason and the way past. */
 export function refusalError(decision: Decision, command: DecisionCommand, target: DecisionTarget) {
   const { code, next } = decision;
   const unknown = refusedAsUnknown(decision, command, target);

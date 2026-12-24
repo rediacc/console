@@ -15,14 +15,14 @@ import { describe, expect, it } from 'vitest';
 import {
   createDescriptionResolver,
   EXCLUDED_TOP_LEVEL,
-  loadLocale,
+  loadEnglish,
   walkContractCommands,
 } from '../../../scripts/lib/command-tree-lib.js';
 import { cli } from '../../cli.js';
 import { getMcpExclusions } from '../command-metadata.js';
 import { COMMAND_PLANES, getCommandPlane, isInteractiveCommand } from '../command-planes.js';
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 const COMMANDS = walkContractCommands(cli, resolver);
 
 /** Every command path in the live tree, including non-runnable groups. */

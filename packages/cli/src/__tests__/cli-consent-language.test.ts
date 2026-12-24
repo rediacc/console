@@ -6,7 +6,6 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import {
   consentLanguage,
-  detectSystemLanguage,
   resetConsentLanguageForTests,
 } from '../services/core/context-language.js';
 import {
@@ -16,7 +15,7 @@ import {
 } from '../services/core/request-context.js';
 
 const saved: { language?: string } = {};
-const LANGUAGE_ENV = ['REDIACC_LANG', 'RDC_CONSENT_LANG', 'LC_ALL', 'LC_MESSAGES', 'LANG'];
+const LANGUAGE_ENV = ['REDIACC_LANG', 'RDC_CONSENT_LANG', 'LC_ALL', 'LC_MESSAGES', 'LANG'] as const;
 
 async function languageOf(args: string[], path = ['language-probe']): Promise<string> {
   const cli = createCli();
@@ -39,10 +38,7 @@ beforeEach(() => {
   for (const name of LANGUAGE_ENV) vi.stubEnv(name, undefined);
   resetConsentLanguageForTests();
   saved.language = undefined;
-  // A new config is written with `language: 'en'`, so an unset setting is given here instead of read from a file.
-  vi.spyOn(configService, 'getLanguage').mockImplementation(() =>
-    Promise.resolve(process.env.REDIACC_LANG ?? saved.language ?? detectSystemLanguage())
-  );
+  vi.spyOn(configService, 'getLanguage').mockImplementation(() => Promise.resolve(saved.language));
 });
 afterEach(() => {
   vi.restoreAllMocks();

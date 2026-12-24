@@ -97,7 +97,7 @@ For zero-knowledge server-side enforcement (per-field HMAC commitments, anti-dow
 ```
 -o, --output <format>    Output format: table, json, yaml, csv (default: table)
 --config <name>          Use a specific named config (default: rediacc)
--l, --lang <code>        Language: en|de|es|fr|ja|ar|ru|tr|zh
+-l, --lang <code>        Language of the texts that ask for consent, such as the Terms of Service; all other output is English
 -V, --version            Show version
 -h, --help               Show help
 ```
@@ -134,7 +134,7 @@ src/
   services/           # Business logic (config-resources, mutation-gate, audit-log)
   adapters/           # Platform adapters (config-file-storage, remote-config-adapter, crypto)
   providers/          # State provider abstraction (local vs remote)
-  i18n/               # Internationalization (9 languages)
+  i18n/               # English texts (locales/en/cli.json) and the consent texts in the language of the person
   utils/              # Shared utilities (agent-guard, editor-launcher, errors, spinners)
 tests/
   tests/              # Playwright E2E tests (organized by project)

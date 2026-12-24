@@ -24,11 +24,9 @@ const JOB_ID = 'j1a2b-0123abcd';
 let base: string;
 let store: TicketStore;
 
-beforeEach(async () => {
+beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'rdc-run-job-'));
   store = new TicketStore('rediacc', base);
-  const { initI18n } = await import('../../../i18n/index.js');
-  await initI18n('en');
 });
 afterEach(() => {
   rmSync(base, { recursive: true, force: true });

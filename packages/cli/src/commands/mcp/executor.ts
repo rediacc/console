@@ -44,7 +44,7 @@ interface PolicyRefusal {
   code: Exclude<DecisionCode, 'ALLOWED'>;
   /** decide()'s English justification. */
   reason: string;
-  /** The child's translated message. */
+  /** The child's message, in English. */
   message: string;
   next?: { run?: string; confirm?: { argument: 'confirm'; value: string } };
 }

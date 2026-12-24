@@ -6,10 +6,10 @@
  * (packages/cli/scripts/generate-cli-contract.ts). One contract drives three
  * consumers: the web console, the `rdc --proxy` thin client, and the executor.
  *
- * Entries are language-neutral apart from `label`, which carries the English
- * string so a consumer that never localises does not have to load a bundle.
- * Translations live in separate per-language bundles (see ./i18n) so a web
- * build does not embed all thirteen languages.
+ * The contract is English only: `label`, `summary` and the other texts carry the
+ * English string, and each `*Key` names the same text in ./data/i18n/en.json.
+ * The web console keeps its own translated command summaries under these keys
+ * (private/account/web/src/i18n/locales/<language>/commandTexts.json).
  */
 
 /**
@@ -574,7 +574,7 @@ export interface ContractGroup {
 export interface CliContract {
   /** Injected at build time; 'dev' in a working tree (see CLI_CONTRACT_VERSION). */
   version: string;
-  /** Languages with a bundle under ./data/i18n. */
+  /** The languages the texts are written in: English alone. */
   languages: string[];
   commands: ContractCommand[];
   /** One entry per top-level command name, sorted by name. */
@@ -583,7 +583,7 @@ export interface CliContract {
   errorCodes: ContractErrorCode[];
 }
 
-/** A flattened i18n bundle: key -> translated string. */
+/** The texts of ./data/i18n/en.json: key -> English string. */
 type ContractStrings = Record<string, string>;
 
 export type { ContractStrings };

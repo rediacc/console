@@ -18,13 +18,6 @@ export {
   RESOURCE_DISCOVERY,
   RESOURCE_KINDS,
 } from './discovery.js';
-export {
-  CONTRACT_LANGUAGES,
-  type ContractLanguage,
-  isContractLanguage,
-  loadContractStrings,
-  translate,
-} from './i18n.js';
 export { loadCliContract } from './load.js';
 export type {
   CliContract,

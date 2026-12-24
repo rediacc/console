@@ -17,7 +17,7 @@ import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.gen
  *   - `descriptionKey`: `commands.<path>.examples.<slug>`; the English string
  *     MUST exist in i18n/locales/en/cli.json (the generator resolves the label
  *     from it and fails when missing). The key shape makes the strings flow
- *     into the per-language contract bundles automatically.
+ *     into the English texts of the contract automatically.
  *   - The generator parses each command against the command's own declared
  *     positionals/options to derive the click-to-fill `values` map; an unknown
  *     flag, bad arity, out-of-choices value, missing mandatory option, or

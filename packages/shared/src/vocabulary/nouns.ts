@@ -371,7 +371,7 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     cli: {
       kind: 'portal-only',
       reason:
-        'The portal display language; `rdc` takes its own from `--lang`, REDIACC_LANG or the system locale.',
+        'The portal display language; `rdc` is English, and only its consent texts follow `--lang`, REDIACC_LANG, the saved setting or the system language.',
     },
   },
   {

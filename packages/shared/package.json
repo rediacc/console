@@ -211,10 +211,6 @@
       "types": "./dist/telemetry/*.d.ts",
       "default": "./dist/telemetry/*.js"
     },
-    "./i18n": {
-      "types": "./dist/i18n/index.d.ts",
-      "default": "./dist/i18n/index.js"
-    },
     "./i18n/*": {
       "types": "./dist/i18n/*.d.ts",
       "default": "./dist/i18n/*.js"

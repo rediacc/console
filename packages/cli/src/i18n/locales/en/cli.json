@@ -3172,8 +3172,8 @@
         "noUpstreamKey": "The server has no UPSTREAM_PUBLIC_KEY, so it cannot check any cert and a new cert cannot help. Set UPSTREAM_PUBLIC_KEY in the secrets of {{domain}}, then run `rdc server upgrade {{domain}}`.",
         "bootRefusalStays": "The cert was applied, but the server still reports a boot refusal ({{reason}}); check the server logs",
         "mint": {
-          "descriptionShort": "Mint a licence certificate for an offline box's request (run online, logged in)",
-          "description": "Mint a licence certificate for an offline box's request (run online, logged in)",
+          "descriptionShort": "Mint a license certificate for an offline box's request (run online, logged in)",
+          "description": "Mint a license certificate for an offline box's request (run online, logged in)",
           "done": "Certificate written to {{file}} (valid until {{until}}); carry it to the box and install with --cert",
           "optionOut": "File to write the certificate to",
           "optionRequest": "The delegation request file the offline install wrote"
@@ -3585,7 +3585,7 @@
       "acceptedUnreachable": "Accepted: unknown (server unreachable)",
       "binding": "binding",
       "credits": "Third-party notices: {{command}}",
-      "description": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
+      "description": "Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
       "descriptionShort": "Show the legal documents, the Terms version and the acceptance on record",
       "documentsTitle": "Legal documents:",
       "entity": "Contracting entity: {{name}}, {{register}} {{code}}, VAT {{vat}}, {{address}}",
@@ -4771,7 +4771,7 @@
     "healthWindow": "Total health-gate window in seconds (default 300)",
     "insiders": "Use VS Code Insiders settings",
     "json": "Print machine-readable JSON",
-    "lang": "Language override ({{languages}})",
+    "lang": "Language of the texts that ask for consent, such as the Terms of Service ({{languages}}); all other output is English",
     "licenseRegion": "Account region that issues a free license when the config names no server (e.g. us, eu)",
     "licenses": "Print the full THIRD_PARTY_LICENSES text bundled with release builds",
     "localPath": "Local directory path (default: current directory)",

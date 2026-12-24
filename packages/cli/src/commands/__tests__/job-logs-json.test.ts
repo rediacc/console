@@ -32,9 +32,7 @@ const { setOutputFormat } = await import('../../utils/errors.js');
 
 let written: string[];
 
-beforeEach(async () => {
-  const { initI18n } = await import('../../i18n/index.js');
-  await initI18n('en');
+beforeEach(() => {
   written = [];
   vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
     written.push(String(chunk));

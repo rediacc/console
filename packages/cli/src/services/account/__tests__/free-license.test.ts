@@ -530,8 +530,8 @@ describe('registration hint on a free licence', () => {
   });
 });
 
-describe('autoTaken locale text', () => {
-  it('names the Community numbers through placeholders in every locale', async () => {
+describe('autoTaken text', () => {
+  it('names the Community numbers through placeholders', async () => {
     const en = (await import('../../../i18n/locales/en/cli.json')).default as {
       errors: { freeLicense: Record<string, string> };
     };

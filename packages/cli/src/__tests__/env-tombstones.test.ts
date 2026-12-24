@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
  * later change cannot silently resurrect `server.json`, `RDC_UPDATE_CHANNEL`,
  * `loadServerConfig`, etc.
  *
- * LOCALE JSON IS SOURCE TOO (#816a7c93). The walk read `.ts` alone, so the CLI's own messages
+ * THE TEXT CATALOG IS SOURCE TOO (#816a7c93). The walk read `.ts` alone, so the CLI's own messages
  * told users to set the retired `REDIACC_SUBSCRIPTION_TOKEN` (`subscription.notLoggedIn`,
  * `tokenRequired`, `tokenWarning`) while the code reads `REDIACC_TOKEN`
  * (`services/account/subscription-auth.ts`). A message is where a user meets a variable's name,

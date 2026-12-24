@@ -4,12 +4,6 @@ import type { SealKdf } from '../../adapters/config-seal-key.js';
 import type { RemoteConfigAdapter } from '../../adapters/remote-config-adapter.js';
 import type { RdcConfig } from '../../types/index.js';
 import { hasRemoteConfig } from '../../types/index.js';
-import {
-  detectSystemLanguage,
-  getSupportedLanguages as getSupportedLanguagesList,
-  isLanguageSupported as isLanguageSupportedCheck,
-  normalizeLanguage,
-} from '../core/context-language.js';
 import { newPasswordRecord, rememberMasterPassword } from '../core/master-password.js';
 import { getEffectiveConfigName, rdcCommand, setConfigNameOverride } from './config-name.js';
 import type { ResourceState } from './resource-state.js';
@@ -490,27 +484,13 @@ export class ConfigServiceBase {
 
   // --- Language Settings ---
 
-  async getLanguage(): Promise<string> {
-    if (process.env.REDIACC_LANG) return normalizeLanguage(process.env.REDIACC_LANG);
-    // The local file, never a pull (see readLocalFile): the preAction hook calls this before every command.
-    const local = await this.readLocalFile();
-    if (local?.defaults?.language) return local.defaults.language;
-    return detectSystemLanguage();
-  }
-
-  async setLanguage(language: string): Promise<void> {
-    await this.updateSyncedSection((cfg) => ({
-      ...cfg,
-      defaults: { ...(cfg.defaults ?? {}), language: normalizeLanguage(language) },
-    }));
-  }
-
-  isLanguageSupported(lang: string): boolean {
-    return isLanguageSupportedCheck(lang);
-  }
-
-  getSupportedLanguages(): string[] {
-    return getSupportedLanguagesList();
+  /**
+   * The saved language as it was typed, undefined when none is saved. It chooses only the language of the consent texts,
+   * and chooseConsentLanguage (../core/context-language.ts) holds the order it is asked in.
+   * The local file, never a pull (see readLocalFile): the preAction hook calls this before every command.
+   */
+  async getLanguage(): Promise<string | undefined> {
+    return (await this.readLocalFile())?.defaults?.language;
   }
 
   async applyDefaults<T extends object>(

@@ -232,7 +232,7 @@ export const CliContractSchema = z.object({
   errorCodes: z.array(ContractErrorCodeSchema),
 });
 
-/** A flattened i18n bundle: key -> translated string. */
+/** The texts of ./data/i18n/en.json: key -> English string. */
 export const ContractStringsSchema = z.record(z.string(), z.string());
 
 /** Parse and validate an unknown value as a CliContract. Throws on failure. */

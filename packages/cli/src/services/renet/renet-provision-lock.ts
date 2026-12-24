@@ -28,8 +28,8 @@ const LOCAL_LOCK_POLL_MS = 250;
  * Two minutes is sized for a genuine cold provision (a binary upload plus remote
  * install), not for impatience: a shorter budget would start failing runs that
  * were about to succeed. An env override exists for unusual links; there is no
- * CLI flag, because a knob almost nobody turns is not worth 13 locales and a
- * contract regeneration.
+ * CLI flag, because a knob almost nobody turns is not worth a line in
+ * every help page and a contract regeneration.
  */
 function localLockTimeoutMs(): number {
   const raw = Number(process.env.REDIACC_PROVISION_LOCK_TIMEOUT_MS);

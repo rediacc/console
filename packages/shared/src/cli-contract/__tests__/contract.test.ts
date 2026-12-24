@@ -6,13 +6,12 @@
  * consumers (web console, proxy client, executor) rely on, and that its derived
  * fields are self-consistent.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT, CLI_CONTRACT_VERSION } from '../data/contract.generated.js';
 import { RESOURCE_DISCOVERY } from '../discovery.js';
 import { EXECUTOR_SERVED } from '../executor-served.js';
-import { CONTRACT_LANGUAGES, translate } from '../i18n.js';
 import {
   commandsByDomain,
   commandsForContext,
@@ -104,17 +103,15 @@ describe('CLI contract', () => {
     expect(CLI_CONTRACT.version).toBe(CLI_CONTRACT_VERSION);
   });
 
-  it('ships a bundle for every declared language', () => {
-    expect([...CLI_CONTRACT.languages].sort((a, b) => Number(a > b) - Number(a < b))).toEqual(
-      [...CONTRACT_LANGUAGES].sort((a, b) => Number(a > b) - Number(a < b))
-    );
+  it('is English only: one declared language and one text file', () => {
+    expect(CLI_CONTRACT.languages).toEqual(['en']);
+    expect(readdirSync(fileURLToPath(new URL('../data/i18n/', import.meta.url)))).toEqual([
+      'en.json',
+    ]);
 
-    for (const lang of CLI_CONTRACT.languages) {
-      const path = fileURLToPath(new URL(`../data/i18n/${lang}.json`, import.meta.url));
-      const bundle = JSON.parse(readFileSync(path, 'utf-8'));
-      expect(ContractStringsSchema.safeParse(bundle).success, `${lang} bundle`).toBe(true);
-      expect(Object.keys(bundle).length).toBeGreaterThan(0);
-    }
+    const en = readJson('../data/i18n/en.json') as Record<string, string>;
+    expect(ContractStringsSchema.safeParse(en).success).toBe(true);
+    expect(Object.keys(en).length).toBeGreaterThan(1000);
   });
 
   it('every descriptionKey resolves in the English bundle', () => {
@@ -122,12 +119,6 @@ describe('CLI contract', () => {
     const en: Record<string, string> = JSON.parse(readFileSync(path, 'utf-8'));
 
     expect(missingDescriptionKeys(en)).toEqual([]);
-  });
-
-  it('falls back to the English label when a key is missing or null', () => {
-    expect(translate({}, null, 'Deploy a repository')).toBe('Deploy a repository');
-    expect(translate({}, 'commands.absent', 'Deploy a repository')).toBe('Deploy a repository');
-    expect(translate({ 'commands.x': 'Dagit' }, 'commands.x', 'Deploy')).toBe('Dagit');
   });
 
   it('proxyCapable implies a non-interactive command, and an off-machine one only through EXECUTOR_SERVED', () => {

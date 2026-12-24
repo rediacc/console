@@ -17,17 +17,13 @@ function knownLanguage(value: string | undefined): ConsentLanguage | undefined {
   return Object.hasOwn(CLI_CONSENT_TEXTS, base) ? (base as ConsentLanguage) : undefined;
 }
 
-export function normalizeLanguage(lang: string): ConsentLanguage {
+function normalizeLanguage(lang: string): ConsentLanguage {
   return knownLanguage(lang) ?? ENGLISH;
 }
 
 /** The system language in the order POSIX reads it; an empty variable counts as unset. */
 export function detectSystemLanguage(env: NodeJS.ProcessEnv = process.env): ConsentLanguage {
   return normalizeLanguage([env.LC_ALL, env.LC_MESSAGES, env.LANG].find(Boolean) ?? '');
-}
-
-export function isLanguageSupported(lang: string): boolean {
-  return knownLanguage(lang) !== undefined;
 }
 
 export function getSupportedLanguages(): string[] {

@@ -78,7 +78,7 @@ const registeredIn = instrumentRegistration(SRC);
 
 const { cli } = await import('../src/cli.js');
 const { getCommandPlane } = await import('../src/config/command-planes.js');
-const { createDescriptionResolver, loadLocale, walkContractCommands } = await import(
+const { createDescriptionResolver, loadEnglish, walkContractCommands } = await import(
   './lib/command-tree-lib.js'
 );
 
@@ -174,7 +174,7 @@ const reachability = (entry: string): Reach => reachOf(path.relative(SRC, entry)
 
 const report = process.argv.includes('--report');
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 const commands = walkContractCommands(cli, resolver);
 
 const byDomain = new Map<string, string[]>();

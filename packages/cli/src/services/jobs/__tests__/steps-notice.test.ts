@@ -25,11 +25,9 @@ const PENDING = `steps pending: rdc job wait ${JOB_ID} (drop them: rdc job dismi
 let base: string;
 let store: TicketStore;
 
-beforeEach(async () => {
+beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'rdc-steps-notice-'));
   store = new TicketStore('rediacc', base);
-  const { initI18n } = await import('../../../i18n/index.js');
-  await initI18n('en');
 });
 afterEach(() => {
   rmSync(base, { recursive: true, force: true });

@@ -3,7 +3,7 @@
  * it names and the weight objects the manifest lists. The layout mirrors the detector `models/` channel on the
  * public data bucket, under `ai/`: `channels/<channel>.json` (+ `.sig`), `manifests/<seq>.json` (+ `.sig`) and
  * `objects/<sha256>`. Signatures are detached, base64 over the exact file bytes. Every refusal is a
- * `CatalogError` with a stable code; the callers map codes to translated text.
+ * `CatalogError` with a stable code; the callers map codes to catalog text.
  */
 
 import { createHash, createPublicKey, type KeyObject, verify } from 'node:crypto';

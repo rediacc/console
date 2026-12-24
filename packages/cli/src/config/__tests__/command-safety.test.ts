@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDescriptionResolver,
-  loadLocale,
+  loadEnglish,
   walkContractCommands,
 } from '../../../scripts/lib/command-tree-lib.js';
 import { cli } from '../../cli.js';
@@ -28,7 +28,7 @@ interface Cmd {
   longs: string[];
 }
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 const COMMANDS: Cmd[] = walkContractCommands(cli, resolver).map((c) => ({
   pathKey: c.pathKey,
   longs: c.options.flatMap((o) => (/--([a-z0-9-]+)/.exec(o.flags)?.[1] ?? []) as string[]),

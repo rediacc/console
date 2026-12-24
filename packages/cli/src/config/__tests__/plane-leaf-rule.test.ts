@@ -34,12 +34,12 @@ const registeredIn = instrumentRegistration(SRC);
 
 const { cli } = await import('../../cli.js');
 const { getCommandPlane } = await import('../command-planes.js');
-const { createDescriptionResolver, loadLocale, walkContractCommands } = await import(
+const { createDescriptionResolver, loadEnglish, walkContractCommands } = await import(
   '../../../scripts/lib/command-tree-lib.js'
 );
 
 const reachOf = createReachability(SRC);
-const commands = walkContractCommands(cli, createDescriptionResolver(loadLocale('en')));
+const commands = walkContractCommands(cli, createDescriptionResolver(loadEnglish()));
 const modules = leafModules(cli, registeredIn);
 
 const realClaims: LeafPlaneClaim[] = commands.map((cmd) => ({

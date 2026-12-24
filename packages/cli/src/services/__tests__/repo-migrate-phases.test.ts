@@ -34,9 +34,7 @@ function printed(): string[] {
   return info.mock.calls.map((c: unknown[]) => String(c[0]));
 }
 
-beforeEach(async () => {
-  const { initI18n } = await import('../../i18n/index.js');
-  await initI18n('en');
+beforeEach(() => {
   info = vi.spyOn(outputService, 'info').mockImplementation(() => {});
 });
 afterEach(() => {
