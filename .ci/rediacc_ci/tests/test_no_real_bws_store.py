@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
+
 import pytest
 
 from rediacc_ci.core import bws_env
@@ -68,3 +71,9 @@ def test_a_token_file_under_tmp_path_is_read(tmp_path) -> None:
 @pytest.mark.real_bws_store
 def test_the_marker_stands_the_guard_down() -> None:
     assert bws_env.listing.__module__ == bws_env.__name__
+    # The marker opens Bitwarden; OpenBao stays a closed port, for a child process too.
+    said = "import os; print(os.environ['BAO_ADDR'])"
+    child = subprocess.run(
+        [sys.executable, "-c", said], capture_output=True, text=True, check=False
+    )
+    assert child.stdout.strip() == "http://127.0.0.1:9", child.stderr
