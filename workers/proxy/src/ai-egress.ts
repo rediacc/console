@@ -14,7 +14,7 @@
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
- * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A refusal about our own key, payment or spend limit is answered as 503 `ai-unavailable`, never in the provider's words (`isOurAccount`).
+ * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A refusal about our own key, payment or spend limit is answered as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`ownRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
  *
  * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the ledger counts it, and ends a conversation after a few such calls.
  */
@@ -33,7 +33,13 @@ import {
   streamFacts,
   withFacts,
 } from './ai-egress-answer';
-import { gatewayHeaders, gatewayUrl, isOurAccount, soldMessagesCall } from './ai-egress-upstream';
+import {
+  gatewayHeaders,
+  gatewayUrl,
+  ownRefusal,
+  passedHeaders,
+  soldMessagesCall,
+} from './ai-egress-upstream';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
@@ -287,7 +293,7 @@ function meterBody(
   return new Response(body, {
     status: response.status,
     statusText: response.statusText,
-    headers: response.headers,
+    headers: passedHeaders(response.headers),
   });
 }
 
@@ -422,11 +428,21 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
   }
 }
 
-/** The answer to a refused call: the upstream's own, or ours when it is about our account with it. */
+/** The answer to a refused call: the upstream's own, or ours when its words are about our account with it. */
 async function refusedAnswer(upstream: Response, method: string, url: URL): Promise<Response> {
-  if (!(await isOurAccount(upstream))) return upstream;
-  console.error(`proxy: ai egress: our account was refused upstream with ${upstream.status}`);
-  return refuseAi('ai-unavailable', 503, method, url);
+  const code = await ownRefusal(upstream);
+  const { status } = upstream;
+  if (code === undefined) {
+    return new Response(upstream.body, { status, headers: passedHeaders(upstream.headers) });
+  }
+  if (code === 'ai-unavailable') {
+    console.error(`proxy: ai egress: our account was refused upstream with ${status}`);
+    return refuseAi(code, 503, method, url);
+  }
+  const answer = refuseAi(code, status, method, url);
+  const wait = upstream.headers.get('retry-after');
+  if (wait !== null) answer.headers.set('retry-after', wait);
+  return answer;
 }
 
 /** Commit once; a failure is logged, and the ledger's alarm commits the reservation in full after its TTL. */

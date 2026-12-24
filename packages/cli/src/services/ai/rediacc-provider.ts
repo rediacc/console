@@ -26,7 +26,7 @@ import {
 } from '@rediacc/shared/ai';
 import { anthropicModelId } from '@rediacc/shared/ai-credits';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
-import type { LanguageModel } from 'ai';
+import { APICallError, type LanguageModel } from 'ai';
 
 type FetchFunction = typeof globalThis.fetch;
 
@@ -61,13 +61,20 @@ export class RediaccRefusalError extends Error {
   }
 }
 
+/** The refusal behind a failed call: one thrown here, or the one in the answer the SDK failed on. */
+function refusalBehind(error: unknown): CreditRefusalCode | undefined {
+  if (error instanceof RediaccRefusalError) return error.refusal;
+  return APICallError.isInstance(error) ? refusalCodeIn(error.responseBody) : undefined;
+}
+
 /** The `error` event of a refusal, or undefined when `error` is not one. */
 export function rediaccErrorEvent(error: unknown): AiEvent | undefined {
-  if (!(error instanceof RediaccRefusalError)) return undefined;
+  const refusal = refusalBehind(error);
+  if (refusal === undefined) return undefined;
   return {
     type: 'error',
-    message: error.message,
-    code: `${AI_CREDITS_ERROR_PREFIX}${error.refusal}`,
+    message: CREDIT_REFUSAL_MESSAGES[refusal],
+    code: `${AI_CREDITS_ERROR_PREFIX}${refusal}`,
   };
 }
 
@@ -77,19 +84,27 @@ function requestUrl(input: Parameters<FetchFunction>[0]): string {
   throw new TypeError('the Rediacc AI fetch takes a URL and an init, not a Request');
 }
 
-/** The refusal an answer carries, or undefined for a success or a gateway error. */
-async function refusalOf(response: Response): Promise<RediaccRefusalError | undefined> {
-  if (response.ok) return undefined;
+/** The refusal code an answer's body carries, or undefined. */
+function refusalCodeIn(text: string | undefined): CreditRefusalCode | undefined {
   try {
-    const body: unknown = await response.clone().json();
-    const shaped = body as { code?: unknown; error?: { code?: unknown } } | null;
+    const shaped = JSON.parse(text ?? '') as { code?: unknown; error?: { code?: unknown } } | null;
     // The documented shape carries the code twice; a body with only a top-level code is the gateway's.
-    if (shaped?.error?.code !== shaped?.code) return undefined;
-    const code = asCreditRefusalCode(shaped?.code);
-    return code === undefined ? undefined : new RediaccRefusalError(code, response.status);
+    return shaped?.error?.code === shaped?.code ? asCreditRefusalCode(shaped?.code) : undefined;
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The refusal to throw for an answer, or undefined for a success, a gateway error and `ai-busy`. That one
+ * passes with time, so the SDK gets the 429 itself and a call that may retry does, after its `retry-after`.
+ */
+async function refusalOf(response: Response): Promise<RediaccRefusalError | undefined> {
+  if (response.ok) return undefined;
+  const code = refusalCodeIn(await response.clone().text());
+  return code === undefined || code === 'ai-busy'
+    ? undefined
+    : new RediaccRefusalError(code, response.status);
 }
 
 /** The fetch of the tier: intercept host only, no auth, the identifier headers, no redirects, refusals thrown. */

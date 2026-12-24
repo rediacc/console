@@ -272,7 +272,6 @@ describe('a Messages call that fails', () => {
 
   it.each([
     ['a request the provider cannot read', 400, 'invalid_request_error'],
-    ['a rate limit', 429, 'rate_limit_error'],
     ['a provider failure', 500, 'api_error'],
     ['a gateway timeout before the first part', 504, 'timeout_error'],
     ['an overloaded provider', 529, 'overloaded_error'],
@@ -280,6 +279,58 @@ describe('a Messages call that fails', () => {
     const answer = await refusedWith(anthropicError(status, type, 'as sent'));
     expect(answer.status).toBe(status);
     expect(answer.text).toContain('as sent');
+  });
+
+  it('answers our rate limit in our words, with the status and the wait the provider named', async () => {
+    const limited = (headers: Record<string, string>) => () =>
+      Response.json(
+        {
+          type: 'error',
+          error: { type: 'rate_limit_error', message: 'Your organization SECRET-WORDS' },
+        },
+        { status: 429, headers: { 'anthropic-organization-id': 'SECRET-WORDS', ...headers } }
+      );
+    for (const [headers, wait] of [
+      [{ 'retry-after': '17' }, '17'],
+      [{}, null],
+    ] as const) {
+      const { egress, calls, settle } = setup({ upstream: limited(headers) });
+      const response = await egress.fetch(messages());
+      expect(response.status).toBe(429);
+      expect(response.headers.get('retry-after')).toBe(wait);
+      expect(await response.clone().text()).not.toContain('SECRET-WORDS');
+      expect(await codeOf(response)).toBe('ai-busy');
+      await settle();
+      expect(calls.releases).toHaveLength(1);
+      expect(calls.commits).toHaveLength(0);
+    }
+  });
+
+  it.each([
+    [400, 'In order to access this model, your organization or workspace must have data retention'],
+    [404, 'The model is not enabled for this organization'],
+    [529, 'Overloaded for org-a1b2c3d4'],
+  ])('hides an error %i that names our organization', async (status, message) => {
+    const answer = await refusedWith(anthropicError(status, 'any_error', message));
+    expect(answer.status).toBe(503);
+    expect(answer.text).not.toContain(message);
+  });
+
+  it('keeps our organization and its limits out of the headers, on an answer and on an error', async () => {
+    const headers = {
+      'anthropic-organization-id': 'org',
+      'anthropic-ratelimit-requests-limit': '50',
+      'request-id': 'req_1',
+    };
+    for (const status of [200, 500]) {
+      const { egress } = setup({ upstream: () => Response.json({}, { status, headers }) });
+      const response = await egress.fetch(messages());
+      expect(response.status).toBe(status);
+      expect([...response.headers.keys()].sort((a, b) => a.localeCompare(b))).toEqual([
+        'content-type',
+        'request-id',
+      ]);
+    }
   });
 
   /** A stream that sends the prompt's usage and one block, and then does what `then` says. */

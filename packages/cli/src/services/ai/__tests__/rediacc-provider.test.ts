@@ -1,6 +1,6 @@
 import { buildRediaccProfile, CREDIT_REFUSAL_MESSAGES } from '@rediacc/shared/ai';
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
-import { jsonSchema, streamText, tool } from 'ai';
+import { generateText, jsonSchema, streamText, tool } from 'ai';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import { runAiTurn } from '../loop.js';
@@ -44,6 +44,14 @@ function sseAnswer(): Response {
   ];
   const text = `${frames.map((f) => `data: ${JSON.stringify(f)}\n\n`).join('')}data: [DONE]\n\n`;
   return new Response(text, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+}
+
+/** An answer that is not streamed. */
+function sseless(): Response {
+  return Response.json({
+    choices: [{ index: 0, message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }],
+    usage: { prompt_tokens: 3, completion_tokens: 1, total_tokens: 4 },
+  });
 }
 
 describe('rediacc tier model', () => {
@@ -93,7 +101,7 @@ describe('rediacc tier model', () => {
   });
 
   it('turns every known refusal code into a named error event', async () => {
-    for (const code of Object.keys(CREDIT_REFUSAL_MESSAGES)) {
+    for (const code of Object.keys(CREDIT_REFUSAL_MESSAGES).filter((c) => c !== 'ai-busy')) {
       const { fetch } = recordingFetch(() =>
         Response.json({ error: { code, message: code }, code }, { status: 402 })
       );
@@ -228,5 +236,61 @@ describe('the premium tier on the Messages format', () => {
     }
     // The signed thinking block goes back unchanged beside the tool call.
     expect(JSON.stringify(seen[1]?.body.messages)).toContain('"signature":"sig-1"');
+  });
+});
+
+describe('a rate limit of ours', () => {
+  const busy = () =>
+    Response.json(
+      { error: { code: 'ai-busy', message: 'ai-busy' }, code: 'ai-busy' },
+      { status: 429, headers: { 'retry-after': '0' } }
+    );
+  const EVENT = {
+    type: 'error',
+    message: 'Rediacc AI is busy at the moment. Try again in a minute.',
+    code: 'AI_CREDITS_ai-busy',
+  };
+
+  it.each(['standard', 'premium'] as const)('is shown in our words on %s', async (tier) => {
+    const { fetch, seen } = recordingFetch(busy);
+    const model = createProviderModel(buildRediaccProfile(tier), {
+      fetch,
+      rediacc: IDS,
+      secretNet: createRedactor(),
+    });
+    const events: unknown[] = [];
+    await runAiTurn({
+      model,
+      tools: {},
+      messages: [{ role: 'user', content: 'hi' }],
+      emit: (event) => events.push(event),
+      issueApproval: () => 'tok',
+    });
+    expect(events).toContainEqual(EVENT);
+    // A chat turn does not repeat a call by itself; the person does.
+    expect(seen).toHaveLength(1);
+  });
+
+  it('is repeated by a call that may retry, and a refusal is not', async () => {
+    const generate = (first: () => Response) => {
+      const answers = [first(), sseless()];
+      const { fetch, seen } = recordingFetch(() => answers.shift() ?? sseless());
+      const model = createProviderModel(buildRediaccProfile('standard'), {
+        fetch,
+        rediacc: IDS,
+        secretNet: createRedactor(),
+      });
+      return { seen, result: generateText({ model, prompt: 'hi' }) };
+    };
+    const again = generate(busy);
+    expect((await again.result).text).toBe('ok');
+    expect(again.seen).toHaveLength(2);
+
+    const code = 'INSUFFICIENT_CREDITS';
+    const final = generate(() =>
+      Response.json({ error: { code, message: code }, code }, { status: 402 })
+    );
+    await expect(final.result).rejects.toBeInstanceOf(RediaccRefusalError);
+    expect(final.seen).toHaveLength(1);
   });
 });

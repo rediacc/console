@@ -151,16 +151,10 @@ function gatewayCode(body: Record<string, unknown>): unknown {
   return body.internalCode ?? (isRecord(first) ? first.code : undefined);
 }
 
-/**
- * Whether a refused call failed on our account with the gateway or the provider, which the customer can
- * neither see nor change: the key, the payment, a spend limit. The credentials of a call are always ours, so
- * every 401, 402 and 403 is.
- */
-export async function isOurAccount(upstream: Response): Promise<boolean> {
-  if ([401, 402, 403].includes(upstream.status)) return true;
-  if (![400, 429].includes(upstream.status)) return false;
+/** Whether an error body is about our key, payment or spend limit. */
+function aboutOurAccount(text: string): boolean {
   try {
-    const body: unknown = await upstream.clone().json();
+    const body: unknown = JSON.parse(text);
     if (!isRecord(body)) return false;
     const message = isRecord(body.error) ? body.error.message : undefined;
     return (
@@ -170,4 +164,39 @@ export async function isOurAccount(upstream: Response): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Words of an error about the organization or workspace a key belongs to, which are ours. */
+const NAMES_OUR_ORG =
+  /\b(?:your|this|the) (?:organi[sz]ation|workspace)\b|\borg(?:: |[-_][a-z0-9]{6})/i;
+
+/**
+ * The code a refused call is answered with instead of the upstream's own words, or undefined to pass those
+ * on. The credentials of a call are always ours, so every 401, 402 and 403 is about our account with the
+ * gateway or the provider, which the customer can neither see nor change; so is an error that names our
+ * key, payment, spend limit or organization. Any other 429 is our rate limit, which passes with time.
+ */
+export async function ownRefusal(
+  upstream: Response
+): Promise<'ai-unavailable' | 'ai-busy' | undefined> {
+  if ([401, 402, 403].includes(upstream.status)) return 'ai-unavailable';
+  const text = await upstream
+    .clone()
+    .text()
+    .catch(() => '');
+  if (aboutOurAccount(text)) return 'ai-unavailable';
+  if (upstream.status === 429) return 'ai-busy';
+  return NAMES_OUR_ORG.test(text) ? 'ai-unavailable' : undefined;
+}
+
+/** The upstream headers an answer keeps. The others include our organization's id and limits (`anthropic-organization-id`, `anthropic-ratelimit-*`: https://platform.claude.com/docs/en/api/overview, read 2026-12-24). */
+const PASSED_HEADERS = ['content-type', 'request-id', 'retry-after'] as const;
+
+export function passedHeaders(from: Headers): Headers {
+  const out = new Headers();
+  for (const name of PASSED_HEADERS) {
+    const value = from.get(name);
+    if (value !== null) out.set(name, value);
+  }
+  return out;
 }
