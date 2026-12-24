@@ -2161,6 +2161,35 @@ def test_assist_stage_in_empties_the_prefix_then_uploads_a_checked_renet_set(
     assert aws.calls == []
 
 
+def test_the_go_licence_report_is_written_before_any_cli_build_reads_it() -> None:
+    """The assist's builds have no renet source and the containers no Go, so a report written late or left out of the staging is a refused notice."""
+    order = ids(EDGE)
+    at = order.index("renet-go-licenses")
+    # The key gate takes `private/bin/renet-*`, which matches the report too.
+    assert order.index("renet-key-gate") < at < order.index("assist-stage-in")
+    seas = [i for i, step_id in enumerate(order) if step_id.startswith("sea-")]
+    assert len(seas) == 4
+    assert at < min(seas)
+    row = next(s for s in EDGE if s.id == "renet-go-licenses")
+    assert row.argv[-2:] == ("go-licenses", "./private/bin/renet-go-licenses.csv")
+
+
+def test_no_musl_build_runs_after_the_linux_build_it_would_remove() -> None:
+    """The musl build writes `dist/cli/rdc-linux-<arch>` in the shared folder and renames it, so a normal Linux binary built before it is overwritten and gone, and the Linux packages have nothing to pack."""
+    order = ids(EDGE)
+    for arch in ("x64", "arm64"):
+        assert order.index("sea-musl-" + arch) < order.index("sea-linux-" + arch)
+    assert order.index("sea-linux-x64") < order.index("cli-manifest")
+
+
+def test_the_assist_stages_every_file_of_the_ci_renet_artifact() -> None:
+    text = (ROOT / ".github" / "workflows" / "ci-build-renet.yml").read_text(encoding="utf-8")
+    build = text.split("name: renet-binaries-${{ github.sha }}", 1)[1].split("retention-days", 1)[0]
+    listed = re.findall(r"private/bin/(\S+)", build)
+    assert len(listed) > 5
+    assert set(listed) == set(local.ASSIST_BIN_GLOBS)
+
+
 def test_assist_failed_run_names_only_a_red_dispatch_of_this_sha_since_the_dispatch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

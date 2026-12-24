@@ -114,6 +114,7 @@ ASSIST_BIN_GLOBS = (
     "csiprovisioner-linux-*",
     "csisnapshotter-linux-*",
     "snapshotcontroller-linux-*",
+    "renet-go-licenses.csv",
     "checksums.sha256",
 )
 # The renet binaries the four SEAs embed; each must be in checksums.sha256 and match it before anything is staged.
@@ -296,6 +297,17 @@ def _table() -> tuple[Step, ...]:
             ),
             profiles=("release-local",),
         ),
+        # The Mac and Windows builds of the assist and the musl and arm64 containers have no Go or no renet source, so the Go section of their licence notice is written here once; without it a release build refuses the notice. It follows the key gate, whose `private/bin/renet-*` would read the report as a binary.
+        Step(
+            "renet-go-licenses",
+            "builds",
+            (
+                *PY,
+                "rediacc_ci.infra.build_renet",
+                "go-licenses",
+                "./private/bin/renet-go-licenses.csv",
+            ),
+        ),
         # The assist starts as soon as the keyed renet set exists (ops-local-release-assist.yml THE R2 CONTRACT): stage it, then dispatch.
         Step(
             "assist-stage-in",
@@ -330,6 +342,19 @@ def _table() -> tuple[Step, ...]:
             env=(("VERSION", "{version}"),),
         ),
         Step("www-json", "builds", (*PY, "rediacc_ci.build.build_www")),
+        # Both musl builds run before the normal Linux ones: each writes `dist/cli/rdc-linux-<arch>` and renames it, which removes a binary of that name built earlier.
+        Step(
+            "sea-musl-x64",
+            "builds",
+            (*PY, "rediacc_ci.build.build_cli_musl", "--arch", "x64", "--output", "dist/cli"),
+            env=sea_env,
+        ),
+        Step(
+            "sea-musl-arm64",
+            "builds",
+            (*PY, "rediacc_ci.build.build_cli_musl", "--arch", "arm64", "--output", "dist/cli"),
+            env=sea_env,
+        ),
         Step(
             "sea-linux-x64",
             "builds",
@@ -343,18 +368,6 @@ def _table() -> tuple[Step, ...]:
                 "--output",
                 "dist/cli",
             ),
-            env=sea_env,
-        ),
-        Step(
-            "sea-musl-x64",
-            "builds",
-            (*PY, "rediacc_ci.build.build_cli_musl", "--arch", "x64", "--output", "dist/cli"),
-            env=sea_env,
-        ),
-        Step(
-            "sea-musl-arm64",
-            "builds",
-            (*PY, "rediacc_ci.build.build_cli_musl", "--arch", "arm64", "--output", "dist/cli"),
             env=sea_env,
         ),
         Step(
