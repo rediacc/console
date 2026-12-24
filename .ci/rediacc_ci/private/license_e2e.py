@@ -79,13 +79,24 @@ RESTORE_SESSION_URL = "http://127.0.0.1:1/licenses/renew"
 PARENT_DS_ID = "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa"
 FORK_DS_ID = "bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb"
 
-# The attribution line renet logs ONLY after a license validates. Its presence is the positive proof that the real validator ran and succeeded; a build that cannot validate never emits it.
-ATTRIBUTION = "Licensed to: license-e2e@rediacc.invalid"
+# The fixtures a create or up must accept, under GUID-shaped names, and the status `repository license-status` gives each. That verdict is the positive proof that this binary validated this very license: a build that cannot validate never gives it. A license names no holder since 2026-12-23, so there is no attribution line to read any more. An expired license is judged on its signature first, so its status proves the validator as `valid` does, while `up` still accepts it.
+ACCEPTED = {
+    "valid": ("1ce1ce2e-0000-0000-0000-0000000000d1", "valid"),
+    "delegated": ("1ce1ce2e-0000-0000-0000-0000000000d2", "valid"),
+    "expired": ("1ce1ce2e-0000-0000-0000-0000000000d3", "expired"),
+    "cert-expired": ("1ce1ce2e-0000-0000-0000-0000000000d4", "cert_expired"),
+    "machine-grace": ("1ce1ce2e-0000-0000-0000-0000000000d5", "valid"),
+}
 # Where an accepted create/up lands instead: the same failure an unlicensed build reaches.
 CREATE_TAIL = "--password-stdin is required"
 UP_TAIL = "no password or keyfile provided"
 
 _PAYLOAD_RE = re.compile(rb'\{"code".*\}')
+
+
+def repo_of(fixture: str) -> str:
+    """The repo name a fixture's license is installed under."""
+    return ACCEPTED[fixture][0] if fixture in ACCEPTED else "%s-%s" % (REPO_PREFIX, fixture)
 
 
 class _AbortError(Exception):
@@ -227,6 +238,7 @@ class Battery:
                     self.repo_license_root + "/" + FP_GUID,
                     self.repo_license_root + "/" + RESTORE_GUID,
                     self.repo_license_root + "/" + RESTORE_HOLDER_GUID,
+                    *(self.repo_license_root + "/" + repo for repo, _ in ACCEPTED.values()),
                 ]
             )
             _exec(
@@ -397,8 +409,8 @@ class Battery:
             ("machine-grace", ("-machine", "not-this-machine", "-issued-at", "-24h")),
         ]
         for name, flags in fixtures:
-            self.mint("%s-%s" % (REPO_PREFIX, name), *flags)
-            self.install_license("%s-%s" % (REPO_PREFIX, name))
+            self.mint(repo_of(name), *flags)
+            self.install_license(repo_of(name))
 
     # ------------------------------------------------------------------ assertions
 
@@ -442,9 +454,11 @@ class Battery:
             return
         self.record_pass(scenario, "exit 10, reason=%s" % reason)
 
-    def assert_accepted(self, scenario: str, tail: str, *cmd: str) -> None:
-        """Acceptance is three facts, not one: the gate did not fire, the validator positively reported success, and the command then failed at the SAME later point an unlicensed build reaches."""
-        stderr = self.run_renet(*cmd)
+    def assert_accepted(self, scenario: str, tail: str, fixture: str, *cmd: str) -> None:
+        """Acceptance is three facts, not one: the gate did not fire, the same binary gives the installed license the status it must have, and the command failed at the SAME later point an unlicensed build reaches. The status is read first, since a create that fails later takes the license back (repository_create.go `rollbackCreateLicense`). `cmd` takes the fixture's repo name last."""
+        repo, want = ACCEPTED[fixture]
+        seen = self.license_status(cmd[0], "%s/ds-accept-%s" % (self.work, fixture))
+        stderr = self.run_renet(*cmd, repo)
         if self.renet_code == 10:
             self.record_fail(
                 scenario,
@@ -456,11 +470,11 @@ class Battery:
                 scenario, "LICENSE_REQUIRED surfaced despite exit %d" % self.renet_code
             )
             return
-        if ATTRIBUTION.encode() not in stderr:
+        if seen != want:
             self.record_fail(
                 scenario,
-                "validator never reported acceptance ('%s' absent) %s the license was not "
-                "actually validated" % (ATTRIBUTION, EM_DASH),
+                "the validator gives this license the status '%s', not '%s' %s the license was "
+                "not actually validated" % (seen, want, EM_DASH),
             )
             return
         if tail.encode() not in stderr:
@@ -596,19 +610,19 @@ class Battery:
         # S1: nothing installed at all.
         self.assert_rejected("S1", "missing", *create, REPO_PREFIX + "-absent")
         # S2: a license signed directly by the baked master key.
-        self.assert_accepted("S2", CREATE_TAIL, *create, REPO_PREFIX + "-valid")
+        self.assert_accepted("S2", CREATE_TAIL, "valid", *create)
         # S3: signed by a delegated key, authorized by a master-signed cert; the file is named after the DELEGATED key, not the baked one.
-        self.assert_accepted("S3", CREATE_TAIL, *create, REPO_PREFIX + "-delegated")
+        self.assert_accepted("S3", CREATE_TAIL, "delegated", *create)
         # S4: a stranger's signature under the master key's name.
         self.assert_rejected("S4", "invalid_signature", *create, REPO_PREFIX + "-forged")
         # S4b: a delegation cert signed by someone who is not the master.
         self.assert_rejected("S4b", "cert_invalid", *create, REPO_PREFIX + "-rogue-cert")
         # S5: the tier split. An expired license cannot create, but must not stop a user operating data they already have.
-        self.assert_rejected("S5a", "expired", *create, REPO_PREFIX + "-expired")
-        self.assert_accepted("S5b", UP_TAIL, *up, REPO_PREFIX + "-expired")
+        self.assert_rejected("S5a", "expired", *create, repo_of("expired"))
+        self.assert_accepted("S5b", UP_TAIL, "expired", *up)
         # S5c/S5d: the same split for the delegation cert's validity window.
-        self.assert_rejected("S5c", "cert_expired", *create, REPO_PREFIX + "-cert-expired")
-        self.assert_accepted("S5d", UP_TAIL, *up, REPO_PREFIX + "-cert-expired")
+        self.assert_rejected("S5c", "cert_expired", *create, repo_of("cert-expired"))
+        self.assert_accepted("S5d", UP_TAIL, "cert-expired", *up)
 
         # S6: sequence regression with the chain state on real disk. Asserted on the status field, because the full tier only wraps missing/expired into a LICENSE_REQUIRED error; every tamper reason reaches the caller as a plain exit 1.
         chain = ("-chain-hash", "-subscription", REPO_PREFIX + "-chain")
@@ -727,7 +741,7 @@ class Battery:
         # S7: a license minted for a different machine, past the 40-day grace.
         self.assert_rejected("S7", "machine_mismatch", *create, REPO_PREFIX + "-wrong-machine")
         # S7b: the same mismatch inside the grace window is deliberately tolerated, so a VM migration does not brick a repo.
-        self.assert_accepted("S7b", CREATE_TAIL, *create, REPO_PREFIX + "-machine-grace")
+        self.assert_accepted("S7b", CREATE_TAIL, "machine-grace", *create)
 
         # S11: RESTORE. backup_restore is tier none (a lapsed license must never lock a customer out of disaster recovery), but the verb needs a license of the requested LINEAGE as the credential for its storage session. The retention window is enforced by the account server when the session is minted, so it is outside a battery that talks to no server.
         restore = [
@@ -833,6 +847,10 @@ class Battery:
             "ds-seq-a/repositories/" + SEQ_GUID_A,
             "ds-seq-b/repositories/" + SEQ_GUID_B,
             "ds-fp/repositories/" + FP_GUID,
+            *(
+                "ds-accept-%s/repositories/%s" % (name, repo)
+                for name, (repo, _) in ACCEPTED.items()
+            ),
         ):
             os.makedirs("%s/%s" % (work, sub), exist_ok=True)
         # S8 uses two datastores that DO carry identities: a parent and its fork, holding the same repo guid.

@@ -57,7 +57,6 @@ import json, os, pathlib, sys
 CFG = json.load(open(CFG_PATH))
 SCRATCH = CFG["scratch"]
 LIC = SCRATCH + "/var/lib/rediacc/license"
-ATTR = "Licensed to: license-e2e@rediacc.invalid"
 TAIL = {"create": "--password-stdin is required", "up": "no password or keyfile provided"}
 
 
@@ -197,7 +196,7 @@ if ROLE == "renet":
         if why:
             sys.stderr.write(json.dumps({"code": "LICENSE_REQUIRED", "reason": why}, separators=(",", ":")) + "\n")
             sys.exit(10)
-        sys.stderr.write(ATTR + "\n" + TAIL[op] + "\n")
+        sys.stderr.write(TAIL[op] + "\n")
         sys.exit(1)
 
     if args[:2] == ["backup", "restore"]:
@@ -724,6 +723,7 @@ def _battery(
         "repos/license-e2e-expired",
         "repos/other-real-repo",
         "repos/" + port_module.CHAIN_GUID,
+        *("repos/" + repo for repo, _ in port_module.ACCEPTED.values()),
         "datastores/" + port_module.PARENT_DS_ID,
         "datastores/real-ds",
     ):
@@ -744,6 +744,8 @@ def test_cleanup_removes_only_its_own_fixtures_when_the_store_preexisted(tmp_pat
     assert (lic / "datastores" / "real-ds").is_dir()
     assert not (lic / "repos" / "license-e2e-valid").exists()
     assert not (lic / "repos" / port_module.CHAIN_GUID).exists()
+    for repo, _ in port_module.ACCEPTED.values():
+        assert not (lic / "repos" / repo).exists(), repo
     assert not (lic / "datastores" / port_module.PARENT_DS_ID).exists()
     assert (lic / "chain-state.json").read_text() == "original", "the chain state was not restored"
     assert not os.path.exists(battery.work), (
