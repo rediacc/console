@@ -781,7 +781,8 @@ def _checked_config(side: ConfigSide) -> ConfigSide:
 
 def _record(seams: Seams, side: ConfigSide) -> None:
     at = seams.now().strftime("%Y-%m-%dT%H:%MZ")
-    save_state(seams.state, copied_at=at, names=sorted(side.entries))
+    # An app without a key is known as well: the copy has nothing to keep for it, so it is not newer than the copy.
+    save_state(seams.state, copied_at=at, names=sorted([*side.entries, *side.bare]))
 
 
 def _copy(vault: Vault, seams: Seams, side: ConfigSide, check: bool) -> int:
@@ -795,9 +796,8 @@ def _copy(vault: Vault, seams: Seams, side: ConfigSide, check: bool) -> int:
     tags = sorted([*diff.missing, *diff.stale])
     if not tags:
         log.info("Bitwarden holds every key of the config (%d), all equal" % len(side.entries))
-        if check:
-            return 1 if side.bare else 0
-        _record(seams, side)
+        if not check:
+            _record(seams, side)
         return 0
     if check:
         log.warn("Bitwarden is behind the config; `./run.sh escrow` writes the difference")

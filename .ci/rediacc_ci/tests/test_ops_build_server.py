@@ -566,7 +566,13 @@ def _missing_before_the_image(text: str) -> list[str]:
             and (s.get("with") or {}).get("account") == "true"
             for s in before
         ),
-        "public key": "ACCOUNT_ED25519_PUBLIC_KEY" in env,
+        # The step maps the value from the job's environment, so an earlier step has to fetch it.
+        "public key": "ACCOUNT_ED25519_PUBLIC_KEY" in env
+        and any(
+            "ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY"
+            in str((s.get("with") or {}).get("secrets") or "")
+            for s in before
+        ),
         "GitHub token": "GITHUB_TOKEN" in env,
     }
     return [name for name, there in has.items() if not there]
@@ -579,11 +585,14 @@ def test_the_on_premise_job_brings_everything_the_image_build_stages() -> None:
 
 
 def test_a_renet_download_into_another_directory_does_not_count() -> None:
+    fetch = """      - uses: ./.github/actions/bws-secrets
+        with: {secrets: 'ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY'}
+"""
     text = """
 jobs:
   lane:
     steps:
-      - uses: actions/download-artifact@v8
+FETCH      - uses: actions/download-artifact@v8
         with: {name: renet, path: private/bin/}
       - run: python3 -m rediacc_ci.build.build_cli
       - uses: ./.github/actions/setup-workspace
@@ -591,4 +600,6 @@ jobs:
       - run: python3 -m rediacc_ci.ops.build_server onprem
         env: {ACCOUNT_ED25519_PUBLIC_KEY: k, GITHUB_TOKEN: t}
 """
-    assert _missing_before_the_image(text) == ["renet binaries"]
+    assert _missing_before_the_image(text.replace("FETCH", fetch)) == ["renet binaries"]
+    unfetched = _missing_before_the_image(text.replace("FETCH", ""))
+    assert unfetched == ["renet binaries", "public key"], "a key nobody fetched is an empty key"

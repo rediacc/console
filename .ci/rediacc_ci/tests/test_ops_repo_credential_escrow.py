@@ -473,11 +473,18 @@ def test_check_writes_nothing_and_asks_nothing(tmp_path, capsys):
     assert "new: 1 (mail:latest)" in shown(capsys, world)
 
 
-def test_check_fails_on_an_app_without_a_key(tmp_path, capsys):
+def test_an_app_without_a_key_is_named_and_counts_as_known(tmp_path, capsys):
     items = [own_item(fields=[key_field("mail:latest")])]
-    world = World(tmp_path, {"mail:latest": entry()}, items, bare=["wiki:latest"])
-    assert world.run("--check") == 1
+    twice = [PASSWORD, PASSWORD]
+    world = World(tmp_path, {"mail:latest": entry()}, items, bare=["wiki:latest"], typed=twice)
+    assert world.run("--check") == 0
     assert "without a key in the config: 1 (wiki:latest)" in shown(capsys, world)
+    assert world.run() == 0
+    world.names = ["mail:latest", "wiki:latest"]
+    assert world.run("status", "--names") == 0
+    world.names.append("git:latest")
+    assert world.run("status", "--names") == 1
+    assert "newer than that copy: 1 (git:latest)" in shown(capsys, world)
 
 
 def test_a_config_without_a_key_never_opens_the_vault(tmp_path, capsys):
