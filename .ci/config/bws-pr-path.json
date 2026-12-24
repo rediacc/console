@@ -198,7 +198,7 @@
     },
     "ANTHROPIC_API_KEY_BENCH": {
       "class": "release-only",
-      "reason": "BLOCKER: a paid AI provider key bound only by the bench-login-<region> profiles; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+      "reason": "BLOCKER: a paid AI provider key bound only by the bench-login-<region> and deploy-proxy-bench-eu profiles; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
     "ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN": {
       "class": "release-only",

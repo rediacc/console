@@ -662,7 +662,7 @@
     },
     "ANTHROPIC_API_KEY_BENCH": {
       "kind": "no-github-twin",
-      "reason": "The bench orgs' Anthropic API key (operator order 2026-11-29), read by agents through the optional binding of the three bench-login-<region> profiles in secret-supply.json, where rediacc_ci.ops.bench_ai_provider seeds it into the bench config's AI provider. No workflow fetches it and no GitHub secret of that name exists."
+      "reason": "The bench orgs' Anthropic API key (operator order 2026-11-29), read by agents through the optional binding of the three bench-login-<region> profiles in secret-supply.json, where rediacc_ci.ops.bench_ai_provider seeds it into the bench config's AI provider, and through deploy-proxy-bench-eu, where rediacc_ci.deploy.deploy_proxy uploads it to the bench proxy Worker. No workflow fetches it and no GitHub secret of that name exists."
     },
     "BENCH_WIPE_R2_ACCESS_KEY_ID": {
       "kind": "no-github-twin",
@@ -783,10 +783,6 @@
     "REPORT_ED25519_PUBLIC_KEY_BENCH": {
       "kind": "no-github-twin",
       "reason": "The bench report signing public key (FR12, bfd204bd70), read only through the deploy-bench-eu, deploy-bench-us and deploy-bench-asia profiles of secret-supply.json, which bind it to the generic REPORT_ED25519 name for the account Worker deploy. Bench is not a region, so no SUFFIX expansion builds it, no workflow requests it and no GitHub secret of that name exists."
-    },
-    "AI_GATEWAY_TOKEN": {
-      "kind": "no-github-twin",
-      "reason": "An AI provider gateway token, read only by the `deploy-proxy-bench-eu` consumer of secret-supply.json, a local bench deploy. No workflow requests it and no GitHub secret of that name exists."
     },
     "SELLER_BANK_NAME": {
       "kind": "no-github-twin",

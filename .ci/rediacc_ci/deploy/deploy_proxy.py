@@ -23,7 +23,9 @@ A DRY RUN (`--dry-run`) runs the config refusals and `wrangler deploy --dry-run 
 
 A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
 
-THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. With the name unbound the deploy uploads nothing and the Worker keeps the secret an earlier deploy put (Worker secrets outlive deploys); an executor whose Worker never received one refuses every session open with EXECUTOR_IDENTITY_MISSING, naming the bws entry. A company deploy uploads none: no key is pinned for a company target yet.
+THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. With the name unbound the deploy says so and the Worker keeps the secret an earlier deploy put (Worker secrets outlive deploys); an executor whose Worker never received one refuses every session open with EXECUTOR_IDENTITY_MISSING, naming the bws entry. A company deploy uploads none: no key is pinned for a company target yet.
+
+THE AI SECRETS travel in the same file, so no AI secret is put by hand: OpenBao and Bitwarden are the only stores, and each deploy that has a value bound overwrites the Worker's. `AI_GATEWAY_TOKEN` is the AI gateway's run token. `AI_ANTHROPIC_KEY` is our Anthropic key for Premium, read from `ANTHROPIC_API_KEY_BENCH` on bench and from `ANTHROPIC_API_KEY_PRODUCTION` on a shared target, never from the other's name (`ai_secret_names`). The production key does not exist yet; without it the Worker answers Premium calls with `ai-unavailable`. A company deploy uploads neither, and a preview deploys no proxy.
 
 A VARS OVERRIDE (`--var KEY=VALUE`, repeatable) is bench only, refused on any other target. KEY must already be a `[vars]` key of the config and may be given once, and the config as the overrides leave it must pass the same `config_refusals` the toml does, so an override can change an executor knob (`EXECUTOR_CAP=2`) but never a host or anything else the gate pins (`ACCOUNT_URL`). It reaches wrangler as `wrangler deploy --var KEY:VALUE` (wrangler's own spelling, split at the first colon), so the toml is never rewritten and the override lasts for this deploy only. The record carries `var_overrides` (empty without any).
 """
@@ -303,24 +305,75 @@ def identity_key_value(name: str) -> str | None:
     return reads[name]
 
 
+# The two AI secrets of the proxy Worker (workers/proxy/src/ai-egress.ts): the gateway's run token, and our Anthropic key for Premium.
+AI_GATEWAY_WORKER_VAR = "AI_GATEWAY_TOKEN"
+AI_ANTHROPIC_WORKER_VAR = "AI_ANTHROPIC_KEY"
+
+
+def ai_secret_names(target: str, company: bool) -> dict[str, str]:
+    """{Worker secret: the store name it is read from} for the AI secrets of a target. Bench and the shared set read different Anthropic names, so the bench key cannot reach production; a company gets neither."""
+    if company:
+        return {}
+    bench = target == BENCH_TARGET
+    return {
+        AI_GATEWAY_WORKER_VAR: "AI_GATEWAY_TOKEN",
+        AI_ANTHROPIC_WORKER_VAR: "ANTHROPIC_API_KEY_BENCH"
+        if bench
+        else "ANTHROPIC_API_KEY_PRODUCTION",
+    }
+
+
+def ai_secret_value(name: str) -> str | None:
+    """The raw value bound under one of the AI secret names, None when unbound; read literally, as `identity_key_value` does."""
+    reads = {
+        "AI_GATEWAY_TOKEN": os.environ.get("AI_GATEWAY_TOKEN"),
+        "ANTHROPIC_API_KEY_BENCH": os.environ.get("ANTHROPIC_API_KEY_BENCH"),
+        "ANTHROPIC_API_KEY_PRODUCTION": os.environ.get("ANTHROPIC_API_KEY_PRODUCTION"),
+    }
+    if name not in reads:
+        raise RefusedError("no AI secret is registered under the name %s" % name)
+    return reads[name]
+
+
+def worker_secrets(target: str, region: str, company: bool) -> dict[str, str]:
+    """{Worker secret: value} this deploy uploads. Every secret it does not upload is named with the reason, and the Worker keeps what an earlier deploy put."""
+    bound: list[tuple[str, str, str | None]] = []
+    identity = identity_key_name(target, region, company)
+    if identity:
+        bound.append((IDENTITY_WORKER_VAR, identity, identity_key_value(identity)))
+    bound += [
+        (var, name, ai_secret_value(name)) for var, name in ai_secret_names(target, company).items()
+    ]
+    out: dict[str, str] = {}
+    for var, name, raw in bound:
+        value = (raw or "").strip()
+        if value:
+            log.info("Uploading %s from %s with the version." % (var, name))
+            out[var] = value
+        elif raw is None:
+            log.step(
+                "%s is not bound, so %s is not uploaded and the Worker keeps the secret an earlier deploy put, if any."
+                % (name, var)
+            )
+        else:
+            log.warn(
+                "%s is bound but empty, so %s is not uploaded and the Worker keeps the secret an earlier deploy put, if any."
+                % (name, var)
+            )
+    return out
+
+
 @contextlib.contextmanager
-def identity_secrets_file(name: str | None) -> typing.Iterator[str | None]:
-    """A 0600 `--secrets-file` carrying EXECUTOR_IDENTITY_KEY from `$name`, removed on exit; None when unbound, with a warning when the name is bound to an empty value."""
-    raw = identity_key_value(name) if name else None
-    value = (raw or "").strip()
-    if name and raw is not None and not value:
-        log.warn(
-            "%s is bound but empty, so no executor identity key is uploaded and the Worker keeps the secret an earlier deploy put."
-            % name
-        )
-    if not value:
+def worker_secrets_file(secrets: dict[str, str]) -> typing.Iterator[str | None]:
+    """A 0600 `--secrets-file` carrying `secrets`, removed on exit; None when there is nothing to upload."""
+    if not secrets:
         yield None
         return
     with tempfile.TemporaryDirectory(prefix="rediacc-proxy-secrets-") as tmp:
         path = pathlib.Path(tmp) / "secrets.json"
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({IDENTITY_WORKER_VAR: value}, fh)
+            json.dump(secrets, fh)
         yield str(path)
 
 
@@ -1516,12 +1569,7 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     log.step(
         "Deploying %s and its container image (config: %s)..." % (shown(spec.name), shown(config))
     )
-    identity_name = identity_key_name(target, region, company is not None)
-    with identity_secrets_file(identity_name) as secrets_file:
-        if secrets_file:
-            log.info(
-                "Uploading %s from %s with the version." % (IDENTITY_WORKER_VAR, identity_name)
-            )
+    with worker_secrets_file(worker_secrets(target, region, company is not None)) as secrets_file:
         status, output = deploy_with_settings_retry(deploy_argv(config, overrides, secrets_file))
     if status != 0:
         return status

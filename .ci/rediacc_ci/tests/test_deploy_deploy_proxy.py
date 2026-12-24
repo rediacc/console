@@ -2561,42 +2561,86 @@ def test_the_identity_key_name_per_target() -> None:
     assert port.identity_key_name("stable", "eu", company=True) is None
 
 
-def test_the_identity_secrets_file_is_private_carries_only_the_key_and_is_removed(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("EXECUTOR_IDENTITY_KEY_BENCH_EU", " pkcs8-b64 ")
-    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_BENCH_EU") as path:
+SECRET_NAMES = (
+    *("EXECUTOR_IDENTITY_KEY_%s" % r for r in ("EU", "US", "ASIA")),
+    *("EXECUTOR_IDENTITY_KEY_BENCH_%s" % r for r in ("EU", "US", "ASIA")),
+    "AI_GATEWAY_TOKEN",
+    "ANTHROPIC_API_KEY_BENCH",
+    "ANTHROPIC_API_KEY_PRODUCTION",
+)
+
+
+@pytest.fixture
+def secret_env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    """No Worker secret bound, whatever the shell running the tests holds."""
+    for name in SECRET_NAMES:
+        monkeypatch.delenv(name, raising=False)
+    return monkeypatch
+
+
+def test_the_secrets_file_is_private_carries_only_the_secrets_and_is_removed() -> None:
+    secrets = {"EXECUTOR_IDENTITY_KEY": "pkcs8-b64", "AI_GATEWAY_TOKEN": "gw"}
+    with port.worker_secrets_file(secrets) as path:
         assert path is not None
         file = pathlib.Path(path)
         assert file.stat().st_mode & 0o777 == 0o600
-        assert json.loads(file.read_text(encoding="utf-8")) == {
-            "EXECUTOR_IDENTITY_KEY": "pkcs8-b64"
-        }
+        assert json.loads(file.read_text(encoding="utf-8")) == secrets
     assert not file.exists()
     assert not file.parent.exists()
 
 
-def test_an_unbound_identity_key_uploads_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("EXECUTOR_IDENTITY_KEY_EU", raising=False)
-    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_EU") as path:
-        assert path is None
-    with port.identity_secrets_file(None) as path:
+@pytest.mark.usefixtures("secret_env")
+def test_unbound_secrets_upload_nothing_and_are_named(capsys: pytest.CaptureFixture[str]) -> None:
+    assert port.worker_secrets("stable", "eu", company=False) == {}
+    said = "".join(capsys.readouterr())
+    for name in ("EXECUTOR_IDENTITY_KEY_EU", "AI_GATEWAY_TOKEN", "ANTHROPIC_API_KEY_PRODUCTION"):
+        assert "%s is not bound" % name in said
+    with port.worker_secrets_file({}) as path:
         assert path is None
     assert "--secrets-file" not in port.deploy_argv("wrangler.eu.toml")
 
 
-def test_an_empty_identity_key_binding_warns_and_uploads_nothing(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+def test_an_empty_binding_warns_and_is_not_uploaded(
+    secret_env: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("EXECUTOR_IDENTITY_KEY_EU", "   ")
-    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_EU") as path:
-        assert path is None
-    captured = capsys.readouterr()
-    assert "EXECUTOR_IDENTITY_KEY_EU is bound but empty" in captured.out + captured.err
-    monkeypatch.delenv("EXECUTOR_IDENTITY_KEY_EU")
-    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_EU") as path:
-        assert path is None
-    assert "bound but empty" not in "".join(capsys.readouterr())
+    secret_env.setenv("EXECUTOR_IDENTITY_KEY_EU", "   ")
+    secret_env.setenv("AI_GATEWAY_TOKEN", " gw ")
+    assert port.worker_secrets("stable", "eu", company=False) == {"AI_GATEWAY_TOKEN": "gw"}
+    said = "".join(capsys.readouterr())
+    assert "EXECUTOR_IDENTITY_KEY_EU is bound but empty" in said
+    assert "AI_GATEWAY_TOKEN is bound but empty" not in said
+
+
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_bench_anthropic_key_never_reaches_production_nor_the_other_way_round(
+    region: str, secret_env: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    secret_env.setenv("AI_GATEWAY_TOKEN", "gw")
+    secret_env.setenv("ANTHROPIC_API_KEY_BENCH", "bench-key")
+    assert port.worker_secrets("bench", region, company=False) == {
+        "AI_GATEWAY_TOKEN": "gw",
+        "AI_ANTHROPIC_KEY": "bench-key",
+    }
+    assert port.worker_secrets("stable", region, company=False) == {"AI_GATEWAY_TOKEN": "gw"}
+    secret_env.setenv("ANTHROPIC_API_KEY_PRODUCTION", "production-key")
+    assert port.worker_secrets("stable", region, company=False)["AI_ANTHROPIC_KEY"] == (
+        "production-key"
+    )
+    assert port.worker_secrets("bench", region, company=False)["AI_ANTHROPIC_KEY"] == "bench-key"
+    said = "".join(capsys.readouterr())
+    assert "bench-key" not in said
+    assert "production-key" not in said
+
+
+def test_a_company_deploy_uploads_no_secret(secret_env: pytest.MonkeyPatch) -> None:
+    for name in SECRET_NAMES:
+        secret_env.setenv(name, "x")
+    assert port.worker_secrets("stable", "eu", company=True) == {}
+
+
+def test_an_unregistered_ai_secret_name_is_refused() -> None:
+    with pytest.raises(port.RefusedError):
+        port.ai_secret_value("ANTHROPIC_API_KEY")
 
 
 def test_an_unregistered_identity_key_name_is_refused() -> None:
@@ -2625,6 +2669,9 @@ def test_the_env_registry_lists_exact_identity_key_names_and_no_wildcard_for_dep
         "EXECUTOR_IDENTITY_KEY_BENCH_EU",
         "EXECUTOR_IDENTITY_KEY_BENCH_US",
         "EXECUTOR_IDENTITY_KEY_BENCH_ASIA",
+        "AI_GATEWAY_TOKEN",
+        "ANTHROPIC_API_KEY_BENCH",
+        "ANTHROPIC_API_KEY_PRODUCTION",
     } <= set(names)
 
 
@@ -2638,7 +2685,7 @@ def _walk(node: object) -> typing.Iterator[object]:
             yield from _walk(child)
 
 
-def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
+def test_a_bench_deploy_uploads_its_bound_secrets_with_the_version(
     tmp_path: pathlib.Path,
 ) -> None:
     root = _fixture_root(tmp_path)
@@ -2647,6 +2694,8 @@ def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
         root,
         ("--target", "bench"),
         EXECUTOR_IDENTITY_KEY_BENCH_EU="pkcs8-b64",
+        AI_GATEWAY_TOKEN="gw-token",
+        ANTHROPIC_API_KEY_BENCH="anthropic-key",
         REDIACC_BWS_PROFILES=BENCH_PROFILE_ENV["REDIACC_BWS_PROFILES"],
     )
     assert proc.returncode == 0, proc.stderr
@@ -2656,8 +2705,10 @@ def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
     assert match, deploy[0]
     # The file is gone once the deploy returns; the value never reaches argv or the log.
     assert not pathlib.Path(match.group(1)).exists()
-    assert "pkcs8-b64" not in calls
-    assert "pkcs8-b64" not in proc.stdout + proc.stderr
+    for value in ("pkcs8-b64", "gw-token", "anthropic-key"):
+        assert value not in calls
+        assert value not in proc.stdout + proc.stderr
+    assert "Uploading AI_ANTHROPIC_KEY from ANTHROPIC_API_KEY_BENCH" in proc.stderr
     assert "Uploading EXECUTOR_IDENTITY_KEY from EXECUTOR_IDENTITY_KEY_BENCH_EU" in proc.stderr
 
 

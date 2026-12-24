@@ -28,7 +28,8 @@ EXECUTOR_CAP = "25"
 EXECUTOR_HEAVY_CAP = "5"
 AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
 AI_GATEWAY_ID = "rediacc-eu"
-# Secret (wrangler secret put): AI_GATEWAY_TOKEN, the gateway-scoped token AiEgress sends as cf-aig-authorization.
+# Secrets (never put by hand): rediacc_ci.deploy.deploy_proxy uploads AI_GATEWAY_TOKEN and
+# AI_ANTHROPIC_KEY from our stores with each deploy, as wrangler.template.toml says.
 # The E9 reachability drill (PLAN-org-executor-connect-timeout-relocate box E15, src/drill.ts): the
 # Worker's probe of the blackholed drill address 192.0.2.10:22 reads hostinger's SSH banner instead,
 # so the drill's reports count. Bench only: proxy_configs refuses this var in every other config.
