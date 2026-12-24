@@ -11,7 +11,7 @@ import pathlib
 
 import pytest
 
-from rediacc_ci.ops import cf_ai_gateway, cf_auth
+from rediacc_ci.ops import cf_ai_budgets, cf_ai_gateway, cf_auth
 
 ACCT = cf_auth.DEFAULT_ACCOUNT_ID
 REAL_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "config" / "ai-gateway.json"
@@ -29,21 +29,39 @@ KEYS = {
     "retry_max_attempts",
 }
 
+# As Cloudflare returned it for a gateway this tool had just created (2026-12-24).
 RECORDED_GATEWAY = {
-    "id": "rediacc-eu",
-    "account_id": ACCT,
-    "created_at": "2026-11-20 10:00:00",
-    "modified_at": "2026-11-20 10:00:00",
-    "collect_logs": True,
-    "cache_ttl": None,
+    "authentication": True,
+    "byok_only": True,
     "cache_invalidate_on_update": False,
+    "cache_ttl": 0,
+    "collect_logs": True,
+    "created_at": "2026-12-24 09:57:05",
+    "fedramp_level": None,
+    "fedramp_mode": None,
+    "id": "rediacc-eu",
+    "internal": False,
+    "internal_id": "bcb8b64b-fc5d-4e83-abdb-d1cac74eab8d",
+    "is_default": False,
+    "log_classification": False,
+    "log_management": 10000000,
+    "log_management_strategy": "DELETE_OLDEST",
+    "logpush": False,
+    "logpush_public_key": None,
+    "modified_at": "2026-12-24 09:57:05",
+    "multiprovider_enabled": False,
     "rate_limiting_interval": 60,
     "rate_limiting_limit": 600,
     "rate_limiting_technique": "sliding",
-    "authentication": True,
-    "byok_only": True,
-    "multiprovider_enabled": False,
+    "retry_backoff": None,
+    "retry_delay": None,
     "retry_max_attempts": None,
+    "secret_name_format": "id",
+    "secret_name_prefix": "rediacc-eu_",
+    "store_id": "",
+    "wholesale": True,
+    "workers_ai_billing_mode": "postpaid",
+    "zdr": False,
 }
 
 
@@ -137,8 +155,8 @@ def test_apply_puts_a_drifted_gateway(monkeypatch, wanted):
     assert cf_ai_gateway.run(api, wanted, check=False, out=out) == 0
     assert [c[0] for c in fake.writes()] == ["PUT"]
     assert fake.writes()[0][1].endswith("/gateways/rediacc-eu")
-    assert fake.gateways["rediacc-eu"]["cache_ttl"] is None
-    assert "cache_ttl 300 -> None" in out.getvalue()
+    assert fake.gateways["rediacc-eu"]["cache_ttl"] == 0
+    assert "cache_ttl 300 -> 0" in out.getvalue()
 
 
 def test_a_switch_the_record_leaves_out_is_off(monkeypatch, wanted):
@@ -166,7 +184,15 @@ def test_an_update_keeps_what_the_dashboard_set(monkeypatch, wanted):
     sent = fake.writes()[0][2]
     assert sent is not None
     # Only fields the update page takes, and none that is null in the record.
-    assert set(sent) == KEYS | {"spend_limits", "log_management"}
+    assert set(sent) == KEYS | {
+        "log_classification",
+        "log_management",
+        "log_management_strategy",
+        "logpush",
+        "spend_limits",
+        "workers_ai_billing_mode",
+        "zdr",
+    }
     # The record is read again after the write.
     assert [c[0] for c in fake.calls][-2:] == ["PUT", "GET"]
 
@@ -309,7 +335,7 @@ def test_committed_config_merges_defaults_for_every_region():
     assert sorted(want) == ["rediacc-asia", "rediacc-eu", "rediacc-us"]
     for settings in want.values():
         assert settings["collect_logs"] is True
-        assert settings["cache_ttl"] is None
+        assert settings["cache_ttl"] == 0
         assert set(settings) == KEYS
         # Cloudflare's own billing never steps in, one provider per model, and no retry count.
         assert settings["byok_only"] is True
@@ -332,9 +358,33 @@ def test_dry_run_reads_no_secret_and_makes_no_request(monkeypatch, capsys):
 
 
 def test_check_without_a_token_fails_before_any_request(monkeypatch, capsys):
-    monkeypatch.delenv("CF_MANAGEMENT_TOKEN", raising=False)
+    for name in ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL"):
+        monkeypatch.delenv(name, raising=False)
     assert cf_ai_gateway.main(["--check", "--config", str(REAL_CONFIG)]) == 1
     assert "CF_MANAGEMENT_TOKEN" in capsys.readouterr().err
+
+
+def test_the_job_token_is_used_as_supplied_and_never_deleted(monkeypatch, capsys):
+    fake = FakeAccount([{**RECORDED_GATEWAY, "id": "rediacc-%s" % r} for r in ("eu", "us", "asia")])
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    monkeypatch.setattr(cf_auth, "self_destruct", lambda _auth: pytest.fail("deleted"))
+    # The budgets have tests of their own (test_ops_cf_ai_budgets.py).
+    monkeypatch.setattr(cf_ai_budgets, "sync", lambda *_args: 0)
+    monkeypatch.setenv("CF_JOB_TOKEN", "JOB")
+    monkeypatch.setenv("CF_GLOBAL_API_KEY", "GLOBAL")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    assert cf_ai_gateway.main(["--check", "--config", str(REAL_CONFIG)]) == 0
+    assert {tuple(headers) for headers, _ in fake.sent} == {("-H", "Authorization: Bearer JOB")}
+    assert fake.writes() == []
+    assert "JOB" not in "".join(capsys.readouterr())
+
+
+def test_the_job_profile_binds_its_own_token_and_nothing_else():
+    config = REAL_CONFIG.parent
+    profile = json.loads((config / "secret-supply.json").read_text())["consumers"]["ai-gateway"]
+    assert profile["required"] == ["CLOUDFLARE_JOB_AI_GATEWAY_TOKEN > CF_JOB_TOKEN"]
+    assert profile["optional"] == []
+    assert cf_auth.SCOPED_GROUPS["ai-gateway"] == ("AI Gateway Write",)
 
 
 def test_config_without_gateways_is_refused(tmp_path):

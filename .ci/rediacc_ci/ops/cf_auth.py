@@ -89,6 +89,8 @@ SCOPED_GROUPS = {
     "d1-export-write": ("Workers R2 Storage Write",),
     # `ops/d1_recover.py` (Design 6): object read on the same three buckets only (`cf-job-d1-export-read`), bound to the `d1-recover` profile alone.
     "d1-recover": ("Workers R2 Storage Read",),
+    # `cf_ai_gateway`: create, read and update the AI gateways, nothing else (the dashboard calls it AI Gateway Edit).
+    "ai-gateway": ("AI Gateway Write",),
     # T4: POST .../workers/observability/telemetry/query names Workers Observability Write.
     "observability-volume": ("Workers Observability Write",),
     # T6: the GraphQL Analytics datasets (R2, D1, Workers invocations) take Account Analytics Read; the telemetry query fallback takes Workers Observability Write.

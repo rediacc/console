@@ -298,6 +298,7 @@ Secret rotation lives in `private/account/scripts/rotation/` (private submodule)
 | `delete <slug> [--force]` | `inactive → deleted` (permanent) |
 | `sweep` | Run deactivate + delete for everything past its eligibility window |
 | `history [<slug>]` | Audit log of every rotation event |
+| `address add-current [--apply]` | Show (or write) the address list of the rotation key `rotation-cf` with this machine in it, after its internet address changed. Changes nothing else on the key. Needs `CF_BREAK_GLASS=1` |
 
 Slugs: `ses-eu`, `ses-us`, `ses-asia`, `ses-bench`, `cf-cd`, `cf-r2`, `cf-r2-media`, `cf-breakpoint`, `turnstile`, `turnstile-bench`, `otlp-eu`, `otlp-us`, `otlp-asia`, `otlp-bench`, `dkim-notify`.
 

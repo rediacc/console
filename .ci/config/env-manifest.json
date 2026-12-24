@@ -199,6 +199,7 @@
       "CLOUDFLARE_API_TOKEN_PR_PREVIEW",
       "CLOUDFLARE_BREAKPOINT_TUNNEL_TOKEN",
       "CLOUDFLARE_INVENTORY_TOKEN",
+      "CLOUDFLARE_JOB_AI_GATEWAY_TOKEN",
       "CLOUDFLARE_JOB_BACKUP_D1_TOKEN",
       "CLOUDFLARE_JOB_BENCH_ACCESS_TOKEN",
       "CLOUDFLARE_JOB_DEPLOY_BENCH_TOKEN",
@@ -2716,9 +2717,6 @@
       ],
       ".ci/rediacc_ci/ops/build_server.py": [
         "ACCOUNT_ED25519_PUBLIC_KEY"
-      ],
-      ".ci/rediacc_ci/ops/cf_ai_gateway.py": [
-        "CF_MANAGEMENT_TOKEN"
       ],
       ".ci/rediacc_ci/ops/cf_auth.py": [
         "AWS_SES_ADMIN_KEY_ID",

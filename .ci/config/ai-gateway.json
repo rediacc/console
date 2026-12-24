@@ -1,8 +1,8 @@
 {
-  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off, a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retry count for the gateway (`retry_max_attempts` null: a repeated call could be billed twice for one booking). Cloudflare documents retries as off until turned on and allows 1 to 5 or null; that null means off is inferred, not documented (PLAN-console-ai-credits.md, Risks). Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
+  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off (`cache_ttl` 0, which is how Cloudflare keeps null too), a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retry count for the gateway (`retry_max_attempts` null: a repeated call could be billed twice for one booking). Cloudflare documents retries as off until turned on and allows 1 to 5 or null; that null means off is inferred, not documented (PLAN-console-ai-credits.md, Risks). `budgets` are spending limits of EACH gateway, for everyone and all models (operator, 2026-12-24: at most 60 USD a month for the three together, raised before the first paying customer). Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
   "settings_defaults": {
     "collect_logs": true,
-    "cache_ttl": null,
+    "cache_ttl": 0,
     "cache_invalidate_on_update": false,
     "rate_limiting_interval": 60,
     "rate_limiting_limit": 600,
@@ -12,12 +12,16 @@
     "multiprovider_enabled": false,
     "retry_max_attempts": null
   },
+  "budgets": [
+    { "amount_usd": 2, "period": "daily", "alerts": [50, 80] },
+    { "amount_usd": 20, "period": "monthly", "alerts": [50, 80] }
+  ],
   "gateways": {
     "rediacc-eu": {},
     "rediacc-us": {},
     "rediacc-asia": {}
   },
   "dashboard_only": {
-    "spend_limit": "The gateway spend limit, the top-up and the low-balance email are the operator's dashboard steps (PLAN-console-ai-credits.md AC12). The tool keeps a spend limit set there. The limit stays below the purchased balance."
+    "top_up": "The top-up and the low-balance email are the operator's dashboard steps (PLAN-console-ai-credits.md AC12)."
   }
 }

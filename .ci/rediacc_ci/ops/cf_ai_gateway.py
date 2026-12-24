@@ -8,22 +8,26 @@ NO FIELD IS DROPPED UNSEEN. Cloudflare's update page does not say what a `PUT` d
 
 MODES. `--dry-run` prints the settings each gateway would get and makes no request, so it reads no secret and needs no network. `--check` reads the gateways, writes nothing, and exits 1 when one is missing or a setting differs from the JSON (a hand change in the dashboard). Without either flag the run applies the JSON.
 
-AUTH. `CF_MANAGEMENT_TOKEN`, a token with AI Gateway Edit. The credential reaches curl on its stdin (`rediacc_ci.core.curl_stdin`), never argv, and is never printed.
+AUTH. `cf_auth.resolve_scoped("ai-gateway")`: the per-job Cloudflare token the `ai-gateway` profile binds as `CF_JOB_TOKEN` (used as supplied, never deleted), else a supplied `CF_MANAGEMENT_TOKEN`, else a token minted from the Global API Key with AI Gateway Write only (break-glass: it needs `CF_BREAK_GLASS=1`), self-destructed at the end. The credential reaches curl on its stdin (`rediacc_ci.core.curl_stdin`), never argv, and is never printed. Run it under its own Bitwarden profile:
 
-NOT HERE. The spend limit, the top-up and the low-balance email are the operator's dashboard steps and sit under `dashboard_only` in the JSON. The spend limit has an API field (`spend_limits`), which this tool keeps and never sets.
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile ai-gateway -- \\
+        env PYTHONPATH=.ci python3 -m rediacc_ci.ops.cf_ai_gateway --check
+
+BUDGETS. `budgets` of the JSON are the spending limits of each gateway, written as gateway policies (`rediacc_ci.ops.cf_ai_budgets`) in the same run. The older field `spend_limits`, which Cloudflare calls deprecated, is kept and never set.
+
+NOT HERE. The top-up and the low-balance email are the operator's dashboard steps and sit under `dashboard_only` in the JSON.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import pathlib
 import sys
 import typing
 
 from rediacc_ci import paths
-from rediacc_ci.ops import cf_auth
+from rediacc_ci.ops import cf_ai_budgets, cf_auth
 
 CONFIG_REL = ".ci/config/ai-gateway.json"
 
@@ -53,22 +57,30 @@ OMITTED_FIELDS = ("store_id",)
 # Never sent back: each can hold a credential.
 CREDENTIAL_FIELDS = ("otel", "stripe")
 # In the record and not in the update body, so Cloudflare's own to set and to change.
+# `internal` and `wholesale` are on no page of theirs; seen in the records of 2026-12-24 (false and true).
 READ_ONLY_FIELDS = (
     "account_id",
     "created_at",
     "fedramp_level",
     "fedramp_mode",
     "id",
+    "internal",
     "internal_id",
     "is_default",
     "modified_at",
     "secret_name_format",
     "secret_name_prefix",
+    "wholesale",
 )
 
 
 class GatewayError(Exception):
     """A step failed; the message goes to stderr and the exit status is 1."""
+
+
+def load_budgets(path: pathlib.Path) -> list[dict]:
+    """The policies `budgets` asks for on every gateway, after `load_config` accepted the file."""
+    return cf_ai_budgets.load(json.loads(path.read_text(encoding="utf-8")).get("budgets"))
 
 
 def load_config(path: pathlib.Path) -> dict[str, dict]:
@@ -144,6 +156,16 @@ class Api:
     def update(self, gid: str, settings: dict) -> None:
         self._send("PUT", "%s/%s" % (self.base, gid), settings)
 
+    def policies(self, gid: str) -> list[dict]:
+        """Every policy of `gid`; a gateway takes at most 100, which is one page."""
+        result = self._send("GET", "%s/%s/policies?per_page=100" % (self.base, gid)).get("result")
+        if not isinstance(result, list):
+            raise GatewayError("listing the policies of %s returned no list" % gid)
+        return [p for p in result if isinstance(p, dict)]
+
+    def policy_write(self, method: str, gid: str, path: str, payload: dict | None) -> dict:
+        return self._send(method, "%s/%s/policies%s" % (self.base, gid, path), payload)
+
 
 def create(api: Api, gid: str, settings: dict) -> None:
     """Create `gid` and read it back; GatewayError when a setting did not take."""
@@ -204,14 +226,23 @@ def _require_taken(gid: str, record: dict, settings: dict) -> None:
         )
 
 
-def dry_run(want: dict[str, dict], out: typing.TextIO) -> int:
+def dry_run(want: dict[str, dict], budgets: list[dict], out: typing.TextIO) -> int:
     for gid, settings in sorted(want.items()):
         print("WOULD SET %s %s" % (gid, json.dumps(settings, sort_keys=True)), file=out)
+    for policy in budgets:
+        action = policy["action"]
+        print("WOULD LIMIT each to %s USD %s" % (action["amount"], action["period"]), file=out)
     print("%d gateway(s) configured (dry run, no request made)" % len(want), file=out)
     return 0
 
 
-def run(api: Api, want: dict[str, dict], check: bool, out: typing.TextIO | None = None) -> int:
+def run(
+    api: Api,
+    want: dict[str, dict],
+    check: bool,
+    out: typing.TextIO | None = None,
+    budgets: typing.Sequence[dict] = (),
+) -> int:
     """Make the account's gateways match `want` (or only report, with `check`); return the exit status."""
     out = sys.stdout if out is None else out
     existing = api.list()
@@ -232,8 +263,13 @@ def run(api: Api, want: dict[str, dict], check: bool, out: typing.TextIO | None 
         print("%s %s: %s" % ("DRIFT" if check else "UPDATE", gid, "; ".join(diffs)), file=out)
         if not check:
             update(api, gid, settings)
+    if budgets:
+        for gid in sorted(want):
+            # A gateway that is only missing so far has no budgets to compare.
+            if not check or gid in existing:
+                changes += cf_ai_budgets.sync(api, gid, list(budgets), check, out)
     if check:
-        print("%d gateway(s) differ from %s" % (changes, CONFIG_REL), file=out)
+        print("%d difference(s) from %s" % (changes, CONFIG_REL), file=out)
         return 1 if changes else 0
     print("%d change(s)" % changes, file=out)
     return 0
@@ -248,17 +284,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--account-id", default=cf_auth.DEFAULT_ACCOUNT_ID)
     args = parser.parse_args(argv)
     config = args.config or paths.from_root(*CONFIG_REL.split("/"))
+    auth: cf_auth.Auth | None = None
     try:
         want = load_config(config)
+        budgets = load_budgets(config)
         if args.dry_run:
-            return dry_run(want, sys.stdout)
-        token = os.environ.get("CF_MANAGEMENT_TOKEN")
-        if not token:
-            raise GatewayError("set CF_MANAGEMENT_TOKEN (a token with AI Gateway Edit)")
-        return run(Api(cf_auth.Auth(token=token), args.account_id), want, args.check)
-    except (GatewayError, cf_auth.CfAuthError) as exc:
+            return dry_run(want, budgets, sys.stdout)
+        auth = cf_auth.resolve_scoped("ai-gateway", args.account_id)
+        cf_auth.await_propagation(auth)
+        return run(Api(auth, args.account_id), want, args.check, budgets=budgets)
+    except (GatewayError, cf_ai_budgets.BudgetError, cf_auth.CfAuthError) as exc:
         print("cf_ai_gateway: %s" % exc, file=sys.stderr)
         return 1
+    finally:
+        if auth is not None and auth.created:
+            cf_auth.self_destruct(auth)
 
 
 if __name__ == "__main__":

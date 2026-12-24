@@ -368,6 +368,10 @@
       "class": "same-repo",
       "reason": "read-only on the production account (operator ruling ASKED:2026-11-29T09:59Z: read-only on pull requests, reading and deletion stay local); ci-quality.yml fetches it on push, schedule and a same-repository pull request only, and the PR step runs cf_leftovers --check --read-only, which refuses every write and masks every company name"
     },
+    "CLOUDFLARE_JOB_AI_GATEWAY_TOKEN": {
+      "class": "release-only",
+      "reason": "BLOCKER: the per-job Cloudflare token of rediacc_ci.ops.cf_ai_gateway, which creates and updates the account's AI gateways; it carries Cloudflare write permissions on the production account, so classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
+    },
     "CLOUDFLARE_JOB_BACKUP_D1_TOKEN": {
       "class": "release-only",
       "reason": "BLOCKER: the per-job Cloudflare token of rediacc_ci.ops.backup_d1, which exports the production account D1 databases; it carries Cloudflare write permissions on the production account, so classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
