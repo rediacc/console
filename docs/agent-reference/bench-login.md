@@ -79,10 +79,25 @@ Hostinger, a production machine, backs up through the eu bench, so the bench hol
 
 - **Reset guard.** `.ci/config/bench-production.json` lists each protected `{subscription_id, region, machine, reason, plan}`. While an entry names a region, `rediacc_ci.ops.reset_bench` refuses every mode for it (`--yes`, `--d1-only`, `--r2-only`) with exit 2 before any credential is read, the drills' cleanup refuses to delete a listed subscription's rows, and a bench signer of that region is not stopped. The wipe fails closed: it also exits 2 while the list is empty or unreadable (an unarmed guard; on 2026-11-27 an empty list let `--yes` wipe the eu bench D1), when the database or a bucket the wipe empties is not bench-named or is bound by a production `wrangler.<region>.toml`, and when the live D1 holds any `backup_manifests` row or that read fails. There is no override flag: un-protecting is a reviewed commit that removes the entry (`.ci/rediacc_ci/ops/bench_production.py`).
 - **Pins.** `.ci/config/bench-access-pinned.json` lists hostinger's IPv4 and IPv6 /64 as entries that never expire, are never evicted and sit outside the five-address cap of the bench WAF rule. Every mutating `bench_access` run writes a missing pin back, `remove` and `clear` refuse them, and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access verify-pinned` (read-only) exits 1 when one is absent from the live rule.
-- **Escrow.** The `hostinger-escrow` profile binds `HOSTINGER_REPO_CREDENTIALS_ESCROW` (`<repository>:<tag>` to its GUID and credential), a copy held outside bench. `PYTHONPATH=.ci python3 -m rediacc_ci.ops.repo_credential_escrow status|write|verify` compares it with the `eu-bench` config by name and count, and never prints a credential or a digest. `write` is a dry run until `--write` is given, keeps an entry the config no longer has, and reads the store back; `verify` exits 0 only when both sides agree, so a kept entry fails it by name. A person runs every verb in a terminal window that no agent session started: the CLI shows no agent a repository credential, and the tool refuses one the same way. The value travels only through the environment of the store writer.
+- **Escrow.** A copy of every app's disk key stands in the operator's own Bitwarden vault, as hidden fields of one existing entry (operator ruling 2026-12-24T10:22Z). `./run.sh escrow` compares it with the `eu-bench` config, asks once, writes what is new or changed and reads it back; `./run.sh escrow --check` only compares. A person runs both in a terminal window that no agent session started: the CLI shows no agent a repository credential, and the tool refuses one the same way. The tool unlocks the vault itself and locks it again, only ever adds fields, and leaves the rest of the entry as it was. An agent runs `./run.sh escrow status --names`, which reads no key and no vault: it exits 1 and names the apps newer than the last copy, and then the operator is asked for a run. A key changed under an old name shows only in `--check`.
 - **Config import.** `rdc config import-machine <machine> --from <config> [--dry-run] [-o json]` copies a machine, its repositories and their bound strategies from another config into the active one, naming entries only; a second run reports no change.
 
 The data-loss rule behind them: the old eu buckets and the old config's token stay until the first scheduled bench run is verified after a store verify and a restore test of every repository.
+
+### Restore on a new machine from the Bitwarden entry
+
+Steps 1 to 3 need nothing but a browser.
+
+1. Open the vault at vault.bitwarden.com or in the app, and open the hostinger entry.
+2. Find the custom field `rediacc key <repository>:<tag> (since <date>)`; of several for one app, the newest date is the key in use and the older ones are history.
+3. Reveal and copy its value, `guid=<GUID> key=<key>`: the GUID names the disk image and its backups, the key opens them.
+4. Install `rdc` and make a fresh config: `rdc config init rescue`.
+5. Set the SSH key the machine accepts with `rdc --config rescue config ssh set --key <path>`.
+6. Add the machine: `rdc --config rescue machine add hostinger --ip <address> --user <user>`.
+7. Start `rdc --config rescue config field set --pointer /resources/repositories/<repository> --new -`, which reads from the terminal, so the key stays out of the shell history.
+8. Paste one line, `{"grand":"<tag>","placement":{"machine":"hostinger"},"tags":{"<tag>":{"repositoryGuid":"<GUID>","credential":"<key>"}}}`, then press Enter and Ctrl-D; `grand` is the tag that is no fork, and it must be there or the config no longer loads.
+9. Repeat steps 7 and 8 per app, with every tag of one app inside the same `tags`.
+10. Run `rdc --config rescue config reconcile`, then `rdc --config rescue machine status hostinger`: the apps are there and can be started or restored.
 
 ## Bench signs licences with the production key
 

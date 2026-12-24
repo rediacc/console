@@ -192,6 +192,8 @@ DEVELOPMENT COMMANDS:
   backup-ref sync     Back up the checked-out branch to refs/backup/ on GitLab
   advisory look       Look at the public lists of security holes and work new ones off
                       (./run.sh advisory --help names every form)
+  escrow [--check]    Copy the disk keys of hostinger's apps into the operator's Bitwarden vault
+                      (a person runs it; `escrow status --names` reads no key)
   i18n lock --surface <s>
                       Regenerate and commit one surface's translation hash manifest (and its gitlink)
   legal-entity sync|verify

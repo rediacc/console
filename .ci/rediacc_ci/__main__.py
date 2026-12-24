@@ -96,6 +96,11 @@ VERBS: tuple[Verb, ...] = (
         module="rediacc_ci.advisory_watch.cli",
     ),
     Verb(
+        name="escrow",
+        summary="copy the disk keys of hostinger's apps into the operator's Bitwarden vault (a person runs it)",
+        module="rediacc_ci.ops.repo_credential_escrow",
+    ),
+    Verb(
         name="i18n",
         summary="lock --surface <s>: regenerate and commit one surface's translation hash manifest",
         module="rediacc_ci.dev.i18n_lock",
