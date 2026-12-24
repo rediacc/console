@@ -30,7 +30,8 @@ const ONLY_READS = ['backup snapshot', 'repo fork'];
 /**
  * Known exceptions: they run with no card and are no pure reads. `backup check` restores one file to prove that
  * a snapshot opens. `machine scan-keys` stores the SSH identity of a server in the config and replaces the one
- * stored before, which a person should decide (reported 2026-12-24). No text may promise more than this list allows.
+ * stored before, which a person should decide (reported 2026-12-24).
+ * That changes: a replaced key will need a flag and an approval in every mode. Adjust this list with that change. No text may promise more than this list allows.
  */
 const NO_CARD_AND_NO_PURE_READ = ['backup check', 'machine scan-keys'];
 
