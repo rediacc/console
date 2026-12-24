@@ -2379,9 +2379,14 @@
       "sourcesHash": "e4b7649148b6438b7ad08015e675779ec5daa8a030e62fad62ad0981672846af"
     },
     "machine remove": {
-      "purpose": "Removes a machine from the config and frees its place in the plan.",
+      "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
       "for": ["remove a machine", "delete a server from the config"],
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "machine deprovision",
+          "when": "destroying a rented machine"
+        }
+      ],
       "questions": [
         "remove a machine",
         "delete a server from the config",
@@ -2390,7 +2395,7 @@
         "drop a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Removes a machine from the config and frees its place in the plan.",
+      "aiDescription": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
       "cliOnly": null,
       "sources": [
         {

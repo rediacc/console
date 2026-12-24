@@ -139,3 +139,10 @@ it('offers the health check for a machine that has a problem, before the words o
   expect(said.endsWith(' Check it for CI.')).toBe(true);
   expect(chatDescriptionOf({ name: 'machine_list', description: 'List.' })).toBe('List.');
 });
+
+it('says that a removed machine keeps running, and which tool destroys one', () => {
+  // "Move everything off it and destroy it" ended in machine_remove: the rented server stayed (q109).
+  const said = chatDescriptionOf({ name: 'machine_remove', description: 'Remove it.' });
+  expect(said).toMatch(/keeps running.*machine_deprovision/);
+  expect(said.endsWith(' Remove it.')).toBe(true);
+});

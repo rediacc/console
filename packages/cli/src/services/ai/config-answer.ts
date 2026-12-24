@@ -24,6 +24,9 @@ const SAID_FIRST: Readonly<Record<string, string>> = {
   // The command's text speaks of CI/CD pipelines only.
   machine_health:
     'Finds out what is wrong with a machine: checks system, containers, services, disks and repositories. Call it first when a machine has a problem. Findings are its answer, not a failed run. ',
+  // Asked to destroy a machine, the model took this one and the machine stayed.
+  machine_remove:
+    'Only forgets a machine: it keeps running, and a rented one keeps costing. To destroy a rented machine call machine_deprovision. ',
 };
 
 /** A tool's description as the chat offers it: the registry's, after what the model must read first. */
