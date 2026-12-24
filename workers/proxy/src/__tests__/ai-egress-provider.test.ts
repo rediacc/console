@@ -16,15 +16,7 @@ vi.mock('cloudflare:workers', () => ({
   },
 }));
 
-import {
-  ANTHROPIC_KEY,
-  chat,
-  codeOf,
-  messages,
-  setup,
-  TOKEN,
-  valid,
-} from './helpers/ai-egress-harness';
+import { ANTHROPIC_KEY, chat, messages, setup, TOKEN, valid } from './helpers/ai-egress-harness';
 
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -251,6 +243,8 @@ describe('a caller that hangs up', () => {
     const response = await egress.fetch(streamed());
     const reader = response.body?.getReader();
     await reader?.read();
+    // A part that is there already is taken now, so what still waits after this is owed by the provider.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     const now = Date.now();
     vi.spyOn(Date, 'now').mockReturnValue(now + afterMs);
     await reader?.cancel();
@@ -261,6 +255,22 @@ describe('a caller that hangs up', () => {
     const run = held(START, END);
     await readOnceAndCancel(run);
     expect(run.calls.reports.map((r) => r.outcome)).toEqual([{ kind: 'ok' }]);
+  });
+
+  it('after a pause of its own, with a part of the answer waiting for it, says nothing about the provider', async () => {
+    let part = 0;
+    const run = setup({
+      upstream: () =>
+        stream(
+          new ReadableStream<Uint8Array>({
+            pull: (c) =>
+              c.enqueue(new TextEncoder().encode(sse(part++ === 0 ? START : { type: 'ping' }))),
+          })
+        ),
+    });
+    await readOnceAndCancel(run, 61_000);
+    expect(run.calls.commits).toHaveLength(1);
+    expect(run.calls.reports).toEqual([]);
   });
 
   it('after a minute of silence was left hanging by the provider', async () => {
@@ -297,11 +307,29 @@ describe('a provider that answers', () => {
   });
 
   it('is served as before by an account server that does not know the report yet', async () => {
-    const { egress, settle } = setup({ report: () => Promise.reject(new Error('no such method')) });
-    const response = await egress.fetch(chat(valid()));
-    expect(response.status).toBe(200);
-    await response.text();
-    await settle();
-    expect(codeOf).toBeDefined();
+    const serve = async (options: Parameters<typeof setup>[0]) => {
+      const { egress, calls, settle } = setup(options);
+      const response = await egress.fetch(chat(valid()));
+      const text = await response.text();
+      await settle();
+      return { status: response.status, text, usage: calls.commits.map((c) => c.usage) };
+    };
+    const old = await serve({ report: () => Promise.reject(new Error('no such method')) });
+    expect(old).toEqual(await serve({}));
+    expect(old.status).toBe(200);
+    expect(old.usage).toEqual([{ promptTokens: 12, completionTokens: 34 }]);
+  });
+
+  it('is not taken for refusing us when its 400 repeats the words of a request', async () => {
+    for (const words of [
+      'Your credit balance is too low to access the Anthropic API.',
+      'This organization has been disabled.',
+      'You have reached your API usage limits',
+    ]) {
+      const { reports } = await told(() =>
+        anthropicError(400, 'invalid_request_error', `messages.0.role: unexpected value "${words}"`)
+      );
+      expect(reports.map((r) => r.outcome)).toEqual([{ kind: 'answered' }]);
+    }
   });
 });

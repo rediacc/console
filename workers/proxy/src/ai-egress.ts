@@ -127,7 +127,7 @@ export interface AiEgressEnv {
   CREDITS?: Service<CreditsRpc>;
   /** Secret: a gateway-scoped Cloudflare token (`cf-aig-authorization`), never a provider key. */
   AI_GATEWAY_TOKEN?: string;
-  /** Var: the region's gateway id, `rediacc-<region>`. */
+  /** Var: the gateway's id: `rediacc-<region>`, and `rediacc-bench` on the bench and for a bench company. */
   AI_GATEWAY_ID?: string;
   /** Var: the Cloudflare account that owns the gateway. */
   AI_GATEWAY_ACCOUNT_ID?: string;
@@ -283,7 +283,7 @@ type AnswerEnd = 'closed' | 'broken' | 'cancelled';
 /** A provider silent for this long is hanging, whoever ends the call: Anthropic sends pings while it thinks (https://platform.claude.com/docs/en/build-with-claude/streaming, read 2026-12-24). */
 const HANGING_MS = 60_000;
 
-/** How the provider did with an answer that ended so, `silentMs` after its last part; undefined when the reader hung up on one still coming. */
+/** How the provider did with an answer that ended so, when it had been asked for its next part for `silentMs`; undefined when the reader hung up on one still coming. */
 function outcomeOf(
   end: AnswerEnd,
   facts: AnswerFacts,
@@ -322,7 +322,8 @@ function meterBody(
   let overflow = false;
   let facts: AnswerFacts = NO_FACTS;
   let settled = false;
-  let lastPartAt = Date.now();
+  /** Since when the provider owes a part; undefined while nothing is asked of it, since the time a reader takes is not its silence. */
+  let askedAt: number | undefined;
   const finish = (end: AnswerEnd) => {
     if (settled) return;
     settled = true;
@@ -330,11 +331,10 @@ function meterBody(
     else if (!overflow) facts = bodyFacts(buffered);
     settle(
       bookedUsage(facts, maxTokens),
-      outcomeOf(end, facts, response.status, Date.now() - lastPartAt)
+      outcomeOf(end, facts, response.status, askedAt === undefined ? 0 : Date.now() - askedAt)
     );
   };
   const observe = (chunk: Uint8Array) => {
-    lastPartAt = Date.now();
     const text = decoder.decode(chunk, { stream: true });
     if (streaming) {
       const lines = (pending + text).split('\n');
@@ -348,7 +348,9 @@ function meterBody(
   const body = new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {
+        askedAt = Date.now();
         const chunk = await reader.read();
+        askedAt = undefined;
         if (chunk.done) {
           finish('closed');
           controller.close();

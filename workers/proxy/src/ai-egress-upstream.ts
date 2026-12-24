@@ -252,10 +252,11 @@ const SPEND_LIMIT_CODES: ReadonlySet<unknown> = new Set([
 /**
  * Two refusals Anthropic gives no code for, by their words, which its pages show without a status or with 400
  * (https://code.claude.com/docs/en/errors, read 2026-12-24); the code `organization_on_hold` is for trust and
- * safety alone, not for an organization disabled for its billing.
+ * safety alone, not for an organization disabled for its billing. Read from the start of the message only: a 400
+ * about a request can repeat text of that request further on, and a customer's words must not raise our alarm.
  */
-const NO_CREDIT = /credit balance is too low/i;
-const DISABLED = /organization has been disabled/i;
+const NO_CREDIT = /^(?:your )?credit balance is too low/i;
+const DISABLED = /^(?:this|your) organization has been disabled/i;
 
 /**
  * Whether the gateway says that a budget of ours is spent: a 429 of its own with the words of a policy's
