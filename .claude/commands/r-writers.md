@@ -141,6 +141,8 @@ The order is fixed, because a tick touches plan files and voids the `ci:quick` r
 
 While the full check runs, the lead prepares the next landing, reads reports and answers questions. A red it prints on the way is fixed at once, not at its end. A red that GitHub sees too is repaired, never added to `carried-reds.json`.
 
+The reviews of a landed batch and its structural proofs start with the last pick, not with the full check. Beside them runs one early `npm run ci:quick -- --stop-on-cheap-red`: its short checks show the small reds within minutes (measured), the authors fix theirs while the reviews go on, and the one full check starts from a clean state. A blocking review finding goes to the author of the lease in one message, with the question whether it is a defect or intended. An accept command is taken from `package.json` or the plan, never typed from memory: a script name that no longer exists proves nothing.
+
 A read-only `sonnet` agent reads that one gate run: per red it names the commit, its lease (from the `-x` line) and the author, and resumes the author with the gate's output. A red with no author left goes to the review writer. It starts no second run.
 
 ### 9. What only GitHub, time or the operator settles
