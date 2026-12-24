@@ -5,8 +5,8 @@
  * million tokens next to the credit price charged, so a price change is a
  * reviewed edit of one constant that the ledger, the admin panel, the usage
  * page and the reconcile all read. `marginViolations` is the rule the unit test
- * applies to every row: credit value at least provider cost times the Unified
- * Billing fee (1.05) times the tier margin (1.15 standard, 1.30 premium).
+ * applies to every row: credit value at least provider cost times the buffer
+ * (1.05) times the tier margin (1.15 standard, 1.30 premium).
  *
  * Input is priced three ways (operator request 2026-12-01, prompt caching): an
  * uncached input token, a token read from the provider's prompt cache and a
@@ -27,12 +27,16 @@ export const PRICE_TABLE_VERSION = 3;
 /** USD value of one credit. */
 export const CREDIT_USD = 0.001;
 
-/** Fee Cloudflare Unified Billing adds on top of the provider's price. */
+/**
+ * The buffer for calls a provider bills and no customer pays, such as failed and declined ones (the operator's
+ * decision of 2026-12-24). It began as the fee of Cloudflare's Unified Billing, hence the name; no call is paid
+ * that way any more.
+ */
 export const UNIFIED_BILLING_FEE = 1.05;
 
 export type AiPriceTier = 'standard' | 'premium';
 
-/** Margin over provider cost, fee excluded, per tier. */
+/** Margin over provider cost, buffer excluded, per tier. */
 export const TIER_MARGIN: Readonly<Record<AiPriceTier, number>> = {
   standard: 1.15,
   premium: 1.3,
