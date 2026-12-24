@@ -56,6 +56,8 @@ const AGENT_DS = 'mnagent';
 const AGENT_MOUNT = `/mnt/rediacc-ds/${AGENT_DS}`;
 const AGENT_REPO = '5c0b15a0-1717-4a17-8a17-000000000002';
 const AGENT_SC = `rediacc-csi-${AGENT_DS}`;
+// The CSI keys and kubeconfigs of this cluster: a datastore attach names the folder after the cluster, the install after its control datastore.
+const CSI_KEY_DIRS = [CLUSTER, CTRL_DS].map((name) => `${WK_ETC_DIR}/csi/${name}`);
 const SIDECAR_KUBECONFIG = `${WK_ETC_DIR}/csi/${CLUSTER}/kubeconfig`;
 const NODE1 = `rediacc${workers[0] ?? '11'}`;
 const NODE2 = `rediacc${workers[1] ?? '12'}`;
@@ -356,7 +358,7 @@ test.describe
       return loops;
     };
 
-    // What an uninstalled node may not leave on the machine: the admin kubeconfig link into its mount, the CNI links once no k3s unit is left, and on an agent its data directory with the client keys (an agent mounts no datastore there, so nothing later deletes it).
+    // What an uninstalled node may not leave on the machine: the admin kubeconfig link into its mount, the CNI links once no k3s unit is left, and on an agent its data directory with the client keys (an agent mounts no datastore there, so nothing later deletes it). The CSI services, the snapshot controller among them, and the folders with this cluster's CSI keys go in every case; the pods' slice goes with the last k3s unit. /etc/rancher/node/password is no leftover: it is the machine's identity towards every cluster.
     const uninstallLeftovers = async (
       runner: RenetFunctionsTestRunner,
       agentMount?: string
@@ -364,7 +366,9 @@ test.describe
       const agentData = agentMount ? `ls -d ${agentMount} 2>/dev/null; ` : '';
       const res = await runner.executeViaBridge(
         `sudo sh -c 'readlink /etc/rancher/k3s/k3s.yaml | grep -F "${CTRL_MOUNT}/"; ` +
-          `ls /etc/systemd/system/rediacc-k3s-*.service >/dev/null 2>&1 || ls -d /sys/class/net/cni0 /sys/class/net/flannel.1 2>/dev/null; ` +
+          `ls /etc/systemd/system/rediacc-k3s-*.service >/dev/null 2>&1 || ls -d /sys/class/net/cni0 /sys/class/net/flannel.1 /sys/fs/cgroup/rediacc.slice/rediacc-kubepods.slice 2>/dev/null; ` +
+          `ls /etc/systemd/system/rediacc-csi*.service 2>/dev/null; systemctl list-units --plain --no-legend "rediacc-csi*"; ` +
+          `ls -d ${CSI_KEY_DIRS.join(' ')} 2>/dev/null; ` +
           `${agentData}true'`
       );
       expect(res.code, `uninstall leftovers: ${res.stderr}`).toBe(0);
@@ -1071,5 +1075,24 @@ spec:
       expect(w1.isSuccess(await w1.datastoreDelete(CTRL_DS))).toBe(true);
       const list = await w1.datastoreList();
       expect(w1.isSuccess(list)).toBe(true);
+      // The detach and the delete bring nothing back, and the mount points of the datastores and of their forks are gone.
+      expect(await uninstallLeftovers(w1), 'left on the control node after the delete').toBe('');
+      expect(await uninstallLeftovers(w2, CTRL_MOUNT), 'left on the agent').toBe('');
+      const mountPoints = [CTRL_MOUNT, DATA_MOUNT, FORK_CTRL_MOUNT, `${DATA_MOUNT}-${FORK_TAG}`];
+      for (const [label, runner] of [
+        ['control node', w1],
+        ['agent', w2],
+      ] as const) {
+        const dirs = await runner.executeViaBridge(
+          `sudo sh -c 'ls -d ${mountPoints.join(' ')} 2>/dev/null; true'`
+        );
+        expect(dirs.code, `list the mount points: ${dirs.stderr}`).toBe(0);
+        expect(dirs.stdout.trim(), `mount points left on the ${label}`).toBe('');
+        // A machine without a proxy has no certificates to export: the export's run succeeds there too.
+        const certExport = await runner.executeViaBridge(
+          `sudo sh -c '! systemctl cat rediacc-cert-export.service >/dev/null 2>&1 || systemctl start rediacc-cert-export.service'`
+        );
+        expect(certExport.code, `certificate export on the ${label}: ${certExport.stderr}`).toBe(0);
+      }
     });
   });
