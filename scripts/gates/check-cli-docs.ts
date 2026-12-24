@@ -46,6 +46,7 @@ import {
 } from '../../packages/www/scripts/lib/p7-backlog.js';
 import { controlRecorder, controlsPass } from '../lib/controls.js';
 import {
+  assertAllLanguages,
   flattenTexts,
   LOCALE_SETS,
   loadLocale,
@@ -372,11 +373,11 @@ function commandParityProblem(english: string, translated: string): string | nul
   return null;
 }
 
-/** The refusal of catalogs that name no command or lost their languages: a comparison over nothing would report a clean one. Throws the message. */
-function assertParityCorpus(set: string, locales: number, englishCommands: number): void {
-  if (locales < NON_ENGLISH_LOCALES.length || englishCommands === 0) {
+/** The refusal of catalogs that name no command: a comparison over nothing would report a clean one. Throws the message. */
+function assertParityCorpus(set: string, englishCommands: number): void {
+  if (englishCommands === 0) {
     throw new Error(
-      `VACUOUS: ${set} holds ${locales} translated language(s) and ${englishCommands} English text(s) that name an rdc command; there is nothing to compare`
+      `VACUOUS: no English text of ${set} names an rdc command; there is nothing to compare`
     );
   }
 }
@@ -389,7 +390,7 @@ function checkTranslatedCommands(out: Violation[]): void {
     const english: Record<string, string> = loadLocale(set, SOURCE_LOCALE);
     const locales = translatedLocales(set);
     const naming = Object.values(english).filter((text) => invocationShapes(text).length > 0);
-    assertParityCorpus(set.name, locales.length, naming.length);
+    assertParityCorpus(set.name, naming.length);
     for (const locale of locales) {
       for (const [key, value] of Object.entries(loadLocale(set, locale))) {
         const problem =
@@ -781,19 +782,23 @@ function selftest(): boolean {
       (commandParityProblem(english, translated) !== null) === fires
     );
   }
-  const refusesParity = (locales: number, commands: number): boolean => {
+  const vacuous = (assertion: () => void): boolean => {
     try {
-      assertParityCorpus('<control>', locales, commands);
+      assertion();
       return false;
     } catch (err) {
       return String(err).includes('VACUOUS');
     }
   };
   check(
-    'CONTROL: a set that lost a language or names no command is refused, and a full one is admitted',
-    refusesParity(NON_ENGLISH_LOCALES.length - 1, 1) &&
-      refusesParity(NON_ENGLISH_LOCALES.length, 0) &&
-      !refusesParity(NON_ENGLISH_LOCALES.length, 1)
+    'CONTROL: a set that lost a language is refused, and a full one is admitted',
+    vacuous(() => assertAllLanguages('<control>', NON_ENGLISH_LOCALES.length - 1)) &&
+      !vacuous(() => assertAllLanguages('<control>', NON_ENGLISH_LOCALES.length))
+  );
+  check(
+    'CONTROL: a set whose English names no command is refused, and one that names a command is admitted',
+    vacuous(() => assertParityCorpus('<control>', 0)) &&
+      !vacuous(() => assertParityCorpus('<control>', 1))
   );
 
   const p7 = path.resolve(__dirname, '../../packages/www/scripts/lib/p7-backlog.js');

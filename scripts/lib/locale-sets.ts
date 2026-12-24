@@ -4,6 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { REPO_ROOT } from './repo-root.js';
 import { submodulePath } from './submodule-presence.js';
 
@@ -57,15 +58,26 @@ export function loadLocale(set: LocaleSet, locale: string): Record<string, strin
   return out;
 }
 
-/** The languages of a set without English. */
+/** The refusal of a set that lost languages: a comparison with English would cover fewer texts and still report them clean. Throws the message. */
+export function assertAllLanguages(set: string, translated: number): void {
+  if (translated < NON_ENGLISH_LOCALES.length) {
+    throw new Error(
+      `VACUOUS: [${set}] holds ${translated} translated language(s), floor ${NON_ENGLISH_LOCALES.length}`
+    );
+  }
+}
+
+/** The languages of a set without English; throws when one of the languages of the site is not there. */
 export function translatedLocales(set: LocaleSet): string[] {
   // A dot file is a hash table beside the languages, not a language.
   const names = fs.readdirSync(set.dir).filter((n) => !n.startsWith('.'));
-  return (
+  const locales = (
     set.layout === 'flat'
       ? names
           .filter((f) => f.endsWith('.json') && f !== `${SOURCE_LOCALE}.json`)
           .map((f) => f.slice(0, -5))
       : names.filter((n) => n !== SOURCE_LOCALE && fs.statSync(path.join(set.dir, n)).isDirectory())
   ).sort();
+  assertAllLanguages(set.name, locales.length);
+  return locales;
 }

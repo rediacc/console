@@ -34,7 +34,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const GLOBALS = ['--config', 'work', '--lang', 'de'];
+const GLOBALS = ['--config', 'work', '--lang', 'de'] as const;
 
 it('names the config and the consent language', () => {
   expect(childRdcGlobals()).toEqual(GLOBALS);

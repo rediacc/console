@@ -29,7 +29,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { LOCALE_SETS, loadLocale, SOURCE_LOCALE, translatedLocales } from '../lib/locale-sets.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
@@ -252,12 +251,11 @@ function scan(): number {
     }
     counts.sets++;
     const english = loadLocale(set, SOURCE_LOCALE);
-    const locales = translatedLocales(set);
-    // Every set holds all the site's languages; a set with fewer is a reader that lost its corpus.
-    if (locales.length < NON_ENGLISH_LOCALES.length) {
-      missing.push(
-        `VACUOUS: [${set.name}] holds ${locales.length} translated language(s), floor ${NON_ENGLISH_LOCALES.length}`
-      );
+    let locales: string[];
+    try {
+      locales = translatedLocales(set);
+    } catch (error) {
+      missing.push((error as Error).message);
       continue;
     }
     for (const locale of locales) {
