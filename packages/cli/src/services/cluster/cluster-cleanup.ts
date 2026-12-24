@@ -11,7 +11,7 @@
 
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
-import type { ClusterConfig } from '../../types/index.js';
+import { type ClusterConfig, EXIT_CODES } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getCluster } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
@@ -202,8 +202,9 @@ export async function evictLeftover(
     auditService.recordOperation({
       functionName: 'cluster_evict',
       machineName: machine,
-      success: true,
-      exitCode: 0,
+      // The machine still holds files and keys: letting go of it is no successful eviction.
+      success: false,
+      exitCode: EXIT_CODES.INFRA_FAILED,
       durationMs: Math.max(0, Date.now() - Date.parse(startedAt)),
     });
     return;

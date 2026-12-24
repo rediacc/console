@@ -162,6 +162,25 @@ async function attachedDatastoresOn(machineName: string): Promise<string[]> {
     .map(([name]) => name);
 }
 
+/** The single-mounter refusal of `cluster evict`; `force` turns it into a warning. */
+async function refuseHeldDatastores(machineName: string, force?: boolean): Promise<void> {
+  const held = await attachedDatastoresOn(machineName);
+  if (held.length > 0) {
+    // Single-mounter safety (spec 03 §5.5): refuse a node that still mounts a named datastore, unless --force, the honest path for a DEAD node whose datastore must be recovered/fenced separately (it will not detach cleanly).
+    if (force) {
+      outputService.warn(
+        `--force: evicting "${machineName}" despite held datastore(s) ${held.join(', ')}. ` +
+          `They must be moved/fenced separately (rdc datastore attach <ds> --to <other> --force).`
+      );
+    } else {
+      throw new Error(
+        `"${machineName}" still mounts datastore(s) ${held.join(', ')}. Move them first: ` +
+          `rdc datastore attach ${held[0]} --to <other-machine>, then evict (or --force for a dead node).`
+      );
+    }
+  }
+}
+
 /**
  * Remove a node from its cluster via the codified drain -> delete-Node ->
  * deregister sequence (02 §3). The cluster is derived from the machine's
@@ -179,27 +198,13 @@ export async function evictCluster(
   }
   const clusterName = machine.cluster.cluster;
 
-  // A machine `cluster destroy` or `cluster scale` could not clean: the control plane holds no node of it any more. Its datastores stay attached, so none has to move first.
   const cluster = await recordedCluster(clusterName);
+  // While the cluster runs, a datastore mounted here serves its workloads, so it moves first. Once the cluster is destroyed no node is left to move it to, and the uninstall detaches nothing: the refusal would only keep the keys on the machine.
+  if (cluster) await refuseHeldDatastores(machineName, options.force);
+  // A machine `cluster destroy` or `cluster scale` could not clean: the control plane holds no node of it any more.
   if (!cluster || isLeftover(clusterName, machineName, cluster)) {
     await evictLeftover(clusterName, machineName, cluster, options);
     return;
-  }
-
-  const held = await attachedDatastoresOn(machineName);
-  if (held.length > 0) {
-    // Single-mounter safety (spec 03 §5.5): refuse a node that still mounts a named datastore, unless --force, the honest path for a DEAD node whose datastore must be recovered/fenced separately (it will not detach cleanly).
-    if (options.force) {
-      outputService.warn(
-        `--force: evicting "${machineName}" despite held datastore(s) ${held.join(', ')}. ` +
-          `They must be moved/fenced separately (rdc datastore attach <ds> --to <other> --force).`
-      );
-    } else {
-      throw new Error(
-        `"${machineName}" still mounts datastore(s) ${held.join(', ')}. Move them first: ` +
-          `rdc datastore attach ${held[0]} --to <other-machine>, then evict (or --force for a dead node).`
-      );
-    }
   }
 
   const control = controlMember(clusterName, cluster);

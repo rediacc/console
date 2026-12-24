@@ -408,8 +408,9 @@ export async function scaleK8sPool(
   debug?: boolean
 ): Promise<string[]> {
   const cluster = await getCluster(clusterName);
-  const members = await resolveK8sMembers(clusterName, k8sPoolsOf(cluster));
-  const control = members.find((m) => K8S_SERVER_ROLES.has(m.role));
+  // The server pools only: an agent without a config record must not stop the scale.
+  const servers = cluster.pools.filter((p) => K8S_SERVER_ROLES.has(p.role));
+  const [control] = await resolveK8sMembers(clusterName, servers);
   if (!control) throw new Error(`Cluster "${clusterName}" has no control plane to scale against.`);
   const mount = clusterMount(clusterName);
 
@@ -444,32 +445,34 @@ export async function scaleK8sPool(
     return [];
   }
 
+  const machines = new Map((await configService.listMachines()).map((m) => [m.name, m.config]));
   const removed: string[] = [];
   for (let i = currentCount; i > targetCount; i--) {
     const name = `${clusterName}-${pool.name}-${i}`;
-    if (await removeAgentNode(clusterName, name, control.name, debug)) removed.push(name);
+    const machine = machines.get(name);
+    // No record, or a record of another cluster: no member of this one.
+    if (machine?.cluster?.cluster !== clusterName) continue;
+    await removeAgentNode(clusterName, machine.ip, control.name, debug);
+    removed.push(name);
   }
   return removed;
 }
 
 /**
- * Drain and delete one member's node on the control plane; false for a machine that is no member of this cluster. The same
+ * Drain and delete one member's node on the control plane. The same
  * call as `cluster evict`: it needs no answer from the leaving machine, and it finds the node by address, since k3s names
  * nodes by hostname.
  */
 async function removeAgentNode(
   clusterName: string,
-  name: string,
+  ip: string,
   controlName: string,
   debug?: boolean
-): Promise<boolean> {
-  const machine = await configService.getLocalMachine(name);
-  if (machine.cluster?.cluster !== clusterName) return false;
+): Promise<void> {
   await dispatch(
     'kube_node_remove',
     controlName,
-    { mount_path: controlDatastoreMount(clusterName), node_ip: machine.ip },
+    { mount_path: controlDatastoreMount(clusterName), node_ip: ip },
     { debug }
   );
-  return true;
 }

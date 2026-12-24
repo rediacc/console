@@ -6,7 +6,12 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { createEmptyRdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installJobDeps } from '../../../commands/__tests__/job-deps.js';
-import type { ClusterConfig, MachineConfig, RdcConfig } from '../../../types/index.js';
+import {
+  type ClusterConfig,
+  EXIT_CODES,
+  type MachineConfig,
+  type RdcConfig,
+} from '../../../types/index.js';
 import type { CliExitError } from '../../../utils/cli-exit-error.js';
 import { configService } from '../../config/config-resources.js';
 import { auditService } from '../../core/audit.js';
@@ -42,6 +47,8 @@ let calls: { fn: string; machine: string; mount: unknown }[];
 let refused: Set<string>;
 /** Machines whose uninstall outlives the attach window. */
 let running: Set<string>;
+/** `state.datastores`: which machine mounts which named datastore. */
+let datastores: Record<string, { attachedTo?: string }>;
 let restoreJobDeps: () => void;
 
 const uninstalls = () => calls.filter((c) => c.fn === 'kube_uninstall');
@@ -56,6 +63,7 @@ beforeEach(() => {
   calls = [];
   refused = new Set();
   running = new Set();
+  datastores = {};
   clusters = {
     prod: {
       provider: 'kvm',
@@ -83,6 +91,7 @@ beforeEach(() => {
   vi.spyOn(configService, 'getCurrent').mockImplementation(() => {
     const cfg: RdcConfig = createEmptyRdcConfig();
     cfg.resources = { machines, clusters };
+    cfg.state = { ...cfg.state, datastores };
     return Promise.resolve(cfg);
   });
   vi.spyOn(configService, 'listMachines').mockImplementation(() =>
@@ -217,6 +226,26 @@ describe('cluster destroy cleans the machines that stay', () => {
     await evictCluster('own2', { force: true });
     expect(machines.own2.cluster).toBeUndefined();
     expect(outputService.warn).toHaveBeenCalled();
+    // The machine still holds files and keys, so the record is no success.
+    expect(auditService.recordOperation).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        functionName: 'cluster_evict',
+        machineName: 'own2',
+        success: false,
+        exitCode: EXIT_CODES.INFRA_FAILED,
+      })
+    );
+  });
+
+  it('a leftover of a destroyed cluster is cleaned with its datastore mounted: no cluster is left to move it to', async () => {
+    refused.add('own2');
+    await caught(destroyCluster('prod'));
+    refused.clear();
+    datastores = { 'ds-alpha': { attachedTo: 'own2' } };
+    calls = [];
+    await evictCluster('own2', {});
+    expect(calls.map((c) => c.fn)).toEqual(['kube_uninstall']);
+    expect(machines.own2.cluster).toBeUndefined();
   });
 
   it('an uninstall still running on a machine is named, and no second one starts beside it', async () => {
@@ -281,6 +310,33 @@ describe('cluster scale down cleans the machines that leave', () => {
     expect(calls).toEqual([{ fn: 'kube_uninstall', machine: 'prod-w-2', mount: CREATED_MOUNT }]);
     expect(machines['prod-w-2'].cluster).toBeUndefined();
   });
+
+  it('a leftover of a running cluster that still mounts a datastore is refused until it moves', async () => {
+    refused.add('prod-w-3');
+    await caught(shrink(2));
+    refused.clear();
+    calls = [];
+    datastores = { 'ds-alpha': { attachedTo: 'prod-w-3' } };
+    await expect(evictCluster('prod-w-3', {})).rejects.toThrow(/still mounts datastore/);
+    expect(calls).toEqual([]);
+    expect(machines['prod-w-3'].cluster).toEqual({ cluster: 'prod', pool: 'w' });
+
+    datastores = { 'ds-alpha': { attachedTo: 'prod-w-1' } };
+    await evictCluster('prod-w-3', {});
+    expect(machines['prod-w-3'].cluster).toBeUndefined();
+  });
+
+  it.each(['prod-w-3', 'prod-w-2', 'prod-w-1'])(
+    'a pool member without a config record (%s) is no member: the others leave and the count is recorded',
+    async (missing) => {
+      delete machines[missing];
+      await shrink(0);
+      const others = ['prod-w-3', 'prod-w-2', 'prod-w-1'].filter((name) => name !== missing);
+      expect(uninstalls().map((c) => c.machine)).toEqual(others);
+      expect(calls.filter((c) => c.fn === 'kube_node_remove')).toHaveLength(2);
+      expect(clusters.prod.pools[1].count).toBe(0);
+    }
+  );
 
   it('control: a machine that left for another cluster is neither uninstalled nor dropped from the config', async () => {
     machines['prod-w-3'] = member('10.0.0.13', 'other');

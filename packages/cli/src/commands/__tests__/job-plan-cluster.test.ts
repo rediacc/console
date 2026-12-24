@@ -51,6 +51,7 @@ vi.mock('../../services/config/config-datastores.js', () => ({
 }));
 const cfg = vi.hoisted(() => ({
   getLocalMachine: vi.fn(),
+  listMachines: vi.fn().mockResolvedValue([]),
   updateMachine: vi.fn().mockResolvedValue(undefined),
   audit: vi.fn(),
 }));
@@ -59,6 +60,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getCurrent: vi.fn().mockResolvedValue({}),
     listClusters: vi.fn(),
     getLocalMachine: cfg.getLocalMachine,
+    listMachines: cfg.listMachines,
     updateMachine: cfg.updateMachine,
     updateCluster: provision.updateCluster,
     removeMachine: provision.removeMachine,
@@ -840,6 +842,12 @@ describe('cluster fork, migrate and rehearse (one job per phase, driven through 
           ip: machines[name]?.ip ?? '10.0.9.9',
           cluster: { cluster: 'c1', pool: name.split('-')[1] },
         })
+      );
+      cfg.listMachines.mockResolvedValue(
+        ['c1-cp-1', 'c1-ag-1', 'c1-ag-2', 'c1-ag-3'].map((name) => ({
+          name,
+          config: { ip: '10.0.9.9', cluster: { cluster: 'c1', pool: name.split('-')[1] } },
+        }))
       );
     });
     afterEach(() => {
