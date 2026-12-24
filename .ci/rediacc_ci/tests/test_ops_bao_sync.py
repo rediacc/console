@@ -327,7 +327,6 @@ def test_store_from_env_keeps_the_bitwarden_value_and_exits_3_when_openbao_refus
         (0, False),
         (bws_env.SECOND_STORE_RC, True),
         (bws_env.UNREAD_RC, True),
-        (bws_env.MISMATCH_RC, True),
     ],
 )
 def test_a_bench_code_that_only_bitwarden_took_is_not_lost(rc, behind):

@@ -1559,7 +1559,7 @@ def stored_note(rc: int) -> str | None:
         0: "",
         SECOND_STORE_RC: "Bitwarden holds the new value and OpenBao does not: do not make another one, run the repair named above",
         UNREAD_RC: "Bitwarden accepted the new value but could not be read back: do not make another one, run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync check` once it answers",
-        MISMATCH_RC: "OpenBao holds the new value and Bitwarden another one: do not make another one and do not run the repair, write the value OpenBao holds to Bitwarden again",
+        MISMATCH_RC: "OpenBao holds the new value and Bitwarden another one: do not make another one and do not run the repair, write the value OpenBao holds to Bitwarden again: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env get NAME --to-file PATH`, then `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH --update`, and delete PATH",
         MAP_RC: "both stores hold the new value; only the map is behind: run `python3 scripts/ops/bws-map-refresh.py`",
     }.get(rc)
 

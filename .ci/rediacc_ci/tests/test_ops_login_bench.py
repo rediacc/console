@@ -890,6 +890,17 @@ def test_a_seed_bitwarden_holds_is_enabled_and_the_run_ends_red(rc):
     assert len(cap.runner.calls) == 4, "the login ran to its end"
 
 
+def test_a_seed_bitwarden_answers_otherwise_is_not_enabled():
+    """Exit 7: OpenBao holds the new seed and Bitwarden another one, so an enabled TOTP would lock the next login out."""
+    api = FakeApi(challenge=False)
+    cap = EnrolCapture(FakeRunner(), write_rc=7)
+    with pytest.raises(login_bench.LoginError, match="TOTP stays off") as caught:
+        _enrol_login(api, cap)
+    assert "2fa/enable" not in [r for r, _b in api.calls]
+    assert "BENCH_ROOT_TOTP_SEED_EU" in str(caught.value)
+    assert "bao_env get NAME --to-file PATH" in str(caught.value)
+
+
 def test_the_writer_argv_carries_names_never_the_seed(capsys):
     api = FakeApi(challenge=False)
     captured: list[list[str]] = []

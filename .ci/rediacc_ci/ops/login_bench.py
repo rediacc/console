@@ -656,8 +656,14 @@ def reenrol(
         )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
+    if rc == bws_env.MISMATCH_RC:
+        # Enabled now, the account would ask for codes of a seed Bitwarden does not hold.
+        raise LoginError(
+            "%s: %s. TOTP stays off on the account; once Bitwarden holds that value, run this again, which enrols again"
+            % (entry, note)
+        )
     if note:
-        # Bitwarden is what the next login reads, so the enrolment goes on.
+        # Bitwarden holds the seed, so the enrolment goes on.
         log.error("%s: %s" % (entry, note))
     code = fresh_code(secret, now, sleep)
     status, _ = api.post("2fa/enable", {"code": code})

@@ -599,6 +599,12 @@ def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture)
             "writing %s failed: %s. %s"
             % (login_bench._bws_entry(entry), bws_env.unstored_note(rc), after)
         )
+    if rc == bws_env.MISMATCH_RC:
+        # Recorded now, the state would name a store that the code in Bitwarden does not open.
+        raise LoginError(
+            "%s: %s. The new store exists and is not recorded; once Bitwarden holds that value, run provision again, which uses it"
+            % (entry, note)
+        )
     if note:
         log.error("%s: %s" % (entry, note))
     return bool(note)

@@ -405,6 +405,26 @@ def test_a_mismatch_whose_value_openbao_holds_is_no_lost_value(one, capsys, verb
     assert VALUE not in err
 
 
+def test_the_commands_a_mismatch_names_are_the_ones_the_tools_take(tmp_path, monkeypatch) -> None:
+    note = bws_env.stored_note(bws_env.MISMATCH_RC) or ""
+    got = re.search(r"rediacc_ci\.core\.bao_env (get [^`]*)`", note)
+    put = re.search(r"rediacc_ci\.core\.bws_env put ([^`]*)`", note)
+    assert got
+    assert put
+    path = str(tmp_path / "value")
+    monkeypatch.setattr(bao_env, "load_map", lambda: {"secrets": {"A": "ci/deploy/A"}})
+    monkeypatch.setattr(bao_env, "default_kind", lambda *_a: "release")
+    monkeypatch.setattr(bao_env, "read_token", lambda *_a: "")
+    monkeypatch.setattr(bao_env, "read_value", lambda *_a, **_kw: VALUE)
+
+    def words(text: str) -> list[str]:
+        return [{"NAME": "A", "PATH": path}.get(w, w) for w in text.split()]
+
+    assert bao_env.main(words(got[1])) == 0
+    assert bws_env._put_args(words(put[1])) == ("A", path, "", True)
+    assert bws_env._read_value_file(path) == (VALUE, "")
+
+
 @VERBS
 @pytest.mark.parametrize("why", ["OpenBao refused it", "OpenBao has no place for it"])
 def test_a_mismatch_whose_value_no_store_holds_is_a_lost_value(one, capsys, verb, why) -> None:

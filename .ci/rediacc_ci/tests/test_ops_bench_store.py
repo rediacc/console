@@ -4,6 +4,7 @@ import base64
 import fcntl
 import json
 import os
+import re
 import subprocess
 import threading
 from typing import TYPE_CHECKING, Any
@@ -811,7 +812,10 @@ def test_a_refused_org_create_names_the_slot(tmp_path):
     assert edges.setups == []
 
 
-def test_a_failed_bws_write_records_no_state(tmp_path):
+@pytest.mark.parametrize(
+    ("bws_rc", "said"), [(1, "Bitwarden does not hold"), (7, "bao_env get NAME --to-file PATH")]
+)
+def test_a_code_bitwarden_does_not_hold_records_no_state(tmp_path, bws_rc, said):
     account = FakeAccount(stores={}, slots={})
     edges = Edges(
         setup_outcome={
@@ -821,9 +825,9 @@ def test_a_failed_bws_write_records_no_state(tmp_path):
             "passkeyRemoved": True,
             "seeded": True,
         },
-        bws_rc=1,
+        bws_rc=bws_rc,
     )
-    with pytest.raises(login_bench.LoginError, match="Bitwarden") as err:
+    with pytest.raises(login_bench.LoginError, match=re.escape(said)) as err:
         bench_store.provision(
             "eu",
             ENV,
