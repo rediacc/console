@@ -1052,6 +1052,13 @@ def tracked_files(root):
     return files
 
 
+def unlisted_submodules(root):
+    """The scanned submodules this checkout does not hold, as path prefixes. The GitHub content job skips private/ai-lab, so its 146 baselined findings read as fixed there and the job went red (2026-12-24): a row under such a prefix was not looked at, which is no verdict on it."""
+    return tuple(
+        sub + "/" for sub in SCANNED_SUBMODULES if not (pathlib.Path(root) / sub / ".git").exists()
+    )
+
+
 def under_excluded_dir(rel, skip):
     """Does any ANCESTOR directory of `rel` appear in `skip`?
 
@@ -1376,7 +1383,9 @@ def drain_baseline(root, previous, still_firing):
     here rather than enshrined, which is the composition trap `write_baseline` exists to refuse.
     A kept row is written back with the path and rule it was stored under, so a drain never re-keys or relocates the rows it keeps.
     """
-    kept = _drain_rows(previous, still_firing)
+    unseen = unlisted_submodules(root)
+    unread = {fid for fid, (path, _rule) in previous.items() if path.startswith(unseen)}
+    kept = _drain_rows(previous, set(still_firing) | unread)
     added = shrink_only.baseline_additions(list(previous), list(kept))
     if shrink_only.write_verdict(baseline_exists=True, first_seed=False, additions=added):
         return [], added
@@ -1709,12 +1718,15 @@ def run_check(
     else:
         seen = {f.fid for f in findings}
         new = [f for f in findings if f.fid not in previous]
+        unseen = unlisted_submodules(root)
         # A NAMED-FILE CHECK JUDGES ONLY THE NAMED FILES. Comparing the whole-tree baseline against a two-file scan reported every other file's debt as "no longer fires" and advised --write-baseline, which from that scope would have dropped them all (2026-09-24: 3,274 false stale entries for a two-file check).
         scope = set(files) if targets else None
         fixed = [
             fid
             for fid in previous
-            if fid not in seen and (scope is None or previous[fid][0] in scope)
+            if fid not in seen
+            and (scope is None or previous[fid][0] in scope)
+            and not previous[fid][0].startswith(unseen)
         ]
 
     if as_json:

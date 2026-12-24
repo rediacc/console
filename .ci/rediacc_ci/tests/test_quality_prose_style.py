@@ -1824,3 +1824,30 @@ def test_an_id_prefixed_sentence_in_the_casing_findings_array_is_still_judged():
     for fid in real:
         lines, why = ps.extract(listed, head % fid)
         assert (why, lines) == (None, []), fid
+
+
+def test_a_submodule_that_is_not_checked_out_is_unread_and_not_fixed(tmp_path):
+    """The GitHub content job skips private/ai-lab; its baselined rows read as fixed there and reded a clean tree (2026-12-24)."""
+    sub = ps.SCANNED_SUBMODULES[0]
+    root = _repo(tmp_path, {"a.md": "Did you run the tests?\n"})
+    lab = root / sub
+    lab.mkdir(parents=True)
+    (lab / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    rel = sub + "/b.md"
+    (root / rel).write_text("Did you check it?\n", encoding="utf-8")
+    ps.run_check(root, GLOBALS, RULES, ["a.md", rel], write_baseline=True)
+    before = ps.load_baseline(root)
+    assert {path for path, _rule in before.values()} == {"a.md", rel}
+
+    (root / rel).unlink()
+    (lab / ".git").unlink()
+    assert ps.unlisted_submodules(root) == (sub + "/",)
+    assert ps.run_check(root, GLOBALS, RULES, []) == 0
+    firing = {fid for fid, (path, _rule) in before.items() if path == "a.md"}
+    assert ps.drain_baseline(root, before, firing) == ([], [])
+    assert ps.load_baseline(root) == before, "a drain here must not forget the unread rows"
+
+    # CONTROL: checked out, and the file fixed: the row is stale and reds.
+    (lab / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    assert ps.unlisted_submodules(root) == ()
+    assert ps.drain_baseline(root, before, firing)[0] == sorted(set(before) - firing)

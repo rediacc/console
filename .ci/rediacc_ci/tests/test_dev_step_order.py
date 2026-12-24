@@ -113,3 +113,17 @@ def test_a_verdict_outranks_the_class_of_the_survey(tmp_path, capsys):
     journal.write_text("\n".join(map(json.dumps, rows)) + "\n", encoding="utf-8")
     _text, found = _run(tmp_path, capsys, "--verdicts", str(journal))
     assert found == [["S7"]]
+
+
+def test_only_a_plain_none_means_no_dependency():
+    """`none until ...` is a dependency in words, and an empty line is none at all (review findings 774d0fa8.1 and .2)."""
+
+    def needs(value: str) -> set:
+        return step_order.read_plan(A, "- [ ] S1 [writer] x\n  Depends on: %s\n" % value)[1].get(
+            (A, "S1"), set()
+        )
+
+    for free in ("none.", "None", "nothing", "", "none (the first step)."):
+        assert needs(free) == set(), free
+    for held in ("none until the new design lands", "the new design"):
+        assert needs(held) == {(A, "?")}, held

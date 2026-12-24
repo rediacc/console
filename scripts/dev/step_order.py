@@ -27,7 +27,7 @@ Step = tuple[str, str]
 BOX = re.compile(r"- \[([ x])\] \*{0,2}([A-Z][\w.\-]*)")
 DEPENDS = re.compile(r"Depends on:\s*(.*?)(?=\s+(?:Owns|Accept|Tests first):|$)")
 REF = re.compile(r"(?:(PLAN-[\w-]+\.md)#)?\b([A-Z][A-Za-z]*-?[A-Za-z]*\d+[a-z]?(?:\.\d+)?)\b")
-NOTHING = re.compile(r"\W*(?:none|nothing|no step)?\b\W*$|\W*none\b", re.IGNORECASE)
+NOTHING = re.compile(r"\W*(?:(?:none|nothing|no step)\W*(?:\([^)]*\)\W*)?)?$", re.IGNORECASE)
 WRITABLE = frozenset({"code-to-write", "nearly-done", "waits-step"})
 
 
