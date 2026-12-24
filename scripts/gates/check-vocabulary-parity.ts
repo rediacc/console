@@ -224,6 +224,12 @@ export const EXCLUDED: ReadonlyArray<{
     blocker:
       'BLOCKER: the P0 CLI contract record maps each pre-reshape command to its replacement, so it names the retired paths it retired; rewriting them would erase the record of what changed',
   },
+  {
+    prefix: '.ci/rediacc_ci/drills/released_4_0_1.py',
+    kind: 'historical',
+    blocker:
+      'BLOCKER: the license drill runs the published rdc 4.0.1 binary against the current server, and that binary knows only the command words of its day; the file holds those words and nothing else',
+  },
 ];
 
 /** Whether EXCLUDED drops `rel`: an entry ending in `/` drops its directory, any other entry that one file exactly. */
@@ -1205,6 +1211,11 @@ function exclusionControls(add: (name: string, ok: boolean, detail?: unknown) =>
   add(
     'CONTROL: a file exclusion leaves the rest of its directory scanned',
     !isExcluded('docs/old/other.md', file)
+  );
+  add(
+    'CONTROL: the words of the released 4.0.1 are excluded in their own file, not in the drill that uses them',
+    isExcluded('.ci/rediacc_ci/drills/released_4_0_1.py') &&
+      !isExcluded('.ci/rediacc_ci/drills/license_machines.py')
   );
   add(
     'CONTROL: no docs/design file other than the dated CLI contract record is excluded',

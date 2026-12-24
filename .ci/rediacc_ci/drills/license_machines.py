@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING, Any, NoReturn
 from rediacc_ci import log
 from rediacc_ci.core import https
 from rediacc_ci.core.ops_fleet import rdc_ops
-from rediacc_ci.drills import lib, vm_check, wire
+from rediacc_ci.drills import lib, released_4_0_1, vm_check, wire
 from rediacc_ci.drills.down_before_kill import mount_path
 from rediacc_ci.ops import machine_dates
 from rediacc_ci.ops.free_to_registered import q, sql_literal
@@ -465,7 +465,7 @@ class MachineLegs:
         )
         env["REDIACC_CONFIG"] = OLD_CONFIG
         self.run_ok(
-            [*old, "subscription", "login", "--token", "-", "--server", lic.server_url],
+            [*old, *released_4_0_1.LOGIN, "--token", "-", "--server", lic.server_url],
             env,
             stdin=lic.api_token,
         )

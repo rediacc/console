@@ -1819,6 +1819,13 @@
       ".ci/rediacc_ci/__init__.py": [
         "PYTHONPATH"
       ],
+      ".ci/rediacc_ci/advisory_watch/cli.py": [
+        "CLAUDE_CODE_SESSION_ID",
+        "REDIACC_TRANSCRIPT_PATH"
+      ],
+      ".ci/rediacc_ci/advisory_watch/memory.py": [
+        "XDG_CACHE_HOME"
+      ],
       ".ci/rediacc_ci/build/build_cli.py": [
         "ARG_BUNDLE",
         "ARG_VERIFY"

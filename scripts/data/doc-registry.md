@@ -1385,7 +1385,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.ci-parity-exempt | 8 | # comment |
 | .ci/policy/.cli-i18n-orphan-allowlist | 17 | inline |
 | .ci/policy/.dead-bash-allowlist | 5 | # comment |
-| .ci/policy/.deps-upgrade-blocklist | 9 | inline |
+| .ci/policy/.deps-upgrade-blocklist | 11 | inline |
 | .ci/policy/.devcontainer-upgrade-blocklist | 2 | prose only (no live entry) |
 | .ci/policy/.e2e-coverage-allowlist | 10 | # comment |
 | .ci/policy/.embed-assets-upgrade-blocklist | 1 | prose only (no live entry) |
@@ -1467,7 +1467,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/dev | 44 | .py 44 |
 | .ci/rediacc_ci/diagnostics | 3 | .py 3 |
 | .ci/rediacc_ci/docker | 5 | .py 5 |
-| .ci/rediacc_ci/drills | 28 | .py 28 |
+| .ci/rediacc_ci/drills | 29 | .py 29 |
 | .ci/rediacc_ci/drills/privdrop-probe | 1 | (none) 1 |
 | .ci/rediacc_ci/drills/windows | 10 | .ps1 9, .cmd 1 |
 | .ci/rediacc_ci/enterprise | 16 | .py 16 |

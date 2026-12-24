@@ -36,8 +36,12 @@ playwright  # BLOCKER: 1.66.1 names Chromium build 1260 while the browsers insta
 
 react-i18next  # BLOCKER: the 18.x major pairs with the i18next 27 line that is itself held; react-i18next carries the portal bindings of private/account/web, so it moves with i18next 27 as one change, run against the i18n gates and a live portal session
 
-@cloudflare/workers-types  # BLOCKER: wrangler 4.173.1 and miniflare 5.20261208.1 depend on @cloudflare/workers-types at exactly 5.20261208.1, so each workers manifest and private/account keeps that copy until a wrangler release pins a newer types build; npm update leaves the installed copy in place and the freshness guard refuses a newer top-level copy that would install a second one beside it
+@cloudflare/workers-types  # BLOCKER: wrangler 4.177.0 and miniflare 5.20261217.1 depend on @cloudflare/workers-types at exactly 5.20261217.1, so each workers manifest and private/account keeps that copy until a wrangler release pins a newer types build; npm update leaves the installed copy in place and the freshness guard refuses a newer top-level copy that would install a second one beside it
 
 ssh2  # BLOCKER: PLAN-post-quantum D5 and O6 keep ssh2 on 1.17.0 and carry upstream PR #1471 (mlkem768x25519-sha256) as the in-tree packages/ssh2-pq, so the 2.x major moves with that package and the VM proofs of the CLI remote path as one change, never as a batch rider
 
 hono  # BLOCKER: hono 5.0.2 breaks the private/account typecheck (TS18046 body is of type unknown across src/routes/test.ts, 576-607 and more) and @modelcontextprotocol/sdk@1.32.2 declares hono ^4.11.4, which check:ci-override-ranges refuses while node_modules/hono is 5.x; the major moves as its own change once the route handlers are migrated and the SDK accepts hono 5
+
+oxc-parser  # BLOCKER: 0.164.0 is marked breaking upstream (module records skipped by default, AST changes) and its notes do not say what parseSync returns now, while check-source-rules, check-max-lines and four more gates walk that tree; it moves as its own change, run against those gates and their controls
+
+nodemailer  # BLOCKER: 11.0.0 of 2026-12-22 refuses addresses that 10.x accepted (text after an address, two in one entry, a quoted address) and fails a send with EENVELOPE, so the major moves as its own change with a send test over the addresses the account server stores; the 10.6 line keeps its address-parser security fixes
