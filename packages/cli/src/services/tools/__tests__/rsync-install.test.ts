@@ -84,7 +84,8 @@ function fixture() {
 
 async function tree(root: string): Promise<string[]> {
   try {
-    return (await readdir(root, { recursive: true })).map(String).sort();
+    const names = await readdir(root, { recursive: true });
+    return names.map((name) => name.replaceAll('\\', '/')).sort();
   } catch {
     return [];
   }

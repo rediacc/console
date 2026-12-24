@@ -152,6 +152,8 @@ describe('term connect secret delivery', () => {
   it('skips a secret whose name is not a shell name, warning with the name only', async () => {
     const warnings: string[] = [];
     const inputs: string[] = [];
+    // A directory of the machine, which is always Linux: this host's own temporary directory starts with a drive letter on Windows.
+    const staged = '/run/user/1000/rdc-env.abcDEF123';
     const prefix = await stageSessionSecrets(
       {
         ...details,
@@ -164,12 +166,12 @@ describe('term connect secret delivery', () => {
         inputs.push(input);
         return Promise.resolve({
           code: 0,
-          stdout: `RDC_STAGED_SECRETS=${root}/rdc-env.abcDEF123\n`,
+          stdout: `RDC_STAGED_SECRETS=${staged}\n`,
         });
       },
       (message) => warnings.push(message)
     );
-    expect(prefix).toContain(`${root}/rdc-env.abcDEF123`);
+    expect(prefix).toContain(staged);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('REDIACC_SECRET_BAD-NAME');
     expect(warnings[0]).not.toContain('bad-value-9X');
