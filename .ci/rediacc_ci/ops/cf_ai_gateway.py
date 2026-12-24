@@ -246,6 +246,10 @@ def run(
     """Make the account's gateways match `want` (or only report, with `check`); return the exit status."""
     out = sys.stdout if out is None else out
     existing = api.list()
+    if budgets:
+        # Of every gateway before the first write to any, so that a refusal leaves the account as it was.
+        for gid in sorted(set(want) & set(existing)):
+            cf_ai_budgets.refuse_foreign(gid, api.policies(gid))
     changes = 0
     for gid, settings in sorted(want.items()):
         have = existing.get(gid)

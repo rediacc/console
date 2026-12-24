@@ -2,13 +2,14 @@
 
 WHY THE JSON HAS NO FIELD TO NARROW ONE. From the first policy on, a gateway answers every request that matches none with a 403 (https://developers.cloudflare.com/ai-gateway/features/policies/, read 2026-12-24). So each budget is written for everyone and all models, and the JSON can set only an amount, a period and the alert shares. Each has a bucket of its own (`actor`), since Cloudflare lets policies of one bucket share it.
 
-A POLICY THIS TOOL DID NOT WRITE stops the run before any write: it may block what a budget lets through. A budget the JSON no longer names is deleted, last, when those it does name are in place.
+A POLICY THIS TOOL DID NOT WRITE stops the run before any write, those to the gateways' settings included (`refuse_foreign`, asked of every gateway first): it may block what a budget lets through. Ours is known by the whole shape written here, name, bucket, resource, condition and a limit of the period its name says, never by the name alone, so a policy made in the dashboard is neither changed nor deleted for being called `budget-something`. An amount or an alert share changed by hand is drift of ours. A budget the JSON no longer names is deleted, last, when those it does name are in place.
 
 AFTER A WRITE the policies are read again, and Cloudflare's test address, which sends nothing and spends nothing, must let a Standard and a Premium call through and name every budget for both. A change takes up to 15 minutes to reach every request, so that is no proof about traffic yet.
 """
 
 from __future__ import annotations
 
+import math
 import typing
 
 PERIODS = ("hourly", "daily", "weekly", "monthly")
@@ -31,7 +32,8 @@ class PolicyApi(typing.Protocol):
 
 
 def _is_number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    """A finite number: `json.loads` reads NaN and Infinity, and NaN is not even below zero."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def load(raw: object) -> list[dict]:
@@ -85,18 +87,36 @@ def differences(have: dict, want: dict) -> dict:
     return {key: value for key, value in want.items() if have.get(key) != value}
 
 
+def is_ours(policy: dict) -> bool:
+    """Whether a policy has the shape `load` writes, whatever its amount and alerts say."""
+    action = policy.get("action")
+    period = action.get("period") if isinstance(action, dict) else None
+    return (
+        period in PERIODS
+        and isinstance(action, dict)
+        and action.get("type") == "limit"
+        and policy.get("name") == NAME_PREFIX + period
+        and policy.get("actor") == "everyone:%s" % period
+        and policy.get("resource") == {}
+        and policy.get("condition") == "true"
+    )
+
+
+def refuse_foreign(gid: str, have: typing.Sequence[dict]) -> None:
+    """BudgetError when the gateway has a policy this tool did not write."""
+    foreign = sorted(str(p.get("name")) for p in have if not is_ours(p))
+    if foreign:
+        raise BudgetError(
+            "gateway %s has a policy this tool did not write: %s; look at it in the dashboard"
+            % (gid, ", ".join(foreign))
+        )
+
+
 def _plan(
     gid: str, have: typing.Sequence[dict], want: typing.Sequence[dict]
 ) -> tuple[dict[str, dict], list[dict]]:
     """The policies of the gateway by name, and the budgets the JSON no longer names; BudgetError for a policy that is not a budget of ours."""
-    foreign = sorted(
-        str(p.get("name")) for p in have if not str(p.get("name")).startswith(NAME_PREFIX)
-    )
-    if foreign:
-        raise BudgetError(
-            "gateway %s has a policy this tool did not write: %s; nothing was written to its budgets"
-            % (gid, ", ".join(foreign))
-        )
+    refuse_foreign(gid, have)
     by_name = {str(p.get("name")): p for p in have}
     if len(by_name) != len(have):
         raise BudgetError(

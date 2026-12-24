@@ -73,6 +73,8 @@ def test_each_budget_is_for_everyone_and_all_models_in_a_bucket_of_its_own():
     [
         {"amount_usd": 0, "period": "daily", "alerts": []},
         {"amount_usd": True, "period": "daily", "alerts": []},
+        {"amount_usd": float("nan"), "period": "daily", "alerts": []},
+        {"amount_usd": float("inf"), "period": "daily", "alerts": []},
         {"amount_usd": 2, "period": "yearly", "alerts": []},
         {"amount_usd": 2, "period": "daily", "alerts": [0]},
         {"amount_usd": 2, "period": "daily", "alerts": [50, 50]},
@@ -121,6 +123,45 @@ def test_a_policy_of_somebody_else_stops_everything():
     assert fake.writes == []
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"name": "budget-team"},
+        {"name": "budget-weekly"},
+        {"actor": "company:{metadata.company_id}"},
+        {"resource": {"providers": ["openai"]}},
+        {"condition": 'metadata.team == "x"'},
+        {"action": {"type": "deny", "period": "daily"}},
+    ],
+)
+def test_a_dashboard_policy_that_only_looks_like_a_budget_is_neither_changed_nor_deleted(change):
+    daily = cf_ai_budgets.load(RAW)[0]
+    fake = FakePolicies([{**daily, **change}])
+    for check in (True, False):
+        with pytest.raises(cf_ai_budgets.BudgetError, match="did not write"):
+            sync(fake, check=check)
+    assert fake.writes == []
+
+
+def test_a_foreign_policy_on_any_gateway_stops_the_run_before_the_first_write_to_one():
+    class Account(FakePolicies):
+        def list(self):
+            return {"a": {"id": "a"}, "b": {"id": "b"}}
+
+        def policies(self, gid):
+            return [{"name": "Block Opus"}] if gid == "b" else []
+
+    account = Account()
+    api = cast("cf_ai_gateway.Api", account)
+    # `a` differs in its settings and lacks its budgets, and `c` does not exist: all of that would be written.
+    want: dict[str, dict] = {"a": {"collect_logs": True}, "b": {}, "c": {}}
+    out = io.StringIO()
+    with pytest.raises(cf_ai_budgets.BudgetError, match="gateway b has a policy"):
+        cf_ai_gateway.run(api, want, False, out, cf_ai_budgets.load(RAW))
+    assert account.writes == []
+    assert out.getvalue() == ""
+
+
 def test_check_writes_nothing_and_counts_every_difference():
     stored = cf_ai_budgets.load([{**RAW[0], "amount_usd": 5}, {**RAW[0], "period": "hourly"}])
     fake = FakePolicies(stored)
@@ -133,7 +174,7 @@ def test_check_writes_nothing_and_counts_every_difference():
 
 def test_a_write_that_did_not_take_is_an_error():
     with pytest.raises(cf_ai_budgets.BudgetError, match="still differs: budget-daily"):
-        sync(FakePolicies(lost="action"))
+        sync(FakePolicies(lost="enabled"))
 
 
 def test_a_budget_that_would_lock_calls_out_is_an_error():
@@ -164,10 +205,18 @@ def test_the_run_puts_the_budgets_on_every_gateway(monkeypatch):
         def list(self):
             return {"a": {"id": "a"}}
 
+        def policies(self, _gid):
+            return []
+
     api = cast("cf_ai_gateway.Api", Gateways())
 
     budgets = cf_ai_budgets.load(RAW)
     out = io.StringIO()
     assert cf_ai_gateway.run(api, {"a": {}, "b": {}}, True, out, budgets) == 1
+    # One difference is the missing gateway `b`, the other the budget of `a`.
+    assert "2 difference(s)" in out.getvalue()
+    # A budget that differs is enough on its own.
+    seen.clear()
+    assert cf_ai_gateway.run(api, {"a": {}}, True, io.StringIO(), budgets) == 1
     # `b` does not exist yet, so a check has no budgets of it to read.
     assert seen == [("a", True)]

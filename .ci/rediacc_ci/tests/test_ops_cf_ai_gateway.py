@@ -75,7 +75,9 @@ class FakeAccount:
         self.sent.append((headers, options))
         doc = json.loads(body) if body else None
         self.calls.append((method, url, doc))
-        gid = url.rsplit("/", 1)[-1]
+        gid = url.partition("?")[0].rsplit("/", 1)[-1]
+        if gid == "policies":
+            return {"success": True, "result": []}
         if method == "GET":
             one = self.gateways.get(gid)
             return {"success": True, "result": one or list(self.gateways.values())}
