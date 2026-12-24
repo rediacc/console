@@ -29881,9 +29881,7 @@ export const GATES: readonly GateSpec[] = [
       'scripts/lib/controls.ts',
       'scripts/lib/findings-report.ts',
       'scripts/lib/language-detect.ts',
-      'scripts/lib/repo-root.ts',
       'scripts/lib/shrink-only-baseline.ts',
-      'scripts/lib/submodule-presence.ts',
       'tsconfig.json',
     ],
     lists: [

@@ -1090,13 +1090,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 68.2,
   },
   'check:ci-em-dash-surfaces': {
-    tracedAt: '2026-12-24T15:37Z',
-    tree: '30d01e1f20ab05da96384e2c3843cbcbcb90d245',
+    tracedAt: '2026-12-24T16:28Z',
+    tree: '0030d0922397c3bdcf46e3a2e7361a577c73730a',
     verdict: 'paths',
-    reads: 4616,
+    reads: 4614,
     listed: 439,
     coveragePct: 23.5,
-    seconds: 5.5,
+    seconds: 2.4,
   },
   'check:ci-embed-arch-parity': {
     tracedAt: '2026-11-24T09:11Z',

@@ -55,7 +55,6 @@ import {
   sharedSelftestCases,
   writeBaselineVerdict,
 } from '../lib/shrink-only-baseline.js';
-import { requireSubmodule } from '../lib/submodule-presence.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_BASELINE = 'scripts/data/em-dash-surfaces-baseline.json';
@@ -376,6 +375,13 @@ export function floorViolations(root: string, surfaces: readonly Surface[] = SUR
   return out;
 }
 
+/** The surfaces a run is held to. A surface of a submodule that is not checked out is left out locally; in CI it stays, and its floor refuses the run. */
+function readableSurfaces(root: string, ci: boolean): Surface[] {
+  return SURFACES.filter(
+    (s) => ci || !s.submoduleMarker || fs.existsSync(path.join(root, s.submoduleMarker))
+  );
+}
+
 function loadBaseline(file: string): string[] {
   if (!fs.existsSync(file)) return [];
   const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf-8'));
@@ -482,6 +488,15 @@ function selftest(): boolean {
       inTexts[0].where === 'fork' &&
       inZeroSurface(inTexts[0].file),
     JSON.stringify(inTexts)
+  );
+
+  const held = (ci: boolean): boolean =>
+    portal !== undefined && readableSurfaces(root, ci).includes(portal);
+  const absent = [held(false), held(true)];
+  fs.writeFileSync(path.join(root, portal?.submoduleMarker ?? 'missing'), '');
+  check(
+    'a submodule that is not checked out is left out locally, stays under its floor in CI, and is read once it is there',
+    !absent[0] && absent[1] && held(false)
   );
 
   // MARKDOWN FENCE AWARENESS, proved in BOTH directions. A one-way proof ("the fenced dash is ignored") is satisfied by a scanner that ignores the whole file.
@@ -665,11 +680,10 @@ function main(): void {
 
   let findings: Finding[] = [];
   let files = 0;
-  const surfaces = SURFACES.filter(
-    (s) =>
-      s.submoduleMarker === undefined ||
-      requireSubmodule(`em dashes in ${s.dir}`, [path.join(base, s.submoduleMarker)])
-  );
+  // Any set value counts as CI, `false` included: that only refuses more. lib/submodule-presence.ts is not used, since it stops at its own root check in a tree without package.json, before this gate can refuse the empty tree itself.
+  const surfaces = readableSurfaces(base, Boolean(process.env.CI || process.env.GITHUB_ACTIONS));
+  for (const skipped of SURFACES.filter((s) => !surfaces.includes(s)))
+    console.log(`⊘ NOT CHECKED: ${skipped.dir}: its submodule is not checked out.`);
   for (const surface of surfaces) {
     const r = scanSurface(base, surface);
     findings = findings.concat(r.findings);
