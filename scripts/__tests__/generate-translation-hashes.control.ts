@@ -75,7 +75,8 @@ try {
   const third = snapshot();
   if (probe(first[0] === third[0])) fail('changed www string did not update the www manifest');
   if (probe(!third[0].includes('commit-'))) fail('www manifest lost its sourceCommit');
-  if (probe(first[1] !== third[1])) fail('changing a www string altered the account-emails manifest');
+  if (probe(first[1] !== third[1]))
+    fail('changing a www string altered the account-emails manifest');
 
   // Control: the pre-fix writer (always restamp) must trip the idempotence assertion.
   const preFix: typeof writeHashManifest = (dir, hashes, _n, _c, resolve) => {
@@ -98,9 +99,11 @@ try {
   const baseline = snapshot();
   generate(configs, parseSurfaces(['--surface', 'account-emails'], names), nextCommit);
   const after = snapshot();
-  if (probe(after[1] === baseline[1])) fail('--surface account-emails did not rewrite the account-emails manifest');
+  if (probe(after[1] === baseline[1]))
+    fail('--surface account-emails did not rewrite the account-emails manifest');
   if (probe(after[0] !== baseline[0])) fail('--surface account-emails rewrote the www manifest');
-  if (probe(after[2] !== baseline[2])) fail('--surface account-emails rewrote the account-web manifest');
+  if (probe(after[2] !== baseline[2]))
+    fail('--surface account-emails rewrote the account-web manifest');
   // A requested surface whose English source is missing is an error, not a silent pass.
   {
     let message: string | null = null;
@@ -130,7 +133,8 @@ try {
   }
   // Success forms: the `=` spelling and a repeated flag both pick exactly the named surfaces.
   const eq = parseSurfaces(['--surface=account-emails'], names);
-  if (probe(eq?.join(',') !== 'account-emails')) fail(`--surface=account-emails parsed as ${JSON.stringify(eq)}`);
+  if (probe(eq?.join(',') !== 'account-emails'))
+    fail(`--surface=account-emails parsed as ${JSON.stringify(eq)}`);
   const twice = parseSurfaces(['--surface', 'account-emails', '--surface=www'], names);
   if (probe(twice?.join(',') !== 'account-emails,www'))
     fail(`repeated --surface parsed as ${JSON.stringify(twice)}`);
