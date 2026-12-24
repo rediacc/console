@@ -167,9 +167,13 @@ async function approvalSummary(
     } satisfies CommandSummary,
   };
   // Only the fields the relay reads travel in clear: a client-added field never rides beside the digest.
-  const repos = record(body.remember).repos;
-  if (repos === '*' || (Array.isArray(repos) && repos.every((r) => typeof r === 'string'))) {
-    summary.remember = { repos };
+  const { repos, hours } = record(body.remember);
+  if (
+    Array.isArray(repos) &&
+    repos.every((r) => typeof r === 'string') &&
+    typeof hours === 'number'
+  ) {
+    summary.remember = { repos, hours };
   }
   return summary;
 }

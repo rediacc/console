@@ -118,29 +118,16 @@ describe('aiSummaryOf', () => {
     };
     const kept = await aiSummaryOf(
       AI_SEALED_ROUTES.approval,
-      { ...base, remember: { repos: ['mail'], note: 'browser-added text' } },
+      { ...base, remember: { repos: ['mail:a'], hours: 1, note: 'browser-added text' } },
       entryOf,
       KEY
     );
-    expect(kept.remember).toEqual({ repos: ['mail'] });
+    expect(kept.remember).toEqual({ repos: ['mail:a'], hours: 1 });
     expect(JSON.stringify(kept)).not.toContain('browser-added');
-    expect(
-      (
-        await aiSummaryOf(
-          AI_SEALED_ROUTES.approval,
-          { ...base, remember: { repos: '*' } },
-          entryOf,
-          KEY
-        )
-      ).remember
-    ).toEqual({ repos: '*' });
-    const bad = await aiSummaryOf(
-      AI_SEALED_ROUTES.approval,
-      { ...base, remember: { x: 1 } },
-      entryOf,
-      KEY
-    );
-    expect(bad).not.toHaveProperty('remember');
+    for (const remember of [{ x: 1 }, { repos: '*', hours: 1 }, { repos: ['mail:a'] }]) {
+      const bad = await aiSummaryOf(AI_SEALED_ROUTES.approval, { ...base, remember }, entryOf, KEY);
+      expect(bad).not.toHaveProperty('remember');
+    }
   });
 
   it('forces preview false and an empty target for a pathKey the contract does not hold', async () => {
