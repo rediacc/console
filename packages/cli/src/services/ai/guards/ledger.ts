@@ -52,8 +52,6 @@ export interface TurnLedger {
   readonly failedRepos: Set<string>;
   /** Refs (normalised, `name` or `name:tag`) a successful call of this turn created. */
   readonly created: Set<string>;
-  /** Families a restore of this turn was for and has not brought back (restore-input.ts): a refused call counts. */
-  readonly restoring: Set<string>;
   /** What the turn changed, for the turn budget (budget.ts). */
   readonly changes: {
     calls: number;
@@ -70,7 +68,6 @@ function newLedger(): TurnLedger {
     outcomes: new Map(),
     failedRepos: new Set(),
     created: new Set(),
-    restoring: new Set(),
     changes: { calls: 0, repos: new Set(), machines: new Set(), shell: 0 },
   };
 }

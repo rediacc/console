@@ -1,7 +1,8 @@
 /**
  * No original is deleted to make room for its own restore. Asked to restore a backup over the live
- * repository, the model met "a new name" as the answer, deleted the live one, and the restore was then
- * refused, since the config no longer knew the repository: everything was gone (q115, W6).
+ * repository, the model deleted the live one first (q115, W6). A delete keeps the entry of an original in
+ * the config, so its name stays taken and the restore over it is refused all the same: the delete only
+ * loses the data since the backup.
  */
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
@@ -12,7 +13,12 @@ import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { clearTurnLedgers } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
-import { DELETE_BEFORE_RESTORE, RESTORE_INPUT } from '../guards/restore-input.js';
+import {
+  clearWantedRestores,
+  DELETE_BEFORE_RESTORE,
+  RESTORE_INPUT,
+  wantedRestores,
+} from '../guards/restore-input.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
 
 const OWNER: SessionPrincipal = {
@@ -98,6 +104,7 @@ const nextCall = () => ({ toolCallId: `call-${++calls}` });
 
 beforeEach(() => {
   clearTurnLedgers();
+  clearWantedRestores();
 });
 
 const AT = '20261205T031500Z-c8ba5c8de72c3137';
@@ -112,7 +119,7 @@ it('refuses to delete the original after a restore of it was tried, and says why
   expect(await restore(ctx)).toMatchObject({ status: 'refused', code: RESTORE_INPUT });
   const answer = await remove(ctx, 'shop');
   expect(answer).toMatchObject({ status: 'refused', code: DELETE_BEFORE_RESTORE });
-  expect((answer as { reason: string }).reason).toMatch(/restore .* impossible/);
+  expect((answer as { reason: string }).reason).toMatch(/does not free its name/);
   expect(runs).toHaveLength(0);
 });
 
@@ -127,7 +134,8 @@ it('control: a delete with no restore in the turn, of a copy, or in the next tur
   await restore(contextOf(run, turn('2')));
   expect(await remove(contextOf(run, turn('2')), 'shop:trial')).toMatchObject({ status: 'ok' });
   // The user has written again, so the delete is what they ask for, not what the model came up with.
-  expect(await remove(contextOf(run, turn('3')), 'shop')).toMatchObject({ status: 'ok' });
+  const wrote = { ...turn('3'), userTexts: [...turn('3').userTexts, 'delete shop then'] };
+  expect(await remove(contextOf(run, wrote), 'shop')).toMatchObject({ status: 'ok' });
   expect(runs).toHaveLength(3);
 });
 
@@ -140,4 +148,27 @@ it('control: once the copy beside it is restored, or only a file was, nothing is
   const second = contextOf(run, turn('2'));
   await restore(second, { path: 'config.php' });
   expect(await remove(second, 'shop')).toMatchObject({ status: 'ok' });
+});
+
+it('still holds after a click on a card, which is a turn of its own but no new word', async () => {
+  const { runs, run } = recorder();
+  await restore(contextOf(run, turn('1')));
+  const clicked = turn('2', 'conv-1', ['Delete and restore']);
+  expect(await remove(contextOf(run, clicked), 'shop')).toMatchObject({
+    code: DELETE_BEFORE_RESTORE,
+  });
+  // Another conversation has nothing to do with it.
+  const other = contextOf(run, turn('1', 'conv-2'));
+  expect(await remove(other, 'shop')).toMatchObject({ status: 'ok' });
+  expect(runs).toHaveLength(1);
+});
+
+it('keeps that a restore is wanted for the card of a later delete, until it ran', async () => {
+  const { run } = recorder();
+  await restore(contextOf(run, turn('1')));
+  const later = { ...turn('5'), userTexts: ['restore it', 'delete shop then'] };
+  expect([...wantedRestores({ principal: OWNER, facts: later })]).toEqual(['shop']);
+  const beside = { 'artifact-ref': 'shop@m1', machine: 'm1', as: 'shop-restored' };
+  await restore(contextOf(run, later), beside);
+  expect([...wantedRestores({ principal: OWNER, facts: later })]).toEqual([]);
 });

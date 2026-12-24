@@ -11,7 +11,6 @@ import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
-import { turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardStop } from './pipeline.js';
 
 /** The code of a restore whose input has to change before it can run; nothing ran. */
@@ -22,7 +21,7 @@ export const DELETE_BEFORE_RESTORE = 'DELETE_BEFORE_RESTORE';
 
 /** Said when the live repository stands in the way: only the user knows whether it is to be replaced. */
 const ASK_TO_REPLACE =
-  ' The chat cannot replace the live one, and deleting it first would make the restore impossible. If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
+  ' The chat cannot replace the live one, and deleting it does not free its name. If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
 
 /** A snapshot id as `backup manifests` prints it. */
 const SNAPSHOT_ID = /\d{8}T\d{6}Z-[0-9a-f]{16}/;
@@ -142,29 +141,80 @@ function restoredFamily({
   return parsed(given.replace(SNAPSHOT_ID, '').replace(/:(?=@|$)/, ''))?.name;
 }
 
+/** The restores a conversation asked for that have not run, and how many texts the person had written. */
+interface Wanted {
+  readonly families: Set<string>;
+  texts: number;
+}
+
+const wanted = new Map<string, Wanted>();
+
+/** The most conversations remembered at once; the oldest is dropped first. */
+const WANTED_MAX = 2048;
+
+type Talk = Pick<GuardCall, 'principal' | 'facts'>;
+
+/** The conversation of a call; null for a host with none, which remembers nothing. */
+function talkOf({ principal, facts }: Talk): string | null {
+  if (facts.requestIdOf === null) return null;
+  return [principal.orgId, principal.userId, facts.requestIdOf('')].join('\u0000');
+}
+
+/** The families whose restore this conversation asked for and has not got yet; a refused call counts. */
+export function wantedRestores(talk: Talk): ReadonlySet<string> {
+  const key = talkOf(talk);
+  return (key === null ? undefined : wanted.get(key)?.families) ?? new Set<string>();
+}
+
+/** Forget every wanted restore (tests). */
+export function clearWantedRestores(): void {
+  wanted.clear();
+}
+
+function noteWanted(call: GuardCall, family: string): void {
+  const key = talkOf(call);
+  if (key === null) return;
+  const entry = wanted.get(key) ?? { families: new Set<string>(), texts: 0 };
+  entry.families.add(family);
+  entry.texts = call.facts.userTexts.length;
+  wanted.delete(key);
+  wanted.set(key, entry);
+  for (const oldest of wanted.keys()) {
+    if (wanted.size <= WANTED_MAX) break;
+    wanted.delete(oldest);
+  }
+}
+
+/** Whether `family` waits for a restore and the person has written nothing since. */
+function isWantedStill(call: GuardCall, family: string): boolean {
+  const key = talkOf(call);
+  const entry = key === null ? undefined : wanted.get(key);
+  return entry?.families.has(family) === true && entry.texts === call.facts.userTexts.length;
+}
+
 /**
- * The refusal of a delete of an original that a restore of this turn is for. The restore reads the
- * repository's entry in the config, which the delete takes away, so after it nothing brings the data back.
- * It holds until the restore ran or the user writes again: then the delete is their word, not a way the
- * model found around a refusal.
+ * The refusal of a delete of an original that a restore is wanted for. A delete keeps the config entry of an
+ * original, so its name stays taken and a restore over it is refused all the same: only the data since the
+ * backup is lost. It holds until the restore ran or the person writes again. A click on a card is no new
+ * word: the card may be the model's own idea of a delete.
  */
 export function deleteBeforeRestoreStop(call: GuardCall): GuardStop | null {
   const family = restoredFamily(call);
-  if (family !== undefined) turnLedgerOf(call)?.restoring.add(family);
+  if (family !== undefined) noteWanted(call, family);
   if (call.entry.pathKey !== 'repo delete') return null;
   const { repo } = call.target;
   const name = repo === undefined ? undefined : parsed(repo.name)?.name;
-  if (name === undefined || repo?.state === 'fork') return null;
-  if (!turnLedgerOf(call)?.restoring.has(name)) return null;
+  if (name === undefined || repo?.state === 'fork' || !isWantedStill(call, name)) return null;
   return {
     verdict: 'refused',
     code: DELETE_BEFORE_RESTORE,
-    reason: `${name} was not deleted: without it in the config the restore is impossible, and its data would be gone. Restore the backup beside it with a new name in \`as\`, or tell the user that the chat cannot replace the live one.`,
+    reason: `${name} was not deleted: a delete does not free its name, so the backup could not be restored over it either, and everything since that backup would be lost. Restore the backup beside it with a new name in \`as\`, or tell the user that the chat cannot replace the live one.`,
   };
 }
 
-/** Notes that a restore of this turn ran, so nothing of it is in the way any more. */
+/** Notes that a restore ran, so nothing of it is in the way any more. */
 export function restoreRan(call: GuardCall): void {
   const family = restoredFamily(call);
-  if (family !== undefined) turnLedgerOf(call)?.restoring.delete(family);
+  const key = talkOf(call);
+  if (family !== undefined && key !== null) wanted.get(key)?.families.delete(family);
 }

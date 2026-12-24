@@ -27,6 +27,9 @@ const SAID_FIRST: Readonly<Record<string, string>> = {
   // The command's text speaks of CI/CD pipelines only.
   machine_health:
     'Finds out what is wrong with a machine: checks system, containers, services, disks and repositories. Call it first when a machine has a problem. Findings are its answer, not a failed run. ',
+  // Asked to restore over the live one, the model deleted it first (q115): that frees nothing.
+  repo_delete:
+    'Never a step of a restore: deleting an original does not free its name. To get a backup back call backup_restore with a new name in `as`. ',
   // Asked to destroy a machine, the model took this one and the machine stayed.
   machine_remove:
     'Only forgets a machine: it keeps running, and a rented one keeps costing. To destroy a rented machine call machine_deprovision. ',

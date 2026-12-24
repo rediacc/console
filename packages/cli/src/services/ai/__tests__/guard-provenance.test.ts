@@ -26,6 +26,7 @@ import { clearTurnLedgers } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { AI_TARGET_AMBIGUOUS, AI_TARGET_NOT_NAMED, provenanceGuard } from '../guards/provenance.js';
 import { GUARD_MODULES } from '../guards/registry.js';
+import { clearWantedRestores } from '../guards/restore-input.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
 
 const OWNER: SessionPrincipal = {
@@ -124,6 +125,7 @@ const reasonOf = (answer: unknown): string => (answer as { reason: string }).rea
 
 beforeEach(() => {
   clearTurnLedgers();
+  clearWantedRestores();
 });
 
 afterEach(() => {
