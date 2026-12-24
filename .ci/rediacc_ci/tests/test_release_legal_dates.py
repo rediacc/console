@@ -198,13 +198,20 @@ def test_a_version_one_target_serves_is_public(root, target) -> None:
     assert terms.version["material"] is False
 
 
-@pytest.mark.parametrize("target", ["eu", "us", "www"])
-@pytest.mark.parametrize("answer", [(503, b""), (200, b"<html>"), (200, b'{"documents": []}')])
+UNREADABLE = [(503, b""), (200, b"<html>"), (200, b'{"documents": []}')]
+
+
+@pytest.mark.parametrize(
+    ("target", "answer"),
+    [
+        *((region, answer) for region in ("eu", "us") for answer in UNREADABLE),
+        # The website answers by status alone.
+        ("www", (503, b"")),
+    ],
+)
 def test_an_unreadable_target_refuses(root, target, answer) -> None:
     get = Targets()
     get.broken[target] = answer
-    if target == "www" and answer[0] == 200:
-        pytest.skip("the website answers by status alone")
     with pytest.raises(legal_dates.RefusedError, match="could not be read"):
         _plan(root, get)
 
@@ -212,6 +219,49 @@ def test_an_unreadable_target_refuses(root, target, answer) -> None:
 def test_a_target_that_serves_nothing_known_refuses(root) -> None:
     with pytest.raises(legal_dates.RefusedError, match="cannot be judged"):
         _plan(root, Targets(eu=["1999-01-01"], us=["1999-01-01"], www=[]))
+
+
+def _without_aup(url: str) -> tuple[int, bytes]:
+    """Every target serves the public texts, and none has ever heard of the Acceptable Use Policy."""
+    if "acceptable-use-policy" in url:
+        return 404, b""
+    status, body = Targets()(url)
+    if body:
+        documents = json.loads(body)["documents"]
+        kept = [d for d in documents if d["id"] != "acceptable-use-policy"]
+        body = json.dumps({"documents": kept}).encode()
+    return status, body
+
+
+def test_a_document_no_target_serves_is_new_and_gets_one_version(root) -> None:
+    planned = _plan(root, _without_aup)
+    manifest = planned.files[".ci/config/legal-documents.json"]
+    # Material, since its first version is: customers have never seen the text.
+    assert _versions(manifest, "acceptable-use-policy") == [
+        {"version": "2027-01-05", "effective": COMMON, "material": True}
+    ]
+    assert _versions(manifest, "terms-of-service")[0]["version"] == PUBLIC
+
+
+def test_text_changes_after_the_first_unpublished_one_are_merged_as_well(root) -> None:
+    """Another session adds its own versions on top before the release day."""
+    file = root / ".ci/config/legal-documents.json"
+    manifest = json.loads(file.read_text(encoding="utf-8"))
+    policy = manifest["documents"]["acceptable-use-policy"]["versions"]
+    policy.append(_v("2026-12-28", "2027-01-28", material=True))
+    file.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for catalog in (root / legal_dates.TRANSLATIONS_REL).glob("[a-z]*.json"):
+        text = catalog.read_text(encoding="utf-8")
+        for old, new in (
+            ("December 16, 2026", "January 28, 2027"),
+            ("16. Dezember 2026", "28. Januar 2027"),
+            ("2026年12月16日", "2027年1月28日"),
+        ):
+            text = text.replace(old, new)
+        catalog.write_text(text, encoding="utf-8")
+    merged = next(m for m in _plan(root, Targets()).merges if m.document == "acceptable-use-policy")
+    assert [v["version"] for v in merged.replaced] == ["2026-12-16", "2026-12-28"]
+    assert merged.version["material"] is True
 
 
 def test_an_unpublished_version_below_a_public_one_refuses(root) -> None:
@@ -287,8 +337,19 @@ def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
     planned = _plan(root, Targets())
     assert _snapshot(root) == before
     ran: list[tuple[str, ...]] = []
-    assert legal_dates.write(root, planned, lambda _r, c: ran.append(c) or 0) is None
-    assert tuple(ran) == legal_dates.COMMANDS
+
+    def run(_root: pathlib.Path, command: tuple[str, ...]) -> int:
+        ran.append(command)
+        return 0
+
+    assert legal_dates.write(root, planned, run) is None
+    assert ran == legal_dates.commands(planned)
+    stamp = next(c for c in ran if "scripts/gen/i18n-stamp-keys.ts" in c)
+    # The two changed date lines and nothing else: a wider prefix would hide other stale translations.
+    assert [c for c in stamp if c.startswith("pages.")] == [
+        "pages.termsOfService.hero.effectiveDate",
+        "pages.acceptableUsePolicy.hero.effectiveDate",
+    ]
     after = _snapshot(root)
     assert set(after) == set(before)
     assert {rel for rel in after if after[rel] != before[rel]} == set(planned.files)

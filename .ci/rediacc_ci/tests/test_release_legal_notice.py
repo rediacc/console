@@ -57,7 +57,7 @@ def test_a_version_nobody_has_seen_needs_thirty_days(tmp_path, days, refused) ->
     region = legal_notice.region_refusal(root, "eu", _region(SERVED), TODAY)
     site = legal_notice.site_refusal(root, _site(SERVED), TODAY)
     assert (region is not None, site is not None) == (refused, refused)
-    if refused:
+    if region is not None:
         assert NEW in region
         assert _day(30) in region
         assert SERVED not in region
@@ -107,13 +107,28 @@ def test_an_unknown_region_refuses(tmp_path) -> None:
 
 def test_only_the_shared_regions_are_judged(monkeypatch) -> None:
     asked: list[str] = []
-    monkeypatch.setattr(
-        legal_notice, "region_refusal", lambda _root, region: asked.append(region) or "too early"
-    )
+
+    def refusal(_root: object, region: str) -> str:
+        asked.append(region)
+        return "too early"
+
+    monkeypatch.setattr(legal_notice, "region_refusal", refusal)
     assert deploy_account.notice_refused("eu", None) is True
     assert deploy_account.notice_refused("bench-eu", None) is False
     assert deploy_account.notice_refused("eu", object()) is False
     assert asked == ["eu"]
+
+
+def test_a_dry_run_of_the_deploy_names_the_refusal_and_goes_on(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(legal_notice, "region_refusal", lambda _root, _region: "eu: too early")
+    assert deploy_account.notice_refused("eu", None, dry_run=True) is False
+    said = capsys.readouterr()
+    assert "the real deploy is refused: eu: too early" in said.out + said.err
+
+
+def test_the_refusal_names_the_command_that_sets_the_dates(tmp_path) -> None:
+    said = legal_notice.region_refusal(_root(tmp_path, _day(3)), "eu", _region(SERVED), TODAY)
+    assert "rediacc_ci.release.legal_dates --release-day <day> --write" in (said or "")
 
 
 def test_a_release_judges_the_notice_before_it_tags_or_builds() -> None:

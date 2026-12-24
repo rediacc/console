@@ -35,11 +35,6 @@ DORMANT_REL = "private/account/src/services/account-lifecycle/dormant.service.ts
 FLOOR_RE = re.compile(r"(export const DORMANT_NOTICE_FLOOR = ')[^']+(';)")
 # The two texts that carry the dormancy clauses.
 FLOOR_DOCUMENTS = ("terms-of-service", "privacy-policy")
-COMMANDS = (
-    ("npx", "tsx", "scripts/gen/gen-legal.ts", "--write"),
-    ("npx", "tsx", "scripts/gen/generate-translation-hashes.ts"),
-    ("npx", "tsx", "scripts/gates/check-terms-version.ts"),
-)
 # The long date of each language, as the heroes write it: {language: {day: text}}.
 DATES_JS = """
 const [languages, days] = JSON.parse(process.argv[1]);
@@ -90,19 +85,15 @@ def merge_document(
     public = [
         is_public(legal_notice.Version(document, v["version"], v["effective"])) for v in versions
     ]
-    if not any(public):
-        raise RefusedError(
-            "%s: no target serves any declared version, so what is public cannot be judged"
-            % document
-        )
-    newest_public = len(public) - 1 - public[::-1].index(True)
-    if not all(public[:newest_public]):
+    # A document no target serves is a new one: all its versions are unpublished.
+    published = len(public) - public[::-1].index(True) if any(public) else 0
+    if not all(public[:published]):
         missing = versions[public.index(False)]["version"]
         raise RefusedError(
             "%s %s is served nowhere although the later %s is public: settle that by hand first"
-            % (document, missing, versions[newest_public]["version"])
+            % (document, missing, versions[published - 1]["version"])
         )
-    replaced = versions[newest_public + 1 :]
+    replaced = versions[published:]
     if not replaced:
         return None
     version = {
@@ -110,10 +101,10 @@ def merge_document(
         "effective": (day + datetime.timedelta(days=COMMON_DAYS)).isoformat(),
         "material": any(v["material"] for v in replaced),
     }
-    if version["version"] <= versions[newest_public]["version"]:
+    if published and version["version"] <= versions[published - 1]["version"]:
         raise RefusedError(
             "%s: the release day %s does not follow the public version %s"
-            % (document, version["version"], versions[newest_public]["version"])
+            % (document, version["version"], versions[published - 1]["version"])
         )
     return Merge(document, entry["catalogKey"], replaced, version)
 
@@ -216,9 +207,17 @@ def plan(
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     try:
         is_public = public_reader(root, get)
+        documents = manifest["documents"]
+        if not any(
+            is_public(legal_notice.Version(document, v["version"], v["effective"]))
+            for document, entry in documents.items()
+            for v in entry["versions"]
+        ):
+            raise RefusedError(
+                "no target serves any declared version, so what is public cannot be judged"
+            )
         found = [
-            merge_document(document, entry, is_public, day)
-            for document, entry in manifest["documents"].items()
+            merge_document(document, entry, is_public, day) for document, entry in documents.items()
         ]
         merges, redone = settle_archives(root, [m for m in found if m], is_public, known)
     except legal_notice.UnreadableError as exc:
@@ -277,6 +276,18 @@ def plan(
     return Plan(merges, files, unused, redone)
 
 
+def commands(planned: Plan) -> list[tuple[str, ...]]:
+    """The generators and the gate that follow the edit. The stamp says that each language's new date was written with the English one, and only for the date lines this run changed."""
+    keys = ["pages.%s.hero.effectiveDate" % m.catalog_key for m in planned.merges]
+    stamp = [part for key in keys for part in ("--prefix", key)]
+    return [
+        ("npx", "tsx", "scripts/gen/gen-legal.ts", "--write"),
+        ("npx", "tsx", "scripts/gen/generate-translation-hashes.ts"),
+        ("npx", "tsx", "scripts/gen/i18n-stamp-keys.ts", *stamp, "--restamp", "--write"),
+        ("npx", "tsx", "scripts/gates/check-terms-version.ts"),
+    ]
+
+
 def run_command(root: pathlib.Path, command: tuple[str, ...]) -> int:
     return subprocess.run(command, cwd=root, check=False).returncode
 
@@ -292,7 +303,7 @@ def write(
     for rel, text in planned.files.items():
         with (root / rel).open("w", encoding="utf-8", newline="") as handle:
             handle.write(text)
-    for command in COMMANDS:
+    for command in commands(planned):
         rc = run(root, command)
         if rc != 0:
             return "`%s` ended with %d. The dates are written, the step has to pass" % (

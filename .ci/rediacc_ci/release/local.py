@@ -160,6 +160,8 @@ class Step:
     on_failure: bool = False
     arm: str = ""
     readonly: bool = False
+    # Under --dry-run a red row is a note and not a refusal: only the real run needs it green.
+    release_only: bool = False
 
     def for_region(self, region: str) -> Step:
         def sub(text: str) -> str:
@@ -252,6 +254,7 @@ def _table() -> tuple[Step, ...]:
             (*PY, "rediacc_ci.release.legal_notice"),
             cwd="root",
             readonly=True,
+            release_only=True,
             **w,
         ),
         Step("clone-origin", "gates", ("git", "remote", "set-url", "origin", "{origin_url}"), **w),
@@ -3030,13 +3033,19 @@ def dry_run(
     )
     result = gates(root, version, ctx)
     refusals += filter_workers(result.refusals, args.workers_only)
+    notes, unjudged = list(result.notes), result.unjudged
     # The read-only gate rows past the version (the stable rollback-label search, the legal notice period) run too, once the version is known.
     for step in steps:
         gate_row = step.section == "gates" and step.readonly and step.kind != "gates"
-        if gate_row and version and run.run_step(step) != 0:
+        if not gate_row or not version or run.run_step(step) == 0:
+            continue
+        if step.release_only:
+            notes.append("%s: the real run is refused until this passes (see above)" % step.id)
+            unjudged += 1
+        else:
             refusals.append("%s: refused (see above)" % step.id)
     print("gates:")
-    for line in [*refusals, *result.notes] or ["local-gates: admitted"]:
+    for line in [*refusals, *notes] or ["local-gates: admitted"]:
         print("  %s" % line)
     print("profiles (key names only):")
     for p in sorted({p for s in steps for p in s.profiles}):
@@ -3047,7 +3056,6 @@ def dry_run(
     if refusals:
         print("refused: %d refusal(s): %s" % (len(refusals), ", ".join(_codes(refusals))))
         return 1
-    unjudged = result.unjudged
     print(
         "admitted: every %sgate passes%s; the run above is what `%snpm run release:local -- --channel %s%s` executes"
         % (

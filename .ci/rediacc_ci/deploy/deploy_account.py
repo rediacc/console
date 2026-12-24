@@ -718,14 +718,16 @@ def stub_main(
     return 0
 
 
-def notice_refused(region: str, company: object | None) -> bool:
-    """Whether the deploy would shorten the promised notice of a legal change. The shared regions only: the bench has no customers, and a company's users are told as its Order Form says."""
+def notice_refused(region: str, company: object | None, *, dry_run: bool = False) -> bool:
+    """Whether the deploy would shorten the promised notice of a legal change. The shared regions only: the bench has no customers, and a company's users are told as its Order Form says. A dry run says what the real one would refuse and goes on."""
     if company is not None or region.startswith("bench"):
         return False
     early = legal_notice.region_refusal(common.repo_root(), region)
-    if early:
+    if early and dry_run:
+        log.warn("the real deploy is refused: %s" % early)
+    elif early:
         log.error(early)
-    return early is not None
+    return early is not None and not dry_run
 
 
 def main(argv: list[str]) -> int:
@@ -800,8 +802,7 @@ def main(argv: list[str]) -> int:
             log.error("Could not read database_name from %s" % shown(config))
             return 1
         log.step("DRY RUN: %s; no command is run" % label)
-        if notice_refused(region, company):
-            return 1
+        notice_refused(region, company, dry_run=True)
         if migration_refused(
             worker_dir, config, db_preview, os.environ, shown, bench=bench, dry_run=True
         ):

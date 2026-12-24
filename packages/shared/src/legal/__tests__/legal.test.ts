@@ -256,9 +256,8 @@ describe('the classification of the declared versions', () => {
     expect(short).toEqual(['terms-of-service 2026-11-11']);
   });
 
-  // Public on 2026-12-24 (every region and the website): the newest version of each document that has more to announce.
-  // The versions after it are merged into one at the release (rediacc_ci.release.legal_dates), so the rule names no
-  // version of its own: what adds processing (review 0ef54602.1 and .3) or changes the machine limits (LM7) is material.
+  // Public on 2026-12-24, in every region and on the website. The later versions become one at the release
+  // (rediacc_ci.release.legal_dates), so none is named: added processing and changed machine limits (LM7) are material.
   it.each([
     ['terms-of-service', '2026-11-11'],
     ['privacy-policy', '2026-11-26'],

@@ -110,7 +110,7 @@ def _tree(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> list[list[
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(port, "notice_refused", lambda *_a: False)
+    monkeypatch.setattr(port.legal_notice, "region_refusal", lambda *_a: None)
     return ran
 
 
@@ -127,15 +127,26 @@ def test_main_refuses_before_any_migration(
     assert ran == []
 
 
-@pytest.mark.parametrize("extra", [[], ["--dry-run"]])
+@pytest.mark.parametrize(("extra", "rc", "judged"), [([], 1, []), (["--dry-run"], 0, ["queues"])])
 def test_main_stops_before_any_write_when_the_legal_notice_is_too_short(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    extra: list[str],
+    rc: int,
+    judged: list[str],
 ) -> None:
+    """The real deploy stops there. A dry run writes nothing anyway, so it names the refusal and judges the rest."""
     ran = _tree(tmp_path, monkeypatch)
-    monkeypatch.setattr(port, "notice_refused", lambda *_a: True)
-    monkeypatch.setattr(port, "check_queues", lambda *_a, **_k: ran.append(["queues"]) or [])
-    assert port.main(["--region", "eu", *extra]) == 1
-    assert ran == []
+    seen: list[str] = []
+
+    def queues(*_a: object, **_k: object) -> list[str]:
+        seen.append("queues")
+        return []
+
+    monkeypatch.setattr(port.legal_notice, "region_refusal", lambda *_a: "eu: too early")
+    monkeypatch.setattr(port, "check_queues", queues)
+    assert port.main(["--region", "eu", *extra]) == rc
+    assert (ran, seen) == ([], judged)
 
 
 def test_main_runs_the_queue_preflight_before_the_migration(

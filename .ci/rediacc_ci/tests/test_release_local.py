@@ -445,6 +445,32 @@ def test_a_green_dry_run_exits_zero(
     assert out.splitlines()[-1].startswith("admitted: every judged gate passes (1 not judged")
 
 
+def test_an_undated_legal_change_refuses_the_release_and_only_notes_the_dry_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The dates are written on the release day, so until then only a real release may be red for them."""
+    monkeypatch.setattr(local, "prereq_refusals", no_prereqs)
+    base = FakeRunner(VERSION_ANSWERS)
+
+    def runner(
+        argv: list[str], cwd: pathlib.Path, env: dict[str, str], capture: bool
+    ) -> tuple[int, str]:
+        rc, out = base(argv, cwd, env, capture)
+        return (1, "") if "rediacc_ci.release.legal_notice" in argv else (rc, out)
+
+    rc = local.main(["--channel", "edge", "--dry-run"], runner=runner, gates=_gates([]))
+    out = capsys.readouterr().out
+    assert "rediacc_ci.release.legal_notice" in [c[2] for c in base.calls]
+    assert "  legal-notice: the real run is refused until this passes (see above)" in out
+    assert (rc, out.splitlines()[-1][:44]) == (0, "admitted: every judged gate passes (2 not ju")
+    # The real run stops at the same step.
+    step = next(s for s in EDGE if s.id == "legal-notice")
+    root = _tmp_root(tmp_path)
+    run = local.Run(root, local.base_context(root, ["eu"], False), runner=runner)
+    assert run.execute([step]) != 0
+    assert run.failed == "legal-notice"
+
+
 def test_a_dry_run_with_every_gate_judged_says_every_gate_passes(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
