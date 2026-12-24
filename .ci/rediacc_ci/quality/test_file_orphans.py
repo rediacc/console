@@ -254,7 +254,8 @@ def discover():
                 for n in subdirs
                 if (pathlib.Path(cur) / n).relative_to(REPO).as_posix() not in LOCAL_STATE
             ]
-            out.extend(pathlib.Path(cur) / n for n in files if NAME_RE.match(n))
+            named = (pathlib.Path(cur) / n for n in files if NAME_RE.match(n))
+            out.extend(p for p in named if p.is_file())
     return sorted(out)
 
 

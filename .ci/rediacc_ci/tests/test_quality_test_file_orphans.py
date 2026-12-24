@@ -106,6 +106,7 @@ def test_what_a_hook_run_leaves_behind_is_neither_found_nor_walked(monkeypatch, 
     state.mkdir(parents=True)
     (state / "test-left-behind.py").write_text("")
     (hooks / "context" / "test-real.py").write_text("")
+    (hooks / "context" / "test-dangling.py").symlink_to(tmp_path / "gone.py")
     monkeypatch.setattr(ORPHANS, "REPO", tmp_path)
     monkeypatch.setattr(ORPHANS, "SEARCH_DIRS", (".claude/hooks",))
     walked = []

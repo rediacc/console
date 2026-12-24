@@ -18,6 +18,7 @@ import pytest
 
 from rediacc_ci.drills import license as lic_mod
 from rediacc_ci.drills import license_machines as lm
+from rediacc_ci.drills import released_4_0_1
 from rediacc_ci.ops import machine_dates
 
 VM1, VM2 = "192.168.111.11", "192.168.111.12"
@@ -471,3 +472,10 @@ def test_each_start_of_the_app_is_one_line(tmp_path: pathlib.Path) -> None:
     script = "cd %s && . ./Rediaccfile && up && down && up" % tmp_path
     subprocess.run(["bash", "-c", script], check=True, env=env)
     assert (tmp_path / lm.LOG_FILE).read_text().count("up ") == 2
+
+
+def test_the_words_of_the_released_version_are_its_login_and_nothing_else():
+    """check:ci-vocabulary-parity leaves this one file out of its scan, so nothing else may stand in it."""
+    words = {k: v for k, v in vars(released_4_0_1).items() if not k.startswith("__")}
+    words.pop("annotations")
+    assert words == {"LOGIN": ("subscription", "login")}
