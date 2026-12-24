@@ -1,5 +1,5 @@
 {
-  "version": "0ade1f4e919fef16",
+  "version": "c25241b82f65a91e",
   "languages": [
     "en"
   ],
@@ -2402,7 +2402,7 @@
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -2760,7 +2760,7 @@
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -3177,7 +3177,7 @@
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -3290,7 +3290,7 @@
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"

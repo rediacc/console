@@ -2676,7 +2676,7 @@
     {
       "name": "repo_commit",
       "command": "repo commit",
-      "description": "Freeze a mounted working fork into a new immutable commit (git-like). Records message/author/parent in the commit and advances the working fork tip. The commit refuses to mount; check it out to get a writable copy. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Freeze a mounted working fork into a new immutable commit (git-like). Records message/author/parent in the commit and advances the working fork tip. The commit refuses to mount; check it out to get a writable copy. It only saves the data as it is now: the message is a label and nothing in it is carried out, so a commit never resizes, promotes, upgrades or restores anything. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {

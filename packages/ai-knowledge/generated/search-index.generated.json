@@ -2160,7 +2160,7 @@
         "tool": "legal_terms"
       },
       "terms": [
-        "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
+        "Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
         "show the terms",
         "which terms were accepted",
         "show the terms",
@@ -3501,7 +3501,7 @@
         "tool": "repo_delete"
       },
       "terms": [
-        "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+        "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
         "delete a repository",
         "remove a repo and its data",
         "delete a repository",
@@ -4380,7 +4380,7 @@
         "tool": "repo_trim"
       },
       "terms": [
-        "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
+        "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
         "trim repositories",
         "return free space to the pool",
         "trim repositories",
@@ -4495,7 +4495,7 @@
     },
     {
       "path": "server cert mint",
-      "purpose": "Mint a licence certificate for an offline box's request (run online, logged in)",
+      "purpose": "Mint a license certificate for an offline box's request (run online, logged in)",
       "notFor": [],
       "signature": "--request <file> --out <file>",
       "example": "rdc server cert mint --request <file> --out <file>",
@@ -4505,7 +4505,7 @@
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
-        "Mint a licence certificate for an offline box's request (run online, logged in)",
+        "Mint a license certificate for an offline box's request (run online, logged in)",
         "license certificate for an offline server"
       ]
     },
@@ -5293,37 +5293,37 @@
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "tion, or show one with its scope, window, machine steps and the early-warning, notification and final-report deadline clocks. |\n| `job_cancel` | yes | Cancel a running detached job |\n| `job_dismiss` | yes | Give up on job tickets locally: their owed steps are dropped and the ticket stops showing up. |\n| `job_gc` | yes | Remove finished jobs and their logs |\n| `job_list` | no | List detached jobs on a machine, newest first |\n| `job_logs` | no | Replay or follow a detached job's event log |\n| `job_status` | no | Show a detached job's status |\n| `job_wait` | no | Wait up to 50 s for a job to finish. |\n| `legal_credits` | no | Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs. |\n| `legal_terms` | no | Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |\n| `machine_access_show` | no | Show the access keys bound to a machine and the ranges each resolves to there |\n| `machine_add` | no | Register an existing"
+      "text": "tion, or show one with its scope, window, machine steps and the early-warning, notification and final-report deadline clocks. |\n| `job_cancel` | yes | Cancel a running detached job |\n| `job_dismiss` | yes | Give up on job tickets locally: their owed steps are dropped and the ticket stops showing up. |\n| `job_gc` | yes | Remove finished jobs and their logs |\n| `job_list` | no | List detached jobs on a machine, newest first |\n| `job_logs` | no | Replay or follow a detached job's event log |\n| `job_status` | no | Show a detached job's status |\n| `job_wait` | no | Wait up to 50 s for a job to finish. |\n| `legal_credits` | no | Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs. |\n| `legal_terms` | no | Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |\n| `machine_access_show` | no | Show the access keys bound to a machine and the ranges each resolves to there |\n| `machine_add` | no | Reg"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": " machine you can reach over SSH. |\n| `machine_containers` | no | List Docker containers on a machine. |\n| `machine_converge` | yes | Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. |\n| `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove from config |\n| `machine_gpu_list` | no | List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. |\n| `machine_health` | no | Check machine health for CI/CD pipelines. |\n| `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID |\n| `machine_infra_tls_status` | no | Show cached certificate inventory |\n| `machine_list` | no | List machines |\n| `machine_provision` | yes | Provision a new machine on a cloud provider using OpenTofu. |\n| `machine_prune` | yes | Remove orphaned datastore resources and stale snapshots from a machine. |\n| `machine_remove` | yes | Remove a machine from the config. |\n| `machine_repos` | no | List deployed repositories on a machi"
+      "text": "ister an existing machine you can reach over SSH. |\n| `machine_containers` | no | List Docker containers on a machine. |\n| `machine_converge` | yes | Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. |\n| `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove from config |\n| `machine_gpu_list` | no | List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. |\n| `machine_health` | no | Check machine health for CI/CD pipelines. |\n| `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID |\n| `machine_infra_tls_status` | no | Show cached certificate inventory |\n| `machine_list` | no | List machines |\n| `machine_provision` | yes | Provision a new machine on a cloud provider using OpenTofu. |\n| `machine_prune` | yes | Remove orphaned datastore resources and stale snapshots from a machine. |\n| `machine_remove` | yes | Remove a machine from the config. |\n| `machine_repos` | no | List deployed reposi"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "ne. |\n| `machine_restart-services` | yes | Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. |\n| `machine_scan-keys` | no | Record the machine's SSH host keys in the local config. |\n| `machine_services` | no | List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |\n| `machine_setup` | no | Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. |\n| `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. |\n| `provider_add` | no | Add a cloud provider |\n| `provider_list` | no | List configured cloud providers for machine provisioning |\n| `provider_remove` | yes | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present o"
+      "text": "tories on a machine. |\n| `machine_restart-services` | yes | Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. |\n| `machine_scan-keys` | no | Record the machine's SSH host keys in the local config. |\n| `machine_services` | no | List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |\n| `machine_setup` | no | Finish onboarding a machine: install the Rediacc server agent (renet) and prepare it to host repositories. |\n| `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. |\n| `provider_add` | no | Add a cloud provider |\n| `provider_list` | no | List configured cloud providers for machine provisioning |\n| `provider_remove` | yes | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) agai"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "n a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository and its data. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_healt"
+      "text": "nst the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository and its data: its containers, volumes and image on the machine are destroyed. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: "
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "h` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |\n| `repo_opens` | no | List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove a replica set: delete its generated k8s objects (label-scoped), discard its for"
+      "text": "delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |\n| `repo_opens` | no | List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "k datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | no | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts containers). |"
+      "text": " | Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | no | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
     },
     {
       "title": "MCP Tool Reference",
@@ -5533,13 +5533,13 @@
       "title": "AI in the Web Portal",
       "heading": "Assistant Chat",
       "url": "/en/docs/ai-console#assistant-chat",
-      "text": "The chat at **/account/console/ai** is a conversation with a model that can read and operate the organization's infrastructure through the same commands as the [web console](/en/docs/web-console). It answers questions such as which repositories run, when each backup last ran, or whether anything is unhealthy, and acts on the answer.\n\n1. Open the chat and type a question or an instruction. Stop ends a reply that is still streaming.\n2. To skip naming a resource, open the chat from a machine or repository page, which attaches it as context.\n3. Optionally pick the model and effort. Both default to the provider profile and apply to the next message.\n4. Approve each command that changes or deletes data. The chat shows the full command, and one tap of the approval key runs exactly that command once. This holds in every mode, Dangerously allow included ([Approvals](/en/docs/config-storage#approvals))."
+      "text": "The chat at **/account/console/ai** is a conversation with a model that can read and operate the organization's infrastructure through the same commands as the [web console](/en/docs/web-console). It answers questions such as which repositories run, when each backup last ran, or whether anything is unhealthy, and acts on the answer.\n\n1. Open the chat and type a question or an instruction. Stop ends a reply that is still streaming.\n2. To skip naming a resource, open the chat from a machine or repository page, which attaches it as context.\n3. Optionally pick the model and effort. Both default to the provider profile and apply to the next message.\n4. Check each command that the chat holds for approval. The chat shows the full command, and an approval runs that command once. Some approvals need a passkey tap. Dangerously allow does not cover commands that the AI proposes ([Approvals](/en/docs/config-storage#approvals))."
     },
     {
       "title": "AI in the Web Portal",
       "heading": "Assistant Chat",
       "url": "/en/docs/ai-console#assistant-chat",
-      "text": "An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider."
+      "text": "The AI can be wrong. It asks before some steps, and other steps can run without a question: it reads logs and files, takes backup snapshots, makes forks, and makes changes in a fork that can be undone. A shell command that is allowed in a fork can delete files there. Have a tested backup before starting.\n\nAn edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider."
     },
     {
       "title": "AI in the Web Portal",
@@ -6211,7 +6211,7 @@
       "title": "Config Storage",
       "heading": "Unlock keys and approval keys",
       "url": "/en/docs/config-storage#unlock-keys-and-approval-keys",
-      "text": "By default one passkey does both jobs when it can unlock. A member or the whole organization can require a separate approval key. Passkey compatibility and the recovery kit are on [Keys and recovery](/en/docs/config-storage-keys).\n\nApprovals: A dangerous command changes or deletes data on a machine or repository.\n\n- **Safe mode (default).** Each dangerous command asks for one tap of the approval key, valid for that command once.\n- **Dangerously allow.** Off by default. An owner or admin enables it for the organization, then a member switches it on for 15 minutes to 8 hours. A banner shows until it ends.\n- **Always asks.** Grand repositories, whole-repository deletions and every command an AI proposes ask in every mode."
+      "text": "By default one passkey does both jobs when it can unlock. A member or the whole organization can require a separate approval key. Passkey compatibility and the recovery kit are on [Keys and recovery](/en/docs/config-storage-keys).\n\nApprovals: A dangerous command changes or deletes data on a machine or repository.\n\n- **Safe mode (default).** Each dangerous command asks for one tap of the approval key, valid for that command once.\n- **Dangerously allow.** Off by default. An owner or admin enables it for the organization, then a member switches it on for 15 minutes to 8 hours. A banner shows until it ends.\n- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes."
     },
     {
       "title": "Config Storage",
@@ -8743,7 +8743,7 @@
       "title": "Security Advisories",
       "heading": "Approvals",
       "url": "/en/docs/security-advisories#approvals",
-      "text": "Today the assistant works in the case chat as in any other chat: each command that changes or deletes data waits for its own approval ([Assistant Chat](/en/docs/ai-console#assistant-chat)). Planned and not yet wired in: a team admin answers the strategy, the approval scope and every data-loss choice, and the first answer wins and is saved with the answerer's name.\n\nOnce that is wired in, one approval covers a single step, every data-safe step of the chosen strategy on one repository, the same strategy on every affected repository, or a standing allowance for the advisory's safe steps on named repositories. An approval is bound to the plan, so a different plan needs its own, and it expires after 24 hours. A step that can lose data is never pre-approved: it asks when it runs and no allowance clears it."
+      "text": "Today the assistant works in the case chat as in any other chat: it asks before some steps, and other steps can run without a question ([Assistant Chat](/en/docs/ai-console#assistant-chat)). Planned and not yet wired in: a team admin answers the strategy, the approval scope and every data-loss choice, and the first answer wins and is saved with the answerer's name.\n\nOnce that is wired in, one approval covers a single step, every data-safe step of the chosen strategy on one repository, the same strategy on every affected repository, or a standing allowance for the advisory's safe steps on named repositories. An approval is bound to the plan, so a different plan needs its own, and it expires after 24 hours. A step that can lose data is never pre-approved: it asks when it runs and no allowance clears it."
     },
     {
       "title": "Security Advisories",
@@ -8839,7 +8839,7 @@
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Approvals",
       "url": "/en/docs/security-model-approvals#approvals",
-      "text": "- **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.\n- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks.\n- **Always asks.** Grand repositories, whole-repository deletions and every command an AI proposes.\n- **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person."
+      "text": "- **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.\n- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks.\n- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes.\n- **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",
@@ -9361,7 +9361,7 @@
       "title": "Machines and Clusters",
       "heading": "Monthly repository license issuances",
       "url": "/en/docs/subscription-licensing-slots#monthly-repository-license-issuances",
-      "text": "The portal usage page and `rdc plan status -m <machine>` show the count for the current calendar month (UTC). The count includes first-time issuances and refreshes that return a newly signed license. Failed attempts and unchanged batch entries are not counted.\n\nClusters: Clustering is part of an Enterprise agreement, from a certified local partner or directly from Rediacc. It is not a self-serve option.\n\n1. **A node is a machine.** The cluster itself is not counted.\n2. **Building is free.** A node counts once an app is placed on it, and its first 7 days are free like any machine's.\n3. **A cluster fork on existing nodes** adds no machine.\n4. **Scaling a cluster down** or destroying it frees the places of its nodes.\n\nActivation counts for clusters are agreed in the order. See [Contact](/en/contact) to start that conversation."
+      "text": "The portal usage page and `rdc plan status -m <machine>` show the count for the current calendar month (UTC). An app counts once per machine and month. A further license for it there, for example from `rdc plan refresh`, does not count. The machine's own renewals and failed attempts do not count either.\n\nClusters: Clustering is part of an Enterprise agreement, from a certified local partner or directly from Rediacc. It is not a self-serve option.\n\n1. **A node is a machine.** The cluster itself is not counted.\n2. **Building is free.** A node counts once an app is placed on it, and its first 7 days are free like any machine's.\n3. **A cluster fork on existing nodes** adds no machine.\n4. **Scaling a cluster down** or destroying it frees the places of its nodes.\n\nActivation counts for clusters are agreed in the order. See [Contact](/en/contact) to start that conversation."
     },
     {
       "title": "Machines and Clusters",
@@ -9397,7 +9397,7 @@
       "title": "Subscription & Licensing",
       "heading": "What the license check sends",
       "url": "/en/docs/subscription-licensing#what-the-license-check-sends",
-      "text": "`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or every 7 days for a copy. Apps that run never need this contact."
+      "text": "`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or about every 4 days for a copy. Apps that run never need this contact."
     },
     {
       "title": "Subscription & Licensing",
@@ -9889,7 +9889,7 @@
       "title": "Web Console",
       "heading": "Approvals",
       "url": "/en/docs/web-console#approvals",
-      "text": "A dangerous command changes or deletes data on a machine or repository and needs an approval.\n\n- **Safe mode (default).** The console shows the full command and asks for one tap of the approval key, valid for that command once.\n- **Dangerously allow.** When the organization enables it, a member turns it on for 15 minutes to 8 hours. A banner shows the end time, and it ends early when the config locks.\n- **Always asks.** Grand repositories, whole-repository deletions and every command an AI proposes ask in every mode.\n\nBy default the unlock passkey also approves. See [Unlock keys and approval keys](/en/docs/config-storage#unlock-keys-and-approval-keys)."
+      "text": "A dangerous command changes or deletes data on a machine or repository and needs an approval.\n\n- **Safe mode (default).** The console shows the full command and asks for one tap of the approval key, valid for that command once.\n- **Dangerously allow.** When the organization enables it, a member turns it on for 15 minutes to 8 hours. A banner shows the end time, and it ends early when the config locks.\n- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes.\n\nBy default the unlock passkey also approves. See [Unlock keys and approval keys](/en/docs/config-storage#unlock-keys-and-approval-keys)."
     },
     {
       "title": "Web Console",

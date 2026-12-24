@@ -1,7 +1,7 @@
 /**
  * What an advisory check did not look at (operator ruling of 2026-12-23). `rdc advisory check` probes the
  * running containers of each repository; one with none running leaves no row and no failure, so the chat
- * answered "you are affected in mail" and never said that a stopped gitlab was not checked. The gap is read
+ * answered that mail is affected and never said that a stopped gitlab was not checked. The gap is read
  * from the config and the check's own output, so no machine is asked again.
  */
 

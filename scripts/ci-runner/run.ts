@@ -9028,8 +9028,7 @@ function planAdvance(input: {
   const start = from as string;
   if (input.headTree === '') return full('head-unreadable', 'HEAD^{tree} is unreadable');
   if (start === input.headTree) return full('same-tree', 'the receipt already names this tree');
-  if (input.policy === undefined)
-    return full('policy', 'HEAD carries no .ci/policy/record-paths.json');
+  if (input.policy === undefined) return full('policy', 'HEAD carries no record-paths policy');
   if (typeof input.policy === 'string') return full('policy', input.policy);
   const paths = input.diff(start, input.headTree);
   if (paths === undefined || paths.length === 0)

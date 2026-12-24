@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '0ade1f4e919fef16';
+export const CLI_CONTRACT_VERSION = 'c25241b82f65a91e';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "0ade1f4e919fef16",
+  "version": "c25241b82f65a91e",
   "languages": [
     "en"
   ],
@@ -2410,7 +2410,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -2768,7 +2768,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -3185,7 +3185,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -3298,7 +3298,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
           "grand": "click",
           "fork": "click"

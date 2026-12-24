@@ -4133,7 +4133,7 @@
   {
     "id": "search-16937",
     "content": "アシスタントチャット",
-    "body": "/account/console/aiのチャットは、ウェブコンソールと同じコマンドを通じて、組織のインフラを読み取り、操作できるモデルとの会話です。どのリポジトリが動いているか、各バックアップの最終実行はいつか、異常はないか、といった質問に答え、その答えに基づいて操作します。 チャットを開き、質問または指示を入力します。Stopを押すと、ストリーミング中の返信を止められます。 リソース名を指定する手間を省くには、マシンまたはリポジトリのページからチャットを開きます。そのリソースがコンテキストとして付与されます。 必要に応じて、モデルとエフォートを選びます。どちらも既定ではプロバイダープロファイルの値が使われ、次のメッセージから適用されます。 データを変更または削除するコマンドは、その都度承認します。チャットには完全なコマンドが表示され、承認キーを1回タップすると、そのコマンドが正確に1回だけ実行されます。これはDangerously allowを含め、すべてのモードで変わりません（承認）。 編集したメッセージは以前のバージョンを保持し、バージョンの矢印でブランチ間を移動できます。会話は最近の利用順に並び、ピン留め、再オープン、削除ができます。保存済みの会話を開くには、configのロックを解除しておく必要があります。返信の横のトークンカウンターには、入力と出力のトークンが表示され、Rediacc AIがプロバイダーの場合は、クレジットのチップに残高が表示されます。",
+    "body": "/account/console/aiのチャットは、ウェブコンソールと同じコマンドを通じて、組織のインフラを読み取り、操作できるモデルとの会話です。どのリポジトリが動いているか、各バックアップの最終実行はいつか、異常はないか、といった質問に答え、その答えに基づいて操作します。 チャットを開き、質問または指示を入力します。Stopを押すと、ストリーミング中の返信を止められます。 リソース名を指定する手間を省くには、マシンまたはリポジトリのページからチャットを開きます。そのリソースがコンテキストとして付与されます。 必要に応じて、モデルとエフォートを選びます。どちらも既定ではプロバイダープロファイルの値が使われ、次のメッセージから適用されます。 チャットが承認待ちで保留しているコマンドは、一つひとつ確認してください。チャットには完全なコマンドが表示され、承認すると、そのコマンドが1回実行されます。承認の中には、パスキーのタップが必要なものもあります。AIが提案するコマンドは、Dangerously allowの対象外です（承認）。 AIは間違えることがあります。一部の手順の前には確認が入り、それ以外の手順は確認なしで実行されることがあります。ログやファイルを読み、バックアップのスナップショットを取り、フォークを作成し、フォーク内で元に戻せる変更を加えます。フォーク内で許可されたシェルコマンドは、そこにあるファイルを削除することがあります。始める前に、テスト済みのバックアップを用意してください。 編集したメッセージは以前のバージョンを保持し、バージョンの矢印でブランチ間を移動できます。会話は最近の利用順に並び、ピン留め、再オープン、削除ができます。保存済みの会話を開くには、configのロックを解除しておく必要があります。返信の横のトークンカウンターには、入力と出力のトークンが表示され、Rediacc AIがプロバイダーの場合は、クレジットのチップに残高が表示されます。",
     "excerpt": "/account/console/aiのチャットは、ウェブコンソールと同じコマンドを通じて、組織のインフラを読み取り、操作できるモデルとの会話です。どのリポジトリが動いているか、各バックアップの最終実行はいつか、異常はないか、といった質問に答え、その答えに基づいて操作します。 チャットを開き、質問ま...",
     "category": "Documentation",
     "page": "/ja/docs/ai-console",
@@ -6638,7 +6638,7 @@
   {
     "id": "search-17158",
     "content": "3.10 remove",
-    "body": "Remove a machine from the config. Does not touch the machine itself. rdc machine remove <name> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | いいえ | - | | --force | Remove the machine even if repositories are placed on it or backup strategies are bound to it, leaving those references dangling. | いいえ | - | | --archive-repos | Archive the config entries of the repositories placed on this machine (credentials kept, restorable) | いいえ | - | <a id=\"cli-local-machine-remove-card\"></a> このコマンドが答える質問 remove a machine delete a server from the config forget a machine unregister a host drop a machine 用途 remove a machine delete a server from the config <a id=\"cli-local-machine-restart-services\"></a>",
+    "body": "Remove a machine from the config. Does not touch the machine itself. rdc machine remove <name> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | いいえ | - | | --force | Remove the machine even if repositories are placed on it or backup strategies are bound to it, leaving those references dangling. | いいえ | - | | --archive-repos | Archive the config entries of the repositories placed on this machine (credentials kept, restorable) | いいえ | - | <a id=\"cli-local-machine-remove-card\"></a> このコマンドが答える質問 remove a machine delete a server from the config forget a machine unregister a host drop a machine 用途 remove a machine delete a server from the config 対象外 destroying a rented machine 代わりに使うコマンド: rdc machine deprovision <a id=\"cli-local-machine-restart-services\"></a>",
     "excerpt": "Remove a machine from the config. Does not touch the machine itself. rdc machine remove <name> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-----------...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
@@ -7022,8 +7022,8 @@
   {
     "id": "search-17190",
     "content": "6.10 delete",
-    "body": "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork. rdc repo delete <ref> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --archive-config | Move config entry to deletedRepositories for later recovery | いいえ | - | | --purge-backups | Also delete the repository's cloud backups now, instead of letting them expire | いいえ | - | | -y, --yes | Skip confirmation prompt | いいえ | - | | --debug | Enable debug output | いいえ | - | | --skip-router-restart | Skip restarting the route server after binary update | いいえ | - | | --dry-run | Show what would be done without making changes | いいえ | - | <a id=\"cli-local-repo-delete-card\"></a> このコマンドが答える質問 delete a repository remove a repo and its data destroy a repo get rid of this repository wipe a repo 用途 delete a repository remove a repo and its data <a id=\"cli-local-repo-commit\"></a>",
-    "excerpt": "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo adm...",
+    "body": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork. rdc repo delete <ref> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --archive-config | Move config entry to deletedRepositories for later recovery | いいえ | - | | --purge-backups | Also delete the repository's cloud backups now, instead of letting them expire | いいえ | - | | -y, --yes | Skip confirmation prompt | いいえ | - | | --debug | Enable debug output | いいえ | - | | --skip-router-restart | Skip restarting the route server after binary update | いいえ | - | | --dry-run | Show what would be done without making changes | いいえ | - | <a id=\"cli-local-repo-delete-card\"></a> このコマンドが答える質問 delete a repository remove a repo and its data destroy a repo get rid of this repository wipe a repo 用途 delete a repository remove a repo and its data <a id=\"cli-local-repo-commit\"></a>",
+    "excerpt": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories,...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
     "fragment": "610-delete",
@@ -7166,8 +7166,8 @@
   {
     "id": "search-17202",
     "content": "6.22 trim",
-    "body": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs rdc repo trim [ref] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --docker | Reclaim Docker space (stopped containers, dangling images, build cache); runs even while a backup snapshot is active | いいえ | - | | --docker-volumes | Additionally prune unused Docker volumes | いいえ | - | | --report-only | Show discard state and reclaimable estimate without trimming | いいえ | - | | -m, --machine <name> | Target machine name | いいえ | - | | --debug | Enable debug output | いいえ | - | <a id=\"cli-local-repo-trim-card\"></a> このコマンドが答える質問 trim repositories return free space to the pool reclaim unused space shrink repo images release free blocks 用途 trim repositories return free space to the pool <a id=\"cli-local-repo-prune\"></a>",
-    "excerpt": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. With...",
+    "body": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs rdc repo trim [ref] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --docker | Reclaim Docker space (stopped containers, dangling images, build cache); runs even while a backup snapshot is active | いいえ | - | | --docker-volumes | Additionally prune unused Docker volumes | いいえ | - | | --report-only | Show discard state and reclaimable estimate without trimming | いいえ | - | | -m, --machine <name> | Target machine name | いいえ | - | | --debug | Enable debug output | いいえ | - | <a id=\"cli-local-repo-trim-card\"></a> このコマンドが答える質問 trim repositories return free space to the pool reclaim unused space shrink repo images release free blocks 用途 trim repositories return free space to the pool <a id=\"cli-local-repo-prune\"></a>",
+    "excerpt": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
     "fragment": "622-trim",
@@ -9398,7 +9398,7 @@
   {
     "id": "search-17391",
     "content": "承認",
-    "body": "危険なコマンドとは、マシンやリポジトリのデータを変更または削除するコマンドです。 セーフモード（既定）。 危険なコマンドのたびに、承認キーを1回タップするよう求められます。承認は、そのコマンドで一度だけ有効です。 Dangerously allow。 既定ではオフです。オーナーまたは管理者が組織で有効にすると、メンバーが15分〜8時間の間オンにできます。終了するまでバナーが表示されます。 常に確認するもの。 grandリポジトリ、リポジトリ全体の削除、AIが提案するすべてのコマンドは、どのモードでも確認が入ります。",
+    "body": "危険なコマンドとは、マシンやリポジトリのデータを変更または削除するコマンドです。 セーフモード（既定）。 危険なコマンドのたびに、承認キーを1回タップするよう求められます。承認は、そのコマンドで一度だけ有効です。 Dangerously allow。 既定ではオフです。オーナーまたは管理者が組織で有効にすると、メンバーが15分〜8時間の間オンにできます。終了するまでバナーが表示されます。 対象外のもの。 grandリポジトリとリポジトリ全体の削除は、Dangerously allowがオンの間も確認が入ります。また、AIが提案するコマンドはDangerously allowの対象外です。",
     "excerpt": "危険なコマンドとは、マシンやリポジトリのデータを変更または削除するコマンドです。 セーフモード（既定）。 危険なコマンドのたびに、承認キーを1回タップするよう求められます。承認は、そのコマンドで一度だけ有効です。 Dangerously allow。 既定ではオフです。オーナーまたは管理者が組織で有...",
     "category": "Documentation",
     "page": "/ja/docs/config-storage",
@@ -19283,8 +19283,8 @@
   {
     "id": "search-18274",
     "content": "承認",
-    "body": "現在、アシスタントはケースのチャットでも他のチャットと同じように動作し、データを変更または削除する各コマンドは、個別の承認を待ちます（アシスタントチャット）。計画中でまだ組み込まれていないもの：チーム管理者が戦略、承認の範囲、データ損失を伴うすべての選択に回答し、最初の回答が採用されて、回答者の名前とともに保存されます。 それが組み込まれると、1回の承認がカバーするのは、1つの手順、1つのリポジトリで選択した戦略のデータに安全なすべての手順、影響を受けるすべてのリポジトリでの同じ戦略、または指定したリポジトリでのアドバイザリの安全な手順に対する継続的な許可のいずれかになります。承認はプランに結び付けられるため、別のプランには別の承認が必要で、24時間で期限切れになります。データを失う可能性のある手順は、事前に承認されることがありません。実行時に確認が入り、どの許可でもそれを省略できません。",
-    "excerpt": "現在、アシスタントはケースのチャットでも他のチャットと同じように動作し、データを変更または削除する各コマンドは、個別の承認を待ちます（アシスタントチャット）。計画中でまだ組み込まれていないもの：チーム管理者が戦略、承認の範囲、データ損失を伴うすべての選択に回答し、最初の回答が採用されて、回答者の名前...",
+    "body": "現在、アシスタントはケースのチャットでも他のチャットと同じように動作し、一部の手順の前には確認が入り、それ以外の手順は確認なしで実行されることがあります（アシスタントチャット）。計画中でまだ組み込まれていないもの：チーム管理者が戦略、承認の範囲、データ損失を伴うすべての選択に回答し、最初の回答が採用されて、回答者の名前とともに保存されます。 それが組み込まれると、1回の承認がカバーするのは、1つの手順、1つのリポジトリで選択した戦略のデータに安全なすべての手順、影響を受けるすべてのリポジトリでの同じ戦略、または指定したリポジトリでのアドバイザリの安全な手順に対する継続的な許可のいずれかになります。承認はプランに結び付けられるため、別のプランには別の承認が必要で、24時間で期限切れになります。データを失う可能性のある手順は、事前に承認されることがありません。実行時に確認が入り、どの許可でもそれを省略できません。",
+    "excerpt": "現在、アシスタントはケースのチャットでも他のチャットと同じように動作し、一部の手順の前には確認が入り、それ以外の手順は確認なしで実行されることがあります（アシスタントチャット）。計画中でまだ組み込まれていないもの：チーム管理者が戦略、承認の範囲、データ損失を伴うすべての選択に回答し、最初の回答が採用...",
     "category": "Documentation",
     "page": "/ja/docs/security-advisories",
     "fragment": "approvals",
@@ -19751,8 +19751,8 @@
   {
     "id": "search-18316",
     "content": "承認",
-    "body": "セーフモード（既定）。 危険なコマンドごとに、1回のタップ。各承認は、そのコマンドだけに署名し、一度だけ有効です。 Dangerously allow。 組織が有効にします（既定ではオフ）。メンバーが15分〜8時間オンにでき、オンの間はバナーが表示され、configがロックされると終了します。 常に確認するもの。 grandリポジトリ、リポジトリ全体の削除、AIが提案するすべてのコマンド。 スケジュールされたルーティン。 セキュリティチェック、バックアップ、ヘルスチェックは、管理者があらかじめ承認した修正の種類だけを、承認されたマシンとリポジトリに適用します。それ以外はすべて、人を待ちます。",
-    "excerpt": "セーフモード（既定）。 危険なコマンドごとに、1回のタップ。各承認は、そのコマンドだけに署名し、一度だけ有効です。 Dangerously allow。 組織が有効にします（既定ではオフ）。メンバーが15分〜8時間オンにでき、オンの間はバナーが表示され、configがロックされると終了します。 常に...",
+    "body": "セーフモード（既定）。 危険なコマンドごとに、1回のタップ。各承認は、そのコマンドだけに署名し、一度だけ有効です。 Dangerously allow。 組織が有効にします（既定ではオフ）。メンバーが15分〜8時間オンにでき、オンの間はバナーが表示され、configがロックされると終了します。 対象外のもの。 grandリポジトリとリポジトリ全体の削除は、Dangerously allowがオンの間も確認が入ります。また、AIが提案するコマンドはDangerously allowの対象外です。 スケジュールされたルーティン。 セキュリティチェック、バックアップ、ヘルスチェックは、管理者があらかじめ承認した修正の種類だけを、承認されたマシンとリポジトリに適用します。それ以外はすべて、人を待ちます。",
+    "excerpt": "セーフモード（既定）。 危険なコマンドごとに、1回のタップ。各承認は、そのコマンドだけに署名し、一度だけ有効です。 Dangerously allow。 組織が有効にします（既定ではオフ）。メンバーが15分〜8時間オンにでき、オンの間はバナーが表示され、configがロックされると終了します。 対象...",
     "category": "Documentation",
     "page": "/ja/docs/security-model-approvals",
     "fragment": "approvals",
@@ -22171,8 +22171,8 @@
   {
     "id": "search-18532",
     "content": "ライセンス確認で送信される内容",
-    "body": "アプリの作成、コピー、移動、復元のときに、rdcがアカウントサーバーにライセンスを要求します。更新はマシンが自動で行い、約30日ごと、コピーは7日ごとです。稼働中のアプリにこの接続は必要ありません。 | 送信される内容 | 目的 | 保存期間 | |---|---|---| | マシンコード：ハードウェアID、システムID、ネットワークカードのアドレスのハッシュ | ライセンスをマシンに結び付け、マシンを数える | 最後の使用から13か月 | | CPUの数 | プランのマシンサイズを確認する | 400日 | | アプリとその元のアプリのID、元のアプリかコピーか、要求したサイズ | 正しいライセンスを発行する | ライセンス履歴ではアプリの最後のライセンスから13か月、アプリに組織が記録されていない場合は履歴と同じ期間。その他は400日 | | アプリのID（所属する組織とともに保存） | 顧客自身のデータをいつでも復元し、不正利用を防ぐ | アカウントが存在する間。その後は、アカウントを含まないIDのチェックサムを24か月。無料ライセンスではIDに終了日はありません（アプリごとに1つのみ） | | ストレージのID | ライセンスをストレージに結び付ける | 400日 | | Kubernetesなど、1つの暗号化ディスクではないアプリの場合：ストレージの種類、サイズ、変更時刻、アクセス権。それ以外の場合：暗号化ディスクのID | 別の場所で使われているライセンスに気付く | 保存しない | | サインイン中のアカウント | 要求した人を把握する | 400日 | | 新しい作業か復元か、どのアプリのものか | 復元は待機しない | 保存しない | | rdcがAIエージェントのために動いているかどうか | マシンをエージェントのものとして記録する | マシンの記録と同じ期間 | | 更新時に、現在のライセンスまたはその日付 | 更新の根拠を示し、まだ期限でないものを省く | 保存しない | | rdcのバージョン | 古すぎるバージョンを拒否する | 保存しない。Free Licenseの場合は同意とともに3年 | | Free Licenseの場合のみ、規約への同意 | 証明 | 3年 | IPアドレスはライセンスとともに保存されません。Free Licenseの場合は、鍵を使って計算したIPアドレスのハッシュを72時間保存します。 ライセンスの要求には、マシンやアプリの名前もファイルの内容も含まれません。これとは別に、rdcは組織のアクティビティログに、マシンとアプリの名前、コマンド、その結果、エラーの文面を記録し、3か月間保存します。自分のアカウントサーバーを使う場合、マシンはそのサーバーとだけ通信します。",
-    "excerpt": "アプリの作成、コピー、移動、復元のときに、rdcがアカウントサーバーにライセンスを要求します。更新はマシンが自動で行い、約30日ごと、コピーは7日ごとです。稼働中のアプリにこの接続は必要ありません。 | 送信される内容 | 目的 | 保存期間 | |---|---|---| | マシンコード：ハード...",
+    "body": "アプリの作成、コピー、移動、復元のときに、rdcがアカウントサーバーにライセンスを要求します。更新はマシンが自動で行い、約30日ごと、コピーは約4日ごとです。稼働中のアプリにこの接続は必要ありません。 | 送信される内容 | 目的 | 保存期間 | |---|---|---| | マシンコード：ハードウェアID、システムID、ネットワークカードのアドレスのハッシュ | ライセンスをマシンに結び付け、マシンを数える | 最後の使用から13か月 | | CPUの数 | プランのマシンサイズを確認する | 400日 | | アプリとその元のアプリのID、元のアプリかコピーか、要求したサイズ | 正しいライセンスを発行する | ライセンス履歴ではアプリの最後のライセンスから13か月、アプリに組織が記録されていない場合は履歴と同じ期間。その他は400日 | | アプリのID（所属する組織とともに保存） | 顧客自身のデータをいつでも復元し、不正利用を防ぐ | アカウントが存在する間。その後は、アカウントを含まないIDのチェックサムを24か月。無料ライセンスではIDに終了日はありません（アプリごとに1つのみ） | | ストレージのID | ライセンスをストレージに結び付ける | 400日 | | Kubernetesなど、1つの暗号化ディスクではないアプリの場合：ストレージの種類、サイズ、変更時刻、アクセス権。それ以外の場合：暗号化ディスクのID | 別の場所で使われているライセンスに気付く | 保存しない | | サインイン中のアカウント | 要求した人を把握する | 400日 | | 新しい作業か復元か、どのアプリのものか | 復元は待機しない | 保存しない | | rdcがAIエージェントのために動いているかどうか | マシンをエージェントのものとして記録する | マシンの記録と同じ期間 | | 更新時に、現在のライセンスまたはその日付 | 更新の根拠を示し、まだ期限でないものを省く | 保存しない | | rdcのバージョン | 古すぎるバージョンを拒否する | 保存しない。Free Licenseの場合は同意とともに3年 | | Free Licenseの場合のみ、規約への同意 | 証明 | 3年 | IPアドレスはライセンスとともに保存されません。Free Licenseの場合は、鍵を使って計算したIPアドレスのハッシュを72時間保存します。 ライセンスの要求には、マシンやアプリの名前もファイルの内容も含まれません。これとは別に、rdcは組織のアクティビティログに、マシンとアプリの名前、コマンド、その結果、エラーの文面を記録し、3か月間保存します。自分のアカウントサーバーを使う場合、マシンはそのサーバーとだけ通信します。",
+    "excerpt": "アプリの作成、コピー、移動、復元のときに、rdcがアカウントサーバーにライセンスを要求します。更新はマシンが自動で行い、約30日ごと、コピーは約4日ごとです。稼働中のアプリにこの接続は必要ありません。 | 送信される内容 | 目的 | 保存期間 | |---|---|---| | マシンコード：ハー...",
     "category": "Documentation",
     "page": "/ja/docs/subscription-licensing",
     "fragment": "what-the-license-check-sends",
@@ -25165,7 +25165,7 @@
   {
     "id": "search-18799",
     "content": "承認",
-    "body": "危険なコマンドとは、マシンやリポジトリのデータを変更または削除するコマンドで、承認が必要です。 セーフモード（既定）。 コンソールは、完全なコマンドを表示し、承認キーを1回タップするよう求めます。承認は、そのコマンドで一度だけ有効です。 Dangerously allow。 組織が有効にした場合、メンバーが15分〜8時間オンにできます。バナーに終了時刻が表示され、configがロックされると、早めに終了します。 常に確認するもの。 grandリポジトリ、リポジトリ全体の削除、AIが提案するすべてのコマンドは、どのモードでも確認が入ります。 既定では、ロック解除のパスキーが、承認も行います。ロック解除キーと承認キーを参照してください。",
+    "body": "危険なコマンドとは、マシンやリポジトリのデータを変更または削除するコマンドで、承認が必要です。 セーフモード（既定）。 コンソールは、完全なコマンドを表示し、承認キーを1回タップするよう求めます。承認は、そのコマンドで一度だけ有効です。 Dangerously allow。 組織が有効にした場合、メンバーが15分〜8時間オンにできます。バナーに終了時刻が表示され、configがロックされると、早めに終了します。 対象外のもの。 grandリポジトリとリポジトリ全体の削除は、Dangerously allowがオンの間も確認が入ります。また、AIが提案するコマンドはDangerously allowの対象外です。 既定では、ロック解除のパスキーが、承認も行います。ロック解除キーと承認キーを参照してください。",
     "excerpt": "危険なコマンドとは、マシンやリポジトリのデータを変更または削除するコマンドで、承認が必要です。 セーフモード（既定）。 コンソールは、完全なコマンドを表示し、承認キーを1回タップするよう求めます。承認は、そのコマンドで一度だけ有効です。 Dangerously allow。 組織が有効にした場合、メ...",
     "category": "Documentation",
     "page": "/ja/docs/web-console",

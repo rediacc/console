@@ -1,6 +1,6 @@
 /**
  * What a read can be told from the saved config, with no machine asked (operator ruling of 2026-12-23).
- * `repo list` lists one machine and fails without one, so "which repositories do I have?" took a call for
+ * `repo list` lists one machine and fails without one, so the question which repositories exist took a call for
  * each machine and most of a turn's steps. Asked without a machine it answers here with every repository
  * of the config and where it is placed, and says that this is not the live state.
  */

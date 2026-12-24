@@ -77,7 +77,9 @@ describe('the license contact, before the first machine setup', () => {
     h.confirm.mockResolvedValue(false);
     await expect(confirmLicenseContact()).rejects.toThrow('An der Maschine wurde nichts geändert.');
     const [asked] = h.confirm.mock.calls[0];
-    expect(asked).toMatch(/^Diese Maschine nimmt Kontakt zu .*30 Tage.*etwa alle 4 Tage.* Fortfahren\?$/);
+    expect(asked).toMatch(
+      /^Diese Maschine nimmt Kontakt zu .*30 Tage.*etwa alle 4 Tage.* Fortfahren\?$/
+    );
     expect(asked).toContain(WK_ACCOUNT_DEFAULT_ORIGIN);
   });
 

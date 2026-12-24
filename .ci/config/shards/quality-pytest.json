@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-24T17:30:38.209Z",
+  "generatedAt": "2026-12-24T19:42:18.997Z",
   "legs": [
     {
       "index": 1,
@@ -99,6 +99,7 @@
         "pytest:.ci/rediacc_ci/tests/test_infra_elite_s3_probe.py",
         "pytest:.ci/rediacc_ci/tests/test_input_hash_names_parity.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_writeback.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bao_sync.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_production_stop_override.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_dns.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_k8s_conformance.py",
@@ -253,6 +254,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_floor_signal.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_groups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_shard_step.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_red_jobs.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_step_order.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_land_run_area_reread.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_land_run_direct_lazy.py",
@@ -601,6 +603,7 @@
         "pytest:.ci/rediacc_ci/tests/test_core_prepare_lock.py",
         "pytest:.ci/rediacc_ci/tests/test_core_service.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_account_secrets_local.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_ai_costs.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_delete_r2_channel.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_backup_ref.py",
@@ -977,6 +980,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_release_sentinel.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_www.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_drill_facts.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_full_check.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_confirm.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_migrations.py",

@@ -106,7 +106,7 @@ export const SUGGEST_RULE =
 
 /**
  * The rules for a question (operator rulings of 2026-12-23): it is answered and changes nothing, and the
- * answer comes from the docs, not from memory. "Can you X?" is an order only when it names its target.
+ * answer comes from the docs, not from memory. A request phrased as a question is an order only when it names its target.
  */
 export const QUESTION_RULE =
   'A question gets an answer, never a change: use only search and read-only commands, then offer the change with suggest. "Can you ...?" is a request only when it names its target.';

@@ -156,6 +156,18 @@
       ]
     },
     {
+      "id": "devbox-full-check",
+      "paths": ["scripts/dev/full_check.py", "scripts/dev/red_jobs.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The start of a full check from a state that can be pushed, and the register of red GitHub jobs it reads. The queue commands run both by path, full_check.py runs red_jobs.py, and a pytest module loads each from this path.",
+      "breaksIfMoved": [
+        ".claude/commands/r-writers.md, r-sprint.md and r-proof.md run scripts/dev/full_check.py or scripts/dev/red_jobs.py.",
+        "scripts/dev/full_check.py runs scripts/dev/red_jobs.py.",
+        ".ci/rediacc_ci/tests/test_dev_full_check.py and test_dev_red_jobs.py load the modules from this path."
+      ]
+    },
+    {
       "id": "devbox-land-queue-stats",
       "paths": ["scripts/dev/land_queue_stats.py"],
       "home": "scripts/dev",

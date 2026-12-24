@@ -7,7 +7,7 @@ order: 2
 language: ja
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "af223f2fcc2b0333"
+sourceHash: "13d8a43ae0a20ed8"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1444,6 +1444,10 @@ rdc machine remove <name> [options]
 
 - remove a machine
 - delete a server from the config
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- destroying a rented machine {{t:cliReference.cardLabels.useInstead}}: [`rdc machine deprovision`](#cli-local-machine-deprovision)
 
 
 <a id="cli-local-machine-restart-services"></a>
