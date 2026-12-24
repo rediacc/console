@@ -32,6 +32,7 @@ import { authorizationExpired, CliExitError } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 import { openBrowser } from '../utils/open-browser.js';
 import { stopSpinner, withSpinner } from '../utils/spinner.js';
+import { utcTime } from '../utils/utc-time.js';
 import {
   decryptHandoff,
   exportPublicKeyBase64,
@@ -284,10 +285,6 @@ export async function waitForRelayHandoff(
   return payload;
 }
 
-function formatExpiry(epochMs: number): string {
-  return new Date(epochMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 export function tryOpenBrowser(url: string): Promise<void> {
   // Detached with ignored stdio: a launcher that leaves the browser running would otherwise hold the pipes of a piped child, and with them the event loop, until the browser quits.
   openBrowser(url);
@@ -324,7 +321,7 @@ export async function runRelayHandoff(
   };
   process.once('SIGINT', onSigint);
   const waiting = t('commands.vault.enable.waitingUntil', {
-    time: formatExpiry(relay.expiresAt),
+    time: utcTime(relay.expiresAt),
   });
   try {
     if (process.stdout.isTTY === true) {

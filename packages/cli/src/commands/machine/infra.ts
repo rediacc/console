@@ -13,6 +13,7 @@ import {
 } from '../../utils/config-schema.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { readStdinValue } from '../../utils/stdin.js';
+import { utcTime } from '../../utils/utc-time.js';
 
 interface ParsedInfraOptions {
   infra: Partial<InfraConfig>;
@@ -230,7 +231,7 @@ function registerCertCache(infra: Command, program: Command): void {
           );
           outputService.info(
             t('commands.machine.infra.tls.status.updatedAt', {
-              date: new Date(entry.updatedAt).toLocaleString(),
+              date: utcTime(entry.updatedAt),
               machine: entry.sourceMachine,
             })
           );
@@ -246,7 +247,7 @@ function registerCertCache(infra: Command, program: Command): void {
             .sort(([a], [b]) => a.localeCompare(b))
             .map(([domain, expiry]) => ({
               domain,
-              expires: new Date(expiry).toLocaleDateString(),
+              expires: utcTime(expiry),
             }));
 
           const columns = [

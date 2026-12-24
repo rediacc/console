@@ -552,6 +552,16 @@ describe('Ctrl+C during the wait', () => {
     await drive(run).catch(() => {});
   });
 
+  it('names the expiry as an ISO time in UTC, not in the form of the system language', async () => {
+    server(() => Promise.reject(httpError(404)));
+    const expiresAt = Date.now() + 600_000;
+    await drive(relay.runRelayHandoff(API, 'rdt_login', undefined)).catch(() => {});
+    const waiting = lines.find((line) => line.startsWith('Waiting for the browser'));
+    const shown = /expires (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\./.exec(waiting ?? '');
+    expect(shown, waiting).not.toBeNull();
+    expect(Math.abs(Date.parse(shown?.[1] ?? '') - expiresAt)).toBeLessThan(5000);
+  });
+
   it('a hanging DELETE does not hold the exit past two seconds', async () => {
     server(
       () => Promise.resolve({ status: 'pending' }),

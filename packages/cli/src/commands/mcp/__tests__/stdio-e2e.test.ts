@@ -20,6 +20,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import en from '../../../i18n/locales/en/cli.json' with { type: 'json' };
 import { buildAllTools } from '../tools.js';
 
 const SPEC = '2026-07-28';
@@ -79,7 +80,7 @@ let home: string;
 let client: Client;
 let stderr = '';
 
-/** The env the server starts with: the fixture's config home, and none of the opt-ins an operator could set. */
+/** The env the server starts with: the fixture's config home, a German language setting, and none of the opt-ins an operator could set. */
 function serverEnv(): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) {
@@ -90,13 +91,17 @@ function serverEnv(): Record<string, string> {
   env.XDG_STATE_HOME = path.join(home, 'state');
   env.XDG_CACHE_HOME = path.join(home, 'cache');
   env.NO_COLOR = '1';
+  env.REDIACC_LANG = 'de';
+  env.LC_ALL = 'de_DE.UTF-8';
   return env;
 }
 
 interface Envelope {
   success: boolean;
   data: unknown;
-  errors: { code?: string; details?: string[]; message?: string }[] | null;
+  errors:
+    | { code?: string; details?: string[]; message?: string; next?: { summary?: string } }[]
+    | null;
 }
 
 async function callTool(name: string, args: Record<string, unknown>) {
@@ -176,5 +181,12 @@ describe.skipIf(SKIP_WIN32)('the mcp serve stdio server, driven by the SDK v2 cl
     // The child's refusal is lifted to structuredContent (executor.ts runUnderPolicy).
     const structured = result.structuredContent as { code?: string } | undefined;
     expect(structured?.code, JSON.stringify(result)).toBe('AGENT_OPT_IN_MISSING');
+  }, 120_000);
+
+  it('answers English under REDIACC_LANG=de, the advice of a failed child included', async () => {
+    const { isError, envelope } = await callTool('machine_status', { name: 'no-such-machine' });
+    expect(isError).toBe(true);
+    const summary = envelope.errors?.[0]?.next?.summary;
+    expect(summary, JSON.stringify(envelope)).toBe(en.feedback.hintSummary);
   }, 120_000);
 });
