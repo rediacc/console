@@ -535,7 +535,9 @@ export function renderConsentTs(
     (c) =>
       `{\n${CLI_CONSENT_TEXT_NAMES.map((n) => `    ${n}: ${tsNotice(c.cli[n], subs)},\n`).join('')}  }`
   );
-  const entityImport = [notices, usNotices, markup, cliTexts].some((t) => t.includes('${LEGAL_ENTITY.'))
+  const entityImport = [notices, usNotices, markup, cliTexts].some((t) =>
+    t.includes('${LEGAL_ENTITY.')
+  )
     ? "import { LEGAL_ENTITY } from './entity.generated.js';\n"
     : '';
   return (

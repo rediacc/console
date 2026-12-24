@@ -805,7 +805,8 @@ function selftest(): number {
       );
     },
     (v, rc) =>
-      rc === 1 && has(v, `5: en.json legal.consent.${CLI_CONSENT_TEXT_NAMES[0]} carries an HTML tag`)
+      rc === 1 &&
+      has(v, `5: en.json legal.consent.${CLI_CONSENT_TEXT_NAMES[0]} carries an HTML tag`)
   );
   run(
     'a hand-edited consent text of rdc in the generated module is red (check 3)',
