@@ -172,7 +172,7 @@ def check_balance(ctx: lifecycle.Context, amount: int) -> tuple[int, int]:
 
 def rows_of(ctx: lifecycle.Context) -> list[dict[str, Any]]:
     """Every credit row of the registry, all regions, with its detail decoded."""
-    out = []
+    out: list[dict[str, Any]] = []
     for found in ctx.registry.read_all(ROWS_SQL).values():
         out.extend({**row, "detail": json.loads(row["detail"] or "{}")} for row in found)
     return out

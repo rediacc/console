@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from typing import Any, cast
 
 import pytest
 
@@ -83,10 +84,10 @@ class World:
         return lifecycle.Context(
             registry=registry.Registry(self.query, bench=bench),
             query=self.query,
-            exporter=self,
-            teardown=self,
-            store=self,
-            export_root=None,
+            exporter=cast("Any", self),
+            teardown=cast("Any", self),
+            store=cast("Any", self),
+            export_root=cast("Any", None),
             now=lambda: NOW,
         )
 

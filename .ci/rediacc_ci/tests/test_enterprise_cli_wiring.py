@@ -345,7 +345,12 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
 
 def test_remove_reaches_a_real_cloudflare_teardown(rig, monkeypatch):
     told: list[dict] = []
-    monkeypatch.setattr(company_report, "_post", lambda body, _teller: str(told.append(body) or ""))
+
+    def post(body, _teller):
+        told.append(body)
+        return ""
+
+    monkeypatch.setattr(company_report, "_post", post)
     assert _export(rig, CF_ENV) == 0
     argv = [
         *("remove", "acme", "--delete-data", "--confirm", "acme"),

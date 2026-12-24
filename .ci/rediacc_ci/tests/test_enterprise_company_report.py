@@ -48,7 +48,8 @@ OK = (200, {"ok": True, "kept": False})
 
 
 def test_a_told_state_is_recorded_and_tried_again_after_an_outage():
-    sent, wrote = [], []
+    sent: list = []
+    wrote: list = []
     assert tell(teller([OSError("x"), (502, {}), OK], sent), wrote=wrote) == "active"
     assert len(sent) == 3
     assert sent[0][3] == {"key": KEY, "region": "eu", "state": "active", "since": NOW}
@@ -72,7 +73,12 @@ def test_a_told_state_is_recorded_and_tried_again_after_an_outage():
 def test_a_state_that_is_not_taken_is_an_error_that_names_the_repeat(way, rows, said, tries):
     sent: list = []
     inner = way.send
-    way = way._replace(send=lambda *a: (sent.append(a), inner(*a))[1])
+
+    def send(*args):
+        sent.append(args)
+        return inner(*args)
+
+    way = way._replace(send=send)
     with pytest.raises(cr.ReportError, match=re.escape(said)) as caught:
         tell(way, rows, wrote=[])
     assert "./run.sh enterprise report %s" % ID in str(caught.value)

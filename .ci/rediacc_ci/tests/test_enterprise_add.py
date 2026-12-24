@@ -143,8 +143,9 @@ def _telling(rec, answer, sent):
 
 
 def test_an_add_that_cannot_tell_ops_health_fails_and_the_same_add_tells_it_later():
-    world, rec, sent = World(), Recorder(), []
-    answer = [(503, {"error": "down"})]
+    world, rec = World(), Recorder()
+    sent: list = []
+    answer: list[tuple[int, dict]] = [(503, {"error": "down"})]
     actions = _telling(rec, answer, sent)
 
     def run(at):
@@ -173,7 +174,8 @@ def test_an_add_that_cannot_tell_ops_health_fails_and_the_same_add_tells_it_late
 
 
 def test_a_bench_add_tells_ops_health_nothing():
-    world, rec, sent = World(bench=True), Recorder(), []
+    world, rec = World(bench=True), Recorder()
+    sent: list = []
     out = onboarding.run(
         _req(bench=True),
         query=world.query,

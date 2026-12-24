@@ -882,16 +882,16 @@ def check(root: pathlib.Path) -> list[str]:
                 dict(target.variables).get("REGION"),
             )
         )
-        bench = target.key.startswith("bench")
+        on_bench = target.key.startswith("bench")
         try:
             parsed = tomllib.loads(text)
         except tomllib.TOMLDecodeError:
             parsed = {}
         out.extend(
             "%s: %s" % (arel, r)
-            for r in ai_switch_refusals(parsed.get("vars"), bench=bench, root=root)
+            for r in ai_switch_refusals(parsed.get("vars"), bench=on_bench, root=root)
         )
-        if bench:
+        if on_bench:
             row = next(r for r in regions if bench_key(str(r["id"])) == target.key)
             out.extend(
                 "%s: %s" % (arel, r) for r in deployable_refusals(parsed, bench_object(row) or {})

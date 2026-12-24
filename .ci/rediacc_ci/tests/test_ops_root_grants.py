@@ -1164,7 +1164,7 @@ def test_a_closed_org_is_named_but_not_counted_and_not_red(state: dict, word: st
 
 
 def test_a_closed_only_personal_org_stays_red() -> None:
-    report = _report([_owned(PERSONAL_ORG, **CLOSED)])
+    report = _report([_owned(PERSONAL_ORG, "Personal", **CLOSED)])
     assert _skips(report) == ["org.closed", "personal_org.absent"]
     assert "its owner restores it" in report["skipped"][1]["reason"]
     assert mod.verdict(report) == 1
