@@ -733,7 +733,7 @@
     {
       "kind": "script",
       "name": "ai-costs-bench-eu",
-      "owner": ".ci/rediacc_ci/deploy/deploy_ai_costs.py",
+      "owner": ".ci/rediacc_ci/deploy/deploy_proxy.py",
       "purpose": "answers a company with the cost of its own AI calls",
       "created_at": "2026-12-24T15:32:14Z",
       "ttl_hours": "permanent",
