@@ -19,7 +19,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { AccessSchema } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -432,7 +432,7 @@ describe('a symlinked authorized_keys', () => {
     const mv = execFileSync('/bin/sh', ['-c', 'command -v mv']).toString().trim();
     writeFileSync(
       join(bin, 'mv'),
-      `#!/bin/sh\necho "\${2%/*}" > ${join(fake.root, 'from')}\nexec ${mv} "$@"\n`,
+      `#!/bin/sh\necho "\$2 \$3" > ${join(fake.root, 'moved')}\nexec ${mv} "$@"\n`,
       { mode: 0o755 }
     );
     vi.stubEnv('BASH_ENV', undefined);
@@ -442,7 +442,10 @@ describe('a symlinked authorized_keys', () => {
     } finally {
       vi.unstubAllEnvs();
     }
-    expect(readFileSync(join(fake.root, 'from'), 'utf8').trim()).toBe(elsewhere);
+    // `mv -f <new file> <real file>`: the upload in ~/.ssh was copied beside the real file first.
+    const [from, to] = readFileSync(join(fake.root, 'moved'), 'utf8').trim().split(' ');
+    expect(from).toBe(join(elsewhere, basename(fake.writes[0])));
+    expect(to).toBe(join(elsewhere, 'keys'));
   });
 
   it('a change behind the link between read and swap refuses, and removes the new file', async () => {
@@ -454,7 +457,15 @@ describe('a symlinked authorized_keys', () => {
     expect(sshDirEntries()).toEqual(['authorized_keys']);
   });
 
-  it('a link that leads nowhere is an error, and stays', async () => {
+  it('a link whose file is missing in a directory that exists gets the file, and stays', async () => {
+    const elsewhere = linked();
+    rmSync(join(elsewhere, 'keys'));
+    await pushAccess('hostinger');
+    expect(readlinkSync(authorizedKeysPath())).toBe(join(elsewhere, 'keys'));
+    expect(readFileSync(join(elsewhere, 'keys'), 'utf8')).toContain('rdc-access:0f3c9a21');
+  });
+
+  it('a link into a directory that is missing is an error, and stays', async () => {
     rmSync(authorizedKeysPath());
     symlinkSync(join(fake.home, 'gone', 'keys'), authorizedKeysPath());
     await expect(pushAccess('hostinger')).rejects.toThrow(/failed \(exit/);

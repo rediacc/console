@@ -250,7 +250,7 @@ export function buildSwapScript(dir: string, file: string, tmp: string, expected
     'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"; flush "$t"',
     lockSshDirectory('"$d"'),
     SWEEP_FUNCTION,
-    // A rename over a symlink would replace the link and leave its target behind, so the real file is replaced.
+    // A rename over a symlink would replace the link and leave its target behind, so the real file is replaced, or created when only the file is missing, as the repo commands do (authorized-keys-rewrite.ts). A link into a missing directory ends here with an error.
     'real=$f; if [ -L "$f" ]; then real=$(readlink -f "$f"); fi',
     'sweep "$d" "${real%/*}"',
     // The move must be a rename, so the new file lies beside the real one, which may be on another file system.
