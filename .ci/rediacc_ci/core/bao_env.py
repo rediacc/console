@@ -251,15 +251,27 @@ def read_value(
 def read_values(
     doc: dict, token: str, kind: str, names: list[str], env: Mapping[str, str] | None = None
 ) -> dict[str, str]:
-    """name -> value for each mapped name OpenBao holds, read side by side: one entry is one request."""
+    """name -> value for each mapped name OpenBao holds, read side by side: one entry is one request. The first refusal ends it: every refusal fails the whole read, and an unresponsive server makes each further one wait through its own retries."""
     mapped = [n for n in dict.fromkeys(names) if doc["secrets"].get(n)]
     client()  # loaded once, before the threads would each load it
 
+    refusals: list[RefusalError] = []
+
     def one(name: str) -> str | None:
-        return read_value(doc, token, doc["secrets"][name], kind=kind, env=env)
+        if refusals:
+            return None
+        try:
+            return read_value(doc, token, doc["secrets"][name], kind=kind, env=env)
+        except RefusalError as exc:
+            # Kept by the reading thread itself, so it takes no further name before the others know.
+            refusals.append(exc)
+            return None
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        return {n: v for n, v in zip(mapped, pool.map(one, mapped), strict=True) if v}
+        held = list(pool.map(one, mapped))
+    if refusals:
+        raise refusals[0]
+    return {n: v for n, v in zip(mapped, held, strict=True) if v}
 
 
 def write_value(doc: dict, token: str, path: str, value: str) -> None:

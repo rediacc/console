@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlsplit
@@ -1136,6 +1137,23 @@ def test_a_refused_token_says_in_one_sentence_what_to_do(tmp_path, bao):
     section, page = re.findall(r"see '([^']+)' in (docs/\S+\.md)", said[0])[0]
     assert "\n## %s\n" % section in (ROOT / page).read_text(encoding="utf-8")
     assert "EXPIRED" not in proc.stderr
+
+
+def test_the_first_refusal_ends_a_read_of_many_names(monkeypatch):
+    """Each name of an unresponsive server waits through its own retries, so a large profile took many minutes to fail."""
+    asked: list[str] = []
+
+    def dead(_doc, _token, path, **_kw):
+        asked.append(path)
+        time.sleep(0.05)
+        raise bao_env.RefusalError("no answer")
+
+    monkeypatch.setattr(bao_env, "read_value", dead)
+    names = ["N%d" % i for i in range(60)]
+    doc = {"secrets": {n: "ci/deploy/" + n for n in names}}
+    with pytest.raises(bao_env.RefusalError, match="no answer"):
+        bao_env.read_values(doc, "", "release", names)
+    assert len(asked) <= 8, "only the requests already under way were made"
 
 
 def test_no_test_reads_the_real_openbao_token():
