@@ -87,18 +87,6 @@
       "mem_ceil_bytes": 5368709120,
       "observed_runs": 1
     },
-    "ci-build-docker.yml:build-www": {
-      "workflow": "ci-build-docker.yml",
-      "runner_label": "unknown",
-      "tier": "PROC_HOST",
-      "env": "github-hosted",
-      "cpu_peak_milli": 1530,
-      "mem_peak_bytes": 3734085632,
-      "wall_s": 80,
-      "cpu_ceil_milli": 4000,
-      "mem_ceil_bytes": 16759439360,
-      "observed_runs": 1
-    },
     "ci-build-renet.yml:proxy-image-smoke": {
       "workflow": "ci-build-renet.yml",
       "runner_label": "unknown",
