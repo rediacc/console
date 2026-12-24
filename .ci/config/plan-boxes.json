@@ -3466,16 +3466,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 18,
+      "open": 3,
+      "done": 19,
       "open_sigs": [
-        "12ba3ee0",
         "6ae8bf86",
         "850392c1",
         "f3dd8f35"
       ],
       "done_sigs": [
         "0f3afa58",
+        "12ba3ee0",
         "3dadc532",
         "3f694d9d",
         "4f14b0fc",

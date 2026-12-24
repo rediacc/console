@@ -599,7 +599,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-haiku-model-routing.md` | executing | 250 | 9 | 11 | 30586 |
 | `agent/plans/PLAN-health-checks-local.md` | approved | 721 | 11 | 70 | 136038 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
-| `agent/plans/PLAN-hostinger-to-bench.md` | approved | 117 | 4 | 18 | 25859 |
+| `agent/plans/PLAN-hostinger-to-bench.md` | approved | 119 | 3 | 19 | 26468 |
 | `agent/plans/PLAN-identity-sso.md` | approved | 369 | 15 | 35 | 69106 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 56 | 0 | 11 | 13058 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
