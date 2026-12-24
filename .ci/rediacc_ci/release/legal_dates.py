@@ -8,7 +8,7 @@ WHAT COUNTS AS UNPUBLISHED is read from the targets and never from the tree: a v
 
 WHAT --write CHANGES: the versions in `.ci/config/legal-documents.json`, the effective date at the top of each changed document in every language, DORMANT_NOTICE_FLOOR (the dormancy clauses of the Terms and the Privacy Policy take effect with them), and what the generators make of that. The rest of the text is not touched. Without --write it only prints the plan. A release that slips is run again with the new day.
 
-ARCHIVES. A merged version leaves the manifest, so its archive file is no longer used. The files are listed and never deleted here: that is a separate step after the operator's yes.
+ARCHIVES. A merged version leaves the manifest, so its archive file is no longer used. The files are listed and never deleted here: that is a separate step after the operator's yes. One file is the tool's own to replace: the archive of the same release day from an earlier run, while git does not know it and no target serves it. A second run after a change of the text removes it, so the generator renders it again.
 """
 
 from __future__ import annotations
@@ -63,6 +63,8 @@ class Plan(typing.NamedTuple):
     merges: list[Merge]
     files: dict[str, str]
     unused: list[str]
+    # Archives of an earlier run for the same day, removed by a --write and rendered again.
+    redone: list[str]
 
 
 def public_reader(
@@ -108,14 +110,28 @@ def merge_document(
         "effective": (day + datetime.timedelta(days=COMMON_DAYS)).isoformat(),
         "material": any(v["material"] for v in replaced),
     }
-    if len(replaced) == 1 and version.items() <= replaced[0].items():
-        return None
     if version["version"] <= versions[newest_public]["version"]:
         raise RefusedError(
             "%s: the release day %s does not follow the public version %s"
             % (document, version["version"], versions[newest_public]["version"])
         )
     return Merge(document, entry["catalogKey"], replaced, version)
+
+
+def git_knows(root: pathlib.Path, rel: str) -> bool:
+    """Whether a file is in the index or in the last commit. Only a plain no from git counts as no."""
+    listed = subprocess.run(
+        ["git", "ls-files", "--", rel], cwd=root, capture_output=True, text=True, check=False
+    )
+    committed = subprocess.run(
+        ["git", "ls-tree", "--name-only", "HEAD", "--", rel],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    answers = (listed, committed)
+    return any(a.returncode != 0 or a.stdout.strip() for a in answers)
 
 
 def long_dates(languages: list[str], days: list[str]) -> dict[str, dict[str, str]]:
@@ -155,11 +171,43 @@ def with_hero_date(text: str, catalog_key: str, old: str, new: str, where: str) 
     return out
 
 
+def archive_rel(document: str, version: str) -> str:
+    return "%s/%s-%s.txt" % (ARCHIVE_REL, document, version)
+
+
+def settle_archives(
+    root: pathlib.Path,
+    merges: list[Merge],
+    is_public: typing.Callable[[legal_notice.Version], bool],
+    known: typing.Callable[[pathlib.Path, str], bool],
+) -> tuple[list[Merge], list[str]]:
+    """The merges with work left, and the archives of an earlier run for this day that are rendered again."""
+    left: list[Merge] = []
+    redone: list[str] = []
+    for m in merges:
+        rel = archive_rel(m.document, m.version["version"])
+        dated = len(m.replaced) == 1 and m.version.items() <= m.replaced[0].items()
+        if (root / rel).exists():
+            version = legal_notice.Version(m.document, m.version["version"], m.version["effective"])
+            if not known(root, rel) and not is_public(version):
+                redone.append(rel)
+            elif dated:
+                continue
+            else:
+                raise RefusedError(
+                    "%s exists already with another text or date, and it is committed or public. An archive is never rewritten: take another release day"
+                    % rel
+                )
+        left.append(m)
+    return left, redone
+
+
 def plan(
     root: pathlib.Path,
     day: datetime.date,
     today: datetime.date,
     get: legal_notice.Fetch = legal_notice.fetch,
+    known: typing.Callable[[pathlib.Path, str], bool] = git_knows,
 ) -> Plan:
     """Everything a --write would change by itself, computed before the first byte is written."""
     if day < today:
@@ -172,20 +220,14 @@ def plan(
             merge_document(document, entry, is_public, day)
             for document, entry in manifest["documents"].items()
         ]
+        merges, redone = settle_archives(root, [m for m in found if m], is_public, known)
     except legal_notice.UnreadableError as exc:
         raise RefusedError("which legal versions are public could not be read: %s" % exc) from None
-    merges = [m for m in found if m]
     if not merges:
-        return Plan([], {}, [])
+        return Plan([], {}, [], [])
 
     files: dict[str, str] = {}
     for m in merges:
-        target = "%s/%s-%s.txt" % (ARCHIVE_REL, m.document, m.version["version"])
-        if (root / target).exists():
-            raise RefusedError(
-                "%s exists already with another text or date. An archive is never rewritten: take another release day, or have this unpublished file removed first"
-                % target
-            )
         entry = manifest["documents"][m.document]
         entry["versions"] = [v for v in entry["versions"] if v not in m.replaced] + [m.version]
     files["/".join(legal_notice.DOCUMENTS_REL)] = (
@@ -230,9 +272,9 @@ def plan(
         rel
         for m in merges
         for v in m.replaced
-        if (root / (rel := "%s/%s-%s.txt" % (ARCHIVE_REL, m.document, v["version"]))).exists()
+        if (root / (rel := archive_rel(m.document, v["version"]))).exists() and rel not in redone
     ]
-    return Plan(merges, files, unused)
+    return Plan(merges, files, unused, redone)
 
 
 def run_command(root: pathlib.Path, command: tuple[str, ...]) -> int:
@@ -245,6 +287,8 @@ def write(
     run: typing.Callable[[pathlib.Path, tuple[str, ...]], int] = run_command,
 ) -> str | None:
     """Write the planned files, then run the generators and the gate that holds text, manifest and archives together. None, or what failed."""
+    for rel in planned.redone:
+        (root / rel).unlink()
     for rel, text in planned.files.items():
         with (root / rel).open("w", encoding="utf-8", newline="") as handle:
             handle.write(text)
@@ -271,6 +315,9 @@ def describe(planned: Plan) -> list[str]:
         for m in planned.merges
     ]
     lines += ["file to change: %s" % rel for rel in planned.files]
+    lines += [
+        "archive of an earlier run for this day, rendered again: %s" % rel for rel in planned.redone
+    ]
     if planned.unused:
         lines.append("archive files that are no longer used, not deleted here:")
         lines += ["  %s" % rel for rel in planned.unused]

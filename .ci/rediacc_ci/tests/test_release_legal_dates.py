@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import subprocess
 import typing
 
 import pytest
@@ -106,9 +107,28 @@ class Targets:
 
 
 def _plan(
-    root: pathlib.Path, get: legal_notice.Fetch, day: datetime.date = DAY
+    root: pathlib.Path,
+    get: legal_notice.Fetch,
+    day: datetime.date = DAY,
+    *,
+    committed: bool = True,
 ) -> legal_dates.Plan:
-    return legal_dates.plan(root, day, TODAY, get)
+    return legal_dates.plan(root, day, TODAY, get, lambda _root, _rel: committed)
+
+
+def _generate(root: pathlib.Path, text: str = "rendered") -> typing.Callable[..., int]:
+    """The generators, reduced to the one effect that matters here: an archive is written when it is missing."""
+
+    def run(_root: pathlib.Path, _command: tuple[str, ...]) -> int:
+        manifest = json.loads((root / ".ci/config/legal-documents.json").read_text("utf-8"))
+        for document, entry in manifest["documents"].items():
+            newest = entry["versions"][-1]["version"]
+            file = root / legal_dates.archive_rel(document, newest)
+            if not file.exists():
+                file.write_text(text, encoding="utf-8")
+        return 0
+
+    return run
 
 
 def _snapshot(root: pathlib.Path) -> dict[str, bytes]:
@@ -213,10 +233,53 @@ def test_a_text_whose_date_is_not_the_declared_one_refuses(root) -> None:
         _plan(root, Targets())
 
 
-def test_an_archive_of_the_release_day_is_never_reused(root) -> None:
+def test_a_committed_or_public_archive_of_the_release_day_is_never_reused(root) -> None:
     (root / legal_dates.ARCHIVE_REL / "terms-of-service-2027-01-05.txt").write_text("other")
     with pytest.raises(legal_dates.RefusedError, match="never rewritten"):
         _plan(root, Targets())
+    with pytest.raises(legal_dates.RefusedError, match="never rewritten"):
+        _plan(root, Targets(www=[PUBLIC, "2027-01-05"]), committed=False)
+
+
+def test_a_second_run_for_the_day_renders_its_own_archives_again(root) -> None:
+    terms = root / legal_dates.archive_rel("terms-of-service", "2027-01-05")
+    first = _plan(root, Targets(), committed=False)
+    assert first.redone == []
+    legal_dates.write(root, first, _generate(root, "first text"))
+    again = _plan(root, Targets(), committed=False)
+    assert set(again.redone) == {
+        legal_dates.archive_rel(d, "2027-01-05")
+        for d in ("terms-of-service", "acceptable-use-policy")
+    }
+    # Planning removes nothing, its own archive is not offered for deletion, and the dates stay.
+    assert terms.read_text() == "first text"
+    assert again.unused == []
+    others = {rel for rel in _snapshot(root) if rel not in again.redone}
+    legal_dates.write(root, again, _generate(root, "second text"))
+    assert terms.read_text() == "second text"
+    assert others <= set(_snapshot(root))
+    manifest = (root / ".ci/config/legal-documents.json").read_text(encoding="utf-8")
+    assert _versions(manifest, "terms-of-service")[1:] == [
+        {"version": "2027-01-05", "effective": COMMON, "material": True}
+    ]
+
+
+def test_git_knows_a_staged_and_a_committed_file_and_never_guesses(tmp_path) -> None:
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    (tmp_path / "a").write_text("a")
+    # No repository: git gives no plain answer, so the file counts as known.
+    assert legal_dates.git_knows(tmp_path, "a")
+    git("init", "-q")
+    git("add", "a")
+    git("-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "a", "--no-verify")
+    (tmp_path / "new").write_text("n")
+    assert not legal_dates.git_knows(tmp_path, "new")
+    git("add", "new")
+    assert legal_dates.git_knows(tmp_path, "new")
+    git("rm", "-q", "--cached", "a")
+    assert legal_dates.git_knows(tmp_path, "a")
 
 
 def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
@@ -237,7 +300,8 @@ def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
             "acceptable-use-policy-2026-12-16",
         )
     ]
-    # The same day again has nothing to do; a release that slips moves the dates again.
+    # Once committed, the same day has nothing left to do; a release that slips moves the dates again.
+    _generate(root)(root, ())
     assert _plan(root, Targets()).merges == []
     slipped = _plan(root, Targets(), datetime.date(2027, 1, 12))
     assert {m.version["effective"] for m in slipped.merges} == {"2027-02-16"}
