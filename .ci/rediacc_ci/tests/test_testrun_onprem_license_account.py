@@ -136,7 +136,7 @@ def test_a_second_provision_reuses_the_org_and_replaces_the_token() -> None:
 def test_a_store_that_refuses_the_write_fails_without_the_token(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    with pytest.raises(login_bench.LoginError, match="secret store") as refused:
+    with pytest.raises(login_bench.LoginError, match="does not hold the new value") as refused:
         _provision(Account(), Store(rc=1))
     out = capsys.readouterr()
     assert MINTED not in str(refused.value) + out.out + out.err

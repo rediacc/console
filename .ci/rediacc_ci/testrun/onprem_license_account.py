@@ -123,8 +123,8 @@ def store(bearer: str, subscription: str, env: Mapping[str, str], capture: Captu
         raise LoginError("the token is stored; do not run provision again. %s" % note)
     if note is None:
         raise LoginError(
-            "writing the token to the secret store failed (exit %d); run provision again, which replaces the token"
-            % rc
+            "writing the token failed: %s. Run provision again, which replaces the token"
+            % bws_env.unstored_note(rc)
         )
 
 

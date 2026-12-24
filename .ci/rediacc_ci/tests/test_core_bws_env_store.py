@@ -179,7 +179,9 @@ def test_a_failed_write_is_refused_without_the_value(tmp_path) -> None:
     assert "editing DEMO_KEY_DEV failed (rc=1: the writer failed; its stderr is withheld" in err
     assert "HTTP 500" not in err
     assert not carries_secret(err, VALUE)
-    assert [s["prog"] for s in _spawns(root)] == ["bws", "npx"], "no read-back after a failure"
+    assert [s["prog"] for s in _spawns(root)] == ["bws", "npx", "bws"], (
+        "the read-back says it did not land"
+    )
 
 
 def test_a_missing_writer_is_refused_before_any_write(tmp_path) -> None:

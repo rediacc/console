@@ -651,8 +651,8 @@ def reenrol(
     note = bws_env.stored_note(rc)
     if note is None:
         raise LoginError(
-            "writing %s to Bitwarden failed (exit %d); TOTP stays off on the account"
-            % (_bws_entry(entry), rc)
+            "writing %s failed: %s. TOTP stays off on the account, so the next run enrols again"
+            % (_bws_entry(entry), bws_env.unstored_note(rc))
         )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")

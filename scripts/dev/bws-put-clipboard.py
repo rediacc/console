@@ -27,7 +27,8 @@ if _SPEC is None or _SPEC.loader is None:
 _PATHS = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_PATHS)
 _PATHS.on_sys_path(pathlib.Path(ROOT) / ".ci")
-stored_note = importlib.import_module("rediacc_ci.core.bws_env").stored_note
+_BWS_ENV = importlib.import_module("rediacc_ci.core.bws_env")
+stored_note, unstored_note = _BWS_ENV.stored_note, _BWS_ENV.unstored_note
 
 WAIT_SECONDS = 600
 
@@ -119,7 +120,7 @@ def store(value: bytes, names: list[str]) -> int:
                 )
             note = stored_note(res.returncode)
             if note is None:
-                status = f"FAILED rc={res.returncode}: {res.stderr.strip()[-600:]}"
+                status = f"FAILED, {unstored_note(res.returncode)}: {res.stderr.strip()[-600:]}"
             else:
                 status = f"stored. {note}\n{res.stderr.strip()[-600:]}" if note else "ok"
             print(f"  {name}: {status}", flush=True)

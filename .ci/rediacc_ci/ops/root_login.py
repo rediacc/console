@@ -589,7 +589,7 @@ def rotate(
     capture: Callable[[Sequence[str], Mapping[str, str]], tuple[int, str]],
     region: str,
 ) -> None:
-    """Mint the successor, then write it to the same Bitwarden entry through the vault writer's child environment (never argv). The old token lives an hour more, so a failed write is recoverable by a rerun."""
+    """Mint the successor, then write it to the same Bitwarden entry through the vault writer's child environment (never argv). The old token lives an hour more but the server refuses to rotate it twice (409), so a successor no store took needs a new token from the portal."""
     status, answer = client.post("/admin/root-token/rotate", {})
     token = answer.get("token")
     if status != 201 or not isinstance(token, str) or not token.startswith(VALUE_PREFIX):
@@ -614,8 +614,10 @@ def rotate(
     note = bws_env.stored_note(rc)
     if note is None:
         raise RootLoginError(
-            "the successor token was minted but writing %s to Bitwarden failed (exit %d); the old "
-            "token stays valid for about an hour: rerun --rotate" % (_bws_entry(entry), rc)
+            "the successor token was minted but writing %s failed: %s. The old token ends in "
+            "about an hour and cannot be rotated again, so unless Bitwarden turns out to hold the "
+            "successor, mint a token in the portal and store it as %s"
+            % (_bws_entry(entry), bws_env.unstored_note(rc), entry)
         )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")

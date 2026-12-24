@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 
@@ -331,27 +332,76 @@ def _said(capsys):
     return err
 
 
-@pytest.mark.parametrize("lands", [True, False])
-def test_a_second_name_that_fails_leaves_the_first_in_both_stores(vault, capsys, lands):
+def test_a_second_name_that_fails_leaves_the_first_in_both_stores(vault, capsys):
     bank, kv, _refuse, _value = vault
-    bank.refuse, bank.lands = ["B_DIFFERS"], lands
+    bank.refuse = ["B_DIFFERS"]
     assert bws_env.main(["store-from-env", *SPECS]) == 1
     assert kv[TABLE["A_SAME"]] == bank.rows["A_SAME"]["value"] == SECRET + "-A"
     assert kv[TABLE["B_DIFFERS"]] == kv[TABLE["C_MISSING"]] == "old"
     err = _said(capsys)
     assert "both stores hold the new value of A_SAME" in err
-    assert "Of B_DIFFERS Bitwarden holds the earlier value or" in err
+    assert "Bitwarden was read back and does not hold the new value of B_DIFFERS" in err
     assert "C_MISSING untouched" in err
-    assert "bao_sync repair B_DIFFERS" in err
+    bank.refuse = []
+    assert bws_env.main(["store-from-env", *SPECS]) == 0
+    assert {n: kv[TABLE[n]] for n in bank.rows} == {n: r["value"] for n, r in bank.rows.items()}
+
+
+@pytest.mark.parametrize("verb", ["store-from-env", "put"])
+@pytest.mark.parametrize("bao_takes", [True, False])
+def test_a_write_whose_answer_was_lost_is_stored_when_it_reads_back(vault, capsys, verb, bao_takes):
+    """Told "lost", a caller makes another value while this one is in use."""
+    bank, kv, refuse, value = vault
+    bank.refuse, bank.lands = ["B_DIFFERS"], True
+    if not bao_takes:
+        refuse.append(TABLE["B_DIFFERS"])
+    argv = SPECS if verb == "store-from-env" else ("B_DIFFERS", "--from-file", value, "--update")
+    assert bws_env.main([verb, *argv]) == (0 if bao_takes else bws_env.SECOND_STORE_RC)
+    assert bank.rows["B_DIFFERS"]["value"].startswith(SECRET)
+    assert (kv[TABLE["B_DIFFERS"]] == bank.rows["B_DIFFERS"]["value"]) is bao_takes
+    if verb == "store-from-env":
+        # The names after it are written as if nothing had happened.
+        assert kv[TABLE["C_MISSING"]] == bank.rows["C_MISSING"]["value"] == SECRET + "-C"
+    err = _said(capsys)
+    assert "B_DIFFERS was written, though the answer was lost" in err
+    assert ("bao_sync repair B_DIFFERS" in err) is not bao_takes
+
+
+@pytest.mark.parametrize("lands", [True, False])
+@pytest.mark.parametrize("verb", ["store-from-env", "put"])
+def test_a_failed_write_nobody_can_read_back_is_unknown_not_lost(vault, capsys, verb, lands):
+    bank, kv, _refuse, value = vault
+    bank.refuse, bank.lands, bank.unreadable = ["A_SAME"], lands, True
+    argv = SPECS if verb == "store-from-env" else ("A_SAME", "--from-file", value, "--update")
+    assert bws_env.main([verb, *argv]) == bws_env.UNKNOWN_RC == 6
+    assert set(kv.values()) == {"old"}
+    err = _said(capsys)
+    assert "Of A_SAME Bitwarden holds the earlier value or" in err
+    assert "bao_sync repair A_SAME" in err
     # The advice is right whichever is true: the repair makes the two equal, and so does the same command.
     held = {n: r["value"] for n, r in bank.rows.items()}
     bao = FakeBao()
     bao.kv = kv
-    assert _main(bao, "repair", "B_DIFFERS", held=held) == 0
-    assert kv[TABLE["B_DIFFERS"]] == held["B_DIFFERS"]
-    bank.refuse = []
-    assert bws_env.main(["store-from-env", *SPECS]) == 0
-    assert {n: kv[TABLE[n]] for n in bank.rows} == {n: r["value"] for n, r in bank.rows.items()}
+    assert _main(bao, "repair", "A_SAME", held=held) == 0
+    assert kv[TABLE["A_SAME"]] == held["A_SAME"]
+
+
+def test_a_failed_create_that_landed_is_stored(vault, monkeypatch, capsys):
+    bank, kv, _refuse, _value = vault
+    gone = bank.rows.pop("A_SAME")
+    monkeypatch.setattr(bws_env, "map_path", lambda _env=None: os.devnull)
+    monkeypatch.setattr(bws_env.json, "load", lambda _fh: {})
+    monkeypatch.setattr(bws_env, "map_project_id", lambda _map, _name: gone["projectId"])
+
+    def create(_account, request, _env):
+        assert request["op"] == "create"
+        bank.rows["A_SAME"] = {**gone, "value": request["value"]}
+        return "rc=1: the writer failed"
+
+    monkeypatch.setattr(bws_env, "write_secret", create)
+    assert bws_env.main(["store-from-env", "--create", SPECS[0]]) == 0
+    assert kv[TABLE["A_SAME"]] == SECRET + "-A"
+    assert "was written, though the answer was lost" in _said(capsys)
 
 
 @pytest.mark.parametrize("verb", ["store-from-env", "put"])
@@ -405,8 +455,8 @@ def test_a_put_that_fails_names_the_state_and_the_repair(vault, capsys):
     assert bws_env.main(["put", "A_SAME", "--from-file", value, "--update"]) == 1
     assert kv[TABLE["A_SAME"]] == "old"
     err = _said(capsys)
-    assert "no new value was stored. Of A_SAME Bitwarden holds the earlier value or" in err
-    assert "bao_sync repair A_SAME" in err
+    assert "no new value was stored. Bitwarden was read back and does not hold" in err
+    assert "bao_sync repair" not in err
 
 
 # ---- everybody who runs the writers ------------------------------------------
@@ -477,7 +527,7 @@ def test_the_list_would_notice_a_new_caller():
 
 @pytest.mark.parametrize(
     ("rc", "stored"),
-    [(0, True), (3, True), (4, True), (5, True), (1, False), (2, False), (-9, False)],
+    [(0, True), (3, True), (4, True), (5, True), (1, False), (2, False), (6, False), (-9, False)],
 )
 def test_only_a_code_that_says_so_means_stored(rc, stored):
     note = bws_env.stored_note(rc)
@@ -485,9 +535,17 @@ def test_only_a_code_that_says_so_means_stored(rc, stored):
     assert (note == "") is (rc == 0)
 
 
-def test_a_bench_code_bitwarden_did_not_take_is_lost():
-    with pytest.raises(LoginError, match="is lost"):
-        bench_store.write_code("eu", "code", {}, lambda _argv, _env: (1, ""))
+@pytest.mark.parametrize(
+    ("rc", "said"), [(1, "does not hold"), (bws_env.UNKNOWN_RC, "whether Bitwarden holds")]
+)
+def test_a_caller_says_unknown_for_unknown_and_lost_for_lost(rc, said):
+    def capture(_argv, _env):
+        return rc, ""
+
+    with pytest.raises(LoginError, match=said):
+        bench_store.write_code("eu", "code", {}, capture)
+    with pytest.raises(LoginError, match=said):
+        onprem_license_account.store("t", "s", {}, capture)
 
 
 @pytest.mark.parametrize("rc", [bws_env.SECOND_STORE_RC, bws_env.UNREAD_RC])

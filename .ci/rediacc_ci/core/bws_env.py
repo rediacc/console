@@ -336,7 +336,9 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       Each value Bitwarden accepts is written to OpenBao at once (`bao_env.second_store`), so nothing that fails
       later leaves OpenBao behind. Exit 3: OpenBao did not take one; the new value stays in Bitwarden and stderr
       names the repair. Exit 4: Bitwarden accepted it and could not be read back. Exit 5 (`put`): stored, and only
-      the map is behind. Exit 1: a value is not stored, and stderr says which store holds what. `put` alike; a caller asks `stored_note`.
+      the map is behind. A write that fails is read back first: one that landed all the same counts as stored. Exit 6: it
+      could not be read back either, so whether Bitwarden holds the value is unknown. Exit 1: a value is not stored.
+      stderr says which store holds what. `put` alike; a caller asks `stored_note` and `unstored_note`.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH [--project ID] [--update]
       Create the store entry NAME with the value held in the file PATH (mode
@@ -1369,16 +1371,43 @@ SECOND_STORE_RC = 3
 UNREAD_RC = 4
 # The exit code of a `put` whose value both stores hold while the map of the names could not be refreshed.
 MAP_RC = 5
+# The exit code of a write that failed and could not be read back: Bitwarden holds the new value or the earlier one, and nobody knows which. OpenBao keeps the earlier one.
+UNKNOWN_RC = 6
 
 
 def stored_note(rc: int) -> str | None:
-    """What the exit code of `store-from-env` or `put` means for the value: None when Bitwarden does not hold it, "" when both stores do, else what is left to do. Every caller asks this, so that none takes a stored value for a lost one."""
+    """What the exit code of `store-from-env` or `put` means for the value: None when Bitwarden is not known to hold it (`unstored_note` says which of the two), "" when both stores do, else what is left to do. Every caller asks this, so that none takes a stored value for a lost one."""
     return {
         0: "",
         SECOND_STORE_RC: "Bitwarden holds the new value and OpenBao does not: do not make another one, run the repair named above",
         UNREAD_RC: "Bitwarden accepted the new value but could not be read back: do not make another one, run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync check` once it answers",
         MAP_RC: "both stores hold the new value; only the map is behind: run `python3 scripts/ops/bws-map-refresh.py`",
     }.get(rc)
+
+
+def unstored_note(rc: int) -> str:
+    """What to say of the value when `stored_note` is None: only a read-back that answered makes it a value Bitwarden does not hold."""
+    if rc == UNKNOWN_RC:
+        return (
+            "whether Bitwarden holds the new value is unknown (exit %d: the write failed and could not be read back)"
+            % rc
+        )
+    return "Bitwarden does not hold the new value (exit %d)" % rc
+
+
+def _landed(bws: str, environ: dict, name: str, value: str) -> bool | None:
+    """Whether Bitwarden holds the value of a write that failed: the answer may have been lost after the value landed. None when Bitwarden cannot be read."""
+    try:
+        held = [r.get("value") for r in listing(bws, environ) if r.get("key") == name]
+    except RefusalError:
+        return None
+    if value in held:
+        return True
+    return False if all(isinstance(v, str) for v in held) else None
+
+
+def _lost_answer(name: str, failure: str) -> str:
+    return "%s was written, though the answer was lost (%s)" % (name, failure)
 
 
 def _both_or(behind: list[str], names: list[str]) -> str:
@@ -1390,8 +1419,15 @@ def _both_or(behind: list[str], names: list[str]) -> str:
     return "; ".join(said) or "no new value was stored"
 
 
-def _failed_write(name: str, stored: list[str], behind: list[str], rest: list[str]) -> str:
-    """What is true after the write of `name` failed: it may have landed all the same, so the advice holds in both cases."""
+def _failed_write(
+    name: str, stored: list[str], behind: list[str], rest: list[str], *, unknown: bool
+) -> str:
+    """What is true after the write of `name` failed. `unknown`: it could not be read back and may have landed all the same, so the advice holds in both cases."""
+    if not unknown:
+        return (
+            "%s. Bitwarden was read back and does not hold the new value of %s, and OpenBao was not given it%s. Run the same command again: it writes both stores"
+            % (_both_or(behind, stored), name, "; %s untouched" % ", ".join(rest) if rest else "")
+        )
     return (
         "%s. Of %s Bitwarden holds the earlier value or, if the write landed before it failed, the new one; OpenBao holds the earlier one%s. "
         "Run the same command again: it writes both stores. Without the value, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s` makes OpenBao equal to Bitwarden, whichever value that holds"
@@ -1548,19 +1584,24 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
     stored: list[str] = []
     behind: list[str] = []
 
-    def failed(name: str) -> None:
-        rest = [n for n, _l in specs[len(stored) + 1 :]]
-        print(
-            "rediacc_ci.core.bws_env: store-from-env: %s"
-            % _failed_write(name, stored, behind, rest),
-            file=sys.stderr,
-        )
-
-    def confirmed(name: str, value: str) -> None:
-        """OpenBao gets each value as soon as Bitwarden has accepted it, so nothing that fails later leaves it behind."""
+    def settled(name: str, value: str, doing: str, failure: str | None) -> int:
+        """0 once Bitwarden holds the value, else the code to end with. OpenBao gets each value as soon as Bitwarden has it, so nothing that fails later leaves it behind."""
+        if failure is not None:
+            tag = "rediacc_ci.core.bws_env: store-from-env: "
+            landed = _landed(bws, environ, name, value)
+            if not landed:
+                rest = [n for n, _l in specs[len(stored) + 1 :]]
+                print(tag + "%s %s failed (%s)" % (doing, name, failure), file=sys.stderr)
+                print(
+                    tag + _failed_write(name, stored, behind, rest, unknown=landed is None),
+                    file=sys.stderr,
+                )
+                return UNKNOWN_RC if landed is None else 1
+            print(tag + _lost_answer(name, failure), file=sys.stderr)
         stored.append(name)
         if _second_store({name: value}):
             behind.append(name)
+        return 0
 
     for name, local in specs:
         if name in absent:
@@ -1575,15 +1616,9 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
                 },
                 environ,
             )
-            if failure is not None:
-                print(
-                    "rediacc_ci.core.bws_env: store-from-env: creating %s failed (%s)"
-                    % (name, failure),
-                    file=sys.stderr,
-                )
-                failed(name)
-                return 1
-            confirmed(name, os.environ[local])
+            rc = settled(name, os.environ[local], "creating", failure)
+            if rc != 0:
+                return rc
             continue
         row = by_key[name]
         if not row.get("projectId"):
@@ -1605,14 +1640,9 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
             },
             environ,
         )
-        if failure is not None:
-            print(
-                "rediacc_ci.core.bws_env: store-from-env: editing %s failed (%s)" % (name, failure),
-                file=sys.stderr,
-            )
-            failed(name)
-            return 1
-        confirmed(name, os.environ[local])
+        rc = settled(name, os.environ[local], "editing", failure)
+        if rc != 0:
+            return rc
     try:
         rows = listing(bws, environ)
     except RefusalError as refusal:
@@ -1829,9 +1859,13 @@ def _put_verb(argv: list[str]) -> int:
         }
     failure = write_secret(account, request, environ)
     if failure is not None:
-        print(tag + "writing %s failed (%s)" % (name, failure), file=sys.stderr)
-        print(tag + _failed_write(name, [], [], []), file=sys.stderr)
-        return 1
+        landed = _landed(bws, environ, name, value)
+        if not landed:
+            unknown = landed is None
+            print(tag + "writing %s failed (%s)" % (name, failure), file=sys.stderr)
+            print(tag + _failed_write(name, [], [], [], unknown=unknown), file=sys.stderr)
+            return UNKNOWN_RC if unknown else 1
+        print(tag + _lost_answer(name, failure), file=sys.stderr)
     behind = [name] if _second_store({name: value}) else []
     try:
         after = [r for r in listing(bws, environ) if r.get("key") == name]

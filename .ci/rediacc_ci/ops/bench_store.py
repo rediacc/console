@@ -589,8 +589,9 @@ def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture)
     note = bws_env.stored_note(rc)
     if note is None:
         raise LoginError(
-            "writing %s to Bitwarden failed (exit %d); the new store's code is lost, so the next "
-            "provision creates the next agent org" % (login_bench._bws_entry(entry), rc)
+            "writing %s failed: %s. Nothing else holds the new store's code, so the next provision "
+            "creates the next agent org"
+            % (login_bench._bws_entry(entry), bws_env.unstored_note(rc))
         )
     if note:
         log.error("%s: %s" % (entry, note))

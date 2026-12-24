@@ -33,11 +33,24 @@ PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync fill [--write]  # copy only wh
 
 `bao_env store-from-env` refuses every other name, since a value that OpenBao alone has got is undone by the next `repair`.
 
-**When something fails half-way**, stderr says which store holds what. The exit code of `store-from-env` and `put` is 3 when OpenBao did not take a stored value, 4 when Bitwarden accepted it and could not be read back, 5 when `put` stored it and only the map of the names is behind, and 1 when a value is not stored. After 3, 4 or 5 the value is in use, so never make another one. Code that runs these verbs asks `bws_env.stored_note` for the meaning, and `test_ops_bao_sync.py` holds the list of its callers.
+**When something fails half-way**, stderr says which store holds what. The exit code of `store-from-env` and `put` is 3 when OpenBao did not take a stored value, 4 when Bitwarden accepted it and could not be read back, 5 when `put` stored it and only the map of the names is behind, 6 when the write failed and could not be read back, so that nobody knows whether Bitwarden has it, and 1 when a value is not stored. A write that fails is read back first, and one that landed although its answer was lost counts as stored. After 3, 4 or 5 the value is in use, so never make another one. After 6, wait until Bitwarden answers and run the same command again. Code that runs these verbs asks `bws_env.stored_note` for the meaning, and `unstored_note` when that is None, and `test_ops_bao_sync.py` holds the list of its callers.
 
-After a `repair` the two stores are equal, whichever value Bitwarden holds. When a rotation could not read Bitwarden back, it names both credentials: delete neither, rotate again, and delete the left-over one after that run has succeeded.
+After a `repair` the two stores are equal, whichever value Bitwarden holds. When a rotation could not read Bitwarden back, it names both credentials: delete neither, rotate again, and delete the left-over one after that run has succeeded. AWS has no room for that third key; the next section says what to do there.
 
 Do not rotate again when only OpenBao is behind: the new credential is in use. Nothing runs `check` on a schedule, because no CI job holds a token for both stores, so run it by hand after a change made in the Bitwarden web vault. `bws_env park` renames in Bitwarden alone.
+
+## AWS: both key slots of a user are taken
+
+AWS gives an IAM user two access keys. After a rotation of `ses-eu`, `ses-us` or `ses-bench` whose push failed for some consumer, both are in use: what was pushed has the new key, what failed has the old one, and `rotate` refuses to run again. The manifest still names the old key alone. The run prints these steps with the ids filled in where it knows them. Deleting comes last, because it cannot be undone:
+
+1. **Keep the key whose pair Bitwarden holds.** Its secret can be read nowhere else. That is the new key when the `bitwarden-sm:` push went through, and the old one when it failed before writing. When only the id was written or the read-back failed, make the pair whole first: a rotation keeps the earlier value as `<NAME>__ROTATED_<time>` in Bitwarden's Trash for 30 days. Then `bao_sync repair` both names.
+2. **Move every consumer that has the other key.** Deploying a Worker writes Bitwarden's pair into it. The second names of a failed `bws-alias:` are written with `bws_env put`. Grafana (`observability-smtp:`) has no command of its own: its login is `GF_SMTP_USER` and `GF_SMTP_PASSWORD` in the observability repo, the password is derived from the secret (`sesSmtpPassword`), and until it is changed the other key stays.
+3. **See that the other key is no longer used:** `aws iam get-access-key-last-used --access-key-id <other>`.
+4. **Turn it off, do not delete it:** `aws iam update-access-key --user-name <user> --access-key-id <other> --status Inactive`. If a consumer stops sending, `--status Active` brings it back at once; then go back to step 2.
+5. **After a few days in which every consumer still sent mail, delete it:** `aws iam delete-access-key --user-name <user> --access-key-id <other>`.
+6. **Bring the manifest in line.** If the new key was kept, write it into `private/account/rotation-manifest.json` as the active version and mark the old one `deleted`; the rotation is then complete. If the old key was kept, run `./run.sh rotation rotate <slug>` again.
+
+When one of the two is already `Inactive` or in its grace days, `rotate` names the shorter way instead: `./run.sh rotation deactivate <slug>` and `./run.sh rotation delete <slug>`.
 
 ## Find a listed name without a value
 
