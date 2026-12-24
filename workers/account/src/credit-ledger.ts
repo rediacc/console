@@ -239,18 +239,22 @@ export class CreditLedgerCore {
       : undefined;
   }
 
+  /** Why the org may make no call at all, whatever it asks for. */
+  private orgRefusal(globalPaused: boolean): RefusalCode | undefined {
+    if (!this.flag('entitled')) return 'PLAN_NOT_ENTITLED';
+    if (this.flag('blocked')) return 'ORG_BLOCKED';
+    if (globalPaused) return 'GLOBAL_PAUSED';
+    // An org the account server never told us about has no version here, and neither has one that accepted an older text.
+    if (this.meta('consent_version') !== String(AI_CONSENT_VERSION)) return 'CONSENT_REQUIRED';
+    const country = this.meta('country');
+    if (!country) return 'COUNTRY_UNKNOWN';
+    return isSupportedCountry(country) ? undefined : 'COUNTRY_NOT_SUPPORTED';
+  }
+
   reserve(req: ReserveRequest, nowMs: number, globalPaused: boolean): ReserveAnswer {
     const nowIso = new Date(nowMs).toISOString();
-    if (!this.flag('entitled')) return { ok: false, code: 'PLAN_NOT_ENTITLED' };
-    if (this.flag('blocked')) return { ok: false, code: 'ORG_BLOCKED' };
-    if (globalPaused) return { ok: false, code: 'GLOBAL_PAUSED' };
-    // An org the account server never told us about has no version here, and neither has one that accepted an older text.
-    if (this.meta('consent_version') !== String(AI_CONSENT_VERSION)) {
-      return { ok: false, code: 'CONSENT_REQUIRED' };
-    }
-    const country = this.meta('country');
-    if (!country) return { ok: false, code: 'COUNTRY_UNKNOWN' };
-    if (!isSupportedCountry(country)) return { ok: false, code: 'COUNTRY_NOT_SUPPORTED' };
+    const refused = this.orgRefusal(globalPaused);
+    if (refused) return { ok: false, code: refused };
     const row = findPriceRow(req.model);
     if (!row) return { ok: false, code: 'MODEL_NOT_ALLOWED' };
 

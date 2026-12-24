@@ -19,7 +19,7 @@ const KEY_RE = /^[0-9a-f]{8}$/;
 const REGION_IDS: readonly string[] = regions.regions.map((region) => region.id);
 
 export type CompanyState = 'active' | 'suspended' | 'removed';
-const STATES: readonly string[] = ['active', 'suspended', 'removed'];
+const STATES = ['active', 'suspended', 'removed'] as const satisfies readonly CompanyState[];
 
 export interface CompanyInput {
   key: string;
@@ -51,7 +51,7 @@ export function parseCompany(body: unknown, now: number): CompanyInput | string 
   const checks: [boolean, string][] = [
     [typeof key === 'string' && KEY_RE.test(key), 'key must be 8 lowercase hex digits'],
     [REGION_IDS.includes(region as string), `region must be one of ${REGION_IDS.join(', ')}`],
-    [STATES.includes(state as string), `state must be one of ${STATES.join(', ')}`],
+    [STATES.includes(state as CompanyState), `state must be one of ${STATES.join(', ')}`],
     [!Number.isNaN(at), 'since must be an ISO 8601 time'],
     [!(at > now + CLOCK_SKEW_MS), 'since lies in the future'],
   ];
