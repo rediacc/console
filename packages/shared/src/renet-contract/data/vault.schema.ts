@@ -51,17 +51,14 @@ export const ContextSectionSchema = z.object({
   universal_user_name: z.string().optional().describe('Universal user name'),
 });
 
-/** Locale-related preferences */
+/** Locale-related preferences, accepted and not used */
 export const LocalePreferencesSchema = z.object({
-  language: z
-    .string()
-    .optional()
-    .describe("User's preferred language (en, de, es, fr, ja, ar, ru, tr, zh)"),
+  language: z.string().optional().describe('Not used: task output is English whatever the value'),
 });
 
-/** User preferences for task execution */
+/** User preferences, accepted and not used */
 export const PreferencesSectionSchema = z.object({
-  locale: LocalePreferencesSchema.optional().describe('Locale preferences'),
+  locale: LocalePreferencesSchema.optional().describe('Locale preferences, not used'),
 });
 
 /** Complete RenetVault schema */

@@ -73,15 +73,15 @@ export interface ContextSection {
   universal_user_name?: string;
 }
 
-/** Locale-related preferences */
+/** Locale-related preferences, accepted and not used */
 export interface LocalePreferences {
-  /** User's preferred language (en, de, es, fr, ja, ar, ru, tr, zh) */
+  /** Not used: task output is English whatever the value */
   language?: string;
 }
 
-/** User preferences for task execution */
+/** User preferences, accepted and not used */
 export interface PreferencesSection {
-  /** Locale preferences */
+  /** Locale preferences, not used */
   locale?: LocalePreferences;
 }
 
@@ -107,7 +107,7 @@ export interface RenetVault {
   expect?: 'repo_present' | 'repo_absent' | 'repo_unmounted' | 'ceph_datastores_exist';
   /** Organization and API context */
   context?: ContextSection;
-  /** User preferences for task execution */
+  /** User preferences, accepted and not used */
   preferences?: PreferencesSection;
 }
 
