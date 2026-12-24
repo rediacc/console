@@ -81,6 +81,21 @@ Order for a region: deploy ops-health first (it must know the new source), then 
 
 Deploy it before the first company config that binds it, because wrangler refuses a binding to a Worker that does not exist: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-ai-costs -- env PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_ai_costs --target <region>|bench-<region>`.
 
+### When a provider refuses us or is down
+
+After each AI call the proxy tells the account server how the provider answered (`CreditLedgerGate.reportProvider`), in fixed words: no text, no id, no key. The account server keeps the state (`workers/account/src/provider-health.ts`) and posts a change to ops-health with the token it already has. The mail comes with the next run of ops-health, at most ten minutes later, as an emergency. A second mail says that it is over.
+
+| Source | Red when | Over when |
+|---|---|---|
+| `ai-account-<provider>-<region>` | the provider or the AI gateway refuses our account, at the first refusal | a call sent after the last refusal is served |
+| `ai-outage-<provider>-<region>` | five calls in a row fail over at least a minute (5xx, no answer, a stream that breaks off) | two calls in a row are answered |
+
+- The mail names the reason: no credit, a spend limit, the key, its rights, a disabled organization, the gateway, or a spent budget of the gateway.
+- Without calls nothing can show that a refusal is over. So after a top-up make one call. Until then the mail comes once a day for a week.
+- An Enterprise company's server reports as `ai-account-<provider>-ent-<key>`, about its own calls alone. A bench reports as `bench-ai-...` and waits for the daily digest. A bench company reports nothing.
+
+Deploy ops-health first, then the account servers, then the proxies. A proxy whose account server does not know the report yet serves calls as before.
+
 To raise one, run `npm run settings -- set cf.<id> <value> --reason '<why>'` (ids from `npm run settings -- list`, for example `cf.workers_requests_month`), then run the command above without `--dry-run`. The API accepts only the product names it lists (`products_accepted_by_the_api` in the JSON). A name it refuses answers `17106 Invalid product selection.`, prints `UNAVAILABLE <product>` and fails the run.
 
 Two products have no alert: Workers Observability (ingestion and storage) and Containers. Every candidate name was refused on 2026-10-23, and the evidence sits under `notifications.unavailable`. They print `UNAVAILABLE <name> (recorded ...)` on each run without failing it. Their fallbacks:

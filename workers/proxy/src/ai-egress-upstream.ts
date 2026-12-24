@@ -11,6 +11,10 @@ import {
   type AiPriceRow,
   PRICE_TABLE_VERSION,
 } from '../../../packages/shared/src/ai-credits/index.js';
+import type {
+  AccountReason,
+  ProviderOutcome,
+} from '../../../packages/shared/src/ai-credits/provider-report.js';
 import { WK_CF_AI_GATEWAY_BASE } from '../../../packages/shared/src/config/well-known.generated.js';
 import { isRecord } from './ai-egress-answer';
 
@@ -213,61 +217,112 @@ function gatewayCode(body: Record<string, unknown>): unknown {
   return body.internalCode ?? (isRecord(first) ? first.code : undefined);
 }
 
-/** Whether an error body is about our key, payment or spend limit. */
-function aboutOurAccount(text: string): boolean {
-  try {
-    const body: unknown = JSON.parse(text);
-    if (!isRecord(body)) return false;
-    const message = isRecord(body.error) ? body.error.message : undefined;
-    return (
-      ACCOUNT_CODES.has(gatewayCode(body)) ||
-      (typeof message === 'string' && SPEND_LIMIT.test(message))
-    );
-  } catch {
-    return false;
-  }
+interface ErrorBody {
+  body: Record<string, unknown>;
+  type: unknown;
+  message: string;
+  /** `error.details.error_code` of Anthropic, the word to go by where there is one. */
+  code: unknown;
 }
+
+function errorBody(text: string): ErrorBody {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = undefined;
+  }
+  const fields = isRecord(body) ? body : {};
+  const error = isRecord(fields.error) ? fields.error : {};
+  const details = isRecord(error.details) ? error.details : {};
+  return {
+    body: fields,
+    type: error.type,
+    message: typeof error.message === 'string' ? error.message : '',
+    code: details.error_code,
+  };
+}
+
+/** Anthropic's codes of a spend limit: our tier's monthly cap and one agreed by contract. */
+const SPEND_LIMIT_CODES: ReadonlySet<unknown> = new Set([
+  'enforced_spend_limit_reached',
+  'contract_spend_limit_reached',
+]);
+
+/**
+ * Two refusals Anthropic gives no code for, by their words, which its pages show without a status or with 400
+ * (https://code.claude.com/docs/en/errors, read 2026-12-24); the code `organization_on_hold` is for trust and
+ * safety alone, not for an organization disabled for its billing.
+ */
+const NO_CREDIT = /credit balance is too low/i;
+const DISABLED = /organization has been disabled/i;
 
 /**
  * Whether the gateway says that a budget of ours is spent: a 429 of its own with the words of a policy's
  * limit (seen on the bench gateway 2026-12-24) or with 2045, the code of the older spend limits. A provider's
  * error never has this shape, so neither a rate limit nor a limit at the provider is taken for it.
  */
-function budgetSpent(status: number, text: string): boolean {
-  if (status !== 429) return false;
-  try {
-    const body: unknown = JSON.parse(text);
-    if (!isRecord(body) || body.success !== false) return false;
-    const message = isRecord(body.error) ? body.error.message : undefined;
-    return gatewayCode(body) === 2045 || message === 'Spending limit exceeded';
-  } catch {
-    return false;
-  }
+function budgetSpent(status: number, { body, message }: ErrorBody): boolean {
+  if (status !== 429 || body.success !== false) return false;
+  return gatewayCode(body) === 2045 || message === 'Spending limit exceeded';
+}
+
+/**
+ * Why our account is refused, or undefined when the refusal is about something else. By Anthropic's types and
+ * codes first: 402 `billing_error`, 401 `authentication_error`, 403 `permission_error`
+ * (https://platform.claude.com/docs/en/api/errors) and the codes of `ErrorDetails`
+ * (https://platform.claude.com/docs/en/api/$shared#error_details; both read 2026-12-24).
+ */
+function accountReason(status: number, error: ErrorBody): AccountReason | undefined {
+  const { type, message, code } = error;
+  const fromGateway = gatewayCode(error.body);
+  const gatewayRefuses =
+    ACCOUNT_CODES.has(fromGateway) ||
+    (fromGateway !== undefined && [401, 402, 403].includes(status));
+  const reasons: [boolean, AccountReason][] = [
+    [budgetSpent(status, error), 'budget'],
+    [gatewayRefuses, 'gateway'],
+    [code === 'organization_on_hold' || DISABLED.test(message), 'blocked'],
+    [SPEND_LIMIT_CODES.has(code) || SPEND_LIMIT.test(message), 'spend-limit'],
+    [status === 402 || type === 'billing_error' || NO_CREDIT.test(message), 'credit'],
+    [status === 401, 'key'],
+    [status === 403, 'permission'],
+  ];
+  return reasons.find(([holds]) => holds)?.[1];
 }
 
 /** Words of an error about the organization or workspace a key belongs to, which are ours. */
 const NAMES_OUR_ORG =
   /\b(?:your|this|the) (?:organi[sz]ation|workspace)\b|\borg(?:: |[-_][a-z0-9]{6})/i;
 
+interface Refusal {
+  /** What the customer is told instead of the upstream's own words; undefined passes those on. */
+  code: 'ai-limit-reached' | 'ai-unavailable' | 'ai-busy' | undefined;
+  /** What the account server is told about the provider. */
+  outcome: ProviderOutcome;
+}
+
 /**
- * The code a refused call is answered with instead of the upstream's own words, or undefined to pass those
- * on. The credentials of a call are always ours, so every 401, 402 and 403 is about our account with the
- * gateway or the provider, which the customer can neither see nor change; so is an error that names our
+ * What a refused call says to the customer and to us. The credentials of a call are always ours, so every 401,
+ * 402 and 403 is about our account with the gateway or the provider, which the customer can neither see nor change; so is an error that names our
  * key, payment, spend limit or organization. A spent budget of the gateway has a code of its own, since a
  * customer with paid credits meets it. Any other 429 is our rate limit, which passes with time.
  */
-export async function ownRefusal(
-  upstream: Response
-): Promise<'ai-limit-reached' | 'ai-unavailable' | 'ai-busy' | undefined> {
-  if ([401, 402, 403].includes(upstream.status)) return 'ai-unavailable';
+export async function readRefusal(upstream: Response): Promise<Refusal> {
+  const { status } = upstream;
   const text = await upstream
     .clone()
     .text()
     .catch(() => '');
-  if (budgetSpent(upstream.status, text)) return 'ai-limit-reached';
-  if (aboutOurAccount(text)) return 'ai-unavailable';
-  if (upstream.status === 429) return 'ai-busy';
-  return NAMES_OUR_ORG.test(text) ? 'ai-unavailable' : undefined;
+  const reason = accountReason(status, errorBody(text));
+  if (reason !== undefined) {
+    const code = reason === 'budget' ? 'ai-limit-reached' : 'ai-unavailable';
+    return { code, outcome: { kind: 'refused', reason, status } };
+  }
+  const outcome: ProviderOutcome =
+    status >= 500 ? { kind: 'failed', status } : { kind: 'answered' };
+  if (status === 429) return { code: 'ai-busy', outcome };
+  return { code: NAMES_OUR_ORG.test(text) ? 'ai-unavailable' : undefined, outcome };
 }
 
 /** The upstream headers an answer keeps. The others include our organization's id and limits (`anthropic-organization-id`, `anthropic-ratelimit-*`: https://platform.claude.com/docs/en/api/overview, read 2026-12-24). */

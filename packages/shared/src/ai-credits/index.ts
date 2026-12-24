@@ -28,6 +28,7 @@ export {
   PRICE_TABLE_VERSION,
   TIER_MARGIN,
 } from './price-table.js';
+export type { AiProvider } from './provider-report.js';
 export {
   actualCredits,
   BYTES_PER_INPUT_TOKEN,

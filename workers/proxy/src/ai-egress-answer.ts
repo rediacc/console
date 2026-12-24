@@ -22,9 +22,16 @@ export interface AnswerFacts {
   started: boolean;
   /** A Messages stream whose final counts have not come: its output is not known yet. */
   open: boolean;
+  /** The stream carried an error of the provider after its 200 (https://platform.claude.com/docs/en/build-with-claude/streaming#error-events, read 2026-12-24). */
+  failed: boolean;
 }
 
-export const NO_FACTS: AnswerFacts = { declined: false, started: false, open: false };
+export const NO_FACTS: AnswerFacts = {
+  declined: false,
+  started: false,
+  open: false,
+  failed: false,
+};
 
 /** A whole, non-negative token count, or undefined for anything else; the ledger prices only such counts. */
 function countOf(value: unknown): number | undefined {
@@ -83,6 +90,7 @@ function withMessagesFacts(facts: AnswerFacts, value: Record<string, unknown>): 
         declined: value.stop_reason === 'refusal',
         started: Array.isArray(value.content) && value.content.length > 0,
         open: false,
+        failed: false,
       };
     case 'message_start': {
       const usage = isRecord(value.message) ? value.message.usage : undefined;
@@ -98,6 +106,8 @@ function withMessagesFacts(facts: AnswerFacts, value: Record<string, unknown>): 
           facts.declined || (isRecord(value.delta) && value.delta.stop_reason === 'refusal'),
         open: facts.open && !isRecord(value.usage),
       };
+    case 'error':
+      return { ...facts, failed: true };
     default:
       return facts;
   }
@@ -122,6 +132,7 @@ export function withFacts(facts: AnswerFacts, value: unknown): AnswerFacts {
     declined: facts.declined || choices.some((c) => c.finish_reason === 'content_filter'),
     started: facts.started || (usage?.completionTokens ?? 0) > 0 || choices.some(hasOutput),
     open: false,
+    failed: facts.failed,
   };
 }
 

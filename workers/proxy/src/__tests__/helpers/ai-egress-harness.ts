@@ -6,6 +6,7 @@
 
 import { vi } from 'vitest';
 import { PRICE_TABLE_VERSION } from '../../../../../packages/shared/src/ai-credits/index.js';
+import type { ProviderReport } from '../../../../../packages/shared/src/ai-credits/provider-report.js';
 import {
   AI_COMPAT_PATH,
   AI_CONVERSATION_HEADER,
@@ -34,6 +35,7 @@ interface Calls {
   commits: { orgId: string; reservationId: string; usage?: CreditTokenCounts }[];
   releases: { orgId: string; reservationId: string }[];
   upstream: { url: string; headers: Headers; body: Record<string, unknown> }[];
+  reports: ProviderReport[];
 }
 
 interface Options {
@@ -41,10 +43,11 @@ interface Options {
   upstream?: (request: Request) => Response | Promise<Response>;
   props?: Record<string, unknown> | undefined;
   env?: Record<string, unknown>;
+  report?: (report: ProviderReport) => Promise<void>;
 }
 
 export function setup(options: Options = {}) {
-  const calls: Calls = { reserves: [], commits: [], releases: [], upstream: [] };
+  const calls: Calls = { reserves: [], commits: [], releases: [], upstream: [], reports: [] };
   const pending: Promise<unknown>[] = [];
   const credits = {
     reserve: async (orgId: string, request: CreditReserveRequest) => {
@@ -66,6 +69,10 @@ export function setup(options: Options = {}) {
     release: (orgId: string, reservationId: string) => {
       calls.releases.push({ orgId, reservationId });
       return Promise.resolve(true);
+    },
+    reportProvider: (report: ProviderReport) => {
+      calls.reports.push(report);
+      return options.report?.(report) ?? Promise.resolve();
     },
   };
   vi.stubGlobal('fetch', async (input: string | Request, init?: RequestInit) => {

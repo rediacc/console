@@ -1,3 +1,4 @@
+import { AI_PROVIDERS } from '../../../packages/shared/src/ai-credits/provider-report';
 import regions from '../../../regions.json';
 import { CONFIG, type OpsHealthConfig } from './config';
 import type { ProbeResult } from './probes';
@@ -15,6 +16,10 @@ export type CompanyJob = (typeof COMPANY_JOBS)[number];
 
 /** An Enterprise company's heartbeat source (private/account/src/services/cron-heartbeat.ts `heartbeatSource`): the job, then the company's masked key, the first 8 hex digits of sha256 of its opaque id. Only the jobs an `ingest.expected` pattern row covers: the Worker's catch-all job `all` is not one, so a company token never stores a source that cannot alert (review 83a037f7.1). */
 const COMPANY_SOURCE_RE = new RegExp(`^cron-ent-(${COMPANY_JOBS.join('|')})-([0-9a-f]{8})$`);
+/** News of a company's Worker about a provider of Rediacc AI (`providerNewsSource` there). It comes when something changes and is owed by nobody, so it names no job. */
+const COMPANY_NEWS_RE = new RegExp(
+  `^ai-(?:account|outage)-(?:${AI_PROVIDERS.join('|')})-ent-([0-9a-f]{8})$`
+);
 const KEY_RE = /^[0-9a-f]{8}$/;
 const REGION_IDS: readonly string[] = regions.regions.map((region) => region.id);
 
@@ -35,10 +40,12 @@ const HOUR_MS = 3_600_000;
 /** How far ahead of this Worker's clock a `since` may lie; a later one would stretch the grace. */
 const CLOCK_SKEW_MS = 10 * 60_000;
 
-/** The job and the masked key of a company source, or null for every other source. */
-export function companySource(source: string): { job: CompanyJob; key: string } | null {
+/** The job (null for news) and the masked key of a company source, or null for every other source. */
+export function companySource(source: string): { job: CompanyJob | null; key: string } | null {
   const match = COMPANY_SOURCE_RE.exec(source);
-  return match ? { job: match[1] as CompanyJob, key: match[2] } : null;
+  if (match) return { job: match[1] as CompanyJob, key: match[2] };
+  const news = COMPANY_NEWS_RE.exec(source);
+  return news ? { job: null, key: news[1] } : null;
 }
 
 /** Validates `{key, region, state, since}`. Answers the entry or the reason it is refused. */
@@ -81,7 +88,7 @@ export function companyRule(
   const company = own ? companies[own.key] : undefined;
   if (!own || !company) return null;
   if (company.state !== 'active') return { muted: company.state };
-  return inGrace(own.job, company.since, now, config) ? 'grace' : null;
+  return own.job !== null && inGrace(own.job, company.since, now, config) ? 'grace' : null;
 }
 
 /** Whether the list holds every company that reports. */

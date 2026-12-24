@@ -67,6 +67,7 @@ CODE_INPUTS = (
     "workers/ops-health/wrangler.toml",
     "workers/ops-health/package-lock.json",
     ".ci/config/ops-health.json",
+    "packages/shared/src/ai-credits/provider-report.ts",
     "regions.json",
 )
 

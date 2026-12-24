@@ -11,6 +11,12 @@ import {
   worstCaseCredits,
 } from '../../../packages/shared/src/ai-credits/index.js';
 import {
+  type AiProvider,
+  type ProviderReport,
+  parseProviderReport,
+} from '../../../packages/shared/src/ai-credits/provider-report.js';
+import type { HeartbeatEnv } from '../../../private/account/src/services/cron-heartbeat.js';
+import {
   type AccessFacts,
   type CommitAnswer,
   DEFAULT_LIMITS,
@@ -31,6 +37,7 @@ import {
   type TokenCounts,
   validUsage,
 } from './credit-ledger-types.js';
+import { ProviderHealth, providerObjectName } from './provider-health.js';
 
 export {
   type CommitAnswer,
@@ -54,7 +61,7 @@ export {
  * concurrent reservations are decided one after the other against the same balance and can
  * never overdraw it. The class `CreditLedger` binds the core to Durable Object storage and D1
  * (the history rows and the global pause), and `CreditLedgerGate` is the only entrypoint the
- * proxy reaches: `reserve`, `commit` and `release`. Grants, refunds and switches are methods
+ * proxy reaches: `reserve`, `commit`, `release` and `reportProvider`. Grants, refunds and switches are methods
  * of the Durable Object that only the account Worker's own routes call.
  */
 
@@ -91,12 +98,12 @@ export class CreditLedgerCore {
     this.setFlag('blocked', on);
   }
 
-  private meta(key: string): string | undefined {
+  meta(key: string): string | undefined {
     const value = this.one('SELECT value FROM meta WHERE key = ?', key)?.value;
     return value === undefined || value === null ? undefined : String(value);
   }
 
-  private setMeta(key: string, value: string): void {
+  setMeta(key: string, value: string): void {
     this.sql.exec('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', key, value);
   }
 
@@ -443,7 +450,7 @@ export class CreditLedgerCore {
   }
 }
 
-export interface CreditLedgerEnv {
+export interface CreditLedgerEnv extends HeartbeatEnv {
   DB: D1Database;
   REGION?: string;
   /** Var: `on` lets calls of Rediacc AI through; anything else, or no var, refuses them all (`rediaccAiOn`). */
@@ -455,6 +462,7 @@ export interface CreditLedgerEnv {
 export class CreditLedger extends DurableObject<CreditLedgerEnv> {
   private readonly core: CreditLedgerCore;
   private pauseCache: { at: number; paused: boolean } | undefined;
+  private providerHealth: ProviderHealth | undefined;
 
   constructor(ctx: DurableObjectState, env: CreditLedgerEnv) {
     super(ctx, env);
@@ -597,7 +605,30 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     return this.core.balance(new Date().toISOString());
   }
 
+  /** The state of the provider this object is for instead of an org's credits (provider-health.ts), or null. */
+  private health(first?: AiProvider): ProviderHealth | null {
+    const provider = first ?? (this.core.meta('provider') as AiProvider | undefined);
+    if (!provider) return null;
+    this.providerHealth ??= new ProviderHealth(
+      provider,
+      {
+        read: () => this.core.meta('provider_health'),
+        write: (value) => this.core.setMeta('provider_health', value),
+        setAlarm: (at) => this.ctx.storage.setAlarm(at),
+      },
+      this.env
+    );
+    return this.providerHealth;
+  }
+
+  async takeProviderReport(report: ProviderReport): Promise<void> {
+    this.core.setMeta('provider', report.provider);
+    await this.health(report.provider)?.take(report);
+  }
+
   override async alarm(): Promise<void> {
+    const health = this.health();
+    if (health) return health.tell();
     const orgId = this.ctx.id.name;
     const rows = this.core.expireReservations(Date.now());
     if (orgId) await this.record(orgId, rows);
@@ -619,8 +650,8 @@ function creditLedgerStub(env: CreditLedgerEnv, orgId: string): DurableObjectStu
 
 /**
  * The credit ledger as the proxy Worker reaches it, through a service binding that names
- * `entrypoint = "CreditLedgerGate"`: `reserve`, `commit` and `release`, and nothing that grants,
- * refunds or switches. The org id is the caller's pinned one (the proxy's `AiEgress` props), never
+ * `entrypoint = "CreditLedgerGate"`: `reserve`, `commit` and `release`, what became of a call at its provider
+ * (`reportProvider`), and nothing that grants, refunds or switches. The org id is the caller's pinned one (the proxy's `AiEgress` props), never
  * a request value.
  */
 export class CreditLedgerGate extends WorkerEntrypoint<CreditLedgerEnv> {
@@ -634,5 +665,13 @@ export class CreditLedgerGate extends WorkerEntrypoint<CreditLedgerEnv> {
 
   release(orgId: string, reservationId: string): Promise<boolean> {
     return creditLedgerStub(this.env, orgId).release(reservationId);
+  }
+
+  /** How a provider answered one call. Whatever is not one of the known words is dropped, so nothing else can reach a report. */
+  async reportProvider(report: ProviderReport): Promise<void> {
+    const parsed = parseProviderReport(report);
+    if (!parsed) return;
+    const name = providerObjectName(parsed.provider);
+    await creditLedgerStub(this.env, name).takeProviderReport(parsed);
   }
 }

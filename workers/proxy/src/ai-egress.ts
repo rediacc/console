@@ -14,7 +14,9 @@
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id`, `price_version` and `company_id` (D7; the last from this Worker's own config, never from the container), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
- * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A spent budget of our gateway is answered as 503 `ai-limit-reached`, any other refusal about our own key, payment or spend limit as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`ownRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
+ * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A spent budget of our gateway is answered as 503 `ai-limit-reached`, any other refusal about our own key, payment or spend limit as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`readRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
+ *
+ * After each call the account server is told how the provider answered, in fixed words and without anything of the call (`CreditsRpc.reportProvider`), so that a refusal of our account or an outage is noticed there.
  *
  * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the ledger counts it, and ends a conversation after a few such calls.
  */
@@ -27,6 +29,11 @@ import {
   findPriceRow,
 } from '../../../packages/shared/src/ai-credits/index.js';
 import {
+  type ProviderOutcome,
+  type ProviderReport,
+  providerOf,
+} from '../../../packages/shared/src/ai-credits/provider-report.js';
+import {
   type AnswerFacts,
   bookedUsage,
   isRecord,
@@ -34,7 +41,7 @@ import {
   streamFacts,
   withFacts,
 } from './ai-egress-answer';
-import { askGateway, ownRefusal, passedHeaders, soldMessagesCall } from './ai-egress-upstream';
+import { askGateway, passedHeaders, readRefusal, soldMessagesCall } from './ai-egress-upstream';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
@@ -104,11 +111,12 @@ export interface CreditTokenCounts {
   declined?: boolean;
 }
 
-/** The `CreditLedgerGate` entrypoint as the `CREDITS` service binding exposes it: reserve, commit and release, and nothing that grants. */
+/** The `CreditLedgerGate` entrypoint as the `CREDITS` service binding exposes it: reserve, commit and release, how a provider answered, and nothing that grants. */
 export interface CreditsRpc extends Rpc.WorkerEntrypointBranded {
   reserve(orgId: string, request: CreditReserveRequest): Promise<CreditReserveAnswer>;
   commit(orgId: string, reservationId: string, usage?: CreditTokenCounts): Promise<unknown>;
   release(orgId: string, reservationId: string): Promise<boolean>;
+  reportProvider(report: ProviderReport): Promise<void>;
 }
 
 /** The env slice `AiEgress` reads. */
@@ -261,16 +269,49 @@ function clampedBody({ body, row }: AdmittedCall, maxTokens: number): string {
   return JSON.stringify(out);
 }
 
+/** What a whole answer says; a body that is not JSON reports no usage. */
+function bodyFacts(text: string): AnswerFacts {
+  try {
+    return withFacts(NO_FACTS, JSON.parse(text));
+  } catch {
+    return NO_FACTS;
+  }
+}
+
+type AnswerEnd = 'closed' | 'broken' | 'cancelled';
+
+/** A provider silent for this long is hanging, whoever ends the call: Anthropic sends pings while it thinks (https://platform.claude.com/docs/en/build-with-claude/streaming, read 2026-12-24). */
+const HANGING_MS = 60_000;
+
+/** How the provider did with an answer that ended so, `silentMs` after its last part; undefined when the reader hung up on one still coming. */
+function outcomeOf(
+  end: AnswerEnd,
+  facts: AnswerFacts,
+  status: number,
+  silentMs: number
+): ProviderOutcome | undefined {
+  const complete = !facts.failed && !facts.open;
+  if (end === 'cancelled' && !(complete && facts.usage)) {
+    return silentMs >= HANGING_MS ? { kind: 'failed', status } : undefined;
+  }
+  return complete && end !== 'broken' ? { kind: 'ok' } : { kind: 'failed', status };
+}
+
+/** Whether a call without an answer is the provider's doing: a caller that hung up soon says nothing about it. */
+function leftWaiting(request: Request, sentAtMs: number): boolean {
+  return !request.signal.aborted || Date.now() - sentAtMs >= HANGING_MS;
+}
+
 /**
- * The response body, byte for byte, with `settle` called exactly once when it closes, errors or is cancelled, carrying the usage to book (undefined when none was seen). An event stream is read line by line for the last chunk's usage; a JSON body is buffered up to MAX_USAGE_BUFFER_BYTES and read at the end.
+ * The response body, byte for byte, with `settle` called exactly once when it closes, errors or is cancelled, carrying the usage to book (undefined when none was seen) and how the provider did (undefined when the reader hung up). An event stream is read line by line for the last chunk's usage; a JSON body is buffered up to MAX_USAGE_BUFFER_BYTES and read at the end.
  */
 function meterBody(
   response: Response,
   maxTokens: number,
-  settle: (usage: CreditTokenCounts | undefined) => void
+  settle: (usage: CreditTokenCounts | undefined, outcome?: ProviderOutcome) => void
 ): Response {
   if (response.body === null) {
-    settle(undefined);
+    settle(undefined, { kind: 'ok' });
     return response;
   }
   const streaming = (response.headers.get('content-type') ?? '').includes('text/event-stream');
@@ -281,21 +322,19 @@ function meterBody(
   let overflow = false;
   let facts: AnswerFacts = NO_FACTS;
   let settled = false;
-  const finish = () => {
+  let lastPartAt = Date.now();
+  const finish = (end: AnswerEnd) => {
     if (settled) return;
     settled = true;
-    if (streaming) {
-      facts = streamFacts([pending], facts);
-    } else if (!overflow) {
-      try {
-        facts = withFacts(facts, JSON.parse(buffered));
-      } catch {
-        // A body that is not JSON reports no usage.
-      }
-    }
-    settle(bookedUsage(facts, maxTokens));
+    if (streaming) facts = streamFacts([pending], facts);
+    else if (!overflow) facts = bodyFacts(buffered);
+    settle(
+      bookedUsage(facts, maxTokens),
+      outcomeOf(end, facts, response.status, Date.now() - lastPartAt)
+    );
   };
   const observe = (chunk: Uint8Array) => {
+    lastPartAt = Date.now();
     const text = decoder.decode(chunk, { stream: true });
     if (streaming) {
       const lines = (pending + text).split('\n');
@@ -311,19 +350,19 @@ function meterBody(
       try {
         const chunk = await reader.read();
         if (chunk.done) {
-          finish();
+          finish('closed');
           controller.close();
         } else {
           observe(chunk.value);
           controller.enqueue(chunk.value);
         }
       } catch (error) {
-        finish();
+        finish('broken');
         controller.error(error);
       }
     },
     cancel(reason) {
-      finish();
+      finish('cancelled');
       return reader.cancel(reason);
     },
   });
@@ -441,6 +480,11 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     }
 
     const release = () => this.ctx.waitUntil(releaseQuietly(CREDITS, orgId, reservationId));
+    const sentAtMs = Date.now();
+    const report = (outcome: ProviderOutcome) => {
+      const provider = providerOf(admitted.row.endpoint);
+      this.ctx.waitUntil(reportQuietly(CREDITS, { provider, sentAtMs, outcome }));
+    };
     let upstream: Response;
     try {
       upstream = await askGateway(
@@ -452,25 +496,33 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
       );
     } catch {
       release();
+      if (leftWaiting(request, sentAtMs)) report({ kind: 'failed', status: 0 });
       return refuseAi('upstream-unreachable', 502, method, url);
     }
     if (!upstream.ok) {
       release();
-      return refusedAnswer(upstream, method, url);
+      const refusal = await readRefusal(upstream);
+      report(refusal.outcome);
+      return refusedAnswer(upstream, refusal.code, method, url);
     }
-    return meterBody(upstream, reserved.maxTokens, (usage) => {
+    return meterBody(upstream, reserved.maxTokens, (usage, outcome) => {
       this.ctx.waitUntil(commitQuietly(CREDITS, orgId, reservationId, usage));
+      if (outcome) report(outcome);
     });
   }
 }
 
 /**
- * The answer to a refused call, by what `ownRefusal` makes of it: 503 `ai-limit-reached` when a budget of our
+ * The answer to a refused call, by what `readRefusal` makes of it: 503 `ai-limit-reached` when a budget of our
  * gateway is spent, 503 `ai-unavailable` when it is about our account otherwise or names our organization, 429 `ai-busy` with the upstream's `retry-after` when it is our rate
  * limit, and otherwise the upstream's own status and words.
  */
-async function refusedAnswer(upstream: Response, method: string, url: URL): Promise<Response> {
-  const code = await ownRefusal(upstream);
+function refusedAnswer(
+  upstream: Response,
+  code: Awaited<ReturnType<typeof readRefusal>>['code'],
+  method: string,
+  url: URL
+): Response {
   const { status } = upstream;
   if (code === undefined) {
     return new Response(upstream.body, { status, headers: passedHeaders(upstream.headers) });
@@ -496,6 +548,15 @@ async function commitQuietly(
     await credits.commit(orgId, reservationId, usage);
   } catch {
     console.warn('proxy: ai egress commit failed; the ledger alarm settles it');
+  }
+}
+
+/** Says how a provider answered. An account server from before this method refuses it, which changes nothing for the call. */
+async function reportQuietly(credits: Service<CreditsRpc>, report: ProviderReport): Promise<void> {
+  try {
+    await credits.reportProvider(report);
+  } catch {
+    console.warn('proxy: ai egress: the provider report was not taken');
   }
 }
 
