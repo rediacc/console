@@ -20,6 +20,9 @@
  *       the canonical English text of a version, written once, never rewritten
  *   packages/shared/src/legal/documents.generated.ts
  *   packages/shared/src/legal/consent.generated.ts
+ *   packages/shared/src/legal/subprocessors.generated.ts
+ *       the subprocessors of the Data Processing Agreement: per version in English, read from its archive, and the
+ *       newest list in every language, for the notice mail. An entry with an open place is refused
  *   and the `sha256` of a version whose manifest entry has none, filled from its archive
  *
  * THE CANONICAL RENDER. A document renders the way its page reads: the hero title and effective
@@ -63,6 +66,7 @@ export const ENTITY_REL = 'packages/shared/src/legal/entity.generated.json';
 export const ARCHIVE_REL = 'packages/www/public/legal/archive';
 export const DOCUMENTS_TS_REL = 'packages/shared/src/legal/documents.generated.ts';
 export const CONSENT_TS_REL = 'packages/shared/src/legal/consent.generated.ts';
+export const SUBPROCESSORS_TS_REL = 'packages/shared/src/legal/subprocessors.generated.ts';
 export const WELL_KNOWN_REL = 'packages/shared/src/config/well-known.generated.ts';
 
 /** The site locales, from the single source in packages/locales. */
@@ -578,6 +582,76 @@ export function renderConsentTs(
   );
 }
 
+/** The document whose Section 7 lists the subprocessors. */
+export const DPA = 'data-processing-agreement';
+/** An unfilled place of a draft: `[company]`, a token nothing fills, or a reminder. */
+const OPEN_PLACE = /\[[^\]]*\]|\{\{|\b(?:TODO|TBD)\b/;
+
+/** The entries of the subprocessor section of a rendered agreement. */
+export function subprocessorsIn(text: string, where: string): string[] {
+  const lines = text.split('\n');
+  const start = lines.findIndex((l) => /^\d+\. Subprocessors$/.test(l));
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^\d+\. /.test(l));
+  const entries = (end < 0 ? rest : rest.slice(0, end))
+    .filter((l) => l.startsWith('- '))
+    .map((l) => l.slice(2));
+  if (start < 0 || entries.length === 0) {
+    throw new LegalError(`${where} has no list under a "Subprocessors" heading`);
+  }
+  return entries;
+}
+
+/** The newest list in every language: as many entries as in English, the same companies, and no open place. */
+function subprocessorsPerLocale(src: Sources, english: string[]): Record<string, string[]> {
+  const { catalogKey, page } = src.manifest.documents[DPA];
+  const base = documentPageUrl(src.siteOrigin, page);
+  const out: Record<string, string[]> = {};
+  for (const locale of src.locales) {
+    const key = `pages.${catalogKey}.sections.subprocessors.items`;
+    const where = `${locale}.json ${key}`;
+    const items = strings(get(src.catalogs[locale], key), where);
+    if (items.length !== english.length) {
+      throw new LegalError(`${where} has ${items.length} entries, English has ${english.length}`);
+    }
+    out[locale] = items.map((item, i) => {
+      const open = OPEN_PLACE.exec(item);
+      if (open) throw new LegalError(`${where}[${i}] has an open place: ${open[0]}`);
+      const name = english[i].split(' (', 1)[0];
+      if (!item.startsWith(`<strong>${name}</strong>`)) {
+        throw new LegalError(`${where}[${i}] does not begin with <strong>${name}</strong>`);
+      }
+      return toText(item, base);
+    });
+  }
+  return out;
+}
+
+/** The generated subprocessor lists, from the archived texts (oldest first) and the catalogs. */
+export function renderSubprocessorsTs(src: Sources, archived: Map<string, string>): string {
+  const versions = [...archived].map(
+    ([version, text]) => [version, subprocessorsIn(text, `${DPA} ${version}`)] as const
+  );
+  const latest = subprocessorsPerLocale(src, versions[versions.length - 1][1]);
+  const table = (rows: Iterable<readonly [string, string[]]>, quote: boolean) =>
+    [...rows]
+      .map(
+        ([key, entries]) =>
+          `    ${quote ? `'${key}'` : key}: [\n${entries.map((e) => `      ${tsString(e)},\n`).join('')}    ],\n`
+      )
+      .join('');
+  return `${BANNER('Section 7 of the Data Processing Agreement, from its archives and packages/www/src/i18n/translations/<locale>.json')}
+import type { SubprocessorLists } from './subprocessors.js';
+
+export const SUBPROCESSOR_LISTS: SubprocessorLists = {
+  versions: {
+${table(versions, true)}  },
+  latest: {
+${table(Object.entries(latest), false)}  },
+};
+`;
+}
+
 export interface Outputs {
   /** Manifest with every missing sha256 filled from its archive. */
   manifest: Manifest;
@@ -629,6 +703,14 @@ export function buildOutputs(src: Sources): Outputs {
   files.set(MANIFEST_REL, `${JSON.stringify(manifest, null, 2)}\n`);
   files.set(DOCUMENTS_TS_REL, renderDocumentsTs(manifest, src.siteOrigin));
   files.set(CONSENT_TS_REL, renderConsentTs(consentNotices(src), src.siteOrigin, src.entity));
+  const dpa = manifest.documents[DPA];
+  if (dpa) {
+    const texts = dpa.versions.map(({ version }): [string, string] => {
+      const rel = archiveRel(DPA, version);
+      return [version, files.get(rel) ?? fs.readFileSync(path.join(src.root, rel), 'utf8')];
+    });
+    files.set(SUBPROCESSORS_TS_REL, renderSubprocessorsTs(src, new Map(texts)));
+  }
   return { manifest, files, renders };
 }
 

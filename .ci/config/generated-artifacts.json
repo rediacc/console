@@ -245,7 +245,7 @@
       "id": "legal",
       "title": "Legal documents and consent notices",
       "when": "pre-push",
-      "outputs": ["packages/shared/src/legal/documents.generated.ts", "packages/shared/src/legal/consent.generated.ts"],
+      "outputs": ["packages/shared/src/legal/documents.generated.ts", "packages/shared/src/legal/consent.generated.ts", "packages/shared/src/legal/subprocessors.generated.ts"],
       "inputs": [
         ".ci/config/legal-documents.json",
         "packages/www/src/i18n/translations/*.json",
@@ -255,7 +255,7 @@
       "generator": "npx tsx scripts/gen/gen-legal.ts --write",
       "gate": "check:ci-terms-version",
       "deterministic": true,
-      "reason": "Every locale file is an input (the legal.consent.* keys), so every translation commit would pay it; check:ci-terms-version re-renders both files and the archives in the pre-push run."
+      "reason": "Every locale file is an input (the legal.consent.* keys), so every translation commit would pay it; check:ci-terms-version re-renders the files and the archives in the pre-push run."
     },
     {
       "id": "tofu-provider-pins",

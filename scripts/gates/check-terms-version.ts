@@ -13,7 +13,7 @@
  *   1. a document's render differs from its newest archive: the text changed with no version
  *      entry ("add a version entry")
  *   2. an archive is missing, or its sha256 differs from the manifest (archives are immutable)
- *   3. a generated module (documents.generated.ts, consent.generated.ts) or the manifest's filled
+ *   3. a generated module (documents.generated.ts, consent.generated.ts, subprocessors.generated.ts) or the manifest's filled
  *      hashes differ from their render
  *   4. version or effective dates are malformed, versions do not strictly increase, or effective
  *      dates go backwards
@@ -82,6 +82,7 @@ import {
   noticeSubstitutions,
   OPT_OUT_TOKEN,
   renderConsentTs,
+  SUBPROCESSORS_TS_REL,
   sha256,
   TRANSLATIONS_REL,
   tokensIn,
@@ -352,7 +353,8 @@ export function check(
     // 3. generated modules
     try {
       const out = buildOutputs(src);
-      for (const rel of [DOCUMENTS_TS_REL, CONSENT_TS_REL, MANIFEST_REL]) {
+      for (const rel of [DOCUMENTS_TS_REL, CONSENT_TS_REL, SUBPROCESSORS_TS_REL, MANIFEST_REL]) {
+        if (!out.files.has(rel)) continue;
         const file = path.join(root, rel);
         const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
         if (have !== out.files.get(rel)) {
@@ -838,6 +840,70 @@ function selftest(): number {
     },
     (v, rc) => rc === 1 && has(v, '8: de.json legal.consent.webUsNotice is missing or empty')
   );
+  /** Adds a Data Processing Agreement with one subprocessor to a fixture tree, before its outputs are rebuilt. */
+  const withDpa = (d: string, item: (locale: string) => string) => {
+    edit(d, MANIFEST_REL, (s) => {
+      const manifest = JSON.parse(s) as Manifest;
+      manifest.documents['data-processing-agreement'] = {
+        page: 'data-processing-agreement',
+        catalogKey: 'dataProcessingAgreement',
+        versions: [{ version: '2026-01-01', effective: '2026-01-01', material: true }],
+      };
+      return `${JSON.stringify(manifest, null, 2)}\n`;
+    });
+    for (const locale of FIXTURE_LOCALES) {
+      editCatalog(d, locale, (cat) => {
+        (cat.pages as Record<string, unknown>).dataProcessingAgreement = {
+          hero: { title: 'DPA', effectiveDate: heroLine('2026-01-01') },
+          sections: { subprocessors: { title: '1. Subprocessors', items: [item(locale)] } },
+        };
+      });
+    }
+    const out = buildOutputs(loadSources(d, { locales: FIXTURE_LOCALES }));
+    for (const [rel, content] of out.files) {
+      // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+      fs.writeFileSync(path.join(d, rel), content);
+    }
+  };
+  const hostEntry = (locale: string) => `<strong>Host</strong> (${locale}): hosting`;
+  run(
+    'CONTROL: an agreement with a complete subprocessor list is green',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      withDpa(d, hostEntry);
+    },
+    (_v, rc, d) =>
+      rc === 0 &&
+      fs.readFileSync(path.join(d, SUBPROCESSORS_TS_REL), 'utf8').includes("'Host (de): hosting'")
+  );
+  run(
+    'an edited subprocessor list is red (check 3)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      withDpa(d, hostEntry);
+      edit(d, SUBPROCESSORS_TS_REL, (s) => s.replace('Host (de)', 'Other (de)'));
+    },
+    (v, rc) => rc === 1 && has(v, `3: ${SUBPROCESSORS_TS_REL}`)
+  );
+  for (const [label, item, want] of [
+    ['an open place', '<strong>Host</strong> ([country]): hosting', 'has an open place: [country]'],
+    ['another company', '<strong>Other</strong> (DE): hosting', 'does not begin with'],
+  ]) {
+    run(
+      `a translated subprocessor entry with ${label} is red (check 3)`,
+      (d) => {
+        writeFixture(d, { consent: true, page: true });
+        withDpa(d, hostEntry);
+        editCatalog(d, 'de', (cat) => {
+          const dpa = (cat.pages as Record<string, unknown>).dataProcessingAgreement as {
+            sections: { subprocessors: { items: string[] } };
+          };
+          dpa.sections.subprocessors.items = [item];
+        });
+      },
+      (v, rc) => rc === 1 && v.findings.some((f) => f.startsWith('3:') && f.includes(want))
+    );
+  }
   run(
     'a US line with another token set is red (check 8)',
     (d) => {

@@ -6,7 +6,7 @@
  * Sources: `entity.generated.ts` (`./run.sh legal-entity sync`), `documents.generated.ts` and
  * `consent.generated.ts` (`npx tsx scripts/gen/gen-legal.ts --write`).
  */
-import { WK_SITE_ORIGIN } from '../config/well-known.generated.js';
+import { WK_CONTACT_EMAIL, WK_SITE_ORIGIN } from '../config/well-known.generated.js';
 import type { SupportedLanguage } from '../i18n/types.js';
 import {
   type CLI_CONSENT_TEXT_NAMES,
@@ -59,6 +59,9 @@ export const LEGAL_URLS = {
   archiveBase: `${WK_SITE_ORIGIN}/legal/archive/`,
   terms: `${WK_SITE_ORIGIN}/en/terms-of-service`,
   privacy: `${WK_SITE_ORIGIN}/en/privacy-policy`,
+  dpa: `${WK_SITE_ORIGIN}/en/data-processing-agreement`,
+  /** Where a customer writes about these documents, an objection to a subprocessor included. */
+  contactEmail: WK_CONTACT_EMAIL,
   /** A document's page in one language. */
   documentUrl(page: string, lang: SupportedLanguage = 'en'): string {
     return `${WK_SITE_ORIGIN}/${lang}/${page}`;
