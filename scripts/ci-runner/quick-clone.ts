@@ -61,7 +61,7 @@ const SEEDED_BUILDS: readonly SeededBuild[] = [
   { path: 'private/renet/pkg/embed/assets', link: false },
 ];
 /** Flags a whole-lane run in the clone keeps; every other flag names a narrowed or hand-made run. */
-const PASS_THROUGH_FLAGS = new Set(['--verbose', '--merge-output']);
+const PASS_THROUGH_FLAGS = new Set(['--verbose', '--merge-output', '--stop-on-cheap-red']);
 const PASS_THROUGH_VALUE_FLAGS = new Set(['--jobs', '--gate-timeout']);
 
 export type Route =
@@ -1740,6 +1740,15 @@ export async function quickCloneSelftest(
     check(
       routeAt(['--jobs', '4', '--verbose'], plain).kind === 'clone',
       'a flag that keeps the lane whole must still route to the clone'
+    );
+    const cheapStop = routeAt(['--stop-on-cheap-red'], plain);
+    check(
+      cheapStop.kind === 'clone' && cheapStop.pass.join() === '--stop-on-cheap-red',
+      `--stop-on-cheap-red must run the whole lane in the clone and reach the runner, got ${JSON.stringify(cheapStop)}`
+    );
+    check(
+      routeAt(['--stop-on-nothing'], plain).kind === 'here',
+      'CONTROL: an unknown flag must still stay in this checkout'
     );
     for (const flag of ['--list', '--only', '--narrow', '--receipt-out', '--here'])
       check(routeAt([flag], plain).kind === 'here', `${flag} must stay in this checkout`);
