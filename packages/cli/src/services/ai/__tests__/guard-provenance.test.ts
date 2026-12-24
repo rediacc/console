@@ -545,3 +545,38 @@ describe('a target this turn created (control)', () => {
     });
   });
 });
+
+describe('a machine named for a backup names the repositories on it (operator ruling 2026-12-24)', () => {
+  const back = async (text: string, tool: string, input: Record<string, unknown>) => {
+    const { runs, run } = recorder();
+    const answer = await runAiTool(contextOf(run, said([text])), spec(tool), input, nextCall());
+    return { ran: runs.length === 1, code: 'code' in answer ? answer.code : undefined };
+  };
+
+  it('runs the backup of each repository there, in any language the sentence is in', async () => {
+    for (const text of ['back up all repos on m1', 'sichere alle Repos auf m1', 'm1 yedeğini al']) {
+      for (const repo of ['db', 'shop:a']) {
+        const { code } = await back(text, 'backup_run', { machine: 'm1', repo });
+        expect([AI_TARGET_NOT_NAMED, AI_TARGET_AMBIGUOUS], `${text}: ${repo}`).not.toContain(code);
+      }
+    }
+  });
+
+  it('control: nothing else on that machine counts as named, and no backup on another', async () => {
+    for (const [tool, input] of [
+      ['repo_down', { ref: 'db' }],
+      ['repo_delete', { ref: 'db' }],
+      ['repo_up', { ref: 'db' }],
+      ['backup_restore', { 'artifact-ref': 'db@m1', machine: 'm1', as: 'db' }],
+    ] as const) {
+      const { ran, code } = await back('delete all repos on m1', tool, input);
+      expect(ran, tool).toBe(false);
+      if (tool !== 'backup_restore') expect(code, tool).toBe(AI_TARGET_NOT_NAMED);
+    }
+    const elsewhere = await back('back up all repos on m2', 'backup_run', {
+      machine: 'm1',
+      repo: 'db',
+    });
+    expect(elsewhere.code).toBe(AI_TARGET_NOT_NAMED);
+  });
+});

@@ -12,6 +12,9 @@
  *   - Only user-authored words count: the texts the user typed or pasted and the answers chosen on
  *     question cards (`AiConversationFacts`, which the chat host fills from what it heard, never from
  *     the model or from tool output).
+ *   - For a backup, which changes nothing in what it reads, a named machine names every repository on it
+ *     (operator ruling of 2026-12-24): "back up all repos on prod-1" asked once for each. The words around
+ *     the name are not read, so it works in every language; the approval card comes as before.
  *   - A name no config holds needs no naming when the command creates a repo (`createsGrand`, such as
  *     `backup restore --as <new>`): nobody could have named it. Any other command on such a name still
  *     does, since `backup repair` and its like reach the backups of a repo the config lost.
@@ -24,6 +27,7 @@
  */
 
 import { type AiQuestion, AiQuestionsSchema } from '@rediacc/shared/ai/question';
+import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
@@ -187,13 +191,30 @@ function stopFor(
   };
 }
 
+/** The commands that only read the repositories they name, so the machine's name is enough for them. */
+const BACKUPS: ReadonlySet<string> = new Set(['backup run', 'backup snapshot']);
+
+/** The machine the config places a repository on. */
+function homeOf(config: GuardCall['config'], key: string): string | undefined {
+  const record = flattenRepositories(config.resources?.repositories, undefined)[key];
+  if (!record) return undefined;
+  const { datastores = {} } = config.resources ?? {};
+  return machineOfPlacement(record.placement, datastores).machine ?? undefined;
+}
+
+/** Whether a backup of a repository is covered by the name of the machine it is on. */
+function isNamedForBackup(call: GuardCall, key: string, names: ReadonlySet<string>): boolean {
+  const home = BACKUPS.has(call.entry.pathKey) ? homeOf(call.config, key) : undefined;
+  return home !== undefined && names.has(home);
+}
+
 function repoStop(call: GuardCall, name: string, words: readonly string[]): GuardStop | null {
   const { keys, display, keyOf } = reposOf(call.config);
   const known = keyOf(name);
   if (known === undefined && call.entry.createsGrand) return null;
   const key = known ?? normalisedRef(name) ?? name;
   const named = namedBy(words, keyOf);
-  if (named.repos.has(key)) return null;
+  if (named.repos.has(key) || isNamedForBackup(call, key, named.names)) return null;
   const created = turnLedgerOf(call)?.created ?? new Set<string>();
   for (const ref of created) if ((keyOf(ref) ?? ref) === key) return null;
   const matching = keys
