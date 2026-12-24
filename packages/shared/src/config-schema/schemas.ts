@@ -534,7 +534,7 @@ export function createEmptyRdcConfig(): RdcConfig {
     schemaVersion: 3,
     id: globalThis.crypto.randomUUID(),
     version: 1,
-    defaults: { language: 'en', datastoreSize: '95%' },
+    defaults: { datastoreSize: '95%' },
     encryption: { mode: 'plaintext' },
   };
 }

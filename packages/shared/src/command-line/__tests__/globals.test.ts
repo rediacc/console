@@ -10,7 +10,7 @@ describe('GLOBAL_OPTIONS', () => {
       'utf-8'
     );
     const registered = [
-      ...cli.matchAll(/^\s*\.option\('(?:(-\w), )?--([a-z-]+)( <[^>]+>)?'/gm),
+      ...cli.matchAll(/^\s*\.option\(\s*'(?:(-\w), )?--([a-z-]+)( <[^>]+>)?'/gm),
     ].map((m) => ({
       long: m[2],
       ...(m[1] ? { short: m[1].slice(1) } : {}),
