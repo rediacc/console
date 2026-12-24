@@ -1,0 +1,154 @@
+/**
+ * Which approval card a held call gets (operator rulings of 2026-12-22 and 2026-12-24; R61 to R64, GR9).
+ *
+ * The rule reads the signed reversibility row and the resolved target, never the model's words:
+ *
+ *   - red: an original repository, a machine, a cluster or a datastore is deleted or overwritten;
+ *   - orange: a copy, or a part of the setup, is lost;
+ *   - plain: the run can be undone.
+ *
+ * Original or copy is the recorded identity (`RepoState`), and a repository that does not resolve counts as
+ * an original. A command this file does not know falls to the strict side: destructive means a loss.
+ * An irreversible command (class X) and every red card ask for the name typed, which the approval route
+ * compares again.
+ */
+
+import type { AiApprovalCard } from '@rediacc/shared/ai/approval-card';
+import { isPreviewRun } from '@rediacc/shared/auth';
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
+import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import type { DecisionTarget } from '@rediacc/shared/policy';
+import { grandTagsOf } from '../config/config-resources-resolve.js';
+
+/** Destructive by severity, but what they stop or drop comes back with one command. */
+const COMES_BACK: ReadonlySet<string> = new Set([
+  'config field unset',
+  'job cancel',
+  'job dismiss',
+  'job gc',
+  'provider remove',
+  'repo down',
+]);
+
+/** They put other data in place of the target's own. */
+const OVERWRITES: ReadonlySet<string> = new Set(['repo merge', 'repo pull']);
+
+/** The commands "don't ask" never covers on a copy: what they lose, or open, reaches past the copy. */
+const ALWAYS_ASKS: ReadonlySet<string> = new Set(['repo policy set', 'repo privilege grant']);
+
+const SAID_MAX = 300;
+
+/** The facts of one held call. */
+export interface ApprovalCardInput {
+  entry: ContractCommand;
+  command: AiApprovalCommand;
+  target: DecisionTarget;
+  config: RdcConfig;
+  /** The person's own texts, oldest first. */
+  userTexts: readonly string[];
+  /** Families a restore is wanted for (guards/restore-input.ts). */
+  restoring?: ReadonlySet<string>;
+}
+
+type Subject = Pick<AiApprovalCard, 'subject' | 'name' | 'machine' | 'original'>;
+
+const familyOf = (name: string): string => name.split(':')[0] ?? name;
+
+const named = (value: unknown): string | undefined =>
+  typeof value === 'string' && value !== '' ? value : undefined;
+
+/** The repository of a call: an original unless its recorded identity says it is a copy. */
+function repoSubject(repo: NonNullable<DecisionTarget['repo']>, input: ApprovalCardInput): Subject {
+  const { machine } = input.target;
+  const at = machine ? { machine } : {};
+  if (repo.state !== 'fork') return { subject: 'original', name: repo.name, ...at };
+  const family = familyOf(repo.name);
+  const known = grandTagsOf(input.config.resources?.repositories)[family] !== undefined;
+  return { subject: 'copy', name: repo.name, ...at, ...(known ? { original: family } : {}) };
+}
+
+function subjectOf(input: ApprovalCardInput): Subject {
+  const { entry, command, target } = input;
+  if (target.repo) return repoSubject(target.repo, input);
+  if (target.subject !== undefined) {
+    return { subject: entry.domain === 'cluster' ? 'cluster' : 'datastore', name: target.subject };
+  }
+  const onMachine = entry.domain === 'machine' || entry.reversibility?.touches === 'machine';
+  const machine =
+    target.machine ?? named(command.positionals.name) ?? named(command.params.machine);
+  return onMachine && machine ? { subject: 'machine', name: machine } : { subject: 'config' };
+}
+
+function lossOf({ entry, command }: ApprovalCardInput): AiApprovalCard['loss'] {
+  if (isPreviewRun(entry, command.params) || COMES_BACK.has(entry.pathKey)) return 'none';
+  if (entry.pathKey === 'machine remove') return 'forgotten';
+  if (OVERWRITES.has(entry.pathKey)) return 'overwritten';
+  return entry.severity === 'destructive' ? 'deleted' : 'none';
+}
+
+/** Parts of a machine go, and the machine itself stays. */
+const PARTS_ONLY: ReadonlySet<string> = new Set(['machine prune', 'repo gc']);
+
+function levelOf(
+  subject: AiApprovalCard['subject'],
+  loss: AiApprovalCard['loss'],
+  pathKey: string
+): AiApprovalCard['level'] {
+  if (loss === 'none') return 'plain';
+  const whole = subject !== 'copy' && subject !== 'config';
+  return whole && loss !== 'forgotten' && !PARTS_ONLY.has(pathKey) ? 'red' : 'orange';
+}
+
+/** The end of the person's last text, where the request itself usually stands. */
+function saidOf(userTexts: readonly string[]): string | undefined {
+  const last = userTexts.at(-1)?.replace(/\s+/g, ' ').trim();
+  if (!last) return undefined;
+  return last.length <= SAID_MAX ? last : `…${last.slice(1 - SAID_MAX)}`;
+}
+
+type Warnings = NonNullable<AiApprovalCard['warnings']>;
+
+function warningsOf(input: ApprovalCardInput, loss: AiApprovalCard['loss']): Warnings {
+  if (loss === 'forgotten') return ['keeps-running'];
+  const { repo } = input.target;
+  const wanted = repo !== undefined && input.restoring?.has(familyOf(repo.name)) === true;
+  return loss === 'deleted' && wanted ? ['no-room-for-restore'] : [];
+}
+
+/** Whether the name has to be typed: for every red card, and for what no command takes back (class X). */
+function asksForName(
+  { entry, command }: ApprovalCardInput,
+  level: AiApprovalCard['level']
+): boolean {
+  if (level === 'red') return true;
+  return entry.reversibility?.class === 'X' && !isPreviewRun(entry, command.params);
+}
+
+/** The fields of `fields` that have a value: a card leaves out what it has nothing to say about. */
+function present<T extends object>(fields: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined)
+  ) as Partial<T>;
+}
+
+/** What the card of a held call shows. */
+export function approvalCardOf(input: ApprovalCardInput): AiApprovalCard {
+  const subject = subjectOf(input);
+  const loss = lossOf(input);
+  const level = levelOf(subject.subject, loss, input.entry.pathKey);
+  const warnings = warningsOf(input, loss);
+  const mayStopAsking =
+    level === 'plain' && subject.subject === 'copy' && !ALWAYS_ASKS.has(input.entry.pathKey);
+  return {
+    level,
+    ...subject,
+    loss,
+    ...present({
+      typedName: asksForName(input, level) ? subject.name : undefined,
+      said: level === 'plain' ? undefined : saidOf(input.userTexts),
+      warnings: warnings.length > 0 ? warnings : undefined,
+      dontAskFor: mayStopAsking ? subject.name : undefined,
+    }),
+  };
+}
