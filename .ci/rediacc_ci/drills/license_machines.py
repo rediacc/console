@@ -8,7 +8,9 @@
 
 The three are not in the default set: they cut the power of a machine, install an older renet and move a clock. They run only on the ops VMs. The dates of the account are moved in the database of this run's own server (`ops.machine_dates`), and the notices are written there as sent, because no drill waits an hour for the server's pass.
 
-WHAT IS PUT BACK, whatever happens (`restore`): the machine runs again; its clock is right and synchronized; `chain-state.json` is the one from before, since renet refuses a clock that went back behind the latest time it has seen; the current renet is installed.
+WHAT IS PUT BACK, whatever happens (`restore`): the machine runs again; its clock is right and synchronized; `chain-state.json` is the one from before, since renet refuses a clock that went back behind the latest time it has seen; the current renet is installed. An app a leg made and did not get to delete is deleted at the end of the run (`clear`), whichever leg ended early.
+
+WHICH RENET WAS PROVED. The run names the sha256 of the renet on the machine before the first leg, and at the end every machine it used must run that very file: a build in between would otherwise prove a binary the run never named.
 """
 
 from __future__ import annotations
@@ -52,6 +54,8 @@ OLD_SHA256 = "5d142e9eb1327ec22416d4e48334c49d54c2bd79cfab77f35b9f546820b6bd47"
 
 STORE_PORT, STORE_KEY = "9100", "configadmin"
 STORE_BUCKET, STORE_REGION = "rediacc-backups-drill-probe", "us-east-1"
+
+NO_ANSWER = "no answer"
 
 CLOCK_DAYS = 45
 DAY_S = 86400
@@ -161,6 +165,10 @@ class MachineLegs:
         self.old_cli: pathlib.Path | None = None
         self.old_renet = self.powered_off = self.clock_moved = self.server_stopped = False
         self.over = False
+        # guid -> (its machine, the command that deletes it, that command's environment), for every app a leg made.
+        self.made: dict[str, tuple[str, list[str], dict[str, str]]] = {}
+        self.renet_named = ""
+        self.used: list[str] = [self.o.vm_ip]
 
     def wanted(self) -> bool:
         return any(self.o.enabled(leg) for leg in LEGS)
@@ -246,6 +254,11 @@ class MachineLegs:
             lambda: self.ok("repo", "fork", APP, "--tag", COPY_TAG, "--up"),
             "the copy",
         )
+        self.made[self.copy_guid] = (
+            self.o.vm_ip,
+            [self.lic.rdc, "repo", "delete", COPY, "-y"],
+            self.d.cli_env(),
+        )
 
     # ------------------------------------------------------------------ plumbing
 
@@ -268,7 +281,21 @@ class MachineLegs:
         self, argv: list[str], env: dict[str, str], stdin: str | None = None
     ) -> tuple[int, str]:
         """(exit code, both streams) of a command that never waits for an answer."""
-        done = subprocess.run(
+        done = self.process(argv, env, stdin)
+        return done.returncode, done.stdout + done.stderr
+
+    def answer(self, argv: list[str], env: dict[str, str]) -> object:
+        """The parsed JSON of a command, `wire.MISSING` when it failed. Only stdout is the answer: the CLI writes its progress to stderr, and the two together are not JSON."""
+        done = self.process(argv, env)
+        if done.returncode != 0:
+            self.lic.capture(" ".join(argv[1:4]), done.stdout + done.stderr)
+            return wire.MISSING
+        return wire.parse(done.stdout)
+
+    def process(
+        self, argv: list[str], env: dict[str, str], stdin: str | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
             argv,
             input=stdin or "",
             capture_output=True,
@@ -277,10 +304,15 @@ class MachineLegs:
             check=False,
             cwd=self.d.root,
         )
-        return done.returncode, done.stdout + done.stderr
 
     def refused(self, argv: list[str], env: dict[str, str], says: str, what: str) -> None:
+        host = self.o.vm2_ip if MACHINE2 in argv else self.o.vm_ip
+        before = self.lic.status_guids(host)
         code, out = self.call(argv, env)
+        if code == 0:
+            # It was not refused, so there is an app now, and it goes like the others.
+            for guid in self.lic.status_guids(host) - before:
+                self.made[guid] = (host, [argv[0], "repo", "delete", REFUSED, "-y"], env)
         self.lic.capture(what, out)
         text = " ".join(out.split())
         self.must(code != 0 and says in text, "%s is refused: %s" % (what, says))
@@ -374,11 +406,13 @@ class MachineLegs:
     def leg_g_power_cut_and_restore(self) -> None:
         d, o, lic = self.d, self.o, self.lic
         d.step("Leg g: a machine loses power, and its app is back on another one at once")
+        self.used.append(o.vm2_ip)
         lic.cli("machine", "setup", MACHINE2, "--yes")
         self.setup_store()
         self.ok("backup", "snapshot", APP)
-        code, out = self.call([lic.rdc, "backup", "manifests", APP, "-o", "json"], self.d.cli_env())
-        found = snapshot_ids(wire.parse(out)) if code == 0 else []
+        found = snapshot_ids(
+            self.answer([lic.rdc, "backup", "manifests", APP, "-o", "json"], d.cli_env())
+        )
         self.must(bool(found), "the backup is in the store")
         _, note = lic.ssh_out(o.vm_ip, "sudo cat %s/%s" % (mount_path(lic.repo_guid), NOTE_FILE))
         self.must(len(note.strip()) == 32, "the app's own data can be read before")
@@ -402,10 +436,17 @@ class MachineLegs:
         self.restored_guid = self.added(
             o.vm2_ip,
             lambda: self.ok(
-                *("backup", "restore", APP, "--at", found[0], "--as", RESTORED),
+                # A backup is named with the machine it was made on: <app>@<machine>.
+                *("backup", "restore", "%s@%s" % (APP, MACHINE)),
+                *("--at", found[0], "--as", RESTORED),
                 *("-m", MACHINE2, "--up", "-y"),
             ),
             "the restored app",
+        )
+        self.made[self.restored_guid] = (
+            o.vm2_ip,
+            [lic.rdc, "repo", "delete", RESTORED, "-y"],
+            d.cli_env(),
         )
         d.note("restored in %d s with its machine off" % (time.monotonic() - begun))
         _, back = lic.ssh_out(
@@ -417,13 +458,31 @@ class MachineLegs:
         lic.patch_subscription({"orderNewMachines": None})
         self.power_on()
         self.must(self.answers(o.vm_ip), "the first machine is back")
-        self.ok("repo", "delete", RESTORED, "-y")
-        self.purge(o.vm2_ip, self.restored_guid)
+        self.remove(self.restored_guid)
 
     def power_on(self) -> None:
         if self.virsh("domstate", domain_of(self.o.vm_ip)) == "shut off":
             self.virsh("start", domain_of(self.o.vm_ip))
         self.powered_off = not self.wait(lambda: self.answers(self.o.vm_ip), BOOT_WAIT_S)
+
+    def remove(self, guid: str) -> None:
+        """Delete an app a leg made, with its license state. The released version puts its own renet on the machine whenever it runs there, so the current one follows it, and only that one answers the purge."""
+        host, argv, env = self.made[guid]
+        if argv[0] != self.lic.rdc:
+            self.old_renet = True
+        self.run_ok(argv, env)
+        if self.old_renet:
+            self.current_renet()
+        self.purge(host, guid)
+        del self.made[guid]
+
+    def clear(self) -> None:
+        """Delete what legs that ended early left. A copy left behind also blocks the removal of the seeded app, whose name then fits two."""
+        for guid in list(self.made):
+            try:
+                self.remove(guid)
+            except STOPS as exc:
+                log.error("LEFT BEHIND: app %s on %s (%s)" % (guid, self.made[guid][0], exc))
 
     def purge(self, host: str, guid: str) -> None:
         code, out = self.lic.ssh_out(
@@ -479,6 +538,7 @@ class MachineLegs:
         self.old_guid = self.added(
             o.vm_ip, lambda: self.run_ok(create, env), "an app the old version makes"
         )
+        self.made[self.old_guid] = (o.vm_ip, [*old, "repo", "delete", OLD_APP, "-y"], env)
         self.deploy(old, env, OLD_APP)
         started = self.starts(self.old_guid)
 
@@ -503,9 +563,7 @@ class MachineLegs:
             "a new app made with the old version",
         )
 
-        self.run_ok([*old, "repo", "delete", OLD_APP, "-y"], env)
-        self.current_renet()
-        self.purge(o.vm_ip, self.old_guid)
+        self.remove(self.old_guid)
 
     def current_renet(self) -> None:
         self.lic.cli("machine", "setup", MACHINE, "--yes")
@@ -548,6 +606,8 @@ class MachineLegs:
 
         before = {name: self.starts(guid) for name, guid in both.items()}
         _, boot = lic.ssh_out(o.vm_ip, "cat /proc/sys/kernel/random/boot_id")
+        # The count needs the start above on the disk; a line written seconds before a power cut can be lost.
+        self.must(lic.ssh_out(o.vm_ip, "sudo sync")[0] == 0, "the starts so far are on the disk")
         self.virsh("reset", domain_of(o.vm_ip))
         self.must(
             self.wait(lambda: self.rebooted(boot), BOOT_WAIT_S), "the machine starts after a reset"
@@ -569,8 +629,7 @@ class MachineLegs:
             any(r.get("outcome") == "renewed" for r in lic.mine(lic.stdout_field("results"))),
             "once the server is back the license renews",
         )
-        self.ok("repo", "delete", COPY, "-y")
-        self.purge(o.vm_ip, self.copy_guid)
+        self.remove(self.copy_guid)
         self.ok("repo", "admin", "autostart", "disable", APP)
 
     def is_ahead(self) -> bool:
@@ -595,6 +654,17 @@ class MachineLegs:
 
     # ------------------------------------------------------------------ the run
 
+    def renet_sha(self, host: str) -> str:
+        """The sha256 of the renet `host` runs, through its links; `no answer` when there is none."""
+        _, out = self.lic.ssh_out(host, 'sha256sum "$(command -v %s)"' % self.o.vm_renet)
+        return out.split()[0] if out.split() else NO_ANSWER
+
+    def same_renet(self) -> None:
+        for host in self.used:
+            self.d.assert_equal(
+                self.renet_named, self.renet_sha(host), "%s runs the renet this run named" % host
+            )
+
     def run(self) -> None:
         """The chosen legs. A leg that cannot go on ends there with its failed assertion; the machine is put right before the next one, and a machine that cannot be put right ends the run."""
         if not self.wanted():
@@ -604,10 +674,14 @@ class MachineLegs:
             ("h", self.leg_h_old_version),
             ("i", self.leg_i_restart_without_a_server),
         )
+        self.renet_named = self.renet_sha(self.o.vm_ip)
+        self.d.note("renet under test: sha256 %s" % self.renet_named)
         try:
+            self.must(self.renet_named != NO_ANSWER, "the renet under test has a sha256 to name")
             self.prepare()
         except STOPS as exc:
             log.error("legs g, h and i did not start: %s" % exc)
+            self.clear()
             return
         for leg, act in legs:
             if not self.o.enabled(leg):
@@ -620,8 +694,12 @@ class MachineLegs:
                     self.lic.patch_subscription({"orderNewMachines": None})
                 left = self.restore()
                 if left:
+                    for guid, (host, _, _) in self.made.items():
+                        log.error("LEFT BEHIND: app %s on %s" % (guid, host))
                     self.d.assert_equal("", "; ".join(left), "the machine is as it was before")
                     return
+        self.clear()
+        self.same_renet()
 
     def restore(self) -> list[str]:
         """Put back what a leg that ended early changed on the machines; the answer names what is still wrong."""

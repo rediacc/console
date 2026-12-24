@@ -18,7 +18,7 @@ import pytest
 
 from rediacc_ci.drills import license as lic_mod
 from rediacc_ci.drills import license_machines as lm
-from rediacc_ci.drills import released_4_0_1
+from rediacc_ci.drills import released_4_0_1, wire
 from rediacc_ci.ops import machine_dates
 
 VM1, VM2 = "192.168.111.11", "192.168.111.12"
@@ -49,6 +49,9 @@ class World(lic_mod.License):
         # host -> name -> [guid, starts, note]
         self.apps: dict[str, dict[str, list[Any]]] = {VM1: {lm.APP: [guid(1), 0, ""]}, VM2: {}}
         self.next = 2
+        self.renet = {VM1: "a" * 64, VM2: "a" * 64}
+        # Starts of the drill's app that a power cut would still lose.
+        self.unwritten = 0
         self.failed: list[str] = []
         self.passed: list[str] = []
         self.out: Any = {}
@@ -151,6 +154,11 @@ class World(lic_mod.License):
             return 0, "PURGED"
         if "curl" in command:
             return (0 if self.server or "server answers" in self.broken else 7), ""
+        if command.startswith("sha256sum"):
+            return 0, "%s  /usr/bin/renet\n" % self.renet[host] if self.renet[host] else ""
+        if command == "sudo sync":
+            self.unwritten = 0
+            return (1 if "no sync" in self.broken else 0), ""
         answers = {"boot_id": "boot-%d" % self.boots, "machine-id": "m1\n", "version": self.version}
         if command == "date +%s":
             now = lm.time.time() + (lm.CLOCK_DAYS * lm.DAY_S if self.ahead else 0)
@@ -167,6 +175,8 @@ class World(lic_mod.License):
 
     def start(self, host: str, name: str) -> None:
         self.apps[host][name][1] += 1
+        if name == lm.APP:
+            self.unwritten += 1
 
     def add(self, host: str, name: str, starts: int = 0, note: str = "") -> None:
         self.apps[host][name] = [guid(self.next), starts, note]
@@ -182,6 +192,7 @@ class World(lic_mod.License):
             self.on[VM1] = True
         if verb == "reset":
             self.boots += 1
+            self.apps[VM1][lm.APP][1] -= self.unwritten
             self.ahead = self.ahead and "clock is corrected" not in self.broken
             if "no start at boot" not in self.broken:
                 self.start(VM1, lm.APP)
@@ -204,12 +215,16 @@ class World(lic_mod.License):
         if verb == ("repo", "delete"):
             for host in self.apps.values():
                 host.pop(args[2], None)
-        if verb == ("backup", "manifests"):
-            found = [] if "no backup" in self.broken else [{"snapshotId": "snap-1"}]
-            return 0, json.dumps({"data": {"manifests": found}})
         if verb == ("backup", "restore"):
+            if "@" not in args[2]:
+                return 2, "Error: <artifact-ref> must name where it lives: use repo@place"
             return self.restore()
         return 0, ""
+
+    def answer(self, argv: list[str], _env: dict) -> object:
+        assert argv[1:3] == ["backup", "manifests"]
+        found = [] if "no backup" in self.broken else [{"snapshotId": "snap-1"}]
+        return {"data": {"manifests": found}}
 
     def create(self, args: list[str]) -> tuple[int, str]:
         if args[2] == lm.REFUSED and "new work passes" not in self.broken:
@@ -219,7 +234,7 @@ class World(lic_mod.License):
                 1,
                 "You already have 1 new machines. Restoring your own data works here all the same.",
             )
-        self.add(VM1, args[2])
+        self.add(VM2 if lm.MACHINE2 in args else VM1, args[2])
         return 0, ""
 
     def up(self, args: list[str]) -> tuple[int, str]:
@@ -251,6 +266,7 @@ def legs(world: World, monkeypatch: pytest.MonkeyPatch) -> lm.MachineLegs:
     made = lm.MachineLegs(world)
     monkeypatch.setattr(made, "virsh", world.virsh)
     monkeypatch.setattr(made, "call", world.call)
+    monkeypatch.setattr(made, "answer", world.answer)
     monkeypatch.setattr(made, "setup_store", lambda: None)
     monkeypatch.setattr(made, "rows", lambda _sql: [])
     monkeypatch.setattr(lm, "fetch_old_cli", lambda target, _sha: target)
@@ -288,7 +304,7 @@ def test_all_three_legs_hold_and_leave_the_machines_as_they_were(
         ("g", "no backup", "the backup is in the store"),
         ("g", "new work passes", "a new app on the second machine is refused"),
         ("g", "power stays on", "the first machine is off"),
-        ("g", "restore waits", "`backup restore drill-repo` succeeds"),
+        ("g", "restore waits", "`backup restore drill-repo@drill-lic-1` succeeds"),
         ("g", "other data", "it holds the same data"),
         ("h", "old renewal refused", "its license is renewed"),
         ("h", "old app stays down", "its app stops and starts"),
@@ -301,6 +317,7 @@ def test_all_three_legs_hold_and_leave_the_machines_as_they_were(
         ("i", "ended license stops the copy", "its copy stops and starts"),
         ("i", "clock is corrected", "its clock is still ahead"),
         ("i", "no start at boot", "the app starts by itself"),
+        ("i", "no sync", "the starts so far are on the disk"),
     ],
 )
 def test_what_must_never_fail_fails_its_leg_and_the_machines_are_put_back(
@@ -312,6 +329,8 @@ def test_what_must_never_fail_fails_its_leg_and_the_machines_are_put_back(
     assert len(world.failed) == 1, world.failed
     assert says in world.failed[0]
     assert as_before(world)
+    # Nothing a leg made is left, however early it ended: the seeded app is the drill's own to remove.
+    assert {name for host in world.apps.values() for name in host} == {lm.APP}
 
 
 def test_a_leg_that_ends_early_does_not_stop_the_next(world: World, legs: lm.MachineLegs) -> None:
@@ -332,6 +351,66 @@ def test_a_machine_that_cannot_be_put_right_ends_the_run_by_name(
     legs.run()
     assert world.failed[-1] == "the machine is as it was before"
     assert "the app starts by itself" not in world.passed
+
+
+def test_an_app_that_cannot_be_deleted_is_named(
+    world: World,
+    legs: lm.MachineLegs,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def stuck(argv: list[str], env: dict, stdin: str | None = None) -> tuple[int, str]:
+        return (1, "") if argv[1:3] == ["repo", "delete"] else world.call(argv, env, stdin)
+
+    world.o.legs, world.broken = "i", {"no start at boot"}
+    monkeypatch.setattr(legs, "call", stuck)
+    legs.run()
+    assert "LEFT BEHIND: app %s on %s" % (legs.copy_guid, VM1) in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("host", [VM1, VM2])
+def test_another_renet_at_the_end_fails_the_run(
+    world: World, legs: lm.MachineLegs, monkeypatch: pytest.MonkeyPatch, host: str
+) -> None:
+    seen: list[tuple[object, object]] = []
+
+    def judge(want: object, got: object, what: str) -> None:
+        if "renet this run named" in what:
+            seen.append((want, got))
+        world.judge(want, got, what)
+
+    def rebuilt(argv: list[str], env: dict, stdin: str | None = None) -> tuple[int, str]:
+        world.renet[host] = "b" * 64
+        return world.call(argv, env, stdin)
+
+    world.d.assert_equal = judge
+    monkeypatch.setattr(legs, "call", rebuilt)
+    legs.run()
+    assert world.failed == ["%s runs the renet this run named" % host]
+    assert ("a" * 64, "b" * 64) in seen
+
+
+def test_a_renet_without_a_hash_starts_no_leg(world: World, legs: lm.MachineLegs) -> None:
+    world.renet[VM1] = ""
+    legs.run()
+    assert world.failed == ["the renet under test has a sha256 to name"]
+    assert world.apps[VM1][lm.APP][1] == 0
+
+
+def test_an_answer_is_read_from_stdout_and_progress_from_neither(
+    world: World, tmp_path: pathlib.Path
+) -> None:
+    rdc = tmp_path / "rdc"
+    rdc.write_text(
+        '#!/bin/bash\necho \'→ Starting CLI\' >&2\necho \'{"data":[{"snapshotId":"s1"}]}\'\nexit ${RC:-0}\n'
+    )
+    rdc.chmod(0o755)
+    legs = lm.MachineLegs(world)
+    assert lm.snapshot_ids(legs.answer([str(rdc)], dict(os.environ))) == ["s1"]
+    assert legs.answer([str(rdc)], {**os.environ, "RC": "1"}) is wire.MISSING
+    code, both = legs.call([str(rdc)], dict(os.environ))
+    assert code == 0
+    assert "Starting CLI" in both
 
 
 @pytest.mark.parametrize(
