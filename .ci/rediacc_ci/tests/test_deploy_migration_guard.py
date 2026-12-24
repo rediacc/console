@@ -15,6 +15,7 @@ import pytest
 
 from rediacc_ci.deploy import migration_guard as G
 from rediacc_ci.ops import deploy_bench
+from rediacc_ci.release import legal_notice
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
@@ -40,6 +41,10 @@ def _root(
     drizzle.mkdir(parents=True)
     (drizzle / "0001_init.sql").write_text("CREATE TABLE `a` (`b` text);\n", encoding="utf-8")
     (drizzle / "0002_guarded.sql").write_text(header + DELETE, encoding="utf-8")
+    # The deploy judges the notice of legal changes too; with none declared it asks no server.
+    legal = root.joinpath(*legal_notice.DOCUMENTS_REL)
+    legal.parent.mkdir(parents=True)
+    legal.write_text('{"documents": {}}', encoding="utf-8")
     return root
 
 
