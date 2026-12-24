@@ -2437,6 +2437,84 @@ async function liveLineSelftest(
   }
 }
 
+/** The receipt's `pytestScope` (pytestScopeOf): read from the judged tree's scope record for a run of the suite, kept from the origin receipt for a carried verdict, and never 'full' for want of evidence. */
+function pytestScopeSelftest(require_: (cond: boolean, message: string) => void): void {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-scope-'));
+  const file = path.join(root, '.ci', 'cache', 'quality-pytest', 'scope.json');
+  const id = 'check:ci-pytest';
+  const gate = (status: string) => [{ id, status }];
+  const of = (over: Partial<Parameters<typeof pytestScopeOf>[0]> = {}) =>
+    pytestScopeOf({
+      root,
+      results: gate('ok'),
+      carry: new Map(),
+      priors: [],
+      salt: 's',
+      warned: new Map(),
+      ...over,
+    });
+  const expect = (got: unknown, want: unknown, what: string): void => {
+    require_(got === want, `pytestScope: ${what} must give ${String(want)}, got ${String(got)}`);
+  };
+  try {
+    expect(of(), 'unknown', 'a missing scope record');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    for (const text of ['not json', 'null', '{"pytestScope": "partial"}', '{}']) {
+      fs.writeFileSync(file, text);
+      expect(of(), 'unknown', `the scope record ${text}`);
+    }
+    fs.writeFileSync(file, '{"pytestScope": "impact"}');
+    expect(of(), 'impact', 'a green run over an impact record');
+    fs.writeFileSync(file, '{"pytestScope": "full"}');
+    expect(of(), 'full', 'a green run over a full record');
+    // A record on disk says nothing about a suite that did not end green: it may be an earlier run's.
+    for (const status of ['fail', 'blocked'])
+      expect(of({ results: gate(status) }), 'unknown', `a ${status} run beside a full record`);
+    expect(of({ warned: new Map([[id, 'x']]) }), 'unknown', 'a softened red');
+    expect(of({ results: gate('skipped') }), undefined, 'a suite that was never launched');
+    expect(of({ results: [] }), undefined, 'a run without the suite');
+    const carry = new Map<string, PriorGate>([
+      [id, { carriedFrom: { headTree: 'TA', head: 'c', finishedAt: '' } } as PriorGate],
+    ]);
+    const origin = (pytestScope?: string, headTree = 'TA', saltHash = 's') =>
+      ({ schema: SCHEMA, whole: true, headTree, saltHash, pytestScope }) as unknown as PriorReceipt;
+    const carriedOf = (priors: PriorReceipt[]) => of({ results: [], carry, priors });
+    expect(carriedOf([origin('full', 'TB'), origin('impact')]), 'impact', 'a carried verdict');
+    expect(carriedOf([origin()]), 'unknown', 'a carry from a receipt without the field');
+    expect(carriedOf([origin('full', 'TB')]), 'unknown', 'a carry whose origin is not held');
+    expect(carriedOf([origin('full', 'TA', 'other')]), 'unknown', 'an origin under another salt');
+    // THE TWO OTHER WRITES of a receipt: a `--only` merge of a dropped suite and an advance that re-ran it record it anew; one that did not run it keeps the field.
+    const held = {
+      whole: true,
+      headTree: 't',
+      droppedTouched: [{ id }],
+      exitCode: 0,
+      gates: {},
+      pytestScope: 'impact',
+    } as unknown as Receipt;
+    const onlyRun: OnlyRun = {
+      tree: 't',
+      ids: [id],
+      results: gate('ok'),
+      findings: {},
+      finishedAt: 'now',
+      judgedRoot: '/r',
+      stable: true,
+    };
+    const merged = (pytestScope?: PytestScope) =>
+      mergeDroppedVerified(held, { ...onlyRun, pytestScope }).merged?.pytestScope;
+    expect(merged('full'), 'full', 'a merged run of the suite');
+    expect(merged(), 'impact', 'a merge without the suite');
+    const step = { from: 't', to: 'u', paths: [], gates: {}, findings: {}, finishedAt: 'now' };
+    const advanced = (pytestScope?: PytestScope) =>
+      advancedReceipt(held, [], {}, 'u', step, pytestScope).pytestScope;
+    expect(advanced('full'), 'full', 'an advance that re-ran the suite');
+    expect(advanced(), 'impact', 'an advance without the suite');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
 function syntheticSpec(id: string, run: string, needs?: string[]): GateSpec {
   return {
     id,
@@ -3804,6 +3882,7 @@ async function selftest(): Promise<number> {
   for (const f of keyed.failures) require_(false, f);
 
   await liveLineSelftest(require_);
+  pytestScopeSelftest(require_);
 
   // THE TIMELINE (report.ts timelineOf): every launched gate has a start and an end relative to the run's start, a skipped one has none, and the footer prints the tail with them. The footer above had no startedAt, which is the control: it must print no timeline.
   {
@@ -6952,6 +7031,8 @@ interface Receipt {
   finishedAt: string;
   /** The checkout the gates actually ran in. Differs from the pushing checkout when `--receipt-out` wrote this from a snapshot clone. */
   judgedRoot: string;
+  /** How the suite behind the check:ci-pytest verdict ran (`pytestScopeOf`). Diagnostic; the push guard does not read it. Absent when the receipt's run neither ran nor carried the suite, and on a receipt written before 2026-12-24. */
+  pytestScope?: PytestScope;
   /** Where the run's CPU went (report.ts Utilisation). Diagnostic; the push guard does not read it. */
   utilisation: Utilisation | null;
   /** The core lease this run drew from (lease-client.ts leaseRecord): kind, the header note, and the mid-run failure or null. Diagnostic; the push guard does not read it. Absent on a receipt written before 2026-12-07. */
@@ -7114,6 +7195,8 @@ interface OnlyRun {
   finishedAt: string;
   judgedRoot: string;
   stable: boolean;
+  /** `pytestScopeOf` for this run; absent when it did not run the suite. */
+  pytestScope?: PytestScope;
 }
 
 /**
@@ -7178,6 +7261,7 @@ function mergeDroppedVerified(existing: unknown, run: OnlyRun): { merged?: Recei
   return {
     merged: {
       ...(prior as Receipt),
+      ...(run.pytestScope === undefined ? {} : { pytestScope: run.pytestScope }),
       droppedVerified: verified,
       failed,
       blocked,
@@ -7339,6 +7423,47 @@ function mergeVerdicts(
     findings: sorted,
     exitCode: failed.length > 0 ? Math.max(freshExit, 1) : freshExit,
   };
+}
+
+type PytestScope = 'full' | 'impact' | 'unknown';
+
+const PYTEST_GATE = 'check:ci-pytest';
+/** check_pytest.py's per-run scope record (its SCOPE_RELPATH): removed when a run of the suite starts, written only by a green one. */
+const PYTEST_SCOPE_REL = path.join('.ci', 'cache', 'quality-pytest', 'scope.json');
+
+/**
+ * The receipt's `pytestScope`: whether the suite behind its check:ci-pytest verdict ran whole or on the impact selection. A run in this pass reads the judged tree's scope record, and only under a green that was not softened: a gate that never reached check_pytest.py (a lock wait, a kill) leaves an earlier run's record on disk. A carried verdict keeps the value of the receipt it was judged in, found the way planCarry finds that origin (whole, this salt, newest first). Everything without that evidence is 'unknown', never 'full'. Undefined when the receipt holds no verdict of the suite from a run or a carry.
+ */
+function pytestScopeOf(input: {
+  root: string;
+  results: ReadonlyArray<{ id: string; status: string }>;
+  carry: ReadonlyMap<string, PriorGate>;
+  priors: readonly PriorReceipt[];
+  salt: string;
+  /** The local-warn records to read; this run's by default. */
+  warned?: ReadonlyMap<string, string>;
+}): PytestScope | undefined {
+  const known = (value: unknown): PytestScope =>
+    value === 'full' || value === 'impact' ? value : 'unknown';
+  const carried = input.carry.get(PYTEST_GATE);
+  if (carried !== undefined) {
+    const tree = carried.carriedFrom?.headTree;
+    const origin = input.priors.find(
+      (p) => p.headTree === tree && p.whole && p.schema === SCHEMA && p.saltHash === input.salt
+    ) as (PriorReceipt & { pytestScope?: unknown }) | undefined;
+    return known(origin?.pytestScope);
+  }
+  const status = input.results.find((r) => r.id === PYTEST_GATE)?.status;
+  if (status === undefined || status === 'skipped') return undefined;
+  if (status !== 'ok' || warnedFor(PYTEST_GATE, input.warned) !== undefined) return 'unknown';
+  try {
+    const doc = JSON.parse(
+      fs.readFileSync(path.join(input.root, PYTEST_SCOPE_REL), 'utf8')
+    ) as { pytestScope?: unknown } | null;
+    return known(doc?.pytestScope);
+  } catch {
+    return 'unknown';
+  }
 }
 
 /** A `Record<string, T>` read the way an index access really behaves: an absent key is `undefined` (noUncheckedIndexedAccess is off, so the plain type claims otherwise). */
@@ -8840,10 +8965,12 @@ function advancedReceipt(
   refresh: readonly string[],
   stepGates: Record<string, number>,
   to: string,
-  step: Advance
+  step: Advance,
+  pytestScope?: PytestScope
 ): Receipt & { advances: Advance[] } {
   return {
     ...receipt,
+    ...(pytestScope === undefined ? {} : { pytestScope }),
     gates: refreshCarried(receipt.gates, refresh, stepGates, to),
     advances: [...((receipt.advances as Advance[] | undefined) ?? []), step],
   };
@@ -9026,6 +9153,7 @@ async function runAdvance(
   let gates: Record<string, number> = {};
   let findings: Record<string, string[] | null> = {};
   let exitCode = 0;
+  let pytestScope: PytestScope | undefined;
   if (toRun.length > 0) {
     const ran = await runGraph(
       buildGraph(specs, new Set(toRun)),
@@ -9035,6 +9163,13 @@ async function runAdvance(
     );
     exitCode = ran.exitCode;
     ({ gates, findings } = advanceOutcome(toRun, ran.results, humanOut));
+    pytestScope = pytestScopeOf({
+      root: REPO_ROOT,
+      results: ran.results,
+      carry: new Map(),
+      priors: [],
+      salt: '',
+    });
   }
   if (receiptTree(plan.to, headTreeNow()) === '') {
     humanOut(
@@ -9052,7 +9187,14 @@ async function runAdvance(
   };
   try {
     const priorAdvances = receipt.advances as Advance[] | undefined;
-    const advanced = advancedReceipt(receipt, plan.refresh, gates, plan.to, step);
+    const advanced = advancedReceipt(
+      receipt,
+      plan.refresh,
+      gates,
+      plan.to,
+      step,
+      pytestScope
+    );
     fs.writeFileSync(dest, `${JSON.stringify(advanced, null, 2)}\n`);
     const refreshed = plan.refresh.filter((id) => gates[id] === 0);
     if (refreshed.length > 0)
@@ -9829,8 +9971,11 @@ async function main(): Promise<number> {
   let hashes = new Map<string, GateHash>();
   let salt = '';
   let lastFailed: string[] | undefined;
+  // Read before the run replaces the latest receipt: a carried verdict's `pytestScope` comes from the receipt it was judged in.
+  let heldReceipts: readonly PriorReceipt[] = [];
   if (recording && headTreeAtStart !== '') {
     const priors = loadPriorReceipts(receiptPathFor(opts));
+    heldReceipts = priors;
     lastFailed = failedOfPrior(priors[0]) ?? (priors.length > 0 ? [] : undefined);
     // NOTHING CARRIES when quick-clone.ts says so: a clone made this run holds no build output while a carried prerequisite leaves `needs` and is not rebuilt, and `--no-carry` asks for every gate to be judged again.
     const noCarry = process.env[NO_CARRY_ENV] === '1';
@@ -10028,6 +10173,7 @@ async function main(): Promise<number> {
       finishedAt: new Date().toISOString(),
       judgedRoot: REPO_ROOT,
       stable: dirtyAtEnd === dirtyAtStart,
+      pytestScope: pytestScopeOf({ root: REPO_ROOT, results, carry, priors: heldReceipts, salt }),
     });
     if (verdict.merged !== undefined) {
       try {
@@ -10050,6 +10196,13 @@ async function main(): Promise<number> {
     const freshFindings = receiptFindings(results, humanOut);
     const verdicts = mergeVerdicts(results, exitCode, freshFindings, carry);
     const receiptTreeNow = receiptTree(headTreeAtStart, headTreeNow());
+    const pytestScope = pytestScopeOf({
+      root: REPO_ROOT,
+      results,
+      carry,
+      priors: heldReceipts,
+      salt,
+    });
     receiptWritten = writeReceipt(
       {
         schema: SCHEMA,
@@ -10092,6 +10245,7 @@ async function main(): Promise<number> {
         selection: selection.description ?? null,
         whole: narrowedBy.length === 0,
         narrowedBy,
+        ...(pytestScope === undefined ? {} : { pytestScope }),
         exitCode: verdicts.exitCode,
         failed: verdicts.failed,
         findings: verdicts.findings,
