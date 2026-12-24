@@ -1865,7 +1865,7 @@ def prefetch_partial_clone(root):
     )
 
 
-# Read-only git verbs whose answer cannot change within one run over a fixed tree. strace on 2026-11-20 counted about 25,700 calls through the planrec helpers carrying only about 2,850 distinct argument lists.
+# Git verbs whose answer cannot change within one run over a fixed tree. Two of them can write as well; this gate and its helpers ask `symbolic-ref` for a name and `worktree` for its list only. strace on 2026-11-20 counted about 25,700 calls through the planrec helpers carrying only about 2,850 distinct argument lists.
 MEMO_GIT_VERBS = frozenset(
     {"rev-parse", "show", "merge-base", "log", "cat-file", "ls-tree", "symbolic-ref", "worktree"}
 )
@@ -2285,11 +2285,15 @@ def row_under_any_path(rows, rel, sig, follow_names=(), box_text="", canon=None)
     return loose[-1] if loose else None
 
 
-@functools.cache
 def follow_names(rel):
     """Every former path of the plan at `rel`. A history git cannot read ends the run instead of reading as "no pre-move paths"."""
+    return _follow_names(REPO_ROOT, rel)
+
+
+@functools.cache
+def _follow_names(root, rel):
     try:
-        return plan_renames.former_names(REPO_ROOT, rel)
+        return plan_renames.former_names(root, rel)
     except plan_renames.RenamesUnreadableError as exc:
         print("CANNOT SEE the former paths of %s: %s" % (rel, exc), file=sys.stderr)
         sys.exit(1)

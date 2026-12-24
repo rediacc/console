@@ -995,7 +995,7 @@ def ledger_history(root, ledger_rel=LEDGER_REL):
 
 
 def _batch_blobs(root, names):
-    """The bytes of each object in `names` (`<sha>:<path>`), in order, from one `git cat-file --batch`; None for a name that resolves to nothing. One process per version was 1,544 processes and a quarter of check:ci-plan-implementation's local run on 2026-12-24. A git that fails, or stops early, answers None for what it did not print, as a failed `git show` did."""
+    """The bytes of each object in `names` (`<sha>:<path>`), in order, from one `git cat-file --batch`; None for a name that resolves to nothing. One process per version was 1,544 processes and a quarter of check:ci-plan-implementation's local run on 2026-12-24. What a git that fails or stops early did not print is asked for one by one, so one bad answer costs one version and not the whole history."""
     out: list[bytes | None] = []
     if names:
         try:
@@ -1023,7 +1023,21 @@ def _batch_blobs(root, names):
                 pos += size + 1
             else:
                 out.append(None)
-    return out + [None] * (len(names) - len(out))
+    return out + [_one_blob(root, name) for name in names[len(out) :]]
+
+
+def _one_blob(root, name):
+    """The bytes of one object, or None."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "blob", name],
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
 
 
 def ledger_at(root, commit, ledger_rel=LEDGER_REL):
