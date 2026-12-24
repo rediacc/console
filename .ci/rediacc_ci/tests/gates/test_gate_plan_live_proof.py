@@ -166,13 +166,7 @@ def test_selftest_alone_is_green(gate):
     gate.log_pass("--selftest is green")
 
 
-def test_the_real_tree_gets_a_verdict_not_a_crash(gate):
-    """0 or 1, never 2 or 77: the live tree's verdict moves with V7's migration, so this pins that a verdict is reached after the controls, not which one."""
-    result = harness.run([sys.executable, str(GATE)], cwd=paths.repo_root())
-    gate.assert_eq(result.rc in (0, 1), True, "the real tree is judged: %r" % result)
-    gate.assert_contains(result.out, "controls first, then the verdict", "controls run first")
-    gate.assert_contains(result.out, "required by the surface map", "the corpus shape is printed")
-    gate.log_pass("the real tree reaches a verdict after the controls")
+# THE REAL-TREE CASE LEFT THIS FILE, as in test_gate_unverified_downloads.py (PLAN-ciquick-cpu.md W16): `check:ci-plan-live-proof` runs this same script over the real tree in ci-quality.yml and in every pre-push run, where a crash is red by itself. Under the parallel test job of GitHub the copy here ran into its 300 s limit (2026-12-24).
 
 
 # --------------------------------------------------------------------------- planted trees

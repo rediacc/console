@@ -54,7 +54,11 @@ def test_allowlist_is_load_bearing(gate, tmp_path):
     """An empty allowlist strips the four real exemptions, so the gate must go red on the tree's genuinely-unverifiable fetches. This is the vacuity guard: it proves the allowlist is doing work rather than the gate having nothing to find."""
     allow = tmp_path / "allow"
     allow.write_text("", encoding="utf-8")
-    result = run(gate, env={"UNVERIFIED_DOWNLOAD_ALLOWLIST": str(allow)})
+    # CI off for this run: GitHub's test job may not hold private/ai-lab (RESTRICTED in workflow_submodule_deps.py), and under CI its absence is a refusal of its own, tested below, which hid the finding asked for here.
+    result = run(
+        gate,
+        env={"UNVERIFIED_DOWNLOAD_ALLOWLIST": str(allow), "CI": "", "GITHUB_ACTIONS": ""},
+    )
     gate.assert_exit(
         1, result, "with an empty allowlist the tree's curl|bash fetches must be reported"
     )

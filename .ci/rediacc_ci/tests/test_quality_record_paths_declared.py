@@ -137,6 +137,16 @@ def test_an_exemption_that_rests_on_an_absent_submodule_is_not_stale(gate, tmp_p
     assert any("no longer flags it" in f for f in findings), findings
 
 
+def test_an_exemption_that_names_a_present_component_too_is_still_judged(gate, tmp_path):
+    held = tmp_path / "private" / "renet"
+    held.mkdir(parents=True)
+    (held / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    mixed = "It reads private/account/src/a.ts:1 and private/renet/pkg/b.go:2 as paths."
+    assert not gate.rests_on_absent_submodule(mixed, tmp_path)
+    assert gate.rests_on_absent_submodule("It reads private/account/src/a.ts:1.", tmp_path)
+    assert not gate.rests_on_absent_submodule("It opens no file under agent/.", tmp_path)
+
+
 def test_a_record_glob_only_in_the_gate_table_or_trace_ledger_makes_no_reader(gate, tmp_path):
     table = "export const M = [{ id: 'x', paths: ['agent/reviews/**'] }];\n"
     runner = tmp_path / "scripts" / "ci-runner"
