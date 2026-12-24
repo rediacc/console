@@ -258,6 +258,12 @@ describe('reconcile adjustments', () => {
     expect(core.balance(nowIso)).toBe(1_255);
   });
 
+  it('adjustLot refuses a call that names no reservation, which would share one answer with every other', () => {
+    const core = funded(1_000);
+    expect(() => core.adjustLot('lot1', 5, nowIso, '')).toThrow(/reservation/);
+    expect(core.balance(nowIso)).toBe(1_000);
+  });
+
   it('adjustLot applies nothing to an unknown or expired lot or to a bad amount', () => {
     const core = funded(1_000);
     expect(core.adjustLot('nope', 5, nowIso, 'r2')).toBe(0);

@@ -366,6 +366,7 @@ def test_an_app_that_cannot_be_deleted_is_named(
     monkeypatch.setattr(legs, "call", stuck)
     legs.run()
     assert "LEFT BEHIND: app %s on %s" % (legs.copy_guid, VM1) in capsys.readouterr().err
+    assert world.failed[-1] == "every app a leg made is gone"
 
 
 @pytest.mark.parametrize("host", [VM1, VM2])
@@ -395,6 +396,16 @@ def test_a_renet_without_a_hash_starts_no_leg(world: World, legs: lm.MachineLegs
     legs.run()
     assert world.failed == ["the renet under test has a sha256 to name"]
     assert world.apps[VM1][lm.APP][1] == 0
+
+
+def test_the_words_of_a_failed_read_are_no_hash(
+    legs: lm.MachineLegs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    said = (127, "bash: line 1: renet: command not found")
+    monkeypatch.setattr(legs.lic, "ssh_out", lambda *_a, **_k: said)
+    assert legs.renet_sha(VM1) == lm.NO_ANSWER
+    said = (0, "%s  /usr/bin/renet" % ("a" * 64))
+    assert legs.renet_sha(VM1) == "a" * 64
 
 
 def test_an_answer_is_read_from_stdout_and_progress_from_neither(

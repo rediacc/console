@@ -8,7 +8,7 @@
 
 The three are not in the default set: they cut the power of a machine, install an older renet and move a clock. They run only on the ops VMs. The dates of the account are moved in the database of this run's own server (`ops.machine_dates`), and the notices are written there as sent, because no drill waits an hour for the server's pass.
 
-WHAT IS PUT BACK, whatever happens (`restore`): the machine runs again; its clock is right and synchronized; `chain-state.json` is the one from before, since renet refuses a clock that went back behind the latest time it has seen; the current renet is installed. An app a leg made and did not get to delete is deleted at the end of the run (`clear`), whichever leg ended early.
+WHAT IS PUT BACK, whatever happens (`restore`): the machine runs again; its clock is right and synchronized; `chain-state.json` is the one from before, since renet refuses a clock that went back behind the latest time it has seen; the current renet is installed. An app a leg made and did not get to delete is deleted at the end of the run (`clear`), whichever leg ended early. A machine that cannot be put right ends the run before that, and each app still on it is named.
 
 WHICH RENET WAS PROVED. The run names the sha256 of the renet on the machine before the first leg, and at the end every machine it used must run that very file: a build in between would otherwise prove a binary the run never named.
 """
@@ -482,7 +482,9 @@ class MachineLegs:
             try:
                 self.remove(guid)
             except STOPS as exc:
-                log.error("LEFT BEHIND: app %s on %s (%s)" % (guid, self.made[guid][0], exc))
+                left = "app %s on %s (%s)" % (guid, self.made[guid][0], exc)
+                log.error("LEFT BEHIND: %s" % left)
+                self.d.assert_equal("", left, "every app a leg made is gone")
 
     def purge(self, host: str, guid: str) -> None:
         code, out = self.lic.ssh_out(
@@ -656,8 +658,8 @@ class MachineLegs:
 
     def renet_sha(self, host: str) -> str:
         """The sha256 of the renet `host` runs, through its links; `no answer` when there is none."""
-        _, out = self.lic.ssh_out(host, 'sha256sum "$(command -v %s)"' % self.o.vm_renet)
-        return out.split()[0] if out.split() else NO_ANSWER
+        code, out = self.lic.ssh_out(host, 'sha256sum "$(command -v %s)"' % self.o.vm_renet)
+        return out.split()[0] if code == 0 and out.split() else NO_ANSWER
 
     def same_renet(self) -> None:
         for host in self.used:

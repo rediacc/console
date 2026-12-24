@@ -703,7 +703,7 @@ def derive_readers(
 
 
 def rests_on_absent_submodule(reason: str, root: pathlib.Path) -> bool:
-    """Does this exemption answer a line of a submodule the checkout does not hold? The derivation cannot flag what it cannot open, so its silence is no reason to delete the exemption: GitHub's static job skips private/account, and the check turned red there on a clean tree (2026-12-24). One that also names a component the checkout does hold is judged as before, and the pre-push run, which holds them all, judges every one."""
+    """Does this exemption answer a line of a submodule the checkout does not hold? The derivation cannot flag what it cannot open, so its silence is no reason to delete the exemption: GitHub's static job skips private/account, and the check turned red there on a clean tree (2026-12-24). One that names a component the checkout does hold is judged there, whatever else it names, and the pre-push run, which holds them all, judges every one."""
     named = set(re.findall(r"\bprivate/([\w-]+)/", reason))
     return bool(named) and not any((root / "private" / n / ".git").exists() for n in named)
 

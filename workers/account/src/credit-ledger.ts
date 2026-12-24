@@ -151,9 +151,11 @@ export class CreditLedgerCore {
    * cost) and returns the credits applied: 0 for an unknown or expired lot or a non-positive or
    * fractional amount, which the reconcile reads as definitive. A reservation is adjusted once: a
    * repeated call for it changes nothing and returns what the first one applied, so a caller that
-   * never saw the answer can ask again.
+   * never saw the answer can ask again. That memory is one small row per corrected reservation and
+   * is kept, since the reconcile may ask again at any later time.
    */
   adjustLot(lotId: string, credits: number, nowIso: string, reservationId: string): number {
+    if (!reservationId) throw new Error('adjustLot needs the id of the reservation it adjusts');
     const key = `adjusted:${reservationId}`;
     const before = this.one('SELECT value FROM meta WHERE key = ?', key);
     if (before) return num(before.value);
