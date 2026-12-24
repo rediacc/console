@@ -23,7 +23,7 @@ describe('generate-cli-docs: a sub-group with an action of its own', () => {
     const at = doc.indexOf('rdc repo replicate <ref> [options]');
     expect(at).toBeGreaterThan(-1);
     const after = doc.slice(at, at + 400);
-    expect(after).toContain('| {{t:cli.docs.tableHeaders.flag}}');
+    expect(after).toContain('| {{t:cliReference.tableHeaders.flag}}');
     expect(after).toMatch(/\| `--[a-z-]+/);
   });
 

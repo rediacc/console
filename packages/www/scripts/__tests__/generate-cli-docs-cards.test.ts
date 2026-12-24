@@ -30,9 +30,9 @@ describe('generate-cli-docs: command cards render on the one reference page', ()
   });
 
   it('labels the sections with translated stable keys and links use-instead in page', () => {
-    expect(doc).toContain('{{t:cli.docs.cardLabels.questions}}');
+    expect(doc).toContain('{{t:cliReference.cardLabels.questions}}');
     expect(doc).toContain(
-      '{{t:cli.docs.cardLabels.useInstead}}: [`rdc repo up`](#cli-local-repo-up)'
+      '{{t:cliReference.cardLabels.useInstead}}: [`rdc repo up`](#cli-local-repo-up)'
     );
   });
 
@@ -51,11 +51,11 @@ describe('generate-cli-docs: command cards render on the one reference page', ()
     for (const lang of SITE_LOCALES) {
       const json = JSON.parse(
         fs.readFileSync(
-          fileURLToPath(new URL(`../../../cli/src/i18n/locales/${lang}/cli.json`, import.meta.url)),
+          fileURLToPath(new URL(`../../src/i18n/translations/${lang}.json`, import.meta.url)),
           'utf-8'
         )
       );
-      const labels = json.docs.cardLabels;
+      const labels = json.cliReference.cardLabels;
       for (const k of ['questions', 'for', 'notFor', 'useInstead']) {
         expect(typeof labels?.[k], `${lang}.${k}`).toBe('string');
       }

@@ -45,7 +45,7 @@ describe('englishAnchorsFor', () => {
 
   it('resolves {{t:...}} heading placeholders to their English values', () => {
     const anchors = englishAnchorsFor('docs', 'cli-application.md');
-    // First heading is {{t:cli.docs.pageTitle}} = "Rediacc CLI Reference".
+    // First heading is {{t:cliReference.pageTitle}} = "Rediacc CLI Reference".
     expect(anchors[0].id).toBe('rediacc-cli-reference');
   });
 

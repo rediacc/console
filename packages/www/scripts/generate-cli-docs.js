@@ -2,14 +2,14 @@
 /**
  * CLI Documentation Generator
  *
- * Generates cli-application.md per language from the CLI's i18n source of
- * truth (cli.json).
+ * Generates cli-application.md per language from the English texts of rdc (cli.json) and the page frame
+ * of the website catalogs (`cliReference` in src/i18n/translations/<lang>.json).
  *
  * Usage:
  *   node packages/www/scripts/generate-cli-docs.js
  *
- * The generated files use {{t:cli.xxx}} translation keys that the
- * remark-resolve-translations plugin resolves at build time.
+ * The generated files carry {{t:cli.xxx}} slots for the texts of rdc, English on every page, and
+ * {{t:cliReference.xxx}} slots for the frame, in the language of the page. src/plugins/translation-keys.mjs fills both.
  */
 
 import fs from 'node:fs';
@@ -17,6 +17,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
 import { WK_SITE_ORIGIN } from '../../shared/src/config/well-known.generated.ts';
+import {
+  DEFAULT_LANGUAGE,
+  replaceTranslationKeys,
+  slotText,
+} from '../src/plugins/translation-keys.mjs';
 import {
   LOCAL_GROUPS,
   rerootCommands,
@@ -33,9 +38,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LANGUAGES = SITE_LOCALES;
 
 // Path helpers
-function getCliJsonPath(lang) {
-  return path.resolve(__dirname, `../../cli/src/i18n/locales/${lang}/cli.json`);
-}
+const CLI_JSON = 'packages/cli/src/i18n/locales/en/cli.json';
 
 function getOutputPath(lang) {
   return path.resolve(__dirname, `../src/content/docs/${lang}/cli-application.md`);
@@ -124,32 +127,11 @@ function getSubCommandKeys(node, at) {
 }
 
 /**
- * Resolve a dotted path in an object
+ * Append one supplement block, plus the blank line that separates it, when the English
+ * website catalog carries that key. No-op otherwise.
  */
-function getNestedValue(obj, dotPath) {
-  const parts = dotPath.split('.');
-  let current = obj;
-  for (const part of parts) {
-    if (current === null || current === undefined || typeof current !== 'object') return undefined;
-    current = current[part];
-  }
-  return current;
-}
-
-/**
- * Check if a supplement key exists in the English cli.json docs.supplements section.
- * Returns true if the path resolves to a non-undefined value.
- */
-function hasSupplementKey(docsSupplements, supplementPath) {
-  return getNestedValue(docsSupplements, supplementPath) !== undefined;
-}
-
-/**
- * Append one supplement block, plus the blank line that separates it, when the
- * English cli.json actually carries that key. No-op otherwise.
- */
-function pushSupplement(lines, docsSupplements, commandPath, type) {
-  const supplement = emitSupplement(docsSupplements, commandPath, type);
+function pushSupplement(lines, commandPath, type) {
+  const supplement = emitSupplement(commandPath, type);
   if (supplement) {
     lines.push(supplement.trim());
     lines.push('');
@@ -158,31 +140,22 @@ function pushSupplement(lines, docsSupplements, commandPath, type) {
 
 /**
  * Emit supplement content using {{t:}} keys for a given command path and type.
- * Only emits if the key exists in the English cli.json docs.supplements section.
+ * Only emits if the English website catalog has the text under cliReference.supplements.
  */
-function emitSupplement(docsSupplements, commandPath, type) {
-  // Build the supplement lookup path
-  commandPath = tk(commandPath);
-  let lookupPath;
-  if (type === 'afterDescription') {
-    // e.g., commandPath="context", type="afterDescription" -> "context.afterDescription"
-    // e.g., commandPath="context.createLocal", type="afterDescription" -> "context.createLocal.afterDescription"
-    lookupPath = `${commandPath}.${type}`;
-  } else {
-    lookupPath = `${commandPath}.${type}`;
-  }
+function emitSupplement(commandPath, type) {
+  // e.g. commandPath="config.init", type="afterDescription" -> "config.init.afterDescription"
+  const slotKey = `cliReference.supplements.${tk(commandPath)}.${type}`;
+  if (slotText(slotKey, DEFAULT_LANGUAGE) === null) return '';
 
-  if (!hasSupplementKey(docsSupplements, lookupPath)) return '';
-
-  const tKey = `{{t:cli.docs.supplements.${lookupPath}}}`;
+  const tKey = `{{t:${slotKey}}}`;
 
   switch (type) {
     case 'tip':
-      return `\n> **{{t:cli.docs.admonitions.tip}}**: ${tKey}\n`;
+      return `\n> **{{t:cliReference.admonitions.tip}}**: ${tKey}\n`;
     case 'warning':
-      return `\n> **{{t:cli.docs.admonitions.warning}}**: ${tKey}\n`;
+      return `\n> **{{t:cliReference.admonitions.warning}}**: ${tKey}\n`;
     case 'note':
-      return `\n> **{{t:cli.docs.admonitions.note}}**: ${tKey}\n`;
+      return `\n> **{{t:cliReference.admonitions.note}}**: ${tKey}\n`;
     case 'afterDescription':
       return `\n${tKey}\n`;
     default:
@@ -265,15 +238,15 @@ function emitOptionsTable(group, ...subParts) {
   const tableLines = [];
   tableLines.push('');
   tableLines.push(
-    '| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |'
+    '| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |'
   );
   tableLines.push('|------|-------------|----------|---------|');
   for (const opt of node.options) {
     const flags = `\`${opt.flags}\``;
     const desc = opt.descriptionKey ? `{{t:cli.${opt.descriptionKey}}}` : '\u2014';
     const req = opt.mandatory
-      ? '{{t:cli.docs.optionLabels.yes}}'
-      : '{{t:cli.docs.optionLabels.no}}';
+      ? '{{t:cliReference.optionLabels.yes}}'
+      : '{{t:cliReference.optionLabels.no}}';
     const def = opt.defaultValue != null ? `\`${opt.defaultValue}\`` : '-';
     tableLines.push(`| ${flags} | ${desc} | ${req} | ${def} |`);
   }
@@ -291,7 +264,7 @@ function yamlQuote(value) {
 /**
  * Generate the markdown content for a given language.
  * Uses the English cli.json for structural discovery (command tree)
- * and the target language's cli.json for frontmatter values.
+ * and the website catalog of the target language for the title and the description.
  * Body content is identical across all languages (uses {{t:}} keys).
  */
 export const DEFAULT_CARDS = path.join(
@@ -315,20 +288,20 @@ export function loadGeneratedCards(cardsPath = DEFAULT_CARDS) {
 function emitCard(card, anchor, ownAnchorFor) {
   const lines = [`<a id="${anchor}-card"></a>`, ''];
   if (card.questions?.length > 0) {
-    lines.push('**{{t:cli.docs.cardLabels.questions}}**', '');
+    lines.push('**{{t:cliReference.cardLabels.questions}}**', '');
     for (const q of card.questions) lines.push(`- ${q}`);
     lines.push('');
   }
   if (card.for?.length > 0) {
-    lines.push('**{{t:cli.docs.cardLabels.for}}**', '');
+    lines.push('**{{t:cliReference.cardLabels.for}}**', '');
     for (const f of card.for) lines.push(`- ${f}`);
     lines.push('');
   }
   if (card.notFor?.length > 0) {
-    lines.push('**{{t:cli.docs.cardLabels.notFor}}**', '');
+    lines.push('**{{t:cliReference.cardLabels.notFor}}**', '');
     for (const n of card.notFor) {
       lines.push(
-        `- ${n.when} {{t:cli.docs.cardLabels.useInstead}}: [\`rdc ${n.use}\`](#${ownAnchorFor(n.use)})`
+        `- ${n.when} {{t:cliReference.cardLabels.useInstead}}: [\`rdc ${n.use}\`](#${ownAnchorFor(n.use)})`
       );
     }
     lines.push('');
@@ -355,44 +328,25 @@ export function generate(
     return emitCard(card, toAnchorId(scope, key), (use) => toAnchorId(scope, use));
   };
 
-  // Load the target language's cli.json for frontmatter
-  const langCliJson = JSON.parse(fs.readFileSync(getCliJsonPath(lang), 'utf-8'));
-  const docs = langCliJson.docs;
-
   validateCommandOrder(cliJsonEn.commands);
   const commands = rerootCommands(cliJsonEn.commands);
   const errors = cliJsonEn.errors;
-  const docsSupplements = cliJsonEn.docs.supplements;
   const lines = [];
 
-  const fm = docs.frontmatter;
+  const fill = (slot) => replaceTranslationKeys(slot, lang, `${lang}/cli-application.md`);
 
-  // --- Frontmatter (translated per language, EXCEPT category) ---
+  // --- Frontmatter: title and description in the language of the page ---
   //
-  // `category` is a SCHEMA ENUM, not display text. `src/content.config.ts` declares z.enum(['Tutorials','Guides','Concepts','Reference','Use Cases','Legal']), so emitting the localized value fails the content collection at build time with "Invalid enum value ... received 'مرجع'" and takes the whole site build down, not just that page.
-  //
-  // This is why the generated docs and the files on disk had drifted apart: the on-disk copies carried the English enum, the generator produced the translated one, and cli-doc-freshness reported the difference every run. Regenerating to satisfy that gate then broke the build, which is the loop this comment exists to stop. The localized
-  // string stays in the catalogs for display use; the frontmatter takes the enum from
-  // English.
-  const categoryEnum = cliJsonEn.docs.frontmatter.category;
-  // `subcategory` is a CONSTANT here, and deliberately NOT sourced from cli.json.
-  //
-  // It is a schema enum that content.config.ts superRefines per category, so a localized value fails the collection exactly as a localized `category` does. Putting it in cli.json would therefore create an obligation to translate a string that must never be translated: check-translation-hashes requires every new cli.json key to appear in all 12 non-English locales, and it flagged
-  // this immediately when the first attempt did exactly that.
-  //
-  // `category` can live in cli.json because its localized value has a real display use elsewhere and the generator simply ignores it. `subcategory` has no such use, so there is nothing for the other locales to legitimately hold.
-  //
-  // It is emitted at all because www-round5 puts every doc on a shelf: without it this generated page is the one blank card in the Reference browse list, in all 13 locales.
-  const subcategoryEnum = 'commands';
+  // `category` and `subcategory` are schema enums of src/content.config.ts, not display text: a localized value fails the content collection and takes the whole build down.
   lines.push('---');
-  lines.push(`title: ${yamlQuote(fm.title)}`);
-  lines.push(`description: ${yamlQuote(fm.description)}`);
-  lines.push(`category: ${yamlQuote(categoryEnum)}`);
-  lines.push(`subcategory: ${subcategoryEnum}`);
+  lines.push(`title: ${yamlQuote(fill('{{t:cliReference.frontmatter.title}}'))}`);
+  lines.push(`description: ${yamlQuote(fill('{{t:cliReference.frontmatter.description}}'))}`);
+  lines.push('category: "Reference"');
+  lines.push('subcategory: commands');
   lines.push('order: 2');
   lines.push(`language: ${lang}`);
   lines.push('generated: true');
-  lines.push(`generatedFrom: packages/cli/src/i18n/locales/${lang}/cli.json`);
+  lines.push(`generatedFrom: ${CLI_JSON}`);
   if (sourceHash) {
     lines.push(`sourceHash: "${sourceHash}"`);
   }
@@ -405,19 +359,19 @@ export function generate(
   lines.push('');
 
   // --- Title ---
-  lines.push('# {{t:cli.docs.pageTitle}}');
+  lines.push('# {{t:cliReference.pageTitle}}');
   lines.push('');
 
   // --- Overview ---
-  lines.push('## {{t:cli.docs.overview.heading}}');
+  lines.push('## {{t:cliReference.overview.heading}}');
   lines.push('');
-  lines.push('{{t:cli.docs.overview.text}}');
+  lines.push('{{t:cliReference.overview.text}}');
   lines.push('');
 
   // --- Installation & Global Options ---
-  lines.push('### {{t:cli.docs.installation.heading}}');
+  lines.push('### {{t:cliReference.installation.heading}}');
   lines.push('');
-  lines.push('{{t:cli.docs.installation.text}}');
+  lines.push('{{t:cliReference.installation.text}}');
   lines.push('');
   lines.push('```bash');
   lines.push('# macOS / Linux');
@@ -428,11 +382,13 @@ export function generate(
   lines.push('```');
   lines.push('');
 
-  lines.push('### {{t:cli.docs.globalOptions.heading}}');
+  lines.push('### {{t:cliReference.globalOptions.heading}}');
   lines.push('');
-  lines.push('{{t:cli.docs.globalOptions.intro}}');
+  lines.push('{{t:cliReference.globalOptions.intro}}');
   lines.push('');
-  lines.push('| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} |');
+  lines.push(
+    '| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} |'
+  );
   lines.push('|------|-------------|');
   lines.push('| `--output` | {{t:cli.options.output}} |');
   lines.push('| `--config` | {{t:cli.options.config}} |');
@@ -453,7 +409,7 @@ export function generate(
 
     // H2 for command group — use {{t:}} key for section title
     lines.push(`<a id="${toGroupAnchorId(scope, group)}"></a>`);
-    lines.push(`## ${sectionNum}. {{t:cli.docs.sectionTitles.${group}}}`);
+    lines.push(`## ${sectionNum}. {{t:cliReference.sectionTitles.${group}}}`);
     lines.push('');
 
     // Group description
@@ -465,7 +421,7 @@ export function generate(
     }
 
     // after_description supplement for group
-    const groupAfter = emitSupplement(docsSupplements, group, 'afterDescription');
+    const groupAfter = emitSupplement(group, 'afterDescription');
     if (groupAfter) {
       lines.push(groupAfter.trim());
       lines.push('');
@@ -498,11 +454,7 @@ export function generate(
         lines.push('');
 
         // after_description supplement
-        const subGroupAfter = emitSupplement(
-          docsSupplements,
-          `${group}.${subKey}`,
-          'afterDescription'
-        );
+        const subGroupAfter = emitSupplement(`${group}.${subKey}`, 'afterDescription');
         if (subGroupAfter) {
           lines.push(subGroupAfter.trim());
           lines.push('');
@@ -549,9 +501,9 @@ export function generate(
               lines.push('');
 
               // Supplements for deeply nested
-              pushSupplement(lines, docsSupplements, commandPath, 'tip');
-              pushSupplement(lines, docsSupplements, commandPath, 'warning');
-              pushSupplement(lines, docsSupplements, commandPath, 'note');
+              pushSupplement(lines, commandPath, 'tip');
+              pushSupplement(lines, commandPath, 'warning');
+              pushSupplement(lines, commandPath, 'note');
             }
           } else {
             // Leaf command within a sub-group
@@ -565,7 +517,7 @@ export function generate(
             lines.push('');
 
             // after_description supplement
-            const nestedAfter = emitSupplement(docsSupplements, commandPath, 'afterDescription');
+            const nestedAfter = emitSupplement(commandPath, 'afterDescription');
             if (nestedAfter) {
               lines.push(nestedAfter.trim());
               lines.push('');
@@ -581,9 +533,9 @@ export function generate(
             lines.push('');
 
             // Supplements
-            pushSupplement(lines, docsSupplements, commandPath, 'tip');
-            pushSupplement(lines, docsSupplements, commandPath, 'warning');
-            pushSupplement(lines, docsSupplements, commandPath, 'note');
+            pushSupplement(lines, commandPath, 'tip');
+            pushSupplement(lines, commandPath, 'warning');
+            pushSupplement(lines, commandPath, 'note');
           }
         }
       } else {
@@ -596,7 +548,7 @@ export function generate(
         lines.push('');
 
         // after_description supplement
-        const cmdAfter = emitSupplement(docsSupplements, commandPath, 'afterDescription');
+        const cmdAfter = emitSupplement(commandPath, 'afterDescription');
         if (cmdAfter) {
           lines.push(cmdAfter.trim());
           lines.push('');
@@ -609,26 +561,26 @@ export function generate(
         lines.push('');
 
         // Supplements
-        pushSupplement(lines, docsSupplements, commandPath, 'tip');
-        pushSupplement(lines, docsSupplements, commandPath, 'warning');
-        pushSupplement(lines, docsSupplements, commandPath, 'note');
+        pushSupplement(lines, commandPath, 'tip');
+        pushSupplement(lines, commandPath, 'warning');
+        pushSupplement(lines, commandPath, 'note');
       }
     }
 
     // Group-level tip/warning supplements (applied after all sub-commands)
-    pushSupplement(lines, docsSupplements, group, 'tip');
-    pushSupplement(lines, docsSupplements, group, 'warning');
+    pushSupplement(lines, group, 'tip');
+    pushSupplement(lines, group, 'warning');
 
     lines.push('---');
     lines.push('');
   }
 
   // --- Common Error Messages & Output Formats ---
-  lines.push('## {{t:cli.docs.errors.heading}}');
+  lines.push('## {{t:cliReference.errors.heading}}');
   lines.push('');
-  lines.push('{{t:cli.docs.errors.intro}}');
+  lines.push('{{t:cliReference.errors.intro}}');
   lines.push('');
-  lines.push('| {{t:cli.docs.tableHeaders.error}} | {{t:cli.docs.tableHeaders.meaning}} |');
+  lines.push('| {{t:cliReference.tableHeaders.error}} | {{t:cliReference.tableHeaders.meaning}} |');
   lines.push('|-------|---------|');
 
   // Pick the most important/common flat error keys
@@ -642,7 +594,7 @@ export function generate(
 
   for (const key of errorKeys) {
     if (errors[key]) {
-      lines.push(`| {{t:cli.errors.${key}}} | {{t:cli.docs.errors.meanings.${key}}} |`);
+      lines.push(`| {{t:cli.errors.${key}}} | {{t:cliReference.errors.meanings.${key}}} |`);
     }
   }
 
@@ -650,9 +602,9 @@ export function generate(
   lines.push('---');
   lines.push('');
 
-  lines.push('## {{t:cli.docs.outputFormats.heading}}');
+  lines.push('## {{t:cliReference.outputFormats.heading}}');
   lines.push('');
-  lines.push('{{t:cli.docs.outputFormats.text}}');
+  lines.push('{{t:cliReference.outputFormats.text}}');
   lines.push('');
   lines.push('```bash');
   lines.push('rdc machine list --output json');
@@ -661,7 +613,7 @@ export function generate(
   lines.push('rdc machine list --output table   # default');
   lines.push('```');
   lines.push('');
-  lines.push('{{t:cli.docs.outputFormats.closing}}');
+  lines.push('{{t:cliReference.outputFormats.closing}}');
   lines.push('');
 
   return lines.join('\n');
@@ -671,7 +623,7 @@ export function generate(
 const isMainModule =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMainModule) {
-  const cliJsonEn = JSON.parse(fs.readFileSync(getCliJsonPath('en'), 'utf-8'));
+  const cliJsonEn = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, CLI_JSON), 'utf-8'));
   const matter = await import('gray-matter');
 
   // Generate English first (without sourceHash) to compute the hash

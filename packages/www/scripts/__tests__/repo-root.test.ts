@@ -18,9 +18,12 @@ function copyAsChunk(rel: string): string {
 afterEach(() => fs.rmSync(chunkDir, { recursive: true, force: true }));
 
 describe('build-time repo lookups survive bundling', () => {
-  it('translation-keys digests the real cli catalogs', async () => {
+  it('translation-keys digests the real catalogs', async () => {
     const mod = await import(/* @vite-ignore */ copyAsChunk('src/plugins/translation-keys.mjs'));
-    const empty = mod.catalogDigest(path.join(chunkDir, 'missing'));
-    expect(mod.catalogDigest()).not.toBe(empty);
+    const missing = path.join(chunkDir, 'missing');
+    const { cli, site } = mod.CATALOG_ROOTS;
+    // Each root on its own, so a wrong path to one of the two catalogs is seen.
+    expect(mod.catalogDigest()).not.toBe(mod.catalogDigest({ cli: missing, site }));
+    expect(mod.catalogDigest()).not.toBe(mod.catalogDigest({ cli, site: missing }));
   });
 });

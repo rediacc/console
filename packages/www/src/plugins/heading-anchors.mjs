@@ -18,39 +18,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Slugger from 'github-slugger';
+import { DEFAULT_LANGUAGE, replaceTranslationKeys } from './translation-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT_ROOT = path.resolve(__dirname, '../content');
-// {{t:namespace.key}} placeholders in headings resolve against the CLI locale
-// catalogs, mirroring remark-resolve-translations. Only English is needed here, because only English text is ever slugged.
-const CLI_EN_LOCALES = path.resolve(__dirname, '../../../cli/src/i18n/locales/en');
-
-const TRANSLATION_KEY_PATTERN = /\{\{t:([a-zA-Z]+)\.([a-zA-Z0-9_.]+)\}\}/g;
-
-const namespaceCache = new Map();
-
-function loadNamespace(namespace) {
-  if (!namespaceCache.has(namespace)) {
-    const file = path.join(CLI_EN_LOCALES, `${namespace}.json`);
-    namespaceCache.set(
-      namespace,
-      fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : null
-    );
-  }
-  return namespaceCache.get(namespace);
-}
-
-function resolveEnglishPlaceholders(text) {
-  return text.replace(TRANSLATION_KEY_PATTERN, (match, namespace, keyPath) => {
-    let current = loadNamespace(namespace);
-    for (const key of keyPath.split('.')) {
-      if (current === null || typeof current !== 'object') return match;
-      current = current[key];
-    }
-    // An unresolved key stays visible, the same behaviour as remark-resolve-translations, which already warns about it at build time.
-    return typeof current === 'string' ? current : match;
-  });
-}
 
 /**
  * Fence-aware ATX heading scan over a markdown body (frontmatter already
@@ -95,12 +66,12 @@ export function stripFrontmatter(raw) {
 
 /**
  * Slug a heading's raw markdown text the way github-slugger slugs the rendered
- * text: resolve {{t:...}} to English, drop code-span backticks (their content is
+ * text: fill the {{t:...}} slots in English, drop code-span backticks (their content is
  * rendered text), then slug. Astro trims a trailing hyphen; mirror that so
  * English ids stay byte-identical to the ones Astro has always emitted.
  */
 function slugHeadingText(slugger, rawText) {
-  const text = resolveEnglishPlaceholders(rawText).replace(/`+/g, '');
+  const text = replaceTranslationKeys(rawText, DEFAULT_LANGUAGE).replace(/`+/g, '');
   let slug = slugger.slug(text);
   if (slug.endsWith('-')) slug = slug.slice(0, -1);
   return slug;

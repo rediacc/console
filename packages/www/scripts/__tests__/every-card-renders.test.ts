@@ -90,16 +90,16 @@ describe('the stable card labels are translated per locale on the committed page
       const body = resolveDocBody(page(lang), lang, 'cli-application');
       const labels = JSON.parse(
         fs.readFileSync(
-          fileURLToPath(new URL(`../../../cli/src/i18n/locales/${lang}/cli.json`, import.meta.url)),
+          fileURLToPath(new URL(`../../src/i18n/translations/${lang}.json`, import.meta.url)),
           'utf-8'
         )
-      ).docs.cardLabels;
+      ).cliReference.cardLabels;
       const any = (pick: (c: (typeof cards)[string]) => boolean) => Object.values(cards).some(pick);
       expect(any((c) => !!c.questions?.length)).toBe(true);
       expect(any((c) => !!c.for?.length)).toBe(true);
       expect(body).toContain(`**${labels.questions}**`);
       expect(body).toContain(`**${labels.for}**`);
-      expect(body).not.toMatch(/\{\{t:cli\.docs\.cardLabels/);
+      expect(body).not.toMatch(/\{\{t:cliReference\.cardLabels/);
     });
   }
 });
@@ -115,13 +115,13 @@ describe('the not-for and use-instead labels render unconditionally, from a fixt
       const body = resolveDocBody(doc, lang, 'cli-application');
       const labels = JSON.parse(
         fs.readFileSync(
-          fileURLToPath(new URL(`../../../cli/src/i18n/locales/${lang}/cli.json`, import.meta.url)),
+          fileURLToPath(new URL(`../../src/i18n/translations/${lang}.json`, import.meta.url)),
           'utf-8'
         )
-      ).docs.cardLabels;
+      ).cliReference.cardLabels;
       expect(body).toContain(`**${labels.notFor}**`);
       expect(body).toContain(`when the fixture says so ${labels.useInstead}: [`);
-      expect(body).not.toMatch(/\{\{t:cli\.docs\.cardLabels/);
+      expect(body).not.toMatch(/\{\{t:cliReference\.cardLabels/);
     });
   }
 });

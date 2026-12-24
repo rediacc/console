@@ -9,7 +9,7 @@ const route = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.me
 describe('raw docs routes serve resolved text (ruling R60: one command reference page)', () => {
   it('resolves a generated page placeholder to the locale text', () => {
     const out = resolveDocBody(
-      'Label: {{t:cli.docs.cardLabels.questions}}',
+      'Label: {{t:cliReference.cardLabels.questions}}',
       'en',
       'en/cli-application'
     );
@@ -18,9 +18,17 @@ describe('raw docs routes serve resolved text (ruling R60: one command reference
   });
 
   it('resolves per locale', () => {
-    expect(resolveDocBody('{{t:cli.docs.cardLabels.for}}', 'de', 'de/cli-application')).toBe(
+    expect(resolveDocBody('{{t:cliReference.cardLabels.for}}', 'de', 'de/cli-application')).toBe(
       'Geeignet für'
     );
+    // A command text is English on every page.
+    expect(resolveDocBody('{{t:cli.options.force}}', 'de', 'de/cli-application')).toBe(
+      resolveDocBody('{{t:cli.options.force}}', 'en', 'en/cli-application')
+    );
+  });
+
+  it('refuses a placeholder without a text', () => {
+    expect(() => resolveDocBody('{{t:cliReference.noSuchText}}', 'en', 'x')).toThrow('noSuchText');
   });
 
   it('leaves text without placeholders alone', () => {
