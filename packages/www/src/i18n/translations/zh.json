@@ -11688,5 +11688,109 @@
       "commvaultCompliance": "Commvault 的 Data Retention Forecast and Compliance Report 显示过去的备份任务、它们的存储位置以及何时过期。",
       "s3Waiver": "对于将全部数据迁出 AWS 的客户，AWS 可应请求免除数据传出费用。"
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "CLI 应用程序",
+      "description": "使用 Rediacc 命令行界面进行平台管理的完整指南"
+    },
+    "pageTitle": "Rediacc CLI 参考",
+    "overview": {
+      "heading": "概述",
+      "text": "**Rediacc CLI**（`rdc`）是一个用于管理自托管基础设施的命令行界面：机器、仓库、存储、备份等。"
+    },
+    "installation": {
+      "heading": "安装",
+      "text": "从 [Rediacc 发布页面](https://www.rediacc.com) 下载适用于您平台的最新二进制文件，或通过包管理器安装："
+    },
+    "globalOptions": {
+      "heading": "全局选项",
+      "intro": "每个命令都支持以下全局标志："
+    },
+    "tableHeaders": {
+      "flag": "标志",
+      "description": "描述",
+      "required": "必填",
+      "default": "默认值",
+      "error": "错误",
+      "meaning": "含义"
+    },
+    "cardLabels": {
+      "questions": "此命令回答的问题",
+      "for": "适用于",
+      "notFor": "不适用于",
+      "useInstead": "请改用"
+    },
+    "optionLabels": {
+      "yes": "是",
+      "no": "否"
+    },
+    "admonitions": {
+      "tip": "提示",
+      "warning": "警告",
+      "note": "注意"
+    },
+    "sectionTitles": {
+      "config": "配置管理",
+      "machine": "机器管理",
+      "cluster": "集群管理",
+      "repo": "仓库生命周期",
+      "vscode": "VS Code 集成",
+      "term": "SSH 终端访问",
+      "shortcuts": "快捷命令（快捷方式）",
+      "preview": "PR 预览",
+      "update": "CLI 更新",
+      "doctor": "系统诊断",
+      "advisory": "安全公告",
+      "stack": "技术栈标签",
+      "ops": "本地 VM 操作",
+      "mcp": "MCP 服务器",
+      "datastore": "数据存储管理",
+      "backup": "备份与恢复",
+      "server": "服务器安装",
+      "job": "分离任务",
+      "incident": "事件",
+      "forensics": "取证证据",
+      "serve": "执行器服务",
+      "completion": "Shell 补全",
+      "tools": "本地工具",
+      "legal": "法律文件与服务条款",
+      "version": "版本信息",
+      "feedback": "反馈",
+      "auth": "账户登录",
+      "plan": "套餐与许可证",
+      "notices": "通知",
+      "vault": "配置保险库",
+      "provider": "云服务提供商"
+    },
+    "errors": {
+      "heading": "常见错误消息",
+      "intro": "当出现问题时，CLI 会提供清晰的错误消息：",
+      "meanings": {
+        "authRequired": "您需要先登录",
+        "noActiveConfig": "没有活跃的配置。请使用 `rdc config init` 创建一个",
+        "permissionDenied": "您的帐户缺少所需的权限",
+        "machineRequired": "使用 `--machine` 指定机器或设置上下文默认值",
+        "regionRequired": "使用 `--region` 指定区域或设置上下文默认值"
+      }
+    },
+    "outputFormats": {
+      "heading": "输出格式",
+      "text": "所有列表/获取命令通过 `--output` 支持多种输出格式：",
+      "closing": "这使得将 Rediacc CLI 集成到脚本、CI/CD 管道和自动化工作流中变得容易。"
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "配置文件存储连接详情（API URL、凭证、默认 team/region/bridge），让您可以快速切换环境。",
+        "init": {
+          "afterDescription": "在本地模式下，您可以直接添加机器："
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "health 命令输出系统指标、容器状态、服务稳定性和存储信息，适用于 CI/CD 管道检查。"
+        }
+      }
+    }
   }
 }

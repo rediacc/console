@@ -11763,5 +11763,109 @@
       "commvaultCompliance": "CommvaultのData Retention Forecast and Compliance Reportは、過去のバックアップジョブ、その保存場所、期限切れになる時期を示します。",
       "s3Waiver": "AWSは、すべてのデータをAWSから移す顧客に対して、申請があればデータ転送（送信）料金を免除します。"
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "CLIアプリケーション",
+      "description": "プラットフォーム管理のためのRediaccコマンドラインインターフェースの完全ガイド"
+    },
+    "pageTitle": "Rediacc CLIリファレンス",
+    "overview": {
+      "heading": "概要",
+      "text": "**Rediacc CLI**（`rdc`）は、マシン、リポジトリ、ストレージ、バックアップなどのセルフホスト型インフラストラクチャを管理するためのコマンドラインインターフェースです。"
+    },
+    "installation": {
+      "heading": "インストール",
+      "text": "[Rediaccリリースページ](https://www.rediacc.com)からプラットフォーム用の最新バイナリをダウンロードするか、パッケージマネージャーでインストールしてください："
+    },
+    "globalOptions": {
+      "heading": "グローバルオプション",
+      "intro": "すべてのコマンドはこれらのグローバルフラグをサポートしています："
+    },
+    "tableHeaders": {
+      "flag": "フラグ",
+      "description": "説明",
+      "required": "必須",
+      "default": "デフォルト",
+      "error": "エラー",
+      "meaning": "意味"
+    },
+    "cardLabels": {
+      "questions": "このコマンドが答える質問",
+      "for": "用途",
+      "notFor": "対象外",
+      "useInstead": "代わりに使うコマンド"
+    },
+    "optionLabels": {
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "admonitions": {
+      "tip": "ヒント",
+      "warning": "警告",
+      "note": "注意"
+    },
+    "sectionTitles": {
+      "config": "設定管理",
+      "machine": "マシン管理",
+      "cluster": "クラスター管理",
+      "repo": "リポジトリライフサイクル",
+      "vscode": "VS Code統合",
+      "term": "SSHターミナルアクセス",
+      "shortcuts": "クイックコマンド（ショートカット）",
+      "preview": "PRプレビュー",
+      "update": "CLIアップデート",
+      "doctor": "システム診断",
+      "advisory": "セキュリティアドバイザリー",
+      "stack": "スタックラベル",
+      "ops": "ローカル VM 操作",
+      "mcp": "MCPサーバー",
+      "datastore": "データストア管理",
+      "backup": "バックアップと復元",
+      "server": "サーバーのインストール",
+      "job": "デタッチジョブ",
+      "incident": "インシデント",
+      "forensics": "フォレンジック証拠",
+      "serve": "エグゼキューターサービス",
+      "completion": "シェル補完",
+      "tools": "ローカルツール",
+      "legal": "法的文書と利用規約",
+      "version": "バージョン情報",
+      "feedback": "フィードバック",
+      "auth": "アカウントへのサインイン",
+      "plan": "プランとライセンス",
+      "notices": "お知らせ",
+      "vault": "設定ボールト",
+      "provider": "クラウドプロバイダー"
+    },
+    "errors": {
+      "heading": "一般的なエラーメッセージ",
+      "intro": "問題が発生した場合、CLIは明確なエラーメッセージを提供します：",
+      "meanings": {
+        "authRequired": "最初にログインする必要があります",
+        "noActiveConfig": "アクティブな設定がありません。`rdc config init` で作成してください",
+        "permissionDenied": "アカウントに必要な権限がありません",
+        "machineRequired": "`--machine`でマシンを指定するか、コンテキストのデフォルトを設定してください",
+        "regionRequired": "`--region`でリージョンを指定するか、コンテキストのデフォルトを設定してください"
+      }
+    },
+    "outputFormats": {
+      "heading": "出力形式",
+      "text": "すべてのlist/getコマンドは`--output`を通じて複数の出力形式をサポートしています：",
+      "closing": "これにより、Rediacc CLIをスクリプト、CI/CDパイプライン、自動化ワークフローに簡単に統合できます。"
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "設定ファイルには接続の詳細（API URL、認証情報、デフォルトのチーム/リージョン/ブリッジ）が保存されており、環境間を素早く切り替えることができます。",
+        "init": {
+          "afterDescription": "ローカルモードでは、マシンを直接追加できます:"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "healthコマンドはシステムメトリクス、コンテナステータス、サービス安定性、ストレージ情報を出力します。CI/CDパイプラインチェックに便利です。"
+        }
+      }
+    }
   }
 }

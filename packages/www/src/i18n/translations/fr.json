@@ -11819,5 +11819,109 @@
       "commvaultCompliance": "Le Data Retention Forecast and Compliance Report de Commvault montre les tâches de sauvegarde passées, où elles sont stockées et quand elles expireront.",
       "s3Waiver": "AWS supprime sur demande les frais de transfert de données sortant pour les clients qui retirent toutes leurs données d'AWS."
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "Application CLI",
+      "description": "Guide complet pour utiliser l'interface en ligne de commande Rediacc pour la gestion de la plateforme"
+    },
+    "pageTitle": "Référence CLI Rediacc",
+    "overview": {
+      "heading": "Aperçu",
+      "text": "La **CLI Rediacc** (`rdc`) est une interface en ligne de commande pour gérer une infrastructure auto-hébergée : machines, dépôts, stockage, sauvegardes et plus encore."
+    },
+    "installation": {
+      "heading": "Guide d'installation",
+      "text": "Téléchargez le dernier binaire pour votre plateforme depuis la [page des versions Rediacc](https://www.rediacc.com) ou installez via votre gestionnaire de paquets :"
+    },
+    "globalOptions": {
+      "heading": "Options Globales",
+      "intro": "Chaque commande prend en charge ces flags globaux :"
+    },
+    "tableHeaders": {
+      "flag": "Option",
+      "description": "Libellé",
+      "required": "Requis",
+      "default": "Défaut",
+      "error": "Erreur",
+      "meaning": "Signification"
+    },
+    "cardLabels": {
+      "questions": "Questions auxquelles cette commande répond",
+      "for": "Sert à",
+      "notFor": "Ne sert pas à",
+      "useInstead": "À utiliser à la place"
+    },
+    "optionLabels": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "admonitions": {
+      "tip": "Astuce",
+      "warning": "Avertissement",
+      "note": "Note"
+    },
+    "sectionTitles": {
+      "config": "Gestion de la Configuration",
+      "machine": "Gestion des Machines",
+      "cluster": "Gestion des clusters",
+      "repo": "Cycle de vie des dépôts",
+      "vscode": "Intégration VS Code",
+      "term": "Accès Terminal SSH",
+      "shortcuts": "Commandes Rapides (Raccourcis)",
+      "preview": "Aperçus de PR",
+      "update": "Mises à jour CLI",
+      "doctor": "Diagnostics système",
+      "advisory": "Avis de sécurité",
+      "stack": "Étiquettes de stack",
+      "ops": "Opérations VM Locales",
+      "mcp": "Serveur MCP",
+      "datastore": "Gestion du stockage de données",
+      "backup": "Sauvegarde et restauration",
+      "server": "Installation du serveur",
+      "job": "Jobs détachés",
+      "incident": "Gestion des incidents",
+      "forensics": "Preuves forensiques",
+      "serve": "Service exécuteur",
+      "completion": "Complétion du shell",
+      "tools": "Outils locaux",
+      "legal": "Documents juridiques et Conditions",
+      "version": "Informations de version",
+      "feedback": "Retours",
+      "auth": "Connexion au compte",
+      "plan": "Forfait et licence",
+      "notices": "Avis",
+      "vault": "Coffre de configuration",
+      "provider": "Fournisseurs cloud"
+    },
+    "errors": {
+      "heading": "Messages d'Erreur Courants",
+      "intro": "Lorsque quelque chose ne va pas, la CLI fournit des messages d'erreur clairs :",
+      "meanings": {
+        "authRequired": "Vous devez d'abord vous connecter",
+        "noActiveConfig": "Aucune configuration active. Créez-en une avec `rdc config init`",
+        "permissionDenied": "Votre compte ne dispose pas des permissions requises",
+        "machineRequired": "Spécifiez une machine avec `--machine` ou définissez un défaut de contexte",
+        "regionRequired": "Spécifiez une région avec `--region` ou définissez un défaut de contexte"
+      }
+    },
+    "outputFormats": {
+      "heading": "Formats de Sortie",
+      "text": "Toutes les commandes list/get prennent en charge plusieurs formats de sortie via `--output` :",
+      "closing": "Cela facilite l'intégration de la CLI Rediacc dans les scripts, les pipelines CI/CD et les workflows d'automatisation."
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "Les fichiers de configuration stockent les informations de connexion (URL API, identifiants, équipe/région/pont par défaut) pour basculer rapidement entre les environnements.",
+        "init": {
+          "afterDescription": "En mode local, vous pouvez ajouter des machines directement :"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "La commande health affiche les métriques système, l'état des conteneurs, la stabilité des services et les informations de stockage, utile pour les vérifications de pipeline CI/CD."
+        }
+      }
+    }
   }
 }

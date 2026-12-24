@@ -11790,5 +11790,109 @@
       "commvaultCompliance": "Commvault'un Data Retention Forecast and Compliance Report'u geçmiş yedekleme işlerini, nerede saklandıklarını ve ne zaman sona ereceklerini gösterir.",
       "s3Waiver": "AWS, tüm verilerini AWS dışına taşıyan müşteriler için talep üzerine veri çıkış ücretinden vazgeçer."
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "CLI Uygulaması",
+      "description": "Platform yönetimi için Rediacc komut satırı arayüzünü kullanma rehberi"
+    },
+    "pageTitle": "Rediacc CLI Referansı",
+    "overview": {
+      "heading": "Genel Bakış",
+      "text": "**Rediacc CLI** (`rdc`), kendi barındırdığınız altyapıyı yönetmek için bir komut satırı arayüzüdür: makineler, depolar, depolama, yedeklemeler ve daha fazlası."
+    },
+    "installation": {
+      "heading": "Kurulum",
+      "text": "Platformunuz için en son ikili dosyayı [Rediacc sürümler sayfasından](https://www.rediacc.com) indirin veya paket yöneticiniz aracılığıyla kurun:"
+    },
+    "globalOptions": {
+      "heading": "Genel Seçenekler",
+      "intro": "Her komut bu genel bayrakları destekler:"
+    },
+    "tableHeaders": {
+      "flag": "Bayrak",
+      "description": "Açıklama",
+      "required": "Gerekli",
+      "default": "Varsayılan",
+      "error": "Hata",
+      "meaning": "Anlam"
+    },
+    "cardLabels": {
+      "questions": "Bu komutun yanıtladığı sorular",
+      "for": "Şunun için kullanılır",
+      "notFor": "Şunun için uygun değil",
+      "useInstead": "Bunun yerine kullanın"
+    },
+    "optionLabels": {
+      "yes": "Evet",
+      "no": "Hayır"
+    },
+    "admonitions": {
+      "tip": "İpucu",
+      "warning": "Uyarı",
+      "note": "Not"
+    },
+    "sectionTitles": {
+      "config": "Yapılandırma Yönetimi",
+      "machine": "Makine Yönetimi",
+      "cluster": "Küme Yönetimi",
+      "repo": "Depo Yaşam Döngüsü",
+      "vscode": "VS Code Entegrasyonu",
+      "term": "SSH Terminal Erişimi",
+      "shortcuts": "Hızlı Komutlar (Kısayollar)",
+      "preview": "PR Önizlemeleri",
+      "update": "CLI Güncellemeleri",
+      "doctor": "Sistem Tanılama",
+      "advisory": "Güvenlik Bültenleri",
+      "stack": "Yığın Etiketleri",
+      "ops": "Yerel VM İşlemleri",
+      "mcp": "MCP Sunucusu",
+      "datastore": "Veri deposu yönetimi",
+      "backup": "Yedekleme ve Geri Yükleme",
+      "server": "Sunucu Kurulumu",
+      "job": "Ayrık işler",
+      "incident": "Olaylar",
+      "forensics": "Adli kanıtlar",
+      "serve": "Yürütücü hizmeti",
+      "completion": "Kabuk tamamlama",
+      "tools": "Yerel araçlar",
+      "legal": "Yasal Belgeler ve Şartlar",
+      "version": "Sürüm Bilgisi",
+      "feedback": "Geri Bildirim",
+      "auth": "Hesap girişi",
+      "plan": "Plan ve lisans",
+      "notices": "Bildirimler",
+      "vault": "Yapılandırma kasası",
+      "provider": "Bulut sağlayıcıları"
+    },
+    "errors": {
+      "heading": "Yaygın Hata Mesajları",
+      "intro": "Bir şeyler ters gittiğinde, CLI net hata mesajları sağlar:",
+      "meanings": {
+        "authRequired": "Önce giriş yapmanız gerekiyor",
+        "noActiveConfig": "Etkin yapılandırma yok. `rdc config init` ile bir tane oluşturun",
+        "permissionDenied": "Hesabınız gerekli izinlere sahip değil",
+        "machineRequired": "`--machine` ile bir makine belirtin veya bağlam varsayılanı ayarlayın",
+        "regionRequired": "`--region` ile bir bölge belirtin veya bağlam varsayılanı ayarlayın"
+      }
+    },
+    "outputFormats": {
+      "heading": "Çıktı Formatları",
+      "text": "Tüm listeleme/alma komutları `--output` aracılığıyla birden fazla çıktı formatını destekler:",
+      "closing": "Bu, Rediacc CLI'yi betiklere, CI/CD hatlarına ve otomasyon iş akışlarına entegre etmeyi kolaylaştırır."
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "Yapılandırma dosyaları bağlantı ayrıntılarını (API URL'si, kimlik bilgileri, varsayılan takım/bölge/köprü) saklar; böylece ortamlar arasında hızlıca geçiş yapabilirsiniz.",
+        "init": {
+          "afterDescription": "Yerel modda makineleri doğrudan ekleyebilirsiniz:"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "Health komutu sistem metriklerini, konteyner durumunu, servis kararlılığını ve depolama bilgilerini çıktılar, CI/CD hattı kontrolleri için kullanışlıdır."
+        }
+      }
+    }
   }
 }

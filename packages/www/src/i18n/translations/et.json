@@ -11791,5 +11791,109 @@
       "commvaultCompliance": "Commvaulti Data Retention Forecast and Compliance Report näitab varasemaid varundustöid, kus neid hoitakse ja millal need aeguvad.",
       "s3Waiver": "AWS loobub taotluse korral väljamineva andmeedastuse tasust klientidele, kes viivad kõik oma andmed AWS-ist ära."
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "CLI-rakendus",
+      "description": "Täielik juhend Rediacc käsurea liidese kasutamiseks platvormihalduses"
+    },
+    "pageTitle": "Rediacc CLI viide",
+    "overview": {
+      "heading": "Ülevaade",
+      "text": "**Rediacc CLI** (`rdc`) on käsurea liides isemajutatud infrastruktuuri haldamiseks: masinad, repositooriumid, salvestus, varukoopiad ja palju muud."
+    },
+    "installation": {
+      "heading": "Paigaldamine",
+      "text": "Laadi oma platvormile sobiv uusim binaarne fail alla [Rediacc väljaannete lehelt](https://www.rediacc.com) või paigalda pakihalduri kaudu:"
+    },
+    "globalOptions": {
+      "heading": "Globaalsed valikud",
+      "intro": "Iga käsk toetab neid globaalseid lipukesi:"
+    },
+    "tableHeaders": {
+      "flag": "Lipuke",
+      "description": "Kirjeldus",
+      "required": "Kohustuslik",
+      "default": "Vaikimisi",
+      "error": "Viga",
+      "meaning": "Tähendus"
+    },
+    "cardLabels": {
+      "questions": "Küsimused, millele see käsk vastab",
+      "for": "Sobib selleks, et",
+      "notFor": "Ei sobi selleks",
+      "useInstead": "Kasuta selle asemel"
+    },
+    "optionLabels": {
+      "yes": "Jah",
+      "no": "Ei"
+    },
+    "admonitions": {
+      "tip": "Vihje",
+      "warning": "Hoiatus",
+      "note": "Märkus"
+    },
+    "sectionTitles": {
+      "config": "Konfiguratsiooni haldus",
+      "machine": "Masina haldus",
+      "cluster": "Klastrite haldus",
+      "repo": "Repositooriumi elutsükkel",
+      "vscode": "VS Code'i integratsioon",
+      "term": "SSH-terminali juurdepääs",
+      "shortcuts": "Kiirkäsud (otseteed)",
+      "preview": "PR-i eelvaated",
+      "update": "CLI uuendused",
+      "doctor": "Süsteemi diagnostika",
+      "advisory": "Turvateated",
+      "stack": "Tehnoloogiapinu sildid",
+      "ops": "Kohalikud VM-toimingud",
+      "mcp": "MCP-server",
+      "datastore": "Andmehoidla haldus",
+      "backup": "Varundamine ja taastamine",
+      "server": "Serveri paigaldamine",
+      "job": "Eraldatud tööd",
+      "incident": "Intsidendid",
+      "forensics": "Kohtuekspertiisi tõendid",
+      "serve": "Käitaja teenus",
+      "completion": "Käsukesta automaattäiendus",
+      "tools": "Kohalikud tööriistad",
+      "legal": "Õigusdokumendid ja kasutustingimused",
+      "version": "Versiooniteave",
+      "feedback": "Tagasiside",
+      "auth": "Konto sisselogimine",
+      "plan": "Pakett ja litsents",
+      "notices": "Teated",
+      "vault": "Konfiguratsioonihoidla",
+      "provider": "Pilveteenuse pakkujad"
+    },
+    "errors": {
+      "heading": "Sagedased veateated",
+      "intro": "Probleemi ilmnemisel kuvab CLI selged veateated:",
+      "meanings": {
+        "authRequired": "Pead esmalt sisse logima",
+        "noActiveConfig": "Aktiivne konfiguratsioon puudub. Loo üks käsuga `rdc config init`",
+        "permissionDenied": "Sinu kontol puuduvad vajalikud õigused",
+        "machineRequired": "Määra masin lipukesega `--machine` või sea konfiguratsiooni vaikeväärtus",
+        "regionRequired": "Määra piirkond lipukesega `--region` või sea konfiguratsiooni vaikeväärtus"
+      }
+    },
+    "outputFormats": {
+      "heading": "Väljundvormingud",
+      "text": "Kõik list/get-käsud toetavad mitmeid väljundvorminguid lipukese `--output` kaudu:",
+      "closing": "See muudab Rediacc CLI integreerimise skriptidesse, CI/CD torujuhtmetesse ja automaatimistöövoogudesse lihtsaks."
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "Konfiguratsioonifailid salvestavad ühenduse andmed (API URL, mandaadid, vaikimisi meeskond/piirkond/sild), et saaksid keskkondade vahel kiiresti vahetada.",
+        "init": {
+          "afterDescription": "Saad masinad otse lisada:"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "Tervisekäsk väljastab süsteemi mõõdikud, konteinerite oleku, teenuste stabiilsuse ja salvestusteabe, mis on kasulik CI/CD torujuhtmete kontrollideks."
+        }
+      }
+    }
   }
 }

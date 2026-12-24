@@ -11833,5 +11833,109 @@
       "commvaultCompliance": "Il Data Retention Forecast and Compliance Report di Commvault mostra i job di backup passati, dove sono conservati e quando scadranno.",
       "s3Waiver": "AWS rinuncia, su richiesta, alla tariffa per il trasferimento dati in uscita per i clienti che portano tutti i loro dati fuori da AWS."
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "Applicazione CLI",
+      "description": "Guida completa all'uso dell'interfaccia a riga di comando Rediacc per la gestione della piattaforma"
+    },
+    "pageTitle": "Riferimento CLI Rediacc",
+    "overview": {
+      "heading": "Panoramica",
+      "text": "La **CLI Rediacc** (`rdc`) è un'interfaccia a riga di comando per la gestione dell'infrastruttura self-hosted: macchine, repository, storage, backup e altro ancora."
+    },
+    "installation": {
+      "heading": "Installazione",
+      "text": "Scarica l'ultimo binario per la tua piattaforma dalla [pagina delle release Rediacc](https://www.rediacc.com) oppure installa tramite il gestore di pacchetti:"
+    },
+    "globalOptions": {
+      "heading": "Opzioni globali",
+      "intro": "Ogni comando supporta questi flag globali:"
+    },
+    "tableHeaders": {
+      "flag": "Flag",
+      "description": "Descrizione",
+      "required": "Obbligatorio",
+      "default": "Predefinito",
+      "error": "Errore",
+      "meaning": "Significato"
+    },
+    "cardLabels": {
+      "questions": "Domande a cui risponde questo comando",
+      "for": "Serve per",
+      "notFor": "Non serve per",
+      "useInstead": "Usa invece"
+    },
+    "optionLabels": {
+      "yes": "Sì",
+      "no": "No"
+    },
+    "admonitions": {
+      "tip": "Suggerimento",
+      "warning": "Avviso",
+      "note": "Nota"
+    },
+    "sectionTitles": {
+      "config": "Gestione della config",
+      "machine": "Gestione delle macchine",
+      "cluster": "Gestione cluster",
+      "repo": "Ciclo di vita del repository",
+      "vscode": "Integrazione VS Code",
+      "term": "Accesso SSH al terminale",
+      "shortcuts": "Comandi rapidi (scorciatoie)",
+      "preview": "Anteprime delle PR",
+      "update": "Aggiornamenti CLI",
+      "doctor": "Diagnostica di sistema",
+      "advisory": "Avvisi di sicurezza",
+      "stack": "Etichette di stack",
+      "ops": "Operazioni VM locali",
+      "mcp": "Server MCP",
+      "datastore": "Gestione del datastore",
+      "backup": "Backup e ripristino",
+      "server": "Installazione del server",
+      "job": "Job in background",
+      "incident": "Incidenti",
+      "forensics": "Prove forensi",
+      "serve": "Servizio executor",
+      "completion": "Completamento della shell",
+      "tools": "Strumenti locali",
+      "legal": "Documenti legali e Termini",
+      "version": "Informazioni sulla versione",
+      "feedback": "Segnalazioni",
+      "auth": "Accesso all'account",
+      "plan": "Piano e licenza",
+      "notices": "Avvisi",
+      "vault": "Vault di configurazione",
+      "provider": "Provider cloud"
+    },
+    "errors": {
+      "heading": "Messaggi di errore comuni",
+      "intro": "Quando qualcosa va storto, la CLI fornisce messaggi di errore chiari:",
+      "meanings": {
+        "authRequired": "Devi effettuare il login prima",
+        "noActiveConfig": "Nessuna config attiva: creane una con `rdc config init`",
+        "permissionDenied": "Il tuo account non ha i permessi necessari",
+        "machineRequired": "Specifica una macchina con `--machine` o imposta un valore predefinito nella config",
+        "regionRequired": "Specifica una regione con `--region` o imposta un valore predefinito nella config"
+      }
+    },
+    "outputFormats": {
+      "heading": "Formati di output",
+      "text": "Tutti i comandi list/get supportano più formati di output tramite `--output`:",
+      "closing": "Questo semplifica l'integrazione della CLI Rediacc in script, pipeline CI/CD e flussi di automazione."
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "I file di config memorizzano i dettagli di connessione (URL API, credenziali, team/regione/bridge predefiniti) in modo da poter passare rapidamente da un ambiente all'altro.",
+        "init": {
+          "afterDescription": "Puoi aggiungere macchine direttamente:"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "Il comando health restituisce metriche di sistema, stato dei container, stabilità dei servizi e informazioni sullo storage, utile per i gate nelle pipeline CI/CD."
+        }
+      }
+    }
   }
 }

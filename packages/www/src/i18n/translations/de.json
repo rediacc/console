@@ -11811,5 +11811,109 @@
       "commvaultCompliance": "Der Data Retention Forecast and Compliance Report von Commvault zeigt vergangene Backup-Jobs, wo sie gespeichert sind und wann sie ablaufen.",
       "s3Waiver": "AWS erlässt auf Anfrage die Gebühr für ausgehenden Datenverkehr für Kunden, die alle ihre Daten aus AWS abziehen."
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "CLI-Anwendung",
+      "description": "Vollständige Anleitung zur Verwendung der Rediacc-Befehlszeilenschnittstelle für die Plattformverwaltung"
+    },
+    "pageTitle": "Rediacc CLI-Referenz",
+    "overview": {
+      "heading": "Überblick",
+      "text": "Die **Rediacc CLI** (`rdc`) ist eine Befehlszeilenschnittstelle zur Verwaltung selbst gehosteter Infrastruktur: Maschinen, Repositories, Speicher, Backups und mehr."
+    },
+    "installation": {
+      "heading": "Installationsanleitung",
+      "text": "Laden Sie die neueste Version für Ihre Plattform von der [Rediacc-Releases-Seite](https://www.rediacc.com) herunter oder installieren Sie über Ihren Paketmanager:"
+    },
+    "globalOptions": {
+      "heading": "Globale Optionen",
+      "intro": "Jeder Befehl unterstützt diese globalen Flags:"
+    },
+    "tableHeaders": {
+      "flag": "Option",
+      "description": "Beschreibung",
+      "required": "Erforderlich",
+      "default": "Standard",
+      "error": "Fehler",
+      "meaning": "Bedeutung"
+    },
+    "cardLabels": {
+      "questions": "Fragen, die dieser Befehl beantwortet",
+      "for": "Geeignet für",
+      "notFor": "Nicht geeignet für",
+      "useInstead": "Stattdessen verwenden"
+    },
+    "optionLabels": {
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "admonitions": {
+      "tip": "Tipp",
+      "warning": "Warnung",
+      "note": "Hinweis"
+    },
+    "sectionTitles": {
+      "config": "Konfigurationsverwaltung",
+      "machine": "Maschinenverwaltung",
+      "cluster": "Clusterverwaltung",
+      "repo": "Repository-Lebenszyklus",
+      "vscode": "VS Code-Integration",
+      "term": "SSH-Terminalzugang",
+      "shortcuts": "Schnellbefehle (Shortcuts)",
+      "preview": "PR-Vorschauen",
+      "update": "CLI-Updates",
+      "doctor": "Systemdiagnose",
+      "advisory": "Sicherheitshinweise",
+      "stack": "Stack-Labels",
+      "ops": "Lokale VM-Operationen",
+      "mcp": "MCP-Server",
+      "datastore": "Datenspeicherverwaltung",
+      "backup": "Sicherung & Wiederherstellung",
+      "server": "Server-Installation",
+      "job": "Entkoppelte Jobs",
+      "incident": "Vorfälle",
+      "forensics": "Forensische Beweise",
+      "serve": "Executor-Dienst",
+      "completion": "Shell-Vervollständigung",
+      "tools": "Lokale Werkzeuge",
+      "legal": "Rechtliche Dokumente und Nutzungsbedingungen",
+      "version": "Versionsinformationen",
+      "feedback": "Rückmeldungen",
+      "auth": "Kontoanmeldung",
+      "plan": "Tarif und Lizenz",
+      "notices": "Hinweise",
+      "vault": "Konfigurationstresor",
+      "provider": "Cloud-Anbieter"
+    },
+    "errors": {
+      "heading": "Häufige Fehlermeldungen",
+      "intro": "Wenn etwas schiefgeht, liefert die CLI klare Fehlermeldungen:",
+      "meanings": {
+        "authRequired": "Sie müssen sich zuerst anmelden",
+        "noActiveConfig": "Keine Konfiguration aktiv. Erstellen Sie eine mit `rdc config init`",
+        "permissionDenied": "Ihr Konto verfügt nicht über die erforderlichen Berechtigungen",
+        "machineRequired": "Geben Sie eine Maschine mit `--machine` an oder setzen Sie einen Kontextstandard",
+        "regionRequired": "Geben Sie eine Region mit `--region` an oder setzen Sie einen Kontextstandard"
+      }
+    },
+    "outputFormats": {
+      "heading": "Ausgabeformate",
+      "text": "Alle List/Get-Befehle unterstützen mehrere Ausgabeformate über `--output`:",
+      "closing": "Dies erleichtert die Integration der Rediacc CLI in Skripte, CI/CD-Pipelines und Automatisierungsworkflows."
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "Konfigurationsdateien speichern Verbindungsdetails (API-URL, Anmeldedaten, Standard-Team/Region/Bridge), damit Sie schnell zwischen Umgebungen wechseln können.",
+        "init": {
+          "afterDescription": "Im lokalen Modus können Sie Machines direkt hinzufügen:"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "Der Health-Befehl gibt Systemmetriken, Container-Status, Dienststabilität und Speicherinformationen aus, nützlich für CI/CD-Pipeline-Prüfungen."
+        }
+      }
+    }
   }
 }

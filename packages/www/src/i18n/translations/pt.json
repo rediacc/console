@@ -11815,5 +11815,109 @@
       "commvaultCompliance": "O Data Retention Forecast and Compliance Report do Commvault mostra as tarefas de backup passadas, onde estão guardadas e quando vão expirar.",
       "s3Waiver": "A AWS dispensa, a pedido, a taxa de transferência de dados de saída para os clientes que retiram todos os seus dados da AWS."
     }
+  },
+  "cliReference": {
+    "frontmatter": {
+      "title": "Aplicação CLI",
+      "description": "Guia completo para utilizar a interface de linha de comandos Rediacc para gestão da plataforma"
+    },
+    "pageTitle": "Referência da CLI Rediacc",
+    "overview": {
+      "heading": "Visão Geral",
+      "text": "A **CLI Rediacc** (`rdc`) é uma interface de linha de comandos para gerir infraestrutura auto-alojada: máquinas, repositórios, armazenamento, backups e muito mais."
+    },
+    "installation": {
+      "heading": "Instalação",
+      "text": "Transfira o binário mais recente para a sua plataforma a partir da [página de versões Rediacc](https://www.rediacc.com) ou instale através do seu gestor de pacotes:"
+    },
+    "globalOptions": {
+      "heading": "Opções Globais",
+      "intro": "Todos os comandos suportam estas flags globais:"
+    },
+    "tableHeaders": {
+      "flag": "Flag",
+      "description": "Descrição",
+      "required": "Obrigatório",
+      "default": "Predefinição",
+      "error": "Erro",
+      "meaning": "Significado"
+    },
+    "cardLabels": {
+      "questions": "Perguntas que este comando responde",
+      "for": "Serve para",
+      "notFor": "Não serve para",
+      "useInstead": "Use em vez disso"
+    },
+    "optionLabels": {
+      "yes": "Sim",
+      "no": "Não"
+    },
+    "admonitions": {
+      "tip": "Dica",
+      "warning": "Aviso",
+      "note": "Nota"
+    },
+    "sectionTitles": {
+      "config": "Gestão de Configurações",
+      "machine": "Gestão de Máquinas",
+      "cluster": "Gestão de Clusters",
+      "repo": "Ciclo de Vida do Repositório",
+      "vscode": "Integração com VS Code",
+      "term": "Acesso SSH por Terminal",
+      "shortcuts": "Comandos Rápidos (Atalhos)",
+      "preview": "Pré-visualizações de PR",
+      "update": "Atualizações da CLI",
+      "doctor": "Diagnóstico do Sistema",
+      "advisory": "Avisos de segurança",
+      "stack": "Rótulos de stack",
+      "ops": "Operações de VM Locais",
+      "mcp": "Servidor MCP",
+      "datastore": "Gestão do Datastore",
+      "backup": "Backup e Restauro",
+      "server": "Instalação do servidor",
+      "job": "Jobs desanexados",
+      "incident": "Incidentes",
+      "forensics": "Evidências forenses",
+      "serve": "Serviço executor",
+      "completion": "Conclusão da shell",
+      "tools": "Ferramentas locais",
+      "legal": "Documentos legais e Termos",
+      "version": "Informações de versão",
+      "feedback": "Feedback e relatórios",
+      "auth": "Início de sessão da conta",
+      "plan": "Plano e licença",
+      "notices": "Avisos",
+      "vault": "Cofre de configuração",
+      "provider": "Fornecedores de cloud"
+    },
+    "errors": {
+      "heading": "Mensagens de Erro Comuns",
+      "intro": "Quando algo corre mal, a CLI fornece mensagens de erro claras:",
+      "meanings": {
+        "authRequired": "Precisa de iniciar sessão primeiro",
+        "noActiveConfig": "Nenhuma configuração está ativa. Crie uma com `rdc config init`",
+        "permissionDenied": "A sua conta não tem as permissões necessárias",
+        "machineRequired": "Especifique uma máquina com `--machine` ou defina um valor predefinido na configuração",
+        "regionRequired": "Especifique uma região com `--region` ou defina um valor predefinido na configuração"
+      }
+    },
+    "outputFormats": {
+      "heading": "Formatos de Saída",
+      "text": "Todos os comandos de listagem/obtenção suportam múltiplos formatos de saída via `--output`:",
+      "closing": "Isto facilita a integração da CLI Rediacc em scripts, pipelines de CI/CD e fluxos de automação."
+    },
+    "supplements": {
+      "config": {
+        "afterDescription": "Os ficheiros de configuração guardam detalhes de ligação (URL da API, credenciais, equipa/região/bridge predefinidas) para que possa alternar entre ambientes rapidamente.",
+        "init": {
+          "afterDescription": "Pode adicionar máquinas diretamente:"
+        }
+      },
+      "machine": {
+        "health": {
+          "afterDescription": "O comando health produz métricas do sistema, estado dos contentores, estabilidade dos serviços e informações de armazenamento, úteis para verificações em pipelines de CI/CD."
+        }
+      }
+    }
   }
 }
