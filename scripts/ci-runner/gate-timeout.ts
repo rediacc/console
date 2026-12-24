@@ -66,17 +66,27 @@ export function gateTimeoutMs(
 ): number {
   if (overrideMs !== undefined) return overrideMs;
   const own = (spec.id !== undefined ? GATE_TIMEOUT_MIN_BY_ID[spec.id] : undefined) ?? 0;
+  // The declared budget of a slow gate, 0 when it has none.
+  const declared =
+    spec.slow === true &&
+    spec.budgetS !== undefined &&
+    Number.isFinite(spec.budgetS) &&
+    spec.budgetS > 0
+      ? spec.budgetS * 1000
+      : 0;
   if (measuredMs === undefined || !Number.isFinite(measuredMs) || measuredMs <= 0)
     return Math.max(
       own,
       GATE_TIMEOUT_FLOOR_MS,
-      spec.slow !== true
-        ? 0
-        : spec.budgetS !== undefined && Number.isFinite(spec.budgetS) && spec.budgetS > 0
-          ? spec.budgetS * 1000
-          : GATE_TIMEOUT_UNMEASURED_SLOW_MS
+      declared || (spec.slow === true ? GATE_TIMEOUT_UNMEASURED_SLOW_MS : 0)
     );
-  return Math.max(own, GATE_TIMEOUT_FLOOR_MS, Math.ceil(GATE_TIMEOUT_FACTOR * measuredMs));
+  // Never below the declared budget either: check:ci-gate-paths-honest traces the gates a change selects, so a small change measures it at 91 s and a large one needs minutes. Its 363 s timer killed it in four full runs of 2026-12-24 although it declares 900 s.
+  return Math.max(
+    own,
+    GATE_TIMEOUT_FLOOR_MS,
+    declared,
+    Math.ceil(GATE_TIMEOUT_FACTOR * measuredMs)
+  );
 }
 
 /** The slowest of several measurements of one gate, ignoring absent and non-positive ones; undefined when none is usable. */
@@ -104,6 +114,21 @@ export function gateTimeoutSelftest(): number {
       'an unmeasured slow gate that declares a budget is killed at that budget',
       gateTimeoutMs({ slow: true, budgetS: 900 }, undefined),
       900_000,
+    ],
+    [
+      'a measured slow gate is not killed below the budget it declares',
+      gateTimeoutMs({ slow: true, budgetS: 900 }, 90_800),
+      900_000,
+    ],
+    [
+      'CONTROL: a measurement whose headroom passes the budget still wins',
+      gateTimeoutMs({ slow: true, budgetS: 900 }, 529_200),
+      Math.ceil(GATE_TIMEOUT_FACTOR * 529_200),
+    ],
+    [
+      'CONTROL: a budget on a gate that is not slow lifts nothing',
+      gateTimeoutMs({ budgetS: 900 }, 2_000),
+      GATE_TIMEOUT_FLOOR_MS,
     ],
     [
       'CONTROL: an unmeasured slow gate with a budget under the floor still gets the floor',
