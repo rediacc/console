@@ -67,7 +67,7 @@ from collections.abc import Mapping
 # is on sys.path. Everything after this line goes through rediacc_ci.paths.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from rediacc_ci import core_lease, gitx, log, paths, proc, pytest_impact
+from rediacc_ci import core_lease, gitx, log, paths, proc, pytest_impact, pytest_red_names
 from rediacc_ci.controls import Controls
 from rediacc_ci.core import xml_trusted
 from rediacc_ci.quality import pytest_slow_quiet, pytest_slow_ratchet
@@ -2037,20 +2037,24 @@ def main(argv: list[str]) -> int:
             / "quality-pytest"
             / pytest_slow_ratchet.phases_path(junit_path).name
         ).unlink(missing_ok=True)
-        returncode, out = run_pytest(
-            pytest_bin,
-            root,
-            [
-                "-n",
-                str(jobs()),
-                "--dist",
-                "loadgroup",
-                "--junitxml",
-                str(junit_path),
-                *phase_args(junit_path),
-                *relpaths,
-            ],
-        )
+        red_names = pytest_red_names.red_names_path(junit_path)
+        (root / ".ci" / "cache" / "quality-pytest" / red_names.name).unlink(missing_ok=True)
+        with pytest_red_names.announce(red_names):
+            returncode, out = run_pytest(
+                pytest_bin,
+                root,
+                [
+                    "-n",
+                    str(jobs()),
+                    "--dist",
+                    "loadgroup",
+                    "--junitxml",
+                    str(junit_path),
+                    *phase_args(junit_path),
+                    *pytest_red_names.red_args(junit_path),
+                    *relpaths,
+                ],
+            )
         collected, passed = parse_counts(out)
         contract_skips = parse_contract_skips(out)
         if contract_skips:
@@ -2153,20 +2157,24 @@ def main(argv: list[str]) -> int:
     (
         root / ".ci" / "cache" / "quality-pytest" / pytest_slow_ratchet.phases_path(junit_path).name
     ).unlink(missing_ok=True)
-    returncode, out = run_pytest(
-        pytest_bin,
-        root,
-        [
-            "-n",
-            str(jobs()),
-            "--dist",
-            "loadgroup",
-            "--junitxml",
-            str(junit_path),
-            *phase_args(junit_path),
-        ],
-        timeout_s=whole_corpus_timeout_s(),
-    )
+    red_names = pytest_red_names.red_names_path(junit_path)
+    (root / ".ci" / "cache" / "quality-pytest" / red_names.name).unlink(missing_ok=True)
+    with pytest_red_names.announce(red_names):
+        returncode, out = run_pytest(
+            pytest_bin,
+            root,
+            [
+                "-n",
+                str(jobs()),
+                "--dist",
+                "loadgroup",
+                "--junitxml",
+                str(junit_path),
+                *phase_args(junit_path),
+                *pytest_red_names.red_args(junit_path),
+            ],
+            timeout_s=whole_corpus_timeout_s(),
+        )
     collected, passed = parse_counts(out)
     # pytest exit 4 is a USAGE error: this repo's own ini table is wrong. That is a defect in the tree, not an absent tool, so it is a 1 and never a 77.
     contract_skips = parse_contract_skips(out)
@@ -2247,21 +2255,25 @@ def run_impact(pytest_bin: str, root: pathlib.Path, selection, basis: Basis | No
     (
         root / ".ci" / "cache" / "quality-pytest" / pytest_slow_ratchet.phases_path(junit_path).name
     ).unlink(missing_ok=True)
-    returncode, out = run_pytest(
-        pytest_bin,
-        root,
-        [
-            "-n",
-            str(jobs()),
-            "--dist",
-            "loadgroup",
-            "--junitxml",
-            str(junit_path),
-            *phase_args(junit_path),
-            *relpaths,
-        ],
-        timeout_s=whole_corpus_timeout_s(),
-    )
+    red_names = pytest_red_names.red_names_path(junit_path)
+    (root / ".ci" / "cache" / "quality-pytest" / red_names.name).unlink(missing_ok=True)
+    with pytest_red_names.announce(red_names):
+        returncode, out = run_pytest(
+            pytest_bin,
+            root,
+            [
+                "-n",
+                str(jobs()),
+                "--dist",
+                "loadgroup",
+                "--junitxml",
+                str(junit_path),
+                *phase_args(junit_path),
+                *pytest_red_names.red_args(junit_path),
+                *relpaths,
+            ],
+            timeout_s=whole_corpus_timeout_s(),
+        )
     collected, passed = parse_counts(out)
     contract_skips = parse_contract_skips(out)
     if contract_skips:
