@@ -106,13 +106,15 @@ describe.each(Object.keys(hosts))('KV semantics on %s', (host) => {
   });
 
   it('reports the absolute expiry of a TTL key in list', async () => {
-    const { kv } = await subject();
+    // Read before the subject exists: the sqlite host's clock stands still from its creation, so a second that ticked over in between made the expiry one less than `before + 120`.
     const before = Math.floor(Date.now() / 1000);
+    const { kv } = await subject();
     await kv.put('t', 'v', { expirationTtl: 120 });
     const [entry] = (await kv.list({ prefix: 't' })).keys;
+    const after = Math.floor(Date.now() / 1000);
     expect(entry?.name).toBe('t');
     expect(entry?.expiration).toBeGreaterThanOrEqual(before + 120);
-    expect(entry?.expiration).toBeLessThanOrEqual(before + 125);
+    expect(entry?.expiration).toBeLessThanOrEqual(after + 125);
   });
 
   it('refuses a TTL below 60 seconds', async () => {
