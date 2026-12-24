@@ -23781,6 +23781,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/utils/ops-vm.ts',
       'packages/cli/src/utils/platform.ts',
       'packages/cli/src/utils/process-ancestry.ts',
+      'packages/cli/src/utils/prompt-refusal.ts',
       'packages/cli/src/utils/prompt.ts',
       'packages/cli/src/utils/region-prompt.ts',
       'packages/cli/src/utils/repo-executor.ts',
@@ -24073,6 +24074,7 @@ export const GATES: readonly GateSpec[] = [
       'workers/account',
       'workers/account/src',
       'workers/account/src/__tests__',
+      'workers/account/src/__tests__/helpers',
       'workers/mcp',
       'workers/mcp/src',
       'workers/mcp/src/__tests__',
@@ -24971,6 +24973,7 @@ export const GATES: readonly GateSpec[] = [
       'tsconfig.json',
     ],
     lists: [
+      '',
       'packages',
       'packages/www/src',
       'packages/www/src/components',
