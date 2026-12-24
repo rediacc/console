@@ -17,6 +17,7 @@ import subprocess
 
 ENV = {"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acct"}
 BOOKMARK = "00000085-0000024c-00004c6d-8e61117bf38d7adb71b934ebbf891683"
+ACCOUNT_FILE_REFUSALS = port.configs.account_file_refusals
 CONFIG = "enterprise.acme.toml"
 TOML = 'name = "account-acme"\n[[d1_databases]]\ndatabase_name = "acme-db"\n'
 HELD = migration_guard.Guarded(
@@ -52,6 +53,8 @@ def world(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(port, "needs_npm_install", lambda *_a: False)
     monkeypatch.setattr(port, "portal_sitekey_refusal", lambda *_a: None)
     monkeypatch.setattr(port, "check_services", lambda *_a: None)
+    # The cost binding has tests of its own; one below puts the real check back.
+    monkeypatch.setattr(port.configs, "account_file_refusals", lambda *_a, **_k: [])
     monkeypatch.setattr(port, "check_queues", lambda *_a, **_k: [])
     monkeypatch.setattr(port, "portal_smoke", lambda *_a: None)
     monkeypatch.setattr(port, "build_commit", lambda _dir: BUILD)
@@ -79,6 +82,33 @@ def _env(monkeypatch: pytest.MonkeyPatch, creds: bool) -> None:
             monkeypatch.setenv(key, value)
         else:
             monkeypatch.delenv(key, raising=False)
+
+
+@pytest.mark.parametrize("dry", [False, True])
+@pytest.mark.parametrize("named", ["", "cfedcba9876543210", "cd33be6e4c499a226"])
+def test_a_company_whose_cost_binding_names_another_company_is_not_deployed(
+    world, monkeypatch, capsys, tmp_path, named, dry
+) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    path = tmp_path / CONFIG
+    binding = (
+        '[[services]]\nbinding = "AI_COSTS"\nservice = "ai-costs-bench-eu"\nentrypoint = "AiCosts"\n'
+        'props = { companyId = "%s" }\n' % named
+    )
+    path.write_text(TOML + (binding if named else ""), encoding="utf-8")
+    monkeypatch.setattr(
+        port.configs,
+        "account_file_refusals",
+        lambda _path, *a, **k: ACCOUNT_FILE_REFUSALS(path, *a, **k),
+    )
+    own = named == "cd33be6e4c499a226"
+    status = port.main([*ARGV, *(["--dry-run"] if dry else [])])
+    assert (status == 0) is own
+    if not own or not dry:
+        assert bool(events) is own
+    assert ("nothing was deployed: " in capsys.readouterr().err) is not own
 
 
 def test_bench_company_warns_and_bookmarks_before_the_migrations(

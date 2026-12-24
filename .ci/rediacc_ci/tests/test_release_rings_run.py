@@ -682,6 +682,7 @@ def test_the_live_check_reads_the_file_the_proxy_deploy_would_refuse(
     company = dataclasses.replace(
         target(rings_run.CompanyRow("c00000001", "acme0001", "eu", 0, 3, True, None, (), False)),
         proxy_config=tmp_path / "enterprise.acme0001.toml",
+        account_config=None,
     )
     check = rings_run.live_world().file_refusals
     assert "cannot be read" in check(company)[0]
@@ -693,6 +694,16 @@ def test_the_live_check_reads_the_file_the_proxy_deploy_would_refuse(
     path.write_text(text)
     assert "vars.AI_COMPANY_ID is None" in check(company)[0]
     path.write_text(text + 'AI_COMPANY_ID = "c00000001"\n')
+    assert check(company) == []
+    # The account config is held to the same id.
+    account = tmp_path / "account.toml"
+    company = dataclasses.replace(company, account_config=account)
+    binding = (
+        '[[services]]\nbinding = "AI_COSTS"\nservice = "ai-costs-eu"\nentrypoint = "AiCosts"\n'
+    )
+    account.write_text(binding + 'props = { companyId = "c00000002" }\n')
+    assert check(company) == ["AI_COSTS props.companyId is 'c00000002', not 'c00000001'"]
+    account.write_text(binding + 'props = { companyId = "c00000001" }\n')
     assert check(company) == []
 
 

@@ -11,7 +11,7 @@ MACHINE SAMPLING. Before deciding, each company's own database (`account-<name>`
 
 ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when one step fails (.ci/rediacc_ci/release/local.py `Run.execute`), so each company gets its own `Run` over its own `Step` rows, built from the company's validated `CompanyTarget`: `account-portal` (the shared row's keyed portal build, so `deploy_account` never meets a keyless dist), `record-before`, `preview-stage`, `account-deploy`, `account-smoke`, `executor-stage` (the version's executor artifacts fetched into `workers/proxy/stage/`), `proxy-deploy`, `proxy-smoke`, `executor-enable`, then `rollback` on a failure and `record-after` always, both armed by `record-before`. The company rows drop `account-secrets`: a company's secrets are pushed by its own required list (box D2), never the shared pusher. `record-after` writes the record to the region's control database (`--sink control`), never the releases bucket, which sits behind a public origin. The first attempt of a version is rollout key `v<V>`; a later attempt of the same company is `v<V>+a<n>`, because a rollout key is written once.
 
-THE CONFIG FILES COME FIRST. Before the first company is touched, the generated configs of every company (with `--company`, of the named ones and of those re-smoked) are held to what their proxy deploy would refuse. Each old or missing one is named with the reason and its `reapply` command, nothing is deployed, no stop is latched, and the run exits 1; a dry run names them too and prints its plan.
+THE CONFIG FILES COME FIRST. Before the first company is touched, the generated configs of every company (with `--company`, of the named ones and of those re-smoked) are held to what their proxy and account deploys would refuse. Each old or missing one is named with the reason and its `reapply` command, nothing is deployed, no stop is latched, and the run exits 1; a dry run names them too and prints its plan.
 
 A FAILURE LATCHES A STOP. A company whose run exits non-zero gets a `failed` rollout row from the runner too (key `v<V>+f<n>`), whatever `record-after` managed, and the run stops naming it. Nothing deploys again until `--resume V --company <id>` names that version and company. A re-smoke that fails latches the same way on the company that failed it.
 
@@ -135,7 +135,7 @@ class World:
     root: pathlib.Path
     out: pathlib.Path
     target: Callable[[CompanyRow], console_executor.CompanyTarget]
-    # Why the proxy deploy would refuse the company's config file; the tests that deploy nothing real have no files.
+    # Why a deploy would refuse one of the company's config files; the tests that deploy nothing real have no files.
     file_refusals: Callable[[console_executor.CompanyTarget], list[str]] = lambda _target: []
 
 
@@ -957,6 +957,19 @@ def live_target(row: CompanyRow) -> console_executor.CompanyTarget:
     )
 
 
+def live_file_refusals(root: pathlib.Path, company: console_executor.CompanyTarget) -> list[str]:
+    """Why the deploy of the company's proxy or account Worker would refuse its config file."""
+    out = deploy_proxy.company_file_refusals(root, company)
+    if company.account_config is not None:
+        out += configs.account_file_refusals(
+            company.account_config,
+            company.region,
+            bench=company.bench,
+            company_id=company.company_id,
+        )
+    return out
+
+
 def live_world() -> World:
     root = paths.repo_root()
     return World(
@@ -967,7 +980,7 @@ def live_world() -> World:
         root=root,
         out=root / OUT_REL / uuid.uuid4().hex[:12],
         target=live_target,
-        file_refusals=lambda company: deploy_proxy.company_file_refusals(root, company),
+        file_refusals=lambda company: live_file_refusals(root, company),
     )
 
 

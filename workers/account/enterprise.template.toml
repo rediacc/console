@@ -94,6 +94,14 @@ service = "@@SIGNER@@"
 entrypoint = "LicenseSigner"
 props = { tier = "enterprise", companyId = "@@COMPANY_ID@@", region = "@@REGION@@", hosts = @@SIGNER_HOSTS@@ }
 
+# What the company's own AI calls cost, for its nightly check (workers/proxy/src/ai-costs.ts). The props name the company, by the
+# id its proxy sends as AI_COMPANY_ID; both come from the one id the generator is given, and a deploy where either differs is refused.
+[[services]]
+binding = "AI_COSTS"
+service = "@@AI_COSTS@@"
+entrypoint = "AiCosts"
+props = { companyId = "@@COMPANY_ID@@" }
+
 [[queues.producers]]
 binding = "BACKUP_REPLICATE_QUEUE"
 queue = "backup-replicate-@@COMPANY@@"

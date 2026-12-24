@@ -70,6 +70,7 @@ from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor, deploy_proxy, deploy_record, migration_guard
 from rediacc_ci.dev import git_bounded
+from rediacc_ci.enterprise import configs
 from rediacc_ci.ops import (
     backup_d1,
     export_seal,
@@ -766,6 +767,19 @@ def main(argv: list[str]) -> int:
 
     if "ARG_STUB" in args:
         return stub_main(worker_dir, config, dry_run="ARG_DRY_RUN" in args, shown=shown)
+
+    # The stub carries no binding, so it needs none; every other deploy of a company, a dry run too, binds what its config says.
+    if company is not None and company.account_config is not None:
+        reasons = configs.account_file_refusals(
+            company.account_config,
+            company.region,
+            bench=company.bench,
+            company_id=company.company_id,
+        )
+        if reasons:
+            for reason in reasons:
+                log.error("company %s: nothing was deployed: %s" % (company.company_id, reason))
+            return 1
 
     if "ARG_DRY_RUN" in args:
         # Stops before npm install, the services audit, migrations and the deploy: nothing is written to Cloudflare. With credentials set, the queue check below lists the account's queues over the API (read-only).

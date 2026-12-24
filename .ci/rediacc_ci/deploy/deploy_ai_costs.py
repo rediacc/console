@@ -26,6 +26,7 @@ import tomllib
 
 from rediacc_ci import log, paths
 from rediacc_ci.deploy import deploy_proxy, proxy_configs
+from rediacc_ci.enterprise import configs
 from rediacc_ci.housekeeping import cf_inventory
 
 SELF = "rediacc_ci.deploy.deploy_ai_costs"
@@ -55,7 +56,7 @@ class RefusedError(Exception):
 
 def worker_name(region: str, *, bench: bool) -> str:
     """The Worker a company of `region` asks."""
-    return "ai-costs-%s%s" % ("bench-" if bench else "", region)
+    return configs.costs_worker_name(region, bench=bench)
 
 
 def targets(regions: list[dict]) -> dict[str, tuple[str, bool]]:

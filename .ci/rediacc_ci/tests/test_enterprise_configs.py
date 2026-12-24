@@ -11,7 +11,7 @@ import tomllib
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.deploy import deploy_signer
+from rediacc_ci.deploy import deploy_ai_costs, deploy_signer
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import configs
 from rediacc_ci.well_known import PRODUCT_DOMAIN
@@ -78,6 +78,7 @@ def test_company_account_has_no_refusal_and_names_its_own_things():
         "EXECUTOR",
         "AGENT_GRANT_REVOKER",
         "LICENSE_SIGNER",
+        "AI_COSTS",
     ]
     assert cfg["vars"]["WEBAUTHN_RP_ID"] == "acme.%s" % PRODUCT_DOMAIN
     assert "@@" not in out.account
@@ -253,6 +254,76 @@ def test_company_account_binds_its_regions_signer_with_its_props(bench, region, 
             },
         }
     ]
+
+
+def _costs(text):
+    return [s for s in tomllib.loads(text)["services"] if s["binding"] == "AI_COSTS"]
+
+
+@pytest.mark.parametrize(
+    ("bench", "region", "service"),
+    [
+        (False, "eu", "ai-costs-eu"),
+        (False, "asia", "ai-costs-asia"),
+        (True, "eu", "ai-costs-bench-eu"),
+    ],
+)
+def test_a_company_is_named_to_the_cost_worker_by_the_id_its_proxy_sends(bench, region, service):
+    for company_id in (COMPANY_ID, "cfedcba9876543210"):
+        out = _gen(region=region, bench=bench, company_id=company_id)
+        assert _costs(out.account) == [
+            {
+                "binding": "AI_COSTS",
+                "service": service,
+                "entrypoint": "AiCosts",
+                "props": {"companyId": company_id},
+            }
+        ]
+        assert tomllib.loads(out.proxy)["vars"]["AI_COMPANY_ID"] == company_id
+    # The Worker the deploy tool makes.
+    assert deploy_ai_costs.worker_name(region, bench=bench) == service
+
+
+COSTS_PROPS = 'props = { companyId = "%s" }' % COMPANY_ID
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "needle"),
+    [
+        (COSTS_PROPS, 'props = { companyId = "cfedcba9876543210" }', "props.companyId is"),
+        (COSTS_PROPS, 'props = { companyId = "shared" }', "not a company id"),
+        (COSTS_PROPS, "props = {}", "not companyId alone"),
+        (COSTS_PROPS, COSTS_PROPS.replace(" }", ', other = "x" }'), "not companyId alone"),
+        (COSTS_PROPS + "\n", "", "not companyId alone"),
+        ('service = "ai-costs-eu"', 'service = "ai-costs-us"', "AI_COSTS service is"),
+        ('entrypoint = "AiCosts"', 'entrypoint = "Other"', "AI_COSTS entrypoint is"),
+        ('binding = "AI_COSTS"', 'binding = "OTHER"', "0 AI_COSTS service binding(s)"),
+    ],
+)
+def test_a_cost_binding_that_is_not_the_companys_is_refused(tmp_path, old, new, needle):
+    good = _gen().account
+    assert old in good
+    path = tmp_path / "enterprise.acme.toml"
+
+    def said(text):
+        path.write_text(text, encoding="utf-8")
+        whole = configs.account_refusals(
+            "acme", "eu", text, company_id=COMPANY_ID, bench=False, root=ROOT
+        )
+        # What the deploy and the ring release ask of the file on disk.
+        alone = configs.account_file_refusals(path, "eu", bench=False, company_id=COMPANY_ID)
+        assert set(alone) <= set(whole)
+        return alone
+
+    assert said(good) == []
+    assert any(needle in reason for reason in said(good.replace(old, new))), needle
+
+
+def test_an_account_config_that_cannot_be_read_is_not_passed(tmp_path):
+    path = tmp_path / "enterprise.acme.toml"
+    assert configs.account_file_refusals(path, "eu", bench=False, company_id=COMPANY_ID)
+    path.write_text("broken = ", encoding="utf-8")
+    assert configs.account_file_refusals(path, "eu", bench=False, company_id=COMPANY_ID)
 
 
 def test_generated_props_are_the_props_the_lab_expects():

@@ -39,6 +39,12 @@ main = "src/index.ts"
 binding = "DB"
 database_name = "account-%s"
 database_id = "00000000-0000-0000-0000-000000000000"
+
+[[services]]
+binding = "AI_COSTS"
+service = "ai-costs-eu"
+entrypoint = "AiCosts"
+props = { companyId = "c0a1b2c3d4e5f607" }
 """
 PROXY_TOML = """name = "proxy-%s"
 main = "src/index.ts"
@@ -827,7 +833,7 @@ def lroot(tmp_path: pathlib.Path) -> pathlib.Path:
     """A scratch repo root whose company carries a distinctive label."""
     shutil.copy(paths.repo_root() / "regions.json", tmp_path / "regions.json")
     for kind, text in (
-        ("account", ACCOUNT_TOML % (LABEL, LABEL)),
+        ("account", (ACCOUNT_TOML % (LABEL, LABEL)).replace(COMPANY_ID, LABEL_ID)),
         ("proxy", (PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)).replace(COMPANY_ID, LABEL_ID)),
     ):
         folder = tmp_path / "workers" / kind

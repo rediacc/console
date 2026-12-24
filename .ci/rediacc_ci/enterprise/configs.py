@@ -197,6 +197,55 @@ def signer_binding_refusals(
     return out
 
 
+def costs_worker_name(region: str, *, bench: bool) -> str:
+    """The Worker that answers the companies of `region` with the cost of their own AI calls (`rediacc_ci.deploy.deploy_ai_costs`)."""
+    return ("ai-costs-bench-%s" if bench else "ai-costs-%s") % region
+
+
+def costs_binding_refusals(
+    config: dict, region: str, *, bench: bool, company_id: str | None
+) -> list[str]:
+    """Why the config's `AI_COSTS` binding is not the company's: exactly one, to its region's Worker, naming the company and nothing else. The id must be the one the proxy sends as `AI_COMPANY_ID`: with another, the company would be shown, and refunded for, the calls of somebody else."""
+    found = [
+        s
+        for s in config.get("services") or []
+        if isinstance(s, dict) and s.get("binding") == "AI_COSTS"
+    ]
+    if len(found) != 1:
+        return ["%d AI_COSTS service binding(s), not 1; generate the config again" % len(found)]
+    want = {
+        "binding": "AI_COSTS",
+        "service": costs_worker_name(region, bench=bench),
+        "entrypoint": "AiCosts",
+    }
+    entry = found[0]
+    out = [
+        "AI_COSTS %s is %r, not %r" % (key, entry.get(key), value)
+        for key, value in want.items()
+        if entry.get(key) != value
+    ]
+    props = entry.get("props")
+    named = props.get("companyId") if isinstance(props, dict) else None
+    if not isinstance(props, dict) or set(props) != {"companyId"}:
+        out.append("AI_COSTS props are %r, not companyId alone" % (props,))
+    elif not isinstance(named, str) or not COMPANY_ID_RE.fullmatch(named):
+        out.append("AI_COSTS props.companyId is %r, not a company id" % (named,))
+    elif company_id is not None and named != company_id:
+        out.append("AI_COSTS props.companyId is %r, not %r" % (named, company_id))
+    return out
+
+
+def account_file_refusals(
+    path: pathlib.Path, region: str, *, bench: bool, company_id: str
+) -> list[str]:
+    """Why the account config file of a company may not be deployed for its AI cost binding; empty when it may."""
+    try:
+        config = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        return ["the account config cannot be read: %s" % type(exc).__name__]
+    return costs_binding_refusals(config, region, bench=bench, company_id=company_id)
+
+
 def account_refusals(
     company: str,
     region: str,
@@ -214,8 +263,10 @@ def account_refusals(
     out = [
         r
         for r in pc.account_refusals(text, "proxy-%s" % company, company, all_regions, own)
-        # The shared rule knows `signer-<key>` for a shared target only; the company's binding is checked below.
-        if not r.startswith("[[services]] LICENSE_SIGNER service")
+        # The shared rule knows `signer-<key>` for a shared target only, and a bench company's cost Worker names bench; both bindings are checked below, exactly.
+        if not r.startswith(
+            ("[[services]] LICENSE_SIGNER service", "[[services]] AI_COSTS service")
+        )
     ]
     try:
         config = tomllib.loads(text)
@@ -237,6 +288,7 @@ def account_refusals(
             hosts=company_hosts(company) if company_id is not None else None,
         )
     )
+    out.extend(costs_binding_refusals(config, region, bench=bench, company_id=company_id))
     foreign = (all_regions | pc.CHANNEL_TOKENS) - own
 
     def want(label: str, got: object, expected: object) -> None:
@@ -314,7 +366,11 @@ def account_refusals(
         ["backup-replicate-%s" % company, "forensics-compact-%s" % company],
     )
     bindings = sorted(str(s.get("binding")) for s in config.get("services") or [])
-    want("service bindings", bindings, ["AGENT_GRANT_REVOKER", "EXECUTOR", "LICENSE_SIGNER"])
+    want(
+        "service bindings",
+        bindings,
+        ["AGENT_GRANT_REVOKER", "AI_COSTS", "EXECUTOR", "LICENSE_SIGNER"],
+    )
     out.extend(
         "the text names %s; a company account Worker never holds it" % marker
         for marker in SIGNING_NAMES
@@ -365,6 +421,7 @@ def generate(
         "COMPANY": company,
         "COMPANY_ID": company_id,
         "SIGNER": signer_name(region, bench=bench),
+        "AI_COSTS": costs_worker_name(region, bench=bench),
         "SIGNER_HOSTS": signer_hosts_toml(company_hosts(company)),
         "ROUTE_ENTRY": '{ pattern = "%s.%s/*", zone_name = "%s" }'
         % (company, PRODUCT_DOMAIN, PRODUCT_DOMAIN),

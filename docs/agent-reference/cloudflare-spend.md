@@ -60,6 +60,14 @@ The gateway log holds the calls of every company of a region, and the token that
 - An answer is one page of one finished UTC day, at most ten days old. It holds the reservation, the organization, the cost and whether the call failed. It holds no user, conversation or text.
 - The Worker has no public address.
 
+The company's account Worker reaches it through the binding `AI_COSTS`, which `rediacc_ci.enterprise.configs` writes from the same company id as the proxy's `AI_COMPANY_ID`. A deploy is refused when either names another company, or when the binding is missing.
+
+Each night the company's server reads the day before, compares each call with the credits it charged and refunds an overcharge. A day whose log could not be read, or not to its end, counts as not checked and is taken again for seven nights if calls were charged on it. A server without the binding says that it cannot check.
+
+After the run it reports the last day really checked to ops-health, as `cron-ent-ai-costs-<key>`. The time of the report is the end of that day. So it turns red 52 hours later, after two missed nights, whether the check fails or the company stops reporting. The mail comes with that morning's digest. Bench companies report nothing.
+
+Order for a region: deploy ops-health first (it must know the new source), then `ai-costs`, then the companies.
+
 Deploy it before the first company config that binds it, because wrangler refuses a binding to a Worker that does not exist: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-ai-costs -- env PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_ai_costs --target <region>|bench-<region>`.
 
 To raise one, run `npm run settings -- set cf.<id> <value> --reason '<why>'` (ids from `npm run settings -- list`, for example `cf.workers_requests_month`), then run the command above without `--dry-run`. The API accepts only the product names it lists (`products_accepted_by_the_api` in the JSON). A name it refuses answers `17106 Invalid product selection.`, prints `UNAVAILABLE <product>` and fails the run.
