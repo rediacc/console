@@ -556,15 +556,7 @@ class _LiveU2:
                 self.crdc("repo", "delete", self.ref(tag), "-y")
             valid = [g for g in self.guids.values() if lib.is_repo_guid(g)]
             if valid:
-                purge = self.ctx.rdc(
-                    "term",
-                    "connect",
-                    self.ctx.machine,
-                    "-c",
-                    lib.purge_license_state_script(valid),
-                    refuse=False,
-                    extra_env=self.cfg_env(),
-                )
+                purge = self.ctx.purge_on_worker(valid, extra_env=self.cfg_env())
                 if purge.rc != 0:
                     left.append(
                         "U2 licence state (%s) not purged (rc=%d)" % (", ".join(valid), purge.rc)

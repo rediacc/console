@@ -471,6 +471,9 @@ class World(vm_check.Host):
                 return vm_check.Result(0, HASH + "\n")
             if argv[-1] == vm_check.PROBE_OS_RELEASE:
                 return vm_check.Result(0, self.os_release + "\n")
+            if "repository license-status --all-datastores" in argv[-1]:
+                self.purges.append(argv[-1])
+                return vm_check.Result(self.purge_rc, self.purge_out)
             if argv[-1] == vm_check.PROBE_ROOT_DISK:
                 size = self.disks.get(argv[-2].rsplit("@", 1)[-1], 100 * vm_check.GIB)
                 if size is None:
@@ -680,9 +683,10 @@ class World(vm_check.Host):
             return ok
         if head == ("term", "connect"):
             if ":" not in args[2]:
-                # A machine-level shell: only the licence purge goes there.
-                self.purges.append(args[4])
-                return vm_check.Result(self.purge_rc, self.purge_out)
+                # What the CLI answers an agent session without REDIACC_ALLOW_GRAND_REPO: the purge of an ops VM goes over ssh (purge_on_worker).
+                return vm_check.Result(
+                    2, "", 'Direct "renet repository" is not allowed in agent mode.\n'
+                )
             return self._shell(args[2], args[4], env)
         if args[:3] == ["repo", "sync", "upload"] and "--remote-file" in args:
             local = pathlib.Path(args[args.index("--local") + 1])

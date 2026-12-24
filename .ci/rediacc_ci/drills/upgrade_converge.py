@@ -715,15 +715,7 @@ class _LiveU1:
         valid = [g for g in guids if lib.is_repo_guid(g)]
         if not valid:
             return ""
-        res = self.ctx.rdc(
-            "term",
-            "connect",
-            self.ctx.machine,
-            "-c",
-            lib.purge_license_state_script(valid),
-            refuse=False,
-            extra_env=self.cfg_env(),
-        )
+        res = self.ctx.purge_on_worker(valid, extra_env=self.cfg_env())
         return (
             ""
             if res.rc == 0

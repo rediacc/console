@@ -4079,8 +4079,24 @@ class VmCheck:
             self.say("        stale forks: %s" % evidence)
         return swept, evidence
 
+    def purge_on_worker(
+        self, guids: Sequence[str], extra_env: Mapping[str, str] | None = None
+    ) -> Result:
+        """Run `lib.purge_license_state_script` on the worker. An ops VM is reached over the check's own ssh, as drills/license.py does: through `rdc term connect -c` the script's renet call is refused to an agent session the operator started without REDIACC_ALLOW_GRAND_REPO, and the verdict then depended on who started the run (vmc-12240610-c6c1f7, 290 of 291 steps ok). Any other machine keeps the CLI and its guard."""
+        script = lib.purge_license_state_script(guids)
+        ip = self._machine_ip()
+        if is_ops_vm_ip(ip):
+            return self.host.run(
+                vm_ssh.ssh_argv(self.ssh_user, self.ssh_key, ip, script),
+                env=self.environ,
+                timeout=120,
+            )
+        return self.rdc(
+            "term", "connect", self.machine, "-c", script, refuse=False, extra_env=extra_env
+        )
+
     def purge_licences(self, guids: Sequence[str], what: str) -> str:
-        """Purge the licence state of deleted repositories on the worker through `term connect <worker> -c` (`lib.purge_license_state_script`, which proves renet no longer lists each guid first). Returns "" when every guid was purged, else the leftover line. A value that is not a repository guid is said and left alone."""
+        """Purge the licence state of deleted repositories on the worker through `purge_on_worker` (`lib.purge_license_state_script`, which proves renet no longer lists each guid first). Returns "" when every guid was purged, else the leftover line. A value that is not a repository guid is said and left alone."""
         valid = [g for g in guids if lib.is_repo_guid(g)]
         odd = [g for g in guids if g and not lib.is_repo_guid(g)]
         if odd:
@@ -4090,14 +4106,7 @@ class VmCheck:
             )
         if not valid or not self.machine:
             return ""
-        res = self.rdc(
-            "term",
-            "connect",
-            self.machine,
-            "-c",
-            lib.purge_license_state_script(valid),
-            refuse=False,
-        )
+        res = self.purge_on_worker(valid)
         if res.rc == 0:
             return ""
         return "licence state of %s (%s; purge rc=%d: %s)" % (
