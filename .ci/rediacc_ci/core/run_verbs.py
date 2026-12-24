@@ -258,6 +258,7 @@ ENTERPRISE COMMANDS (one company's own Workers, database and buckets):
   enterprise update <company>   Change limits, the IP allowlist or the ring override
   enterprise suspend <company>  Suspend a company (--resume clears it)
   enterprise report <company id>|--all  Tell the off-box alerter the state of a company again
+  enterprise credits <company>  Grant, refund or list its Rediacc AI credits
   enterprise export <company>   Export its database, buckets and durable secrets
   enterprise remove <company>   Undeploy after an export (--delete-data --confirm <company>)
   enterprise release  Release the company Workers ring by ring

@@ -9,6 +9,10 @@
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
     ./run.sh enterprise suspend <company> [--resume] [--bench]
     ./run.sh enterprise report (<company id>... | --all)
+    ./run.sh enterprise credits <company> --credits <n> (--invoice <number> --line <n> | --reason <text>) --by <who>
+        [--expires-in-months <n>] --bao-path enterprise/<company> [--bench]
+    ./run.sh enterprise credits <company> (--list | --repeat <key> | --refund <key> --reason <text> --by <who>)
+        [--bao-path enterprise/<company>] [--bench]
     ./run.sh enterprise export <company> [--accept-missing-bucket <bucket>]... [--export-root <dir>] [--bao-path enterprise/<company>] [--bench]
     ./run.sh enterprise remove <company> [--delete-data --confirm <company>] [--export-root <dir>]
         [--lookup-domain <d>]... [--bao-path enterprise/<company>] [--bench]
@@ -19,7 +23,7 @@
     ./run.sh enterprise control ensure [--bench] [--region <r>]
     ./run.sh enterprise dns ensure [--check]
 
-`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `add`, `suspend` and `remove` tell ops-health every change of a company's state (`company_report`) and need OPS_HEALTH_INGEST_TOKEN for it (`--profile ops-health`); when that fails the command exits 1 and names `report <company id>`, which tells the state the registry holds again. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
+`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `add`, `suspend` and `remove` tell ops-health every change of a company's state (`company_report`) and need OPS_HEALTH_INGEST_TOKEN for it (`--profile ops-health`); when that fails the command exits 1 and names `report <company id>`, which tells the state the registry holds again. `credits` grants, refunds and lists a company's Rediacc AI credits (`ai_credits`). `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
 
 EXIT CODES. 0 done; 1 a refusal or a failed step; 2 usage, or a verb not built yet.
 """
@@ -39,6 +43,7 @@ from rediacc_ci import paths
 from rediacc_ci.core import wrangler as wrangler_mod
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import (
+    ai_credits,
     configs,
     control_db,
     dns,
@@ -613,6 +618,67 @@ def bucket_key_main(
     return 0
 
 
+def _credits_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="./run.sh enterprise credits", description="grant or refund Rediacc AI credits"
+    )
+    ap.add_argument("company")
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--credits", type=int, help="how many to grant; 1,000 are 1 USD")
+    what.add_argument("--repeat", metavar="KEY", help="finish a grant that was never answered")
+    what.add_argument("--refund", metavar="KEY", help="take back the unused part of a grant")
+    what.add_argument("--list", action="store_true", help="what the registry holds of the company")
+    ap.add_argument("--invoice", default="", help="the invoice the credits are bought with")
+    ap.add_argument("--line", type=int, default=None, help="its line, from 1")
+    ap.add_argument(
+        "--reason",
+        default="",
+        help="why, for a grant without an invoice (the customer reads it) or a refund",
+    )
+    ap.add_argument("--by", default="", help="who grants or refunds; stays in our registry")
+    ap.add_argument("--expires-in-months", type=int, default=ai_credits.MONTHS)
+    ap.add_argument("--bao-path", default="")
+    ap.add_argument("--bench", action="store_true")
+    return ap
+
+
+def _asked_grant(args: argparse.Namespace) -> ai_credits.Grant:
+    """The grant the arguments name: an invoice line, or a reason, never both and never neither."""
+    if bool(args.invoice) == bool(args.reason.strip()) or bool(args.invoice) != (
+        args.line is not None
+    ):
+        raise ai_credits.CreditsError("a grant takes --invoice with --line, or --reason alone")
+    if args.invoice:
+        return ai_credits.invoice_grant(
+            args.credits, args.invoice, args.line, args.expires_in_months
+        )
+    return ai_credits.hand_grant(args.credits, args.reason, args.expires_in_months)
+
+
+def credits_main(
+    argv: Sequence[str],
+    *,
+    context: Callable[..., Any] | None = None,
+    post: Callable[..., Any] = onboarding.account_post,
+) -> int:
+    try:
+        args = _credits_parser().parse_args(list(argv))
+    except SystemExit as exc:
+        return 0 if exc.code == 0 else EXIT_USAGE
+    asked = _asked_grant(args) if args.credits is not None else None
+    ctx = (context or lifecycle_context)(lifecycle, bench=args.bench, bao_path=args.bao_path)
+    company = lifecycle.load_company(ctx, args.company)
+    if args.list:
+        print("\n".join(ai_credits.listing(ctx, company)))
+    elif asked is not None:
+        print(ai_credits.grant(ctx, company, asked, args.by, post=post))
+    elif args.repeat:
+        print(ai_credits.repeat(ctx, company, args.repeat, post=post))
+    else:
+        print(ai_credits.refund(ctx, company, args.refund, args.reason, args.by, post=post))
+    return 0
+
+
 def configs_key_main(argv: Sequence[str], **kw: Any) -> int:
     return bucket_key_main(secrets.CONFIGS_ENTRY, argv, **kw)
 
@@ -631,6 +697,7 @@ EXPECTED_ERRORS: tuple[type[Exception], ...] = (
     dns.DnsClaimError,
     names.CompanyNameError,
     proof.LabError,
+    ai_credits.CreditsError,
 )
 
 # --- dispatch --------------------------------------------------------------------
@@ -666,6 +733,8 @@ def _dispatch(argv: Sequence[str], *, add: Add | None, context: Callable[..., An
         return configs_key_main(rest, context=context)
     if verb == "audit-key":
         return audit_key_main(rest, context=context)
+    if verb == "credits":
+        return credits_main(rest, context=context)
     if verb == "release":
         rings = _module(RINGS_RUN)
         if rings is None:

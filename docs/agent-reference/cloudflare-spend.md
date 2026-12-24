@@ -52,6 +52,17 @@ Apply with `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile ai-
 
 When a limit is spent, the chat says that a safety limit on our side was reached and that the credits are not used up (`ai-limit-reached`). A rate limit has its own answer (`ai-busy`).
 
+### Credits of a company
+
+`./run.sh enterprise credits <company>` grants, refunds and lists the AI credits of an Enterprise company. No root user on the company's server is needed.
+
+- Bought: `--credits 100000 --invoice RDC-EU-2026-0012 --line 1 --by <who>`. A line is granted once, in the whole registry. 1,000 credits cost 1 USD.
+- Without an invoice: `--credits 5000 --reason "Welcome" --by <who>`. The customer reads the reason on the credit page.
+- The unused part back: `--refund <key> --reason <text> --by <who>`. The key is in the output of the grant and of `--list`.
+- When the server did not answer, the command names `--repeat <key>`, which finishes the same grant and never doubles it.
+
+Who, how much, what for and when is recorded in the company registry. Before a grant the tool adds up the credits of all customers and refuses to pass 90 percent of the provider top-ups recorded on the shared servers (`/account/admin/ai-credits`). It does not check that the invoice is paid.
+
 ### The nightly check of a company
 
 The gateway log holds the calls of every company of a region, and the token that reads it cannot be narrowed to one. So no company Worker holds that token. The Worker `ai-costs-<region>` (benches: `ai-costs-bench-<region>`, `workers/proxy/src/ai-costs.ts`) reads the log and answers a company with its own calls only:
