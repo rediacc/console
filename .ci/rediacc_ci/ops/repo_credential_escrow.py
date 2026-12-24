@@ -225,7 +225,9 @@ def _user_manager(process: pathlib.Path, parent: int) -> bool:
 def _transient_unit(process: pathlib.Path, transient: pathlib.Path) -> bool:
     """Whether PROCESS runs in a service `systemd-run` made, or in a unit that cannot be told. Such a command does not carry the environment of the session that started it.
 
-    systemd keeps the file of every such unit in TRANSIENT, whatever name the caller chose. A scope is left out: its command stays a child of the session that made it, so the walk has met that session already, and every window of a desktop is a scope of its own.
+    systemd keeps the file of every such unit in TRANSIENT, whatever name the caller chose. A scope is left out: its command stays a child of the session that made it, so the walk has met that session already, and a window of a desktop is mostly a scope of its own.
+
+    WHAT THIS CANNOT DO. A process of the same user can pose as a person if it sets out to: it can delete that file, or type into an open window. The check keeps an agent session from running the tool as it runs any other command. What holds beyond it is that no verb prints a key and that the vault asks a person for the password.
     """
     try:
         path = (process / "cgroup").read_text(encoding="utf-8", errors="replace").strip()
@@ -234,6 +236,11 @@ def _transient_unit(process: pathlib.Path, transient: pathlib.Path) -> bool:
         return True
     unit = path.rsplit("/", 1)[-1]
     return not unit or (unit.endswith(".service") and unit in made)
+
+
+def _units_folder() -> pathlib.Path:
+    """Where the user's systemd keeps the units made at run time."""
+    return pathlib.Path("/run/user/%d/systemd/transient" % os.getuid())
 
 
 def is_agent(
@@ -249,7 +256,7 @@ def is_agent(
     if _marked(env):
         return True
     current = os.getpid() if pid is None else pid
-    units = transient or pathlib.Path("/run/user/%d/systemd/transient" % os.getuid())
+    units = transient or _units_folder()
     below: pathlib.Path | None = None
     for _ in range(MAX_WALK_DEPTH):
         if current <= 1:

@@ -374,6 +374,16 @@ def test_what_only_looks_like_a_terminal_window_is_refused(tmp_path, monkeypatch
     assert escrow.is_agent({}, *_desktop(tmp_path, monkeypatch, **odd))
 
 
+def test_the_folder_of_units_is_the_user_s_own_unless_one_is_given(tmp_path, monkeypatch):
+    root, pid, units = _desktop(tmp_path, monkeypatch, "innocent-name.service")
+    monkeypatch.setattr(escrow.os, "getuid", lambda: 4321)
+    assert str(escrow._units_folder()) == "/run/user/4321/systemd/transient"
+    monkeypatch.setattr(escrow, "_units_folder", lambda: units)
+    assert escrow.is_agent({}, root, pid)
+    (tmp_path / "40" / "cgroup").write_text("0::/user.slice/app.slice/tmux.service\n")
+    assert not escrow.is_agent({}, root, pid)
+
+
 def test_a_folder_of_units_that_cannot_be_read_is_refused(tmp_path, monkeypatch):
     root, pid, _units = _desktop(tmp_path, monkeypatch, "tmux.service")
     assert escrow.is_agent({}, root, pid, tmp_path / "missing")
