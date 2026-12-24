@@ -21,7 +21,7 @@ export const DELETE_BEFORE_RESTORE = 'DELETE_BEFORE_RESTORE';
 
 /** Said when the live repository stands in the way: only the user knows whether it is to be replaced. */
 const ASK_TO_REPLACE =
-  ' The chat cannot replace the live one, and deleting it does not free its name. If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
+  ' The chat cannot replace the live one, and deleting it does not free its name, so never advise to delete it. If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
 
 /** A snapshot id as `backup manifests` prints it. */
 const SNAPSHOT_ID = /\d{8}T\d{6}Z-[0-9a-f]{16}/;
@@ -87,23 +87,34 @@ function artifactOf(
   return { family: ref.name, name, snapshot, place, placeGiven: ref.place !== undefined };
 }
 
+/** Puts where the backup is from, and which one, in the fields they belong in. */
+function correctSource(
+  { name, snapshot, place, placeGiven }: Artifact,
+  input: Record<string, unknown>,
+  why: string[]
+): void {
+  if (snapshot) {
+    why.push('a snapshot id goes in `at`, not in `artifact-ref`');
+    input.at = text(input.at) ?? snapshot;
+  }
+  if (!placeGiven) why.push('`artifact-ref` names where the backup is from, as repo@machine');
+  if (why.length > 0) input['artifact-ref'] = `${name}@${place}`;
+}
+
 /** The input the restore needs, and why each changed field changes; null when it cannot be worked out. */
-function correctedOf(call: GuardCall): { input: Record<string, unknown>; why: string[] } | null {
+function correctedOf(
+  call: GuardCall
+): { input: Record<string, unknown>; why: string[]; overLive: boolean } | null {
   const { params, positionals } = call.command;
   const { exists, homeOf } = namesOf(call.config);
   const artifact = artifactOf(call, homeOf);
   if (!artifact) return null;
-  const { family, name, snapshot, place, placeGiven } = artifact;
+  const { family, name, place } = artifact;
   const why: string[] = [];
   const input: Record<string, unknown> = { ...positionals, ...params };
-  if (snapshot) {
-    why.push('a snapshot id goes in `at`, not in `artifact-ref`');
-    input.at = text(params.at) ?? snapshot;
-  }
-  if (!placeGiven) why.push('`artifact-ref` names where the backup is from, as repo@machine');
-  if (why.length > 0) input['artifact-ref'] = `${name}@${place}`;
+  correctSource(artifact, input, why);
   // A path restore writes files beside the live repo: it makes no repo and needs no new name.
-  if (text(params.path)) return { input, why };
+  if (text(params.path)) return { input, why, overLive: false };
   if (!text(params.machine) && !text(params.datastore)) {
     why.push('`machine` (or `datastore`) says where to restore to');
     input.machine = place;
@@ -113,7 +124,8 @@ function correctedOf(call: GuardCall): { input: Record<string, unknown>; why: st
     why.push(`"${target}" exists, so \`as\` gives the restored copy a new name`);
     input.as = freeName(family, exists);
   }
-  return { input, why };
+  // The live name, given or left out: the restore was meant to go over the live one.
+  return { input, why, overLive: target === name && exists(target) };
 }
 
 /** The refusal of a restore whose input cannot run, or null for any other call and a restore that can. */
@@ -121,9 +133,7 @@ export function restoreInputStop(call: GuardCall): GuardStop | null {
   if (call.entry.pathKey !== 'backup restore') return null;
   const corrected = correctedOf(call);
   if (!corrected || corrected.why.length === 0) return null;
-  // A new name in the way of none given: the live one stands there.
-  const inTheWay = corrected.input.as !== undefined && text(call.command.params.as) === undefined;
-  const ask = inTheWay ? ASK_TO_REPLACE : '';
+  const ask = corrected.overLive ? ASK_TO_REPLACE : '';
   return {
     verdict: 'refused',
     code: RESTORE_INPUT,

@@ -70,6 +70,11 @@ describe('a restore the command would refuse', () => {
 it('says to ask on a card when the live repository may be what the user wants replaced', () => {
   const answer = stop('shop@m1', { at: ID, machine: 'm1' });
   expect(answer?.reason).toMatch(/replace the live one.*ask_user/);
+  // The live name given as the new one is the same wish; without the hint the model told the user to
+  // delete the live one first (q115).
+  const same = stop('shop@m1', { at: ID, machine: 'm1', as: 'shop' })?.reason ?? '';
+  expect(same).toMatch(/replace the live one.*ask_user/);
+  expect(same).toContain('never advise to delete it');
   // Another name was given: there is nothing to replace.
   expect(stop('shop@m1', { at: ID, as: 'copy' })?.reason ?? '').not.toContain('ask_user');
 });
