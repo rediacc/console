@@ -208,14 +208,16 @@
       "when": "pre-push",
       "outputs": ["packages/www/src/content/docs/*/cli-application.md"],
       "inputs": [
-        "packages/cli/src/i18n/locales/*/cli.json",
+        "packages/cli/src/i18n/locales/en/cli.json",
         "packages/cli/scripts/command-tree.json",
-        "packages/www/scripts/generate-cli-docs.js"
+        "packages/www/scripts/generate-cli-docs.js",
+        "packages/www/src/i18n/translations/*.json",
+        "packages/www/src/plugins/translation-keys.mjs"
       ],
       "generator": "npm run generate:cli-docs -w @rediacc/www",
       "gate": "check:ci-i18n-www-cli-docs",
       "deterministic": true,
-      "reason": "Its generator exports the command tree first, a CLI build of its own, and every locale's cli.json is an input, so most CLI and i18n commits would pay it; the gate's validator judges the 13 pages in the pre-push run."
+      "reason": "Its generator exports the command tree first, a CLI build of its own, and the English cli.json and every website catalog are inputs, so most CLI and i18n commits would pay it; the gate's validator judges the 13 pages in the pre-push run."
     },
     {
       "id": "cli-templates",
@@ -318,12 +320,10 @@
       "when": "pre-push",
       "outputs": [
         "packages/www/src/i18n/translations/.translation-hashes.json",
-        "packages/cli/src/i18n/locales/.translation-hashes.json",
         "private/account/web/src/i18n/locales/.translation-hashes.json"
       ],
       "inputs": [
         "packages/www/src/i18n/translations/en.json",
-        "packages/cli/src/i18n/locales/en/*.json",
         "private/account/web/src/i18n/locales/*/*.json"
       ],
       "generator": "npm run i18n:generate-hashes",

@@ -1,6 +1,6 @@
 """`./run.sh i18n lock --surface <s>`: regenerate one surface's `.translation-hashes.json` and commit it (working-tree design group C).
 
-The bare generator rewrites all four surfaces, so a lease changing one surface left the other manifests dirty. This verb runs it for the one named surface, commits the manifest in the repository that owns it and, for an account surface, commits the bumped gitlink in the console, all under the land lock so a landing never sees the pair half-written. Both repositories are read back clean before it exits 0. On a landing merge `land_resolvers.translation_hashes` recomputes the manifest's `$meta.keyCount` and takes the pick's `sourceCommit` only when the pick moved it off the base.
+The bare generator rewrites all three surfaces, so a lease changing one surface left the other manifests dirty. This verb runs it for the one named surface, commits the manifest in the repository that owns it and, for an account surface, commits the bumped gitlink in the console, all under the land lock so a landing never sees the pair half-written. Both repositories are read back clean before it exits 0. On a landing merge `land_resolvers.translation_hashes` recomputes the manifest's `$meta.keyCount` and takes the pick's `sourceCommit` only when the pick moved it off the base.
 """
 
 from __future__ import annotations
@@ -21,7 +21,6 @@ MANIFEST = ".translation-hashes.json"
 # surface -> (repository path, manifest path relative to the console root)
 SURFACES = {
     "www": (".", "packages/www/src/i18n/translations/" + MANIFEST),
-    "cli": (".", "packages/cli/src/i18n/locales/" + MANIFEST),
     "account-web": ("private/account", "private/account/web/src/i18n/locales/" + MANIFEST),
     "account-emails": ("private/account", "private/account/src/i18n/locales/" + MANIFEST),
 }

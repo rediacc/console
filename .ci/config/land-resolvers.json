@@ -72,9 +72,9 @@
     },
     {
       "repo": ".",
-      "glob": "packages/cli/src/i18n/locales/*/*.json",
+      "glob": "packages/cli/src/i18n/locales/en/*.json",
       "resolver": "json-3way",
-      "why": "CLI locale files hold one key per message; parallel writers add disjoint keys, and one key set two ways stops."
+      "why": "The English texts of rdc hold one key per message; parallel writers add disjoint keys, and one key set two ways stops."
     },
     {
       "repo": ".",
@@ -117,12 +117,6 @@
       "glob": "src/i18n/locales/.translation-hashes.json",
       "resolver": "translation-hashes",
       "why": "The server locale hash table, merged the same way as the portal's (`$meta.keyCount` recomputed, `sourceCommit` from the pick only when it moved)."
-    },
-    {
-      "repo": "private/renet",
-      "glob": "pkg/i18n/locales/hashes.json",
-      "resolver": "translation-hashes",
-      "why": "One crc32 per English key; `renet i18n generate-hashes` derives every entry from en.go, so parallel writers add disjoint keys, the merge keeps the table sorted and `$meta.keyCount` recomputed (`sourceCommit` is the pick's only when it moved, and the renet table carries none), and one key hashed two ways stops for a regenerate."
     },
     {
       "repo": ".",

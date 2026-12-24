@@ -101,13 +101,13 @@ def test_a_console_surface_commits_once_and_a_current_manifest_commits_nothing(t
 def test_a_failed_generator_or_commit_is_red_and_still_releases_the_lock(tmp_path):
     root = tmp_path / "console"
     order: list[Any] = []
-    git = FakeGit(root, {(root, il.SURFACES["cli"][1])})
-    rc, message = il.lock("cli", root, git=git, generate=_generate(order, rc=1), take=_taker(order))
+    git = FakeGit(root, {(root, il.SURFACES["www"][1])})
+    rc, message = il.lock("www", root, git=git, generate=_generate(order, rc=1), take=_taker(order))
     assert rc == 1
     assert "generator failed" in message
     assert order[-1] == "release"
     git.fail_commit = True
-    rc, message = il.lock("cli", root, git=git, generate=_generate([]), take=_taker([]))
+    rc, message = il.lock("www", root, git=git, generate=_generate([]), take=_taker([]))
     assert rc == 1
     assert "git commit failed" in message
 

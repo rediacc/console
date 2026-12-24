@@ -499,7 +499,7 @@ def test_control_a_resolver_that_returns_is_written_and_exits_0(tmp_path, monkey
 
 # ---------------------------------------------------------------- the locale rows of the real table
 
-CLI_LOCALE = "packages/cli/src/i18n/locales/de/cli.json"
+CLI_LOCALE = "packages/cli/src/i18n/locales/en/cli.json"
 WEB_LOCALE = "web/src/i18n/locales/tr/billing.json"
 WEB_HASHES = "web/src/i18n/locales/.translation-hashes.json"
 SERVER_LOCALE = "src/i18n/locales/fr/emails.json"
@@ -615,9 +615,9 @@ def test_a_hash_manifest_without_a_hashes_table_stops():
     assert "no `hashes` table" in result.reason
 
 
-def test_the_cli_hash_table_stays_generated():
+def test_the_www_hash_table_stays_generated():
     # the earlier `i18n-hashes` row wins over any locale glob
-    path = "packages/cli/src/i18n/locales/.translation-hashes.json"
+    path = "packages/www/src/i18n/translations/.translation-hashes.json"
     result = lr.resolve(lr.load_table(ROOT), ".", path, b"base", b"ours", b"theirs")
     assert result == lr.Resolved(b"ours", "i18n-hashes")
 
@@ -896,7 +896,7 @@ def test_the_translation_hashes_texts_say_only_key_count_is_recomputed() -> None
     whys = [rule["why"] for rule in config["rules"] if rule["resolver"] == "translation-hashes"]
     assert whys
     assert "recomputes `$meta.keyCount` and `sourceCommit`" not in text
-    assert len(whys) == 3, whys
+    assert len(whys) == 2, whys
     assert (
         "recomputes `$meta.keyCount`, taking the pick's `sourceCommit` only when the pick moved it off the base"
         in text
@@ -915,52 +915,28 @@ def test_the_translation_hashes_texts_say_only_key_count_is_recomputed() -> None
         assert "`$meta` recomputed" not in why, why
 
 
-RENET = "private/renet"
-RENET_HASHES = "pkg/i18n/locales/hashes.json"
-
-
-def _renet_manifest(hashes):
-    return b(
-        {
-            "$meta": {"algorithm": "crc32", "sourceLanguage": "en", "keyCount": len(hashes)},
-            "hashes": hashes,
-        }
-    )
-
-
-def test_renet_hashes_merge_disjoint_keys_two_leases_added():
-    base = _renet_manifest({"a.x": "1", "b.y": "2"})
-    ours = _renet_manifest({"a.x": "1", "b.y": "2", "c.z": "3"})
+def test_a_merged_hash_table_stays_sorted_when_the_picks_key_sorts_first():
+    base = _manifest({"a.x": "1", "b.y": "2"})
+    ours = _manifest({"a.x": "1", "b.y": "2", "c.z": "3"})
     # The key theirs adds sorts first, so a merge that appends it after ours' keys leaves the table unsorted.
-    theirs = _renet_manifest({"a.x": "1", "b.y": "2", "a.w": "4"})
-    result = lr.resolve(lr.load_table(ROOT), RENET, RENET_HASHES, base, ours, theirs)
+    theirs = _manifest({"a.x": "1", "b.y": "2", "a.w": "4"})
+    result = lr.resolve(lr.load_table(ROOT), ACCOUNT, WEB_HASHES, base, ours, theirs)
     assert isinstance(result, lr.Resolved), result
     merged = json.loads(cast("bytes", result.content))
     assert merged["hashes"] == {"a.x": "1", "b.y": "2", "c.z": "3", "a.w": "4"}
     # `==` on dicts ignores key order, and the rule keeps the table sorted (review ff4c42de.1).
     assert list(merged["hashes"]) == ["a.w", "a.x", "b.y", "c.z"], list(merged["hashes"])
-    assert merged["$meta"] == {"algorithm": "crc32", "sourceLanguage": "en", "keyCount": 4}
+    assert merged["$meta"]["keyCount"] == 4
 
 
-def test_renet_hashes_one_key_set_two_ways_stops():
-    base = _renet_manifest({"a.x": "1"})
-    result = lr.resolve(
-        lr.load_table(ROOT),
-        RENET,
-        RENET_HASHES,
-        base,
-        _renet_manifest({"a.x": "2"}),
-        _renet_manifest({"a.x": "3"}),
-    )
-    assert isinstance(result, lr.Stop)
-    assert "hashes/a.x set two ways" in result.reason
-
-
-def test_the_renet_hash_rule_is_scoped_to_renet():
+def test_no_rule_claims_a_translation_of_rdc_or_renet():
+    """rdc and renet are English only: a pick that still carries one of their translations stops as a plain conflict, and the deletion is kept by hand."""
     table = lr.load_table(ROOT)
-    assert table.match(RENET, RENET_HASHES) is not None
-    assert table.match(ACCOUNT, RENET_HASHES) is None
-    assert table.match(".", RENET_HASHES) is None
+    assert table.match("private/renet", "pkg/i18n/locales/hashes.json") is None
+    assert table.match(".", "packages/cli/src/i18n/locales/de/cli.json") is None
+    assert table.match(".", "packages/cli/src/i18n/locales/.translation-hashes.json") is None
+    # Control: the English texts of rdc still merge key by key.
+    assert table.match(".", CLI_LOCALE) is not None
 
 
 # ---------------------------------------------------------------- landing speed: generated and registry files (item #98a26e6f)

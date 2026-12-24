@@ -33,11 +33,11 @@ def test_the_account_web_manifest_is_an_output_of_the_hash_entry():
     assert gate.GA.is_input(entry, WEB + "/.translation-hashes.json")
 
 
-def test_www_and_cli_inputs_behave_as_before():
+def test_the_www_source_is_an_input_and_the_english_texts_of_rdc_are_not():
     entry = _entry()
     assert gate.GA.is_input(entry, "packages/www/src/i18n/translations/en.json")
-    assert gate.GA.is_input(entry, "packages/cli/src/i18n/locales/en/common.json")
-    assert not gate.GA.is_input(entry, "packages/cli/src/i18n/locales/de/common.json")
+    # rdc is English only, so no hash table watches its texts.
+    assert not gate.GA.is_input(entry, "packages/cli/src/i18n/locales/en/cli.json")
     assert not gate.GA.is_input(entry, "packages/www/README.md")
 
 

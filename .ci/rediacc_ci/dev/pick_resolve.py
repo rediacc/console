@@ -4,6 +4,8 @@
 
 Run it in the repository holding the pick (private/renet for renet commits) after the lead's own first `git cherry-pick -x ...` stopped on a conflict. It never starts a pick: with no `CHERRY_PICK_HEAD` it exits 2 and touches nothing.
 
+KEPT FOR UNLANDED WORK ONLY. renet is English only and holds no hash table, so no new commit touches one. A lease that still carries renet translations from before the removal does; once the last of them is landed or dropped, this file goes together with `test_dev_pick_resolve.py` and its import in `test_dev_git_bounded.py`. A pick that meets the deleted table stops here (a missing stage), and the deletion is kept by hand.
+
 WHY. Landing a lease's renet commits conflicted on `pkg/i18n/locales/hashes.json` every time, because each commit regenerates the same generated table and git sees two edits to neighbouring lines. A throwaway /tmp script settled it by hand each landing. This is that script, tracked: it merges the JSON three-way from the index stages (`:1:` base, `:2:` ours, `:3:` theirs) key by key, stages the result and runs `cherry-pick --continue`, and repeats while the sequencer stops again.
 
 THE MERGE. A key one side changed and the other left stays changed. A key both sides changed to the same value is kept. A key both sides changed to different values is a real conflict, so the script stops and leaves the pick as it was, except `$meta.keyCount`, which the generator derives as the number of hashes and so is set from the merged table. Any other conflicted file, or a missing stage (an add/add or a delete), stops the run: only the hash table is merged here, and the rest is the lead's to read.
