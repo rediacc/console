@@ -34,6 +34,9 @@
         "why": "R2 Class B (reads), twice the 10 million included."
       }
     },
+    "ai_gateway_budgets": {
+      "why": "Mails when a budget of an AI gateway reaches 50 or 80 percent (the `alerts` of .ci/config/ai-gateway.json; operator, 2026-12-24, together with the amounts)."
+    },
     "unavailable": {
       "observability": {
         "wanted": "Workers Observability ingestion 40 GB and storage 8 GB-month (80 percent of the included 50 GB and 10 GB-month)",

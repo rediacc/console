@@ -29,6 +29,8 @@ Limits (per billing cycle, in the product's base unit):
 | `r2_class_a_operations` | 2,000,000 |
 | `r2_class_b_operations` | 20,000,000 |
 
+One more policy, `spend-guard:ai-gateway-budgets`, mails when a budget of an AI gateway reaches 50 or 80 percent. The amounts and shares are the `budgets` of `.ci/config/ai-gateway.json`, applied by `rediacc_ci.ops.cf_ai_gateway`; `notifications.ai_gateway_budgets` keeps the mail.
+
 To raise one, run `npm run settings -- set cf.<id> <value> --reason '<why>'` (ids from `npm run settings -- list`, for example `cf.workers_requests_month`), then run the command above without `--dry-run`. The API accepts only the product names it lists (`products_accepted_by_the_api` in the JSON). A name it refuses answers `17106 Invalid product selection.`, prints `UNAVAILABLE <product>` and fails the run.
 
 Two products have no alert: Workers Observability (ingestion and storage) and Containers. Every candidate name was refused on 2026-10-23, and the evidence sits under `notifications.unavailable`. They print `UNAVAILABLE <name> (recorded ...)` on each run without failing it. Their fallbacks:

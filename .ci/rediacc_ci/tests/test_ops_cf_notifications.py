@@ -57,7 +57,7 @@ if path.startswith(policies):
     pid = path[len(policies) + 1:]
     if method in ("POST", "PUT"):
         doc = json.loads(body)
-        if doc["filters"]["product"][0] in os.environ.get("FAKE_REFUSED", "").split(","):
+        if (doc["filters"].get("product") or [None])[0] in os.environ.get("FAKE_REFUSED", "").split(","):
             answer({{"success": False, "errors": [{{"code": 17106, "message": "Error 17106: Invalid product selection."}}]}})
         if method == "POST":
             state["next"] += 1
@@ -109,13 +109,17 @@ class Cf:
         monkeypatch.setenv("CF_BREAK_GLASS", "1")
         monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
 
-    def write_config(self, limits: dict[str, int], unavailable: dict | None = None) -> None:
+    def write_config(
+        self, limits: dict[str, int], unavailable: dict | None = None, budgets: bool = False
+    ) -> None:
         products = {p: {"limit": v, "unit": "units"} for p, v in limits.items()}
         section = {
             "policy_prefix": "spend-guard:",
             "products": products,
             "unavailable": unavailable or {},
         }
+        if budgets:
+            section["ai_gateway_budgets"] = {"why": "w"}
         self.config.write_text(json.dumps({"notifications": section}))
 
     def read(self) -> dict:
@@ -247,12 +251,36 @@ def test_a_policy_dropped_from_the_config_is_deleted_and_others_are_left_alone(
     assert BUDGET["name"] in {p["name"] for p in cf.read()["policies"]}
 
 
+def test_the_ai_budgets_get_one_alert_for_every_gateway_kept_like_the_others(
+    cf: Cf, capsys: pytest.CaptureFixture[str]
+) -> None:
+    name = "spend-guard:ai-gateway-budgets"
+    cf.write_config({"worker_requests": 1}, budgets=True)
+    rc, out, err = cf.run(capsys)
+    assert rc == 0, err
+    assert "CREATE %s id=" % name in out
+    policy = next(p for p in cf.read()["policies"] if p["name"] == name)
+    assert (policy["alert_type"], policy["filters"]) == ("ai_gateway_policy_alert", {})
+    assert cf.run(capsys)[1].rstrip().endswith("0 change(s)")
+    # Narrowed by hand to one gateway, it would keep quiet about the others.
+    state = cf.read()
+    next(p for p in state["policies"] if p["name"] == name)["filters"] = {"gateway_id": ["x"]}
+    cf.state.write_text(json.dumps(state))
+    out = cf.run(capsys)[1]
+    assert "UPDATE %s" % name in out
+    assert "gateway_id ['x'] -> []" in out
+    cf.write_config({"worker_requests": 1})
+    assert "DELETE %s" % name in cf.run(capsys)[1]
+
+
 def test_the_repo_config_loads_and_names_positive_limits() -> None:
     section = cf_notifications.load_config(
         pathlib.Path(__file__).resolve().parents[2] / "config" / "cf-spend-guard.json"
     )
     want = cf_notifications.desired_policies(section)
     assert "spend-guard:worker_standard_cpu_ms" in want
+    budgets = want.pop("spend-guard:ai-gateway-budgets")
+    assert budgets["mechanisms"] == {"email": [{"id": cf_notifications.OPERATOR_EMAIL}]}
     assert all(int(p["filters"]["limit"][0]) >= 1 for p in want.values())
 
 

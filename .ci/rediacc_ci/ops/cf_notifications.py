@@ -4,6 +4,8 @@
 
 WHAT IT DOES. Reads `.ci/config/cf-spend-guard.json` `notifications.products` and makes the account's `billing_usage_alert` policies match it, one per product, named `spend-guard:<product>`, with `filters.product` and `filters.limit` from the JSON and an email mechanism to `WK_OPERATOR_EMAIL`. Upsert by name: `GET .../alerting/v3/policies`, then `POST` for a missing name, `PUT .../policies/<id>` for a drifted one, nothing for a matching one; a `spend-guard:` policy the JSON no longer names is deleted, so the JSON stays the one source. A second run against an unchanged JSON writes nothing and says `0 change(s)`. After writing, the policy list is read again and every configured name must be on it.
 
+AI GATEWAY BUDGETS. With `notifications.ai_gateway_budgets` in the JSON the run keeps one more policy, `spend-guard:ai-gateway-budgets` of the type `ai_gateway_policy_alert`: Cloudflare mails when a budget of any AI gateway reaches one of its alert shares, which `.ci/config/ai-gateway.json` sets. Without it a budget fills silently.
+
 AVAILABILITY. `available_alerts` returns `billing_usage_alert` with `AvailableValues: null` for both filters (read 2026-10-23), so a product name is only judged by the policy write itself: Cloudflare answers `17106 Invalid product selection.` That configured product prints `UNAVAILABLE <product>` and the run exits 1, never a silent skip. Products already known to be refused sit under `notifications.unavailable` with their evidence and dashboard fallback; they print `UNAVAILABLE <name> (recorded ...)` on every run and do not fail it.
 
 AUTH. `cf_auth.resolve_scoped("cf-notifications")`: the per-job Cloudflare token the `cf-notifications` profile binds as `CF_JOB_TOKEN` (used as supplied, never deleted), else a supplied `CF_MANAGEMENT_TOKEN`, else a token minted from the Global API Key with Notifications Write only (break-glass: it needs `CF_BREAK_GLASS=1`), awaited on the policies listing and self-destructed at the end. Credentials reach curl on its stdin (`rediacc_ci.core.curl_stdin`), never argv, and no token is printed. Run it under its own Bitwarden profile:
@@ -29,6 +31,9 @@ from rediacc_ci.well_known import OPERATOR_EMAIL
 
 CONFIG_REL = ".ci/config/cf-spend-guard.json"
 ALERT_TYPE = "billing_usage_alert"
+# Mails at the `alerts` shares of the AI gateways' budgets (`cf_ai_budgets`). One of the account's alert types, read from `available_alerts` on 2026-12-24.
+AI_BUDGET_ALERT_TYPE = "ai_gateway_policy_alert"
+AI_BUDGET_KEY = "ai_gateway_budgets"
 INVALID_PRODUCT = 17106
 WRITE_ATTEMPTS = 3
 RETRY_SLEEP_S = 1.0
@@ -74,6 +79,17 @@ def desired_policies(section: dict, email: str = OPERATOR_EMAIL) -> dict[str, di
             "mechanisms": {"email": [{"id": email}]},
             "filters": {"product": [product], "limit": [str(spec["limit"])]},
         }
+    if AI_BUDGET_KEY in section:
+        name = prefix + "ai-gateway-budgets"
+        out[name] = {
+            "name": name,
+            "alert_type": AI_BUDGET_ALERT_TYPE,
+            "enabled": True,
+            "description": "Spend guard: a budget of an AI gateway reached one of its alert shares (.ci/config/ai-gateway.json)",
+            "mechanisms": {"email": [{"id": email}]},
+            # Both filters it could take are optional; without one it covers every budget of every gateway.
+            "filters": {},
+        }
     return out
 
 
@@ -91,9 +107,9 @@ def drift(existing: dict, want: dict) -> list[str]:
     ]
     have_filters = existing.get("filters") or {}
     diffs.extend(
-        "%s %s -> %s" % (key, have_filters.get(key), want["filters"][key])
-        for key in ("product", "limit")
-        if [str(v) for v in have_filters.get(key) or []] != want["filters"][key]
+        "%s %s -> %s" % (key, have_filters.get(key), want["filters"].get(key, []))
+        for key in sorted({*have_filters, *want["filters"]})
+        if [str(v) for v in have_filters.get(key) or []] != want["filters"].get(key, [])
     )
     if _emails(existing) != _emails(want):
         diffs.append("email %s -> %s" % (_emails(existing), _emails(want)))
@@ -187,21 +203,20 @@ def run(api: Api, section: dict, dry_run: bool, out: typing.TextIO | None = None
                 "%d policies are named %s (%s); delete the extras in the dashboard"
                 % (len(have), name, ", ".join(str(p.get("id")) for p in have))
             )
-        product = body["filters"]["product"][0]
+        product = (body["filters"].get("product") or [name])[0]
+        covers = "limit=%s" % (body["filters"].get("limit") or ["every AI gateway budget"])[0]
         try:
             if not have:
                 if dry_run:
                     changes += 1
                     print(
-                        "CREATE %s limit=%s (dry run)" % (name, body["filters"]["limit"][0]),
+                        "CREATE %s %s (dry run)" % (name, covers),
                         file=out,
                     )
                     continue
                 pid = api.create(body)
                 changes += 1
-                print(
-                    "CREATE %s id=%s limit=%s" % (name, pid, body["filters"]["limit"][0]), file=out
-                )
+                print("CREATE %s id=%s %s" % (name, pid, covers), file=out)
                 continue
             current = have[0]
             diffs = drift(current, body)
