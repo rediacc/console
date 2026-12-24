@@ -105,6 +105,7 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     creditsPerMTokOut: 13700,
     creditsPerMTokCacheRead: 171,
     creditsPerMTokCacheWrite: 1710,
+    maxOutputTokens: 4096,
   },
   {
     // Thinking is always on and its tokens are output tokens, in `max_tokens` and in the price.
@@ -119,6 +120,8 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     creditsPerMTokOut: 13700,
     creditsPerMTokCacheRead: 137,
     creditsPerMTokCacheWrite: 3425,
+    // A call holds its whole output cap in credits until it ends, and the longest bench answer was 445 tokens.
+    maxOutputTokens: 4096,
   },
 ];
 

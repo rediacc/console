@@ -2550,7 +2550,8 @@ describe('the approval token, end to end', () => {
     expect(posted).toEqual([]);
     expect(cards.map((c) => c.card.text)).toEqual(['no CEK generation named']);
     // Usage needs no sealing key: it is reported for a turn that is not recorded, and a refusal of it shows no card.
-    await vi.waitFor(() => expect(usagePosted).toHaveLength(1));
+    // The turn's report, and the one of the classifier its failed command asked.
+    await vi.waitFor(() => expect(usagePosted).toHaveLength(2));
   });
 
   it('reports the turn usage once, after the turn, naming the profile and each model call', async () => {
@@ -2558,16 +2559,19 @@ describe('the approval token, end to end', () => {
     const { usage, recording } = accountStore();
     const { hono } = flow(OPEN, { chat: { recording } });
     await turnEvents(hono);
-    await vi.waitFor(() => expect(usage).toHaveLength(1));
-    expect(usage[0]).toMatchObject({
-      conversationId: CHAT.conversationId,
-      profile: 'main',
-      format: profileOf('m').format,
-      onBehalfOfTokenId: 'tok-owner',
-    });
-    const calls = usage[0]?.calls as { outcome: string }[];
-    expect(calls.map((c) => c.outcome)).toEqual(['ok', 'ok']);
-    expect(JSON.stringify(usage[0])).not.toContain(String(profileOf('m').key));
+    // The classifier its failed command asked reports first, on its own (ai-helper-usage.ts).
+    await vi.waitFor(() => expect(usage).toHaveLength(2));
+    for (const report of usage) {
+      expect(report).toMatchObject({
+        conversationId: CHAT.conversationId,
+        profile: 'main',
+        format: profileOf('m').format,
+        onBehalfOfTokenId: 'tok-owner',
+      });
+    }
+    const outcomes = usage.map((r) => (r.calls as { outcome: string }[]).map((c) => c.outcome));
+    expect(outcomes).toEqual([[expect.any(String)], ['ok', 'ok']]);
+    expect(JSON.stringify(usage)).not.toContain(String(profileOf('m').key));
   });
 
   it('control: a turn the account server stores emits no warning card', async () => {

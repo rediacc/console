@@ -73,6 +73,7 @@ describe('price table', () => {
       creditsPerMTokOut: 13700,
       creditsPerMTokCacheRead: 137,
       creditsPerMTokCacheWrite: 3425,
+      maxOutputTokens: 4096,
     });
     expect(PRICE_TABLE_VERSION).toBe(5);
     expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();

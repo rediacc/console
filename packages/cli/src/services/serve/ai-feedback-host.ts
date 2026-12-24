@@ -7,7 +7,7 @@
  * `services/ai/feedback-offer.ts` on the conversation's own model.
  */
 
-import type { Profile } from '@rediacc/shared/ai';
+import { isRediaccProfile, type Profile } from '@rediacc/shared/ai';
 import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
 import type { LanguageModel } from 'ai';
 import { VERSION } from '../../version.js';
@@ -49,6 +49,8 @@ export function chatFeedbackHost(input: {
       settings: {
         ...(flags?.offerBugReports === undefined ? {} : { offerBugReports: flags.offerBugReports }),
         ...(flags?.offersOff === undefined ? {} : { offersOff: flags.offersOff }),
+        // Deciding on an offer asks the model, and on the Rediacc tier the org would pay for a check that serves us.
+        ...(isRediaccProfile(profile) ? { offersOff: true } : {}),
       },
       env: { cliVersion: VERSION, os: process.platform, arch: process.arch },
       loadRun: (runId) => {

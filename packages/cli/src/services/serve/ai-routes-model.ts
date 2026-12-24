@@ -15,8 +15,12 @@ import {
   ProviderProfileError,
 } from '../ai/provider.js';
 import type { BuiltModel } from './ai-chat-tools.js';
+import { type HelperCaller, tellingHelperCalls } from './ai-helper-usage.js';
 import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
+
+/** The options of a request's model, with who its helper calls are counted for (ai-helper-usage.ts). */
+type RoutedModelOptions = ProviderModelOptions & { caller?: HelperCaller };
 
 /** `local` is the executor's rules for an on-prem `local` profile (provider.ts `localEndpointPolicyOf`). */
 export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL_ENDPOINT) {
@@ -30,22 +34,35 @@ export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL
     principal: SessionPrincipal,
     conversationId: string,
     secretNet: PromptSecretNet
-  ): ProviderModelOptions => ({
+  ): RoutedModelOptions => ({
+    caller: { principal, conversationId },
     rediacc: { userId: principal.userId, conversationId },
     secretNet,
     ...(local.placement === 'daemon' ? { local } : {}),
   });
 
-  const modelOf = (profile: Profile, options: ProviderModelOptions): LanguageModel =>
-    (ai.chat?.createModel ?? createProviderModel)(profile, options);
+  /** The name each built profile resolved under, for the usage reports of the calls made on it. */
+  const names = new WeakMap<Profile, string>();
+
+  const modelOf = (
+    profile: Profile,
+    { caller, ...options }: RoutedModelOptions,
+    name = names.get(profile) ?? 'default'
+  ): LanguageModel => {
+    const model = (ai.chat?.createModel ?? createProviderModel)(profile, options);
+    const transcripts = ai.chat?.recording?.transcripts;
+    return caller && transcripts
+      ? tellingHelperCalls(model, profile, name, caller, transcripts)
+      : model;
+  };
 
   /** The Auto-mode judge: the seam when given, else the profile's judge model. */
-  const judgeOf = (profile: Profile, options: ProviderModelOptions) => (input: JudgeInput) => {
+  const judgeOf = (profile: Profile, options: RoutedModelOptions) => (input: JudgeInput) => {
     if (ai.chat?.judge) return ai.chat.judge(profile, input);
     // The same builder as the chat's, so a Rediacc tier judge is billed to the caller's ids too.
     try {
       return runJudge(profile, input, {
-        model: modelOf({ ...profile, model: judgeModelOf(profile) }, options),
+        model: modelOf({ ...profile, model: judgeModelOf(profile) }, options, names.get(profile)),
       });
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
@@ -60,7 +77,7 @@ export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL
   function buildModel(
     sources: AiConfigs,
     name: string | undefined,
-    options: ProviderModelOptions,
+    options: RoutedModelOptions,
     modelId?: string
   ): BuiltModel | { refusal: { error: string; code: string }; status: 404 | 422 } {
     const resolved = resolveProfile(sources, name);
@@ -71,6 +88,7 @@ export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL
     const profile: Profile = modelId
       ? { ...resolved.profile, model: modelId, judgeModel: judgeModelOf(resolved.profile) }
       : resolved.profile;
+    names.set(profile, resolved.name);
     try {
       return { model: modelOf(profile, options), profile, name: resolved.name };
     } catch (error) {

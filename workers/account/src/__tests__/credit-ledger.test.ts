@@ -137,9 +137,9 @@ describe('reserve refusals', () => {
     });
   });
 
-  it('clamps max_tokens to 8192', () => {
+  it('clamps max_tokens to the cap of the model', () => {
     const answer = funded().reserve(request('r1', { maxTokens: 50_000 }), NOW, false);
-    expect(answer.ok && answer.maxTokens).toBe(8192);
+    expect(answer.ok && answer.maxTokens).toBe(4096);
   });
 });
 
@@ -426,7 +426,7 @@ describe('commit with prompt cache counts', () => {
 describe('a premium call on Sonnet 5.6', () => {
   const premium = { model: 'anthropic/claude-sonnet-5.6', bodyBytes: 30_000, maxTokens: 8192 };
   // 10,000 estimated input tokens at the cache write rate, and the whole output cap.
-  const RESERVED = Math.ceil((10_000 * 3425 + 8192 * 13_700) / 1_000_000);
+  const RESERVED = Math.ceil((10_000 * 3425 + 4096 * 13_700) / 1_000_000);
 
   it('reserves the whole output cap, thinking included, and books the usage reported', () => {
     const core = funded(1000);
