@@ -340,7 +340,7 @@ export function chunkVerbs(env: NodeJS.ProcessEnv = process.env): { run: string;
 /** One NDJSON record of `renet backup snapshot` (cmd/renet/backup_snapshot.go:34). */
 export interface SnapshotRecord {
   guid: string;
-  status: 'stored' | 'skipped' | 'quota-refused' | 'failed';
+  status: 'stored' | 'skipped' | 'planned' | 'quota-refused' | 'failed';
   reason?: string;
   snapshotId?: string;
   parentSnapshotId?: string;
@@ -358,8 +358,8 @@ export interface SnapshotRecord {
   durationMs: number;
 }
 
-/** The four statuses the verb defines; anything else is a contract break. */
-const SNAPSHOT_STATUSES = new Set(['stored', 'skipped', 'quota-refused', 'failed']);
+/** The statuses these suites can meet; anything else is a contract break. `planned` is a dry run that passed every refusal and stored nothing. */
+const SNAPSHOT_STATUSES = new Set(['stored', 'skipped', 'planned', 'quota-refused', 'failed']);
 
 /**
  * What must hold about one snapshot record, whatever it reports.
@@ -380,7 +380,7 @@ function recordStatusViolations(record: SnapshotRecord): string[] {
   if (!SNAPSHOT_STATUSES.has(record.status)) {
     bad.push(`unknown status ${JSON.stringify(record.status)}`);
   }
-  if (record.status !== 'stored' && !record.reason) {
+  if (record.status !== 'stored' && record.status !== 'planned' && !record.reason) {
     bad.push(`status ${record.status} carries no reason`);
   }
   if (record.status === 'stored' && !record.snapshotId) {
@@ -426,5 +426,7 @@ export function dryRunViolations(record: SnapshotRecord): string[] {
   if (record.bytesUploaded !== 0) bad.push(`dry run moved ${record.bytesUploaded} bytes`);
   if (record.grantsMinted !== 0) bad.push(`dry run minted ${record.grantsMinted} grant(s)`);
   if (record.streamId) bad.push(`dry run resolved a stream id (${record.streamId})`);
+  if (record.status === 'stored') bad.push('dry run claims a stored snapshot');
+  if (record.snapshotId) bad.push(`dry run names a snapshot id (${record.snapshotId})`);
   return bad;
 }
