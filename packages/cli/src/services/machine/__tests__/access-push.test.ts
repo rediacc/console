@@ -367,7 +367,10 @@ describe('buildSwapScript (review c29ac396.2)', () => {
     expect(check).toBeGreaterThan(hash);
     expect(hash).toBe(check - 1);
     expect(modes).toBeLessThan(hash);
-    expect(lines.slice(check + 1)).toEqual(['mv -f "$t" "$f"']);
+    expect(lines.slice(check + 1)).toEqual(['mv -f "$t" "$f"', 'flush "$d"']);
+    // The new text is on the disk, and other rdc and renet writers wait, before the hash is taken.
+    expect(lines.findIndex((line) => line.includes('flush "$t"'))).toBeLessThan(hash);
+    expect(lines.findIndex((line) => line.includes('flock'))).toBeLessThan(hash);
   });
 });
 

@@ -1,3 +1,39 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`buildKeyDeploymentScript > produces the exact deployment script (byte-identical snapshot) 1`] = `"set -e; SSH_DIR="$HOME/.ssh"; AUTH_KEYS="$SSH_DIR/authorized_keys"; mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"; KEY_BLOB="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"; if [ -f "$AUTH_KEYS" ] && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) f = 1 } END { exit !f }' "$AUTH_KEYS"; then TEMP=$(mktemp) && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) next } 1' "$AUTH_KEYS" > "$TEMP" && mv "$TEMP" "$AUTH_KEYS" || { rm -f "$TEMP"; echo "authorized_keys rewrite failed; key not appended" >&2; exit 1; }; fi; echo 'command="/usr/lib/rediacc/renet/current/renet sandbox-gateway myrepo --guid guid-123 --datastore /mnt/rediacc" ssh-ed25519 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test@rediacc' >> "$AUTH_KEYS"; chmod 600 "$AUTH_KEYS""`;
+exports[`buildKeyDeploymentScript > produces the exact deployment script (byte-identical snapshot) 1`] = `
+"set -e
+export LC_ALL=C
+fail() { echo "authorized_keys rewrite failed: $1; the file is unchanged" >&2; exit 1; }
+flush() { sync "$1" 2>/dev/null || sync; }
+sum() { cksum < "$1" || fail "cksum"; }
+d="$HOME/.ssh"
+mkdir -p "$d"; chmod 700 "$d"
+if command -v flock >/dev/null 2>&1 && exec 9<"$d"; then flock -w 30 9 || true; fi
+f=$(readlink -f "$d/authorized_keys")
+t=$(mktemp -d "\${f%/*}/.authorized_keys.rdc-XXXXXX") || fail "no temporary directory"
+trap 'rm -rf "$t"' EXIT
+tries=0
+while :; do
+  tries=$((tries + 1)); [ "$tries" -le 10 ] || fail "it keeps changing"
+  if [ -e "$f" ]; then cat "$f" > "$t/seen" || fail "cannot read it"; else : > "$t/seen"; fi
+  tr -s '\\000' < "$t/seen" > "$t/squeezed" || fail "tr"
+  tr '\\000' '\\n' < "$t/squeezed" > "$t/lines" || fail "tr"
+  KEY_BLOB='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' KEY_LINE='command="/usr/lib/rediacc/renet/current/renet sandbox-gateway myrepo --guid guid-123 --datastore /mnt/rediacc" ssh-ed25519 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test@rediacc' awk '{ mine = 0; for (i = 1; i <= NF; i++) if ($i == ENVIRON["KEY_BLOB"]) mine = 1; if (!mine) { print; next } if (!done) print ENVIRON["KEY_LINE"]; done = 1 } END { if (!done) print ENVIRON["KEY_LINE"] }' "$t/lines" > "$t/new" || fail "awk"
+  if [ -e "$f" ]; then
+    seen=$(sum "$t/seen"); new=$(sum "$t/new")
+    [ "$new" != "$seen" ] || exit 0
+    chown --reference="$f" "$t/new" 2>/dev/null || true
+    chmod --reference="$f" "$t/new" 2>/dev/null || chmod 600 "$t/new"
+    chmod u+rw,go-w "$t/new"
+    chcon --reference="$f" "$t/new" 2>/dev/null || true
+  else
+    seen=$(sum "$t/seen")
+    chmod 600 "$t/new"
+  fi
+  flush "$t/new"
+  if [ -e "$f" ]; then live=$(sum "$f"); [ "$live" = "$seen" ] || continue; else [ ! -s "$t/seen" ] || continue; fi
+  mv -f "$t/new" "$f" || fail "mv"
+  flush "\${f%/*}"
+  exit 0
+done"
+`;

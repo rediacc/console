@@ -63,18 +63,9 @@ describe('buildKeyDeploymentScript', () => {
     const script = buildKeyDeploymentScript('myrepo', PUB_KEY, 'guid-123', DS);
 
     // The remote authorized_keys surgery is load-bearing for sandbox-gateway isolation, so the script must never drift. --datastore follows --guid: renet's prune scanner reads "<repo> --guid <uuid>" as one unit.
-    const expected = [
-      'set -e',
-      'SSH_DIR="$HOME/.ssh"',
-      'AUTH_KEYS="$SSH_DIR/authorized_keys"',
-      'mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"',
-      `KEY_BLOB="${PUB_KEY.split(' ')[1]}"`,
-      `if [ -f "$AUTH_KEYS" ] && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) f = 1 } END { exit !f }' "$AUTH_KEYS"; then TEMP=$(mktemp) && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) next } 1' "$AUTH_KEYS" > "$TEMP" && mv "$TEMP" "$AUTH_KEYS" || { rm -f "$TEMP"; echo "authorized_keys rewrite failed; key not appended" >&2; exit 1; }; fi`,
-      `echo 'command="${REMOTE_RENET_PATH} sandbox-gateway myrepo --guid guid-123 --datastore ${DS}" ${PUB_KEY}' >> "$AUTH_KEYS"`,
-      'chmod 600 "$AUTH_KEYS"',
-    ].join('; ');
-
-    expect(script).toBe(expected);
+    expect(script).toContain(
+      `KEY_LINE='command="${REMOTE_RENET_PATH} sandbox-gateway myrepo --guid guid-123 --datastore ${DS}" ${PUB_KEY}'`
+    );
     expect(script).toMatchSnapshot();
   });
 
@@ -118,7 +109,7 @@ describe('buildKeyDeploymentScript', () => {
       // An awk whose rewrite pass (the program with `next`) fails, as on a full disk.
       writeFileSync(
         join(home, 'bin', 'awk'),
-        '#!/bin/bash\ncase "$*" in *next*) exit 2;; *) exec /usr/bin/env -i PATH=/usr/bin:/bin awk "$@";; esac\n',
+        '#!/bin/bash\ncase "$*" in *next*) echo partial; exit 2;; *) exec /usr/bin/env -i PATH=/usr/bin:/bin awk "$@";; esac\n',
         { mode: 0o755 }
       );
       expect(() =>
@@ -375,12 +366,10 @@ describe('buildKeyRemovalScript', () => {
       const keys = join(home, '.ssh', 'authorized_keys');
       const before = `command="renet sandbox-gateway app:stage --guid ${GUID} --datastore /mnt/x" ssh-ed25519 A\nssh-rsa team\n`;
       writeFileSync(keys, before);
-      // A grep that finds the line but fails the -v rewrite with a read error (exit 2) after printing part of the file.
-      writeFileSync(
-        join(home, 'bin', 'grep'),
-        '#!/bin/bash\ncase "$1" in -vF) echo partial; exit 2;; *) exec /usr/bin/env -i PATH=/usr/bin:/bin grep "$@";; esac\n',
-        { mode: 0o755 }
-      );
+      // An awk that fails with a read error (exit 2) after printing part of the file.
+      writeFileSync(join(home, 'bin', 'awk'), '#!/bin/bash\necho partial; exit 2\n', {
+        mode: 0o755,
+      });
       expect(() =>
         execFileSync('bash', ['-c', buildKeyRemovalScript('app:stage', GUID)], {
           env: { ...process.env, HOME: home, PATH: `${join(home, 'bin')}:${process.env.PATH}` },

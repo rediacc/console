@@ -10,15 +10,16 @@ import { debugLog } from '../../utils/debug.js';
 import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { configService } from '../config/config-resources.js';
 import { writeStderr } from '../core/request-context.js';
+import { buildAuthorizedKeysRewrite } from '../machine/authorized-keys-rewrite.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
 
 const GATEWAY_BIN = REMOTE_RENET_PATH;
 
-// The blob is written into the script inside double quotes, so only base64 characters are admitted.
+// The blob is compared as one whole field, so only base64 characters are admitted.
 const SAFE_KEY_BLOB = /^[A-Za-z0-9+/]+={0,2}$/;
 
-// The datastore is written into the command= entry, which sshd hands to a shell and which sits inside a single-quoted echo below, so only plain absolute path characters are admitted.
+// The datastore is written into the command= entry, which sshd hands to a shell, so only plain absolute path characters are admitted.
 const SAFE_DATASTORE_PATH = /^\/[A-Za-z0-9._/-]+$/;
 
 /**
@@ -35,9 +36,7 @@ async function repoKeyDatastore(
 }
 
 /**
- * Build the atomic authorized_keys deployment script for a repo key:
- * check if exists → replace or append. Exported for snapshot testing ,
- * the script must stay byte-identical across transport changes.
+ * Build the authorized_keys deployment script for a repo key: replace its line or add one (`buildAuthorizedKeysRewrite`). Exported for snapshot testing, the script must stay byte-identical across transport changes.
  *
  * --datastore follows --guid: renet's prune scanner (pkg/prune sandboxGatewayLineRegex) reads "<repo> --guid <uuid>" as one unit and treats a line with anything between the repo name and --guid as orphaned.
  */
@@ -65,19 +64,12 @@ export function buildKeyDeploymentScript(
     );
   }
 
-  return [
-    'set -e',
-    'SSH_DIR="$HOME/.ssh"',
-    'AUTH_KEYS="$SSH_DIR/authorized_keys"',
-    'mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"',
-    `KEY_BLOB="${keyBlob}"`,
-    // Remove the old version if present: a line is the key's when one of its whitespace fields is exactly the blob (command= options never hold it).
-    // set -e does not stop an && list, so a failed rewrite exits explicitly: appending after it would leave the key on two lines.
-    `if [ -f "$AUTH_KEYS" ] && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) f = 1 } END { exit !f }' "$AUTH_KEYS"; then TEMP=$(mktemp) && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) next } 1' "$AUTH_KEYS" > "$TEMP" && mv "$TEMP" "$AUTH_KEYS" || { rm -f "$TEMP"; echo "authorized_keys rewrite failed; key not appended" >&2; exit 1; }; fi`,
-    // Append new key
-    `echo '${keyLine}' >> "$AUTH_KEYS"`,
-    'chmod 600 "$AUTH_KEYS"',
-  ].join('; ');
+  // A line is the key's when one of its whitespace fields is exactly the blob (command= options never hold it). The first one is replaced where it stands, further ones go, and a new key comes last; so a key that is already there as it should be changes nothing.
+  return buildAuthorizedKeysRewrite({
+    awk: '{ mine = 0; for (i = 1; i <= NF; i++) if ($i == ENVIRON["KEY_BLOB"]) mine = 1; if (!mine) { print; next } if (!done) print ENVIRON["KEY_LINE"]; done = 1 } END { if (!done) print ENVIRON["KEY_LINE"] }',
+    env: { KEY_BLOB: keyBlob, KEY_LINE: keyLine },
+    create: true,
+  });
 }
 
 /**
@@ -144,12 +136,11 @@ export function buildKeyRemovalScript(repoName: string, repositoryGuid: string):
     );
   }
   const marker = `sandbox-gateway ${repoName} --guid ${repositoryGuid} `;
-  return [
-    'set -e',
-    'AUTH_KEYS="$HOME/.ssh/authorized_keys"',
-    // grep -v exits 1 when it kept no line (the key was the only one) and 2 on a read error; only 0 and 1 may replace the file, or a partial read would overwrite authorized_keys and lock the machine out (review ef6dbb53.1).
-    `if [ -f "$AUTH_KEYS" ] && grep -qF '${marker}' "$AUTH_KEYS"; then TEMP=$(mktemp); RC=0; grep -vF '${marker}' "$AUTH_KEYS" > "$TEMP" || RC=$?; if [ "$RC" -gt 1 ]; then rm -f "$TEMP"; echo "authorized_keys read failed (grep rc=$RC); left unchanged" >&2; exit 1; fi; cat "$TEMP" > "$AUTH_KEYS"; rm -f "$TEMP"; fi`,
-  ].join('; ');
+  return buildAuthorizedKeysRewrite({
+    awk: 'index($0, ENVIRON["MARKER"]) == 0',
+    env: { MARKER: marker },
+    create: false,
+  });
 }
 
 /**

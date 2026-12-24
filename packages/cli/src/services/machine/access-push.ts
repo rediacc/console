@@ -29,6 +29,7 @@ import {
   parseAuthorizedKeys,
   planAccessRewrite,
 } from './authorized-keys.js';
+import { FLUSH_FUNCTION, lockSshDirectory } from './authorized-keys-rewrite.js';
 import { type MachineConnectionLease, machineConnections } from './machine-connection.js';
 
 /** Exit code of the compare-and-swap exec when the live file no longer matches what was read. */
@@ -228,9 +229,9 @@ function parseSessionProbe(output: string): { home: string; clientAddress?: stri
  * file is removed and the script exits 3. Only paths and a hex digest are
  * interpolated, each shell-quoted; the file contents never reach the shell.
  *
- * The swap is not atomic. POSIX gives no conditional rename, and other writers
- * of authorized_keys (ssh-copy-id, an editor, rdc's repo-key deployment) take no
- * lock, so a write landing between the hash and the `mv` is overwritten. The
+ * The swap is not atomic. POSIX gives no conditional rename. rdc's repo-key
+ * deployment and renet wait for the lock taken here; other writers of
+ * authorized_keys (ssh-copy-id, an editor) take none, so a write landing between the hash and the `mv` is overwritten. The
  * check catches every change made while the push read, planned and uploaded,
  * which is the window that lasts seconds; every preparatory step (modes) runs
  * before the hash, so the residual window is the two adjacent commands
@@ -240,11 +241,14 @@ export function buildSwapScript(dir: string, file: string, tmp: string, expected
   return [
     'set -eu',
     `d=${shellQuote(dir)}; f=${shellQuote(file)}; t=${shellQuote(tmp)}; want=${shellQuote(expected)}`,
-    'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"',
+    FLUSH_FUNCTION,
+    'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"; flush "$t"',
+    lockSshDirectory('"$d"'),
     'if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum < "$1"; }; else sum() { shasum -a 256 < "$1"; }; fi',
     'if [ -e "$f" ]; then have=$(sum "$f"); have=${have%% *}; else have=absent; fi',
     `if [ "$have" != "$want" ]; then rm -f "$t"; exit ${ACCESS_CAS_MISMATCH_EXIT}; fi`,
     'mv -f "$t" "$f"',
+    'flush "$d"',
   ].join('\n');
 }
 
