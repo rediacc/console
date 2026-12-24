@@ -1457,7 +1457,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/media/tts | 3 | (none) 1, .toml 1, .txt 1 |
 | .ci/policy | 32 | (none) 18, .json 13, .md 1 |
 | .ci/prompts | 1 | .md 1 |
-| .ci/rediacc_ci | 21 | .py 21 |
+| .ci/rediacc_ci | 22 | .py 22 |
 | .ci/rediacc_ci/advisory_watch | 8 | .py 8 |
 | .ci/rediacc_ci/build | 19 | .py 19 |
 | .ci/rediacc_ci/catalog | 3 | .py 3 |
@@ -1492,7 +1492,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 19 | .py 19 |
 | .ci/rediacc_ci/testrun/onprem_suites | 10 | .py 10 |
-| .ci/rediacc_ci/tests | 877 | .py 877 |
+| .ci/rediacc_ci/tests | 878 | .py 878 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
