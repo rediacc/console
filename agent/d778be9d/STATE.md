@@ -1,25 +1,24 @@
-## SESSION d778be9d 2026-12-24T02:03:27Z
+## SESSION d778be9d 2026-12-24T04:46:14Z
 
-Branch 1121-1, main checkout, draft PR #607 (pushed 2026-12-23T21:55Z at 5a5f34fe14). The operator is AWAY since 20:16Z: no questions; r-drill and r-proof go on. B/ is .ci/cache/pause/d778be9d; resume.md there has the step detail.
+Branch 1121-1, main checkout, draft PR #607, PUSHED 2026-12-24T04:32Z at b1e4d240444c (account 9146c8fc, renet 021dc65b, ai-lab a5a93114, elite c21d9ea6 with PR elite #19). The operator is AWAY since 2026-12-23T20:16Z: no questions; r-drill and r-proof go on. B/ is .ci/cache/pause/d778be9d; resume.md there has the step detail.
 
 ## Next action
-Task b73v4qe5w (lease d778be9d-1783, /tmp/gp/honest-all2.log) finishes the input check and writes its receipts. When rc=0 start RUN 17:
-`S=$(git rev-parse --short=10 HEAD); REDIACC_RUN_WEIGHT=16 npm run ci:quick -- --commit $S > B/ciquick-21.log` in the background with a Monitor on '^FAIL  ' lines. Carried and fine: ops-health, cf-inventory, cf-inventory-readonly. Any other red: fix on the tip, check it alone. A pin or gate-timeout.ts change voids receipts: not before the push.
-When green: `./run.sh drill backup --commit $S`, `./run.sh drill backup-onprem --commit $S`, `worklist.py --review-commit d778be9d`, `wl_review.py --check` rc 0, submodules pushed at ITS gitlinks (`git ls-tree $S private/`: account, renet, ai-lab, elite), then `git push origin $S:1121-1`. The push proves the CI fixes (#7bea70ac); then ci-trace.py --ref 1121-1 --wait --until-final and answer the first PR review (wl_prreview.py, #9eed78d9). Tick #068deea2 when run and drills are through (releases the VM hold #8fe04da9).
+NEXT PUSH: the GitHub run of b1e4d240 had 6 red jobs, all explained: d51a808c9b (ruff for the runner selftest, unzip on Windows), elite PR #19, and Security, red until the operator lets 13 expired Cloudflare test resources be deleted (#13ca89f5). Before it: cyber's whole account suite in lease cyber-tap (he writes), the VM runner's report. Then a full run UNPINNED (`REDIACC_RUN_WEIGHT=16 npm run ci:quick > B/ciquick-25.log`, background plus a Monitor without a cut at its end), then `python3 B/keys.py B/ciquick-25.log` (no finding outside the carry list), drill backup and backup-onprem --commit, reviews committed, /tmp/gp/unproven.py 0, submodules at the gitlinks, `git push origin <sha>:1121-1`, ci-trace.py --ref 1121-1 --wait --until-final, first PR review (wl_prreview.py, #9eed78d9).
+Large commits (20 files and more) need "sampled N files ..." in a later commit message.
 
 ## Overnight
-Run 16 (e61d8917ce): 53,402 Python tests passed; its reds are fixed: 877c305c4d brace-expansion, 555128a04b plan age and types, 2fe23cbb70 submodule check 17 s to 5 s, e51fd994a9 inputs of eight checks, tofu 1.13.13 installed. Portal suite passes with the clock 30 days ahead (e61d8917ce fixed the one dated test).
-Earlier on the tip and not pushed: cyber's list 0a05a1bc3e, cluster join and removal 6618a13c15 2a8a4dab6f b9ad73b31d, security watch 9bfc2b3117, console confirmation 6558cfd650, packages e555399d10 c984a8cb87, license battery 66e5b7f37f.
-Parked with a DEFAULT: #787bc92e, #8001de1f, #797e71f0, #a1ad0131 (token for the missing AI gateway), #5233cf08 (RELEASE BLOCKER: dates of the new legal texts, four decisions in B/cyber/legal-dates-proposal.md).
-For the operator, in his own terminal: `export PYTHONPATH=.ci; python3 -m rediacc_ci.ops.repo_credential_escrow write`, `write --write`, `verify` (#2c4abfe7); `! python3 .ci/cache/pause/d778be9d/r-last-two.py`; an own prepaid Anthropic account (RD2).
-On hold by the operator: leases 1779 and 1780, "everything together later".
+Full run 18 green but for carried findings; backup drills 862 and 34 passed. Run 17's receipt was refused, rightly: two new ops-health findings (a bench 403 at 02:43Z). The push guard reads the runner's LAST receipt on purpose; do not change that.
+Landed: cyber's 16 commits and 4 fixes (account 3edc7626, console d2235d8ef4, pointer 2c887b8f42), guard fix ff4b19fe98, live test fixes c9f4eb94 9146c8fc.
+Safe mode proven on bench (#c361f8d6), tick waits for four prerequisite plans.
+Parked with a DEFAULT: #787bc92e, #8001de1f, #797e71f0, #a1ad0131 (token for the missing AI gateway), #5233cf08 (RELEASE BLOCKER: dates of the legal texts, four decisions in B/cyber/legal-dates-proposal.md).
+For the operator: `export PYTHONPATH=.ci; python3 -m rediacc_ci.ops.repo_credential_escrow write`, `write --write`, `verify` (#2c4abfe7); an own prepaid Anthropic account (RD2); B/review/command-severity.md (CS12); #13ca89f5.
+On hold by the operator: leases 1779 and 1780, "everything together later". 1780 was refreshed onto 1df73713b2 (04:41Z), ai runs its suites.
 
 ## Big pieces
-- After the push: cyber's commits in the order of resume.md (NOT 50292fa277); deploy bench from the tip (account with 0238 and 0239 before the proxy); LP-bench (PLAN-license-machines 410d3ab0), LM-L1 (1a4dc280), the 27-71 rerun (8d6eb5ae), bench runner list, #c40b7e57, proof cycle.
-- VMs: suite 17 with renet 021dc65b plus one real `rdc cluster evict`, runner acfc3eb10c1f5a88a (idle, #901fa4da); then the proof tree to the pushed commit and cyber's block (tell him the commit; he waits for "run is over" too).
-- Collect after the push: d778-trace, d778be9d-1783, cyber-1121, cyber-1121b, cyber-www, cyber-close, cyber-adv, cyber-all, d778be9d-1781; keep cyber-lic3, cyber-lic4, cyber-models, cyber-ai.
-- Follow-ups: #81c47ffa (time limit), #363f7089 (guard misfire), #9d0590b0 (plan ages from 12-26), #4cf43cb0 (two leases), #81b96244 #16d70969 #62ea0202 #a76c74ff #460d9d2e #8ac18070.
+- VMs: runner acfc3eb10c1f5a88a runs suite 17 and one evict from the proof tree at b1e4d240444c (#901fa4da). Then tell cyber (uds 1157458): VM block.
+- Bench: after the VMs one proof cycle --targets bench from the tip (account before proxy), LP-bench (PLAN-license-machines 410d3ab0), LM-L1 (1a4dc280, B/cyber/licence-bench), bench runner list, #c40b7e57.
+- Follow-ups: #81c47ffa (time limit; voids trace receipts, so right AFTER a push), #532f83a2 (store entry), #9d0590b0 (plan ages from 12-26), #4cf43cb0, #5c16b846 (leases), #81b96244 #16d70969 #62ea0202 #a76c74ff #460d9d2e #8ac18070.
 - Security details #e0a94647 and S1: never in this repository.
 
 ## Owed ticks
-PLAN-d1-eu-jurisdiction.md#741ec9c2 after its text is corrected; PLAN-land-queue-speed-2.md#703efdd4 when a full run is green.
+PLAN-d1-eu-jurisdiction.md#741ec9c2 after its text is corrected; PLAN-land-queue-speed-2.md#703efdd4 (a full run is green but for carried findings).
