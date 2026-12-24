@@ -4078,6 +4078,7 @@
       "packages/provisioning/package.json",
       "packages/shared/package.json",
       "packages/shared/src/advisory/*.ts",
+      "packages/shared/src/ai/approval-card.ts",
       "packages/shared/src/ai/base-url.ts",
       "packages/shared/src/ai/form-answer.ts",
       "packages/shared/src/ai/form-base.ts",
@@ -4359,6 +4360,7 @@
       "package.json",
       "packages/ai-knowledge/package.json",
       "packages/ai-knowledge/scripts/build-cards.ts",
+      "packages/ai-knowledge/scripts/build-search-index.ts",
       "packages/ai-knowledge/src/**/*.ts",
       "packages/ai-knowledge/src/*.ts",
       "packages/ai-knowledge/vitest.config.ts",
@@ -4564,6 +4566,7 @@
       "packages/ai-knowledge/scripts",
       "packages/ai-knowledge/src",
       "packages/ai-knowledge/src/__tests__",
+      "packages/ai-knowledge/words",
       "packages/json",
       "packages/json/config",
       "packages/json/src",
@@ -25967,6 +25970,32 @@
     "needs": [
       "build:packages"
     ],
+    "paths": [
+      ".ci/config/ai-check.json",
+      ".npmrc",
+      "package.json",
+      "packages/*/package.json",
+      "packages/ai-knowledge/**",
+      "packages/cli/src/**",
+      "packages/cli/tsconfig.json",
+      "packages/provisioning/**",
+      "packages/shared/src/**",
+      "packages/shared/tsconfig.json",
+      "private/account",
+      "private/ai-lab",
+      "scripts/gates/check-ai-lab.ts",
+      "scripts/lib/*.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "",
+      "packages",
+      "private",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "declared",
     "leaves": [
       "scripts/gates/check-ai-lab.ts"
     ],
