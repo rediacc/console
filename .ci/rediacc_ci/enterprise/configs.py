@@ -114,12 +114,20 @@ def heartbeat_refusals(variables: dict, *, bench: bool, company_id: str | None) 
 
 
 def proxy_refusals(
-    company: str, region: str, text: str, *, bench: bool = False, root: pathlib.Path | None = None
+    company: str,
+    region: str,
+    company_id: str,
+    text: str,
+    *,
+    bench: bool = False,
+    root: pathlib.Path | None = None,
 ) -> list[str]:
     """Why `text` may not stand as the company's proxy config; empty when it may."""
     root = _root(root)
     regions, _ = _region(region, root)
-    target = pc.company_target(company, region, regions, PRODUCT_DOMAIN, bench=bench)
+    target = pc.company_target(
+        company, region, regions, PRODUCT_DOMAIN, company_id=company_id, bench=bench
+    )
     return pc.config_refusals(text, target, pc._region_tokens(regions))
 
 
@@ -339,7 +347,9 @@ def generate(
         raise ConfigError("the D1 database id %r is not a uuid" % (d1_id,))
     regions, entry = _region(region, root)
     extra = _check_allow_ips(allow_ips)
-    target = pc.company_target(company, region, regions, PRODUCT_DOMAIN, bench=bench)
+    target = pc.company_target(
+        company, region, regions, PRODUCT_DOMAIN, company_id=company_id, bench=bench
+    )
     try:
         proxy_template = (root.joinpath(*pc.PROXY_REL) / pc.TEMPLATE).read_text(encoding="utf-8")
         account_template = (root.joinpath(*pc.ACCOUNT_REL) / ACCOUNT_TEMPLATE).read_text(

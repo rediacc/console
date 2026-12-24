@@ -66,6 +66,9 @@ CREDITS_BINDING = ("CREDITS", "CreditLedgerGate")
 # The Cloudflare account that owns the AI Gateways of .ci/config/ai-gateway.json (the same account cf_auth defaults to).
 AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
 BENCH_AI_GATEWAY_ID = "rediacc-bench"
+# What a Worker that serves no single company names in the company's place (workers/proxy/src/ai-egress.ts); a company id is `c<hex>`, so it is never one of these.
+SHARED_AI_COMPANY_ID = "shared"
+BENCH_AI_COMPANY_ID = "bench"
 FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
 TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
@@ -182,11 +185,17 @@ def ai_gateway_id(rid: str, *, bench: bool) -> str:
     return BENCH_AI_GATEWAY_ID if bench else "rediacc-%s" % rid
 
 
-def ai_variables(rid: str, *, bench: bool) -> tuple[tuple[str, str], ...]:
-    """The AI Gateway vars of a target serving region `rid`: the owning account and the gateway."""
+def ai_variables(
+    rid: str, *, bench: bool, company_id: str | None = None
+) -> tuple[tuple[str, str], ...]:
+    """The AI Gateway vars of a target serving region `rid`: the owning account, the gateway, and the company every call is counted for, or the fixed word of a Worker that serves no single one."""
     return (
         ("AI_GATEWAY_ACCOUNT_ID", AI_GATEWAY_ACCOUNT_ID),
         ("AI_GATEWAY_ID", ai_gateway_id(rid, bench=bench)),
+        (
+            "AI_COMPANY_ID",
+            company_id or (BENCH_AI_COMPANY_ID if bench else SHARED_AI_COMPANY_ID),
+        ),
     )
 
 
@@ -318,9 +327,17 @@ def allow_ips_refusal(raw: object) -> str | None:
 
 
 def company_target(
-    company: str, region_id: str, regions: list[dict], domain: str, *, bench: bool = False
+    company: str,
+    region_id: str,
+    regions: list[dict],
+    domain: str,
+    *,
+    company_id: str,
+    bench: bool = False,
 ) -> Target:
     """The proxy target of one Enterprise company: `proxy-<company>` on `<company>-proxy.<domain>`, bound to `account-<company>`, exporting to its region's destinations."""
+    if not company_id:
+        raise ConfigError("company %s has no company id for its AI calls" % company)
     region = next((r for r in regions if str(r.get("id")) == region_id), None)
     if region is None:
         raise ConfigError("no region %r in %s" % (region_id, REGIONS_REL))
@@ -336,7 +353,7 @@ def company_target(
             ("ACCOUNT_URL", account_url),
             ("REGION", region_id),
             ("ENVIRONMENT", COMPANY_ENVIRONMENT),
-            *ai_variables(region_id, bench=bench),
+            *ai_variables(region_id, bench=bench, company_id=company_id),
         ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
@@ -375,6 +392,7 @@ def render(template: str, target: Target, extra_vars: tuple[tuple[str, str], ...
         "ENVIRONMENT": dict(target.variables)["ENVIRONMENT"],
         "AI_GATEWAY_ACCOUNT_ID": dict(target.variables)["AI_GATEWAY_ACCOUNT_ID"],
         "AI_GATEWAY_ID": dict(target.variables)["AI_GATEWAY_ID"],
+        "AI_COMPANY_ID": dict(target.variables)["AI_COMPANY_ID"],
         "ACCOUNT_SERVICE": account,
         "OTLP_LOGS": target.destinations[0],
         "OTLP_TRACES": target.destinations[1],

@@ -7,12 +7,12 @@
  * One call runs in this order, and every step before the forward answers without touching the gateway:
  *
  *   1. only a `POST` to one of those two paths with no query is admitted (403 `route-not-allowed`);
- *   2. an unconfigured Worker (no `CREDITS` binding, `AI_GATEWAY_TOKEN`, `AI_GATEWAY_ID` or `AI_GATEWAY_ACCOUNT_ID`) answers 503 `ai-unconfigured`;
+ *   2. an unconfigured Worker (no `CREDITS` binding, `AI_GATEWAY_TOKEN`, `AI_GATEWAY_ID`, `AI_GATEWAY_ACCOUNT_ID` or well-formed `AI_COMPANY_ID`) answers 503 `ai-unconfigured`;
  *   3. the body is read to at most `MAX_AI_BODY_BYTES` (413 `body-too-large`) and must be a JSON object naming a string `model` and a `messages` array (400 `invalid-request`), and a Messages call may carry only what its price row covers (ai-egress-upstream.ts `soldMessagesCall`);
  *   4. a model absent from the price table, of a tier not offered here (`offeredTiers`), or called in the other format, is 403 `model-not-allowed`, and a Messages call on a Worker without the provider's key (`AI_ANTHROPIC_KEY`) is 503 `ai-unavailable`, both before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
- *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
+ *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id`, `price_version` and `company_id` (D7; the last from this Worker's own config, never from the container), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
  * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A refusal about our own key, payment or spend limit is answered as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`ownRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
  *
@@ -57,6 +57,9 @@ const MAX_USAGE_BUFFER_BYTES = 4 * 1024 * 1024;
 /** Headers the loop host sets for the ledger's per-user and per-conversation caps. Values are shape-checked and never trusted for the org. */
 export const AI_USER_HEADER = 'x-rediacc-ai-user';
 export const AI_CONVERSATION_HEADER = 'x-rediacc-ai-conversation';
+
+/** A company id (enterprise/configs.py `COMPANY_ID_RE`), or the word of a Worker that serves no single company. */
+const COMPANY_RE = /^(?:shared|bench|c[0-9a-f]{6,})$/;
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
@@ -116,11 +119,24 @@ export interface AiEgressEnv {
   AI_GATEWAY_ID?: string;
   /** Var: the Cloudflare account that owns the gateway. */
   AI_GATEWAY_ACCOUNT_ID?: string;
+  /** Var: the company this Worker serves, by which the gateway splits its spending limit; `shared` or `bench` where it serves no single one (proxy_configs.py `ai_variables`). */
+  AI_COMPANY_ID?: string;
   /** Secret: Anthropic's key for a Messages call. It goes to the gateway and nowhere else: not to the container, a log or an answer. */
   AI_ANTHROPIC_KEY?: string;
   ENVIRONMENT?: string;
   /** Var of the eu bench alone (proxy_configs refuses it elsewhere): tiers to offer there before customers get them, comma-separated. */
   AI_BENCH_TIERS?: string;
+}
+
+/** What a call needs of this Worker, or undefined when any of it is missing. */
+function aiSettings(env: AiEgressEnv) {
+  const { CREDITS, AI_GATEWAY_TOKEN: token, AI_GATEWAY_ID: gatewayId } = env;
+  const { AI_GATEWAY_ACCOUNT_ID: accountId, AI_COMPANY_ID: companyId } = env;
+  if (!(CREDITS && token && gatewayId && accountId)) return undefined;
+  // A call without a company would pass the company's spending limit by.
+  if (companyId === undefined || !COMPANY_RE.test(companyId)) return undefined;
+  const gateway = { accountId, gatewayId, token, anthropicKey: env.AI_ANTHROPIC_KEY };
+  return { CREDITS, companyId, gateway };
 }
 
 /** The tiers a call may use on this Worker: the offered ones, and on bench those its var adds. */
@@ -378,12 +394,10 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
 
   /** Admit, reserve, forward and meter one call. */
   private async meter(request: Request, orgId: string, url: URL): Promise<Response> {
-    const { CREDITS, AI_GATEWAY_TOKEN, AI_GATEWAY_ID, AI_GATEWAY_ACCOUNT_ID } = this.env;
-    const anthropicKey = this.env.AI_ANTHROPIC_KEY;
     const { method } = request;
-    if (!(CREDITS && AI_GATEWAY_TOKEN && AI_GATEWAY_ID && AI_GATEWAY_ACCOUNT_ID)) {
-      return refuseAi('ai-unconfigured', 503, method, url);
-    }
+    const settings = aiSettings(this.env);
+    if (settings === undefined) return refuseAi('ai-unconfigured', 503, method, url);
+    const { CREDITS, companyId, gateway } = settings;
     const call = await admitRequest(request, url, this.env);
     if (call instanceof Response) return call;
     const { admitted, userId, conversationId, bodyBytes } = call;
@@ -414,16 +428,10 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     const release = () => this.ctx.waitUntil(releaseQuietly(CREDITS, orgId, reservationId));
     let upstream: Response;
     try {
-      const gateway = {
-        accountId: AI_GATEWAY_ACCOUNT_ID,
-        gatewayId: AI_GATEWAY_ID,
-        token: AI_GATEWAY_TOKEN,
-        anthropicKey,
-      };
       upstream = await askGateway(
         admitted.row.endpoint,
         gateway,
-        { orgId, userId, conversationId, reservationId },
+        { orgId, userId, conversationId, reservationId, companyId },
         request,
         clampedBody(admitted, reserved.maxTokens)
       );

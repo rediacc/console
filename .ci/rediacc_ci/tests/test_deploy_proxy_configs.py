@@ -277,6 +277,16 @@ def test_the_held_back_ai_tier_is_offered_on_the_eu_bench_alone() -> None:
         assert "vars.AI_BENCH_TIERS is not one a %s config may carry" % key in out, out
 
 
+def test_a_shared_server_and_a_bench_name_themselves_in_place_of_a_company() -> None:
+    for key in ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia"):
+        want = "bench" if key.startswith("bench") else "shared"
+        assert tomllib.loads(real(key))["vars"]["AI_COMPANY_ID"] == want, key
+        # Never the shape of a company id, so no company can be taken for either.
+        assert not re.match(r"c[0-9a-f]", want)
+        out = refusals(plant(real(key), 'AI_COMPANY_ID = "%s"\n' % want, ""), key)
+        assert any("vars.AI_COMPANY_ID is None" in line for line in out), out
+
+
 @pytest.mark.parametrize("value", ["", "gold", "standard, premium"])
 def test_an_unknown_bench_tier_is_refused(value: str) -> None:
     text = plant(real("bench-eu"), 'AI_BENCH_TIERS = "standard"', 'AI_BENCH_TIERS = "%s"' % value)
@@ -530,6 +540,7 @@ def test_a_regional_bench_target_is_read_from_the_regions_bench_object(rid: str)
         "ENVIRONMENT": "bench",
         "AI_GATEWAY_ACCOUNT_ID": pc.AI_GATEWAY_ACCOUNT_ID,
         "AI_GATEWAY_ID": "rediacc-bench",
+        "AI_COMPANY_ID": "bench",
     }
     assert {s for _, s, _ in target.services} == {bench["workerName"]}
     # Control: the home bench stays the hand-written one, with the drill var allowed.

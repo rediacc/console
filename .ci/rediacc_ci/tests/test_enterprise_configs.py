@@ -33,7 +33,7 @@ def test_shared_output_is_byte_identical_to_the_committed_configs():
 
 def test_company_proxy_has_no_refusal_and_names_its_own_things():
     out = _gen()
-    assert configs.proxy_refusals("acme", "eu", out.proxy, root=ROOT) == []
+    assert configs.proxy_refusals("acme", "eu", COMPANY_ID, out.proxy, root=ROOT) == []
     cfg = tomllib.loads(out.proxy)
     assert cfg["name"] == "proxy-acme"
     assert cfg["routes"] == [
@@ -51,8 +51,10 @@ def test_a_bench_company_uses_the_ai_gateway_of_bench_and_no_other_does(region):
     for bench, gateway in ((False, "rediacc-%s" % region), (True, "rediacc-bench")):
         proxy = _gen(region=region, bench=bench).proxy
         assert tomllib.loads(proxy)["vars"]["AI_GATEWAY_ID"] == gateway
-        assert configs.proxy_refusals("acme", region, proxy, bench=bench, root=ROOT) == []
-        assert configs.proxy_refusals("acme", region, proxy, bench=not bench, root=ROOT)
+        assert (
+            configs.proxy_refusals("acme", region, COMPANY_ID, proxy, bench=bench, root=ROOT) == []
+        )
+        assert configs.proxy_refusals("acme", region, COMPANY_ID, proxy, bench=not bench, root=ROOT)
 
 
 def test_company_account_has_no_refusal_and_names_its_own_things():
@@ -90,7 +92,7 @@ def test_allow_ips_is_the_opt_in_var_on_both_workers():
     out = _gen(allow_ips=("203.0.113.0/24", "198.51.100.7"))
     for text in (out.proxy, out.account):
         assert tomllib.loads(text)["vars"]["ALLOW_IPS"] == "203.0.113.0/24,198.51.100.7"
-    assert configs.proxy_refusals("acme", "eu", out.proxy, root=ROOT) == []
+    assert configs.proxy_refusals("acme", "eu", COMPANY_ID, out.proxy, root=ROOT) == []
     assert (
         configs.account_refusals("acme", "eu", out.account, company_id=COMPANY_ID, root=ROOT) == []
     )
@@ -117,7 +119,9 @@ def test_a_malformed_allow_ips_entry_is_refused_at_generation(bad):
 def test_the_plant_of_a_malformed_allow_ips_is_refused():
     out = _gen(allow_ips=("10.0.0.1",))
     text = out.proxy.replace('"10.0.0.1"', '"0.0.0.0/0"')
-    assert any("ALLOW_IPS" in r for r in configs.proxy_refusals("acme", "eu", text, root=ROOT))
+    assert any(
+        "ALLOW_IPS" in r for r in configs.proxy_refusals("acme", "eu", COMPANY_ID, text, root=ROOT)
+    )
 
 
 @pytest.mark.parametrize("bad", ["eu", "acme-proxy", "Acme"])
@@ -154,13 +158,13 @@ def test_a_company_token_naming_a_channel_is_refused():
 def test_proxy_plants_are_refused_by_name(old, new, needle):
     text = _gen().proxy
     assert old in text
-    reasons = configs.proxy_refusals("acme", "eu", text.replace(old, new), root=ROOT)
+    reasons = configs.proxy_refusals("acme", "eu", COMPANY_ID, text.replace(old, new), root=ROOT)
     assert any(needle in r for r in reasons), reasons
 
 
 def test_a_custom_domain_route_is_refused_for_a_company():
     text = _gen().proxy.replace('zone_name = "%s"' % PRODUCT_DOMAIN, "custom_domain = true")
-    assert configs.proxy_refusals("acme", "eu", text, root=ROOT)
+    assert configs.proxy_refusals("acme", "eu", COMPANY_ID, text, root=ROOT)
 
 
 @pytest.mark.parametrize(
@@ -207,6 +211,18 @@ def test_the_gitignore_hides_company_tomls_but_not_the_template():
         text = (ROOT / "workers" / sub / ".gitignore").read_text(encoding="utf-8").splitlines()
         assert "enterprise.*.toml" in text
     assert "!enterprise.template.toml" in (ROOT / "workers/account/.gitignore").read_text()
+
+
+@pytest.mark.parametrize("bench", [False, True])
+def test_a_company_proxy_sends_its_own_company_id_and_is_refused_without_it(bench):
+    proxy = _gen(bench=bench).proxy
+    line = 'AI_COMPANY_ID = "%s"\n' % COMPANY_ID
+    assert proxy.count(line) == 1
+    for other in ("", 'AI_COMPANY_ID = "shared"\n', 'AI_COMPANY_ID = "cfedcba9876543210"\n'):
+        reasons = configs.proxy_refusals(
+            "acme", "eu", COMPANY_ID, proxy.replace(line, other), bench=bench, root=ROOT
+        )
+        assert [r for r in reasons if "vars.AI_COMPANY_ID" in r], other
 
 
 def _signer(text):

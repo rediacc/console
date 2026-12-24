@@ -27,6 +27,7 @@ import {
 import { gatewayUrl } from '../ai-egress-upstream';
 import {
   ACCOUNT,
+  COMPANY,
   chat,
   codeOf,
   GATEWAY,
@@ -80,12 +81,33 @@ describe('AiEgress props and route', () => {
     expect(calls.upstream).toHaveLength(0);
   });
 
+  it.each(['', 'acme', 'c12', 'C0123456789ABCDEF', 'shared '])(
+    'refuses every call, before any reservation, when the company id reads %j',
+    async (id) => {
+      const { egress, calls } = setup({ env: { AI_COMPANY_ID: id } });
+      const response = await egress.fetch(chat(valid()));
+      expect(response.status).toBe(503);
+      expect(await codeOf(response)).toBe('ai-unconfigured');
+      expect(calls.reserves).toHaveLength(0);
+      expect(calls.upstream).toHaveLength(0);
+    }
+  );
+
+  it.each([COMPANY, 'shared', 'bench'])('names the company %s to the gateway', async (id) => {
+    const { egress, calls } = setup({ env: { AI_COMPANY_ID: id } });
+    // What the container sends of its own is never read for it.
+    await egress.fetch(chat(valid(), { 'cf-aig-metadata': '{"company_id":"cfedcba9876543210"}' }));
+    const sent = calls.upstream[0]?.headers.get('cf-aig-metadata') ?? '{}';
+    expect(JSON.parse(sent)).toMatchObject({ company_id: id });
+  });
+
   it('answers 503 ai-unconfigured without the binding or any gateway setting', async () => {
     for (const missing of [
       'CREDITS',
       'AI_GATEWAY_TOKEN',
       'AI_GATEWAY_ID',
       'AI_GATEWAY_ACCOUNT_ID',
+      'AI_COMPANY_ID',
     ]) {
       const { egress, calls } = setup({ env: { [missing]: undefined } });
       const response = await egress.fetch(chat(valid()));
@@ -228,7 +250,7 @@ describe('AiEgress forward', () => {
     expect(calls.upstream[0]?.body.stream_options).toEqual({ include_usage: true, other: 1 });
   });
 
-  it('sends the gateway URL, the secret and the five metadata entries, and none of the container headers', async () => {
+  it('sends the gateway URL, the secret and the six metadata entries, and none of the container headers', async () => {
     const { egress, calls } = setup();
     await egress.fetch(
       chat(valid(), { authorization: 'Bearer container-secret', cookie: 'a=b', 'x-extra': '1' })
@@ -249,6 +271,7 @@ describe('AiEgress forward', () => {
       unknown
     >;
     expect(Object.keys(metadata).sort((a, b) => a.localeCompare(b))).toEqual([
+      'company_id',
       'conversation_id',
       'org_id',
       'price_version',
@@ -256,6 +279,7 @@ describe('AiEgress forward', () => {
       'user_id',
     ]);
     expect(metadata).toMatchObject({
+      company_id: COMPANY,
       org_id: ORG,
       user_id: 'user-1',
       conversation_id: 'conv-1',

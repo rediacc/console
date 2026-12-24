@@ -1161,10 +1161,16 @@ def company_refusals(text: str, company: console_executor.CompanyTarget) -> list
     if config.get("main") != proxy_configs.MAIN:
         out.append("main is %r, not %r" % (config.get("main"), proxy_configs.MAIN))
     # A config generated before bench had a gateway of its own still names the region's; regenerate it.
-    gateway = (config.get("vars") or {}).get("AI_GATEWAY_ID")
+    variables = config.get("vars") or {}
+    gateway = variables.get("AI_GATEWAY_ID")
     want = proxy_configs.ai_gateway_id(company.region, bench=company.bench)
     if gateway not in (None, want):
         out.append("vars.AI_GATEWAY_ID is %r, not %r" % (gateway, want))
+    if variables.get("AI_COMPANY_ID") != company.company_id:
+        out.append(
+            "vars.AI_COMPANY_ID is %r, not the company's id %r, by which its AI calls are counted and limited; generate the config again"
+            % (variables.get("AI_COMPANY_ID"), company.company_id)
+        )
     raw = config.get("routes")
     entries = list(raw) if isinstance(raw, list) else []
     if "route" in config:

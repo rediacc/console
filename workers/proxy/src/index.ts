@@ -77,6 +77,8 @@ export interface Env {
   AI_GATEWAY_ID?: string;
   /** The Cloudflare account that owns the gateway. */
   AI_GATEWAY_ACCOUNT_ID?: string;
+  /** The company every AI call is counted for, or `shared` or `bench` (src/ai-egress.ts). A deploy without it refuses every AI call with `ai-unconfigured`. */
+  AI_COMPANY_ID?: string;
   /** The `[version_metadata]` binding: `/v1/ready` answers its `id` as `workerVersion`, so a deploy smoke can tell the new version from one still rolling out. */
   CF_VERSION_METADATA?: WorkerVersionMetadata;
   /**

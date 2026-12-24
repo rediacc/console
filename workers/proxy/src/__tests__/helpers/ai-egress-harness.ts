@@ -23,6 +23,7 @@ export const MODEL = 'workers-ai/@cf/google/gemma-4-26b-a4b-it';
 export const PREMIUM = 'anthropic/claude-sonnet-5.6';
 export const ACCOUNT = 'acct1';
 export const GATEWAY = 'rediacc-eu';
+export const COMPANY = 'c0123456789abcdef';
 export const TOKEN = 'aig-secret';
 export const ANTHROPIC_KEY = 'anthropic-secret';
 
@@ -98,6 +99,7 @@ export function setup(options: Options = {}) {
     AI_ANTHROPIC_KEY: ANTHROPIC_KEY,
     AI_GATEWAY_ID: GATEWAY,
     AI_GATEWAY_ACCOUNT_ID: ACCOUNT,
+    AI_COMPANY_ID: COMPANY,
     ENVIRONMENT: 'bench',
     AI_BENCH_TIERS: 'standard',
     ...options.env,

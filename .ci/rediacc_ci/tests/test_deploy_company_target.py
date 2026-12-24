@@ -43,6 +43,9 @@ database_id = "00000000-0000-0000-0000-000000000000"
 PROXY_TOML = """name = "proxy-%s"
 main = "src/index.ts"
 routes = [{ pattern = "%s-proxy.%s", zone_name = "%s" }]
+
+[vars]
+AI_COMPANY_ID = "c0a1b2c3d4e5f607"
 """
 
 
@@ -823,7 +826,7 @@ def lroot(tmp_path: pathlib.Path) -> pathlib.Path:
     shutil.copy(paths.repo_root() / "regions.json", tmp_path / "regions.json")
     for kind, text in (
         ("account", ACCOUNT_TOML % (LABEL, LABEL)),
-        ("proxy", PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)),
+        ("proxy", (PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)).replace(COMPANY_ID, LABEL_ID)),
     ):
         folder = tmp_path / "workers" / kind
         folder.mkdir(parents=True)

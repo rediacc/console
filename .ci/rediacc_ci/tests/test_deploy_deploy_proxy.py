@@ -2682,6 +2682,21 @@ def test_a_company_config_names_the_ai_gateway_of_its_environment(
     )
 
 
+@pytest.mark.parametrize("value", [None, "shared", "c87654321", "c12345678"])
+def test_a_company_config_that_does_not_name_its_company_to_the_ai_gateway_is_not_deployed(
+    value: str | None,
+) -> None:
+    company = port.console_executor.CompanyTarget(
+        name="acme", company_id="c12345678", region="eu", domain="x.example"
+    )
+    text = 'name = "proxy-acme"\n[vars]\n' + (
+        'AI_COMPANY_ID = "%s"\n' % value if value is not None else ""
+    )
+    said = [r for r in port.company_refusals(text, company) if "AI_COMPANY_ID" in r]
+    assert bool(said) == (value != "c12345678")
+    assert not said or "generate the config again" in said[0]
+
+
 def test_an_unregistered_ai_secret_name_is_refused() -> None:
     with pytest.raises(port.RefusedError):
         port.ai_secret_value("ANTHROPIC_API_KEY")

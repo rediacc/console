@@ -28,6 +28,7 @@ EXECUTOR_CAP = "25"
 EXECUTOR_HEAVY_CAP = "5"
 AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
 AI_GATEWAY_ID = "rediacc-bench"
+AI_COMPANY_ID = "bench"
 # Bench only: the Standard tier (Gemma 4) is held back from customers until its chats are shown here.
 AI_BENCH_TIERS = "standard"
 # Secrets (never put by hand): rediacc_ci.deploy.deploy_proxy uploads AI_GATEWAY_TOKEN and

@@ -30,6 +30,8 @@ interface CallIds {
   userId: string;
   conversationId: string;
   reservationId: string;
+  /** The company the Worker serves, or `shared` or `bench`: the gateway splits its spending limit by it. */
+  companyId: string;
 }
 
 /** The URL of `endpoint`. */
@@ -41,7 +43,7 @@ export function gatewayUrl(
   return `${gateway}/${endpoint === 'messages' ? 'anthropic/v1/messages' : 'compat/chat/completions'}`;
 }
 
-/** The `cf-aig-metadata` value of D7: five entries, the join key of the reconcile. */
+/** The `cf-aig-metadata` value of D7: six entries of at most ten, the join key of the reconcile and the company the gateway's spending limit is split by. */
 function aiMetadata(ids: CallIds): string {
   return JSON.stringify({
     org_id: ids.orgId,
@@ -49,6 +51,7 @@ function aiMetadata(ids: CallIds): string {
     conversation_id: ids.conversationId,
     reservation_id: ids.reservationId,
     price_version: PRICE_TABLE_VERSION,
+    company_id: ids.companyId,
   });
 }
 
