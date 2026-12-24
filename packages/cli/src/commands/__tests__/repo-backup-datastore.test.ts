@@ -45,8 +45,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 // The licence step before `repository_up` is pinned in job-tails-deploy.test.ts; here only the datastore each side declares is under test.
+const licenseMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('../../services/repo-migrate-license.js', () => ({
-  ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
+  ensureTargetRepoLicense: licenseMock,
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());
@@ -166,6 +167,15 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
       'declined'
     );
     expect(callFor('backup_push')).toBeUndefined();
+  });
+
+  it('B28: a pushed copy asks for no license on its machine until it is started', async () => {
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')?.machineName).toBe('src-machine');
+    expect(licenseMock).not.toHaveBeenCalled();
+    // Control: the start is what asks.
+    await postPushDeploy('app', 'dst-machine', {});
+    expect(licenseMock).toHaveBeenCalledExactlyOnceWith('app', 'dst-machine');
   });
 
   it('pull writes into the repo own recorded mount', async () => {

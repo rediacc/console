@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   fetch: vi.fn(),
   warn: vi.fn(),
   destroy: vi.fn(),
+  removeMachine: vi.fn(),
   order: [] as string[],
   known: {} as { machineCode?: string; earlierCodes?: string[] },
 }));
@@ -25,7 +26,7 @@ vi.mock('../../config/config-resources.js', () => ({
       ssh: {},
       machines: { box: { ip: '1.2.3.4', user: 'u', port: 22 } },
     }),
-    removeMachine: vi.fn(),
+    removeMachine: h.removeMachine,
     getCurrent: async () => ({ state: { machines: { box: h.known } } }),
   },
 }));
@@ -74,6 +75,7 @@ describe('destroyCloudMachine frees the place in the plan', () => {
       return Promise.resolve();
     });
     h.warn.mockClear();
+    h.removeMachine.mockClear();
   });
 
   it('reads the code before destroy and removes the machine after it', async () => {
@@ -128,6 +130,26 @@ describe('destroyCloudMachine frees the place in the plan', () => {
     await expect(destroyCloudMachine('box')).rejects.toThrow('provider down');
     expect(h.fetch).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['answers', [ID]],
+    ['no longer answers', ['c'.repeat(64)]],
+  ])(
+    'B20: --force after a failed destroy frees the place, on a machine that %s',
+    async (state, codes) => {
+      h.destroy.mockRejectedValue(new Error('provider down'));
+      h.known = { machineCode: 'c'.repeat(64) };
+      if (state === 'answers') h.known = {};
+      else h.readId.mockRejectedValue(new Error('ssh down'));
+      await destroyCloudMachine('box', { force: true });
+      expect(h.removeMachine).toHaveBeenCalledExactlyOnceWith('box');
+      expect(h.fetch.mock.calls.map(([path]) => path)).toEqual(
+        codes.map((code) => `/account/api/v1/licenses/machines/${code}/remove`)
+      );
+      // The server at the provider may still run, and only this line says so.
+      expect(String(h.warn.mock.calls[0]?.[0])).toContain('provider down');
+    }
+  );
 
   it('says who can remove it when this login may not', async () => {
     h.fetch.mockRejectedValue(
