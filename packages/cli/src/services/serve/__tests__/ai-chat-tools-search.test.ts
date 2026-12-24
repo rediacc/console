@@ -84,6 +84,11 @@ it('streams a search as a helper read with no command line, and the model reads 
   expect(read).toContain('handoff');
 });
 
+interface JsonFields {
+  properties?: Record<string, unknown>;
+  required?: string[];
+}
+
 /** The tools whose command text misleads the model or says too little (config-answer.ts). */
 const SAID_FIRST = ['repo_list', 'machine_health', 'machine_remove'];
 
@@ -100,4 +105,19 @@ it('says that the chat lists all repositories without a machine, and changes few
   const own = listProxyTools().find((entry) => entry.name === 'repo_list')?.description ?? '';
   expect(own).not.toContain('Without a machine');
   expect(tools.repo_list?.description?.endsWith(own)).toBe(true);
+});
+
+it('offers no field that the chat refuses: a confirmation is the approval card, never an argument', () => {
+  // backup_restore named `confirm`, the executor answered "has no --confirm option", and the model
+  // thought about the contradiction until its reply was cut off (q094).
+  const tools = served() as Record<string, { inputSchema: { jsonSchema: JsonFields } } | undefined>;
+  let named = 0;
+  for (const entry of listProxyTools()) {
+    const { confirm, ...rest } = (entry.inputSchema as JsonFields).properties ?? {};
+    if (confirm) named += 1;
+    const offered = tools[entry.name]?.inputSchema.jsonSchema;
+    expect(offered?.properties ?? {}, entry.name).toEqual(rest);
+    expect(offered?.required).toEqual((entry.inputSchema as JsonFields).required);
+  }
+  expect(named).toBeGreaterThan(5);
 });

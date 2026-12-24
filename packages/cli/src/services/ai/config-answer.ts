@@ -34,6 +34,19 @@ export function chatDescriptionOf(entry: { name: string; description: string }):
   return `${SAID_FIRST[entry.name] ?? ''}${entry.description}`;
 }
 
+/** The field a client of the stdio MCP server repeats a refused call with (commands/mcp/executor.ts). */
+const MCP_CONFIRM = 'confirm';
+
+/**
+ * A tool's input as the chat offers it: the registry's without `confirm`. The chat asks a person on the
+ * approval card, and its executor refuses the field, so a model that saw it was told two things at once.
+ */
+export function chatSchemaOf<T extends { properties?: Record<string, unknown> }>(schema: T): T {
+  if (!schema.properties || !(MCP_CONFIRM in schema.properties)) return schema;
+  const { [MCP_CONFIRM]: _, ...properties } = schema.properties;
+  return { ...schema, properties };
+}
+
 /** The original of a family goes by its bare name (`shop`, not `shop:latest`), a fork by name and tag. */
 function shownName(key: string, grandTags: ReturnType<typeof grandTagsOf>): string {
   const [family = key, tag] = key.split(':');
