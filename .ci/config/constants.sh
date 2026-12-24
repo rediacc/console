@@ -306,7 +306,7 @@ readonly SHFMT_SHA256_DARWIN_ARM64="f47c095e05b61181986ae2043ff5025b6b7232ac194a
 
 # wrangler is installed globally in jobs that carry the production Cloudflare
 # API token, so it is pinned rather than floating on @latest.
-readonly WRANGLER_VERSION="4.176.2"
+readonly WRANGLER_VERSION="4.177.0"
 
 # Homebrew tap configuration
 readonly HOMEBREW_FORMULA_PATH="Formula/rediacc-cli.rb"
