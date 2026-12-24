@@ -6,7 +6,11 @@
 from __future__ import annotations
 
 import functools
-import subprocess
+
+from rediacc_ci.dev import git_bounded
+
+#: The walk takes 12 s here; a clone without blobs fetches what the copy search opens.
+WALK_TIMEOUT_S = 600.0
 
 #: Where a plan file lives or has lived: the plan folders, the flat `agent/PLAN-*.md` layout of before 2026-09, and the archive. A former path outside them is not found, and no plan ledger names one.
 PLAN_HOMES = ("agent/plans", ":(glob)agent/*.md", "agent/archive")
@@ -17,8 +21,8 @@ class RenamesUnreadableError(RuntimeError):
 
 
 def _git(root, *args):
-    return subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
+    return git_bounded.run(
+        ["git", "-C", str(root), *args], timeout=WALK_TIMEOUT_S, capture_output=True, text=True
     )
 
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import collections
 import importlib
+import importlib.util
 import json
 import pathlib
 import re
@@ -22,6 +23,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STOP_HOOKS = ROOT / ".claude" / "hooks" / "stop"
+PATHS_FILE = ROOT / ".ci" / "rediacc_ci" / "paths.py"
 
 Step = tuple[str, str]
 BOX = re.compile(r"- \[([ x])\] \*{0,2}([A-Z][\w.\-]*)")
@@ -70,10 +72,20 @@ def read_plan(plan: str, text: str) -> tuple[dict[Step, bool], dict[Step, set[St
     return ticked, needs
 
 
+def _paths():
+    """`rediacc_ci/paths.py`, loaded by its own path: this script starts without the package on the search path."""
+    spec = importlib.util.spec_from_file_location("_step_order_paths", PATHS_FILE)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % PATHS_FILE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def signatures(plan: str, text: str) -> dict[Step, str]:
     """{step: sig} of a plan's open steps, from the hook's own box parser."""
     before = list(sys.path)
-    sys.path.insert(0, str(STOP_HOOKS))
+    _paths().on_sys_path(STOP_HOOKS)
     try:
         planrec = importlib.import_module("wl_planrec")
     finally:

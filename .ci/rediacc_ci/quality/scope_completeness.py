@@ -29,10 +29,10 @@ lane: quality-security
 import argparse
 import pathlib
 import re
-import subprocess
 import sys
 
 from rediacc_ci import gitx
+from rediacc_ci.dev import git_bounded
 
 # A checked-out submodule always has this much. A directory that exists but holds only these is an uninitialised placeholder, which is exactly the state `submodules: false` leaves behind.
 MIN_ENTRIES = 2
@@ -51,11 +51,10 @@ def declared(root):
 
 def update_setting(root, rel):
     """`submodule.<rel>.update` as git resolves it at `root`, "" when it is unset or git cannot say."""
-    r = subprocess.run(
+    r = git_bounded.run(
         ["git", "-C", str(root), "config", "--get", f"submodule.{rel}.update"],
         capture_output=True,
         text=True,
-        check=False,
     )
     return r.stdout.strip() if r.returncode == 0 else ""
 

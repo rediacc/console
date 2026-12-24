@@ -46,7 +46,7 @@
     "quality/plan_deps.py": 3,
     "quality/plan_groups.py": 2,
     "quality/plan_housekeeping.py": 7,
-    "quality/plan_implementation.py": 9,
+    "quality/plan_implementation.py": 6,
     "quality/plant_proofs.py": 3,
     "quality/policy_inventory.py": 3,
     "quality/prose_style.py": 2,
