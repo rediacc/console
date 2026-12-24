@@ -2253,7 +2253,21 @@
       ],
       "dependents": [
         "cmd/renet",
-        "pkg/approval"
+        "pkg/approval",
+        "pkg/backuphook",
+        "pkg/chunkstore",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/reporuntime",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {

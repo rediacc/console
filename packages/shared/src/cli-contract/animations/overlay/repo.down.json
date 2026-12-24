@@ -96,8 +96,8 @@
       "private/renet/pkg/orchestration/sessions.go:44",
       "private/renet/pkg/orchestration/up_down_workflows.go:410",
       "private/renet/pkg/orchestration/up_down_workflows.go:422",
-      "private/renet/pkg/orchestration/workflows.go:539",
-      "private/renet/pkg/orchestration/workflows.go:518",
+      "private/renet/pkg/orchestration/workflows.go:540",
+      "private/renet/pkg/orchestration/workflows.go:519",
       "private/renet/pkg/orchestration/up_down_workflows.go:333",
       "packages/cli/src/commands/repo.ts:307"
     ]
