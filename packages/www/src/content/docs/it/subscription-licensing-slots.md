@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: it
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Macchine e cluster
@@ -47,7 +47,7 @@ Le macchine in eccesso sono le ultime aggiunte, salvo che un proprietario o un a
 
 ## Emissioni mensili di licenze di repository
 
-La pagina di utilizzo del portale e `rdc plan status -m <machine>` mostrano il conteggio del mese di calendario corrente (UTC). Il conteggio comprende le prime emissioni e gli aggiornamenti che restituiscono una licenza firmata di nuovo. Non vengono contati i tentativi falliti e le voci di batch invariate.
+La pagina di utilizzo del portale e `rdc plan status -m <machine>` mostrano il conteggio del mese di calendario corrente (UTC). Un'app conta una volta per macchina e mese. Un'altra licenza per la stessa app su quella macchina, per esempio con `rdc plan refresh`, non conta. Non contano nemmeno i rinnovi della macchina stessa e i tentativi falliti.
 
 ## Cluster
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: fr
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Machines et clusters
@@ -47,7 +47,7 @@ Les machines en trop sont les dernières ajoutées, sauf si un propriétaire ou 
 
 ## Émissions mensuelles de licences de dépôt
 
-La page d'utilisation du portail et `rdc plan status -m <machine>` affichent le compte du mois calendaire en cours (UTC). Le compte inclut les premières émissions et les rafraîchissements qui renvoient une licence nouvellement signée. Les tentatives échouées et les entrées de lot inchangées ne sont pas comptées.
+La page d'utilisation du portail et `rdc plan status -m <machine>` affichent le compte du mois calendaire en cours (UTC). Une application compte une fois par machine et par mois. Une autre licence pour elle sur cette machine, par exemple avec `rdc plan refresh`, ne compte pas. Les renouvellements faits par la machine et les tentatives échouées ne comptent pas non plus.
 
 ## Clusters
 

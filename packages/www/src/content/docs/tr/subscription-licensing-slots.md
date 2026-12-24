@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: tr
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Makineler ve Kümeler
@@ -47,7 +47,7 @@ Bir sahip veya yönetici başkalarını seçmedikçe fazla makineler en son ekle
 
 ## Aylık depo lisansı düzenlemeleri
 
-Portal kullanım sayfası ve `rdc plan status -m <machine>`, mevcut takvim ayı (UTC) için sayıyı gösterir. Sayı, ilk kez yapılan düzenlemeleri ve yeni imzalanmış bir lisans döndüren yenilemeleri içerir. Başarısız denemeler ve değişmeyen toplu girdiler sayılmaz.
+Portal kullanım sayfası ve `rdc plan status -m <machine>`, mevcut takvim ayı (UTC) için sayıyı gösterir. Bir uygulama, makine ve ay başına bir kez sayılır. Aynı uygulama için o makinede alınan başka bir lisans, örneğin `rdc plan refresh` ile, sayılmaz. Makinenin kendi yenilemeleri ve başarısız denemeler de sayılmaz.
 
 ## Kümeler
 

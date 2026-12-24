@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: de
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Maschinen und Cluster
@@ -47,7 +47,7 @@ Entfernen Sie eine Maschine, die Sie nicht mehr nutzen, und ihr Platz ist sofort
 
 ## Monatliche Ausstellungen von Repository-Lizenzen
 
-Die Nutzungsseite des Portals und `rdc plan status -m <machine>` zeigen die Zahl für den laufenden Kalendermonat (UTC). Die Zahl umfasst Erstausstellungen und Aktualisierungen, die eine neu signierte Lizenz zurückgeben. Fehlgeschlagene Versuche und unveränderte Batch-Einträge werden nicht gezählt.
+Die Nutzungsseite des Portals und `rdc plan status -m <machine>` zeigen die Zahl für den laufenden Kalendermonat (UTC). Eine App zählt einmal pro Maschine und Monat. Eine weitere Lizenz für sie dort, zum Beispiel durch `rdc plan refresh`, zählt nicht. Auch eigene Erneuerungen der Maschine und fehlgeschlagene Versuche zählen nicht.
 
 ## Cluster
 

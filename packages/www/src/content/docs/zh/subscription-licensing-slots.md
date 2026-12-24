@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: zh
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # 机器与集群
@@ -47,7 +47,7 @@ sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 
 ## 每月的仓库许可证签发数
 
-门户用量页面和 `rdc plan status -m <machine>` 显示当前日历月（UTC）的计数。该计数包括首次签发，以及返回新签名许可证的刷新。失败的尝试和未变化的批量条目不计入。
+门户用量页面和 `rdc plan status -m <machine>` 显示当前日历月（UTC）的计数。每个应用在每台机器上每月计一次。在同一台机器上为同一应用再次签发的许可证（例如通过 `rdc plan refresh`）不计入。机器自身的续期和失败的尝试也不计入。
 
 ## 集群
 

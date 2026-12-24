@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: ko
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # 머신과 클러스터
@@ -47,7 +47,7 @@ sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 
 ## 월별 리포지토리 라이선스 발급
 
-포털 사용량 페이지와 `rdc plan status -m <machine>`은 현재 달력상 월(UTC)의 횟수를 보여 줍니다. 횟수에는 최초 발급과, 새로 서명된 라이선스를 돌려주는 갱신이 포함됩니다. 실패한 시도와 변하지 않은 배치 항목은 세지 않습니다.
+포털 사용량 페이지와 `rdc plan status -m <machine>`은 현재 달력상 월(UTC)의 횟수를 보여 줍니다. 앱은 머신마다 한 달에 한 번 셉니다. 같은 머신에서 같은 앱에 다시 발급된 라이선스(예: `rdc plan refresh`)는 세지 않습니다. 머신이 스스로 하는 갱신과 실패한 시도도 세지 않습니다.
 
 ## 클러스터
 

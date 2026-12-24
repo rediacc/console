@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: es
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Máquinas y clústeres
@@ -47,7 +47,7 @@ Las máquinas sobrantes son las últimas añadidas, salvo que un propietario o a
 
 ## Emisiones mensuales de licencias de repositorio
 
-La página de uso del portal y `rdc plan status -m <machine>` muestran el recuento del mes natural en curso (UTC). El recuento incluye las emisiones por primera vez y las actualizaciones que devuelven una licencia firmada de nuevo. Los intentos fallidos y las entradas de lote sin cambios no se cuentan.
+La página de uso del portal y `rdc plan status -m <machine>` muestran el recuento del mes natural en curso (UTC). Una app cuenta una vez por máquina y mes. Otra licencia para ella en esa máquina, por ejemplo con `rdc plan refresh`, no cuenta. Tampoco cuentan las renovaciones de la propia máquina ni los intentos fallidos.
 
 ## Clústeres
 

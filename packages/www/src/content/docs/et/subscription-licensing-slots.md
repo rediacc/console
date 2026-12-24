@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: et
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Masinad ja klastrid
@@ -47,7 +47,7 @@ Eemalda masin, mida enam ei kasuta, ja selle koht vabaneb kohe. Mis selles töö
 
 ## Kuised hoidla litsentsi väljastused
 
-Portaali kasutuse leht ja `rdc plan status -m <machine>` näitavad jooksva kalendrikuu arvu (UTC). Arv sisaldab esmaseid väljastusi ja värskendusi, mis tagastavad uue allkirjastatud litsentsi. Ebaõnnestunud katseid ja muutumatuid partiikirjeid ei loeta.
+Portaali kasutuse leht ja `rdc plan status -m <machine>` näitavad jooksva kalendrikuu arvu (UTC). Rakendus läheb arvesse üks kord masina ja kuu kohta. Järgmine litsents samale rakendusele samas masinas, näiteks käsuga `rdc plan refresh`, ei lähe arvesse. Arvesse ei lähe ka masina enda uuendused ega ebaõnnestunud katsed.
 
 ## Klastrid
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: ja
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # マシンとクラスター
@@ -47,7 +47,7 @@ sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 
 ## 月ごとのリポジトリライセンスの発行数
 
-ポータルの使用状況のページと、`rdc plan status -m <machine>`には、現在の暦月（UTC）の件数が表示されます。件数には、初回の発行と、新しく署名されたライセンスを返す更新が含まれます。失敗した試行や、変更のないバッチのエントリは、数えられません。
+ポータルの使用状況のページと、`rdc plan status -m <machine>`には、現在の暦月（UTC）の件数が表示されます。アプリは、マシンごとに月1回数えられます。同じマシンで同じアプリに再び発行されたライセンス（`rdc plan refresh`によるものなど）は数えられません。マシン自身による更新と、失敗した試行も数えられません。
 
 ## クラスター
 

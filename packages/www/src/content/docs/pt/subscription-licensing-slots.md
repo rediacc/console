@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: pt
-sourceHash: "d4975d0bb19faddc"
-sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
+sourceHash: "7ab98f3ff45440c6"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Máquinas e Clusters
@@ -47,7 +47,7 @@ As máquinas a mais são as últimas acrescentadas, a não ser que um proprietá
 
 ## Emissões mensais de licenças de repositório
 
-A página de utilização do portal e o `rdc plan status -m <machine>` mostram a contagem do mês civil atual (UTC). A contagem inclui as primeiras emissões e as atualizações que devolvem uma licença recém-assinada. As tentativas falhadas e as entradas de lote inalteradas não são contadas.
+A página de utilização do portal e o `rdc plan status -m <machine>` mostram a contagem do mês civil atual (UTC). Uma aplicação conta uma vez por máquina e mês. Outra licença para ela nessa máquina, por exemplo com `rdc plan refresh`, não conta. As renovações feitas pela própria máquina e as tentativas falhadas também não contam.
 
 ## Clusters
 

@@ -61,7 +61,7 @@ The extra machines are the ones added last, unless an owner or admin chooses oth
 
 ## Monthly repository license issuances
 
-The portal usage page and `rdc plan status -m <machine>` show the count for the current calendar month (UTC). The count includes first-time issuances and refreshes that return a newly signed license. Failed attempts and unchanged batch entries are not counted.
+The portal usage page and `rdc plan status -m <machine>` show the count for the current calendar month (UTC). An app counts once per machine and month. A further license for it there, for example from `rdc plan refresh`, does not count. The machine's own renewals and failed attempts do not count either.
 
 ## Clusters
 
