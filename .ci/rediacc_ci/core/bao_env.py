@@ -424,7 +424,7 @@ REDIRECTED = "Bitwarden is redirected (BWS_SERVER_URL or BWS_ENV_ROOT) and OpenB
 
 def redirected(environ: Mapping[str, str]) -> bool:
     """Whether this process talks to another Bitwarden (a test's, or one of its own in earnest) but would still reach the live OpenBao: its values must not be copied there."""
-    other = any(environ.get(k) for k in ("BWS_SERVER_URL", "BWS_ENV_ROOT"))
+    other = bool(environ.get("BWS_SERVER_URL") or environ.get("BWS_ENV_ROOT"))
     return other and not environ.get("BAO_ADDR")
 
 

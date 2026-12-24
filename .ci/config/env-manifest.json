@@ -492,6 +492,7 @@
       "BWS_PREWARM",
       "BWS_RESOLVE",
       "BWS_SCRUB",
+      "BWS_SERVER_URL",
       "CHANNEL",
       "CHANNEL_SNAPSHOTS",
       "CHOWN_PATH",
@@ -658,6 +659,7 @@
       "RECEIPT_JOB_ID",
       "RECEIPT_LANE",
       "RECEIPT_PATH",
+      "REDIACC_BAO_SECOND_STORE_OF",
       "REDIACC_FULL_RUN_HELD",
       "REDIACC_FULL_RUN_KIND",
       "REDIACC_VM_DISK_DIR",
@@ -2088,7 +2090,10 @@
         "BAO_ADDR",
         "BAO_ENV_ROOT",
         "BAO_RETRY_DELAYS",
+        "BWS_ENV_ROOT",
+        "BWS_SERVER_URL",
         "HOME",
+        "REDIACC_BAO_SECOND_STORE_OF",
         "REDIACC_BWS_PROFILES",
         "XDG_CONFIG_HOME"
       ],
@@ -2190,6 +2195,10 @@
         "REDIACC_BWS_PROFILES"
       ],
       ".ci/rediacc_ci/deploy/deploy_account.py": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      ".ci/rediacc_ci/deploy/deploy_ai_costs.py": [
+        "AI_GATEWAY_LOGS_TOKEN",
         "CLOUDFLARE_API_TOKEN"
       ],
       ".ci/rediacc_ci/deploy/deploy_mcp.py": [
