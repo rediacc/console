@@ -2,7 +2,7 @@
   "rubrics": {
     "BRAVE_PROMPT": {
       "calibrated": "2026-12-23",
-      "note": "Re-measured 2026-12-23 (#a43284ad) after affee40512 renamed the command it cites from /ask to /r-ask. Fixtures and rule unchanged. Three consecutive full runs of calibrate-judge-rules.py --live matched 20/20 (.ci/cache/calibrate-20261223-1..3.log).",
+      "note": "Re-measured 2026-12-23 (#a43284ad) after affee40512 gave the command it cites its new name, /r-ask. Fixtures and rule unchanged. Three consecutive full runs of calibrate-judge-rules.py --live matched 20/20 (.ci/cache/calibrate-20261223-1..3.log).",
       "sha": "64f750ef93115bfc"
     },
     "REGGATE_PROMPT": {

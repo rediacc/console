@@ -56,6 +56,8 @@ SEARCH_DIRS = (
     # `.ci/scripts/test/gates` LEFT THIS TUPLE on 2026-10-08: W11-A/B/C and section 12 U1-U3 deleted its last test-*.sh, so it held no subject.
     ".ci/rediacc_ci/tests",
 )
+# Ignored folders the hooks and their tests write while they run.
+LOCAL_STATE = frozenset({".claude/hooks/context/state", ".claude/rediacc_hooks/tests/.artifacts"})
 NAME_RE = re.compile(r"^test[-_].*\.(py|sh|ts)$")
 
 # TSX CONTROL HARNESSES. `scripts/__tests__/*.control.ts` and `*.test.ts` are named `<subject>.control.ts`, not `test-*`, so the `test[-_]*` pattern above never saw them: `git-listing-maxbuffer.control.ts` sat wired to nothing until it was added to check-standalone-selftests.ts by hand. They are judged by a different route, since no pytest root collects them: a manifest entry names the
@@ -245,7 +247,14 @@ def discover():
         base = REPO / d
         if not base.is_dir():
             continue
-        out.extend(p for p in base.rglob("*") if p.is_file() and NAME_RE.match(p.name))
+        for cur, subdirs, files in os.walk(base):
+            # Pruned before descending: what a run leaves there is no test and no input of this gate.
+            subdirs[:] = [
+                n
+                for n in subdirs
+                if (pathlib.Path(cur) / n).relative_to(REPO).as_posix() not in LOCAL_STATE
+            ]
+            out.extend(pathlib.Path(cur) / n for n in files if NAME_RE.match(n))
     return sorted(out)
 
 

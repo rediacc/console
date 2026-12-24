@@ -5,6 +5,7 @@ The gap this pins: `scripts/gates/__tests__` and `scripts/ci-runner/__tests__` w
 
 from __future__ import annotations
 
+import os
 import subprocess
 
 from rediacc_ci.quality import test_file_orphans as ORPHANS
@@ -97,3 +98,20 @@ def test_js_specifier_without_an_import_or_for_another_file_does_not_reach(
     )
     assert ORPHANS.check_script_tests({"x"})[0] == 1
     assert "scripts/gates/__tests__/x.test.ts\n" in capsys.readouterr().out
+
+
+def test_what_a_hook_run_leaves_behind_is_neither_found_nor_walked(monkeypatch, tmp_path):
+    hooks = tmp_path / ".claude" / "hooks"
+    state = hooks / "context" / "state"
+    state.mkdir(parents=True)
+    (state / "test-left-behind.py").write_text("")
+    (hooks / "context" / "test-real.py").write_text("")
+    monkeypatch.setattr(ORPHANS, "REPO", tmp_path)
+    monkeypatch.setattr(ORPHANS, "SEARCH_DIRS", (".claude/hooks",))
+    walked = []
+    real = os.walk
+    monkeypatch.setattr(
+        ORPHANS.os, "walk", lambda top: (walked.append(d[0]) or d for d in real(top))
+    )
+    assert [p.name for p in ORPHANS.discover()] == ["test-real.py"]
+    assert str(state) not in [str(w) for w in walked]

@@ -445,7 +445,7 @@ def default_seams(env: Mapping[str, str]) -> Seams:
 
 def main(argv: list[str], seams: Seams | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="python3 -m rediacc_ci.ops.repo_credential_escrow",
+        prog="PYTHONPATH=.ci python3 -m rediacc_ci.ops.repo_credential_escrow",
         description="Keep the copy of hostinger's repository credentials outside bench.",
     )
     verbs = parser.add_subparsers(dest="verb", required=True)

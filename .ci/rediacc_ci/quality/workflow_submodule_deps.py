@@ -1072,11 +1072,11 @@ def restricted_controls() -> list[str]:
     # A program the step starts that runs the update itself, the shape of ci.yml's Initialize job.
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
-        module = root / ".ci" / "rediacc_ci" / "x.py"
+        module = root / ".ci" / "rediacc_ci" / "ci" / "initialize.py"
         module.parent.mkdir(parents=True)
         module.write_text('run(["git", "submodule", "update", "--init", "private/"])\n')
         planted = root / "c.yml"
-        start = "- run: PYTHONPATH=.ci python3 -m rediacc_ci.x"
+        start = "- run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.initialize"
         for label, steps, must_fire in (
             ("a module that inits private/ without the skip", [start], True),
             ("a module that inits after the skip", [f"- run: {skip_command(path)}", start], False),

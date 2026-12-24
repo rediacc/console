@@ -340,6 +340,8 @@
         "docs-shots/*.spec.ts",
         // Run BY PATH: `npx playwright test --config helpers/playwright.bench-chat.config.ts`, the bench run of tests/27-console/27-93-ai-chat-bench.spec.ts.
         "helpers/playwright.bench-chat.config.ts",
+        // Run BY PATH: `npx playwright test --config helpers/playwright.bench-premium.config.ts`, the paid bench run of tests/27-console/27-94-ai-premium-bench.spec.ts.
+        "helpers/playwright.bench-premium.config.ts",
         // Run BY PATH (`npx tsx scripts/docs-fixture-seed.ts`) before the docs screenshots; its vitest file is run by hand.
         "scripts/docs-fixture-seed.ts",
         "scripts/__tests__/*.test.ts"
