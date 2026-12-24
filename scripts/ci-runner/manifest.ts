@@ -10290,6 +10290,7 @@ export const GATES: readonly GateSpec[] = [
     paths: [
       '.ci/config/cloud-inventory.json',
       '.ci/policy/cf-leftovers-baseline.json',
+      '.ci/rediacc_ci/housekeeping/cf_inventory.py',
       '.ci/rediacc_ci/housekeeping/cf_leftovers.py',
       'private/account',
       'regions.json',
@@ -10320,6 +10321,7 @@ export const GATES: readonly GateSpec[] = [
     paths: [
       '.ci/config/cloud-inventory.json',
       '.ci/policy/cf-leftovers-baseline.json',
+      '.ci/rediacc_ci/housekeeping/cf_inventory.py',
       '.ci/rediacc_ci/housekeeping/cf_leftovers.py',
       'private/account',
       'regions.json',
