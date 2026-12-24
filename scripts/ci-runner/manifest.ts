@@ -13837,6 +13837,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     slow: true, // 20.3s CI step measured 2026-11-11 (check:ci-gate-manifest tier)
     budgetS: 30,
+    reads: ['tree:gen-docs-probe'],
     leaves: ['.ci/rediacc_ci/quality/dead_python.py'],
     ci: {
       kind: 'step',
@@ -33486,6 +33487,8 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-pytest',
     run: 'npm run check:ci-pytest',
     gate: true,
+    // Its tests list the whole tree, and one runs gen-docs over it: a probe check:ci-gen-gates plants beside them made two of them red on 2026-12-24.
+    reads: ['tree:gen-docs-probe'],
     // SLOW ON PURPOSE: the gate runs the WHOLE Python suite (21,449 tests and 7,866 test-seconds in the 2026-10-05 junit), and it grows with every port.
     slow: true,
     budgetS: 870,
@@ -36619,6 +36622,10 @@ export const GATES: readonly GateSpec[] = [
     slow: true, // 27.0s CI step p90 (2026-12-24): 16 legs with their selftests; it names no paths, so every change still selects it
     budgetS: 40,
     gate: true,
+    // A claim of its own, not `tree:repo`: only the two gates that compare the whole tree with a list trip over the probes, and pytest runs for 40 minutes.
+    mutex: ['tree:gen-docs-probe'],
+    writesTree:
+      'the selftest of gen-docs plants an untracked probe file in the hook tests and one in the www content for a few seconds',
     leaves: ['scripts/gen/gen-manifest.ts'],
     ci: {
       kind: 'step',

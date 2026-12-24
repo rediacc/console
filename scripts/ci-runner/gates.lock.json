@@ -14217,6 +14217,9 @@
     "gate": true,
     "slow": true,
     "budgetS": 30,
+    "reads": [
+      "tree:gen-docs-probe"
+    ],
     "leaves": [
       ".ci/rediacc_ci/quality/dead_python.py"
     ],
@@ -34807,6 +34810,9 @@
     "id": "check:ci-pytest",
     "run": "npm run check:ci-pytest",
     "gate": true,
+    "reads": [
+      "tree:gen-docs-probe"
+    ],
     "slow": true,
     "budgetS": 870,
     "cores": {
@@ -38110,6 +38116,10 @@
     "slow": true,
     "budgetS": 40,
     "gate": true,
+    "mutex": [
+      "tree:gen-docs-probe"
+    ],
+    "writesTree": "the selftest of gen-docs plants an untracked probe file in the hook tests and one in the www content for a few seconds",
     "leaves": [
       "scripts/gen/gen-manifest.ts"
     ],

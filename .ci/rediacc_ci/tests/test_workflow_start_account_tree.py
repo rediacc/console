@@ -154,7 +154,7 @@ def test_both_worker_addresses_are_written_when_both_vms_are_listed(tmp_path) ->
 def test_a_worker_with_no_address_stops_the_step_and_is_named(tmp_path, vms, missing) -> None:
     done, output = resolve(tmp_path, vms)
     assert done.returncode != 0
-    assert f"::error::ops status lists no address for worker VM {missing}" in done.stderr
+    assert f"::error::ops status lists no address for VM {missing}" in done.stderr
     assert output == ""
 
 

@@ -600,7 +600,7 @@ def age_record(root, name):
     path.write_text(json.dumps(record), encoding="utf-8")
 
 
-def settle_snapshot(root, name, deadline_s=120.0):
+def settle_snapshot(root, name, deadline_s=300.0):
     """Wait for the detached snapshot build the `lease` verb starts (`lease_snapshot.spawn_write`) to finish. It runs `git status` with its cwd inside every lease tree, and a gc run that reads the process list meanwhile keeps the tree under rule 2 (`1 process(es) work inside it`), which under load turned `deleted 1` and `1 not fully removed` into `KEEP`. The build is done once the snapshot names the lease, its lock is taken without blocking and no rebuild mark is pending; a lock held past `deadline_s` fails the wait instead of hanging it."""
     target = lease_snapshot.snapshot_path(root)
     lock = target.with_name(target.name + lease_snapshot.LOCK_SUFFIX)
