@@ -483,10 +483,10 @@
       ],
       "review": {
         "by": "ck-restamp",
-        "at": "2026-12-19",
-        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+        "at": "2026-12-24",
+        "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "9c828735b3e0973ab9677b086246487cd900ce2ad62ba4631f56cab7ce57e93c"
+      "sourcesHash": "7dc61cb949bba384fd43f19e9fd44ccc321a10ac4e5f02120c26c5afb11cb5e6"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -510,10 +510,10 @@
       ],
       "review": {
         "by": "ck-restamp",
-        "at": "2026-12-19",
-        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+        "at": "2026-12-24",
+        "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "2c5308919d7753fb7aa080cab6794e59a59a44ef8826de5ec1dd4cdd3543623e"
+      "sourcesHash": "2f73a9f553b9da694335ad78ec6ac33db1459b9be76658f8d613b2a7ae69470b"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one of its destinations.",
@@ -537,10 +537,10 @@
       ],
       "review": {
         "by": "ck-restamp",
-        "at": "2026-12-19",
-        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+        "at": "2026-12-24",
+        "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "45339203e9e530c6bacef1fcdbe97d6bf6f65a5aa22051ed7bd9596b92169b57"
+      "sourcesHash": "ff052bb1e876f93ba338565af5c956c20a89392b4280d30b211c2e266463a025"
     },
     "backup strategy set": {
       "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
@@ -564,10 +564,10 @@
       ],
       "review": {
         "by": "ck-restamp",
-        "at": "2026-12-19",
-        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+        "at": "2026-12-24",
+        "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "e2316ebb029ca5d2fbc1e18d67934dd2d7d1587c523bf248be8fea1b1781e2c3"
+      "sourcesHash": "d203f6aeb52275cf9246cc2e721778fbc914645595d28fc8bf1f36926f275d14"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -591,10 +591,10 @@
       ],
       "review": {
         "by": "ck-restamp",
-        "at": "2026-12-19",
-        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+        "at": "2026-12-24",
+        "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "3f817ae7a2795cb4de9ea25b4a9f31a551ca107c4118694cac2c78935664a368"
+      "sourcesHash": "60927b7f429db9d0fb860b4bd44f519e67d2efbbd01dc62d5efc753406fa3fa1"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
@@ -618,10 +618,10 @@
       ],
       "review": {
         "by": "ck-restamp",
-        "at": "2026-12-19",
-        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+        "at": "2026-12-24",
+        "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "fdec0ebaf04a7d574ea484b3d2d4b1469421911467b705049f60a741b40ce3b2"
+      "sourcesHash": "0dd308879874cf011397ab57cce00b00ee8c21a083a0c7bb9f496957adfd32ee"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",

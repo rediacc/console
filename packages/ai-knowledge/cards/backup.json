@@ -385,8 +385,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+      "at": "2026-12-24",
+      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
     }
   },
   "backup strategy list": {
@@ -411,8 +411,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+      "at": "2026-12-24",
+      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
     }
   },
   "backup strategy remove": {
@@ -437,8 +437,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+      "at": "2026-12-24",
+      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
     }
   },
   "backup strategy set": {
@@ -463,8 +463,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+      "at": "2026-12-24",
+      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
     }
   },
   "backup strategy show": {
@@ -489,8 +489,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+      "at": "2026-12-24",
+      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
     }
   },
   "backup strategy unbind": {
@@ -515,8 +515,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
+      "at": "2026-12-24",
+      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
     }
   },
   "backup toc-key sync": {

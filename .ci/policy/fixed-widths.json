@@ -57,6 +57,14 @@
       "reason": "Parallel server-side CopyObject calls during the R2 release promote; the copies move no bytes through the runner, so the width bounds request concurrency against R2, not CPU or bandwidth."
     },
     {
+      "file": ".ci/rediacc_ci/core/bao_env.py",
+      "match": "concurrent.futures.ThreadPoolExecutor(max_workers=8)",
+      "width": 8,
+      "kind": "io",
+      "limit": "the self-hosted OpenBao server's HTTP API, one read request per mapped name (about 300)",
+      "reason": "Concurrent reads of about 300 secret names when the map is compared with OpenBao; each worker waits on the server, so the width bounds the requests in flight against that one server, not local cores."
+    },
+    {
       "file": ".ci/rediacc_ci/deploy/simulate_promotion.py",
       "match": "COPY_PARALLELISM = 16",
       "width": 16,
