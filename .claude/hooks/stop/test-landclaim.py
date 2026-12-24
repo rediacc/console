@@ -10,6 +10,7 @@ THE INCIDENT. Six worklist items leased `worker:land:<lease>` were hand-ticked "
 R1 records decide: a bound item closes only when the landing records show every commit of each bound lease landed, whatever the note says. R2 never-land needs `never-land:<lease>` and one of four admissions. R3 a gone lease needs a trace. R4 `--plan-tick` refuses a box IN-FLIGHT in an unlanded lease, and the stop audit names ticked items whose lease still holds unlanded commits.
 """
 
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -18,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 _REAL = pathlib.Path(__file__).resolve()
 STOP = _REAL.parent
@@ -38,7 +40,14 @@ def _by_file(name):
 
 controls = _by_file("controls")
 T = controls.Controls("landclaim", floor=FLOOR, verbose=True)
-check = T.check
+_CHECK_LOCK = threading.Lock()
+
+
+def check(*args, **kwargs):
+    """`T.check`, one at a time: the cases run side by side and share the counter."""
+    with _CHECK_LOCK:
+        return T.check(*args, **kwargs)
+
 
 _tmp_holder = tempfile.TemporaryDirectory(prefix="landclaim-")
 TOP = pathlib.Path(_tmp_holder.name)
@@ -1377,17 +1386,35 @@ CASES = [
 ]
 
 
+IN_PROCESS = (
+    case_plantick_inflight,
+    case_plantick_rows,
+    case_audit,
+    case_audit_never,
+    case_audit_wired,
+)
+
+
+def run_case(case):
+    try:
+        case()
+    except SystemExit as exc:
+        check("%s fixture" % case.__name__, str(exc)[-500:], "no fixture failure")
+    except Exception as exc:
+        check("%s raised" % case.__name__, "%s: %s" % (type(exc).__name__, exc), "no exception")
+
+
 def main():
     only = sys.argv[1:]
-    for case in CASES:
-        if only and case.__name__ not in only:
-            continue
-        try:
-            case()
-        except SystemExit as exc:
-            check("%s fixture" % case.__name__, str(exc)[-500:], "no fixture failure")
-        except Exception as exc:
-            check("%s raised" % case.__name__, "%s: %s" % (type(exc).__name__, exc), "no exception")
+    chosen = [case for case in CASES if not only or case.__name__ in only]
+    # Each case plants repositories of its own and spends its time in git, so they run side by side. The ones that set this process's environment or read its modules follow one by one.
+    split = next((i for i, case in enumerate(chosen) if case in IN_PROCESS), len(chosen))
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=max(2, (os.cpu_count() or 2) // 4)
+    ) as pool:
+        list(pool.map(run_case, chosen[:split]))
+    for case in chosen[split:]:
+        run_case(case)
     # The floor binds the whole file and is the exact count it runs, so a control that stops running fails the run instead of hiding under a lower floor; a named run checks only what it ran.
     if only:
         T.floor = 0
