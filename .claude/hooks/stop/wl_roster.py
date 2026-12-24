@@ -29,6 +29,7 @@ import hashlib
 import json
 import os
 import pathlib
+import posixpath
 import re
 import sys
 import tempfile
@@ -1879,10 +1880,32 @@ def _py_written_paths(text, strict=False, argv=None, subcommands=None):
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and (_unlisted_write(node) or _is_subprocess_call(node)):
                 _strict_unlisted(node, strs, found, subcommands, shlex)
-        return [lit for lit in found if _is_path_lit(lit)]
+        here = _py_first_chdir(tree)
+        return [posixpath.join(here, lit) for lit in found if _is_path_lit(lit)]
     if unresolved or any(_unlisted_write(n) for n in ast.walk(tree) if isinstance(n, ast.Call)):
         return every
     return [lit for lit in found if _is_path_lit(lit)]
+
+
+def _py_first_chdir(tree):
+    """The absolute directory a program moves to before it does anything else, or "". Only the one shape that leaves no doubt counts: a single `os.chdir("<absolute path>")` in the program, a statement of its own with nothing but imports and constants in front of it. On 2026-12-24 a writer's script did that in its lease, its relative paths read as the main checkout's, and the lead's commit of the same two files was refused."""
+    import ast
+
+    def is_chdir(node):
+        f = node.func if isinstance(node, ast.Call) else None
+        return (f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", "")) == "chdir"
+
+    if sum(is_chdir(n) for n in ast.walk(tree)) != 1:
+        return ""
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Expr) and is_chdir(stmt.value):
+            args = stmt.value.args
+            where = args[0].value if args and isinstance(args[0], ast.Constant) else ""
+            return where if isinstance(where, str) and where.startswith("/") else ""
+        plain = isinstance(stmt, (ast.Expr, ast.Assign)) and isinstance(stmt.value, ast.Constant)
+        if not plain and not isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            return ""
+    return ""
 
 
 def _strict_unlisted(node, strs, found, subcommands, shlex):
@@ -2013,6 +2036,10 @@ def _registry_signature(root):
     return hashlib.sha1(repr(_generators(str(root))).encode("utf-8")).hexdigest()[:16]
 
 
+# Part of every cached reading: raised when the reader learns a shape, so a set read by the old one is read again.
+READER = 2
+
+
 def edit_paths_cached(jsonl, root, cache, strict=False):
     """`edit_paths`, reading only the bytes appended since `cache` last read this transcript.
 
@@ -2023,7 +2050,7 @@ def edit_paths_cached(jsonl, root, cache, strict=False):
         return set()
     # The two readings keep an entry each: the commit guard's strict one and the judge's would otherwise replace each other on every use.
     key = str(jsonl) if strict else str(jsonl) + "#loose"
-    reading = [str(root), bool(strict), _registry_signature(root)]
+    reading = [str(root), bool(strict), _registry_signature(root), READER]
     ent = cache.get("edits", key)
     if (
         not isinstance(ent, dict)

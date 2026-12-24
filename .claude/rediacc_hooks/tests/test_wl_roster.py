@@ -2409,3 +2409,39 @@ def test_rl3_a_lease_already_on_worker_lead_with_a_live_shell_raises_no_roster_d
     wl.say(SAID)
     got = wl.run()
     assert DEAD_HEAD not in got.out, got.out[:1200]
+
+
+# 2026-12-24: a writer's script moved into its lease with `os.chdir` and wrote two files by relative path. They read as the main checkout's, and the lead's commit of the same two files was refused.
+CHDIR_CASES = [
+    ('"""Doc."""\nimport os\nos.chdir("%(lease)s")\nopen("a/b.json", "w")', []),
+    ('import os\nL = "a/b.json"\nos.chdir("%(lease)s")\nopen(L, "w")', []),
+    ('import os\nos.chdir("%(lease)s")\nopen("%(root)s/a/b.json", "w")', ["a/b.json"]),
+    ('import os\nopen("a/b.json", "w")', ["a/b.json"]),
+    ('import os\nopen("a/b.json", "w")\nos.chdir("%(lease)s")', ["a/b.json"]),
+    ('import os\nos.chdir("%(lease)s")\nos.chdir("%(root)s")\nopen("a/b.json", "w")', ["a/b.json"]),
+    ('import os\nif X:\n    os.chdir("%(lease)s")\nopen("a/b.json", "w")', ["a/b.json"]),
+    ('import os\nos.chdir(WHERE)\nopen("a/b.json", "w")', ["a/b.json"]),
+]
+
+
+@pytest.mark.parametrize(("body", "kept"), CHDIR_CASES)
+def test_a_program_that_first_moves_into_a_lease_writes_there(tmp_path, body, kept):
+    (tmp_path / LEASE).mkdir(parents=True)
+    names = {"root": str(tmp_path), "lease": str(tmp_path / LEASE)}
+    cmd = "python3 - <<'EOF'\n%s\nEOF" % (body % names)
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            REGEN_TREE_SNIPPET,
+            str(wlfix.STOP_DIR),
+            cmd,
+            str(tmp_path),
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr[-600:]
+    assert json.loads(proc.stdout)[1] == kept, body
