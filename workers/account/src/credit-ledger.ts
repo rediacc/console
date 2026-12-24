@@ -153,6 +153,7 @@ export class CreditLedgerCore {
    * repeated call for it changes nothing and returns what the first one applied, so a caller that
    * never saw the answer can ask again. That memory is one small row per corrected reservation and
    * is kept, since the reconcile may ask again at any later time.
+   * A call that names no reservation throws: it would share its stored answer with every other.
    */
   adjustLot(lotId: string, credits: number, nowIso: string, reservationId: string): number {
     if (!reservationId) throw new Error('adjustLot needs the id of the reservation it adjusts');
