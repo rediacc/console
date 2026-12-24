@@ -1828,3 +1828,38 @@ def test_r89_list_unread_writes_no_read_mark_for_a_superseded_interim(sc):
     # CONTROL: the hook's own reading records the supersede.
     report.unread(sc.store, "testbr", READER)
     assert (marks.read_text(encoding="utf-8") if marks.exists() else "") != before
+
+
+def test_a_workflow_agent_that_returned_its_result_is_not_an_unread_silence(sc):
+    """An agent of a workflow answers through StructuredOutput and ends with no text. Its stop read as `[SILENT]` and blocked the lead once per agent (2026-12-24), although the workflow held the result."""
+    folder = sc.t / "claude/projects/p/s/subagents/workflows/wf_1"
+    folder.mkdir(parents=True)
+
+    def stop(agent, answer):
+        path = folder / ("agent-%s.jsonl" % agent)
+        path.write_text(
+            json.dumps(
+                {
+                    "type": "user",
+                    "message": {"content": [{"type": "tool_result", "content": answer}]},
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        sc.raw_stop(
+            {
+                "agent_id": agent,
+                "agent_type": "workflow-subagent",
+                "session_id": READER,
+                "cwd": str(sc.repo),
+                "agent_transcript_path": str(path),
+                "last_assistant_message": "",
+            }
+        )
+
+    stop("areturned00001111", "Structured output provided successfully")
+    assert not sc.index.exists() or "0000" not in sc.index_text(), "the returned result was indexed"
+    # CONTROL: one that stopped with no accepted result stays visible.
+    stop("adied000022223333", "Error: the command timed out")
+    assert '"silent":true' in sc.index_text(), "a workflow agent that died in silence was dropped"

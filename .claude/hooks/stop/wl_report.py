@@ -51,6 +51,9 @@ import wl_store as S
 # One index line must fit in a single atomic append. 4096 is PIPE_BUF on Linux;
 # 1024 leaves headroom for every platform's weaker guarantee and is still ~5x a typical line.
 INDEX_LINE_MAX = 1024
+# The harness's own answer to an accepted StructuredOutput call, and how much of a transcript's end is read for it.
+WORKFLOW_ACCEPTED = b"Structured output provided successfully"
+WORKFLOW_TAIL_BYTES = 16384
 # Below this many characters, an agent's final message is an acknowledgement rather than a report. Calibrated against a measured capture: a real teammate's in-transcript final message runs 1.5-6 KB, so 200 separates "said nothing" from "said something terse" without mislabelling either.
 SILENT_FLOOR = int(os.environ.get("WORKLIST_REPORT_SILENT_FLOOR", "200"))
 # The SendMessage recipients that are the lead (agent/plans/PLAN-tick-tracking.md, Design 5). A send to anyone else is an order or a reply between sub-agents: it is counted as `out`, so the row still shows the agent ran, and it is never stored as the agent's report.
@@ -210,6 +213,23 @@ def is_phantom(agent_type, transcript):
     type-emptiness does not exclude any real agent kind that exists today.
     """
     return not str(agent_type or "").strip() and not _resolves(transcript)
+
+
+def is_workflow_return(transcript):
+    """Did this agent hand its result to the workflow that started it?
+
+    A workflow agent with a schema answers through its StructuredOutput tool and ends with no text, so its stop read as `[SILENT]` and blocked the lead once per agent (2026-12-24, seven of eight still running). The workflow holds the result and reports it in its own notification. One whose output was never accepted is still captured: the marker is the harness's acceptance, read from the transcript's tail."""
+    path = str(transcript or "")
+    if "/subagents/workflows/" not in path:
+        return False
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - WORKFLOW_TAIL_BYTES))
+            lines = fh.read().splitlines()
+    except OSError:
+        return False
+    return any(b'"tool_result"' in ln and WORKFLOW_ACCEPTED in ln for ln in lines[-4:])
 
 
 def read_index(store, max_bytes=INDEX_READ_MAX_BYTES):
@@ -942,6 +962,8 @@ def capture(
         return None
     if is_phantom(agent_type, transcript):
         return None  # a main-loop turn, not a sub-agent report; see is_phantom
+    if is_workflow_return(transcript):
+        return None  # its result is the workflow's to report; see is_workflow_return
     body_key = _body_key(body)
     captured = 0
     for ev in read_index(store):
