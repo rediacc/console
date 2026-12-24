@@ -109,10 +109,15 @@ def test_what_a_hook_run_leaves_behind_is_neither_found_nor_walked(monkeypatch, 
     (hooks / "context" / "test-dangling.py").symlink_to(tmp_path / "gone.py")
     monkeypatch.setattr(ORPHANS, "REPO", tmp_path)
     monkeypatch.setattr(ORPHANS, "SEARCH_DIRS", (".claude/hooks",))
-    walked = []
+    walked: list[str] = []
     real = os.walk
-    monkeypatch.setattr(
-        ORPHANS.os, "walk", lambda top: (walked.append(d[0]) or d for d in real(top))
-    )
+
+    def recorded(top):
+        for step in real(top):
+            walked.append(str(step[0]))
+            yield step
+
+    monkeypatch.setattr(ORPHANS.os, "walk", recorded)
     assert [p.name for p in ORPHANS.discover()] == ["test-real.py"]
-    assert str(state) not in [str(w) for w in walked]
+    assert str(hooks) in walked
+    assert str(state) not in walked

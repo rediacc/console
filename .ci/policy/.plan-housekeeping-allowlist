@@ -28,3 +28,5 @@
 2026-12-27  agent/plans/PLAN-sandbox-tenant-separation.md
 # BLOCKER: its one open box (V3) is a live VM fleet cycle of a FAILED run, a fix, `--only` of the failed step and a push the guard admits; it can only be proven on the next full `npm run vm:check`, which runs after the push this branch is being readied for.
 2027-01-05  agent/plans/PLAN-vmcheck-incremental.md
+# BLOCKER: the operator deferred the whole plan on 2026-11-21 ("handle it after 2027-05"), so none of its four open boxes may start before 2027-05-01 and no commit can honestly touch the file until then; the date below is the day the work may begin.
+2027-05-01  agent/plans/PLAN-release-path-protection-2027.md
