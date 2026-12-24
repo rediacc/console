@@ -80,8 +80,8 @@
  * ADDING A HOOK GUARD: declare DEFECT / MUTANTS in the guard; nothing here changes.
  *
  * WALL TIME. The hook arm runs each chosen suite at least twice (pristine and
- * each plant), in parallel up to `GUARD_MUTATIONS_JOBS` (default: the core
- * count), longest suite first. The summary line prints the wall time and the job
+ * each plant), in parallel up to the cores the ci-runner granted it (without a
+ * grant, `GUARD_MUTATIONS_JOBS`, else the core count), longest suite first. The summary line prints the wall time and the job
  * count.
  *
  * SCOPE (speed task #e2b7df2d). Run over every guard, the hook arm was 35% of all
@@ -1048,10 +1048,18 @@ function ensureSite(): void {
   copyFileSync(REDIRECT, join(SITE_DIR, 'sitecustomize.py'));
 }
 
+/**
+ * How many suites run side by side: at most the ci-runner's grant (`CI_RUNNER_CORES`), which `GUARD_MUTATIONS_JOBS` may narrow and never widen; without a grant (a CI step, a run by hand) that variable, else every core. It read every core whatever the grant said until 2026-12-24, so the pool had to count the check at its measured 13 cores and it waited 2,441 s for them.
+ */
 function poolWidth(): number {
-  const raw = process.env.GUARD_MUTATIONS_JOBS;
-  const n = raw ? Number.parseInt(raw, 10) : availableParallelism();
-  return Number.isFinite(n) && n > 0 ? n : 1;
+  const count = (raw: string | undefined): number | undefined => {
+    if (!raw) return undefined;
+    const n = Number.parseInt(raw, 10);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  };
+  const grant = count(process.env.CI_RUNNER_CORES);
+  const asked = count(process.env.GUARD_MUTATIONS_JOBS) ?? grant ?? availableParallelism();
+  return Math.min(asked, grant ?? asked);
 }
 
 /**
@@ -1717,7 +1725,10 @@ async function hookSelftest(): Promise<Control[]> {
       ]),
     },
   ];
-  const [pristineRun, noop, total, unreached, leak] = await runPool(live, live.length);
+  const [pristineRun, noop, total, unreached, leak] = await runPool(
+    live,
+    Math.min(live.length, poolWidth())
+  );
   controls.push({
     name: `live: ${suite} passes with the unplanted copy loaded through the redirect`,
     ok: runVerdict('pristine', pristineRun) === 'green',

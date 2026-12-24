@@ -4158,6 +4158,10 @@
     "slow": true,
     "budgetS": 30,
     "gate": true,
+    "cores": {
+      "min": 4,
+      "max": "all"
+    },
     "mutex": [
       "tree:repo"
     ],
@@ -24133,7 +24137,7 @@
       "account-vitest"
     ],
     "cores": {
-      "min": 1,
+      "min": 4,
       "max": "all"
     },
     "heavy": true,
@@ -25745,7 +25749,7 @@
       "account-web-vitest"
     ],
     "cores": {
-      "min": 1,
+      "min": 3,
       "max": "all"
     },
     "heavy": true,
@@ -25812,9 +25816,15 @@
     "paths": [
       "private/renet",
       ".ci/rediacc_ci/private/run_renet.py",
-      ".ci/rediacc_ci/core/common.py"
+      ".ci/rediacc_ci/core/common.py",
+      ".ci/rediacc_ci/core_lease.py",
+      ".ci/rediacc_ci/go_lease.py"
     ],
     "pathsOrigin": "declared",
+    "cores": {
+      "min": 4,
+      "max": "all"
+    },
     "slow": true,
     "budgetS": 720,
     "mutex": [

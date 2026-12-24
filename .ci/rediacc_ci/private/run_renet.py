@@ -48,6 +48,11 @@ compares its argv, cwd and inherited `GOTOOLCHAIN`, because a port that printed 
 
 TWO GATES RUN THROUGH IT. `check:ci-renet` hands over `quality`; `check:ci-renet-govulncheck` (step `Renet govulncheck`, hand-registered, so it carries no header of its own) hands over `govulncheck`, the stage `ci.sh` split out of quality on 2026-10-21 (PLAN-plan-per-pr-loop R1 B): an advisory published after the commit landed is upstream drift, and inside `quality` it both stopped `i18n.sh` under `set -e` and left the nightly soak waiver (`rediacc_ci.release.nightly_tested_edge`) unable to tell it from a lint failure in the same step.
 
+-----------------------------------------------------------------------------
+THE GO STEPS KEEP TO THE RUNNER'S GRANT
+-----------------------------------------------------------------------------
+`check:ci-renet` declares `cores: {min: 4, max: 'all'}`, and Go sizes itself to every core it sees, so a lint stage exports GOMAXPROCS at the ci-runner's grant (`go_lease.capped`, the rule the `go` shim follows: a narrower width set by hand stays). golangci-lint and deadcode are not `go` and pass the shim by, so the shim alone does not reach them. With no grant (a CI step, a run by hand) the figure is every core this process may run on, which is Go's own default. `govulncheck` is left alone: its gate declares no share, so its grant is only its own measured width, and held to that it could never measure more again.
+
 EXTRA ARGUMENTS ARE DROPPED IN SILENCE. `run-renet.sh quality test` runs `quality` and says nothing about `test`; so does this. Reproduced deliberately, not endorsed.
 
 CONSOLE ROOT comes from this file's own location (`parents[3]`), matching the twin's `get_repo_root`; `rediacc_ci.paths.repo_root()` is not used because it honours `$REDIACC_CI_ROOT` and the twin honours nothing.
@@ -76,7 +81,7 @@ import pathlib
 import subprocess
 import sys
 
-from rediacc_ci import log
+from rediacc_ci import core_lease, go_lease, log
 from rediacc_ci.core import allowlist, common
 
 # `STAGE="${1:-all}"`. The twin documents four (all, quality, test, build) and
@@ -368,6 +373,11 @@ def main(argv: list[str]) -> int:
 
     # An EXPORT, not a per-call env: `ci.sh` spawns its own children.
     os.environ["GOTOOLCHAIN"] = os.environ.get("GOTOOLCHAIN", "") or "auto"
+
+    # Exported for the same reason (module docstring, THE GO STEPS KEEP TO THE RUNNER'S GRANT).
+    if stage in LINT_STAGES:
+        _, width = go_lease.capped(["vet"], 0, core_lease.granted_cores(), os.environ)
+        os.environ["GOMAXPROCS"] = width["GOMAXPROCS"]
 
     try:
         completed = subprocess.run([str(ci_sh), stage], check=False)

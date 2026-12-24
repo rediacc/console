@@ -4026,7 +4026,8 @@ export const GATES: readonly GateSpec[] = [
     slow: true, // 509.3 s in a lease narrow run on 2026-12-07 (load 40), 557 s on 2026-11-21: every declaring guard's suite pristine and once per plant
     budgetS: 30,
     gate: true,
-    // NO WIDTH DECLARED, as before the split: the arm sizes its own suite pool from GUARD_MUTATIONS_JOBS, else the core count.
+    // ELASTIC (2026-12-24): the arm runs as many suites side by side as it is granted cores. With no width declared it counted at its measured 13 cores, fitted beside nothing, and waited 2,441 s behind check:ci-pytest in a full run. At 4 a replay of that run gives it 960 s, inside the wall of check:ci-pytest.
+    cores: { min: 4, max: 'all' },
     // THE SAME EXCLUSIVE CLAIM AS BEFORE THE SPLIT. The arm shares check-guard-mutations.ts with the CLI arm, and check:ci-gate-tree-writes reads that file statically, so it sees the CLI arm's packages/cli sandbox writes whichever flag runs; the hook arm itself writes only under os.tmpdir(). The claim also keeps its guard suites, which read the live repository (`git status --porcelain --ignored`, the carry-exempt row), apart from every tree writer, the CLI arm included, as the one-gate form did.
     mutex: ['tree:repo'],
     writesTree:
@@ -23212,7 +23213,8 @@ export const GATES: readonly GateSpec[] = [
     needs: ['build:packages'],
     mutex: ['account-vitest'],
     // ELASTIC (PF5, 2026-10-05): `weight: 2` retired. vitest takes every core by default, so the old budget of 2 understated it. VITEST_MAX_WORKERS is the knob (vitest 5.0.3 reads it after config resolution and it overrides `maxWorkers`), set from the pool's grant; it travels through npm and the Python proxies, which pass the environment on. Unset (a CI step, where no runner grants) it is empty, and vitest keeps its own default.
-    cores: { min: 1, max: 'all' },
+    // THE FLOOR OF 4 (2026-12-24): a grant is fixed for the life of the process, and a full run gave the suite 2 cores, on which it took 2,338 s.
+    cores: { min: 4, max: 'all' },
     heavy: true,
     // TRACED (2026-12-01, item 94d6eb31), no longer declared: the K7 hand-declared set (the private/account gitlink, workers/**, packages/shared/**) missed what the suite reads outside the account tree: the CLI locales and sources the forensics-notice and config tests open, the .ci/rediacc_ci Python root-console-block and root-grants-parity run, the renet test vectors, the .claude/hooks/stop modules and the regional wrangler configs. Two reads no input hash can stand for were removed from the tests instead: a DNS lookup of ops-health.invalid (cron-wiring) and `git rev-parse HEAD` (rotate-rotation-cf-flow). A trace runs the gate with CI_UNIT_CARRY=0 (path-trace.ts COLD_CACHE_ENV), so a warm per-unit carry store cannot shrink the read set, and account-unit-carry.ts keys every wide unit on these same paths and lists (wideRootsFromLock), so the gate and its units move together. run_account.py is named for check-gate-manifest's leaf rule.
     paths: [
@@ -24772,7 +24774,8 @@ export const GATES: readonly GateSpec[] = [
     // Its own mutex, not account-vitest (item 37731e01). This suite runs the portal's vitest in private/account/web, a separate package with its own node_modules and module cache, and opens no port and writes no file the account server suite reads. Sharing account-vitest with check:ci-account-server chained the two: the batch landing of 2026-12-08 (rediacc-land-report.2717596) spent 1,775 s here and 2,120 s there one after the other, 3,895 s of a 4,063 s run. The portal raw-key gate runs the same vitest and keeps the pairing.
     mutex: ['account-web-vitest'],
     // ELASTIC (PF5, 2026-10-05): `weight: 2` retired. vitest takes every core by default, so the old budget of 2 understated it. VITEST_MAX_WORKERS is the knob (vitest 5.0.3 reads it after config resolution and it overrides `maxWorkers`), set from the pool's grant; it travels through npm and the Python proxies, which pass the environment on. Unset (a CI step, where no runner grants) it is empty, and vitest keeps its own default.
-    cores: { min: 1, max: 'all' },
+    // THE FLOOR OF 3 (2026-12-24): a grant is fixed for the life of the process, and a full run gave the suite one core, on which it took 2,080 s.
+    cores: { min: 3, max: 'all' },
     heavy: true,
     paths: [
       '.ci/config/account-raw-key-allowlist.json',
@@ -24837,8 +24840,12 @@ export const GATES: readonly GateSpec[] = [
       'private/renet',
       '.ci/rediacc_ci/private/run_renet.py',
       '.ci/rediacc_ci/core/common.py',
+      '.ci/rediacc_ci/core_lease.py',
+      '.ci/rediacc_ci/go_lease.py',
     ],
     pathsOrigin: 'declared',
+    // ELASTIC (2026-12-24): run_renet.py holds every Go step of the stage to the grant (GOMAXPROCS). With no width declared it counted at its measured 14 cores and waited 2,809 s in a full run.
+    cores: { min: 4, max: 'all' },
     // 40.4s measured 2026-08-27, and only now: it used to die at exit 127 in format.sh (goimports installed to $(go env GOPATH)/bin, which was on no PATH) about a second in, so its old "fast" tier was the cost of crashing early rather than of running. With that fixed it does the real work -- gofmt, goimports, golangci-lint and govulncheck over the whole module.
     slow: true,
     budgetS: 720,
