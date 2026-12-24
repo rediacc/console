@@ -1,16 +1,6 @@
 {
-  "ceiling": 5,
-  "expected": [
-    {
-      "route": "/account",
-      "request": "GET /account",
-      "status": [
-        404
-      ],
-      "origin": "^http://(([a-z0-9-]+\\.)?localhost|127\\.0\\.0\\.1)(:\\d+)?$",
-      "reason": "The local dev gateway answers 404 for the bare /account document (no trailing slash) and the SPA still renders; bench answers 200. Dev-gateway defect reported by the C1 crawl, 2026-11-30."
-    }
-  ],
+  "ceiling": 4,
+  "expected": [],
   "skip": [
     {
       "route": "/account/confirm-email",

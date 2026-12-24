@@ -715,6 +715,7 @@ def test_backend_env_opens_test_mode_and_closes_the_terms_gate(monkeypatch) -> N
     monkeypatch.setenv("REPORT_ED25519_PRIVATE_KEY", caller_priv)
     monkeypatch.setenv("REPORT_ED25519_PUBLIC_KEY", caller_pub)
     monkeypatch.setenv("TERMS_GATE", "true")
+    monkeypatch.setenv("ADVISORY_TICK_MS", "3600000")
     run = account_e2e.Run.__new__(account_e2e.Run)
     run.api_port = "3001"
     run.e2e_port = "5173"
@@ -723,6 +724,8 @@ def test_backend_env_opens_test_mode_and_closes_the_terms_gate(monkeypatch) -> N
         run.start_backend()
     assert seen["TEST_MODE"] == "true"
     assert seen["TERMS_GATE"] == "false"
+    # The advisory tick pulls the feed of the hosted production server at start, and its failure stands on the admin page the crawl reads.
+    assert seen["ADVISORY_TICK_MS"] == "0"
     assert (seen["REPORT_ED25519_PRIVATE_KEY"], seen["REPORT_ED25519_PUBLIC_KEY"]) == (
         caller_priv,
         caller_pub,

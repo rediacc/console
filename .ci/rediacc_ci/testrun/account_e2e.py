@@ -442,6 +442,8 @@ class Run:
             "TEST_MODE": "true",
             # The Terms gate (private/account src/middleware/terms.ts, on by default) answers 403 TERMS_ACCEPTANCE_REQUIRED to every signed-in call of a user who has not accepted the Terms, and the e2e users never do; TERMS_GATE=false is honoured only under TEST_MODE, as in tests/integration/helpers/test-db.ts.
             "TERMS_GATE": "false",
+            # Off, as in onprem_stack.py: outside CI the server pulls the advisory feed of the hosted production server at start, and no spec may depend on that server.
+            "ADVISORY_TICK_MS": "0",
         }
         self.backend = subprocess.Popen(
             ["npx", "--no-install", "tsx", "src/entry/node.ts"],
