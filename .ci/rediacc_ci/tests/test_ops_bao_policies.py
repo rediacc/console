@@ -6,6 +6,7 @@ The store is an in-memory fake behind `bao_client.request`, so nothing here reac
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -232,3 +233,214 @@ def test_a_token_on_argv_is_refused_before_any_call(rig, capsys):
     assert bao_policies.main(["check", TOKENS["admin"]]) == 2
     assert fake.calls == []
     _no_token(capsys.readouterr().err)
+
+
+# ---------------------------------------------------------------- the login roles
+
+ROLE = {
+    "role_type": "jwt",
+    "user_claim": "sub",
+    "bound_audiences": ["https://bao.example"],
+    "bound_claims_type": "string",
+    "bound_claims": {"repository": "o/r", "ref": "refs/heads/main"},
+    "bound_subject": "repo:o/r:ref:refs/heads/main",
+    "token_policies": ["release"],
+    "token_ttl": 900,
+    "token_max_ttl": 900,
+}
+OTHER = {**ROLE, "token_policies": ["pr-safe"]}
+ROLES = {"main": ROLE, "other": OTHER}
+
+# The fields a live role answers beside the ones that were written, each at the value that grants nothing.
+UNSET: dict[str, object] = {
+    "allowed_redirect_uris": None,
+    "claim_mappings": None,
+    "clock_skew_leeway": 0,
+    "groups_claim": "",
+    "token_bound_cidrs": [],
+    "token_no_default_policy": False,
+    "token_period": 0,
+    "token_type": "default",
+    "verbose_oidc_logging": False,
+}
+
+
+class RoleStore:
+    """`auth/gha/role` as OpenBao keeps it: a write replaces the fields it names and leaves every other one."""
+
+    def __init__(self, inner: FakeBao) -> None:
+        self.inner = inner
+        self.roles = {n: {**UNSET, **json.loads(json.dumps(r))} for n, r in ROLES.items()}
+        self.writes: list[tuple[str, dict]] = []
+        self.deaf: set[str] = set()
+
+    def request(self, method, url, *, token="", body=None, **kw):
+        path = url.split("/v1/", 1)[1]
+        if not path.startswith("auth/gha/role"):
+            return self.inner.request(method, url, token=token, body=body, **kw)
+        bc = bao_env.client()
+        if token != TOKENS["root"]:
+            raise bc.BaoError("permission denied", bc.CREDENTIAL)
+        name = path.removeprefix("auth/gha/role").strip("/")
+        if method == "LIST":
+            return {"data": {"keys": sorted(self.roles)}}
+        if method == "GET":
+            if name not in self.roles:
+                raise bc.BaoError("absent", bc.ABSENT)
+            return {"data": self.roles[name]}
+        assert method == "POST"
+        self.writes.append((name, body))
+        if name not in self.deaf:
+            self.roles[name] = {**UNSET, **self.roles.get(name, {}), **body}
+        return {}
+
+
+def _git(root: Path, *argv: str) -> None:
+    who = ("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false")
+    subprocess.run(
+        ["git", "-C", str(root), "-c", "core.hooksPath=/dev/null", *who, *argv],
+        check=True,
+        capture_output=True,
+    )
+
+
+def _plant(root: Path, roles: dict) -> None:
+    """The map and the files rendered from it, in the working tree."""
+    doc = {**MAP, "roles": roles}
+    (root / ".ci" / "config" / "bao-secret-map.json").write_text(json.dumps(doc))
+    for rel, text in bao_map.render_policy_files(doc).items():
+        path = root / bao_map.POLICY_DIR_REL / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+
+@pytest.fixture
+def roles(rig, monkeypatch):
+    fake, cfg = rig
+    root = cfg.parents[1] / "root"
+    _plant(root, ROLES)
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "roles")
+    store = RoleStore(fake)
+    monkeypatch.setattr(bao_env.client(), "request", store.request)
+    return store, root
+
+
+def _roles(*argv: str) -> int:
+    return bao_policies.main([*argv, "--as", "root"])
+
+
+def test_role_check_is_green_when_every_live_role_is_the_committed_one(roles, capsys):
+    store, _root = roles
+    # Order, and a single value where the file has a list, are not a difference.
+    store.roles["main"]["bound_claims"] = {"ref": ["refs/heads/main"], "repository": "o/r"}
+    assert _roles("role-check") == 0
+    assert "in sync: 2 login roles" in capsys.readouterr().out
+    assert store.writes == []
+
+
+@pytest.mark.parametrize(
+    ("change", "said"),
+    [
+        ({"token_policies": ["release", "root"]}, "token_policies"),
+        ({"token_ttl": 3600}, "token_ttl"),
+        ({"bound_claims": {"repository": "o/r"}}, "bound_claims"),
+        ({"bound_subject": ""}, "bound_subject"),
+        ({"bound_claims_type": "glob"}, "bound_claims_type"),
+        ({"token_period": 86400}, "token_period"),
+        ({"a_field_of_a_later_release": True}, "a_field_of_a_later_release"),
+    ],
+)
+def test_a_difference_is_named_and_a_write_ends_it(roles, capsys, change, said):
+    store, _root = roles
+    store.roles["main"].update(change)
+    assert _roles("role-check") == 1
+    out = capsys.readouterr().out
+    assert "role main: differs" in out
+    assert said in out
+    assert "role other" not in out
+    # A dry run is the default: it lists and writes nothing.
+    assert _roles("role-apply") == 1
+    assert "would write role main" in capsys.readouterr().out
+    assert store.writes == []
+    assert _roles("role-apply", "--write") == 0
+    out = capsys.readouterr().out
+    assert "wrote role main" in out
+    assert [n for n, _b in store.writes] == ["main"]
+    assert _roles("role-check") == 0
+    _no_token(out + capsys.readouterr().out)
+
+
+def test_an_absent_role_is_written_and_a_live_only_role_stays_red(roles, capsys):
+    store, _root = roles
+    del store.roles["other"]
+    store.roles["forgotten"] = {**UNSET, **ROLE}
+    assert _roles("role-check") == 1
+    out = capsys.readouterr().out
+    assert "role other: absent from the live store" in out
+    assert "role forgotten: live only" in out
+    # Nothing here deletes a role, so the run is not green while one nobody committed can log in.
+    assert _roles("role-apply", "--write") == 1
+    assert [n for n, _b in store.writes] == ["other"]
+    assert "forgotten" in store.roles
+
+
+@pytest.mark.parametrize("both", [True, False], ids=["map and file", "file alone"])
+def test_a_role_that_is_not_the_committed_one_is_refused_before_any_call(roles, capsys, both):
+    """A wider role in the working tree is one nobody has reviewed, also when the map and the file agree on it."""
+    store, root = roles
+    wider = {**ROLES, "main": {**ROLE, "token_policies": ["release", "root"]}}
+    if both:
+        _plant(root, wider)
+    else:
+        path = root / bao_map.POLICY_DIR_REL / "roles" / "main.json"
+        path.write_text(json.dumps(wider["main"]))
+    for argv in (("role-check",), ("role-apply", "--write")):
+        assert _roles(*argv) == 2
+        err = capsys.readouterr().err
+        assert "main" in err
+        assert "committed" in err
+    assert store.writes == []
+    assert store.inner.calls == []
+
+
+def test_a_role_file_nobody_committed_is_refused(roles, capsys):
+    store, root = roles
+    _plant(root, {**ROLES, "new": ROLE})
+    assert _roles("role-apply", "--write") == 2
+    assert "new" in capsys.readouterr().err
+    assert store.writes == []
+
+
+def test_a_role_that_does_not_read_back_as_written_is_red(roles, capsys):
+    store, _root = roles
+    store.roles["main"]["token_ttl"] = 3600
+    store.deaf.add("main")
+    assert _roles("role-apply", "--write") == 1
+    assert "role main did not read back as written" in capsys.readouterr().err
+
+
+def test_the_admin_token_reads_no_role_and_the_refusal_names_the_way(roles, capsys):
+    store, _root = roles
+    assert bao_policies.main(["role-check"]) == 2
+    cap = capsys.readouterr()
+    assert "--as root" in cap.err
+    assert store.writes == []
+    _no_token(cap.out + cap.err)
+
+
+@pytest.mark.parametrize(
+    "argv", [("check", "--write"), ("apply", "--write"), ("role-apply", "--write", "--dry-run")]
+)
+def test_a_flag_of_another_verb_is_a_usage_error(roles, argv):
+    store, _root = roles
+    assert _roles(*argv) == 2
+    assert store.writes == []
+
+
+def test_the_committed_roles_of_this_repository_are_the_rendered_ones(monkeypatch):
+    monkeypatch.delenv("BAO_ENV_ROOT", raising=False)
+    names = {p.stem for p in (ACTION_DIR.parents[2] / bao_map.POLICY_DIR_REL / "roles").iterdir()}
+    assert set(bao_policies.committed_roles(bao_env.load_map())) == names
+    assert "release" in names
