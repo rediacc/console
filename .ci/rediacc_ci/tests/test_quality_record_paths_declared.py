@@ -122,6 +122,21 @@ def test_a_not_reader_cannot_overrule_a_declared_hit(gate, tmp_path):
     assert any("no longer flags it" in f for f in findings), findings
 
 
+def test_an_exemption_that_rests_on_an_absent_submodule_is_not_stale(gate, tmp_path):
+    """GitHub's static job holds no private/account, so the line the exemption answers is not derived there (2026-12-24)."""
+    exempt = json.loads(json.dumps(POLICY))
+    reason = "The derivation reads a column value at private/account/src/db/x.ts:4 as a path."
+    exempt["records"][0]["notReaders"] = [{"id": "check:probe", "reason": reason}]
+    _, findings = _findings(gate, tmp_path, {"names": ["**/*.sh"]}, exempt)
+    assert not any("no longer flags it" in f for f in findings), findings
+    # CONTROL: checked out, the same silence means the exemption is stale.
+    held = tmp_path / "private" / "account"
+    held.mkdir(parents=True)
+    (held / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    _, findings = _findings(gate, tmp_path, {"names": ["**/*.sh"]}, exempt)
+    assert any("no longer flags it" in f for f in findings), findings
+
+
 def test_a_record_glob_only_in_the_gate_table_or_trace_ledger_makes_no_reader(gate, tmp_path):
     table = "export const M = [{ id: 'x', paths: ['agent/reviews/**'] }];\n"
     runner = tmp_path / "scripts" / "ci-runner"

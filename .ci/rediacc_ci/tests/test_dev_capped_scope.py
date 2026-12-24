@@ -149,7 +149,7 @@ def _cgroups(tmp_path, path, limits):
     return str(proc), str(root)
 
 
-USER = "/user.slice/user-1000.slice/user@1000.service/app.slice"
+USER = "/user.slice/user-%d.slice/user@%d.service/app.slice" % (os.getuid(), os.getuid())
 
 
 def test_a_capped_run_scope_counts(tmp_path):

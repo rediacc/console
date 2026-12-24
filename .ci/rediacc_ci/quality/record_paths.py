@@ -702,6 +702,14 @@ def derive_readers(
     return derived, scanned, len(texts)
 
 
+def rests_on_absent_submodule(reason: str, root: pathlib.Path) -> bool:
+    """Does this exemption answer a line of a submodule the checkout does not hold? The derivation cannot flag what it cannot open, so its silence is no reason to delete the exemption: the static job of GitHub skips private/account and reded a clean tree (2026-12-24)."""
+    return any(
+        not (root / "private" / name / ".git").exists()
+        for name in re.findall(r"\bprivate/([\w-]+)/", reason)
+    )
+
+
 def record_findings(
     records: list[dict], derived: dict, gate_ids: set[str], root: pathlib.Path
 ) -> list[str]:
@@ -761,6 +769,7 @@ def record_findings(
             "%s: %s is exempt as a notReader but the derivation no longer flags it; delete the exemption"
             % (glob, gate)
             for gate in sorted(set(rec["notReaders"]) - set(derived[glob]))
+            if not rests_on_absent_submodule(rec["notReaders"][gate], root)
         )
         # A notReader answers a file tier, which can mistake prose or another gate's data for a read. It cannot answer the declared tier: that is the gate's own traced input set, and a reason saying the gate does not read what it declares is a claim the trace contradicts. The fix is a narrower declaration in the gate's lock entry.
         out.extend(
