@@ -704,18 +704,6 @@
       "kind": "no-github-twin",
       "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
     },
-    "EXECUTOR_IDENTITY_KEY_EU": {
-      "kind": "no-github-twin",
-      "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
-    },
-    "EXECUTOR_IDENTITY_KEY_US": {
-      "kind": "no-github-twin",
-      "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
-    },
-    "EXECUTOR_IDENTITY_KEY_ASIA": {
-      "kind": "no-github-twin",
-      "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
-    },
     "EXECUTOR_IDENTITY_KEY_BENCH_EU": {
       "kind": "no-github-twin",
       "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."

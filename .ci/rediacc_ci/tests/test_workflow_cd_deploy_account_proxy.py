@@ -469,3 +469,39 @@ def test_the_preview_signing_key_is_fetched_for_that_step_and_blanked_after_it(d
     scrub = deploy[stage + 1]
     assert scrub["uses"] == "./.github/actions/bws-scrub"
     assert str(scrub["if"]).startswith("always()")
+
+
+# ---- the executor identity key --------------------------------------------------
+
+
+def identity_problems(stps: list[dict]) -> list[str]:
+    """Why a step that can deploy the proxy could run without its region's identity key, or a run could hold another region's."""
+    out = []
+    for region in ("EU", "US", "ASIA"):
+        name = "EXECUTOR_IDENTITY_KEY_%s" % region
+        line = "%s > BWS_%s" % (name, name)
+        fetches = [s for s in stps if line in str((s.get("with") or {}).get("secrets") or "")]
+        if [s.get("if") for s in fetches] != ["matrix.secretSuffix == '%s'" % region]:
+            out.append("%s is not fetched once, in its own region's run" % name)
+        for step in ("Bootstrap proxy Worker", "Deploy proxy Worker", TAIL[0]):
+            env = by_name(stps, step).get("env") or {}
+            if env.get(name) != "${{ env.BWS_%s }}" % name:
+                out.append("%r does not pass %s" % (step, name))
+    return out
+
+
+def test_every_step_that_deploys_the_proxy_holds_its_regions_identity_key() -> None:
+    assert identity_problems(steps(load(ACCOUNT), "deploy")) == []
+
+
+def test_control_a_dropped_key_and_a_fetch_for_every_region_are_seen() -> None:
+    stps = copy.deepcopy(steps(load(ACCOUNT), "deploy"))
+    del by_name(stps, "Deploy proxy Worker")["env"]["EXECUTOR_IDENTITY_KEY_US"]
+    fetch = next(
+        s for s in stps if "EXECUTOR_IDENTITY_KEY_EU" in str((s.get("with") or {}).get("secrets"))
+    )
+    del fetch["if"]
+    assert identity_problems(stps) == [
+        "EXECUTOR_IDENTITY_KEY_EU is not fetched once, in its own region's run",
+        "'Deploy proxy Worker' does not pass EXECUTOR_IDENTITY_KEY_US",
+    ]

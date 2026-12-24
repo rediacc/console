@@ -78,6 +78,9 @@ deploy_proxy.build_renet_argv = fake_build_renet
 deploy_proxy.artifacts_argv = fake_artifacts
 deploy_proxy.READY_TIMEOUT_S = float(os.environ.get("FAKE_READY_TIMEOUT", "300"))
 deploy_proxy.READY_INTERVAL_S = 0.0
+if os.environ.get("FAKE_IDENTITY_BOUND"):
+    # A bound key would put a random --secrets-file path into every pinned argv.
+    deploy_proxy.identity_refusal = lambda *_args: ""
 sys.exit(deploy_proxy.main(sys.argv[1:]))
 """
 
@@ -199,6 +202,7 @@ else:
 PATH_MINIMUM = ("uname", "dirname")
 
 BASE_ENV = {
+    "FAKE_IDENTITY_BOUND": "1",
     "CLOUDFLARE_API_TOKEN": "tok",
     "ACCOUNT_ED25519_PUBLIC_KEY": "pubkey",
     "REDIACC_SMOKE_RESOLVE_WINDOW_S": "0",
@@ -2643,6 +2647,54 @@ def test_an_unregistered_ai_secret_name_is_refused() -> None:
         port.ai_secret_value("ANTHROPIC_API_KEY")
 
 
+@pytest.mark.parametrize(
+    ("args", "name"),
+    [
+        (
+            ("--target", "stable", "--region", "eu", "--version", VERSION),
+            "EXECUTOR_IDENTITY_KEY_EU",
+        ),
+        (
+            ("--target", "stable", "--region", "us", "--version", VERSION),
+            "EXECUTOR_IDENTITY_KEY_US",
+        ),
+        (("--target", "bench", "--region", "eu"), "EXECUTOR_IDENTITY_KEY_BENCH_EU"),
+    ],
+)
+@pytest.mark.parametrize(("value", "said"), [(None, "is not set"), ("  ", "is bound but empty")])
+def test_a_deploy_without_its_identity_key_is_refused_before_anything_runs(
+    tmp_path: pathlib.Path, args: tuple[str, ...], name: str, value: str | None, said: str
+) -> None:
+    root = _fixture_root(tmp_path)
+    # Every other region's key is bound, so the refusal is about this one.
+    keys = {n: "other" for n in SECRET_NAMES if n.startswith("EXECUTOR_IDENTITY_KEY") and n != name}
+    if value is not None:
+        keys[name] = value
+    proc, calls = _run(
+        tmp_path, root, args, drop_env=("FAKE_IDENTITY_BOUND",), **BENCH_PROFILE_ENV, **keys
+    )
+    assert proc.returncode == 1
+    assert "%s %s" % (name, said) in proc.stderr
+    assert calls == ""
+
+
+@pytest.mark.usefixtures("secret_env")
+def test_a_company_a_smoke_and_a_dry_run_need_no_identity_key(tmp_path: pathlib.Path) -> None:
+    assert port.identity_refusal("stable", "eu", company=True) == ""
+    assert "EXECUTOR_IDENTITY_KEY_EU" in port.identity_refusal("stable", "eu", company=False)
+    root = _fixture_root(tmp_path)
+    for flag in ("--smoke-only", "--dry-run"):
+        proc, _ = _run(
+            tmp_path,
+            root,
+            ("--target", "stable", "--region", "eu", flag),
+            drop_env=("FAKE_IDENTITY_BOUND",),
+            FAKE_READY_TIMEOUT="0",
+        )
+        assert proc.stderr
+        assert "EXECUTOR_IDENTITY_KEY" not in proc.stderr
+
+
 def test_an_unregistered_identity_key_name_is_refused() -> None:
     with pytest.raises(port.RefusedError):
         port.identity_key_value("EXECUTOR_IDENTITY_KEY_MARS")
@@ -2693,6 +2745,7 @@ def test_a_bench_deploy_uploads_its_bound_secrets_with_the_version(
         tmp_path,
         root,
         ("--target", "bench"),
+        drop_env=("FAKE_IDENTITY_BOUND",),
         EXECUTOR_IDENTITY_KEY_BENCH_EU="pkcs8-b64",
         AI_GATEWAY_TOKEN="gw-token",
         ANTHROPIC_API_KEY_BENCH="anthropic-key",

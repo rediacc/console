@@ -23,7 +23,7 @@ A DRY RUN (`--dry-run`) runs the config refusals and `wrangler deploy --dry-run 
 
 A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
 
-THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. With the name unbound the deploy says so and the Worker keeps the secret an earlier deploy put (Worker secrets outlive deploys); an executor whose Worker never received one refuses every session open with EXECUTOR_IDENTITY_MISSING, naming the bws entry. A company deploy uploads none: no key is pinned for a company target yet.
+THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. A deploy whose name is unbound or empty is refused before anything is built or written (`identity_refusal`): an executor whose Worker holds no key refuses every session open with EXECUTOR_IDENTITY_MISSING, and on 2026-12-24 the production eu proxy held none and no deploy had said so. CD fetches each region's key in that region's run alone. A company deploy uploads none: no key is pinned for a company target yet.
 
 THE AI SECRETS travel in the same file, so no AI secret is put by hand: OpenBao and Bitwarden are the only stores, and each deploy that has a value bound overwrites the Worker's. `AI_GATEWAY_TOKEN` is the AI gateway's run token. `AI_ANTHROPIC_KEY` is our Anthropic key for Premium, read from `ANTHROPIC_API_KEY_BENCH` on bench and from `ANTHROPIC_API_KEY_PRODUCTION` on a shared target, never from the other's name (`ai_secret_names`). The production key does not exist yet; without it the Worker answers Premium calls with `ai-unavailable`. A company deploy uploads neither, and a preview deploys no proxy.
 
@@ -361,6 +361,26 @@ def worker_secrets(target: str, region: str, company: bool) -> dict[str, str]:
                 % (name, var)
             )
     return out
+
+
+def identity_refusal(target: str, region: str, company: bool) -> str:
+    """Why this deploy may not start for want of its executor identity key, or "". Without one every console session of the target is refused, and nothing after the deploy would say so."""
+    name = identity_key_name(target, region, company)
+    if not name:
+        return ""
+    raw = identity_key_value(name)
+    if (raw or "").strip():
+        return ""
+    return (
+        "%s is %s: the executor of %s %s could not sign a console session, so nothing was built or deployed. Bind it (the `%s` profile does, and CD fetches it per region) and run again."
+        % (
+            name,
+            "not set" if raw is None else "bound but empty",
+            target,
+            region,
+            BENCH_PROFILE if target == BENCH_TARGET else PROFILE,
+        )
+    )
 
 
 @contextlib.contextmanager
@@ -1551,6 +1571,11 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
 
     if bench and not os.environ.get("ACCOUNT_ED25519_PUBLIC_KEY"):
         log.error(MISSING_KEY)
+        return 1
+
+    refusal = identity_refusal(target, region, company is not None)
+    if refusal:
+        log.error(refusal)
         return 1
 
     # Taken before the build, so the record names the tree the image was built from (THE LIVE-PROOF RECORD).

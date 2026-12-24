@@ -388,9 +388,11 @@ jobs:
       # shared us and asia Workers were seeded from the edge database and config
       # bucket, whose objects were sealed under those keys (W10, the same
       # mapping the account-secrets-<region> profiles in secret-supply.json
-      # bind). The names are literal, one step per region, so the bws map gate
+      # bind). The executor identity key of the region signs its proxy's console
+      # sessions, and deploy_proxy refuses a deploy without it. The names are
+      # literal, one step per region, so the bws map gate
       # sees each of them.
-      - name: Fetch the eu config server key and backup store key from Bitwarden
+      - name: Fetch the eu config server, backup store and executor identity keys from Bitwarden
         if: matrix.secretSuffix == 'EU'
         uses: ./.github/actions/bws-secrets
         with:
@@ -398,8 +400,9 @@ jobs:
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE > BWS_ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE
             ACCOUNT_BACKUP_STORE_KEK_EU_STABLE > BWS_ACCOUNT_BACKUP_STORE_KEK_EU_STABLE
+            EXECUTOR_IDENTITY_KEY_EU > BWS_EXECUTOR_IDENTITY_KEY_EU
 
-      - name: Fetch the us config server key and backup store key from Bitwarden
+      - name: Fetch the us config server, backup store and executor identity keys from Bitwarden
         if: matrix.secretSuffix == 'US'
         uses: ./.github/actions/bws-secrets
         with:
@@ -407,8 +410,9 @@ jobs:
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_US_EDGE > BWS_ACCOUNT_CONFIG_SERVER_KEY_US_STABLE
             ACCOUNT_BACKUP_STORE_KEK_US_EDGE > BWS_ACCOUNT_BACKUP_STORE_KEK_US_STABLE
+            EXECUTOR_IDENTITY_KEY_US > BWS_EXECUTOR_IDENTITY_KEY_US
 
-      - name: Fetch the asia config server key and backup store key from Bitwarden
+      - name: Fetch the asia config server, backup store and executor identity keys from Bitwarden
         if: matrix.secretSuffix == 'ASIA'
         uses: ./.github/actions/bws-secrets
         with:
@@ -416,6 +420,7 @@ jobs:
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_ASIA_EDGE > BWS_ACCOUNT_CONFIG_SERVER_KEY_ASIA_STABLE
             ACCOUNT_BACKUP_STORE_KEK_ASIA_EDGE > BWS_ACCOUNT_BACKUP_STORE_KEK_ASIA_STABLE
+            EXECUTOR_IDENTITY_KEY_ASIA > BWS_EXECUTOR_IDENTITY_KEY_ASIA
 
       - uses: ./.github/actions/app-token
         id: app-token
@@ -558,6 +563,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          # Each run fetched its own region's key alone; the other two are empty.
+          EXECUTOR_IDENTITY_KEY_EU: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_EU }}
+          EXECUTOR_IDENTITY_KEY_US: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_US }}
+          EXECUTOR_IDENTITY_KEY_ASIA: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_ASIA }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
@@ -770,6 +779,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
           # Uploaded to the Worker with the version. The production Anthropic key joins it once it is issued.
           AI_GATEWAY_TOKEN: ${{ env.BWS_AI_GATEWAY_TOKEN }}
+          # Each run fetched its own region's key alone; the other two are empty.
+          EXECUTOR_IDENTITY_KEY_EU: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_EU }}
+          EXECUTOR_IDENTITY_KEY_US: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_US }}
+          EXECUTOR_IDENTITY_KEY_ASIA: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_ASIA }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
@@ -851,6 +864,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          # Each run fetched its own region's key alone; the other two are empty.
+          EXECUTOR_IDENTITY_KEY_EU: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_EU }}
+          EXECUTOR_IDENTITY_KEY_US: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_US }}
+          EXECUTOR_IDENTITY_KEY_ASIA: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_ASIA }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}

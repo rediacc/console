@@ -5,6 +5,7 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] STORE > LOCAL ...
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env store-from-env [--as KIND] --stdin NAME [--path KV_PATH]
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes [archive|bin|admin|local|all] [--json]
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env missing
 
 ONE CLIENT. The HTTP calls go through `.github/actions/bao-secrets/bao_client.py`, loaded by path, which is the client the CI action runs; a second client here would be a second answer to "how is OpenBao read" (the defect class the bws map gate exists for).
 
@@ -14,6 +15,8 @@ TOKENS COME FROM FILES. `${XDG_CONFIG_HOME:-~/.config}/rediacc/bao-{release,admi
 
 CLASSES LISTS THE SEALED NAMES. `classes` prints each name of a decided class (`archive` kept for future use, `bin` retired, `admin`, `local`; default `all`) with its OpenBao path and, for archive and bin, the one-line reason from `classes.reasons` of the map. It reads the committed map only: no token, no network, no value.
 
+MISSING ASKS THE STORE. `missing` reads every name of the map and prints the ones OpenBao holds no value for, exit 1 when there are any. It is run by hand: the `bao_map` gate compares committed files alone, and on 2026-12-24 the store held 23 of the 308 mapped names.
+
 NO VALUE IS PRINTED. `exec` puts values only in the child's environment; `get` prints `NAME PATH present|absent` and writes a value only to a 0600 file named by `--to-file`; `store-from-env` prints `NAME PATH match|MISMATCH` after reading the write back.
 
 Seams: BAO_ENV_ROOT (the repository root), BAO_ACTION_DIR (where bao_client.py is), BAO_ADDR (default from the map), BAO_RETRY_DELAYS (seconds between attempts).
@@ -21,6 +24,7 @@ Seams: BAO_ENV_ROOT (the repository root), BAO_ACTION_DIR (where bao_client.py i
 
 from __future__ import annotations
 
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -473,6 +477,29 @@ def _classes_verb(argv: list[str]) -> int:
     return 0
 
 
+def _missing_verb(argv: list[str]) -> int:
+    if argv:
+        print(TAG + "missing takes no argument", file=sys.stderr)
+        return 2
+    doc = load_map()
+    names = sorted(doc["secrets"])
+    if not names:
+        raise RefusalError("%s maps no name, so there is nothing to compare" % MAP_REL)
+    kinds = {name: default_kind(doc, doc["secrets"][name]) for name in names}
+    tokens = {kind: read_token(kind) for kind in sorted(set(kinds.values()))}
+    client()  # loaded once, before the threads would each load it
+
+    def held(name: str) -> bool:
+        return bool(read_value(doc, tokens[kinds[name]], doc["secrets"][name]))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        absent = [n for n, there in zip(names, pool.map(held, names), strict=True) if not there]
+    for name in absent:
+        print("%s %s absent" % (name, doc["secrets"][name]))
+    print("%d of %d mapped names have no value in OpenBao" % (len(absent), len(names)))
+    return 1 if absent else 0
+
+
 # ------------------------------------------------------------------ main
 
 
@@ -493,6 +520,8 @@ def main(argv: list[str]) -> int:
             return _exec_verb(rest)
         if verb == "classes":
             return _classes_verb(rest)
+        if verb == "missing":
+            return _missing_verb(rest)
         if verb == "get":
             return _get_verb(rest)
         if verb == "store-from-env":
