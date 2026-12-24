@@ -122,10 +122,13 @@ def store(bearer: str, subscription: str, env: Mapping[str, str], capture: Captu
     if note:
         raise LoginError("the token is stored; do not run provision again. %s" % note)
     if note is None:
-        raise LoginError(
-            "writing the token failed: %s. Run provision again, which replaces the token"
-            % bws_env.unstored_note(rc)
+        after = (
+            "Wait until Bitwarden answers and start the stack: when it holds the new token, that one works. "
+            "Run provision again only when the token is refused, since that revokes the present one"
+            if rc == bws_env.UNKNOWN_RC
+            else "Run provision again, which replaces the token"
         )
+        raise LoginError("writing the token failed: %s. %s" % (bws_env.unstored_note(rc), after))
 
 
 def provision(

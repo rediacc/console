@@ -633,7 +633,7 @@ def test_a_company_target_refusal_prints_the_id_not_the_label(
     err = capsys.readouterr().err
     assert "acme0001" not in err
     assert (
-        "company c00000001: its config files cannot be deployed: name c00000001 is not allowed"
+        "company c00000001 cannot be deployed: name c00000001 is not allowed; if its config files are the reason"
         in err
     )
     # Nothing was tried, so no stop is latched.
@@ -661,7 +661,7 @@ def test_every_old_config_file_is_named_before_the_first_company_is_touched(
             " --bench" if bench else "",
         )
         assert command in err
-    assert "company c00000001: its config" not in err
+    assert "company c00000001 cannot" not in err
     assert "2 of 3 companies" in err
     assert "acme" not in err
     assert r.kids.calls == []

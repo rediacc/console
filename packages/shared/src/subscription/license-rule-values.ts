@@ -15,9 +15,9 @@ export const LICENSE_RULE_VALUES = {
   machineIdGraceDays: data.renet.machineIdGraceHours / HOURS_PER_DAY,
   /** The same grace in hours on a free or free-eligible basis whose organization never paid (renet `FreeMachineIDGracePeriod`). */
   freeMachineIdGraceHours: data.renet.freeMachineIdGraceHours,
-  /** Days before an original repository's licence is due for refresh (account `computeRepoLicenseWindows`, grand). */
+  /** Days after its issue on which an original repository's licence is due for refresh (account `computeRepoLicenseWindows`, grand). */
   originalRefreshDays: data.account.originalRefreshDays,
-  /** Days before a copy's (fork's) licence is due for refresh (account `computeRepoLicenseWindows`, fork). */
+  /** Days after its issue on which a copy's (fork's) licence is due for refresh (account `computeRepoLicenseWindows`, fork). */
   copyRenewalDays: data.account.copyRenewalDays,
   /** Days a copy's (fork's) licence lasts at most before it must renew (account `computeRepoLicenseWindows`, fork). */
   copyLicenseDays: data.account.copyLicenseDays,

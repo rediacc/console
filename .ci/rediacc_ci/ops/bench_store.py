@@ -588,10 +588,16 @@ def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture)
         print(out, end="" if out.endswith("\n") else "\n")
     note = bws_env.stored_note(rc)
     if note is None:
+        # Only a write that is known to be lost leaves the new store without its code.
+        after = (
+            "Wait until Bitwarden answers, then run provision again: it uses the new store when "
+            "Bitwarden holds its code, and creates the next agent org when it does not"
+            if rc == bws_env.UNKNOWN_RC
+            else "Nothing else holds the new store's code, so the next provision creates the next agent org"
+        )
         raise LoginError(
-            "writing %s failed: %s. Nothing else holds the new store's code, so the next provision "
-            "creates the next agent org"
-            % (login_bench._bws_entry(entry), bws_env.unstored_note(rc))
+            "writing %s failed: %s. %s"
+            % (login_bench._bws_entry(entry), bws_env.unstored_note(rc), after)
         )
     if note:
         log.error("%s: %s" % (entry, note))

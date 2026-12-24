@@ -142,6 +142,36 @@ def test_a_failed_name_is_tried_twice_and_the_third_in_a_row_stops_the_run(capsy
     assert "stopped at the third failure" in capsys.readouterr().err
 
 
+class LateBao(FakeBao):
+    """The first read after a write still answers the old state, as a read from a lagging copy does."""
+
+    def __init__(self, foreign: str = "") -> None:
+        super().__init__()
+        self.foreign, self.late = foreign, False
+
+    def write(self, path, value):
+        super().write(path, value)
+        self.late = True
+        if self.foreign:
+            self.kv[path] = self.foreign
+
+    def read(self, path):
+        if self.late:
+            self.late = False
+            return None
+        return super().read(path)
+
+
+def test_fill_knows_its_own_write_again_and_never_writes_over_another(capsys):
+    bao = LateBao()
+    assert _main(bao, "fill", "--write") == 0
+    assert "C_MISSING ci/local/C_MISSING match" in capsys.readouterr().out
+    bao = LateBao(foreign=SECRET + "-other")
+    assert _main(bao, "fill", "--write") == 1
+    assert "MISMATCH after the write" in capsys.readouterr().out
+    assert bao.writes == [TABLE["C_MISSING"]]
+
+
 def test_a_value_that_does_not_read_back_is_a_failure():
     bao = FakeBao(lose=(TABLE["C_MISSING"],))
     assert _main(bao, "fill", "--write") == 1
@@ -546,6 +576,20 @@ def test_a_caller_says_unknown_for_unknown_and_lost_for_lost(rc, said):
         bench_store.write_code("eu", "code", {}, capture)
     with pytest.raises(LoginError, match=said):
         onprem_license_account.store("t", "s", {}, capture)
+
+
+def test_after_an_unknown_write_the_advice_holds_whether_it_landed_or_not():
+    def said(call) -> str:
+        with pytest.raises(LoginError) as raised:
+            call(lambda _argv, _env: (bws_env.UNKNOWN_RC, ""))
+        return str(raised.value)
+
+    store = said(lambda capture: bench_store.write_code("eu", "code", {}, capture))
+    assert "Wait until Bitwarden answers" in store
+    assert "Nothing else holds" not in store
+    token = said(lambda capture: onprem_license_account.store("t", "s", {}, capture))
+    assert "Wait until Bitwarden answers" in token
+    assert "revokes" in token
 
 
 @pytest.mark.parametrize("rc", [bws_env.SECOND_STORE_RC, bws_env.UNREAD_RC])

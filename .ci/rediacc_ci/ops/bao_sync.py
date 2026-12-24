@@ -146,11 +146,19 @@ def copy(
     for name in names:
         path = table[name]
         verdict = ""
+        wrote = False
         for _attempt in range(2):
             try:
-                if not overwrite and bao.read(path):
-                    verdict = "holds a value now, left alone"
+                if not overwrite and (found := bao.read(path)):
+                    # The second attempt can meet the write of the first.
+                    if found == held[name]:
+                        verdict = "match"
+                    elif wrote:
+                        verdict = "MISMATCH after the write"
+                    else:
+                        verdict = "holds a value now, left alone"
                     break
+                wrote = True
                 bao.write(path, held[name])
                 verdict = "match" if bao.read(path) == held[name] else "MISMATCH after the write"
             except bao_env.RefusalError as exc:

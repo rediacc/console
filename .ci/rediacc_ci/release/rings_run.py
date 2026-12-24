@@ -569,7 +569,7 @@ def _target(world: World, row: CompanyRow) -> console_executor.CompanyTarget | N
 
 
 def _old_files(world: World, rows: Sequence[CompanyRow]) -> bool:
-    """Whether any company's generated configs would be refused, each named with the reason and the command that writes them again. Asked before the first company is touched, so that a release never stops half way for a file."""
+    """Whether any company would be refused, by its target or its generated configs, each named with the reason and the command that writes them again. Asked before the first company is touched, so that a release never stops half way for a file."""
     old = 0
     for row in rows:
         try:
@@ -581,7 +581,7 @@ def _old_files(world: World, rows: Sequence[CompanyRow]) -> bool:
             continue
         old += 1
         _say(
-            "company %s: its config files cannot be deployed: %s; write them again with `%s`"
+            "company %s cannot be deployed: %s; if its config files are the reason, write them again with `%s`"
             % (
                 row.id,
                 console_executor.mask_label("; ".join(reasons), row.name, row.id),
@@ -589,7 +589,7 @@ def _old_files(world: World, rows: Sequence[CompanyRow]) -> bool:
             )
         )
     if old:
-        _say("%d of %d companies have old config files; nothing was deployed" % (old, len(rows)))
+        _say("%d of %d companies cannot be deployed; nothing was deployed" % (old, len(rows)))
     return old > 0
 
 
