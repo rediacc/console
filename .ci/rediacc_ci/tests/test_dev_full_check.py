@@ -1,0 +1,95 @@
+"""`scripts/dev/full_check.py`: what may stop a full check before it starts, and when its log is a pass."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+
+from rediacc_ci import paths
+
+_SPEC = importlib.util.spec_from_file_location(
+    "full_check", paths.from_root("scripts", "dev", "full_check.py")
+)
+assert _SPEC is not None
+assert _SPEC.loader is not None
+full_check = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(full_check)
+
+HELD = {"check:a": {"a:one"}}
+END = "ci:quick: carried 106, ran 317, wall 2796 s (setup 2 s), exit 1, in the kept clean clone\n"
+
+
+def test_carried_reads_every_entry_of_a_gate():
+    text = json.dumps(
+        {
+            "carried": [
+                {"gate": "check:a", "findings": ["a:one"]},
+                {"gate": "check:a", "findings": ["a:two"]},
+            ]
+        }
+    )
+    assert full_check.carried(text) == {"check:a": {"a:one", "a:two"}}
+
+
+def test_the_carried_file_of_the_repo_is_readable():
+    assert full_check.carried(full_check.CARRIED.read_text(encoding="utf-8"))
+
+
+def test_a_carried_finding_is_no_red():
+    assert full_check.not_carried("FAIL check:a 3s\n::finding::a:one\n", HELD) == []
+
+
+def test_a_new_finding_of_a_carried_gate_is_red():
+    assert full_check.not_carried(
+        "FAIL check:a 3s\n::finding::a:one\n::finding::a:two\n", HELD
+    ) == ["check:a: a:two"]
+
+
+def test_a_gate_without_an_entry_is_red_through_colour_codes():
+    assert full_check.not_carried("\x1b[31mFAIL check:b 3s\x1b[0m\n::finding::b:x\n", HELD) == [
+        "check:b: the check itself"
+    ]
+
+
+def test_a_finding_under_a_passing_gate_is_not_counted():
+    assert full_check.not_carried("FAIL check:a 3s\n  ok check:b 1s\n::finding::b:x\n", HELD) == []
+
+
+def test_an_outside_red_without_a_key_still_stops():
+    assert full_check.outside("Traceback", 1, {"a:one"}) == ["red without a finding key"]
+    assert full_check.outside("::finding::a:one\n", 1, {"a:one"}) == []
+    assert full_check.outside("::finding::a:one\n::finding::a:new\n", 1, {"a:one"}) == ["a:new"]
+    assert full_check.outside("all fine", 0, set()) == []
+
+
+def test_only_a_run_that_reached_its_end_can_pass():
+    assert full_check.ended(0, END)
+    assert full_check.ended(1, END)
+    assert not full_check.ended(5, END), "stopped at a cheap red"
+    assert not full_check.ended(1, "npm error\n"), "the runner died"
+    assert not full_check.ended(137, END)
+
+
+def test_records_do_not_count_as_uncommitted_code():
+    status = "?? .ci/config/resprofile-baseline.json\n?? private/concierge/\n M scripts/dev/x.py\nR  docs/a.md -> docs/b.md\n"
+    assert full_check.dirty(status) == ["scripts/dev/x.py", "docs/b.md"]
+
+
+def test_a_stop_of_the_state_starts_no_heavy_work(monkeypatch, capsys):
+    monkeypatch.setattr(full_check, "ask_state", lambda: ["uncommitted: x"])
+    for name in ("ask_outside", "ask_changed", "ask_alone"):
+        monkeypatch.setattr(
+            full_check, name, lambda *_: (_ for _ in ()).throw(AssertionError("started"))
+        )
+    assert full_check.pre("base") == 1
+    assert "STOP uncommitted: x" in capsys.readouterr().out
+
+
+def test_every_later_stop_is_printed_together(monkeypatch, capsys):
+    monkeypatch.setattr(full_check, "ask_state", list)
+    monkeypatch.setattr(full_check, "ask_outside", lambda: ["outside"])
+    monkeypatch.setattr(full_check, "ask_changed", lambda _base: ["changed"])
+    monkeypatch.setattr(full_check, "ask_alone", lambda _base: ["alone"])
+    assert full_check.pre("base") == 1
+    out = capsys.readouterr().out
+    assert [x for x in ("STOP outside", "STOP changed", "STOP alone") if x not in out] == []

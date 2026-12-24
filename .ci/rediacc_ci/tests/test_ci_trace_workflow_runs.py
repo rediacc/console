@@ -459,3 +459,14 @@ def test_a_crlf_workflow_name_carries_no_carriage_return(ct, tmp_path):
     (wf / "crlfempty.yml").write_bytes(b"name:\r\non: push\r\n")
     known = {k["stem"]: k["name"] for k in ct._workflows(str(tmp_path))}
     assert known == {"crlf": "CD - Release to Edge", "crlfempty": ".github/workflows/crlfempty.yml"}
+
+
+@pytest.mark.usefixtures("quiet")
+@pytest.mark.parametrize(("verdict", "rc"), [("failure", 1), ("success", 0)])
+def test_one_run_as_json_is_one_document_that_names_its_commit(
+    ct, monkeypatch, capsys, verdict, rc
+):
+    job = {"name": "Report soaked pins", "conclusion": verdict, "head_sha": "c" * 40}
+    snapshots(ct, monkeypatch, [("completed", verdict, [job])])
+    assert ct.main(["--run", "39902213758", "--json"]) == rc
+    assert json.loads(capsys.readouterr().out)["head_sha"] == "c" * 40

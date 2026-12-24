@@ -380,6 +380,8 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
                         "run": run_id,
                         "status": status,
                         "conclusion": conclusion,
+                        # The commit the run tested, which every REST job row names.
+                        "head_sha": next((j["head_sha"] for j in jobs if j.get("head_sha")), ""),
                         "failing": failed,
                         "waiting": live,
                     },
@@ -390,25 +392,26 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
         if status == "completed":
             if failed or conclusion not in ("success", "skipped") or gate["verdict"] != "green":
                 # THE VERDICT IS STDOUT, like GREEN below. RED went to stderr while the poll lines went to stdout, so a reader of stdout alone saw progress and no verdict, and a merged capture printed the verdict ABOVE the progress that preceded it (the watch of main run 37394654719, 2026-10-06).
-                print("RED  run %s -> %s" % (run_id, conclusion or "?"))
-                for concl, name in failed:
-                    print(
-                        "  %-9s %s%s"
-                        % (concl, name, "  [aggregator]" if D._aggregator(name) else "")
-                    )
-                if not failed and gate["verdict"] != "green":
-                    print("  %s" % gate["reason"])
                 if not as_json:
+                    print("RED  run %s -> %s" % (run_id, conclusion or "?"))
+                    for concl, name in failed:
+                        print(
+                            "  %-9s %s%s"
+                            % (concl, name, "  [aggregator]" if D._aggregator(name) else "")
+                        )
+                    if not failed and gate["verdict"] != "green":
+                        print("  %s" % gate["reason"])
                     # THE ROOT CAUSE, from the same diagnosis `--why` prints: the job to read, why it was stopped, its category and the other attempts.
                     for line in _root_cause_lines(root, run_id):
                         print(line)
-                note = _github_note()
-                if note:
-                    print("  %s" % note)
+                    note = _github_note()
+                    if note:
+                        print("  %s" % note)
                 if wait:
                     _gh_transitions(as_json)
                 return EXIT_RED
-            print("GREEN  run %s -> %s" % (run_id, conclusion))
+            if not as_json:
+                print("GREEN  run %s -> %s" % (run_id, conclusion))
             if wait:
                 _gh_transitions(as_json)
             return EXIT_GREEN
