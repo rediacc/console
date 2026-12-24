@@ -753,13 +753,13 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "34a23a209a08d9f59eb11d24a173aec27ab86d0687e6fd6425e8f784f265c65a"
+      "sourcesHash": "76ffc4c74db80dc90cff0d7dc2d6b0393d960e65cc325edb797f5cd4452be4d3"
     },
     "cluster destroy": {
-      "purpose": "Destroys a cluster together with all of its members.",
+      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
       "for": ["delete a cluster", "destroy the cluster"],
       "notFor": [],
       "questions": [
@@ -770,7 +770,7 @@
         "this cluster is no longer needed"
       ],
       "heldOut": [4],
-      "aiDescription": "Destroys a cluster together with all of its members.",
+      "aiDescription": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
       "cliOnly": null,
       "sources": [
         {
@@ -780,10 +780,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "77f0211587a1f9a64acda013622e0e9ad8d46d3b1512e1a45151eb485c92b5fa"
+      "sourcesHash": "ef9e43bf2d7cf23282560bbfd9a15ebffa9a3c0bdc0f9d8286beb62644a26a42"
     },
     "cluster evict": {
       "purpose": "Removes one node from its cluster.",
@@ -807,10 +807,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "4ac07c1d38e47ee6f9f2d42c0300a718db6c347282c511bf9e012f39ce0c0ac4"
+      "sourcesHash": "282913ce2f99dc49fa04efbe6cce559c9eade93e038dc1ef23078bae933b6dba"
     },
     "cluster fork": {
       "purpose": "Clones a whole cluster together with its data.",
@@ -834,10 +834,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "b12516408171af9c0054efed0a06c19c3f339ec7ae8c54c5aef9c33b93ff8a08"
+      "sourcesHash": "e22331b2d196608651576f43206331e9bfbdf91b34658875301e6f3bbbce67ae"
     },
     "cluster join": {
       "purpose": "Adds a machine to a cluster as an agent.",
@@ -861,10 +861,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "a35b2d86eccaa896e06de2afc94ab0b9bddb947c05760b4d55d5cfbfddad293e"
+      "sourcesHash": "91db6f0da6854cc44e5931cc7e6b3fe906d24cf9e15cbc83288f420dfac62451"
     },
     "cluster migrate": {
       "purpose": "Moves a whole cluster to another machine on the same Ceph storage.",
@@ -888,10 +888,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "f9a7e5b2091e680729ce901f6a7c5c79233d77737be580820dede7a1e172c8cb"
+      "sourcesHash": "8165759b028d93fb096907c49e5a4862f887ff1b7a43f6e0d92a0af2683b5ba1"
     },
     "cluster rehearse": {
       "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
@@ -915,10 +915,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "f4edf659d355b82a79c08b774c377108902320715f8e3d212a04369a9b165cb2"
+      "sourcesHash": "0435a61768a0c7a25999e8d0aed1176242891aa5dae0c28fdbf69078fa84eada"
     },
     "cluster scale": {
       "purpose": "Scales a cluster pool up or down.",
@@ -942,10 +942,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "d64096896dee616b87d283c649d788b08bceca57dec5e31c7bf0cb28a7470ebd"
+      "sourcesHash": "c9cedb2536946fb72b7963f800790bcf8510a43b65877944796143ba87636185"
     },
     "cluster snapshot create": {
       "purpose": "Takes a snapshot of a whole cluster.",
@@ -969,10 +969,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "ca0f3ef70c705a57dc66535ebcaa3b71189f9a2d7b22206a54c86612d93d2275"
+      "sourcesHash": "5d6c1ed058aefb658990b352574f7d10a091621431bcf682fc948d8d7a9a9353"
     },
     "cluster snapshot list": {
       "purpose": "Lists the snapshots of a cluster.",
@@ -996,10 +996,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "6be82d5520a7a0e50198ef840ac3c25e5cdd55548dfc711376c19af5d4c09244"
+      "sourcesHash": "ef9532e160f4af5894c0963607b0eb1e164a1087090d350253cde73de64a0ba0"
     },
     "cluster status": {
       "purpose": "Shows the clusters and their pools.",
@@ -1023,10 +1023,10 @@
       ],
       "review": {
         "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+        "at": "2026-12-24",
+        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "7f24749faa580f6e65a00a4e1bc569324df5a5fd0e1e78a1d22d8ac83092bdff"
+      "sourcesHash": "21cc583b3ed7f6f4ceb3a1bde5284d4e2fe95327476370f9b0a5ce6e72290749"
     },
     "config access list": {
       "purpose": "Lists the access keys of the config.",

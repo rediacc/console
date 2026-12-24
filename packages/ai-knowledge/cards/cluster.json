@@ -21,12 +21,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster destroy": {
-    "purpose": "Destroys a cluster together with all of its members.",
+    "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
     "for": ["delete a cluster", "destroy the cluster"],
     "notFor": [],
     "questions": [
@@ -37,7 +37,7 @@
       "this cluster is no longer needed"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys a cluster together with all of its members.",
+    "aiDescription": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
     "cliOnly": null,
     "sources": [
       {
@@ -47,8 +47,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster evict": {
@@ -73,8 +73,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster fork": {
@@ -99,8 +99,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster join": {
@@ -125,8 +125,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster migrate": {
@@ -151,8 +151,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster rehearse": {
@@ -177,8 +177,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster scale": {
@@ -203,8 +203,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster snapshot create": {
@@ -229,8 +229,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster snapshot list": {
@@ -255,8 +255,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   },
   "cluster status": {
@@ -281,8 +281,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "174a5f6bd3a7fa69e6cef7d97a46913ac4f094c855bde1598fe6efc76fb40816"
+      "at": "2026-12-24",
+      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
     }
   }
 }
