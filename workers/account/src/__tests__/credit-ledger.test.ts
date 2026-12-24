@@ -313,7 +313,32 @@ describe('refund', () => {
     const used = 1_000 - core.balance(new Date(NOW).toISOString());
     expect(core.refundLot('lot1', new Date(NOW).toISOString())).toBe(1_000 - used);
     expect(core.balance(new Date(NOW).toISOString())).toBe(0);
-    expect(core.refundLot('lot1', '2030-01-01T00:00:00.000Z')).toBeNull();
+    expect(core.refundLot('unknown', new Date(NOW).toISOString())).toBeNull();
+    expect(funded(1_000).refundLot('lot1', '2030-01-01T00:00:00.000Z')).toBeNull();
+  });
+
+  it('answers a repeated refund with what the first one took, also once the lot has expired', () => {
+    const core = funded(1_000);
+    const nowIso = new Date(NOW).toISOString();
+    expect(core.refundLot('lot1', nowIso)).toBe(1_000);
+    expect(core.refundLot('lot1', nowIso)).toBe(1_000);
+    expect(core.refundLot('lot1', '2030-01-01T00:00:00.000Z')).toBe(1_000);
+    // A lot with nothing left was not refunded: a later correction can still be.
+    const spent = funded(1_000);
+    spent.reserve(request('r1', { bodyBytes: 3, maxTokens: 1 }), NOW, false);
+    spent.commit('r1', { promptTokens: 50_000_000, completionTokens: 0 }, NOW);
+    expect(spent.refundLot('lot1', nowIso)).toBe(0);
+    spent.adjustLot('lot1', 40, nowIso, 'r1');
+    expect(spent.refundLot('lot1', nowIso)).toBe(40);
+  });
+
+  it('a correction after the refund stays with the org and is neither refunded twice nor lost', () => {
+    const core = funded(1_000);
+    const nowIso = new Date(NOW).toISOString();
+    core.refundLot('lot1', nowIso);
+    expect(core.adjustLot('lot1', 25, nowIso, 'res-a')).toBe(25);
+    expect(core.refundLot('lot1', nowIso)).toBe(1_000);
+    expect(core.balance(nowIso)).toBe(25);
   });
 });
 

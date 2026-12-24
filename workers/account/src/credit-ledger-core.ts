@@ -123,9 +123,16 @@ export class CreditLedgerCore {
 
   /**
    * Zeroes the unused part of an unexpired lot and returns it. Refused with null when the lot is
-   * unknown or expired, or when open reservations hold part of the balance it would take.
+   * unknown or expired, or when open reservations hold part of the balance it would take. A lot is
+   * refunded once: a repeated call changes nothing and returns what the first one took, whenever it
+   * comes, so a caller that died before it wrote the refund down can ask again. A correction
+   * (`adjustLot`) that reaches the lot afterwards is the org's to spend and no part of that answer.
+   * A lot with nothing left is not remembered: a correction can still give it something to refund.
    */
   refundLot(lotId: string, nowIso: string): number | null {
+    const key = `refunded:${lotId}`;
+    const before = this.meta(key);
+    if (before !== undefined) return num(before);
     const lot = this.one(
       'SELECT credits_remaining AS r, expires_at AS e FROM lots WHERE id = ?',
       lotId
@@ -133,7 +140,9 @@ export class CreditLedgerCore {
     if (!lot || String(lot.e) <= nowIso) return null;
     const unused = num(lot.r);
     if (this.balance(nowIso) < unused) return null;
+    if (unused <= 0) return 0;
     this.sql.exec('UPDATE lots SET credits_remaining = 0 WHERE id = ?', lotId);
+    this.setMeta(key, String(unused));
     return unused;
   }
 

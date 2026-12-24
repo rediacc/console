@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 import sqlite3
+import threading
 from typing import Any, cast
 
 import pytest
@@ -21,11 +23,12 @@ INVOICE = ["--invoice", "RDC-EU-2026-0012", "--line", "1", "--by", "Kim"]
 
 
 def _account(credit=0, funding=()):
-    db = sqlite3.connect(":memory:")
+    db = sqlite3.connect(":memory:", check_same_thread=False)
     db.row_factory = sqlite3.Row
     db.executescript(
         "CREATE TABLE ai_credit_ledger (credits INTEGER);"
         "CREATE TABLE ai_funding (reference TEXT, amount_usd_milli INTEGER);"
+        "CREATE TABLE ai_credit_lots (id TEXT, org_id TEXT);"
     )
     db.execute("INSERT INTO ai_credit_ledger VALUES (?)", (credit,))
     db.executemany("INSERT INTO ai_funding VALUES (?, ?)", funding)
@@ -37,7 +40,7 @@ class World:
         self.bench = bench
         self.dbs = {}
         for name in registry.databases(bench).values():
-            db = sqlite3.connect(":memory:")
+            db = sqlite3.connect(":memory:", check_same_thread=False)
             db.row_factory = sqlite3.Row
             db.executescript(registry.migration_sql())
             self.dbs[name] = db
@@ -57,13 +60,16 @@ class World:
         self.fund(100_000)
         # The company server: key -> (lot, credits), and what each call was.
         self.lots: dict[str, tuple[str, int]] = {}
+        self.lots_of_globex: dict[str, tuple[str, int]] = {}
         self.refunds: set[str] = set()
         self.calls: list[tuple[str, dict]] = []
         self.lose_answer = False
         # Whether the server says that Rediacc AI is on; None is a server from before the switch.
         self.available: bool | None = True
         self.country = "ok"
-        self.keys = {secrets.store_name(ACME, ai_credits.API_KEY_ENTRY): KEY}
+        # An answer the server gives instead of its own, before it looks at the lot.
+        self.refuses: tuple[int, dict] | None = None
+        self.keys = {secrets.store_name(c, ai_credits.API_KEY_ENTRY): KEY for c in (ACME, GLOBEX)}
 
     def fund(self, milli, database=None, reference="top-up-1"):
         self.dbs[database or self.shared].execute(
@@ -93,16 +99,25 @@ class World:
 
     def post(self, url, key, body):
         host, _, path = url.removeprefix("https://").partition("/")
-        assert host.startswith("acme.")
+        assert host.startswith({ACME: "acme.", GLOBEX: "globex."}[body["companyId"]])
         assert key == KEY
-        assert body["companyId"] == ACME
         self.calls.append((path.rsplit("/", 1)[1], body))
+        if self.refuses:
+            return self.refuses
         if path.endswith("/refund"):
             lot = body["lotId"]
             repeated = lot in self.refunds
             self.refunds.add(lot)
             return 200, {"lotId": lot, "refunded": 700, "repeated": repeated}
-        lot, had = self.lots.setdefault(body["key"], ("lot-%d" % len(self.lots), body["credits"]))
+        # One server per company: neither knows what the other granted.
+        lots = self.lots if body["companyId"] == ACME else self.lots_of_globex
+        if body["key"] not in lots:
+            name = host.split(".")[0]
+            self.dbs["account-" + name].execute(
+                "INSERT INTO ai_credit_lots VALUES (?, ?)",
+                (ai_credits.lot_id("org-" + name, body["key"]), "org-" + name),
+            )
+        lot, had = lots.setdefault(body["key"], ("lot-%d" % len(lots), body["credits"]))
         if self.lose_answer:
             return 0, {}
         if had != body["credits"]:
@@ -172,9 +187,13 @@ def test_a_bought_grant_is_recorded_with_who_how_much_and_what_for(world, run):
             },
         )
     ]
-    asked, granted = world.rows()
-    assert (asked["action"], granted["action"]) == ("credits-asked", "credits-granted")
-    for row in (asked, granted):
+    claimed, asked, granted = world.rows()
+    assert [r["action"] for r in (claimed, asked, granted)] == [
+        "credits-claimed",
+        "credits-asked",
+        "credits-granted",
+    ]
+    for row in (claimed, asked, granted):
         assert (row["company_id"], row["actor"], row["at"]) == (ACME, "Kim", NOW)
         assert json.loads(row["detail"])["credits"] == 100000
     assert json.loads(granted["detail"])["lot"] == "lot-0"
@@ -196,7 +215,7 @@ def test_an_invoice_line_is_granted_once_in_the_whole_registry(world, run):
     rc, said = run("--credits", "1000", *INVOICE, company="globex")
     assert rc == 1
     assert "belongs to company %s already" % ACME in said
-    assert (len(world.calls), len(world.rows()), world.rows("us")) == (1, 2, [])
+    assert (len(world.calls), len(world.rows()), world.rows("us")) == (1, 3, [])
     # Control: the next line of the same invoice is another grant.
     assert run("--credits", "1000", *INVOICE[:3], "2", "--by", "Kim")[0] == 0
     assert len(world.lots) == 2
@@ -224,7 +243,7 @@ def test_a_grant_without_an_invoice_needs_a_reason_and_somebody(world, run):
     ):
         assert run(*argv)[0] != 0, argv
     assert run()[0] == cli.EXIT_USAGE
-    assert (len(world.calls), len(world.rows())) == (1, 2)
+    assert (len(world.calls), len(world.rows())) == (1, 3)
 
 
 def test_a_grant_whose_answer_was_lost_is_finished_and_not_doubled(world, run):
@@ -234,7 +253,7 @@ def test_a_grant_whose_answer_was_lost_is_finished_and_not_doubled(world, run):
     key = world.calls[0][1]["key"]
     assert "may or may not have it" in said
     assert "./run.sh enterprise credits <company> --repeat %s" % key in said
-    assert [r["action"] for r in world.rows()] == ["credits-asked"]
+    assert [r["action"] for r in world.rows()] == ["credits-claimed", "credits-asked"]
     world.lose_answer = False
     rc, said = run("--repeat", key)
     assert rc == 0, said
@@ -246,19 +265,263 @@ def test_a_grant_whose_answer_was_lost_is_finished_and_not_doubled(world, run):
     assert "nothing was asked under hand:x" in run("--repeat", "hand:x")[1]
 
 
-def test_an_unanswered_invoice_line_is_not_given_to_another_company_and_a_refused_one_is(
-    world, run
-):
+LINE = "invoice:RDC-EU-2026-0012:1"
+
+
+def test_an_unanswered_line_stays_with_its_company_whatever_is_asked_next(world, run):
     world.lose_answer = True
     assert run("--credits", "1000", *INVOICE)[0] == 1
-    assert "belongs to company" in run("--credits", "1000", *INVOICE, company="globex")[1]
-    # The server has 1000 under this line, so another amount is refused by it and recorded as such.
     world.lose_answer = False
-    rc, said = run("--credits", "900", *INVOICE)
-    assert (rc, "KEY_USED" in said) == (1, True)
-    assert world.rows()[-1]["action"] == "credits-refused"
+    # The server has 1000 under this line. Another amount or term is refused here, before the server is called.
+    calls = len(world.calls)
+    for argv in (["--credits", "900"], ["--credits", "1000", "--expires-in-months", "6"]):
+        rc, said = run(*argv, *INVOICE)
+        assert (rc, "was asked for already, with 1000 credits for 12 months" in said) == (1, True)
+        assert "--repeat %s" % LINE in said
+    assert len(world.calls) == calls
+    # An answer that is about the call and not about the grant settles nothing.
+    for status in (400, 401, 403, 404, 408, 409, 429):
+        world.refuses = (status, {"error": "no"})
+        for argv in (["--repeat", LINE], ["--credits", "1000", *INVOICE]):
+            rc, said = run(*argv)
+            assert (rc, "may or may not have it" in said) == (1, True), status
+        assert "nothing was granted under" in run("--refund", LINE, "--reason", "r", "--by", "x")[1]
+        rc, said = run("--credits", "1000", *INVOICE, company="globex")
+        assert (rc, "belongs to company %s already" % ACME in said) == (1, True), status
+    world.refuses = None
     assert run("--credits", "1000", *INVOICE)[0] == 0
-    assert len(world.lots) == 1
+    assert (len(world.lots), world.lots_of_globex) == (1, {})
+    assert "settled (credits-granted)" in run("--repeat", LINE)[1]
+
+
+def test_a_refusal_of_the_first_call_frees_the_line(world, run):
+    world.refuses = (403, {"reason": "PLAN_NOT_ENTITLED"})
+    assert "its server refused the grant" in run("--credits", "1000", *INVOICE)[1]
+    assert "settled (credits-refused)" in run("--repeat", LINE)[1]
+    world.refuses = None
+    assert run("--credits", "900", *INVOICE, company="globex")[0] == 0
+    assert "belongs to company %s" % GLOBEX in run("--credits", "1000", *INVOICE)[1]
+
+
+def test_a_server_that_holds_another_amount_keeps_the_line_with_its_company(world, run):
+    # Our record of the first grant is gone, the server's is not.
+    world.lots[LINE] = ("lot-0", 700)
+    assert "KEY_USED" in run("--credits", "1000", *INVOICE)[1]
+    assert run("--credits", "1000", *INVOICE, company="globex")[0] == 1
+    assert world.lots_of_globex == {}
+
+
+def test_an_old_record_with_a_refused_other_amount_still_holds_the_line(world, run):
+    """Before 2026-12-25 a lost answer could be followed by another amount and its refusal."""
+    for action, amount in (("asked", 1000), ("asked", 900), ("refused", 900)):
+        detail = ai_credits.invoice_grant(amount, "RDC-EU-2026-0012", 1)._asdict()
+        world.dbs["control-eu"].execute(
+            "INSERT INTO audit (at, company_id, actor, action, detail) VALUES (?, ?, 'Kim', ?, ?)",
+            (NOW, ACME, "credits-" + action, json.dumps(detail)),
+        )
+    assert run("--credits", "1000", *INVOICE, company="globex")[0] == 1
+    assert run("--repeat", LINE)[0] == 0
+    assert world.lots[LINE][1] == 1000
+
+
+def test_a_company_that_is_not_active_gets_nothing_new_and_blocks_no_line(world, run):
+    def state(value):
+        world.dbs["control-eu"].execute("UPDATE companies SET state = ?", (value,))
+
+    # The server was asked and never had it: the line is free again, without a call.
+    world.refuses = (0, {})
+    assert run("--credits", "1000", *INVOICE)[0] == 1
+    world.refuses = None
+    state("suspended")
+    calls = len(world.calls)
+    rc, said = run("--repeat", LINE)
+    assert (rc, "It never got %s, and the line is free again" % LINE in said) == (1, True)
+    assert run("--credits", "1000", *INVOICE, company="globex")[0] == 0
+    # The server has it: the line stays, with a word on what to do, and is finished once the company is active.
+    state("active")
+    world.lose_answer = True
+    second = [*INVOICE[:3], "2", "--by", "Kim"]
+    assert run("--credits", "500", *second)[0] == 1
+    world.lose_answer = False
+    state("suspended")
+    key = LINE[:-1] + "2"
+    rc, said = run("--repeat", key)
+    assert (rc, "run this again once it is active" in said) == (1, True)
+    assert run("--credits", "500", *second, company="globex")[0] == 1
+    # A database that does not answer settles nothing.
+    held = world.dbs.pop("account-acme")
+    assert "cannot be read" in run("--repeat", key)[1]
+    world.dbs["account-acme"] = held
+    state("active")
+    assert run("--repeat", key)[0] == 0
+    assert len(world.calls) == calls + 3
+
+
+def test_the_lot_has_the_id_the_server_gives_it():
+    """The twin is in ai-credits-routes.test.ts."""
+    assert ai_credits.lot_id("org-1", LINE) == "a9e20de0-0113-3760-516c-3fed2ef99fc7"
+
+
+def test_a_claim_shows_after_a_run_gave_up_one_that_was_counted_off_already():
+    """Two runs shared one claim: the first asked with it and was refused, the second gave it up. The next claim is a claim."""
+    asked = ai_credits.Grant(LINE, 1000, "RDC-EU-2026-0012, line 1", 12)
+    steps = (
+        ai_credits.CLAIMED,
+        ai_credits.ASKED,
+        ai_credits.YIELDED,
+        ai_credits.REFUSED,
+    )
+    rows = [
+        {"company_id": ACME, "action": step, "actor": "Kim", "at": "", "detail": asked._asdict()}
+        for step in steps
+    ]
+    assert ai_credits.holds_of(rows, LINE) == []
+    rows.append({**rows[0]})
+    assert [h.state for h in ai_credits.holds_of(rows, LINE)] == [ai_credits.CLAIMED]
+
+
+# --- a run that dies ------------------------------------------------------------------
+
+
+class Died(BaseException):
+    """The process is gone; nothing of the run after this point happens."""
+
+
+def _dying(call, state, after):
+    """`call`, whose `state["left"]`-th use ends the run, before its effect or `after` it."""
+
+    def wrapped(*args):
+        state["left"] -= 1
+        if state["left"] == 0 and not after:
+            raise Died
+        out = call(*args)
+        if state["left"] == 0:
+            raise Died
+        return out
+
+    return wrapped
+
+
+def _every_death(argv, prepare):
+    """A world for each point at which `argv` can die: every read, write and call, before and after its effect. Yields it dead, with the point."""
+    for after in (False, True):
+        for point in itertools.count(1):
+            world = World()
+            prepare(world)
+            state = {"left": point}
+            query, post = world.query, world.post
+            seams = cast("Any", world)
+            seams.query, seams.post = _dying(query, state, after), _dying(post, state, after)
+            try:
+                cli.credits_main(["acme", *argv], context=world.context, post=world.post)
+            except Died:
+                seams.query, seams.post = query, post
+                yield world, (point, after)
+            else:
+                assert point > 5, "the run was never cut"
+                break
+
+
+def test_wherever_a_grant_dies_the_same_command_ends_it_once(run):
+    argv = ["--credits", "1000", *INVOICE]
+    points = 0
+    for world, point in _every_death(argv, lambda _w: None):
+        points += 1
+        begun = bool(world.rows())
+        # Meanwhile nobody else gets a line that was begun.
+        rc, said = run(*argv, company="globex", w=world)
+        assert (rc == 1) is begun, (point, said)
+        if not begun:
+            continue
+        rc, said = run(*argv, w=world)
+        assert rc == 0, (point, said)
+        assert (world.lots, world.lots_of_globex) == ({LINE: ("lot-0", 1000)}, {}), point
+        assert world.rows()[-1]["action"] == "credits-granted", point
+        assert "credits already" in run(*argv, w=world)[1], point
+    assert points > 20
+
+
+def test_wherever_a_refund_dies_the_same_command_ends_it_once(run):
+    argv = ["--refund", LINE, "--reason", "Contract ended", "--by", "Lee"]
+
+    def granted(world):
+        assert run("--credits", "1000", *INVOICE, w=world)[0] == 0
+
+    for world, point in _every_death(argv, granted):
+        rc, said = run(*argv, w=world)
+        assert (rc, "700" in said) == (0, True), (point, said)
+        assert world.refunds == {"lot-0"}
+        done = [r for r in world.rows() if r["action"] == "credits-refunded"]
+        assert [json.loads(r["detail"])["refunded"] for r in done] == [700], point
+
+
+# --- two runs for one line --------------------------------------------------------------
+
+
+def test_of_two_companies_at_the_same_moment_exactly_one_gets_the_line(monkeypatch):
+    """Both find the line free, and both claim before either looks again, which is the worst order."""
+    monkeypatch.setattr(ai_credits, "PAUSE_S", 0.5)
+    world = World()
+    lock, both = threading.Lock(), threading.Barrier(2)
+    query, looked = world.query, set()
+
+    def slow(database, sql, params):
+        with lock:
+            out = query(database, sql, params)
+        me = threading.current_thread()
+        first_look = sql == ai_credits.ROWS_SQL and database == "control-asia" and me not in looked
+        if first_look:
+            looked.add(me)
+        if first_look or ai_credits.CLAIMED in params:
+            both.wait(10)
+        return out
+
+    cast("Any", world).query = slow
+    said: dict[str, str] = {}
+
+    def go(company):
+        try:
+            ctx = world.context(None, bench=False)
+            asked = ai_credits.invoice_grant(1000, "RDC-EU-2026-0012", 1)
+            target = lifecycle.load_company(ctx, company)
+            said[company] = ai_credits.grant(ctx, target, asked, "Kim", post=world.post)
+        except ai_credits.CreditsError as exc:
+            said[company] = str(exc)
+
+    runs = [threading.Thread(target=go, args=(c,)) for c in ("acme", "globex")]
+    for each in runs:
+        each.start()
+    for each in runs:
+        each.join(20)
+    # The company whose id sorts first goes on, once the other has given up.
+    assert "1000 credits granted" in said["acme"], said
+    assert "being granted to company %s" % ACME in said["globex"], said
+    assert (len(world.lots), world.lots_of_globex) == (1, {})
+    assert world.rows("us")[-1]["action"] == "credits-yielded"
+
+
+@pytest.mark.parametrize("state", ["credits-claimed", "credits-asked"])
+def test_a_run_gives_way_to_one_that_does_not_give_up(world, run, monkeypatch, state):
+    """The other company claimed after the first look of this run and before its own claim was read."""
+    monkeypatch.setattr(ai_credits, "PAUSE_S", 0)
+    query, detail = world.query, ai_credits.invoice_grant(1000, "RDC-EU-2026-0012", 1)._asdict()
+
+    def with_rival(database, sql, params):
+        if ai_credits.CLAIMED in params:
+            world.dbs["control-us"].execute(
+                "INSERT INTO audit (at, company_id, actor, action, detail) VALUES (?, ?, 'Lee', ?, ?)",
+                (NOW, GLOBEX, state, json.dumps(detail)),
+            )
+        return query(database, sql, params)
+
+    cast("Any", world).query = with_rival
+    rc, said = run("--credits", "1000", *INVOICE)
+    assert (rc, "being granted to company %s" % GLOBEX in said) == (1, True)
+    cast("Any", world).query = query
+    assert (world.calls, world.rows()[-1]["action"]) == ([], "credits-yielded")
+    # The other one is finished by its own command.
+    assert run("--repeat", LINE, company="globex")[0] == 0
+    assert (world.lots, len(world.lots_of_globex)) == ({}, 1)
 
 
 def test_a_refund_takes_back_the_unused_part_once(world, run):
@@ -298,9 +561,28 @@ def test_the_provider_balance_counts_every_customer_and_each_top_up_once(world, 
         assert rc == 1, database
         assert "nothing was granted" in said
         assert "90 percent of the recorded funding is 90.00 USD" in said
+        assert world.rows()[-1]["action"] == "credits-yielded"
         held.execute("UPDATE ai_credit_ledger SET credits = 0")
-    assert (world.calls, world.rows()) == ([], [])
+    assert world.calls == []
     assert run("--credits", str(most), *INVOICE)[0] == 0
+
+
+@pytest.mark.parametrize("state", ["claimed", "asked"])
+def test_what_another_run_has_not_finished_counts_in_the_balance(world, run, state):
+    """Two grants that fit alone and not together: the other one is in no database yet."""
+    other = ai_credits.hand_grant(60_000, "Welcome", new_id=lambda: "0" * 8)
+    row = (NOW, GLOBEX, "credits-" + state, json.dumps(other._asdict()))
+    db = world.dbs["control-us"]
+    db.execute(
+        "INSERT INTO audit (at, company_id, actor, action, detail) VALUES (?, ?, 'Lee', ?, ?)", row
+    )
+    rc, said = run("--credits", "60000", *INVOICE)
+    assert (rc, "nothing was granted" in said) == (1, True)
+    assert "60000 credits of other grants are asked for and not finished" in said
+    assert (world.calls, world.rows()[-1]["action"]) == ([], "credits-yielded")
+    # Control: alone it fits, and the line was not kept by the refusal.
+    db.execute("DELETE FROM audit")
+    assert run("--credits", "60000", *INVOICE)[0] == 0
 
 
 def test_a_customer_whose_credits_cannot_be_read_stops_a_grant(world, run):
@@ -309,7 +591,7 @@ def test_a_customer_whose_credits_cannot_be_read_stops_a_grant(world, run):
     assert rc == 1
     assert "company %s" % cf_inventory.company_id_key(GLOBEX) in said
     assert "globex" not in said
-    assert (world.calls, world.rows()) == ([], [])
+    assert (world.calls, world.rows()[-1]["action"]) == ([], "credits-yielded")
 
 
 def test_the_figures_are_the_ones_of_the_product():
