@@ -1,6 +1,6 @@
 """`enterprise add`, resumable from the control database's `onboarding` table (agent/plans/PLAN-enterprise-isolation.md box C1, *Company lifecycle*).
 
-THE STEPS, in order: `control-row` (the `companies` row in the company's own region), `d1` (create `account-<company>`), `configs` (the two gitignored tomls, which need the D1 id), `migrate` (the account schema through the company's own config), `buckets` (both buckets and the backup queue pair the template binds), `secrets` (box D2's provisioner, then a fresh company executor key: its private half the proxy's EXECUTOR_IDENTITY_KEY, its public half the account Worker's EXECUTOR_PUBLIC_KEY and the step's recorded detail, so every run of the step, a converging reapply included, rotates it), `deploy` (box D1's `--company` deploy of the proxy, then the account Worker, the proxy smoke, and the console executor switched on for the company's account Worker), `route` (the shared wildcard record through `dns.ensure`, then both hosts routed to the company's Workers), `bootstrap` (the org and an active ENTERPRISE subscription with limits: one POST to the company Worker under ACCOUNT_SERVER_API_KEY, a 200 rerun counting as success), `smoke` (both hosts answer), `lookup` (the www lookup entry through `ops.enterprise_lookup`, skipped and recorded for an unlisted company), `invite` (the owner invitation, sent by the company Worker through box A1) and `audit` (state `active` and one audit row). The Design lists `configs` after `buckets` and `secrets`; it runs straight after `d1` here because `migrate` reads the generated account config.
+THE STEPS, in order: `control-row` (the `companies` row in the company's own region), `d1` (create `account-<company>`), `configs` (the two gitignored tomls, which need the D1 id), `migrate` (the account schema through the company's own config), `buckets` (both buckets and the backup queue pair the template binds), `secrets` (box D2's provisioner, then a fresh company executor key: its private half the proxy's EXECUTOR_IDENTITY_KEY, its public half the account Worker's EXECUTOR_PUBLIC_KEY and the step's recorded detail, so every run of the step, a converging reapply included, rotates it), `deploy` (box D1's `--company` deploy of the proxy, then the account Worker, the proxy smoke, and the console executor switched on for the company's account Worker), `route` (the shared wildcard record through `dns.ensure`, then both hosts routed to the company's Workers), `bootstrap` (the org and an active ENTERPRISE subscription with limits: one POST to the company Worker under ACCOUNT_SERVER_API_KEY, a 200 rerun counting as success), `smoke` (both hosts answer), `lookup` (the www lookup entry through `ops.enterprise_lookup`, skipped and recorded for an unlisted company), `invite` (the owner invitation, sent by the company Worker through box A1) `audit` (state `active` and one audit row) and `report` (ops-health is told that the company is active, so that it misses one that never reports; a bench company is not watched and told nowhere). The Design lists `configs` after `buckets` and `secrets`; it runs straight after `d1` here because `migrate` reads the generated account config.
 
 VALIDATION RUNS EVERY TIME, before any step: the name (`names.check`), the region of the environment, the owner address, the storage, the allowlist (`proxy_configs.allow_ips_refusal`) and, unless unlisted, the lookup domain against the free-mail list (`enterprise_lookup.refuse_free_mail`). Then every region's control database is read through the registry; an unreachable region refuses the add by name, and a name held in another region is refused.
 
@@ -39,7 +39,16 @@ from rediacc_ci import paths
 from rediacc_ci.core import https, wrangler
 from rediacc_ci.deploy import console_executor, migration_guard
 from rediacc_ci.deploy import proxy_configs as pc
-from rediacc_ci.enterprise import configs, control_db, dns, names, proof, registry, secrets
+from rediacc_ci.enterprise import (
+    company_report,
+    configs,
+    control_db,
+    dns,
+    names,
+    proof,
+    registry,
+    secrets,
+)
 from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.ops import cf_auth, enterprise_lookup
 from rediacc_ci.well_known import PRODUCT_DOMAIN
@@ -58,6 +67,7 @@ STEPS: tuple[str, ...] = (
     "lookup",
     "invite",
     "audit",
+    "report",
 )
 ACTOR = "enterprise add"
 # The key of `run`'s actions whose action returns the digest the `configs` step would record now (`live_actions` carries it); without it a resume never checks the configs for drift.
@@ -94,6 +104,7 @@ STEP_ERRORS: tuple[type[Exception], ...] = (
     configs.ConfigError,
     enterprise_lookup.LookupRefusedError,
     console_executor.RefusedError,
+    company_report.ReportError,
     OSError,
     subprocess.SubprocessError,
 )
@@ -312,6 +323,20 @@ def write_audit(ctx: Context) -> str:
         [ctx.now, plan.company_id, ACTOR, detail],
     )
     return ""
+
+
+def report_step(teller: company_report.Teller) -> Action:
+    """The `report` action. It runs after `audit`, whose change of state it tells; when it fails the company is added and unseen, so the add fails, and either the same add or the command the error names repeats it."""
+
+    def report(ctx: Context) -> str:
+        plan = ctx.plan
+        if plan.request.bench:
+            return "bench: not watched"
+        return company_report.tell(
+            ctx.query, plan.database, plan.company_id, teller=teller, now=ctx.now, actor=ACTOR
+        )
+
+    return report
 
 
 def not_built(box: str, what: str) -> Action:
@@ -1211,6 +1236,7 @@ def live_actions(
         "lookup": lookup,
         "invite": invite,
         "audit": write_audit,
+        "report": report_step(company_report.Teller(os.environ)),
     }
 
 

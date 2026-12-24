@@ -10,7 +10,7 @@ import sqlite3
 
 import pytest
 
-from rediacc_ci.enterprise import lifecycle, registry, secrets
+from rediacc_ci.enterprise import company_report, lifecycle, registry, secrets
 
 NOW = "2026-11-09T10:00:00Z"
 ACME = "c0123456789abcdef"
@@ -55,6 +55,7 @@ class World:
             "audit-acme": {"2026/11/e1": b"4444"},
         }
         self.out: list[str] = []
+        self.reports: list[dict] = []
         self.ctx = lifecycle.Context(
             registry=registry.Registry(self.query),
             query=self.query,
@@ -65,7 +66,12 @@ class World:
             env=env or {},
             now=lambda: NOW,
             actor="op",
+            teller=company_report.Teller({company_report.INGEST_ENV: "t"}, self.told),
         )
+
+    def told(self, _method, _url, _token, body):
+        self.reports.append(body)
+        return 200, {"ok": True, "kept": False}
 
     # control transport
     def query(self, database, sql, params):
@@ -198,14 +204,79 @@ def test_suspend_sets_state_and_audits(w):
     lifecycle.suspend(w.ctx, "acme")
     assert w.state("eu", ACME) == "suspended"
     assert [(a["action"], a["company_id"], a["actor"]) for a in w.audit("eu")] == [
-        ("suspend", ACME, "op")
+        ("suspend", ACME, "op"),
+        ("report", ACME, "op"),
     ]
 
 
 def test_resume_reverses_suspend(w):
     lifecycle.suspend(w.ctx, "globex", resume=True)
     assert w.state("us", GLOBEX) == "active"
+    assert [(r["region"], r["state"], r["since"]) for r in w.reports] == [("us", "active", NOW)]
     assert w.audit("us")[0]["action"] == "resume"
+
+
+def _deaf(w):
+    """ops-health takes nothing any more."""
+    w.ctx.teller = company_report.Teller(
+        {company_report.INGEST_ENV: "t"}, lambda *_a: (503, {}), lambda _s: None
+    )
+
+
+def test_a_suspend_that_cannot_be_told_stands_and_fails_naming_the_repeat(w):
+    _deaf(w)
+    assert lifecycle.cmd_suspend(w.ctx, "acme", out=w.out.append) == 1
+    assert w.state("eu", ACME) == "suspended"
+    assert "suspended, but company %s" % ACME in w.out[-1]
+    assert "./run.sh enterprise report %s`" % ACME in w.out[-1]
+    assert [a["action"] for a in w.audit("eu")] == ["suspend"]
+
+
+def test_a_removal_that_cannot_be_told_still_removes_and_can_be_told_later(w):
+    lifecycle.export(w.ctx, "acme")
+    teller = w.ctx.teller
+    _deaf(w)
+    rc = lifecycle.cmd_remove(w.ctx, "acme", delete_data=True, confirm="acme", out=w.out.append)
+    assert rc == 1
+    assert w.state("eu", ACME) == "removed"
+    assert ("delete_d1", ACME) in w.calls
+    assert "the company is removed, but" in w.out[-1]
+    assert "./run.sh enterprise report %s`" % ACME in w.out[-1]
+    # It has no name any more, so its id repeats the report.
+    w.ctx.teller = teller
+    assert lifecycle.cmd_report(w.ctx, [ACME], out=w.out.append) == 0
+    assert [r["state"] for r in w.reports] == ["removed"]
+
+
+def test_report_all_tells_every_company_and_goes_on_after_a_failure(w):
+    _add(w.dbs["control-asia"], "c2123456789abcdef", "new", "asia", state="onboarding")
+    _add(w.dbs["control-asia"], "c3123456789abcdef", "gone", "asia", state="removed")
+    good = w.ctx.teller
+    refused = company_report.entry({"id": ACME, "region": "eu", "state": "", "updated_at": ""})
+
+    def send(method, url, token, body):
+        if body["key"] == refused["key"]:
+            return 400, {"error": "no"}
+        return good.send(method, url, token, body)
+
+    w.ctx.teller = good._replace(send=send)
+    assert lifecycle.cmd_report(w.ctx, out=w.out.append) == 1
+    assert sorted(r["state"] for r in w.reports) == ["removed", "suspended"]
+    assert w.out[-1] == "2 told, 1 not told"
+    assert lifecycle.cmd_report(w.ctx, ["c9999999999999999"], out=w.out.append) == 1
+    assert "no company c9999999999999999" in w.out[-1]
+
+
+def test_a_bench_company_is_told_nowhere(w):
+    w.dbs["control-bench-eu"] = _db()
+    _add(w.dbs["control-bench-eu"], ACME, "acme", "eu")
+    w.ctx.registry = registry.Registry(
+        lambda db, *a: w.query(db, *a) if db in w.dbs else [], bench=True
+    )
+    lifecycle.suspend(w.ctx, "acme")
+    assert w.reports == []
+    assert lifecycle.cmd_report(w.ctx, [ACME], out=w.out.append) == 1
+    assert "bench" in w.out[-1]
 
 
 def test_suspend_is_idempotent(w):
@@ -643,7 +714,7 @@ def test_remove_without_delete_data_keeps_every_byte(w):
     assert result.data_deleted is False
     assert w.mutating() == [("undeploy", ACME), ("drop_lookup", ACME)]
     assert w.state("eu", ACME) == "removed"
-    assert w.audit("eu")[-1]["action"] == "remove"
+    assert [a["action"] for a in w.audit("eu")][-2:] == ["remove", "report"]
     assert len(w.secrets) == 2
 
 
@@ -661,7 +732,7 @@ def test_remove_with_delete_data_deletes_everything_after_undeploy(w):
     }
     assert w.secrets == {}
     assert w.state("eu", ACME) == "removed"
-    assert json.loads(w.audit("eu")[-1]["detail"])["data_deleted"] is True
+    assert json.loads(w.audit("eu")[-2]["detail"])["data_deleted"] is True
 
 
 def test_remove_revokes_the_tokens_only_after_the_buckets_are_emptied(w):

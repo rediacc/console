@@ -112,6 +112,8 @@ A dispatch that is not forced skips the soak only when the newest scheduled `Con
 
 ## Enterprise rings (`cd-enterprise-release.yml`)
 
+Every production ring release also compares the company registry with the companies ops-health watches, and exits 1 on a difference (`workers/ops-health/README.md`, Companies). It needs `OPS_HEALTH_READ_TOKEN`, so run it under `--profile ops-health` too.
+
 Company Workers are released ring by ring from a stable-channel version (`agent/plans/PLAN-enterprise-isolation.md`, rulings 9 and 12). The stages, in order, are `bench`, the fast tier (the shared release, with the 7-day soak), then the company rings `canary`, `small`, `medium` and `large`. `rediacc_ci.release.rings` holds the pure `decide`, `rings_run` the runner; a company's ring comes from its machine high-water mark (under 10 is small, under 50 medium, the rest large) unless overridden, pauses hold 24 h after small and 48 h after medium, and a failed company latches a stop until `--resume`. The workflow is dispatch only (inputs `version`, `company`, `resume`, `dry_run`), and only a security order skips pauses or the soak.
 
 Both R2 promotes (this one and the `publish_stable` hotfix lane) copy `<dir>/edge/` to `<dir>/stable/` server-side with one `aws s3api copy-object` per object, so no release bytes pass through the runner; only the four channel pointers (`cli/install.sh`, `cli/install.ps1`, `rpm/rediacc.repo`, `archlinux/rediacc.conf`) are fetched, stamped for stable and uploaded after the rest of their tree. `.ci/rediacc_ci/deploy/r2_promote.py` carries the plan and R2's copy limits.

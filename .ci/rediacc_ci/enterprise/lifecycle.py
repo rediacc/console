@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from rediacc_ci.deploy import proxy_configs as pc
-from rediacc_ci.enterprise import control_db, registry, secrets
+from rediacc_ci.enterprise import company_report, control_db, registry, secrets
 
 if TYPE_CHECKING:
     import pathlib
@@ -113,6 +113,8 @@ class Context:
     env: Mapping[str, str] = field(default_factory=dict)
     now: Callable[[], str] = lambda: ""
     actor: str = "operator"
+    # How ops-health is told a change of state (`company_report`); None takes the live way, with the token of `env`.
+    teller: company_report.Teller | None = None
 
     @property
     def bench(self) -> bool:
@@ -130,6 +132,8 @@ class RemoveResult:
     company_id: str
     data_deleted: bool
     steps: list[str]
+    # Why ops-health was not told of the removal, with the command that repeats it; empty when it was.
+    untold: str = ""
 
 
 # --- shared helpers ------------------------------------------------------------------
@@ -207,6 +211,19 @@ def _touch(ctx: Context, company: Target, state: str) -> None:
     )
 
 
+def _report(ctx: Context, company: Target) -> None:
+    """Tell ops-health the state just written; a bench company is not watched. The write stands when this fails, so the error says both."""
+    if ctx.bench:
+        return
+    teller = ctx.teller or company_report.Teller(ctx.env)
+    try:
+        company_report.tell(
+            ctx.query, _db(ctx, company), company.id, teller=teller, now=ctx.now(), actor=ctx.actor
+        )
+    except company_report.ReportError as exc:
+        raise LifecycleError(str(exc)) from None
+
+
 # --- list ----------------------------------------------------------------------------
 
 LIST_SQL = (
@@ -238,6 +255,10 @@ def suspend(ctx: Context, name: str, *, resume: bool = False) -> Target:
         )
     _audit(ctx, company, "resume" if resume else "suspend")
     _touch(ctx, company, "active" if resume else "suspended")
+    try:
+        _report(ctx, company)
+    except LifecycleError as exc:
+        raise LifecycleError("%s, but %s" % ("resumed" if resume else "suspended", exc)) from None
     return company
 
 
@@ -616,7 +637,13 @@ def remove(
             run("delete secret", ctx.teardown.delete_secret, secret)
     _audit(ctx, company, "remove", {"data_deleted": delete_data, "steps": len(steps)})
     _touch(ctx, company, "removed")
-    return RemoveResult(company_id=company.id, data_deleted=delete_data, steps=steps)
+    result = RemoveResult(company_id=company.id, data_deleted=delete_data, steps=steps)
+    try:
+        _report(ctx, company)
+    except LifecycleError as exc:
+        # The company is gone whatever ops-health knows of it.
+        result.untold = str(exc)
+    return result
 
 
 # --- command wrappers ----------------------------------------------------------------
@@ -701,4 +728,47 @@ def cmd_remove(
             "data deleted" if result.data_deleted else "data kept (D1, buckets, secrets)",
         )
     )
+    if result.untold:
+        out("enterprise remove: the company is removed, but %s" % result.untold)
+        return 1
     return 0
+
+
+def report(ctx: Context, company_ids: Sequence[str] = ()) -> tuple[list[str], list[str]]:
+    """Tell ops-health the state of the named companies, by id, or of every company of the registry; (told, failures). One failure does not stop the others."""
+    if ctx.bench:
+        raise LifecycleError("a bench company is not watched, so ops-health is told nothing of it")
+    rows = {
+        str(row["id"]): (registry.control_database(region), str(row["state"]))
+        for region, found in ctx.registry.read_all(company_report.ALL_SQL).items()
+        for row in found
+    }
+    unknown = [cid for cid in company_ids if cid not in rows]
+    if unknown:
+        raise LifecycleError("no company %s in the registry" % ", ".join(unknown))
+    told: list[str] = []
+    failed: list[str] = []
+    teller = ctx.teller or company_report.Teller(ctx.env)
+    for cid, (database, state) in rows.items():
+        if cid not in company_ids if company_ids else state == "onboarding":
+            continue
+        try:
+            now = company_report.tell(
+                ctx.query, database, cid, teller=teller, now=ctx.now(), actor=ctx.actor
+            )
+            told.append("company %s: told %s" % (cid, now))
+        except company_report.ReportError as exc:
+            failed.append(str(exc))
+    return told, failed
+
+
+def cmd_report(ctx: Context, company_ids: Sequence[str] = (), *, out: Out = print) -> int:
+    try:
+        told, failed = report(ctx, company_ids)
+    except REFUSALS as exc:
+        out("enterprise report: %s" % exc)
+        return 1
+    for line in (*told, *failed):
+        out(line)
+    out("%d told, %d not told" % (len(told), len(failed)))
+    return 1 if failed else 0

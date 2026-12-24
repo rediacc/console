@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from rediacc_ci.core import bao_env
-from rediacc_ci.enterprise import cli, lifecycle, registry, secrets
+from rediacc_ci.enterprise import cli, company_report, lifecycle, registry, secrets
 from rediacc_ci.enterprise import lifecycle_adapters as la
 
 NOW = "2026-11-09T10:00:00Z"
@@ -342,7 +342,9 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
     assert seen["api_key_of"] is None
 
 
-def test_remove_reaches_a_real_cloudflare_teardown(rig):
+def test_remove_reaches_a_real_cloudflare_teardown(rig, monkeypatch):
+    told: list[dict] = []
+    monkeypatch.setattr(company_report, "_post", lambda body, _teller: str(told.append(body) or ""))
     assert _export(rig, CF_ENV) == 0
     argv = [
         *("remove", "acme", "--delete-data", "--confirm", "acme"),
@@ -350,6 +352,7 @@ def test_remove_reaches_a_real_cloudflare_teardown(rig):
         *("--lookup-domain", DOMAIN),
     ]
     assert cli.main(argv, context=rig.context(REMOVE_ENV)) == 0
+    assert [t["state"] for t in told] == ["removed"]
     # The user-level token list goes out under the management token the mint used, and every account call under the account token.
     user = {c for p, c in rig.credentials if p.startswith("/user/tokens")}
     account = {c for p, c in rig.credentials if p.startswith("/accounts/")}
@@ -358,6 +361,17 @@ def test_remove_reaches_a_real_cloudflare_teardown(rig):
     assert any("/accounts/%s/" % ACCOUNT in p for _m, p in rig.http_calls)
     assert rig.kv
     assert rig.kv[0][:3] == ["kv", "key", "delete"]
+
+
+def test_report_takes_ids_or_all_and_needs_its_token(rig, capsys):
+    for argv in (["report"], ["report", ACME, "--all"]):
+        assert cli.main(argv, context=rig.context(CF_ENV)) == cli.EXIT_USAGE, argv
+    capsys.readouterr()
+    for argv in (["report", ACME], ["report", "--all"]):
+        assert cli.main(argv, context=rig.context(CF_ENV)) == 1
+        said = _said(capsys)
+        assert "OPS_HEALTH_INGEST_TOKEN is not set (the profile ops-health binds it)" in said
+        assert "./run.sh enterprise report %s" % ACME in said
 
 
 def test_remove_without_the_management_token_refuses_before_any_call(rig, capsys):

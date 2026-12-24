@@ -8,6 +8,7 @@
     ./run.sh enterprise update <company> [--max-machines N] [--max-storage-gb N] [--max-expiry-days N]
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
     ./run.sh enterprise suspend <company> [--resume] [--bench]
+    ./run.sh enterprise report (<company id>... | --all)
     ./run.sh enterprise export <company> [--accept-missing-bucket <bucket>]... [--export-root <dir>] [--bao-path enterprise/<company>] [--bench]
     ./run.sh enterprise remove <company> [--delete-data --confirm <company>] [--export-root <dir>]
         [--lookup-domain <d>]... [--bao-path enterprise/<company>] [--bench]
@@ -18,7 +19,7 @@
     ./run.sh enterprise control ensure [--bench] [--region <r>]
     ./run.sh enterprise dns ensure [--check]
 
-`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
+`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bao-path` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bao-path` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `add`, `suspend` and `remove` tell ops-health every change of a company's state (`company_report`) and need OPS_HEALTH_INGEST_TOKEN for it (`--profile ops-health`); when that fails the command exits 1 and names `report <company id>`, which tells the state the registry holds again. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
 
 EXIT CODES. 0 done; 1 a refusal or a failed step; 2 usage, or a verb not built yet.
 """
@@ -58,7 +59,7 @@ if TYPE_CHECKING:
 SELF = "rediacc_ci.enterprise.cli"
 LIFECYCLE = "rediacc_ci.enterprise.lifecycle"
 RINGS_RUN = "rediacc_ci.release.rings_run"
-LIFECYCLE_VERBS = ("list", "update", "suspend", "export", "remove")
+LIFECYCLE_VERBS = ("list", "update", "suspend", "report", "export", "remove")
 EXPORT_ROOT = pathlib.Path.home() / ".local" / "state" / "rediacc" / "enterprise-exports"
 CF_API_ENV = "CLOUDFLARE_API_TOKEN"
 ACCOUNT_ENV = "CLOUDFLARE_ACCOUNT_ID"
@@ -466,6 +467,12 @@ def _lifecycle_parser(verb: str) -> argparse.ArgumentParser:
     if verb == "list":
         ap.add_argument("--all", action="store_true", help="include removed companies")
         return ap
+    if verb == "report":
+        # The ids are the ones the failed command printed; a removed company has no name to call it by.
+        named = ap.add_mutually_exclusive_group(required=True)
+        named.add_argument("ids", nargs="*", default=[], metavar="company id")
+        named.add_argument("--all", action="store_true", help="every company of the registry")
+        return ap
     ap.add_argument("company")
     if verb == "update":
         ap.add_argument("--max-machines", type=int, default=None)
@@ -514,6 +521,8 @@ def lifecycle_main(
     )
     if verb == "list":
         return int(lifecycle.cmd_list(ctx, include_removed=args.all))
+    if verb == "report":
+        return int(lifecycle.cmd_report(ctx, args.ids))
     if verb == "suspend":
         return int(lifecycle.cmd_suspend(ctx, args.company, resume=args.resume))
     if verb == "export":

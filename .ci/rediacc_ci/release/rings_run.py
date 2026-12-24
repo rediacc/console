@@ -17,6 +17,8 @@ A FAILURE LATCHES A STOP. A company whose run exits non-zero gets a `failed` rol
 
 `--company` TAKES THE OPAQUE ID ONLY (`c` and 8 or more hex digits), never a name, because the GitHub path's inputs can be visible; a name is refused without being echoed. Given alone, it restricts the deploys to the named companies, and the other companies still shape the decision; a named company the run does not deploy (a later ring, already on the version, outside its window, or held by a wait) is named with the reason and the exact command that reaches it, and the run exits 1, never 0 having deployed nothing for it; beside `--resume` it names the company put back in its ring, and the release continues past it. Every line this module prints names a company by its id; labels and hosts reach only child argv.
 
+THE WATCH LIST. Every production run compares the whole registry with the companies ops-health expects reports from (`company_report`, OPS_HEALTH_READ_TOKEN of the profile `ops-health`). A difference in either direction, or a list that cannot be read, is named by masked key and makes the run exit 1; it holds up no deploy.
+
 AN UNREACHABLE REGION stops only its own companies: the others release, the region is named, and the run exits 1.
 
 `--dry-run` reads (samples included) and prints the decision and the rows each company would run, writes nothing and runs no child.
@@ -50,7 +52,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor, deploy_proxy
-from rediacc_ci.enterprise import configs, control_db, lab, proof, registry
+from rediacc_ci.enterprise import company_report, configs, control_db, lab, proof, registry
 from rediacc_ci.release import local, rings
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
@@ -137,6 +139,8 @@ class World:
     target: Callable[[CompanyRow], console_executor.CompanyTarget]
     # Why a deploy would refuse one of the company's config files; the tests that deploy nothing real have no files.
     file_refusals: Callable[[console_executor.CompanyTarget], list[str]] = lambda _target: []
+    # The companies ops-health expects reports from; None is a world that cannot ask it, which a production release never passes over.
+    watched: Callable[[], list[dict]] | None = None
 
 
 @dataclasses.dataclass
@@ -770,7 +774,36 @@ def unreached_reason(
     return f"company {cid} was not deployed: {decision.reason}; run `{rerun}` once that clears"
 
 
+def _unwatched(world: World) -> bool:
+    """Whether the company registry and the list of ops-health differ, or could not be compared; each difference is named by masked key. A company missing there could stop reporting unseen."""
+    rows: list[dict[str, Any]] = []
+    unread: list[str] = []
+    for region, database in registry.databases(False).items():
+        try:
+            rows.extend(world.query(database, company_report.ALL_SQL, []))
+        except TRANSPORT_ERRORS:
+            unread.append(region)  # named, and red, by the release itself
+    try:
+        if world.watched is None:
+            msg = "no way to ask it"
+            raise company_report.ReportError(msg)
+        listed = world.watched()
+    except company_report.ReportError as exc:
+        _say("the companies ops-health watches could not be compared with the registry: %s" % exc)
+        return True
+    found = company_report.differences(rows, listed, unread)
+    for line in found:
+        _say("%s; tell it again with `./run.sh enterprise report --all`" % line)
+    return bool(found)
+
+
 def release(args: argparse.Namespace, world: World) -> int:
+    """One release run; red as well when ops-health does not watch exactly the companies of the registry, which holds up no deploy. Bench companies are not watched."""
+    unwatched = not args.bench and _unwatched(world)
+    return _release(args, world) or int(unwatched)
+
+
+def _release(args: argparse.Namespace, world: World) -> int:
     version = args.version
     order = rings.Order(args.order, args.skip_pauses, args.waive_soak) if args.order else None
     resume = rings.Resume(args.resume, args.company[0]) if args.resume is not None else None
@@ -981,6 +1014,7 @@ def live_world() -> World:
         out=root / OUT_REL / uuid.uuid4().hex[:12],
         target=live_target,
         file_refusals=lambda company: live_file_refusals(root, company),
+        watched=lambda: company_report.held(company_report.Teller(os.environ)),
     )
 
 

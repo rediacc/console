@@ -16,7 +16,8 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import console_executor, set_preview_worker_secrets
-from rediacc_ci.enterprise import names, proof, registry
+from rediacc_ci.enterprise import company_report, names, proof, registry
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.release import local, rings, rings_run
 
 UTC = datetime.UTC
@@ -117,6 +118,14 @@ class Plane:
         )
         con.commit()
 
+    def watched(self) -> list[dict]:
+        """The list of ops-health when every change was told: the registry's own rows."""
+        return [
+            company_report.entry(dict(r))
+            for name in registry.databases(self.bench).values()
+            for r in self.dbs[name].execute(company_report.ALL_SQL).fetchall()
+        ]
+
     def rows(self, sql: str, region: str = "eu") -> list[dict]:
         return [dict(r) for r in self.control(region).execute(sql).fetchall()]
 
@@ -206,6 +215,7 @@ def rig(
         root=tmp_path,
         out=tmp_path / "out",
         target=target,
+        watched=plane.watched,
     )
     return Rig(plane, kids, world, clock)
 
@@ -671,6 +681,50 @@ def test_every_old_config_file_is_named_before_the_first_company_is_touched(
     assert "would deploy %s to c00000001" % V in capsys.readouterr().out
     assert r.run(*flags, "--company", "c00000001") == 0
     assert r.kids.deployed() == ["c00000001"]
+
+
+def test_a_release_is_red_when_ops_health_watches_other_companies_than_the_registry_holds(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    r.plane.add("c00000002", 3, region="us", state="suspended")
+    r.plane.add("c00000003", 3, region="us", state="onboarding")
+    assert r.run("--dry-run") == 0
+    listed = r.plane.watched()
+    stranger = {**listed[0], "key": "ffffffff"}
+    keys = [cf_inventory.company_id_key(c) for c in ("c00000001", "c00000002")]
+    capsys.readouterr()
+    for have, named in (([], keys), ([*listed, stranger], ["ffffffff"]), (listed[1:], keys[:1])):
+        r.world.watched = lambda have=have: have
+        assert r.run("--dry-run") == 1
+        err = capsys.readouterr().err
+        for key in named:
+            assert "company %s: the registry says" % key in err
+        assert err.count("./run.sh enterprise report --all") == len(named)
+        assert "acme" not in err
+        assert "c0000000" not in err
+    # It is red and holds up no deploy.
+    assert r.run() == 1
+    assert r.kids.deployed() == ["c00000001"]
+
+
+def test_a_watch_list_that_cannot_be_read_is_red_and_bench_is_not_watched(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def deaf() -> list[dict]:
+        msg = "OPS_HEALTH_READ_TOKEN is not set"
+        raise company_report.ReportError(msg)
+
+    for watched in (deaf, None):
+        r = rig(tmp_path)
+        r.world.watched = watched
+        assert r.run("--dry-run") == 1
+        assert "could not be compared with the registry" in capsys.readouterr().err
+        bench = rig(tmp_path, bench=True)
+        bench.plane.add("c00000001", 3)
+        bench.world.watched = watched
+        assert bench.run("--bench", "--dry-run") == 0
 
 
 def test_the_live_check_reads_the_file_the_proxy_deploy_would_refuse(

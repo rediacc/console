@@ -21,7 +21,8 @@ import pytest
 from rediacc_ci import __main__ as entry
 from rediacc_ci import paths
 from rediacc_ci.core import run_verbs, wrangler
-from rediacc_ci.enterprise import cli, configs, dns, lab, onboarding, registry
+from rediacc_ci.enterprise import cli, company_report, configs, dns, lab, onboarding, registry
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 _REAL_LIVE_CF_ROWS = onboarding.live_cf_rows
@@ -124,6 +125,62 @@ def _run(world, req, rec, **kw):
         now=lambda: T0,
         **kw,
     )
+
+
+# --- telling ops-health ------------------------------------------------------------
+
+
+def _telling(rec, answer, sent):
+    """The add's actions with the real `report` step over a fake ops-health."""
+
+    def send(method, url, token, body):
+        sent.append((method, url, token, body))
+        return answer[0]
+
+    teller = company_report.Teller({company_report.INGEST_ENV: "tok"}, send, lambda _seconds: None)
+    return {**rec.actions(), "report": onboarding.report_step(teller)}
+
+
+def test_an_add_that_cannot_tell_ops_health_fails_and_the_same_add_tells_it_later():
+    world, rec, sent = World(), Recorder(), []
+    answer = [(503, {"error": "down"})]
+    actions = _telling(rec, answer, sent)
+
+    def run(at):
+        return onboarding.run(
+            _req(), query=world.query, actions=actions, new_id=lambda: next(IDS), now=lambda: at
+        )
+
+    out = run(T0)
+    assert out.rc == 1
+    assert "step report failed" in out.error
+    assert "./run.sh enterprise report %s" % out.company_id in out.error
+    assert "acme" not in out.error
+    # The company is active, so the failure says what is left and nothing is undone.
+    assert world.rows("control-eu", "SELECT state FROM companies") == [{"state": "active"}]
+    assert len(sent) == company_report.TRIES
+    answer[0] = (200, {"ok": True, "kept": False})
+    again = run("2027-01-01T00:00:00Z")
+    assert (again.rc, again.changed) == (0, ("report",))
+    method, url, token, body = sent[-1]
+    assert (method, url.rsplit("/", 1)[1], token) == ("POST", "companies", "tok")
+    # The time it became active, not the time of the repeat; the masked key, no name and no id.
+    key = cf_inventory.company_id_key(out.company_id)
+    assert body == {"key": key, "region": "eu", "state": "active", "since": T0}
+    rows = world.rows("control-eu", "SELECT action FROM audit ORDER BY id")
+    assert [r["action"] for r in rows] == ["add", "report"]
+
+
+def test_a_bench_add_tells_ops_health_nothing():
+    world, rec, sent = World(bench=True), Recorder(), []
+    out = onboarding.run(
+        _req(bench=True),
+        query=world.query,
+        actions=_telling(rec, [(500, {})], sent),
+        new_id=lambda: next(IDS),
+        now=lambda: T0,
+    )
+    assert (out.rc, sent) == (0, [])
 
 
 # --- validation ------------------------------------------------------------------
