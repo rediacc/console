@@ -6,6 +6,7 @@ Two halves. A fixture regions.json with a fourth region must reach every call si
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -114,19 +115,28 @@ CALL_SITES = (
 )
 
 
+def fresh_copy(module):
+    """The module's code executed again in an object of its own. Never `importlib.reload`: a reload gives the shared module new classes, and a later test in the same worker that catches `login_bench.LoginError` misses the one its caller imported before (ci:quick run 37, 2026-12-24)."""
+    spec = importlib.util.find_spec(module)
+    copy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(copy)
+    return copy
+
+
 @pytest.mark.parametrize(("module", "name"), CALL_SITES)
 def test_fourth_region_reaches_call_site(tmp_path, monkeypatch, module, name):
     root = fixture_root(tmp_path)
-    mod = importlib.import_module(module)
-    before = tuple(getattr(mod, name))
+    shared = importlib.import_module(module)
+    before = dict(vars(shared))
+    regions = tuple(getattr(shared, name))
+    assert not {"oc", "bench-oc"} & set(regions)
     monkeypatch.setenv(paths.ROOT_ENV, str(root))
-    try:
-        importlib.reload(mod)
-        assert "oc" in getattr(mod, name) or "bench-oc" in getattr(mod, name)
-    finally:
-        monkeypatch.delenv(paths.ROOT_ENV)
-        importlib.reload(mod)
-    assert tuple(getattr(mod, name)) == before
+    copy = fresh_copy(module)
+    assert "oc" in getattr(copy, name) or "bench-oc" in getattr(copy, name)
+    monkeypatch.delenv(paths.ROOT_ENV)
+    assert importlib.import_module(module) is shared
+    assert {k for k, v in vars(shared).items() if before.get(k) is not v} == set()
+    assert tuple(getattr(shared, name)) == regions
 
 
 def test_registry_readers_follow_the_fixture(tmp_path, monkeypatch):
