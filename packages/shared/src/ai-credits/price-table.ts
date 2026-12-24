@@ -18,9 +18,10 @@
  * charged and the price version it was charged under, and nothing prices it again.
  *
  * The provider prices are the list prices at the time PRICE_TABLE_VERSION was
- * set. A credit price is the floor of `minCreditsPerMTok` rounded up to a whole credit and little more: the
- * nightly reconcile computes a call's credits from that floor, gives back what was booked above it and alerts
- * when an org's day is more than 2 percent away. Moving either side of a row bumps the version, which rides in the
+ * set. A credit price is the least the margin rule allows (`minCreditsPerMTok` below), rounded up to a whole
+ * credit and hardly more: the nightly reconcile (private/account/src/services/ai-reconcile.service.ts) prices a
+ * call by that rule, gives back what was booked above it and alerts when an org's day is more than 2 percent away.
+ * Moving either side of a row bumps the version, which rides in the
  * `cf-aig-metadata` of every call so the reconcile compares like with like.
  */
 
