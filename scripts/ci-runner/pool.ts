@@ -753,6 +753,8 @@ const LONG_ELASTIC_MS = BORROW_WALL_MS;
  *   waits, when those short gates' cpu over the room ends within SHORT_FIRST_MS: they run first and the long gate starts a bounded moment later, at the width it would have had (the long gate's own wall is the makespan, so a two-minute start delay is the whole cost, against the shorts' wait of its full wall);
  *   otherwise, if elastic, launches one core narrower, when that still meets its `min`, so the short gates keep a one-core lane.
  *
+ * While it waits, no other long gate takes the cores it left: one starts only if it fits beside all but one core of the width the waiting gate steps back from (the one core the other arm gives up too). Without that the promise of a bounded delay did not hold: in a replay on 20 threads (2026-12-24) check:ci-pytest stepped back for seconds, check:ci-account-server and check:ci-test-account-web took seven of its cores in the same pass, and it started 900 s later.
+ *
  * A gate that leaves a core free, or has no short gate behind it, is untouched, so a lone gate still takes every core.
  */
 const SHORT_FIRST_MS = 120_000;
@@ -928,6 +930,8 @@ export function admit(
     // What the reserved gate leaves spare at its predicted start, in all three dimensions.
     let spare: { at: number; cores: number; mem: number; procs: number } | undefined;
     let reservedGate: Candidate | undefined;
+    // THE SHORT LANE's own hold: the cores (but one) and MB a long gate stepped back from, kept from every other long gate until the short ones are through.
+    let laneHeld: { cores: number; mem: number } | undefined;
     // When g would fit, releasing the running gates' predicted ends in order, and what would be free then. Pure, so the floor can price a wait before deciding to take one.
     const whenFits = (
       g: Candidate
@@ -1058,6 +1062,15 @@ export function admit(
         if (spare === undefined && b.reserve !== false) reserve(g);
         continue;
       }
+      if (
+        laneHeld !== undefined &&
+        g.estMs > BORROW_WALL_MS &&
+        (cores + g.cores + laneHeld.cores > cap + FIT_TOLERANCE ||
+          mem + memOf(g) + laneHeld.mem > b.memMb)
+      ) {
+        held.push([g.id, 'reservation']);
+        continue;
+      }
       // THE SHORT LANE (SHORT_FIRST_MS): a long gate does not take the last core while short gates wait.
       const roomNow = Math.min(
         cap - cores,
@@ -1076,6 +1089,7 @@ export function admit(
         if (shorts > 0) {
           if (shortCpu / Math.max(1, roomNow) <= SHORT_FIRST_MS) {
             held.push([g.id, 'cpu']);
+            laneHeld ??= { cores: g.cores - 1, mem: memOf(g) };
             continue;
           }
           const lane = Math.floor(roomNow - 1 + FIT_TOLERANCE);

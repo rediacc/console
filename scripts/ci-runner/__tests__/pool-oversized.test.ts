@@ -45,7 +45,8 @@ async function run(
   gates: readonly Gate[],
   headroom?: (now: number, live: ReadonlySet<string>) => number,
   load?: LoadGate,
-  reserve?: boolean
+  reserve?: boolean,
+  first?: string
 ): Promise<{
   at: Map<string, GateResult>;
   said: string[];
@@ -80,6 +81,10 @@ async function run(
       failFast: false,
       sched: 'cores',
       budget: { cores: C, epsilon: 0, maxProcs: 2 * C, memMb: M, reserve },
+      order:
+        first === undefined
+          ? undefined
+          : { pinned: new Set(), preflight: [first], value: new Map() },
       durations: new Map(gates.map((g) => [g.id, g.s * 1000])),
       costs: new Map<string, GateCost>(
         gates.map((g) => [
@@ -294,6 +299,34 @@ async function main(): Promise<void> {
     unreserved.said
   );
 
+  // THE SHORT LANE keeps its promise: the widest gate lets the short ones go first, and no other long gate takes the cores it left. 2026-12-24, replay on 20 threads: check:ci-pytest stepped back for seconds, two account suites took its cores in the same pass, and it started 900 s later.
+  const suite: Gate = { id: 'suite', s: 950, mb: 500, cores: C, elastic: true };
+  const rival = (i: number): Gate => ({ id: `rival-${i}`, s: 400, mb: 500, cores: 6 });
+  const shorts = Array.from({ length: 24 }, (_, i): Gate => ({ ...small(i), s: 5 }));
+  // 5 cores are taken, and the 11 left are exactly the width the suite asks for: that is when it steps back.
+  const busy: Gate = { id: 'busy', s: 100, mb: 500, cores: 5 };
+  const lane = await run(
+    [suite, busy, rival(0), rival(1), ...shorts],
+    undefined,
+    undefined,
+    undefined,
+    'busy'
+  );
+  check(
+    'a long gate that lets the short ones go first starts after them, not after the next long gate',
+    start(lane, 'suite') > 0 &&
+      start(lane, 'suite') <= 60_000 &&
+      shorts.every((g) => start(lane, g.id) <= start(lane, 'suite')),
+    [start(lane, 'suite'), start(lane, 'rival-0'), start(lane, 'rival-1')]
+  );
+  check(
+    'CONTROL: with no short gate it starts at once, and the other long ones still run',
+    start(
+      await run([suite, busy, rival(0), rival(1)], undefined, undefined, undefined, 'busy'),
+      'suite'
+    ) === 0 && end(lane, 'rival-1') > 0
+  );
+
   const told = blind.holds[0];
   check(
     'the event side gets the same answer once, with what runs meanwhile',
@@ -328,6 +361,6 @@ async function main(): Promise<void> {
   );
 
   console.log(`pool-oversized: ${checks - failed}/${checks} check(s) hold`);
-  if (failed > 0 || checks !== 17) process.exit(1);
+  if (failed > 0 || checks !== 19) process.exit(1);
 }
 void main();
