@@ -243,8 +243,13 @@
   },
   "legal": {
     "consent": {
+      "cliContactDeclined": "머신에서 변경된 것이 없습니다.",
+      "cliContactNotice": "이 머신은 라이선스를 받고 갱신하기 위해 {{server}}에 연결합니다. 머신 코드, CPU 수, 앱 ID를 약 30일마다, 복사본은 7일마다 보냅니다. 실행 중인 앱에는 이 연결이 필요하지 않습니다. 자세한 내용: {{url}}.",
+      "cliContactQuestion": "계속할까요?",
       "cliPrompt": "무료 라이선스를 사용하려면 {{termsUrl}}의 {{legalName}} 이용 약관과 {{privacyUrl}}의 개인정보 처리방침에 동의해야 합니다. 미국 사용자의 경우 약관에 따라 개별 중재가 요구되며 집단소송은 포기됩니다. 약관에 동의하시겠습니까?",
       "cliRefusal": "무료 라이선스를 사용하려면 {{termsUrl}}의 {{legalName}} 이용 약관과 {{privacyUrl}}의 개인정보 처리방침에 동의해야 합니다. 미국 사용자의 경우 약관에 따라 개별 중재가 요구되며 집단소송은 포기됩니다. 이번 실행은 무인 실행이므로 아무것도 동의되거나 가져와지지 않았습니다. 동의하려면 --accept-terms를 전달하거나 RDC_ACCEPT_TERMS=1을 설정하십시오. --yes만으로는 동의한 것이 되지 않습니다. 약관은 이 자동화를 실행하는 사람을 구속합니다.",
+      "cliTermsDeclined": "서비스 약관에 동의하지 않아 무료 라이선스를 받지 않았습니다.",
+      "cliTermsUpcoming": "새 서비스 약관 {{version}}은(는) {{effective}}부터 적용됩니다. {{url}}에서 확인하세요.",
       "webCheckbox": "<a href=\"{{termsUrl}}\">이용 약관</a>에 동의하며 <a href=\"{{privacyUrl}}\">개인정보 처리방침</a>을 읽었습니다.",
       "webUsNotice": "미국 사용자의 경우: 분쟁은 법원이 아닌 개별적이고 구속력 있는 중재로 해결되며, 집단소송은 포기됩니다. 자세한 내용은 <a href=\"{{termsUrl}}#us-arbitration\">약관 제26조</a>를 참조하세요{{OPT_OUT_SENTENCE}}."
     }

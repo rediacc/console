@@ -36,6 +36,7 @@
  * false, and a sentence break plus `legal.consent.usOptOutSentence` while it is true; the switch is
  * build-time because the stored text and its sha256 come from the generated module.
  * `CONSENT_MARKUP` keeps the label and the US line with their `<a>` tags for the portal.
+ * `CLI_CONSENT_TEXTS` holds the consent texts only rdc shows, named by `CLI_CONSENT_TEXT_NAMES`.
  *
  * `--from-ref <ref>` renders from `git show <ref>:packages/www/src/i18n/translations/en.json`,
  * so a version can be archived from the text it was published with (E4 archives the ToS as
@@ -74,6 +75,20 @@ export const CONSENT_KEYS = {
   'cli-flag-unattended': 'cliRefusal',
 } as const;
 export type AcceptanceMethod = keyof typeof CONSENT_KEYS;
+
+/**
+ * The other texts by which a person agrees to something in rdc, each name being its key under
+ * `legal.consent`. They are no acceptance methods, so they stay out of CONSENT_KEYS, whose keys the
+ * account server knows. The text is emitted as written: rdc fills the tokens when it shows it.
+ */
+export const CLI_CONSENT_TEXT_NAMES = [
+  'cliTermsDeclined',
+  'cliTermsUpcoming',
+  'cliContactNotice',
+  'cliContactQuestion',
+  'cliContactDeclined',
+] as const;
+export type CliConsentTextName = (typeof CLI_CONSENT_TEXT_NAMES)[number];
 
 /** The variant-only key under `legal.consent`: the US line shown under the web checkbox label. */
 export const US_NOTICE_KEY = 'webUsNotice';
@@ -372,6 +387,20 @@ export interface LocaleConsent {
   usNotice: string;
   /** The label and the US line with tokens substituted and their `<a>` tags kept. */
   markup: { webCheckbox: string; webUsNotice: string };
+  /** The consent texts only rdc shows, with their tokens unfilled; '' where the catalog has none yet. */
+  cli: Record<CliConsentTextName, string>;
+}
+
+/** The rdc texts of one catalog's `legal.consent`. */
+export function cliConsentTexts(
+  consent: Readonly<Record<string, unknown>>
+): Record<CliConsentTextName, string> {
+  const texts = {} as Record<CliConsentTextName, string>;
+  for (const name of CLI_CONSENT_TEXT_NAMES) {
+    const raw = consent[name];
+    texts[name] = typeof raw === 'string' ? raw : '';
+  }
+  return texts;
 }
 
 /** Whether the manifest turns the opt-out sentence on. Anything but `true` is off. */
@@ -424,6 +453,9 @@ export function consentNotices(src: Sources): Record<string, LocaleConsent> {
       notices,
       usNotice: toText(usMarkup, termsUrl),
       markup: { webCheckbox: markupOf(CONSENT_KEYS['web-checkbox']), webUsNotice: usMarkup },
+      cli: cliConsentTexts(
+        (get(src.catalogs[locale], 'legal.consent') ?? {}) as Record<string, unknown>
+      ),
     };
   }
   return out;
@@ -499,7 +531,11 @@ export function renderConsentTs(
     (c) =>
       `{\n    webCheckbox: ${tsNotice(c.markup.webCheckbox, subs)},\n    webUsNotice: ${tsNotice(c.markup.webUsNotice, subs)},\n  }`
   );
-  const entityImport = [notices, usNotices, markup].some((t) => t.includes('${LEGAL_ENTITY.'))
+  const cliTexts = perLocale(
+    (c) =>
+      `{\n${CLI_CONSENT_TEXT_NAMES.map((n) => `    ${n}: ${tsNotice(c.cli[n], subs)},\n`).join('')}  }`
+  );
+  const entityImport = [notices, usNotices, markup, cliTexts].some((t) => t.includes('${LEGAL_ENTITY.'))
     ? "import { LEGAL_ENTITY } from './entity.generated.js';\n"
     : '';
   return (
@@ -508,7 +544,7 @@ export function renderConsentTs(
     ) +
     "\nimport { WK_SITE_ORIGIN } from '../config/well-known.generated.js';\n" +
     entityImport +
-    "import type { ConsentMarkup, ConsentNotices, ConsentPerLocale } from './types.js';\n\n" +
+    "import type {\n  CliConsentTexts,\n  ConsentMarkup,\n  ConsentNotices,\n  ConsentPerLocale,\n} from './types.js';\n\n" +
     '/** The canonical consent notice per locale and method (the DEFAULT variant for web-checkbox). An empty string is a notice no catalog carries yet. */\n' +
     'export const CONSENT_NOTICES: ConsentNotices = {\n' +
     notices +
@@ -528,6 +564,14 @@ export function renderConsentTs(
     '/** The web label and the US line with their <a> tags kept, for the portal to render as links. */\n' +
     'export const CONSENT_MARKUP: ConsentMarkup = {\n' +
     markup +
+    '};\n\n' +
+    '/** The names of the consent texts only rdc shows. */\n' +
+    'export const CLI_CONSENT_TEXT_NAMES = [\n' +
+    CLI_CONSENT_TEXT_NAMES.map((n) => `  '${n}',\n`).join('') +
+    '] as const;\n\n' +
+    '/** Each of those texts per locale. A `{{token}}` is filled by rdc when it shows the text. */\n' +
+    'export const CLI_CONSENT_TEXTS: CliConsentTexts<(typeof CLI_CONSENT_TEXT_NAMES)[number]> = {\n' +
+    cliTexts +
     '};\n'
   );
 }

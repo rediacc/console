@@ -246,7 +246,12 @@
       "webCheckbox": "Accetto i <a href=\"{{termsUrl}}\">Termini di servizio</a> e ho letto l'<a href=\"{{privacyUrl}}\">Informativa sulla privacy</a>.",
       "webUsNotice": "Per gli utenti negli Stati Uniti: le controversie si risolvono con un arbitrato individuale vincolante anziché in tribunale, e si rinuncia alle azioni collettive. I dettagli sono nella <a href=\"{{termsUrl}}#us-arbitration\">sezione 26 dei Termini</a>{{OPT_OUT_SENTENCE}}.",
       "cliPrompt": "Una Licenza gratuita richiede l'accettazione dei Termini di servizio di {{legalName}} su {{termsUrl}}, con l'Informativa sulla privacy su {{privacyUrl}}; per gli utenti negli Stati Uniti i Termini prevedono l'arbitrato individuale ed escludono le azioni collettive. Accettare i Termini?",
-      "cliRefusal": "Una Licenza gratuita richiede l'accettazione dei Termini di servizio di {{legalName}} su {{termsUrl}}, con l'Informativa sulla privacy su {{privacyUrl}}; per gli utenti negli Stati Uniti i Termini prevedono l'arbitrato individuale ed escludono le azioni collettive. Questa esecuzione non è presidiata, quindi non è stato accettato né scaricato nulla. Per accettare, passate --accept-terms o impostate RDC_ACCEPT_TERMS=1; --yes da solo non accetta. I termini vincolano chiunque esegua questa automazione."
+      "cliRefusal": "Una Licenza gratuita richiede l'accettazione dei Termini di servizio di {{legalName}} su {{termsUrl}}, con l'Informativa sulla privacy su {{privacyUrl}}; per gli utenti negli Stati Uniti i Termini prevedono l'arbitrato individuale ed escludono le azioni collettive. Questa esecuzione non è presidiata, quindi non è stato accettato né scaricato nulla. Per accettare, passate --accept-terms o impostate RDC_ACCEPT_TERMS=1; --yes da solo non accetta. I termini vincolano chiunque esegua questa automazione.",
+      "cliTermsDeclined": "I Termini di servizio non sono stati accettati, quindi nessuna licenza gratuita è stata richiesta.",
+      "cliTermsUpcoming": "I nuovi Termini di servizio {{version}} entrano in vigore il {{effective}}. Leggili su {{url}}.",
+      "cliContactNotice": "Questa macchina contatterà {{server}} per ottenere e rinnovare le licenze. Invia un codice macchina, il numero di CPU e gli ID delle app, circa ogni 30 giorni, o ogni 7 giorni per le copie. Le app in esecuzione non hanno bisogno di questo contatto. Dettagli: {{url}}.",
+      "cliContactQuestion": "Continuare?",
+      "cliContactDeclined": "Sulla macchina non è stato modificato nulla."
     }
   },
   "navigation": {

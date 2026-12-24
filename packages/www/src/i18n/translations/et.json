@@ -9154,8 +9154,13 @@
   },
   "legal": {
     "consent": {
+      "cliContactDeclined": "Masinas ei muudetud midagi.",
+      "cliContactNotice": "See masin võtab litsentside saamiseks ja uuendamiseks ühendust serveriga {{server}}. Ta saadab masina koodi, oma protsessorite arvu ja rakenduste ID-d, umbes iga 30 päeva järel, koopiate puhul iga 7 päeva järel. Töötavad rakendused seda ühendust ei vaja. Üksikasjad: {{url}}.",
+      "cliContactQuestion": "Kas jätkata?",
       "cliPrompt": "Tasuta litsents nõuab ettevõtte {{legalName}} teenuse kasutustingimustega nõustumist aadressil {{termsUrl}} koos privaatsuspoliitikaga aadressil {{privacyUrl}}; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobumist kollektiivhagidest. Kas nõustute tingimustega?",
       "cliRefusal": "Tasuta litsents nõuab ettevõtte {{legalName}} teenuse kasutustingimustega nõustumist aadressil {{termsUrl}} koos privaatsuspoliitikaga aadressil {{privacyUrl}}; Ameerika Ühendriikide kasutajate puhul nõuavad tingimused individuaalset vahekohtumenetlust ja loobumist kollektiivhagidest. See käivitus on järelevalveta, seega ei nõustutud millegagi ega laaditud midagi alla. Nõustumiseks edastage --accept-terms või määrake RDC_ACCEPT_TERMS=1; ainult --yes ei tähenda nõustumist. Tingimused seovad seda, kes seda automatiseerimist käitab.",
+      "cliTermsDeclined": "Kasutustingimustega ei nõustutud, seega tasuta litsentsi ei laaditud.",
+      "cliTermsUpcoming": "Uued kasutustingimused {{version}} jõustuvad {{effective}}. Loe neid aadressil {{url}}.",
       "webCheckbox": "Nõustun <a href=\"{{termsUrl}}\">teenuse kasutustingimustega</a> ja olen <a href=\"{{privacyUrl}}\">privaatsuspoliitikaga</a> tutvunud.",
       "webUsNotice": "Ameerika Ühendriikide kasutajatele: vaidlused lahendatakse kohtu asemel siduvas individuaalses vahekohtumenetluses ja kollektiivhagidest loobutakse. Üksikasjad on <a href=\"{{termsUrl}}#us-arbitration\">tingimuste jaotises 26</a>{{OPT_OUT_SENTENCE}}."
     }

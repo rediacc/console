@@ -18,7 +18,8 @@
  *   4. version or effective dates are malformed, versions do not strictly increase, or effective
  *      dates go backwards
  *   5. a locale lacks a `legal.consent` key, carries it empty, or carries a different set of
- *      `{{tokens}}` than English
+ *      `{{tokens}}` than English; the consent texts of rdc (CLI_CONSENT_TEXT_NAMES) are covered the
+ *      same way, and none of them may carry an HTML tag, since a terminal prints it as it is
  *   6. terms-of-service.astro does not render the version line from the shared legal module
  *   7. line 2 of an archive (the hero line) is not `Effective Date: ` plus its registry
  *      `effective` as an en-US long date in UTC, or the SUPERSEDED_ARCHIVES record is not the
@@ -41,7 +42,8 @@
  * Zero documents is CANNOT RUN (exit 77): an empty manifest would make every check vacuous.
  *
  * Controls (--selftest) plant into a temporary fixture tree, never the real one: an edited
- * paragraph, an edited archive and a missing consent key each turn the gate red, and so do an
+ * paragraph, an edited archive, a missing consent key and a missing, changed or tagged consent text
+ * of rdc each turn the gate red, and so do an
  * edited generated module, a backwards version, a page without the version line and an empty
  * manifest (77); so do a missing US line, a US line with another token or link target, the opt-out
  * switch on without its sentence, a renumbered or re-anchored section 26 and an edited US entry of
@@ -66,8 +68,10 @@ import { LEGAL_ENTITY } from '@rediacc/shared/legal';
 import {
   archiveRel,
   buildOutputs,
+  CLI_CONSENT_TEXT_NAMES,
   CONSENT_KEYS,
   CONSENT_TS_REL,
+  cliConsentTexts,
   DOCUMENTS_TS_REL,
   ENTITY_REL,
   LegalError,
@@ -92,6 +96,8 @@ import { exitWithMainIfEntryPoint } from '../lib/entry-point.ts';
 
 const NAME = 'check:ci-terms-version';
 export const TERMS_PAGE_REL = 'packages/www/src/pages/[lang]/terms-of-service.astro';
+/** An opening or closing HTML tag. */
+const HTML_TAG = /<\/?[a-z]/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface Verdict {
@@ -368,7 +374,7 @@ export function check(
       );
       notes.push('check 6 INACTIVE: it turns on with check 5, when the rewritten pages land');
     } else {
-      for (const key of Object.values(CONSENT_KEYS)) {
+      for (const key of [...Object.values(CONSENT_KEYS), ...CLI_CONSENT_TEXT_NAMES]) {
         const enText = enConsent[key];
         if (typeof enText !== 'string' || enText.trim() === '') {
           findings.push(`5: en.json legal.consent.${key} is missing or empty`);
@@ -386,6 +392,16 @@ export function check(
           if (have.join(',') !== want.join(',')) {
             findings.push(
               `5: ${locale}.json legal.consent.${key} carries tokens {${have.join(', ')}}, English carries {${want.join(', ')}}`
+            );
+          }
+        }
+      }
+      for (const key of CLI_CONSENT_TEXT_NAMES) {
+        for (const locale of locales) {
+          const text = consentOf(src.catalogs[locale])?.[key];
+          if (typeof text === 'string' && HTML_TAG.test(text)) {
+            findings.push(
+              `5: ${locale}.json legal.consent.${key} carries an HTML tag; rdc prints the text as it is`
             );
           }
         }
@@ -587,6 +603,9 @@ function fixtureCatalog(
         webUsNotice: `[${locale}] US: see <a href="{{termsUrl}}#us-arbitration">Section 26</a>{{OPT_OUT_SENTENCE}}.`,
         cliPrompt: `[${locale}] Accept {{termsUrl}}?`,
         cliRefusal: `[${locale}] Pass --accept-terms or RDC_ACCEPT_TERMS=1 ({{termsUrl}})`,
+        ...Object.fromEntries(
+          CLI_CONSENT_TEXT_NAMES.map((name) => [name, `[${locale}] ${name}: {{url}}.`])
+        ),
       },
     };
   }
@@ -752,6 +771,51 @@ function selftest(): number {
       edit(d, `${TRANSLATIONS_REL}/de.json`, (s) => s.replace('Accept {{termsUrl}}?', 'Accept?'));
     },
     (v, rc) => rc === 1 && has(v, '5: de.json legal.consent.cliPrompt carries tokens')
+  );
+  run(
+    'a missing consent text of rdc is red, by locale and key',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, `${TRANSLATIONS_REL}/de.json`, (s) => {
+        const cat = JSON.parse(s);
+        delete cat.legal.consent[CLI_CONSENT_TEXT_NAMES[0]];
+        return JSON.stringify(cat);
+      });
+    },
+    (v, rc) =>
+      rc === 1 && has(v, `5: de.json legal.consent.${CLI_CONSENT_TEXT_NAMES[0]} is missing`)
+  );
+  run(
+    'a consent text of rdc with a different token set is red',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, `${TRANSLATIONS_REL}/de.json`, (s) =>
+        s.replace(`${CLI_CONSENT_TEXT_NAMES[0]}: {{url}}`, `${CLI_CONSENT_TEXT_NAMES[0]}: {{link}}`)
+      );
+    },
+    (v, rc) =>
+      rc === 1 && has(v, `5: de.json legal.consent.${CLI_CONSENT_TEXT_NAMES[0]} carries tokens`)
+  );
+  run(
+    'a consent text of rdc with an HTML tag is red',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, `${TRANSLATIONS_REL}/en.json`, (s) =>
+        s.replace(`${CLI_CONSENT_TEXT_NAMES[0]}: `, `${CLI_CONSENT_TEXT_NAMES[0]}: <b>x</b> `)
+      );
+    },
+    (v, rc) =>
+      rc === 1 && has(v, `5: en.json legal.consent.${CLI_CONSENT_TEXT_NAMES[0]} carries an HTML tag`)
+  );
+  run(
+    'a hand-edited consent text of rdc in the generated module is red (check 3)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, CONSENT_TS_REL, (s) =>
+        s.replace(`[de] ${CLI_CONSENT_TEXT_NAMES[0]}`, `[de] edited ${CLI_CONSENT_TEXT_NAMES[0]}`)
+      );
+    },
+    (v, rc) => rc === 1 && has(v, `3: ${CONSENT_TS_REL}`)
   );
   type FixtureCat = {
     legal: { consent: Record<string, string> };
@@ -1034,6 +1098,7 @@ function selftest(): number {
         },
         usNotice: '',
         markup: { webCheckbox: '', webUsNotice: '' },
+        cli: cliConsentTexts({}),
       },
     },
     'https://www.example.invalid',

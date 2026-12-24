@@ -246,7 +246,12 @@
       "webCheckbox": "J'accepte les <a href=\"{{termsUrl}}\">Conditions d'utilisation</a> et j'ai lu la <a href=\"{{privacyUrl}}\">Politique de confidentialité</a>.",
       "webUsNotice": "Pour les utilisateurs aux États-Unis : les litiges sont réglés par un arbitrage individuel contraignant plutôt que devant les tribunaux, et les actions collectives sont exclues. Consultez la <a href=\"{{termsUrl}}#us-arbitration\">section 26 des Conditions</a> pour plus de détails{{OPT_OUT_SENTENCE}}.",
       "cliPrompt": "Une Licence gratuite nécessite l'acceptation des Conditions d'utilisation de {{legalName}} sur {{termsUrl}}, avec la Politique de confidentialité sur {{privacyUrl}} ; pour les utilisateurs aux États-Unis, les Conditions imposent un arbitrage individuel et excluent les actions collectives. Accepter les Conditions ?",
-      "cliRefusal": "Une Licence gratuite nécessite l'acceptation des Conditions d'utilisation de {{legalName}} sur {{termsUrl}}, avec la Politique de confidentialité sur {{privacyUrl}} ; pour les utilisateurs aux États-Unis, les Conditions imposent un arbitrage individuel et excluent les actions collectives. Cette exécution est non interactive : rien n'a donc été accepté ni récupéré. Pour accepter, passez --accept-terms ou définissez RDC_ACCEPT_TERMS=1 ; --yes seul n'accepte pas. Les conditions lient quiconque exécute cette automatisation."
+      "cliRefusal": "Une Licence gratuite nécessite l'acceptation des Conditions d'utilisation de {{legalName}} sur {{termsUrl}}, avec la Politique de confidentialité sur {{privacyUrl}} ; pour les utilisateurs aux États-Unis, les Conditions imposent un arbitrage individuel et excluent les actions collectives. Cette exécution est non interactive : rien n'a donc été accepté ni récupéré. Pour accepter, passez --accept-terms ou définissez RDC_ACCEPT_TERMS=1 ; --yes seul n'accepte pas. Les conditions lient quiconque exécute cette automatisation.",
+      "cliTermsDeclined": "Les Conditions d'utilisation n'ont pas été acceptées, aucune licence gratuite n'a donc été récupérée.",
+      "cliTermsUpcoming": "Les nouvelles Conditions d'utilisation {{version}} entrent en vigueur le {{effective}}. Consultez-les sur {{url}}.",
+      "cliContactNotice": "Cette machine contactera {{server}} pour obtenir et renouveler des licences. Elle envoie un code machine, son nombre de processeurs et les identifiants des applications, environ tous les 30 jours, ou tous les 7 jours pour les copies. Les applications en cours n'ont pas besoin de ce contact. Détails : {{url}}.",
+      "cliContactQuestion": "Continuer ?",
+      "cliContactDeclined": "Rien n'a été modifié sur la machine."
     }
   },
   "navigation": {

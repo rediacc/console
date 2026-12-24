@@ -9153,8 +9153,13 @@
   },
   "legal": {
     "consent": {
+      "cliContactDeclined": "Makinede hiçbir şey değiştirilmedi.",
+      "cliContactNotice": "Bu makine, lisans almak ve yenilemek için {{server}} ile iletişim kurar. Yaklaşık 30 günde bir, kopyalar için 7 günde bir, bir makine kodu, CPU sayısını ve uygulama kimliklerini gönderir. Çalışan uygulamaların bu iletişime ihtiyacı yoktur. Ayrıntılar: {{url}}.",
+      "cliContactQuestion": "Devam edilsin mi?",
       "cliPrompt": "Ücretsiz Lisans için {{termsUrl}} adresindeki {{legalName}} Hizmet Koşullarının ve {{privacyUrl}} adresindeki Gizlilik Politikasının kabul edilmesi gerekir; Amerika Birleşik Devletleri kullanıcıları için Koşullar bireysel tahkim gerektirir ve toplu davalardan feragat eder. Koşullar kabul edilsin mi?",
       "cliRefusal": "Ücretsiz Lisans için {{termsUrl}} adresindeki {{legalName}} Hizmet Koşullarının ve {{privacyUrl}} adresindeki Gizlilik Politikasının kabul edilmesi gerekir; Amerika Birleşik Devletleri kullanıcıları için Koşullar bireysel tahkim gerektirir ve toplu davalardan feragat eder. Bu çalıştırma gözetimsiz olduğundan hiçbir şey kabul edilmedi veya indirilmedi. Kabul etmek için --accept-terms iletin veya RDC_ACCEPT_TERMS=1 ayarlayın; tek başına --yes kabul anlamına gelmez. Koşullar, bu otomasyonu çalıştıranı bağlar.",
+      "cliTermsDeclined": "Hizmet Şartları kabul edilmedi, bu yüzden ücretsiz lisans alınmadı.",
+      "cliTermsUpcoming": "Yeni Hizmet Şartları {{version}}, {{effective}} tarihinde yürürlüğe girer. Şartları {{url}} adresinde okuyabilirsiniz.",
       "webCheckbox": "<a href=\"{{termsUrl}}\">Hizmet Koşullarını</a> kabul ediyorum ve <a href=\"{{privacyUrl}}\">Gizlilik Politikasını</a> okudum.",
       "webUsNotice": "Amerika Birleşik Devletleri'ndeki kullanıcılar için: uyuşmazlıklar mahkeme yerine bireysel ve bağlayıcı tahkimle çözülür, toplu davalardan feragat edilir. Ayrıntılar için <a href=\"{{termsUrl}}#us-arbitration\">Koşulların 26. bölümüne</a> bakın{{OPT_OUT_SENTENCE}}."
     }

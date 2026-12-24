@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6288,
-    "sourceCommit": "d827daeabdb59af00e59890ab4f49b5136912f6d"
+    "keyCount": 6293,
+    "sourceCommit": "78d215d516aad1760ea908dc024e7dc8c27a9927"
   },
   "hashes": {
     "aiPage.cta.description": "f19c0ed4",
@@ -224,8 +224,13 @@
     "layout.meta.siteName": "88fd799c",
     "layout.meta.twitter.creator": "969382fa",
     "layout.meta.twitter.site": "969382fa",
+    "legal.consent.cliContactDeclined": "b4a45404",
+    "legal.consent.cliContactNotice": "4582dacd",
+    "legal.consent.cliContactQuestion": "f0ea6c7c",
     "legal.consent.cliPrompt": "b678b218",
     "legal.consent.cliRefusal": "23504894",
+    "legal.consent.cliTermsDeclined": "a16da339",
+    "legal.consent.cliTermsUpcoming": "7bc0d27b",
     "legal.consent.webCheckbox": "fe630009",
     "legal.consent.webUsNotice": "cdc89551",
     "market.answers.no": "f22e0cbd",

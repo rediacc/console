@@ -9160,7 +9160,12 @@
       "webCheckbox": "I agree to the <a href=\"{{termsUrl}}\">Terms of Service</a> and have read the <a href=\"{{privacyUrl}}\">Privacy Policy</a>.",
       "webUsNotice": "For users in the United States: disputes are resolved through individual binding arbitration instead of court, and class actions are waived. See <a href=\"{{termsUrl}}#us-arbitration\">Section 26 of the Terms</a> for details{{OPT_OUT_SENTENCE}}.",
       "cliPrompt": "A Free license requires accepting the Terms of Service of {{legalName}} at {{termsUrl}}, with the Privacy Policy at {{privacyUrl}}; for United States users the Terms require individual arbitration and waive class actions. Accept the Terms?",
-      "cliRefusal": "A Free license requires accepting the Terms of Service of {{legalName}} at {{termsUrl}}, with the Privacy Policy at {{privacyUrl}}; for United States users the Terms require individual arbitration and waive class actions. This run is unattended, so nothing was accepted or fetched. To accept, pass --accept-terms or set RDC_ACCEPT_TERMS=1; --yes alone does not accept. The terms bind whoever runs this automation."
+      "cliRefusal": "A Free license requires accepting the Terms of Service of {{legalName}} at {{termsUrl}}, with the Privacy Policy at {{privacyUrl}}; for United States users the Terms require individual arbitration and waive class actions. This run is unattended, so nothing was accepted or fetched. To accept, pass --accept-terms or set RDC_ACCEPT_TERMS=1; --yes alone does not accept. The terms bind whoever runs this automation.",
+      "cliTermsDeclined": "The Terms of Service were not accepted, so no free license was fetched.",
+      "cliTermsUpcoming": "New Terms of Service {{version}} take effect on {{effective}}. Read them at {{url}}.",
+      "cliContactNotice": "This machine will contact {{server}} to get and renew licenses. It sends a machine code, its number of CPUs and app IDs, about every 30 days, or every 7 days for copies. Running apps do not need this contact. Details: {{url}}.",
+      "cliContactQuestion": "Continue?",
+      "cliContactDeclined": "Nothing was changed on the machine."
     }
   },
   "scenarioReplay": {

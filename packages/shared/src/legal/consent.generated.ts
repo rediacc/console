@@ -3,7 +3,12 @@
 
 import { WK_SITE_ORIGIN } from '../config/well-known.generated.js';
 import { LEGAL_ENTITY } from './entity.generated.js';
-import type { ConsentMarkup, ConsentNotices, ConsentPerLocale } from './types.js';
+import type {
+  CliConsentTexts,
+  ConsentMarkup,
+  ConsentNotices,
+  ConsentPerLocale,
+} from './types.js';
 
 /** The canonical consent notice per locale and method (the DEFAULT variant for web-checkbox). An empty string is a notice no catalog carries yet. */
 export const CONSENT_NOTICES: ConsentNotices = {
@@ -230,5 +235,109 @@ export const CONSENT_MARKUP: ConsentMarkup = {
   it: {
     webCheckbox: `Accetto i <a href="${WK_SITE_ORIGIN}/it/terms-of-service">Termini di servizio</a> e ho letto l'<a href="${WK_SITE_ORIGIN}/it/privacy-policy">Informativa sulla privacy</a>.`,
     webUsNotice: `Per gli utenti negli Stati Uniti: le controversie si risolvono con un arbitrato individuale vincolante anziché in tribunale, e si rinuncia alle azioni collettive. I dettagli sono nella <a href="${WK_SITE_ORIGIN}/it/terms-of-service#us-arbitration">sezione 26 dei Termini</a>.`,
+  },
+};
+
+/** The names of the consent texts only rdc shows. */
+export const CLI_CONSENT_TEXT_NAMES = [
+  'cliTermsDeclined',
+  'cliTermsUpcoming',
+  'cliContactNotice',
+  'cliContactQuestion',
+  'cliContactDeclined',
+] as const;
+
+/** Each of those texts per locale. A `{{token}}` is filled by rdc when it shows the text. */
+export const CLI_CONSENT_TEXTS: CliConsentTexts<(typeof CLI_CONSENT_TEXT_NAMES)[number]> = {
+  en: {
+    cliTermsDeclined: 'The Terms of Service were not accepted, so no free license was fetched.',
+    cliTermsUpcoming: 'New Terms of Service {{version}} take effect on {{effective}}. Read them at {{url}}.',
+    cliContactNotice: 'This machine will contact {{server}} to get and renew licenses. It sends a machine code, its number of CPUs and app IDs, about every 30 days, or every 7 days for copies. Running apps do not need this contact. Details: {{url}}.',
+    cliContactQuestion: 'Continue?',
+    cliContactDeclined: 'Nothing was changed on the machine.',
+  },
+  de: {
+    cliTermsDeclined: 'Die Nutzungsbedingungen wurden nicht akzeptiert, daher wurde keine kostenlose Lizenz abgerufen.',
+    cliTermsUpcoming: 'Die neuen Nutzungsbedingungen {{version}} gelten ab dem {{effective}}. Sie finden sie unter {{url}}.',
+    cliContactNotice: 'Diese Maschine nimmt Kontakt zu {{server}} auf, um Lizenzen zu erhalten und zu erneuern. Sie sendet einen Maschinencode, ihre Anzahl an CPUs und App-IDs, etwa alle 30 Tage, bei Kopien alle 7 Tage. Laufende Apps brauchen diesen Kontakt nicht. Einzelheiten: {{url}}.',
+    cliContactQuestion: 'Fortfahren?',
+    cliContactDeclined: 'An der Maschine wurde nichts geändert.',
+  },
+  es: {
+    cliTermsDeclined: 'No se aceptaron los Términos del Servicio, así que no se obtuvo ninguna licencia gratuita.',
+    cliTermsUpcoming: 'Los nuevos Términos del Servicio {{version}} entran en vigor el {{effective}}. Léalos en {{url}}.',
+    cliContactNotice: 'Esta máquina se pondrá en contacto con {{server}} para obtener y renovar licencias. Envía un código de máquina, su número de CPU y los ID de las aplicaciones, aproximadamente cada 30 días, o cada 7 días para las copias. Las aplicaciones en marcha no necesitan este contacto. Detalles: {{url}}.',
+    cliContactQuestion: '¿Continuar?',
+    cliContactDeclined: 'No se cambió nada en la máquina.',
+  },
+  fr: {
+    cliTermsDeclined: "Les Conditions d'utilisation n'ont pas été acceptées, aucune licence gratuite n'a donc été récupérée.",
+    cliTermsUpcoming: "Les nouvelles Conditions d'utilisation {{version}} entrent en vigueur le {{effective}}. Consultez-les sur {{url}}.",
+    cliContactNotice: "Cette machine contactera {{server}} pour obtenir et renouveler des licences. Elle envoie un code machine, son nombre de processeurs et les identifiants des applications, environ tous les 30 jours, ou tous les 7 jours pour les copies. Les applications en cours n'ont pas besoin de ce contact. Détails : {{url}}.",
+    cliContactQuestion: 'Continuer ?',
+    cliContactDeclined: "Rien n'a été modifié sur la machine.",
+  },
+  ja: {
+    cliTermsDeclined: '利用規約が承諾されなかったため、無料ライセンスは取得されませんでした。',
+    cliTermsUpcoming: '新しい利用規約 {{version}} は {{effective}} に発効します。内容は {{url}} で確認できます。',
+    cliContactNotice: 'このマシンは、ライセンスの取得と更新のために {{server}} に接続します。マシンコード、CPU の数、アプリの ID を、約 30 日ごと、コピーの場合は 7 日ごとに送信します。稼働中のアプリにこの接続は必要ありません。詳細: {{url}}。',
+    cliContactQuestion: '続行しますか?',
+    cliContactDeclined: 'マシンには何も変更されていません。',
+  },
+  ar: {
+    cliTermsDeclined: 'لم تُقبل شروط الخدمة، لذلك لم يُجلب أي ترخيص مجاني.',
+    cliTermsUpcoming: 'تسري شروط الخدمة الجديدة {{version}} اعتبارًا من {{effective}}. اطلع عليها في {{url}}.',
+    cliContactNotice: 'سيتصل هذا الجهاز بـ {{server}} للحصول على التراخيص وتجديدها. يرسل رمز الجهاز وعدد معالجاته ومعرّفات التطبيقات، كل 30 يومًا تقريبًا، أو كل 7 أيام للنسخ. لا تحتاج التطبيقات العاملة إلى هذا الاتصال. التفاصيل: {{url}}.',
+    cliContactQuestion: 'هل تريد المتابعة؟',
+    cliContactDeclined: 'لم يتغير شيء على الجهاز.',
+  },
+  ru: {
+    cliTermsDeclined: 'Условия использования не приняты, поэтому бесплатная лицензия не получена.',
+    cliTermsUpcoming: 'Новые Условия использования {{version}} вступают в силу {{effective}}. Прочитать их можно на {{url}}.',
+    cliContactNotice: 'Эта машина будет связываться с {{server}}, чтобы получать и продлевать лицензии. Она отправляет код машины, число процессоров и идентификаторы приложений, примерно раз в 30 дней, для копий раз в 7 дней. Работающим приложениям эта связь не нужна. Подробнее: {{url}}.',
+    cliContactQuestion: 'Продолжить?',
+    cliContactDeclined: 'На машине ничего не изменено.',
+  },
+  tr: {
+    cliTermsDeclined: 'Hizmet Şartları kabul edilmedi, bu yüzden ücretsiz lisans alınmadı.',
+    cliTermsUpcoming: 'Yeni Hizmet Şartları {{version}}, {{effective}} tarihinde yürürlüğe girer. Şartları {{url}} adresinde okuyabilirsiniz.',
+    cliContactNotice: 'Bu makine, lisans almak ve yenilemek için {{server}} ile iletişim kurar. Yaklaşık 30 günde bir, kopyalar için 7 günde bir, bir makine kodu, CPU sayısını ve uygulama kimliklerini gönderir. Çalışan uygulamaların bu iletişime ihtiyacı yoktur. Ayrıntılar: {{url}}.',
+    cliContactQuestion: 'Devam edilsin mi?',
+    cliContactDeclined: 'Makinede hiçbir şey değiştirilmedi.',
+  },
+  zh: {
+    cliTermsDeclined: '未接受服务条款，因此没有获取免费许可证。',
+    cliTermsUpcoming: '新的服务条款 {{version}} 将于 {{effective}} 生效。请在 {{url}} 阅读。',
+    cliContactNotice: '这台机器将联系 {{server}} 以获取和续期许可证。它会发送机器代码、CPU 数量和应用 ID，大约每 30 天一次，副本每 7 天一次。正在运行的应用不需要此联系。详情：{{url}}。',
+    cliContactQuestion: '要继续吗？',
+    cliContactDeclined: '机器上未更改任何内容。',
+  },
+  et: {
+    cliTermsDeclined: 'Kasutustingimustega ei nõustutud, seega tasuta litsentsi ei laaditud.',
+    cliTermsUpcoming: 'Uued kasutustingimused {{version}} jõustuvad {{effective}}. Loe neid aadressil {{url}}.',
+    cliContactNotice: 'See masin võtab litsentside saamiseks ja uuendamiseks ühendust serveriga {{server}}. Ta saadab masina koodi, oma protsessorite arvu ja rakenduste ID-d, umbes iga 30 päeva järel, koopiate puhul iga 7 päeva järel. Töötavad rakendused seda ühendust ei vaja. Üksikasjad: {{url}}.',
+    cliContactQuestion: 'Kas jätkata?',
+    cliContactDeclined: 'Masinas ei muudetud midagi.',
+  },
+  ko: {
+    cliTermsDeclined: '서비스 약관에 동의하지 않아 무료 라이선스를 받지 않았습니다.',
+    cliTermsUpcoming: '새 서비스 약관 {{version}}은(는) {{effective}}부터 적용됩니다. {{url}}에서 확인하세요.',
+    cliContactNotice: '이 머신은 라이선스를 받고 갱신하기 위해 {{server}}에 연결합니다. 머신 코드, CPU 수, 앱 ID를 약 30일마다, 복사본은 7일마다 보냅니다. 실행 중인 앱에는 이 연결이 필요하지 않습니다. 자세한 내용: {{url}}.',
+    cliContactQuestion: '계속할까요?',
+    cliContactDeclined: '머신에서 변경된 것이 없습니다.',
+  },
+  pt: {
+    cliTermsDeclined: 'Os Termos de Serviço não foram aceites, por isso nenhuma licença gratuita foi obtida.',
+    cliTermsUpcoming: 'Os novos Termos de Serviço {{version}} entram em vigor em {{effective}}. Leia-os em {{url}}.',
+    cliContactNotice: 'Esta máquina vai contactar {{server}} para obter e renovar licenças. Envia um código de máquina, o número de CPU e os ID das aplicações, cerca de 30 em 30 dias, ou de 7 em 7 dias para as cópias. As aplicações em execução não precisam deste contacto. Detalhes: {{url}}.',
+    cliContactQuestion: 'Continuar?',
+    cliContactDeclined: 'Nada foi alterado na máquina.',
+  },
+  it: {
+    cliTermsDeclined: 'I Termini di servizio non sono stati accettati, quindi nessuna licenza gratuita è stata richiesta.',
+    cliTermsUpcoming: 'I nuovi Termini di servizio {{version}} entrano in vigore il {{effective}}. Leggili su {{url}}.',
+    cliContactNotice: 'Questa macchina contatterà {{server}} per ottenere e rinnovare le licenze. Invia un codice macchina, il numero di CPU e gli ID delle app, circa ogni 30 giorni, o ogni 7 giorni per le copie. Le app in esecuzione non hanno bisogno di questo contatto. Dettagli: {{url}}.',
+    cliContactQuestion: 'Continuare?',
+    cliContactDeclined: 'Sulla macchina non è stato modificato nulla.',
   },
 };

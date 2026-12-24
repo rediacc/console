@@ -61,6 +61,11 @@ export interface ConsentMarkup
     Record<SupportedLanguage, Readonly<{ webCheckbox: string; webUsNotice: string }>>
   > {}
 
+/** Per locale, the consent texts only rdc shows, by name. */
+export type CliConsentTexts<Name extends string> = Readonly<
+  Record<SupportedLanguage, Readonly<Record<Name, string>>>
+>;
+
 /** A canonical notice and its sha256 (hex, UTF-8); both '' when no catalog carries it yet. */
 export interface ConsentNoticeText {
   readonly text: string;

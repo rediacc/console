@@ -9178,8 +9178,13 @@
   },
   "legal": {
     "consent": {
+      "cliContactDeclined": "Nada foi alterado na máquina.",
+      "cliContactNotice": "Esta máquina vai contactar {{server}} para obter e renovar licenças. Envia um código de máquina, o número de CPU e os ID das aplicações, cerca de 30 em 30 dias, ou de 7 em 7 dias para as cópias. As aplicações em execução não precisam deste contacto. Detalhes: {{url}}.",
+      "cliContactQuestion": "Continuar?",
       "cliPrompt": "Uma Licença Gratuita exige a aceitação dos Termos de Serviço de {{legalName}} em {{termsUrl}}, com a Política de Privacidade em {{privacyUrl}}; para os utilizadores dos Estados Unidos, os Termos exigem arbitragem individual e renunciam a ações coletivas. Aceitar os Termos?",
       "cliRefusal": "Uma Licença Gratuita exige a aceitação dos Termos de Serviço de {{legalName}} em {{termsUrl}}, com a Política de Privacidade em {{privacyUrl}}; para os utilizadores dos Estados Unidos, os Termos exigem arbitragem individual e renunciam a ações coletivas. Esta execução decorre sem supervisão, pelo que nada foi aceite nem obtido. Para aceitar, indique --accept-terms ou defina RDC_ACCEPT_TERMS=1; só --yes não aceita. Os termos vinculam quem executar este automatismo.",
+      "cliTermsDeclined": "Os Termos de Serviço não foram aceites, por isso nenhuma licença gratuita foi obtida.",
+      "cliTermsUpcoming": "Os novos Termos de Serviço {{version}} entram em vigor em {{effective}}. Leia-os em {{url}}.",
       "webCheckbox": "Aceito os <a href=\"{{termsUrl}}\">Termos de Serviço</a> e li a <a href=\"{{privacyUrl}}\">Política de Privacidade</a>.",
       "webUsNotice": "Para utilizadores nos Estados Unidos: os litígios são resolvidos por arbitragem individual vinculativa, e não em tribunal, e renuncia-se às ações coletivas. Os pormenores estão na <a href=\"{{termsUrl}}#us-arbitration\">secção 26 dos Termos</a>{{OPT_OUT_SENTENCE}}."
     }

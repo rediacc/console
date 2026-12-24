@@ -9,6 +9,7 @@
 import { WK_SITE_ORIGIN } from '../config/well-known.generated.js';
 import type { SupportedLanguage } from '../i18n/types.js';
 import {
+  type CLI_CONSENT_TEXT_NAMES,
   CONSENT_NOTICE_SHA256,
   CONSENT_NOTICES,
   CONSENT_WEB_US_NOTICE,
@@ -24,6 +25,8 @@ import type {
 } from './types.js';
 
 export {
+  CLI_CONSENT_TEXT_NAMES,
+  CLI_CONSENT_TEXTS,
   CONSENT_MARKUP,
   CONSENT_NOTICE_SHA256,
   CONSENT_NOTICES,
@@ -46,6 +49,9 @@ export {
   type LegalDocumentId,
   type LegalDocumentVersion,
 } from './types.js';
+
+/** The name of a consent text only rdc shows. */
+export type CliConsentTextName = (typeof CLI_CONSENT_TEXT_NAMES)[number];
 
 /** Where the documents live. The English page is the binding one. */
 export const LEGAL_URLS = {
