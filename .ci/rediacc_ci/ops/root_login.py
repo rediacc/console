@@ -611,7 +611,8 @@ def rotate(
         ],
         child,
     )
-    if rc not in (0, bws_env.SECOND_STORE_RC):
+    note = bws_env.stored_note(rc)
+    if note is None:
         raise RootLoginError(
             "the successor token was minted but writing %s to Bitwarden failed (exit %d); the old "
             "token stays valid for about an hour: rerun --rotate" % (_bws_entry(entry), rc)
@@ -619,10 +620,9 @@ def rotate(
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
     print("token rotated and stored as %s" % entry)
-    if rc != 0:
+    if note:
         raise RootLoginError(
-            "the new token of %s is in Bitwarden and in use, but not in OpenBao: do not rotate again, run the repair named above"
-            % entry
+            "the new token of %s is in use; do not rotate again. %s" % (entry, note)
         )
 
 

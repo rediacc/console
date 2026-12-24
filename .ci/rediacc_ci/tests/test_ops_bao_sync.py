@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
+import subprocess
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.ops import bao_sync, bench_store
 from rediacc_ci.ops.login_bench import LoginError
@@ -235,9 +238,227 @@ def test_store_from_env_keeps_the_bitwarden_value_and_exits_3_when_openbao_refus
     assert rows["DEMO_KEY_DEV"] == store_test.VALUE
 
 
-@pytest.mark.parametrize(("rc", "behind"), [(0, False), (bws_env.SECOND_STORE_RC, True)])
+@pytest.mark.parametrize(
+    ("rc", "behind"), [(0, False), (bws_env.SECOND_STORE_RC, True), (bws_env.UNREAD_RC, True)]
+)
 def test_a_bench_code_that_only_bitwarden_took_is_not_lost(rc, behind):
     assert bench_store.write_code("eu", "code", {}, lambda _argv, _env: (rc, "")) is behind
+
+
+# ---- a write that fails half-way ---------------------------------------------
+
+
+class Vault:
+    """Bitwarden behind `bws_env`, as rows; `refuse` names it does not take, `lands` whether a refused write lands all the same."""
+
+    def __init__(self, monkeypatch, tmp_path) -> None:
+        project = "c0ffee00-0000-4000-8000-0000000000aa"
+        self.rows = {
+            n: {"key": n, "id": "id-" + n, "value": "old", "projectId": project}
+            for n in ("A_SAME", "B_DIFFERS", "C_MISSING")
+        }
+        self.refuse: list[str] = []
+        self.lands = False
+        self.unreadable = self.forgets = False
+        self.map_rc = 0
+        self.writes = 0
+        script = tmp_path / "private" / "account" / bws_env.WRITER_SCRIPT_REL
+        script.parent.mkdir(parents=True)
+        script.write_text("", encoding="utf-8")
+        monkeypatch.setattr(bws_env, "root", lambda _env=None: str(tmp_path))
+        monkeypatch.setattr(bws_env, "with_token", lambda _env=None: {})
+        monkeypatch.setattr(bws_env, "binary", lambda _env=None: "bws")
+        monkeypatch.setattr(bws_env, "listing", self.listing)
+        monkeypatch.setattr(bws_env, "write_secret", self.write)
+        monkeypatch.setattr(bws_env, "refresh_map", lambda _bws, _env: self.map_rc)
+
+    def listing(self, _bws, _env):
+        if self.unreadable and self.writes:
+            raise bws_env.RefusalError("the store could not be read")
+        return [dict(r) for r in self.rows.values()]
+
+    def write(self, _account, request, _env):
+        self.writes += 1
+        name = request["key"]
+        if (name not in self.refuse or self.lands) and not self.forgets:
+            self.rows[name]["value"] = request["value"]
+        return "rc=1: the writer failed" if name in self.refuse else None
+
+
+@pytest.fixture
+def vault(monkeypatch, tmp_path, second):
+    for name in ("A", "B", "C"):
+        monkeypatch.setenv("NEW_" + name, "%s-%s" % (SECRET, name))
+    value = tmp_path / "value"
+    value.write_text(SECRET, encoding="utf-8")
+    value.chmod(0o600)
+    bank = Vault(monkeypatch, tmp_path)
+    kv, refuse = second
+    kv.update({TABLE[n]: "old" for n in bank.rows})
+    return bank, kv, refuse, str(value)
+
+
+SPECS = ("A_SAME > NEW_A", "B_DIFFERS > NEW_B", "C_MISSING > NEW_C")
+
+
+def _said(capsys):
+    err = capsys.readouterr().err
+    assert SECRET not in err
+    return err
+
+
+@pytest.mark.parametrize("lands", [True, False])
+def test_a_second_name_that_fails_leaves_the_first_in_both_stores(vault, capsys, lands):
+    bank, kv, _refuse, _value = vault
+    bank.refuse, bank.lands = ["B_DIFFERS"], lands
+    assert bws_env.main(["store-from-env", *SPECS]) == 1
+    assert kv[TABLE["A_SAME"]] == bank.rows["A_SAME"]["value"] == SECRET + "-A"
+    assert kv[TABLE["B_DIFFERS"]] == kv[TABLE["C_MISSING"]] == "old"
+    err = _said(capsys)
+    assert "both stores hold the new value of A_SAME" in err
+    assert "Of B_DIFFERS Bitwarden holds the earlier value or" in err
+    assert "C_MISSING untouched" in err
+    assert "bao_sync repair B_DIFFERS" in err
+    # The advice is right whichever is true: the repair makes the two equal, and so does the same command.
+    held = {n: r["value"] for n, r in bank.rows.items()}
+    bao = FakeBao()
+    bao.kv = kv
+    assert _main(bao, "repair", "B_DIFFERS", held=held) == 0
+    assert kv[TABLE["B_DIFFERS"]] == held["B_DIFFERS"]
+    bank.refuse = []
+    assert bws_env.main(["store-from-env", *SPECS]) == 0
+    assert {n: kv[TABLE[n]] for n in bank.rows} == {n: r["value"] for n, r in bank.rows.items()}
+
+
+@pytest.mark.parametrize("verb", ["store-from-env", "put"])
+@pytest.mark.parametrize("bao_takes", [True, False])
+def test_a_read_back_that_fails_finds_openbao_written(vault, capsys, verb, bao_takes):
+    bank, kv, refuse, value = vault
+    bank.unreadable = True
+    if not bao_takes:
+        refuse.append(TABLE["A_SAME"])
+    argv = [SPECS[0]] if verb == "store-from-env" else ["A_SAME", "--from-file", value, "--update"]
+    rc = bws_env.main([verb, *argv])
+    assert rc == (bws_env.UNREAD_RC if bao_takes else bws_env.SECOND_STORE_RC)
+    assert kv[TABLE["A_SAME"]] == (bank.rows["A_SAME"]["value"] if bao_takes else "old")
+    err = _said(capsys)
+    assert "after Bitwarden had accepted the write" in err
+    assert ("both stores hold" in err) is bao_takes
+    assert ("bao_sync repair A_SAME" in err) is not bao_takes
+
+
+@pytest.mark.parametrize("verb", ["store-from-env", "put"])
+def test_a_value_bitwarden_accepted_and_does_not_hold_is_not_repaired_backwards(
+    vault, capsys, verb
+):
+    bank, kv, _refuse, value = vault
+    bank.forgets = True
+    argv = [SPECS[0]] if verb == "store-from-env" else ["A_SAME", "--from-file", value, "--update"]
+    assert bws_env.main([verb, *argv]) == 1
+    assert kv[TABLE["A_SAME"]].startswith(SECRET)
+    err = _said(capsys)
+    assert "Bitwarden does not hold the value just written for A_SAME; OpenBao does" in err
+    assert "do not run `bao_sync repair` before that" in err
+
+
+@pytest.mark.parametrize("bao_takes", [True, False])
+def test_a_put_whose_map_cannot_be_refreshed_is_stored_all_the_same(vault, capsys, bao_takes):
+    bank, kv, refuse, value = vault
+    bank.map_rc = 1
+    if not bao_takes:
+        refuse.append(TABLE["A_SAME"])
+    rc = bws_env.main(["put", "A_SAME", "--from-file", value, "--update"])
+    assert rc == (bws_env.MAP_RC if bao_takes else bws_env.SECOND_STORE_RC)
+    assert (kv[TABLE["A_SAME"]] == SECRET) is bao_takes
+    err = _said(capsys)
+    assert "bws-map-refresh.py. The value is stored" in err
+    assert ("bao_sync repair A_SAME" in err) is not bao_takes
+
+
+def test_a_put_that_fails_names_the_state_and_the_repair(vault, capsys):
+    bank, kv, _refuse, value = vault
+    bank.refuse = ["A_SAME"]
+    assert bws_env.main(["put", "A_SAME", "--from-file", value, "--update"]) == 1
+    assert kv[TABLE["A_SAME"]] == "old"
+    err = _said(capsys)
+    assert "no new value was stored. Of A_SAME Bitwarden holds the earlier value or" in err
+    assert "bao_sync repair A_SAME" in err
+
+
+# ---- everybody who runs the writers ------------------------------------------
+
+# Who runs `bws_env store-from-env` or `put` as a child. Each one must ask `stored_note` what the exit code means: 3 and 4 say that the value IS stored. A new caller is added here once it does.
+WRITER_CALLERS = {
+    ".ci/rediacc_ci/ops/bench_store.py",
+    ".ci/rediacc_ci/ops/login_bench.py",
+    ".ci/rediacc_ci/ops/root_login.py",
+    ".ci/rediacc_ci/testrun/onprem_license_account.py",
+    "scripts/dev/bws-put-clipboard.py",
+}
+# The verbs as one item of an argv list, and `bws_env.main([...])` in the same process.
+WRITER_VERB = re.compile(r"""["'](?:store-from-env|put)["']""")
+WRITER_MODULE = re.compile(
+    r"""rediacc_ci\.core\.bws_env["']|\bbws_env\.(?:main|_put_verb|_store_verb)\("""
+)
+
+
+def _writers(files) -> set[str]:
+    """The files that name a writing verb near the module that has it: within ten lines, comments and docstrings aside."""
+    found = set()
+    for rel, text in files:
+        lines = text.splitlines()
+        at = [i for i, line in enumerate(lines) if WRITER_MODULE.search(line)]
+        if any(WRITER_VERB.search("\n".join(lines[max(0, i - 10) : i + 11])) for i in at):
+            found.add(rel)
+    return found
+
+
+def _tracked():
+    """Every tracked source of the console, and of private/account where it is checked out."""
+    only = ("*.py", "*.ts", "*.mjs", "*.cjs", "*.js", "*.sh", "*.yml")
+    root = paths.repo_root()
+    for where in (root, root / "private" / "account"):
+        if not (where / ".git").exists():
+            continue
+        listed = subprocess.run(
+            ["git", "ls-files", "--", *only], cwd=where, capture_output=True, text=True, check=True
+        ).stdout.split()
+        for rel in listed:
+            path = where / rel
+            name = path.relative_to(root).as_posix()
+            if "/tests/" in rel or "/__tests__/" in rel or name.endswith("core/bws_env.py"):
+                continue
+            if path.is_file():
+                yield name, path.read_text(encoding="utf-8", errors="replace")
+
+
+def test_every_caller_of_the_writers_is_listed_and_asks_what_the_exit_code_means():
+    files = dict(_tracked())
+    assert _writers(files.items()) == WRITER_CALLERS
+    for rel in WRITER_CALLERS:
+        assert "stored_note(" in files[rel], rel
+
+
+def test_the_list_would_notice_a_new_caller():
+    argv = '[sys.executable, "-m", "rediacc_ci.core.bws_env", "%s", spec]'
+    for text in (
+        argv % "store-from-env",
+        argv % "put",
+        "spawnSync('python3', ['-m', 'rediacc_ci.core.bws_env', 'put', name])",
+        'bws_env.main(["store-from-env", spec])',
+    ):
+        assert _writers([("new.py", text)]) == {"new.py"}, text
+    assert _writers([("other.py", argv % "exec")]) == set()
+
+
+@pytest.mark.parametrize(
+    ("rc", "stored"),
+    [(0, True), (3, True), (4, True), (5, True), (1, False), (2, False), (-9, False)],
+)
+def test_only_a_code_that_says_so_means_stored(rc, stored):
+    note = bws_env.stored_note(rc)
+    assert (note is not None) is stored
+    assert (note == "") is (rc == 0)
 
 
 def test_a_bench_code_bitwarden_did_not_take_is_lost():
@@ -245,11 +466,10 @@ def test_a_bench_code_bitwarden_did_not_take_is_lost():
         bench_store.write_code("eu", "code", {}, lambda _argv, _env: (1, ""))
 
 
-def test_a_token_that_only_bitwarden_took_must_not_be_made_again():
+@pytest.mark.parametrize("rc", [bws_env.SECOND_STORE_RC, bws_env.UNREAD_RC])
+def test_a_token_that_only_bitwarden_took_must_not_be_made_again(rc):
     with pytest.raises(LoginError, match="do not run provision again"):
-        onprem_license_account.store(
-            "t", "s", {}, lambda _argv, _env: (bws_env.SECOND_STORE_RC, "")
-        )
+        onprem_license_account.store("t", "s", {}, lambda _argv, _env: (rc, ""))
 
 
 @pytest.mark.parametrize("verb", ["store-from-env", "put"])

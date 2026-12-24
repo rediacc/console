@@ -263,9 +263,20 @@ def test_a_missing_entry_is_created_after_the_update_fails(monkeypatch, mod):
 
 def test_another_update_failure_creates_nothing_and_fails(monkeypatch, mod):
     """Control: only the missing-entry error falls through to a create."""
-    rc, puts = _store_with(monkeypatch, mod, 3, "permission denied")
-    assert rc == 3
+    rc, puts = _store_with(monkeypatch, mod, 1, "permission denied")
+    assert rc == 1
     assert len(puts) == 1
+
+
+@pytest.mark.parametrize("rc", [3, 4])
+def test_a_stored_value_is_not_called_failed(monkeypatch, mod, capsys, rc):
+    """Bitwarden holds it, so a second copy of another value would be the mistake; the run is red all the same."""
+    got, puts = _store_with(monkeypatch, mod, rc, "NAME ci/main/NAME writing failed")
+    assert got == rc
+    assert len(puts) == 1
+    out = capsys.readouterr().out
+    assert "NAME: stored. " in out
+    assert "FAILED" not in out
 
 
 def test_store_names_a_leftover_secret_when_the_put_raises(mod, monkeypatch, tmp_path, capsys):

@@ -879,6 +879,17 @@ def test_a_failed_bws_write_stops_before_enable():
     assert "2fa/enable" not in [r for r, _b in api.calls]
 
 
+@pytest.mark.parametrize("rc", [3, 4])
+def test_a_seed_bitwarden_holds_is_enabled_and_the_run_ends_red(rc):
+    """The next login reads the seed from Bitwarden, so stopping here would leave a stored seed the account does not know."""
+    api = FakeApi(challenge=False)
+    cap = EnrolCapture(FakeRunner(), write_rc=rc)
+    with pytest.raises(login_bench.LoginError, match="logged in, but BENCH_ROOT_TOTP_SEED_EU"):
+        _enrol_login(api, cap)
+    assert "2fa/enable" in [r for r, _b in api.calls]
+    assert len(cap.runner.calls) == 4, "the login ran to its end"
+
+
 def test_the_writer_argv_carries_names_never_the_seed(capsys):
     api = FakeApi(challenge=False)
     captured: list[list[str]] = []

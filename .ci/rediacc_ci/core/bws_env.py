@@ -333,8 +333,10 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       comparison `compare` makes. Prints the STORE entry's name and MATCH/MISMATCH only.
       --create makes an absent STORE in its map entry's project (`release` for a new name) instead of refusing;
       then run scripts/ops/bws-map-refresh.py to record its id.
-      What Bitwarden took is then written to OpenBao too (`bao_env.second_store`); when OpenBao does not
-      take it the new value stays in Bitwarden, the exit code is 3 and stderr names the repair. `put` alike.
+      Each value Bitwarden accepts is written to OpenBao at once (`bao_env.second_store`), so nothing that fails
+      later leaves OpenBao behind. Exit 3: OpenBao did not take one; the new value stays in Bitwarden and stderr
+      names the repair. Exit 4: Bitwarden accepted it and could not be read back. Exit 5 (`put`): stored, and only
+      the map is behind. Exit 1: a value is not stored, and stderr says which store holds what. `put` alike; a caller asks `stored_note`.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH [--project ID] [--update]
       Create the store entry NAME with the value held in the file PATH (mode
@@ -1363,6 +1365,45 @@ def _exec_verb(argv: list[str]) -> int:
 
 # The exit code of a write Bitwarden took and OpenBao did not: the caller must not treat the new value as lost.
 SECOND_STORE_RC = 3
+# The exit code of a write Bitwarden accepted and that could not be read back. Not lost either; OpenBao was given it too.
+UNREAD_RC = 4
+# The exit code of a `put` whose value both stores hold while the map of the names could not be refreshed.
+MAP_RC = 5
+
+
+def stored_note(rc: int) -> str | None:
+    """What the exit code of `store-from-env` or `put` means for the value: None when Bitwarden does not hold it, "" when both stores do, else what is left to do. Every caller asks this, so that none takes a stored value for a lost one."""
+    return {
+        0: "",
+        SECOND_STORE_RC: "Bitwarden holds the new value and OpenBao does not: do not make another one, run the repair named above",
+        UNREAD_RC: "Bitwarden accepted the new value but could not be read back: do not make another one, run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync check` once it answers",
+        MAP_RC: "both stores hold the new value; only the map is behind: run `python3 scripts/ops/bws-map-refresh.py`",
+    }.get(rc)
+
+
+def _both_or(behind: list[str], names: list[str]) -> str:
+    """Which store holds the new value of `names`, every one of which Bitwarden has accepted."""
+    both = [n for n in names if n not in behind]
+    said = ["both stores hold the new value of %s" % ", ".join(both)] if both else []
+    if behind:
+        said.append("Bitwarden alone holds the new value of %s" % ", ".join(behind))
+    return "; ".join(said) or "no new value was stored"
+
+
+def _failed_write(name: str, stored: list[str], behind: list[str], rest: list[str]) -> str:
+    """What is true after the write of `name` failed: it may have landed all the same, so the advice holds in both cases."""
+    return (
+        "%s. Of %s Bitwarden holds the earlier value or, if the write landed before it failed, the new one; OpenBao holds the earlier one%s. "
+        "Run the same command again: it writes both stores. Without the value, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s` makes OpenBao equal to Bitwarden, whichever value that holds"
+        % (
+            _both_or(behind, stored),
+            name,
+            "; %s untouched" % ", ".join(rest) if rest else "",
+            name,
+        )
+    )
+
+
 # The value-carrying write, done by the account submodule's REST client so the value rides stdin rather than argv (store-from-env).
 WRITER_DIR_PARTS = ("private", "account")
 WRITER_SCRIPT_REL = os.path.join("scripts", "rotation", "bws-write.ts")
@@ -1504,6 +1545,23 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
             file=sys.stderr,
         )
         return 1
+    stored: list[str] = []
+    behind: list[str] = []
+
+    def failed(name: str) -> None:
+        rest = [n for n, _l in specs[len(stored) + 1 :]]
+        print(
+            "rediacc_ci.core.bws_env: store-from-env: %s"
+            % _failed_write(name, stored, behind, rest),
+            file=sys.stderr,
+        )
+
+    def confirmed(name: str, value: str) -> None:
+        """OpenBao gets each value as soon as Bitwarden has accepted it, so nothing that fails later leaves it behind."""
+        stored.append(name)
+        if _second_store({name: value}):
+            behind.append(name)
+
     for name, local in specs:
         if name in absent:
             failure = write_secret(
@@ -1523,13 +1581,15 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
                     % (name, failure),
                     file=sys.stderr,
                 )
+                failed(name)
                 return 1
+            confirmed(name, os.environ[local])
             continue
         row = by_key[name]
         if not row.get("projectId"):
             print(
-                "rediacc_ci.core.bws_env: store-from-env: %s has no projectId in the listing"
-                % name,
+                "rediacc_ci.core.bws_env: store-from-env: %s has no projectId in the listing, so it was not written; %s"
+                % (name, _both_or(behind, stored)),
                 file=sys.stderr,
             )
             return 1
@@ -1550,20 +1610,45 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
                 "rediacc_ci.core.bws_env: store-from-env: editing %s failed (%s)" % (name, failure),
                 file=sys.stderr,
             )
+            failed(name)
             return 1
+        confirmed(name, os.environ[local])
     try:
         rows = listing(bws, environ)
     except RefusalError as refusal:
-        for line in refusal.lines:
-            print(line, file=sys.stderr)
-        return 1
+        return _unread("store-from-env", refusal, stored, behind)
     verdicts = compare_values(dict(os.environ), rows, specs)
     # compare_values names the LOCAL side; the entry written is the STORE side, so that is the name printed (the specs and the verdicts run in the same order).
     for (store, _local), (_l, verdict) in zip(specs, verdicts, strict=True):
         print("%s %s" % (store, verdict))
-    if not all(v == MATCH for _l, v in verdicts):
+    odd = [n for (n, _s), (_l, v) in zip(specs, verdicts, strict=True) if v != MATCH]
+    if odd:
+        print(
+            "rediacc_ci.core.bws_env: store-from-env: %s" % _mismatch(odd, behind), file=sys.stderr
+        )
         return 1
-    return _second_store({name: os.environ[local] for name, local in specs})
+    return SECOND_STORE_RC if behind else 0
+
+
+def _unread(verb: str, refusal: RefusalError, stored: list[str], behind: list[str]) -> int:
+    """Bitwarden accepted every name and cannot be read back: say what each store was given."""
+    for line in refusal.lines:
+        print(line, file=sys.stderr)
+    print(
+        "rediacc_ci.core.bws_env: %s: the read-back failed, after Bitwarden had accepted the write: %s. Do not make another value"
+        % (verb, _both_or(behind, stored)),
+        file=sys.stderr,
+    )
+    return SECOND_STORE_RC if behind else UNREAD_RC
+
+
+def _mismatch(names: list[str], behind: list[str]) -> str:
+    """Bitwarden accepted these and reads back something else. The repair would then copy the wrong side."""
+    took = [n for n in names if n not in behind]
+    return (
+        "Bitwarden does not hold the value just written for %s%s. Run the same command again, and do not run `bao_sync repair` before that: it copies Bitwarden's value"
+        % (", ".join(names), "; OpenBao does for %s" % ", ".join(took) if took else "")
+    )
 
 
 def _openbao_alone(names: list[str]) -> str:
@@ -1572,12 +1657,12 @@ def _openbao_alone(names: list[str]) -> str:
     return importlib.import_module("rediacc_ci.core.bao_env").bitwarden_refusal(names)
 
 
-def _second_store(values: dict[str, str]) -> int:
-    """Copy what Bitwarden just took to OpenBao: 0, or SECOND_STORE_RC when OpenBao did not take it. Bitwarden keeps the new value either way."""
+def _second_store(values: dict[str, str]) -> list[str]:
+    """Copy what Bitwarden just took to OpenBao; the names OpenBao did not take, each told with its repair. Bitwarden keeps the new value either way."""
     # By name at the call: bao_env imports this module.
     bao_env = importlib.import_module("rediacc_ci.core.bao_env")
 
-    return SECOND_STORE_RC if bao_env.second_store(values) else 0
+    return bao_env.second_store(values)
 
 
 def _put_args(argv: list[str]) -> tuple[str, str, str, bool] | str:
@@ -1745,24 +1830,31 @@ def _put_verb(argv: list[str]) -> int:
     failure = write_secret(account, request, environ)
     if failure is not None:
         print(tag + "writing %s failed (%s)" % (name, failure), file=sys.stderr)
+        print(tag + _failed_write(name, [], [], []), file=sys.stderr)
         return 1
+    behind = [name] if _second_store({name: value}) else []
     try:
         after = [r for r in listing(bws, environ) if r.get("key") == name]
     except RefusalError as refusal:
-        for line in refusal.lines:
-            print(line, file=sys.stderr)
-        return 1
-    if len(after) != 1:
-        print(tag + "%s is not in the store after the write" % name, file=sys.stderr)
+        return _unread("put", refusal, [name], behind)
+    held = after[0].get("value") if len(after) == 1 else None
+    if len(after) != 1 or (isinstance(held, str) and held != value):
+        if len(after) != 1:
+            # Never worded as "not in the store": bws-put-clipboard.py reads that as a name to create.
+            print(tag + "Bitwarden lists %s %d times" % (name, len(after)), file=sys.stderr)
+        print(tag + _mismatch([name], behind), file=sys.stderr)
         return 1
     print("%s %s %s" % (name, after[0].get("id"), after[0].get("projectId") or project))
     rc = refresh_map(bws, environ)
     if rc != 0:
         print(
-            tag + "map refresh exited %d; run scripts/ops/bws-map-refresh.py" % rc, file=sys.stderr
+            tag
+            + "map refresh exited %d; run scripts/ops/bws-map-refresh.py. The value is stored: %s"
+            % (rc, _both_or(behind, [name])),
+            file=sys.stderr,
         )
-        return 1
-    return _second_store({name: value})
+        return SECOND_STORE_RC if behind else MAP_RC
+    return SECOND_STORE_RC if behind else 0
 
 
 def park_preflight(names: list[str], rows: list[dict]) -> list[str]:

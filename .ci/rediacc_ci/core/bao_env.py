@@ -15,6 +15,8 @@ TOKENS COME FROM FILES. `${XDG_CONFIG_HOME:-~/.config}/rediacc/bao-{release,admi
 
 CLASSES LISTS THE SEALED NAMES. `classes` prints each name of a decided class (`archive` kept for future use, `bin` retired, `admin`, `local`; default `all`) with its OpenBao path and, for archive and bin, the one-line reason from `classes.reasons` of the map. It reads the committed map only: no token, no network, no value.
 
+STORE-FROM-ENV IS FOR THE NAMES OPENBAO HOLDS ALONE (`classes.openbao_only`). Any other name is held by Bitwarden too and goes through `bws_env store-from-env`, which writes both; the one exception is the rotation tool, which has just written Bitwarden and says so (SECOND_STORE_ENV).
+
 MISSING ASKS THE STORE. `missing` reads every name of the map and prints the ones OpenBao holds no value for, exit 1 when there are any. It is run by hand: the `bao_map` gate compares committed files alone, and on 2026-12-24 the store held 23 of the 308 mapped names.
 
 NO VALUE IS PRINTED. `exec` puts values only in the child's environment; `get` prints `NAME PATH present|absent` and writes a value only to a 0600 file named by `--to-file`; `store-from-env` prints `NAME PATH match|MISMATCH` after reading the write back.
@@ -51,6 +53,9 @@ MODE_MASK = 0o077
 # An OpenBao service, batch or recovery token, or the legacy `s.` form.
 TOKEN_RE = re.compile(r"(?:hv[sbr]|[sbr])\.[A-Za-z0-9_-]{20,}")
 FORBIDDEN_FLAGS = ("--token", "--value", "--secret")
+# How the rotation tool says that Bitwarden has just taken the value it hands over (private/account/scripts/rotation/consumers/openbao.ts sets it for its child alone). Nobody types it: without it `store-from-env` takes only names OpenBao holds alone.
+SECOND_STORE_ENV = "REDIACC_BAO_SECOND_STORE_OF"
+SECOND_STORE_OF = "bitwarden-rotation"
 
 
 class RefusalError(Exception):
@@ -456,6 +461,18 @@ def second_store(values: Mapping[str, str]) -> list[str]:
 # ------------------------------------------------------------------ store-from-env
 
 
+def _refuse_shared(names: list[str], doc: dict) -> None:
+    """Raise for a name Bitwarden holds too, unless the rotation tool has just written it there: a value in OpenBao alone is undone by the next `bao_sync repair`, which copies Bitwarden's older one over it."""
+    if os.environ.get(SECOND_STORE_ENV) == SECOND_STORE_OF:
+        return
+    shared = sorted(set(names) - openbao_only(doc))
+    if shared:
+        raise RefusalError(
+            "store-from-env: %s is not a name OpenBao holds alone, and a value here alone would be undone by the next repair. Store it in both with: PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env store-from-env [--create] '%s > LOCAL'. A name OpenBao alone shall hold goes into classes.openbao_only of %s first"
+            % (", ".join(shared), shared[0], MAP_REL)
+        )
+
+
 def _store_verb(argv: list[str], stdin_value: str | None) -> int:
     argv, kind = _take_kind(argv)
     doc = load_map()
@@ -477,6 +494,7 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
             )
             return 2
         name = argv[0]
+        _refuse_shared([name], doc)
         path = path_override or doc["secrets"].get(name)
         if not path:
             raise RefusalError("%s is not in %s; pass --path to store a new name" % (name, MAP_REL))
@@ -500,6 +518,7 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
         if not specs:
             print(TAG + "store-from-env takes at least one `STORE > LOCAL` SPEC", file=sys.stderr)
             return 2
+        _refuse_shared([s for s, _l in specs], doc)
         unset = [local for _s, local in specs if not os.environ.get(local)]
         if unset:
             raise RefusalError("store-from-env: not set in the environment: %s" % " ".join(unset))

@@ -6,16 +6,29 @@ Usage: scripts/dev/bws-put-clipboard.py NAME [NAME ...]
 
 The first form stores what the clipboard holds now in every NAME. The second clears the clipboard, then for each group prints its LABEL and waits (up to 10 minutes) for a new clipboard value, so a run of secrets needs only one copy click each.
 
-A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. A shred or clipboard clear that fails is named on stderr and makes the run exit 1; a --watch run whose first clear fails stops before reading. The value is never printed, only its length in bytes. An entry that does not exist yet is created. Only a trailing line end is dropped from the copy; a value with any other surrounding whitespace, a line break inside, or over 512 bytes is refused, and the clipboard is cleared on a refusal too.
+A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. A shred or clipboard clear that fails is named on stderr and makes the run exit 1; a --watch run whose first clear fails stops before reading. The value is never printed, only its length in bytes. An entry that does not exist yet is created. A value that is stored but not in OpenBao, or not read back, is said to be stored, with what is left to do, and the run exits non-zero. Only a trailing line end is dropped from the copy; a value with any other surrounding whitespace, a line break inside, or over 512 bytes is refused, and the clipboard is cleared on a refusal too.
 """
 
+import importlib
+import importlib.util
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_SPEC = importlib.util.spec_from_file_location(
+    "_rediacc_paths", pathlib.Path(ROOT) / ".ci" / "rediacc_ci" / "paths.py"
+)
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError("cannot load the bootstrap module")
+_PATHS = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PATHS)
+_PATHS.on_sys_path(pathlib.Path(ROOT) / ".ci")
+stored_note = importlib.import_module("rediacc_ci.core.bws_env").stored_note
+
 WAIT_SECONDS = 600
 
 
@@ -104,11 +117,11 @@ def store(value: bytes, names: list[str]) -> int:
                 res = subprocess.run(
                     base, cwd=ROOT, env=env, capture_output=True, text=True, check=False
                 )
-            status = (
-                "ok"
-                if res.returncode == 0
-                else f"FAILED rc={res.returncode}: {res.stderr.strip()[-200:]}"
-            )
+            note = stored_note(res.returncode)
+            if note is None:
+                status = f"FAILED rc={res.returncode}: {res.stderr.strip()[-600:]}"
+            else:
+                status = f"stored. {note}\n{res.stderr.strip()[-600:]}" if note else "ok"
             print(f"  {name}: {status}", flush=True)
             rc = rc or res.returncode
     finally:

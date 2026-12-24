@@ -57,8 +57,8 @@ from typing import Protocol
 from urllib.parse import urlsplit
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import bws_env, terms_notice, wrangler
 from rediacc_ci.core import regions as region_reader
-from rediacc_ci.core import terms_notice, wrangler
 from rediacc_ci.ops import (
     bench_access,
     bench_ai_provider,
@@ -622,8 +622,8 @@ def reenrol(
     now: Callable[[], float] = time.time,
     sleep: Callable[[float], None] = time.sleep,
     region: str = DEFAULT_REGION,
-) -> tuple[str, str]:
-    """Turn TOTP on for the bench account and store the new seed. Returns (seed, the code `enable` spent). The session in `api` is the one the probe login opened."""
+) -> tuple[str, str, str]:
+    """Turn TOTP on for the bench account and store the new seed. Returns (seed, the code `enable` spent, what is left to do about the stores, or ""). The session in `api` is the one the probe login opened."""
     elevate(api, email, env, capture, now, region)
     status, answer = api.post("2fa/setup")
     secret = answer.get("secret")
@@ -648,13 +648,17 @@ def reenrol(
         ],
         write_env,
     )
-    if rc != 0:
+    note = bws_env.stored_note(rc)
+    if note is None:
         raise LoginError(
             "writing %s to Bitwarden failed (exit %d); TOTP stays off on the account"
             % (_bws_entry(entry), rc)
         )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
+    if note:
+        # Bitwarden is what the next login reads, so the enrolment goes on.
+        log.error("%s: %s" % (entry, note))
     code = fresh_code(secret, now, sleep)
     status, _ = api.post("2fa/enable", {"code": code})
     if status != 200:
@@ -662,7 +666,7 @@ def reenrol(
             "POST /auth/2fa/enable answered HTTP %d; the new seed is already stored, so a rerun "
             "enrols again" % status
         )
-    return secret, code
+    return secret, code, note
 
 
 def _subprocess_runner(argv: Sequence[str], env: Mapping[str, str]) -> int:
@@ -1025,7 +1029,7 @@ def _login_locked(
     status, answer = account.post("login", {"email": values[EMAIL_ENV], "password": values[PW_ENV]})
     if status != 200:
         raise LoginError(_refusal("POST /auth/login", status, "the bench password was refused"))
-    seed = values[TOTP_SEED_ENV]
+    seed, note = values[TOTP_SEED_ENV], ""
     challenge = answer.get("challengeToken")
     if answer.get("requiresTwoFactor") and not isinstance(challenge, str):
         # TOTP is on but the answer carries no challenge: re-enrolling would replace the account's secret.
@@ -1066,7 +1070,9 @@ def _login_locked(
             )
     else:
         log.step("TOTP is off on the bench account: enrolling a new seed")
-        seed, spent = reenrol(account, values[EMAIL_ENV], clean, capture, now, sleep, target.region)
+        seed, spent, note = reenrol(
+            account, values[EMAIL_ENV], clean, capture, now, sleep, target.region
+        )
 
     accept_terms(account)
 
@@ -1112,6 +1118,8 @@ def _login_locked(
             )
 
     _enable_store(target, env, run, capture, config_exists, linked_url, clean, enroll)
+    if note:
+        raise LoginError("logged in, but %s: %s" % (seed_entry(target.region), note), rc=1)
 
 
 def _enable_store(

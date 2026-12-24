@@ -557,21 +557,66 @@ def test_env_get_reports_presence_and_writes_a_0600_file(tmp_path, bao):
     assert "NOT_MAPPED" in proc.stderr
 
 
+# What the rotation tool sets for its child (private/account/scripts/rotation/consumers/openbao.ts).
+ROTATION = {"REDIACC_BAO_SECOND_STORE_OF": "bitwarden-rotation"}
+
+
+def _alone(tmp_path, *names):
+    path = _env_root(tmp_path)[0] / ".ci" / "config" / "bao-secret-map.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc.setdefault("classes", {})["openbao_only"] = list(names)
+    path.write_text(json.dumps(doc), encoding="utf-8")
+
+
+def test_env_store_from_env_takes_only_names_openbao_holds_alone(tmp_path, bao):
+    """A value of a shared name in OpenBao alone is undone by the next repair, which copies Bitwarden's older one."""
+    _alone(tmp_path, "B_NAME")
+    asks = (
+        (("A_NAME > LOCAL_A",), {}),
+        (("B_NAME > LOCAL_A", "A_NAME > LOCAL_A"), {}),
+        (("--stdin", "A_NAME"), {}),
+        (("--stdin", "NEW_NAME", "--path", "ci/main/NEW_NAME"), {}),
+        (("A_NAME > LOCAL_A",), {"REDIACC_BAO_SECOND_STORE_OF": "1"}),
+    )
+    for argv, extra in asks:
+        proc = _bao_env(tmp_path, bao, "store-from-env", *argv, stdin=VALUE, LOCAL_A=VALUE, **extra)
+        assert proc.returncode == 1, argv
+        assert "is not a name OpenBao holds alone" in proc.stderr
+        assert "rediacc_ci.core.bws_env store-from-env" in proc.stderr
+        assert VALUE not in proc.stdout + proc.stderr
+    assert bao.log == []
+    # Nobody learns from the refusal how to get past it.
+    assert "SECOND_STORE" not in proc.stderr
+    proc = _bao_env(tmp_path, bao, "store-from-env", "B_NAME > LOCAL_A", LOCAL_A=VALUE)
+    assert proc.returncode == 0, proc.stderr
+    assert bao.store["ci/main/B_NAME"] == VALUE
+
+
+def test_the_rotation_tool_says_who_it_is_in_these_words():
+    text = (ROOT / "private/account/scripts/rotation/consumers/openbao.ts").read_text(
+        encoding="utf-8"
+    )
+    for name in (bao_env.SECOND_STORE_ENV, bao_env.SECOND_STORE_OF):
+        assert "= '%s';" % name in text
+
+
 def test_env_store_from_env_writes_and_reads_back(tmp_path, bao):
-    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > LOCAL_A", LOCAL_A=VALUE)
+    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > LOCAL_A", LOCAL_A=VALUE, **ROTATION)
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.strip() == "A_NAME ci/main/A_NAME match"
     assert bao.store["ci/main/A_NAME"] == VALUE
     post = next(e for e in bao.log if e["method"] == "POST")
     assert post["body"] == {"data": {"value": VALUE}}
     assert VALUE not in proc.stdout + proc.stderr
-    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > UNSET_LOCAL")
+    proc = _bao_env(tmp_path, bao, "store-from-env", "A_NAME > UNSET_LOCAL", **ROTATION)
     assert proc.returncode == 1
     assert "UNSET_LOCAL" in proc.stderr
 
 
 def test_env_store_from_env_stdin_writes_to_a_path(tmp_path, bao):
-    proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin=VALUE + "\n")
+    proc = _bao_env(
+        tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin=VALUE + "\n", **ROTATION
+    )
     assert proc.returncode == 0, proc.stderr
     assert bao.store["ci/main/B_NAME"] == VALUE
     proc = _bao_env(
@@ -583,10 +628,11 @@ def test_env_store_from_env_stdin_writes_to_a_path(tmp_path, bao):
         "--path",
         "ci/main/NEW_NAME",
         stdin=VALUE,
+        **ROTATION,
     )
     assert proc.returncode == 0, proc.stderr
     assert bao.store["ci/main/NEW_NAME"] == VALUE
-    proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin="")
+    proc = _bao_env(tmp_path, bao, "store-from-env", "--stdin", "B_NAME", stdin="", **ROTATION)
     assert proc.returncode == 1
     assert "empty" in proc.stderr
 

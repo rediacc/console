@@ -569,7 +569,7 @@ def cookie_header(account: login_bench.Poster) -> str:
 
 
 def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture) -> bool:
-    """Store the code; True when Bitwarden took it and OpenBao did not (the child named the repair)."""
+    """Store the code; True when it is stored and something is left to do about the stores, which is said here."""
     entry = login_bench.store_name(CODE_ENV, region)
     child = login_bench._with_ci_path(_clean_env(env))
     child[CODE_NEW_ENV] = code
@@ -586,14 +586,15 @@ def write_code(region: str, code: str, env: Mapping[str, str], capture: Capture)
     )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
-    if rc == bws_env.SECOND_STORE_RC:
-        return True
-    if rc != 0:
+    note = bws_env.stored_note(rc)
+    if note is None:
         raise LoginError(
             "writing %s to Bitwarden failed (exit %d); the new store's code is lost, so the next "
             "provision creates the next agent org" % (login_bench._bws_entry(entry), rc)
         )
-    return False
+    if note:
+        log.error("%s: %s" % (entry, note))
+    return bool(note)
 
 
 # ── verbs ────────────────────────────────────────────────────────────────
@@ -809,7 +810,7 @@ def provision(
     ai = seed_ai(target, env, account=account, code=code, directory=directory)
     log.info("AI provider of the new store: %s" % ai)
     if behind:
-        log.error("OpenBao does not hold the new code; run the repair named above")
+        log.error("the new code is stored, but not checked in both stores; do what is said above")
         return 1
     return 0
 
