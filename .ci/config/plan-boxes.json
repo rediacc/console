@@ -3758,15 +3758,12 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 1,
+      "open": 14,
+      "done": 9,
       "open_sigs": [
-        "083646af",
-        "0ddb02f6",
         "0f4e6cb7",
         "12b51578",
         "1a4dc280",
-        "1de3d2a3",
         "2962b123",
         "380b3991",
         "3bac97f7",
@@ -3774,18 +3771,21 @@
         "744f14be",
         "75c9d281",
         "91998caa",
-        "9b6d123c",
-        "a23363a3",
-        "add0fcc0",
-        "aebbd7e9",
-        "c1f76857",
         "df7ae270",
         "e2051dff",
         "ef2a3a94",
         "fac66836"
       ],
       "done_sigs": [
-        "431e80c1"
+        "083646af",
+        "0ddb02f6",
+        "1de3d2a3",
+        "431e80c1",
+        "9b6d123c",
+        "a23363a3",
+        "add0fcc0",
+        "aebbd7e9",
+        "c1f76857"
       ]
     },
     "agent/plans/PLAN-licensing-monthly-machines.md": {
