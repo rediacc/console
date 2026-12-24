@@ -1,8 +1,8 @@
 """Rediacc AI credits of an Enterprise company: grant, refund and list (agent/plans/PLAN-console-ai-credits.md, ruling RD3 of 2026-12-10).
 
     ./run.sh enterprise credits <company> --credits <n> --invoice <number> --line <n> --by <who> --bao-path enterprise/<company>
-    ./run.sh enterprise credits <company> --credits <n> --reason <text> --by <who> --bao-path enterprise/<company>
-    ./run.sh enterprise credits <company> --repeat <key> --bao-path enterprise/<company>
+    ./run.sh enterprise credits <company> --credits <n> --reason <text> [--again] --by <who> --bao-path enterprise/<company>
+    ./run.sh enterprise credits <company> --repeat <key> --by <who> --bao-path enterprise/<company>
     ./run.sh enterprise credits <company> --refund <key> --reason <text> --by <who> --bao-path enterprise/<company>
     ./run.sh enterprise credits <company> --list
 
@@ -10,11 +10,13 @@ THE WAY IN is the company server's own API key, which we hold for every company 
 
 ONCE PER INVOICE LINE. A grant has a key: `invoice:<number>:<line>`, or `hand:<8 hex>` for one with a reason and no invoice. The company's server grants a key once and answers a repeat with the first grant. This tool also refuses a line that any other company has, since one server cannot know of another. Whether the invoice is paid is not checked here.
 
-THE RECORD is the `audit` table of the company's control database, with who, how much, what for and the lot: `credits-claimed` before anything else, `credits-asked` right before the call, then `credits-granted` or `credits-refused`. A run that dies in between leaves the line with its company, and the same command or `--repeat <key>` finishes it, as it was asked: another amount or term is refused here. Once asked, the server may have granted, whatever a later call answers, so a refusal of a repeat (a wrong key, a rate limit) settles nothing.
+ONCE PER REASON, unless a second one is meant. Each run of a grant by hand has a new key, so the server cannot tell the same command given twice from two grants. A grant of the same amount and reason to the same company is therefore refused: while the first is not finished always, with the `--repeat` that finishes it, and afterwards until `--again` says that another one is meant.
 
-TWO RUNS AT ONCE for one line and two companies: each writes its claim and then reads all of them. A run that sees another claim gives its own up (`credits-yielded`), but for the company whose id sorts first: it looks again for a few seconds and goes on when the other has given up. A run that asked its server saw no other claim, so a later one sees it and yields. At most one company gets the line, and one of the two does.
+THE RECORD is the `audit` table of the company's control database, with who, how much, what for and the lot. Every run writes rows of its own, under an id of its own (`run`): `credits-claimed` before anything else, `credits-asked` right before the call, and then how it ended, `credits-granted`, `credits-refused` or `credits-yielded` (given up before the server was asked). The last row of a run is its state, and a run ends no other's but as described under WHAT CANNOT BE FINISHED. A run that dies leaves the line with its company, and the same command or `--repeat <key>` finishes it, as it was asked: another amount or term is refused here. Whatever fails between the claim and the call gives the claim up.
 
-A COMPANY THAT IS NOT ACTIVE gets nothing new. `--repeat` then asks its database, not its server: a line that was never granted there is free again, and one that was stays with the company until it is active and the repeat finishes it. The customer reads the invoice line, or the reason, on the credit page of the portal, so a reason is written for them; who granted stays with us.
+TWO RUNS AT ONCE for one line and two companies: each writes its claim and then reads all of them. A run that sees another claim gives its own up, but for the company whose id sorts first: it looks again for a few seconds and goes on when the other has given up. After its `credits-asked` row a run reads them all once more, and calls only when no other company has the line. Each run writes before it reads, so of two runs at least one sees the other, and no two ever call for one line.
+
+WHAT CANNOT BE FINISHED: a company that is suspended or removed gets nothing new, and a server can refuse for good (`PLAN_NOT_ENTITLED`). Then the company's database is asked for the lot. With it the line stays where it is. Without it the line is free again, but only SETTLED_AFTER_S after the last run asked: a call that is still on its way could land after the look. A run calls within START_S of its row, so none is older than that. A removed company is named by its id; when its data was deleted the credits are gone with it. The customer reads the invoice line, or the reason, on the credit page of the portal, so a reason is written for them; who granted stays with us.
 
 OUR PROVIDER BALANCE is checked after the claim and before the server is asked, over every customer of the environment: what the shared servers and all companies still hold, and what other runs claimed or asked for and did not finish, valued at what it costs us, plus this grant, may not pass 90 percent of the funding recorded on the shared servers (`ai_funding`; one top-up recorded on several of them counts once, by its reference). A database that cannot be read refuses the grant. A company's own server is told nothing of it.
 
@@ -25,6 +27,7 @@ A REFUND returns the unused part of one grant, once.
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import math
@@ -75,13 +78,20 @@ CLAIMED, YIELDED = "credits-claimed", "credits-yielded"
 ASKED, GRANTED, REFUSED = "credits-asked", "credits-granted", "credits-refused"
 # How often, and with what pause, the first of two companies looks whether the other gave its claim up.
 LOOKS, PAUSE_S = 5, 2.0
+# How long after its `credits-asked` row a run may still begin its call, and after which time no call can arrive any more: that, the 60 seconds account_post waits, and a wide margin for clocks that differ.
+START_S, SETTLED_AFTER_S = 60, 900
 # Answers of the server that do not say "nothing was granted": it holds another amount under the key, or it gave up waiting.
 KEY_USED, REQUEST_TIMEOUT = "KEY_USED", 408
 COUNTRY_SET = "billing-country"
+STEPS = (CLAIMED, YIELDED, ASKED, REFUSED, GRANTED)
+HAND = "hand:"
 REFUND_ASKED, REFUNDED = "credits-refund-asked", "credits-refunded"
 ROWS_SQL = (
     "SELECT id, at, company_id, actor, action, detail FROM audit"
     " WHERE action LIKE 'credits-%' ORDER BY id"
+)
+REMOVED_SQL = (
+    "SELECT detail FROM audit WHERE company_id = ? AND action = 'remove' ORDER BY id DESC LIMIT 1"
 )
 OUTSTANDING_SQL = "SELECT COALESCE(SUM(credits), 0) AS credits FROM ai_credit_ledger"
 LOTS_SQL = "SELECT id, org_id FROM ai_credit_lots"
@@ -117,7 +127,7 @@ def hand_grant(
     amount: int, reason: str, months: int = MONTHS, new_id: Callable[[], str] | None = None
 ) -> Grant:
     fresh = (new_id or (lambda: uuid.uuid4().hex[:8]))()
-    return _checked(Grant("hand:" + fresh, amount, " ".join(reason.split()), months))
+    return _checked(Grant(HAND + fresh, amount, " ".join(reason.split()), months))
 
 
 def _checked(grant: Grant) -> Grant:
@@ -208,47 +218,58 @@ def _of_key(rows: Sequence[dict], key: str, company_id: str) -> list[dict]:
 
 
 class Hold(NamedTuple):
-    """What one company has of a line: `state` is CLAIMED (its server was never asked), ASKED (it may have granted) or GRANTED."""
+    """What one company has of a line: `state` is CLAIMED (its server was never asked), ASKED (it may have granted) or GRANTED; `runs` are the last rows of the runs that did not end, oldest first."""
 
     company_id: str
     state: str
     grant: Grant
     row: dict[str, Any]
+    runs: tuple[dict[str, Any], ...] = ()
+
+
+def _grant_of(row: dict[str, Any]) -> Grant:
+    detail = row["detail"]
+    return Grant(detail["key"], detail["credits"], detail["reference"], detail["months"])
 
 
 def holds_of(rows: Sequence[dict], key: str) -> list[Hold]:
-    """Who has the line, or may have it. Claims and asks are counted, so that a run which gives up takes back its own alone; a grant is final."""
-    seen: dict[tuple[str, Grant], dict[str, Any]] = {}
+    """Who has the line, or may have it. A grant is final, whatever other runs did."""
+    ends: dict[tuple[str, Grant], dict[str, dict[str, Any]]] = {}
+    granted: dict[tuple[str, Grant], dict[str, Any]] = {}
     for row in rows:
-        detail = row["detail"]
-        if detail.get("key") != key or row["action"] not in (
-            CLAIMED,
-            YIELDED,
-            ASKED,
-            REFUSED,
-            GRANTED,
-        ):
+        if row["detail"].get("key") != key or row["action"] not in STEPS:
             continue
-        grant = Grant(key, detail["credits"], detail["reference"], detail["months"])
-        now = seen.setdefault(
-            (row["company_id"], grant), {CLAIMED: 0, ASKED: 0, GRANTED: 0, "row": row}
-        )
-        # Never below none: a run that took over a dead run's claim can give up what was counted off already, and the next claim must show.
-        if row["action"] == YIELDED:
-            now[CLAIMED] = max(0, now[CLAIMED] - 1)
-        elif row["action"] == REFUSED:
-            now[ASKED] = max(0, now[ASKED] - 1)
-        else:
-            now[row["action"]] += 1
-            # An ask follows the claim of the same run.
-            now[CLAIMED] -= row["action"] == ASKED and now[CLAIMED] > 0
-            now["row"] = row
-    return [
-        Hold(company_id, state, grant, now["row"])
-        for (company_id, grant), now in seen.items()
-        for state in [next((s for s in (GRANTED, ASKED, CLAIMED) if now[s] > 0), None)]
-        if state
-    ]
+        who = (row["company_id"], _grant_of(row))
+        # The last row of a run is its state.
+        ends.setdefault(who, {})[row["detail"].get("run", "")] = row
+        if row["action"] == GRANTED:
+            granted.setdefault(who, row)
+    out = []
+    for who, runs in ends.items():
+        begun = tuple(r for r in runs.values() if r["action"] in (CLAIMED, ASKED))
+        if who in granted:
+            out.append(Hold(who[0], GRANTED, who[1], granted[who]))
+        elif begun:
+            # What a server was asked comes before a claim it never saw.
+            first = next((r for r in begun if r["action"] == ASKED), begun[0])
+            out.append(Hold(who[0], first["action"], who[1], first, begun))
+    return out
+
+
+def _by_hand_alike(rows: Sequence[dict], company: lifecycle.Target, asked: Grant) -> list[Hold]:
+    """The grants by hand of the same amount and reason to the same company, under other keys."""
+    if not asked.key.startswith(HAND):
+        return []
+    keys = {
+        r["detail"]["key"]
+        for r in rows
+        if r["company_id"] == company.id
+        and r["action"] in STEPS
+        and r["detail"]["key"].startswith(HAND)
+        and r["detail"]["key"] != asked.key
+        and (r["detail"]["credits"], r["detail"]["reference"]) == (asked.credits, asked.reference)
+    }
+    return [h for key in sorted(keys) for h in holds_of(rows, key)]
 
 
 def _last(rows: Sequence[dict], *actions: str) -> dict | None:
@@ -290,9 +311,12 @@ def _said(status: int, answer: dict) -> str:
 
 
 def repeat_command(key: str, bench: bool) -> str:
-    return "./run.sh enterprise credits <company> --repeat %s --bao-path enterprise/<company>%s" % (
-        key,
-        " --bench" if bench else "",
+    return (
+        "./run.sh enterprise credits <company> --repeat %s --by <who> --bao-path enterprise/<company>%s"
+        % (
+            key,
+            " --bench" if bench else "",
+        )
     )
 
 
@@ -305,6 +329,7 @@ def grant(
     asked: Grant,
     by: str,
     *,
+    again: bool = False,
     post: Any = onboarding.account_post,
 ) -> str:
     """Grant once and record it; the line to print."""
@@ -312,7 +337,10 @@ def grant(
         raise CreditsError("company %s is %s, not active" % (company.id, company.state))
     if not by.strip():
         raise CreditsError("--by names who grants")
-    holds = holds_of(rows_of(ctx), asked.key)
+    rows = rows_of(ctx)
+    alike = _by_hand_alike(rows, company, asked)
+    _refuse_alike(ctx, alike, again=again)
+    holds = holds_of(rows, asked.key)
     for other in holds:
         # A line that is only claimed or asked counts as well: that company may have the credits.
         if other.company_id != company.id:
@@ -340,7 +368,51 @@ def grant(
             "nothing was granted: %s was asked for already, with %d credits for %d months, and is not finished; finish that with `%s`"
             % (asked.key, had.credits, had.months, repeat_command(asked.key, ctx.bench))
         )
-    return _go(ctx, company, asked, by, holds, post)
+    return _go(ctx, company, asked, by, holds, post, seen=frozenset(h.grant.key for h in alike))
+
+
+def _refuse_alike(ctx: lifecycle.Context, alike: Sequence[Hold], *, again: bool) -> None:
+    """The same grant by hand a second time is refused: always while the first is not finished, and after it unless `again` says that another one is meant."""
+    begun = next((h for h in alike if h.state != GRANTED), None)
+    if begun:
+        raise CreditsError(
+            "nothing was granted: the same amount for the same reason was begun on %s by %s and is not finished; finish it with `%s`. If another one is meant, grant it after that"
+            % (begun.row["at"], begun.row["actor"], repeat_command(begun.grant.key, ctx.bench))
+        )
+    if alike and not again:
+        last = max(alike, key=lambda h: h.row["at"])
+        raise CreditsError(
+            "nothing was granted: the same amount for the same reason was granted on %s by %s (%s). If another one is meant, add --again"
+            % (last.row["at"], last.row["actor"], last.grant.key)
+        )
+
+
+class Run(NamedTuple):
+    """One run of a grant: it writes its rows under its own id, and `resumed` says that an earlier one asked the server already."""
+
+    ctx: lifecycle.Context
+    company: lifecycle.Target
+    asked: Grant
+    by: str
+    id: str
+    begun_by: str
+    resumed: bool
+    # The grants alike that were done before this run began, and that `--again` allows.
+    seen: frozenset[str]
+
+    def write(self, action: str, **more: Any) -> None:
+        began = {} if self.begun_by == self.by else {"begun_by": self.begun_by}
+        detail = {**self.asked._asdict(), "run": self.id, **began, **more}
+        _record(self.ctx, self.company, action, self.by, detail)
+
+    def rivals(self) -> list[Hold]:
+        """Whoever else has the line now, or has begun the same grant by hand."""
+        rows = rows_of(self.ctx)
+        mine = (self.company.id, self.asked)
+        others = [h for h in holds_of(rows, self.asked.key) if (h.company_id, h.grant) != mine]
+        # An earlier run of this very grant is finished whatever else was begun.
+        alike = [] if self.resumed else _by_hand_alike(rows, self.company, self.asked)
+        return others + [h for h in alike if h.state != GRANTED or h.grant.key not in self.seen]
 
 
 def _go(
@@ -350,26 +422,70 @@ def _go(
     by: str,
     holds: Sequence[Hold],
     post: Any,
+    *,
+    seen: frozenset[str] = frozenset(),
 ) -> str:
-    """The way from the claim to the answer, or the rest of it when an earlier run began it."""
+    """The way from the claim to the answer, or the rest of it when an earlier run asked already."""
     server_key = _server_key(ctx, company)
     begun = next((h for h in holds if h.grant == asked), None)
-    if begun and begun.state == ASKED:
-        # Asked exactly as before, whoever finishes it. The balance was checked then, and the credits may count in it now.
-        return _finish(ctx, company, server_key, asked, begun.row["actor"], post, resumed=True)
-    # A claim that an earlier run left behind is taken over, so that a refusal frees the line.
-    if not begun:
-        _record(ctx, company, CLAIMED, by, asked._asdict())
-    _hold_alone(ctx, company, asked, by)
+    run = Run(
+        ctx,
+        company,
+        asked,
+        by,
+        uuid.uuid4().hex[:8],
+        begun.row["actor"] if begun else by,
+        resumed=begun is not None and begun.state == ASKED,
+        seen=seen,
+    )
     try:
-        # The rows first: a grant that is finished meanwhile is then counted twice, and never not at all.
-        unfinished = _unfinished(rows_of(ctx), company, asked)
-        check_balance(ctx, asked.credits, unfinished)
-    except CreditsError:
-        _record(ctx, company, YIELDED, by, asked._asdict())
+        if not run.resumed:
+            run.write(CLAIMED)
+            _hold_alone(run)
+            # The rows first: a grant that is finished meanwhile is then counted twice, and never not at all. A resumed one was checked when it was asked, and its credits may count already.
+            unfinished = _unfinished(rows_of(ctx), company, asked)
+            check_balance(ctx, asked.credits, unfinished)
+        at = ctx.now()
+        run.write(ASKED)
+        rivals = run.rivals()
+        if rivals:
+            raise _given_way(rivals[0])
+        if _seconds(at, ctx.now()) > START_S:
+            raise CreditsError(
+                "the server was not asked: more than %d seconds passed since the record said so; run it again"
+                % START_S
+            )
+    except (Exception, KeyboardInterrupt) as exc:
+        _give_up(run, exc)
         raise
-    _record(ctx, company, ASKED, by, asked._asdict())
-    return _finish(ctx, company, server_key, asked, by, post, resumed=False)
+    return _finish(run, server_key, post)
+
+
+def _give_up(run: Run, exc: BaseException) -> None:
+    """End a run that never called. A claim that cannot be taken back is said, since it holds the line and counts against other grants."""
+    try:
+        run.write(YIELDED, why=type(exc).__name__)
+    except company_report.TRANSPORT_ERRORS as failed:
+        raise CreditsError(
+            "the server was not asked (%s), but the claim on %s could not be taken back (%s), so it may still hold the line; finish or free it with `%s`"
+            % (
+                exc if isinstance(exc, CreditsError) else type(exc).__name__,
+                run.asked.key,
+                type(failed).__name__,
+                repeat_command(run.asked.key, run.ctx.bench),
+            )
+        ) from None
+    if isinstance(exc, company_report.TRANSPORT_ERRORS) and not isinstance(exc, RuntimeError):
+        raise CreditsError(
+            "the server was not asked: the registry did not answer (%s); run it again"
+            % type(exc).__name__
+        ) from None
+
+
+def _seconds(since: str, until: str) -> float:
+    return (
+        datetime.datetime.fromisoformat(until) - datetime.datetime.fromisoformat(since)
+    ).total_seconds()
 
 
 def _unfinished(rows: Sequence[dict], company: lifecycle.Target, asked: Grant) -> int:
@@ -383,39 +499,30 @@ def _unfinished(rows: Sequence[dict], company: lifecycle.Target, asked: Grant) -
     )
 
 
-def _hold_alone(ctx: lifecycle.Context, company: lifecycle.Target, asked: Grant, by: str) -> None:
-    """Return when no other run has the line; else give the claim up and raise (TWO RUNS AT ONCE, above). A second run of this company for the same grant is no other: the server takes a key once."""
-    for look in range(LOOKS):
-        if look:
-            time.sleep(PAUSE_S)
-        others = [
-            h
-            for h in holds_of(rows_of(ctx), asked.key)
-            if (h.company_id, h.grant) != (company.id, asked)
-        ]
-        if not others:
-            return
-        mine = (company.id, asked)
-        if any(h.state != CLAIMED or (h.company_id, h.grant) < mine for h in others):
-            break
-    _record(ctx, company, YIELDED, by, asked._asdict())
-    raise CreditsError(
+def _given_way(other: Hold) -> CreditsError:
+    return CreditsError(
         "nothing was granted: %s is being granted to company %s at this moment (%s)"
-        % (asked.key, others[0].company_id, others[0].state)
+        % (other.grant.key, other.company_id, other.state)
     )
 
 
-def _finish(
-    ctx: lifecycle.Context,
-    company: lifecycle.Target,
-    server_key: str,
-    asked: Grant,
-    by: str,
-    post: Any,
-    *,
-    resumed: bool,
-) -> str:
-    """Ask the server and record what it says. `resumed`: an earlier call may have been granted, so only a grant settles it."""
+def _hold_alone(run: Run) -> None:
+    """Return when no other run has the line; else raise (TWO RUNS AT ONCE, above). A second run of this company for the same grant is no other: the server takes a key once."""
+    mine = (run.company.id, run.asked)
+    for look in range(LOOKS):
+        if look:
+            time.sleep(PAUSE_S)
+        others = run.rivals()
+        if not others:
+            return
+        if any(h.state != CLAIMED or (h.company_id, h.grant) < mine for h in others):
+            break
+    raise _given_way(others[0])
+
+
+def _finish(run: Run, server_key: str, post: Any) -> str:
+    """Ask the server and record what it says."""
+    asked, company = run.asked, run.company
     body = {
         "credits": asked.credits,
         "key": asked.key,
@@ -423,10 +530,8 @@ def _finish(
         "expiresInMonths": asked.months,
     }
     status, answer = _call(company, server_key, CREDITS_PATH, body, post)
-    detail = asked._asdict()
     if status in (200, 201) and answer.get("lotId"):
-        detail |= {"lot": answer["lotId"], "expires": answer.get("expiresAt")}
-        _record(ctx, company, GRANTED, by, detail)
+        run.write(GRANTED, lot=answer["lotId"], expires=answer.get("expiresAt"))
         line = "company %s: %d credits granted for %s, until %s; key %s" % (
             company.id,
             asked.credits,
@@ -439,13 +544,16 @@ def _finish(
             line += SWITCHED_OFF
         return line + COUNTRY_NOTES.get(str(answer.get("country")), "")
     said = _said(status, answer)
-    settled = 400 <= status < 500 and status != REQUEST_TIMEOUT and answer.get("reason") != KEY_USED
-    if settled and not resumed:
-        _record(ctx, company, REFUSED, by, {**detail, "why": said})
-        raise CreditsError("company %s: its server refused the grant: %s" % (company.id, said))
+    if 400 <= status < 500 and status != REQUEST_TIMEOUT and answer.get("reason") != KEY_USED:
+        # This call granted nothing. What an earlier one did is in the company's database.
+        run.write(REFUSED, why=said)
+        raise CreditsError(
+            "company %s: its server refused the grant: %s. %s"
+            % (company.id, said, _settle(run.ctx, company, asked, run.by))
+        )
     raise CreditsError(
         "company %s: its server did not confirm the grant (%s), so it may or may not have it; finish it with `%s`"
-        % (company.id, said, repeat_command(asked.key, ctx.bench))
+        % (company.id, said, repeat_command(asked.key, run.ctx.bench))
     )
 
 
@@ -453,47 +561,98 @@ def repeat(
     ctx: lifecycle.Context,
     company: lifecycle.Target,
     key: str,
+    by: str,
     *,
     post: Any = onboarding.account_post,
 ) -> str:
-    """Finish a grant that was begun and never answered, exactly as it was asked."""
+    """Finish a grant that was begun and never answered, exactly as it was asked, or free its line when it cannot be."""
+    if not by.strip():
+        raise CreditsError("--by names who finishes it")
     rows = rows_of(ctx)
-    last = _last(_of_key(rows, key, company.id), CLAIMED, YIELDED, ASKED, GRANTED, REFUSED)
+    last = _last(_of_key(rows, key, company.id), *STEPS)
     if last is None:
         raise CreditsError("company %s: nothing was asked under %s" % (company.id, key))
     holds = [h for h in holds_of(rows, key) if h.company_id == company.id]
-    open_ones = [h for h in holds if h.state != GRANTED]
-    if len(open_ones) != len(holds) or not holds:
+    if not holds or any(h.state == GRANTED for h in holds):
         state = GRANTED if holds else last["action"]
         raise CreditsError("company %s: %s is settled (%s)" % (company.id, key, state))
-    # What the server was asked comes before a claim it never saw.
-    first = next((h for h in open_ones if h.state == ASKED), open_ones[0])
+    first = next((h for h in holds if h.state == ASKED), holds[0])
     if company.state != "active":
-        raise CreditsError(_without_the_server(ctx, company, first))
-    return _go(ctx, company, first.grant, first.row["actor"], open_ones, post)
+        raise CreditsError(
+            "company %s is %s, not active, so it gets nothing new. %s"
+            % (company.id, company.state, _settle(ctx, company, first.grant, by))
+        )
+    return _go(ctx, company, first.grant, by, holds, post)
 
 
-def _without_the_server(ctx: lifecycle.Context, company: lifecycle.Target, begun: Hold) -> str:
-    """Settle an unfinished grant of a company that may get nothing new; what to say of it."""
-    lead = "company %s is %s, not active, so it gets nothing new" % (company.id, company.state)
-    detail = begun.grant._asdict()
-    if begun.state == ASKED:
-        try:
-            lots = ctx.query("account-%s" % company.name, LOTS_SQL, [])
-        except company_report.TRANSPORT_ERRORS as exc:
-            return "%s, and whether it has %s already cannot be read (%s); run this again" % (
-                lead,
-                begun.grant.key,
-                type(exc).__name__,
+def _settle(ctx: lifecycle.Context, company: lifecycle.Target, asked: Grant, by: str) -> str:
+    """Free a line whose runs cannot be finished, when the company has no lot of it and no call can still bring one; what to say of it. The one place that ends the runs of others."""
+    rows = rows_of(ctx)
+    hold = next(
+        (h for h in holds_of(rows, asked.key) if (h.company_id, h.grant) == (company.id, asked)),
+        None,
+    )
+    if hold is None:
+        return "The line %s is free" % asked.key
+    if hold.state == GRANTED:
+        return "Another run got %s granted meanwhile" % asked.key
+    newest = max(r["at"] for r in hold.runs)
+    if _seconds(newest, ctx.now()) < SETTLED_AFTER_S:
+        return (
+            "%s was asked for at %s, and that call may still arrive: the line stays with the company; run `%s` %d minutes after that"
+            % (asked.key, newest, repeat_command(asked.key, ctx.bench), SETTLED_AFTER_S // 60)
+        )
+    lot = _lot_of(ctx, company, asked.key) if hold.state == ASKED else False
+    if lot and company.state == "removed":
+        # Nobody can finish it any more, and its database says how it ended.
+        found = {"run": "database", "why": "found in its database after it was removed"}
+        _record(ctx, company, GRANTED, by, {**asked._asdict(), **found})
+        return "It had got %s before that, which is recorded now: the line stays used" % asked.key
+    if lot:
+        return (
+            "Its server has granted %s already, so the line stays with it: run this again once it is active and its server answers"
+            % asked.key
+        )
+    why = "never granted" if lot is False else "unknown: its data was deleted"
+    for row in hold.runs:
+        _record(
+            ctx,
+            company,
+            REFUSED if row["action"] == ASKED else YIELDED,
+            by,
+            {**asked._asdict(), "run": row["detail"].get("run", ""), "why": why},
+        )
+    if lot is None:
+        return (
+            "Its data was deleted, so whether it ever got %s cannot be told; unused credits are gone with it. The line is free again"
+            % asked.key
+        )
+    return "It never got %s, and the line is free again" % asked.key
+
+
+def _lot_of(ctx: lifecycle.Context, company: lifecycle.Target, key: str) -> bool | None:
+    """Whether the company's database holds the lot of `key`, None when its data was deleted and nobody can tell any more. CreditsError when it can still be told, but not now; then nothing is settled."""
+    try:
+        if company.state == "removed":
+            found = ctx.query(
+                registry.control_database(company.region, ctx.bench), REMOVED_SQL, [company.id]
             )
-        if any(row["id"] == lot_id(row["org_id"], begun.grant.key) for row in lots):
-            return (
-                "%s. Its server has granted %s already, so the line stays with it: run this again once it is active"
-                % (lead, begun.grant.key)
-            )
-    action = REFUSED if begun.state == ASKED else YIELDED
-    _record(ctx, company, action, begun.row["actor"], {**detail, "why": lead})
-    return "%s. It never got %s, and the line is free again" % (lead, begun.grant.key)
+            if found and json.loads(found[0]["detail"] or "{}").get("data_deleted"):
+                return None
+            if ctx.registry.find(company.name):
+                raise CreditsError(
+                    "company %s: another company has its name now, so its own database cannot be told apart, and whether it has %s is unknown"
+                    % (company.id, key)
+                )
+        lots = ctx.query("account-%s" % company.name, LOTS_SQL, [])
+    except CreditsError:
+        raise
+    except company_report.TRANSPORT_ERRORS as exc:
+        raise CreditsError(
+            "company %s: whether it has %s already cannot be read (%s), so the line stays with it; run this again"
+            % (company.id, key, type(exc).__name__)
+        ) from None
+    return any(row["id"] == lot_id(row["org_id"], key) for row in lots)
 
 
 def refund(

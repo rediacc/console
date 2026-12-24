@@ -174,6 +174,16 @@ def load_company(ctx: Context, name: str) -> Target:
     row = ctx.registry.find(name)
     if row is None:
         raise LifecycleError("no company named %s" % name)
+    return _target(row)
+
+
+def load_by_id(ctx: Context, company_id: str) -> Target | None:
+    """The company of that opaque id, a removed one too, or None: a removed company's name can be another's by now."""
+    row = next((r for r in ctx.registry.companies() if r["id"] == company_id), None)
+    return _target(row) if row else None
+
+
+def _target(row: Mapping[str, Any]) -> Target:
     return Target(
         id=row["id"],
         name=row["name"],

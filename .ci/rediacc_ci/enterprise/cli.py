@@ -9,9 +9,9 @@
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
     ./run.sh enterprise suspend <company> [--resume] [--bench]
     ./run.sh enterprise report (<company id>... | --all)
-    ./run.sh enterprise credits <company> --credits <n> (--invoice <number> --line <n> | --reason <text>) --by <who>
+    ./run.sh enterprise credits <company> --credits <n> (--invoice <number> --line <n> | --reason <text> [--again]) --by <who>
         [--expires-in-months <n>] --bao-path enterprise/<company> [--bench]
-    ./run.sh enterprise credits <company> (--list | --repeat <key> | --refund <key> --reason <text> --by <who>)
+    ./run.sh enterprise credits <company> (--list | --repeat <key> --by <who> | --refund <key> --reason <text> --by <who>)
         [--bao-path enterprise/<company>] [--bench]
     ./run.sh enterprise country <company> --set <XX> --by <who> --bao-path enterprise/<company> [--bench]
     ./run.sh enterprise export <company> [--accept-missing-bucket <bucket>]... [--export-root <dir>] [--bao-path enterprise/<company>] [--bench]
@@ -633,7 +633,11 @@ def _credits_parser() -> argparse.ArgumentParser:
     ap.add_argument("company")
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--credits", type=int, help="how many to grant; 1,000 are 1 USD")
-    what.add_argument("--repeat", metavar="KEY", help="finish a grant that was never answered")
+    what.add_argument(
+        "--repeat",
+        metavar="KEY",
+        help="finish a grant that was never answered, or free its line; a removed company is named by its id",
+    )
     what.add_argument("--refund", metavar="KEY", help="take back the unused part of a grant")
     what.add_argument("--list", action="store_true", help="what the registry holds of the company")
     ap.add_argument("--invoice", default="", help="the invoice the credits are bought with")
@@ -643,7 +647,14 @@ def _credits_parser() -> argparse.ArgumentParser:
         default="",
         help="why; for a grant without an invoice the customer reads it on the credits page, so nothing internal goes in here; for a refund it stays in our registry",
     )
-    ap.add_argument("--by", default="", help="who grants or refunds; stays in our registry")
+    ap.add_argument(
+        "--again",
+        action="store_true",
+        help="grant the same amount for the same --reason once more, although it was granted before",
+    )
+    ap.add_argument(
+        "--by", default="", help="who grants, finishes or refunds; stays in our registry"
+    )
     ap.add_argument("--expires-in-months", type=int, default=ai_credits.MONTHS)
     ap.add_argument("--bao-path", default="")
     ap.add_argument("--bench", action="store_true")
@@ -675,13 +686,15 @@ def credits_main(
         return 0 if exc.code == 0 else EXIT_USAGE
     asked = _asked_grant(args) if args.credits is not None else None
     ctx = (context or lifecycle_context)(lifecycle, bench=args.bench, bao_path=args.bao_path)
-    company = lifecycle.load_company(ctx, args.company)
+    company = (
+        lifecycle.load_by_id(ctx, args.company) if args.repeat or args.list else None
+    ) or lifecycle.load_company(ctx, args.company)
     if args.list:
         print("\n".join(ai_credits.listing(ctx, company)))
     elif asked is not None:
-        print(ai_credits.grant(ctx, company, asked, args.by, post=post))
+        print(ai_credits.grant(ctx, company, asked, args.by, again=args.again, post=post))
     elif args.repeat:
-        print(ai_credits.repeat(ctx, company, args.repeat, post=post))
+        print(ai_credits.repeat(ctx, company, args.repeat, args.by, post=post))
     else:
         print(ai_credits.refund(ctx, company, args.refund, args.reason, args.by, post=post))
     return 0
