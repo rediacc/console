@@ -387,17 +387,20 @@ def main(argv: list[str]) -> int:
     sys.stdout.flush()
     sys.stderr.flush()
     try:
+        # Windows ships npx as `npx.cmd`, which a bare `npx` does not start (status 127 on both Windows builds of GitHub run 51546866952).
         status = subprocess.run(
-            [
-                "npx",
-                "--no-install",
-                "tsx",
-                str(root / GENERATOR_REL),
-                "--repo-root",
-                str(root),
-                "--output",
-                str(assets_dir / "THIRD_PARTY_LICENSES"),
-            ],
+            common.launchable(
+                [
+                    "npx",
+                    "--no-install",
+                    "tsx",
+                    str(root / GENERATOR_REL),
+                    "--repo-root",
+                    str(root),
+                    "--output",
+                    str(assets_dir / "THIRD_PARTY_LICENSES"),
+                ]
+            ),
             check=False,
         ).returncode
     except PermissionError:

@@ -39,6 +39,8 @@ import subprocess
 import sys
 import typing
 
+import yaml
+
 from rediacc_ci import paths
 from rediacc_ci.build import build_renet as port
 from rediacc_ci.tests import differential as diff
@@ -1055,3 +1057,49 @@ def test_a_planted_defect_is_caught(tmp_path) -> None:
     assert old_t[2] != new_t[2], "the tree MUST diverge, or this suite proves nothing"
     assert old_t[2]["private/bin/criu-linux-amd64"].startswith("755 ")
     assert new_t[2]["private/bin/criu-linux-amd64"].startswith("644 ")
+
+
+# ---------------------------------------------------------------------------
+# The artifact the CLI builds read
+# ---------------------------------------------------------------------------
+
+GO_REPORT = "renet-go-licenses.csv"
+RENET_ARTIFACT = "renet-binaries-${{ github.sha }}"
+
+
+def _artifact_without_the_go_report(text: str) -> tuple[int, list[str]]:
+    """`(jobs that upload the renet artifact, those of them that do not both write the Go licence report and upload it)`."""
+    uploads, lacking = 0, []
+    for name, job in (yaml.safe_load(text).get("jobs") or {}).items():
+        steps = job.get("steps") or []
+        written = any(GO_REPORT in str(step.get("run") or "") for step in steps)
+        for step in steps:
+            with_ = step.get("with") or {}
+            if "upload-artifact" not in str(step.get("uses") or ""):
+                continue
+            if with_.get("name") != RENET_ARTIFACT:
+                continue
+            uploads += 1
+            if not written or GO_REPORT not in str(with_.get("path")):
+                lacking.append(name)
+    return uploads, lacking
+
+
+def test_both_renet_artifacts_carry_the_go_licence_report() -> None:
+    """The CLI builds check out no renet source, so an artifact without the report is a notice with no Go section, which a release build refuses. The artifact rebuilt from a cached renet image left it out."""
+    text = (ROOT / ".github" / "workflows" / "ci-build-renet.yml").read_text(encoding="utf-8")
+    assert _artifact_without_the_go_report(text) == (2, [])
+
+
+def test_an_upload_that_lists_a_report_nobody_wrote_is_named() -> None:
+    """`if-no-files-found: error` stays quiet when any other pattern matched."""
+    text = """
+jobs:
+  build:
+    steps:
+      - run: %s
+      - uses: actions/upload-artifact@v7
+        with: {name: "renet-binaries-${{ github.sha }}", path: "private/bin/renet-go-licenses.csv"}
+"""
+    assert _artifact_without_the_go_report(text % "build") == (1, ["build"])
+    assert _artifact_without_the_go_report(text % ("build " + GO_REPORT)) == (1, [])

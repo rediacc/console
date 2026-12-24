@@ -890,3 +890,72 @@ def test_every_spdx_alias_targets_a_committed_text() -> None:
     texts = ROOT / "packages" / "cli" / "src" / "data" / "third-party-licenses"
     for target in targets:
         assert (texts / f"{target}.txt").is_file(), target
+
+
+TEXTS_REL = "packages/cli/src/data/third-party-licenses"
+CREDITS_REL = "packages/cli/src/data/third-party-credits.json"
+
+
+def _credits_without_a_text(components: list[dict], texts: pathlib.Path) -> list[str]:
+    """Each credited SPDX id with no committed text, `various` excepted as in the generator."""
+    ids = {
+        part
+        for c in components
+        if c.get("spdx") and c["spdx"] != "various"
+        for part in re.split(r"[()\s]+|\b(?:OR|AND|WITH)\b", c["spdx"])
+        if part
+    }
+    return sorted(i for i in ids if not (texts / f"{i}.txt").is_file())
+
+
+def test_every_credited_licence_has_its_committed_text() -> None:
+    """The rsync static libraries were credited without the LGPL and zlib texts, and all eight CLI release builds refused the notice (GitHub run 51546866952). The inventory is judged here, before a build."""
+    components = json.loads((ROOT / CREDITS_REL).read_text(encoding="utf-8"))["components"]
+    assert len(components) > 10
+    assert _credits_without_a_text(components, ROOT / TEXTS_REL) == []
+
+
+def test_a_credited_licence_without_a_text_is_named(tmp_path) -> None:
+    (tmp_path / "MIT.txt").write_text("text", encoding="utf-8")
+    components = [{"spdx": "MIT"}, {"spdx": "(MIT OR Zlib)"}, {"spdx": "various"}]
+    assert _credits_without_a_text(components, tmp_path) == ["Zlib"]
+
+
+def _generator_argv(monkeypatch, tmp_path, windows: bool) -> list[str]:
+    """The argv `main` starts the notice generator with, on a host where `npx` is only `npx.cmd`."""
+    root = fixture(tmp_path)
+    monkeypatch.setattr(port, "console_root", lambda: root)
+    real = port.common.launchable
+    monkeypatch.setattr(
+        port.common, "launchable", lambda argv: real(argv, os_name="nt" if windows else "posix")
+    )
+    which = shutil.which
+    monkeypatch.setattr(
+        port.common.shutil,
+        "which",
+        lambda name, **kw: r"C:\node\npx.cmd" if name == "npx" else which(name, **kw),
+    )
+    started: list[list[str]] = []
+    run = subprocess.run
+
+    def spy(argv, *args, **kw):
+        if "tsx" in argv:
+            started.append(list(argv))
+            return subprocess.CompletedProcess(argv, 0)
+        return run(argv, *args, **kw)
+
+    monkeypatch.setattr(port.subprocess, "run", spy)
+    port.main(["--platform", "linux", "--arch", "x64"])
+    assert len(started) == 1
+    return started[0]
+
+
+def test_the_generator_starts_through_npx_cmd_on_windows(monkeypatch, tmp_path) -> None:
+    """CreateProcess finds `npx.exe` only, so a bare `npx` was status 127 on both Windows builds."""
+    argv = _generator_argv(monkeypatch, tmp_path, windows=True)
+    assert argv[0] == r"C:\node\npx.cmd"
+    assert argv[1:3] == ["--no-install", "tsx"]
+
+
+def test_the_generator_argv_is_unchanged_off_windows(monkeypatch, tmp_path) -> None:
+    assert _generator_argv(monkeypatch, tmp_path, windows=False)[0] == "npx"
