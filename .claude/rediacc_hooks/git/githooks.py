@@ -820,6 +820,7 @@ BACKUP_PATHS = {
     "private/renet": "/rediacc-org/github/renet.git",
     "private/account": "/rediacc-org/github/account.git",
     "private/elite": "/rediacc-org/github/elite.git",
+    "private/ai-lab": "/rediacc-org/github/ai-lab.git",
 }
 BACKUP_RETENTION_DAYS = {"daily": 90, "pre-rewrite": 30}
 _BACKUP_SNAPSHOT_RE = re.compile(r"^(?:(daily)-(\d{4}-\d{2}-\d{2})|(pre-rewrite)-(\d{8}T\d{4}Z))$")

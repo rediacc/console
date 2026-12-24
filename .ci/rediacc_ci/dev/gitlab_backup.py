@@ -1,6 +1,6 @@
 """`PYTHONPATH=.ci python3 -m rediacc_ci.dev.gitlab_backup --run|--status|--dry-run`: the automatic GitLab copy of the work (operator ruling ASKED:2026-12-16T09:07Z).
 
-ONE RUN, for each of console, renet, account and elite, reads the GitLab branches with one `git ls-remote` and pushes in one atomic push:
+ONE RUN, for each of console, renet, account, elite and ai-lab, reads the GitLab branches with one `git ls-remote` and pushes in one atomic push:
 
   * the development branch (the main checkout's HEAD) as `development` and under its real name (`MMDD-N`);
   * the landing tree's HEAD (named by `<git-common-dir>/rediacc-landing.json`) as `landing` and under its real name, unless that name is `main`;
@@ -35,6 +35,7 @@ REPOS = {
     "renet": "private/renet",
     "account": "private/account",
     "elite": "private/elite",
+    "ai-lab": "private/ai-lab",
 }
 HEADS = "refs/heads/"
 LEDGER = "rediacc-gitlab-backup.jsonl"

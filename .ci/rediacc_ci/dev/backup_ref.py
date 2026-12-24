@@ -51,6 +51,7 @@ REPOS = {
     "renet": "private/renet",
     "account": "private/account",
     "elite": "private/elite",
+    "ai-lab": "private/ai-lab",
 }
 # Inherited from a git hook, these would point every `git -C <repo>` at the hook's repository instead.
 _REPO_ENV = (

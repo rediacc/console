@@ -88,6 +88,7 @@ Each repository's `gitlab` remote is pinned to `https://gitlab.rediacc.io<path>`
 | `private/renet` | `/rediacc-org/github/renet.git` |
 | `private/account` | `/rediacc-org/github/account.git` |
 | `private/elite` | `/rediacc-org/github/elite.git` |
+| `private/ai-lab` | `/rediacc-org/github/ai-lab.git` |
 
 `rediacc_ci.setup.backup_remotes` adds the submodule remotes during setup. The pre-push hook refuses `refs/backup/**` to any other URL (`origin` included) and refuses a push that mixes backup refs with other refs.
 
