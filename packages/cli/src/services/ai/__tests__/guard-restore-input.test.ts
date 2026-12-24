@@ -47,6 +47,8 @@ describe('a restore the command would refuse', () => {
     ['a tag before the id', `nextcloud:latest:${ID}`, 'nextcloud:latest@m1'],
     ['an id after the place', `nextcloud@m1:${ID}`, 'nextcloud@m1'],
     ['no place', 'nextcloud', 'nextcloud@m1'],
+    ['an id in the place', `nextcloud@${ID}`, 'nextcloud@m1'],
+    ['an id between name and place', `nextcloud@${ID}@m1`, 'nextcloud@m1'],
   ])('reads %s', (_case, ref, artifact) => {
     expect(offered(stop(ref, { machine: 'm2' }))['artifact-ref']).toBe(artifact);
   });
@@ -59,6 +61,22 @@ describe('a restore the command would refuse', () => {
       machine: 'm2',
       as: 'shop-restored-2',
     });
+  });
+
+  it('takes what a restore of files cannot have out of the input, which the command accepts then', () => {
+    // W7: the refusal offered `as` and `up` beside `path`, and the command refused exactly that input.
+    const answer = stop(`nextcloud@${ID}`, { path: 'config/config.php', as: 'rescue', up: true });
+    expect(offered(answer)).toEqual({
+      'artifact-ref': 'nextcloud@m1',
+      at: ID,
+      path: 'config/config.php',
+    });
+    expect(answer?.reason).toMatch(/`as`, `up` .* `path`/);
+    expect(answer?.reason).not.toContain('another name');
+    const { 'artifact-ref': ref, ...params } = offered(answer);
+    expect(stop(ref, params)).toBeNull();
+    const datastore = stop('nextcloud@m1', { at: ID, path: 'x', datastore: 'd1' });
+    expect(offered(datastore)).not.toHaveProperty('datastore');
   });
 
   it('accepts the input it offers', () => {

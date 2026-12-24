@@ -26,6 +26,13 @@ const ASK_TO_REPLACE =
 /** A snapshot id as `backup manifests` prints it. */
 const SNAPSHOT_ID = /\d{8}T\d{6}Z-[0-9a-f]{16}/;
 
+/** The options of a whole restore, which the command refuses beside `path` (backup-restore-path.ts). */
+const WHOLE_ONLY = ['as', 'up', 'health-window', 'health-timeout', 'datastore'] as const;
+
+/** An `artifact-ref` without the snapshot id a model puts in it, after a `:` or an `@`. */
+const withoutSnapshot = (ref: string): string =>
+  SNAPSHOT_ID.test(ref) ? ref.replace(SNAPSHOT_ID, '').replace(/[:@](?=@|$)/, '') : ref;
+
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
@@ -79,7 +86,7 @@ function artifactOf(
 ): Artifact | null {
   const given = text(call.command.positionals['artifact-ref']) ?? '';
   const snapshot = SNAPSHOT_ID.exec(given)?.[0];
-  const ref = parsed(snapshot ? given.replace(snapshot, '').replace(/:(?=@|$)/, '') : given);
+  const ref = parsed(withoutSnapshot(given));
   if (!ref) return null;
   const name = ref.tag === undefined ? ref.name : `${ref.name}:${ref.tag}`;
   const place = ref.place ?? homeOf(name);
@@ -101,6 +108,19 @@ function correctSource(
   if (why.length > 0) input['artifact-ref'] = `${name}@${place}`;
 }
 
+/** Takes out what a restore of files cannot have. */
+function dropWholeOnly(
+  params: Record<string, unknown>,
+  input: Record<string, unknown>,
+  why: string[]
+): void {
+  const refused = WHOLE_ONLY.filter((name) => params[name] !== undefined && params[name] !== false);
+  if (refused.length === 0) return;
+  for (const name of refused) delete input[name];
+  const names = refused.map((name) => `\`${name}\``).join(', ');
+  why.push(`${names} cannot go with \`path\`, which restores files and makes no repository`);
+}
+
 /** The input the restore needs, and why each changed field changes; null when it cannot be worked out. */
 function correctedOf(
   call: GuardCall
@@ -114,7 +134,10 @@ function correctedOf(
   const input: Record<string, unknown> = { ...positionals, ...params };
   correctSource(artifact, input, why);
   // A path restore writes files beside the live repo: it makes no repo and needs no new name.
-  if (text(params.path)) return { input, why, overLive: false };
+  if (text(params.path)) {
+    dropWholeOnly(params, input, why);
+    return { input, why, overLive: false };
+  }
   if (!text(params.machine) && !text(params.datastore)) {
     why.push('`machine` (or `datastore`) says where to restore to');
     input.machine = place;
@@ -134,10 +157,12 @@ export function restoreInputStop(call: GuardCall): GuardStop | null {
   const corrected = correctedOf(call);
   if (!corrected || corrected.why.length === 0) return null;
   const ask = corrected.overLive ? ASK_TO_REPLACE : '';
+  const files = text(call.command.params.path) !== undefined;
+  const other = files ? '' : ', or with another name in `as` if the user gave one';
   return {
     verdict: 'refused',
     code: RESTORE_INPUT,
-    reason: `Nothing was restored: ${corrected.why.join('; ')}. Call the tool again with exactly this input, or with another name in \`as\` if the user gave one.${ask} The input: ${JSON.stringify(corrected.input)}`,
+    reason: `Nothing was restored: ${corrected.why.join('; ')}. Call the tool again with exactly this input${other}.${ask} The input: ${JSON.stringify(corrected.input)}`,
   };
 }
 
@@ -148,7 +173,7 @@ function restoredFamily({
 }: Pick<GuardCall, 'entry' | 'command'>): string | undefined {
   if (entry.pathKey !== 'backup restore' || text(command.params.path)) return undefined;
   const given = text(command.positionals['artifact-ref']) ?? '';
-  return parsed(given.replace(SNAPSHOT_ID, '').replace(/:(?=@|$)/, ''))?.name;
+  return parsed(withoutSnapshot(given))?.name;
 }
 
 /** The restores a conversation asked for that have not run, and how many texts the person had written. */
