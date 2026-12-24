@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 
 import pytest
@@ -37,3 +38,15 @@ def test_an_answer_without_a_list_is_an_error(tmp_path, capsys):
     path.write_text("not json", encoding="utf-8")
     assert ops_vm_address.main([str(path), *WANTED]) == 1
     assert "no list of VMs" in capsys.readouterr().err
+
+
+def test_the_answer_is_read_from_stdin(monkeypatch, capsys):
+    vms = [{"id": 11, "ip": "a"}, {"id": 12, "ip": "b"}]
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps({"data": {"vms": vms}})))
+    assert ops_vm_address.main(["-", *WANTED]) == 0
+    assert capsys.readouterr().out == "worker_ip=a\nworker2_ip=b\n"
+
+
+def test_an_empty_answer_is_an_error(monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    assert ops_vm_address.main(["-", *WANTED]) == 1

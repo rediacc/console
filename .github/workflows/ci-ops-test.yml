@@ -433,8 +433,8 @@ jobs:
         id: tutorial-workers
         shell: bash
         run: |
-          sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs ops status -o json > "$RUNNER_TEMP/ops-status.json"
-          PYTHONPATH=.ci python3 -m rediacc_ci.infra.ops_vm_address "$RUNNER_TEMP/ops-status.json" worker_ip=11 worker2_ip=12 >> "$GITHUB_OUTPUT"
+          sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs ops status -o json |
+            PYTHONPATH=.ci python3 -m rediacc_ci.infra.ops_vm_address - worker_ip=11 worker2_ip=12 >> "$GITHUB_OUTPUT"
 
       - name: "Tutorial prep: Docker Hub auth on worker VMs"
         # `rdc repo up` runs renet via sudo on the worker, so image pulls

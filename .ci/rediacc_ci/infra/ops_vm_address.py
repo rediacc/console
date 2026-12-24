@@ -1,8 +1,8 @@
 """The addresses of named VMs from `rdc ops status -o json`, as step outputs.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.infra.ops_vm_address <status.json> worker_ip=11 worker2_ip=12
+    PYTHONPATH=.ci python3 -m rediacc_ci.infra.ops_vm_address <status.json|-> worker_ip=11 worker2_ip=12
 
-Prints one `<name>=<address>` line per argument, for `$GITHUB_OUTPUT`. A VM is selected by its id, never by its place in the list. A VM with no address, or none of that id, ends the run with rc 1 and nothing on stdout, so a later step never works with half the addresses.
+`-` reads the answer from stdin. Prints one `<name>=<address>` line per argument, for `$GITHUB_OUTPUT`. A VM is selected by its id, never by its place in the list. A VM with no address, or none of that id, ends the run with rc 1 and nothing on stdout, so a later step never works with half the addresses.
 """
 
 from __future__ import annotations
@@ -14,9 +14,9 @@ import sys
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
-        print("usage: ops_vm_address <status.json> <name>=<vm id>...", file=sys.stderr)
+        print("usage: ops_vm_address <status.json|-> <name>=<vm id>...", file=sys.stderr)
         return 2
-    text = pathlib.Path(argv[0]).read_text(encoding="utf-8")
+    text = sys.stdin.read() if argv[0] == "-" else pathlib.Path(argv[0]).read_text("utf-8")
     try:
         found = {vm.get("id"): vm.get("ip") for vm in json.loads(text)["data"]["vms"]}
     except (ValueError, KeyError, TypeError, AttributeError):
