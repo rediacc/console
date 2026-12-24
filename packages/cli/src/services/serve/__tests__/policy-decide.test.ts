@@ -143,6 +143,19 @@ describe('authorize: a ref the config does not name', () => {
     expect(got.reason).not.toContain('a grand repo (not a fork)');
   });
 
+  it('is refused as a repo to be created when the command creates it', () => {
+    const got = outcome({
+      ...base,
+      commandPath: 'backup restore',
+      target: { ...UNKNOWN, repo: { name: 'shop-restored', state: 'unresolved' } },
+      config: configWith(),
+    }) as Decision;
+    expect(got).toMatchObject({ verdict: 'deny', code: 'GRAND_REPO_DENIED' });
+    expect(got.reason).toContain('would create shop-restored, a new grand repo (not a fork)');
+    expect(got.reason).toContain('allowGrandRepos');
+    expect(got.reason).not.toContain('was not found');
+  });
+
   it('is refused for an agent under a policy as not found', () => {
     const got = outcome({ ...base, config: configWith(GRAND_OK), agentGrant: grantOf() });
     expect(got).toMatchObject({ verdict: 'deny', code: 'AGENT_OPT_IN_MISSING' });

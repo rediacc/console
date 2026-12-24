@@ -127,7 +127,11 @@ describe('a wildcard opt-in', () => {
   });
 
   it('is refused for the product AI creating a grand', () => {
-    expect(decide(ctx({ ...create, overrides: productAi })).code).toBe('AGENT_OPT_IN_MISSING');
+    const got = decide(ctx({ ...create, overrides: productAi }));
+    expect(got.code).toBe('AGENT_OPT_IN_MISSING');
+    // The name of a repo the command would create resolves to nothing, which is no wrong name.
+    expect(got.reason).toContain('would create shop, a new grand repo (not a fork)');
+    expect(got.reason).not.toContain('was not found');
   });
 
   it('still admits a CLI agent changing a grand under a human-set environment opt-in (control)', () => {
