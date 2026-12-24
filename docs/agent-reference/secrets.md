@@ -25,7 +25,7 @@ Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python
 
 - **One store per command.** When it fails or lacks a value the command is refused; the other store is never asked. Profiles of two stores in one command are refused as well.
 - **For one command:** `REDIACC_PROFILE_STORE=openbao <command>`. It goes before the exceptions, and the children of that command inherit it. It is never exported in a shell profile.
-- **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token that has expired is renewed with `scripts/dev/bao-rotate.py --kind release` or `--kind admin`, on the host. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
+- **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token is renewed before it expires with `scripts/dev/bao-rotate.py --kind release` or `--kind admin`, on the host; one that has expired is replaced as described in *A dead token* below. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
 - **Writes do not follow the setting**; the next section holds for them. `bws_env compare` always reads Bitwarden, and `bao_env exec` always reads OpenBao.
 
 ## Policies and login roles on the live server
@@ -34,13 +34,28 @@ Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python
 
 ```
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies check --as root                # policies and local tokens
-PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root [--dry-run]    # writes unless --dry-run
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root                # lists what it would write
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root --write        # writes and reads back
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-check --as root           # login roles, every difference by field
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root           # lists what it would write
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root --write   # writes and reads back
 ```
 
-The role commands take a role from the commit only: a role changed in the working tree is refused until it is committed. A live role that no file names stays red and is deleted by hand.
+The role commands and `apply` take their text from the commit only: a policy or a role changed in the working tree is refused until it is committed. `--write` also needs the committed map and a commit that the upstream branch holds as last fetched, so it runs in the checkout of the branch, after the push. Both write verbs take the root token only: the admin policy grants nothing on either path. A live role that no file names stays red and is deleted by hand.
+
+## A dead token
+
+An expired or revoked token cannot renew itself, and `bao-rotate.py` then stops with `minting failed (credential)`: the admin token has no right to make tokens. The right it would need (`sudo` on `auth/token/create-orphan`) lets its holder make a token with any other policy, so it is not granted. The operator makes the new token with the root token instead, which travels on no command line (for the admin token: `KIND=admin POLICY=local-admin`):
+
+```
+KIND=release POLICY=local-release
+cd ~/.config/rediacc && (umask 077
+jq -er '"X-Vault-Token: " + .root_token' bao-init.json |
+  curl -fsS -H @- -d "{\"policies\":[\"$POLICY\"],\"period\":\"768h\",\"display_name\":\"local-$KIND\"}" https://bao.rediacc.io/v1/auth/token/create-orphan |
+  jq -er .auth.client_token > "bao-$KIND-token.new") && mv "bao-$KIND-token.new" "bao-$KIND-token"
+```
+
+`bao_policies check --as root` then says whether the token carries the policy the map names.
 
 ## Two stores until Bitwarden retires
 

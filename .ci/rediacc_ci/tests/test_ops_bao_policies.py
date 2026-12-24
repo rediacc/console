@@ -15,6 +15,7 @@ from rediacc_ci.core import bao_env
 from rediacc_ci.ops import bao_policies
 from rediacc_ci.quality import bao_map
 
+BRANCH = "0101-1"
 ACTION_DIR = Path(__file__).resolve().parents[3] / ".github" / "actions" / "bao-secrets"
 
 MAP = {
@@ -120,6 +121,9 @@ def rig(tmp_path, monkeypatch):
         },
     )
     monkeypatch.setattr(bao_env.client(), "request", fake.request)
+    _plant(root, {})
+    _git(root, "init", "-q", "-b", BRANCH)
+    _commit_and_push(root)
     return fake, cfg
 
 
@@ -186,7 +190,7 @@ def test_apply_writes_only_the_differing_policies_with_the_root_token_and_reads_
     fake.policies["release"] = 'path "ci/data/release/*" {\n  capabilities = ["read"]\n}\n'
     del fake.policies["local-release"]
     fake.policies["admin"] = 'path "ci/*" {\n  capabilities = ["read"]\n}\n'
-    assert bao_policies.main(["apply", "--as", "root"]) == 0
+    assert bao_policies.main(["apply", "--as", "root", "--write"]) == 0
     out = capsys.readouterr().out
     puts = sorted(p for m, p in fake.calls if m == "PUT")
     assert puts == ["sys/policies/acl/local-release", "sys/policies/acl/release"]
@@ -195,57 +199,136 @@ def test_apply_writes_only_the_differing_policies_with_the_root_token_and_reads_
     assert fake.policies["local-release"] == rendered["local-release"]
     # A live-only policy is reported, never rewritten or deleted.
     assert fake.policies["admin"] == 'path "ci/*" {\n  capabilities = ["read"]\n}\n'
-    assert "applied release" in out
-    assert "applied local-release" in out
+    assert "wrote policy release" in out
+    assert "wrote policy local-release" in out
     _no_token(out)
 
 
-def test_apply_dry_run_writes_nothing(rig, capsys):
+def test_apply_without_write_only_lists(rig, capsys):
     fake, _ = rig
     fake.policies["release"] = 'path "ci/data/release/*" {\n  capabilities = ["read"]\n}\n'
-    assert bao_policies.main(["apply", "--as", "root", "--dry-run"]) == 1
+    assert bao_policies.main(["apply", "--as", "root"]) == 1
     assert not any(m == "PUT" for m, _ in fake.calls)
-    assert "would apply release" in capsys.readouterr().out
+    assert "would write policy release" in capsys.readouterr().out
 
 
-def test_apply_with_a_token_that_cannot_write_policies_is_a_refusal_naming_the_policy(rig, capsys):
+def test_a_refused_write_names_the_policy(rig, capsys):
     fake, _ = rig
     fake.policies["release"] = 'path "ci/data/release/*" {\n  capabilities = ["read"]\n}\n'
-    assert bao_policies.main(["apply"]) == 1
+    fake.writers = set()
+    assert bao_policies.main(["apply", "--as", "root", "--write"]) == 1
     cap = capsys.readouterr()
     assert "release" in cap.err
     assert "credential" in cap.err
     _no_token(cap.out + cap.err)
 
 
-@pytest.mark.parametrize("verb", ["check", "apply"])
-def test_a_refused_read_says_whether_the_token_or_its_right_is_missing(rig, capsys, verb):
+@pytest.mark.parametrize("verb", ["apply", "role-apply"])
+@pytest.mark.parametrize("more", [[], ["--write"]])
+def test_a_write_verb_with_the_admin_token_is_refused_before_any_call(rig, capsys, verb, more):
+    """Writing `local-admin` as committed takes the admin token's right on sys/ away, so such a run would stop halfway."""
+    fake, _ = rig
+    fake.policies["release"] = ""
+    fake.writers.add(TOKENS["admin"])
+    assert bao_policies.main([verb, *more]) == 2
+    err = capsys.readouterr().err
+    assert "needs --as root" in err
+    assert "sys/policies/acl" in err
+    assert fake.calls == []
+
+
+def _dirty_map(root: Path) -> None:
+    path = root / bao_env.MAP_REL
+    path.write_text(path.read_text() + "\n")
+
+
+def _dirty_policy(root: Path) -> None:
+    (root / bao_map.POLICY_DIR_REL / "policies" / "release.hcl").write_text('path "ci/*" {}\n')
+
+
+def _unpushed(root: Path) -> None:
+    (root / "more").write_text("x")
+    _commit(root)
+
+
+def _no_remote_branch(root: Path) -> None:
+    _git(root, "update-ref", "-d", "refs/remotes/origin/" + BRANCH)
+
+
+def _local_upstream(root: Path) -> None:
+    """A local branch as the upstream holds the commit and proves no push."""
+    _git(root, "branch", "copy")
+    _unpushed(root)
+    _git(root, "branch", "-f", "copy", "HEAD")
+    _git(root, "branch", "--set-upstream-to=copy")
+
+
+def _detached(root: Path) -> None:
+    _git(root, "checkout", "-q", "--detach")
+
+
+@pytest.mark.parametrize("verb", ["apply", "role-apply"])
+@pytest.mark.parametrize(
+    ("change", "said"),
+    [
+        (_dirty_map, "bao-secret-map.json is not the committed one"),
+        (_unpushed, "not contained in refs/remotes/origin/" + BRANCH),
+        (_no_remote_branch, "has no upstream branch"),
+        (_local_upstream, "not contained in refs/remotes/origin/" + BRANCH),
+        (_detached, "HEAD is detached"),
+    ],
+)
+def test_a_write_of_an_unreviewed_state_is_refused_before_any_call(
+    roles, capsys, verb, change, said
+):
+    store, root = roles
+    store.inner.policies["release"] = ""
+    store.roles["main"]["token_ttl"] = 3600
+    change(root)
+    assert _roles(verb, "--write") == 2
+    assert said in capsys.readouterr().err
+    assert store.inner.calls == []
+    assert store.writes == []
+
+
+def test_a_policy_that_is_not_the_committed_one_is_refused(rig, capsys):
+    fake, cfg = rig
+    root = cfg.parents[1] / "root"
+    _dirty_policy(root)
+    for more in ([], ["--write"]):
+        assert bao_policies.main(["apply", "--as", "root", *more]) == 2
+        assert "policies release are not the committed ones" in capsys.readouterr().err
+    assert fake.calls == []
+
+
+def test_a_mount_without_roles_is_read_as_no_roles(roles, capsys):
+    """OpenBao answers the LIST of an empty mount with a 404, as on the first run against a new server."""
+    store, _root = roles
+    store.roles.clear()
+    assert _roles("role-check") == 1
+    assert "role main: absent from the live store" in capsys.readouterr().out
+    assert _roles("role-apply", "--write") == 0
+    assert sorted(store.roles) == ["main", "other"]
+
+
+def test_a_refused_read_says_whether_the_token_or_its_right_is_missing(rig, capsys):
     """On 2026-12-24 the live check ended with "reading the live policies failed (credential)", which names neither."""
     fake, cfg = rig
     fake.readers = {TOKENS["root"]}
-    assert bao_policies.main([verb]) == 2
+    assert bao_policies.main(["check"]) == 2
     err = capsys.readouterr().err
     assert "sys/policies/acl" in err
     assert "is valid and carries local-admin" in err
     assert "--as root" in err
     del fake.bindings[TOKENS["admin"]]
-    assert bao_policies.main([verb]) == 2
+    assert bao_policies.main(["check"]) == 2
     err = capsys.readouterr().err
     assert "has expired or was revoked" in err
     assert str(cfg / "bao-admin-token") in err
-    assert "bao-rotate.py --kind admin" in err
+    # A renewed admin token would be refused as well.
+    assert err.rstrip().endswith(": use --as root")
+    assert "bao-rotate" not in err
     _no_token(err)
-
-
-def test_a_dead_admin_token_is_not_renewed_for_the_login_roles(rig):
-    fake, _ = rig
-    del fake.bindings[TOKENS["admin"]]
-    credential = bao_env.client().CREDENTIAL
-    asked = (MAP, "admin", TOKENS["admin"], Exception("auth/gha/role"), credential)
-    said = bao_policies.why_unread(*asked, roles=True)
-    assert "has expired or was revoked: the login roles need --as root" in said
-    assert "bao-rotate" not in said
-    assert "bao-rotate.py --kind admin" in bao_policies.why_unread(*asked)
 
 
 @pytest.mark.parametrize("kind", ["TRANSIENT", "WIRING"])
@@ -333,6 +416,8 @@ class RoleStore:
             raise bc.BaoError("permission denied", bc.CREDENTIAL)
         name = path.removeprefix("auth/gha/role").strip("/")
         if method == "LIST":
+            if not self.roles:
+                raise bc.BaoError("LIST /v1/auth/gha/role: HTTP 404", bc.ABSENT)
             return {"data": {"keys": sorted(self.roles)}}
         if method == "GET":
             if name not in self.roles:
@@ -354,6 +439,17 @@ def _git(root: Path, *argv: str) -> None:
     )
 
 
+def _commit(root: Path) -> None:
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "state")
+
+
+def _commit_and_push(root: Path) -> None:
+    """A commit the remote branch holds, as the tracking ref of the last fetch says it."""
+    _commit(root)
+    _git(root, "update-ref", "refs/remotes/origin/" + BRANCH, "HEAD")
+
+
 def _plant(root: Path, roles: dict) -> None:
     """The map and the files rendered from it, in the working tree."""
     doc = {**MAP, "roles": roles}
@@ -369,9 +465,7 @@ def roles(rig, monkeypatch):
     fake, cfg = rig
     root = cfg.parents[1] / "root"
     _plant(root, ROLES)
-    _git(root, "init", "-q")
-    _git(root, "add", "-A")
-    _git(root, "commit", "-qm", "roles")
+    _commit_and_push(root)
     store = RoleStore(fake)
     monkeypatch.setattr(bao_env.client(), "request", store.request)
     return store, root
@@ -481,7 +575,7 @@ def test_the_admin_token_reads_no_role_and_the_refusal_names_the_way(roles, caps
 
 
 @pytest.mark.parametrize(
-    "argv", [("check", "--write"), ("apply", "--write"), ("role-apply", "--write", "--dry-run")]
+    "argv", [("check", "--write"), ("role-check", "--write"), ("apply", "--dry-run")]
 )
 def test_a_flag_of_another_verb_is_a_usage_error(roles, argv):
     store, _root = roles

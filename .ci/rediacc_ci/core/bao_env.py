@@ -242,7 +242,7 @@ def read_value(
             return None
         if exc.kind == bc.CREDENTIAL and kind:
             raise RefusalError(
-                "OpenBao refused the token in %s for %s, so it has expired, was revoked or may not read that path: renew it with scripts/dev/bao-rotate.py --kind %s and run this again."
+                "OpenBao refused the token in %s for %s, so it has expired, was revoked or may not read that path: renew it with scripts/dev/bao-rotate.py --kind %s and run this again. A token that is already dead cannot be renewed, and the admin token may not make another one: the operator does that with the root token, see 'A dead token' in docs/agent-reference/secrets.md."
                 % (token_path(kind, env), path, kind)
             ) from None
         raise RefusalError("%s (%s)" % (exc, exc.kind)) from None

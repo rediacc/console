@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -1131,6 +1132,9 @@ def test_a_refused_token_says_in_one_sentence_what_to_do(tmp_path, bao):
     assert len(said) == 1, proc.stderr
     assert str(rig.files("release")[1]) in said[0]
     assert "scripts/dev/bao-rotate.py --kind release" in said[0]
+    # A dead token cannot renew itself, so the sentence also names the way that makes another one.
+    section, page = re.findall(r"see '([^']+)' in (docs/\S+\.md)", said[0])[0]
+    assert "\n## %s\n" % section in (ROOT / page).read_text(encoding="utf-8")
     assert "EXPIRED" not in proc.stderr
 
 
