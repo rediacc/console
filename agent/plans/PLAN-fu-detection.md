@@ -50,9 +50,10 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: none.
   Owns: packages/cli/src/services/server/bundle/models.ts, packages/cli/src/services/server/__tests__/bundle-origin.test.ts (new). Tests first: an origin-equality test comparing the CLI root with the renet constant fails today. Accept: `cd packages/cli && npx vitest run src/services/server` rc 0
     (ticked) 2026-12-07T17:40:22Z by d778be9d: present (survey judge, round ecf12aa9): landed 9b797f8bbc, every clause found in the tree; packages/cli/src/services/server/bundle/models.ts:59
-- [ ] DT2 [writer] vulndb verifier on the pkg/models layout with a per-purpose key, a signed date and a "detection data stale" state; the last good copy is kept.
+- [x] DT2 [writer] vulndb verifier on the pkg/models layout with a per-purpose key, a signed date and a "detection data stale" state; the last good copy is kept.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/vulndb/** (new, except malware.go), private/renet/pkg/models/keys/keys.go. Tests first: a replayed older pointer is accepted. Accept: `cd private/renet && go test ./pkg/vulndb/...` rc 0
+    (ticked) 2026-12-24T06:30:26Z by d778be9d: landed commit:aafb1c9fd2 (renet 2d3ac706 f4e872ab b6815b0a); go test ./pkg/vulndb/... rc=0, run again by the lead rc=0
 - [x] DT3 [writer] Publisher: reduced OSV rows for Debian, Ubuntu and Alpine, plus KEV and the end-of-life catalog, sharded per OS release and signed.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: .ci/rediacc_ci/ops/publish_vulndb.py (new), .ci/rediacc_ci/tests/test_ops_publish_vulndb.py (new). Tests first: two runs over the same input give different shard hashes. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_ops_publish_vulndb.py` rc 0

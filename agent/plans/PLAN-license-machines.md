@@ -336,10 +336,11 @@ After green, each of these is changed in the product code alone, and the named t
 
 Wire: none -- constants and tests
 
-- [ ] LM1 [writer] The shared rule, first patch: the constants above beside the old ones, exported for the page agent, and the one judgement function, tested to the second. The plan table gets machines and new machines per plan.
+- [x] LM1 [writer] The shared rule, first patch: the constants above beside the old ones, exported for the page agent, and the one judgement function, tested to the second. The plan table gets machines and new machines per plan.
   Owns: packages/shared/src/subscription/constants.ts, packages/shared/src/subscription/machine-rule.ts, packages/shared/src/subscription/__tests__/machine-rule.test.ts, packages/shared/src/subscription/index.ts, packages/shared/src/subscription/plan-limit-table.ts, packages/shared/src/subscription/__tests__/plan-limit-table.test.ts.
   Tests: every case marked "judge", with one second before and after each boundary; a year change and a daylight saving change. RED-FIRST: the module does not exist; the breaks above are run one by one.
   Accept: `cd packages/shared && npx vitest run src/subscription/__tests__/machine-rule.test.ts src/subscription/__tests__/plan-limit-table.test.ts` rc 0.
+    (ticked) 2026-12-24T06:31:04Z by d778be9d: landed commit:3b3ec1094c; vitest machine-rule.test.ts plan-limit-table.test.ts rc=0
 - [ ] LM2 [writer] The invariant tests before any change of the server: what runs, renewals, backups and restores never stop. The requests are the exact bodies that renet 4.0.0 and 4.0.1 send, taken from those versions, and the answers are read by the parser of those versions.
   Owns: private/account/tests/integration/never-stops.test.ts, private/renet/pkg/license/never_stops_test.go.
   Tests: N1, N2, N3, N4, N6, N8, N12, B5, B8. RED-FIRST: B5 on a free plan, B8 and N2 fail on today's code.

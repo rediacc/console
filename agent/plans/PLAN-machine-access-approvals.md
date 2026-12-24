@@ -117,10 +117,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: none; the device message appears once MA5 lands.
   Accept: `(cd private/account/web && npx vitest run src/components/header-bar)` rc 0.
     (ticked) 2026-12-11T07:09:23Z by d778be9d: header bar with the five priorities and the setup-status route; header-bar vitest rc=0, setup-status tests rc=0 commit:27ca2608e5
-- [ ] MA13 [writer] Onboarding checklist and data (R10, R11): a portal page with the five rows of the document, drawn as a filtered view of the security checklist where that exists, and the onboarding data rewritten portal-first with the CLI track kept. Red first: the machine row is locked until the encrypted config exists.
+- [x] MA13 [writer] Onboarding checklist and data (R10, R11): a portal page with the five rows of the document, drawn as a filtered view of the security checklist where that exists, and the onboarding data rewritten portal-first with the CLI track kept. Red first: the machine row is locked until the encrypted config exists.
   Owns: private/account/web/src/pages/Onboarding.tsx (new), packages/www/src/data/account-onboarding.json
   Depends on: MA8.
   Accept: `(cd private/account/web && npx vitest run src/pages/__tests__/Onboarding.test.tsx)` rc 0 and `(cd packages/www && npm run build)` rc 0.
+    (ticked) 2026-12-24T06:31:30Z by d778be9d: landed commit:ed1482a900 and commit:6d778ce1cb; vitest Onboarding.test.tsx rc=0; www build rc=0
 
 ### Phase CLI and config
 

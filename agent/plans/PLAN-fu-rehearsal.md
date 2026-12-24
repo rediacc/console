@@ -70,9 +70,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] RH6 [writer] Rehearsal resolver, sink, name-based pass-through, image mirror, upload budgets and daily limits; dual-use hosts excluded.
   Depends on: PLAN-fu-security-now.md#FS2.
   Owns: private/renet/pkg/fetchcache/** (new). Tests first: an unlisted name is forwarded. Accept: `cd private/renet && go test ./pkg/fetchcache/...` rc 0
-- [ ] RH7 [writer] Signed host catalogue and class table; classes 4, 5, 7 and 8 are never reachable.
+- [x] RH7 [writer] Signed host catalogue and class table; classes 4, 5, 7 and 8 are never reachable.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/hostcatalog/** (new), .ci/rediacc_ci/ops/publish_hostcatalog.py (new), .ci/rediacc_ci/tests/test_ops_publish_hostcatalog.py (new). Tests first: a licence-class host is allowed. Accept: `cd private/renet && go test ./pkg/hostcatalog/...` rc 0
+    (ticked) 2026-12-24T06:30:30Z by d778be9d: landed commit:aafb1c9fd2 (renet d9147bf7); go test ./pkg/hostcatalog/... rc=0, again by the lead rc=0; pytest test_ops_publish_hostcatalog.py rc=0
 - [ ] RH8 [writer] Signed known-bad lists by hash and name, a minimum release age, and the rehearsed bytes pinned for production.
   Depends on: RH6, PLAN-fu-detection.md#DT3, PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/vulndb/malware.go (new), private/renet/pkg/vulndb/malware_test.go (new), .ci/rediacc_ci/ops/publish_vulndb.py (the known-bad lists only). Tests first: a listed hash passes. Accept: `cd private/renet && go test ./pkg/vulndb/...` rc 0

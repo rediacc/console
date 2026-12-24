@@ -56,8 +56,9 @@ Wire: none -- renet accepts the new fields and binds unbound repositories, and e
   (corrected ASKED:2026-12-22T05:14Z) Per R13 a paid blob is admitted and rebinds whatever `transferFrom` says; a free blob from another organization is still refused, fork lineage included.
   Depends on: FB1.
     (ticked) 2026-12-22T05:34:28Z by d778be9d: landed commit:1060d6646be3 (renet 2f289032); cd private/renet && go test ./pkg/license/... rc=0; decoder ignores unknown fields: TestRepoLicenseDecoderIgnoresUnknownFields at private/renet/pkg/license/org_binding_test.go:219; scope per the R13 correction
-- [ ] FB3 [writer] renet grace and clock per D3 and D4: 72-hour grace for never-paid free bases, 40 days when `everPaid`, and a last-seen high-water mark refusing a clock rolled back below it, each with a test. Accept: the renet licence package tests rc 0.
+- [x] FB3 [writer] renet grace and clock per D3 and D4: 72-hour grace for never-paid free bases, 40 days when `everPaid`, and a last-seen high-water mark refusing a clock rolled back below it, each with a test. Accept: the renet licence package tests rc 0.
   Depends on: FB2.
+    (ticked) 2026-12-24T06:31:20Z by d778be9d: landed commit:a38c957a81; go test of the renet packages license and subscription rc=0; the 72 h and 40 d limits stand at private/renet/pkg/license/types.go:83 and were read by the lead
 - [ ] FB4 [writer] CLI messages per D6: the bound-organization refusal, the transfer codes and the shortened grace, in English first, then the 12 locales. Accept: the CLI licence tests and `npm run check:ci-i18n-naturalization` rc 0.
   Depends on: FB1.
 ### Phase 2 -- live proofs and the enforcement switch

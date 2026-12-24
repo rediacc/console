@@ -202,9 +202,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 318 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4439 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 4281 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 4312 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 1 live (session d778be9d): worker:acfc3eb10c1f5a88a.
+- Writers: 1 live (session d778be9d): worker:a6ca3c40d0e0cbe7f.
 - Leased items: 71: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #02435ac6 (worker:land:d778be9d-1555, d778be9d), #02a98ccf (worker:land:d778be9d-1713, d778be9d), #06e50add (worker:a36da19d02e05f90c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0a366439 (worker:land:agent-a9e5d345fd889e1f2, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), #20866fd0 (worker:af63166f0a5b1f775, d778be9d), and 59 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
@@ -214,13 +214,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - Pace, last 7 days to the newest tick (2026-12-23T22:40Z): 304 ticked, 176 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-23T22:40Z): 35 ticked/day, 20 added/day, net 15/day.
   - Estimated completion: 2027-02-09 (712 open boxes at a net 15 boxes/day).
-  - Leases open: 109 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-24T04:30Z, 9m old).
+  - Leases open: 115 (2 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-24T06:13Z, 11m old).
   - Leases finished and waiting to land (not queued, deferred or held): 16.
   - Leases in the landing queue: 0 (0 pending, 0 running).
   - Leases deferred by a landing batch: 64 (other 44, needs hand resolution 9, held 7, waits on another lease 2, uncommitted work 2).
   - Leases held, do not land: 26.
   - Leases collectable by gc: 0.
-  - Oldest finished lease waiting to land: d778be9d-897, 16d 12h since its writer finished.
+  - Oldest finished lease waiting to land: d778be9d-897, 16d 14h since its writer finished.
   - PLAN-ciquick-cpu.md: code 1, live run 5; est. done 2027-02-21 at 0.1 ticked/day.
   - PLAN-backup-program.md: GitHub 1; est. done 2027-01-02 at 0.1 ticked/day.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -387,9 +387,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 55 of 215.
-- Boxes done: 2878 of 3590 (80%).
-- Boxes open: 712.
+- Plans done: 56 of 215.
+- Boxes done: 2893 of 3590 (80%).
+- Boxes open: 697.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -492,7 +492,7 @@ Promoted, from the plan files:
 | 97 | PLAN-release-notes.md | 11/13 | 2 open |
 | 98 | PLAN-pr-path-ephemeral-credentials.md | 11/13 | 2 open |
 | 99 | PLAN-plan-verbs.md | 3/3 | done |
-| 100 | PLAN-windows-lane.md | 19/32 | 13 open |
+| 100 | PLAN-windows-lane.md | 20/32 | 12 open |
 | 101 | PLAN-config-sealed-local.md | 10/10 | done |
 | 102 | PLAN-proxied-licence-tunnel-auth-fix.md | 5/6 | 1 open |
 | 103 | PLAN-executor-account-routes.md | 6/8 | 2 open |
@@ -503,7 +503,7 @@ Promoted, from the plan files:
 | 108 | PLAN-pricing-coupons.md | 5/5 | done |
 | 109 | PLAN-pricing-public-calculator.md | 6/7 | 1 open |
 | 110 | PLAN-account-api-health.md | 10/12 | 2 open |
-| 111 | PLAN-cloud-inventory.md | 20/30 | 10 open |
+| 111 | PLAN-cloud-inventory.md | 21/30 | 9 open |
 | 112 | PLAN-preprod-simulation.md | 8/11 | 3 open |
 | 113 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 114 | PLAN-netaudit-cost.md | 8/11 | 3 open |
@@ -540,12 +540,12 @@ Promoted, from the plan files:
 | 145 | PLAN-partner-sales-track.md | 13/13 | done |
 | 146 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 147 | PLAN-family-loop-migrate.md | 10/10 | done |
-| 148 | PLAN-zot-manifest-list-commit.md | 8/9 | 1 open |
+| 148 | PLAN-zot-manifest-list-commit.md | 9/9 | done |
 | 149 | PLAN-first-release-checks.md | 9/30 | 21 open |
 | 150 | PLAN-funnel-metrics.md | 9/9 | done |
 | 151 | PLAN-ai-ask-form.md | 9/9 | done |
 | 152 | PLAN-config-modes.md | 28/34 | 6 open |
-| 153 | PLAN-org-security-levels.md | 45/55 | 10 open |
+| 153 | PLAN-org-security-levels.md | 46/55 | 9 open |
 | 154 | PLAN-config-change-awareness.md | 19/20 | 1 open |
 | 155 | PLAN-identity-sso.md | 35/50 | 15 open |
 | 156 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
@@ -569,8 +569,8 @@ Promoted, from the plan files:
 | 174 | PLAN-sma-chat-loop.md | 9/20 | 11 open |
 | 175 | PLAN-sma-gpu-check.md | 3/13 | 10 open |
 | 176 | PLAN-sma-executor-cost.md | 9/24 | 15 open |
-| 177 | PLAN-sma-onprem-ai.md | 7/19 | 12 open |
-| 178 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
+| 177 | PLAN-sma-onprem-ai.md | 10/19 | 9 open |
+| 178 | PLAN-sma-byo-relay.md | 3/23 | 20 open |
 | 179 | PLAN-sma-content-translation.md | 10/20 | 10 open |
 | 180 | PLAN-fu-security-now.md | 11/16 | 5 open |
 | 181 | PLAN-fu-signed-updates.md | 3/7 | 4 open |
@@ -578,8 +578,8 @@ Promoted, from the plan files:
 | 183 | PLAN-fu-secrets.md | 7/12 | 5 open |
 | 184 | PLAN-fu-foundation.md | 14/24 | 10 open |
 | 185 | PLAN-fu-foundation-cluster.md | 6/7 | 1 open |
-| 186 | PLAN-fu-detection.md | 7/17 | 10 open |
-| 187 | PLAN-fu-rehearsal.md | 4/16 | 12 open |
+| 186 | PLAN-fu-detection.md | 8/17 | 9 open |
+| 187 | PLAN-fu-rehearsal.md | 5/16 | 11 open |
 | 188 | PLAN-fu-cluster-rehearsal.md | 2/5 | 3 open |
 | 189 | PLAN-fu-approvals.md | 3/11 | 8 open |
 | 190 | PLAN-fu-apply.md | 3/14 | 11 open |
@@ -588,15 +588,15 @@ Promoted, from the plan files:
 | 193 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 194 | PLAN-openbao-migration.md | 4/12 | 8 open |
 | 195 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
-| 196 | PLAN-machine-access-approvals.md | 9/31 | 22 open |
+| 196 | PLAN-machine-access-approvals.md | 10/31 | 21 open |
 | 197 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 198 | PLAN-route-selftests-through-controls-lib.md | 5/5 | done |
-| 199 | PLAN-dora-incident-reporting.md | 12/32 | 20 open |
+| 199 | PLAN-dora-incident-reporting.md | 13/32 | 19 open |
 | 200 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 201 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
-| 202 | PLAN-free-tier-org-binding.md | 6/16 | 10 open |
+| 202 | PLAN-free-tier-org-binding.md | 7/16 | 9 open |
 | 203 | PLAN-account-deadline-jobs.md | 2/5 | 3 open |
-| 204 | PLAN-d1-recovery-readiness.md | 4/7 | 3 open |
+| 204 | PLAN-d1-recovery-readiness.md | 5/7 | 2 open |
 | 205 | PLAN-land-queue-speed.md | 9/9 | done |
 | 206 | PLAN-worklist-retirement.md | 6/6 | done |
 | 207 | PLAN-land-queue-speed-2.md | 8/9 | 1 open |
@@ -606,7 +606,7 @@ Promoted, from the plan files:
 | 211 | PLAN-licensing-monthly-machines.md | 10/12 | 2 open |
 | 212 | PLAN-proof-auto.md | 4/17 | 13 open |
 | 213 | PLAN-comparison-import.md | 6/8 | 2 open |
-| 214 | PLAN-license-machines.md | 0/23 | 23 open |
+| 214 | PLAN-license-machines.md | 1/23 | 22 open |
 | 215 | PLAN-advisory-watch.md | 3/9 | 6 open |
 <!-- queue:progress:end -->
 
