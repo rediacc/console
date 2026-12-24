@@ -428,7 +428,11 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
   }
 }
 
-/** The answer to a refused call: the upstream's own, or ours when its words are about our account with it. */
+/**
+ * The answer to a refused call, by what `ownRefusal` makes of it: 503 `ai-unavailable` when it is about our
+ * account or names our organization, 429 `ai-busy` with the upstream's `retry-after` when it is our rate
+ * limit, and otherwise the upstream's own status and words.
+ */
 async function refusedAnswer(upstream: Response, method: string, url: URL): Promise<Response> {
   const code = await ownRefusal(upstream);
   const { status } = upstream;

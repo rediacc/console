@@ -26,7 +26,7 @@ import {
 } from '@rediacc/shared/ai';
 import { anthropicModelId } from '@rediacc/shared/ai-credits';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
-import { APICallError, type LanguageModel } from 'ai';
+import { APICallError, type LanguageModel, RetryError } from 'ai';
 
 type FetchFunction = typeof globalThis.fetch;
 
@@ -34,7 +34,7 @@ type FetchFunction = typeof globalThis.fetch;
 export const AI_USER_HEADER = 'x-rediacc-ai-user';
 export const AI_CONVERSATION_HEADER = 'x-rediacc-ai-conversation';
 
-/** Prefix of the `error` event code of a credit refusal; the refusal code follows. */
+/** Prefix of the `error` event code of every refusal of the tier, `ai-busy` and `ai-unavailable` too, so it does not mean that credits are missing; the refusal code follows. */
 const AI_CREDITS_ERROR_PREFIX = 'AI_CREDITS_';
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -61,8 +61,9 @@ export class RediaccRefusalError extends Error {
   }
 }
 
-/** The refusal behind a failed call: one thrown here, or the one in the answer the SDK failed on. */
+/** The refusal behind a failed call: one thrown here, also as the last of the SDK's spent retries. */
 function refusalBehind(error: unknown): CreditRefusalCode | undefined {
+  if (RetryError.isInstance(error)) return refusalBehind(error.lastError);
   if (error instanceof RediaccRefusalError) return error.refusal;
   return APICallError.isInstance(error) ? refusalCodeIn(error.responseBody) : undefined;
 }
@@ -96,15 +97,27 @@ function refusalCodeIn(text: string | undefined): CreditRefusalCode | undefined 
 }
 
 /**
- * The refusal to throw for an answer, or undefined for a success, a gateway error and `ai-busy`. That one
- * passes with time, so the SDK gets the 429 itself and a call that may retry does, after its `retry-after`.
+ * The error to throw for an answer, or undefined for a success and a gateway error. `ai-busy` passes with
+ * time, so it is the SDK's own error: a call that may retry does, after the answer's `retry-after`, and one
+ * whose retries are spent still fails in our words.
  */
-async function refusalOf(response: Response): Promise<RediaccRefusalError | undefined> {
+async function refusalOf(
+  url: string,
+  response: Response
+): Promise<RediaccRefusalError | APICallError | undefined> {
   if (response.ok) return undefined;
-  const code = refusalCodeIn(await response.clone().text());
-  return code === undefined || code === 'ai-busy'
-    ? undefined
-    : new RediaccRefusalError(code, response.status);
+  const responseBody = await response.clone().text();
+  const code = refusalCodeIn(responseBody);
+  if (code !== 'ai-busy') return code && new RediaccRefusalError(code, response.status);
+  return new APICallError({
+    message: CREDIT_REFUSAL_MESSAGES[code],
+    url,
+    requestBodyValues: {},
+    statusCode: response.status,
+    responseHeaders: Object.fromEntries(response.headers),
+    responseBody,
+    isRetryable: true,
+  });
 }
 
 /** The fetch of the tier: intercept host only, no auth, the identifier headers, no redirects, refusals thrown. */
@@ -127,7 +140,7 @@ export function rediaccFetch(options: RediaccModelOptions): FetchFunction {
     headers.set(AI_USER_HEADER, options.userId);
     headers.set(AI_CONVERSATION_HEADER, options.conversationId);
     const response = await base(url, { ...init, headers, redirect: 'error' });
-    const refusal = await refusalOf(response);
+    const refusal = await refusalOf(url, response);
     if (refusal) throw refusal;
     return response;
   };

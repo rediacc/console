@@ -138,7 +138,7 @@ describe('reserve math', () => {
     });
 
     it.each(PRICE_TABLE)(
-      'stays within the worst case however the estimate splits on $model',
+      'the heaviest of these splits of the estimate weighs exactly the worst case on $model',
       (sold) => {
         const [bytes, cap] = [60_000, 1000];
         const promptTokens = estimateInputTokens(bytes);

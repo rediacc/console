@@ -39,7 +39,10 @@ export const TIER_MARGIN: Readonly<Record<AiPriceTier, number>> = {
 };
 
 export interface AiPriceRow {
-  /** Model id as the ledger books it and a `compat` call names it; a `messages` call names {@link anthropicModelId}. */
+  /**
+   * The model's one id for us: the CLI sends it, the proxy admits a call by it, the ledger books it. Only
+   * the proxy's outgoing `messages` call carries another, Anthropic's own ({@link anthropicModelId}).
+   */
   model: string;
   /**
    * The Cloudflare endpoint that serves the model, which also fixes the format of its calls: `compat`

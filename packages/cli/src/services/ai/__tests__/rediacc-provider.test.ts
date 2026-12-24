@@ -1,6 +1,6 @@
 import { buildRediaccProfile, CREDIT_REFUSAL_MESSAGES } from '@rediacc/shared/ai';
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
-import { generateText, jsonSchema, streamText, tool } from 'ai';
+import { generateText, jsonSchema, RetryError, streamText, tool } from 'ai';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import { runAiTurn } from '../loop.js';
@@ -293,4 +293,22 @@ describe('a rate limit of ours', () => {
     await expect(final.result).rejects.toBeInstanceOf(RediaccRefusalError);
     expect(final.seen).toHaveLength(1);
   });
+
+  it.each(['standard', 'premium'] as const)(
+    'is still said in our words when the retries of a helper call are spent on %s',
+    async (tier) => {
+      const { fetch, seen } = recordingFetch(busy);
+      const model = createProviderModel(buildRediaccProfile(tier), {
+        fetch,
+        rediacc: IDS,
+        secretNet: createRedactor(),
+      });
+      const error = await generateText({ model, prompt: 'hi' }).catch((e: unknown) => e);
+      expect(RetryError.isInstance(error)).toBe(true);
+      expect(seen).toHaveLength(3);
+      // The judge and the other helpers show the message; a turn shows the event.
+      expect(error).toMatchObject({ message: expect.stringContaining(EVENT.message) });
+      expect(rediaccErrorEvent(error)).toEqual(EVENT);
+    }
+  );
 });
