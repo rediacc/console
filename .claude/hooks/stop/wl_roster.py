@@ -1888,7 +1888,7 @@ def _py_written_paths(text, strict=False, argv=None, subcommands=None):
 
 
 def _py_first_chdir(tree):
-    """The absolute directory a program moves to before it does anything else, or "". Only the one shape that leaves no doubt counts: a single `os.chdir("<absolute path>")` in the program, a statement of its own with nothing but imports and constants in front of it. On 2026-12-24 a writer's script did that in its lease, its relative paths read as the main checkout's, and the lead's commit of the same two files was refused."""
+    """The absolute directory a program moves to before it does anything else, or "". Only the one shape that leaves no doubt counts: a single call named `chdir` in the program, `os.chdir("<absolute path>")`, a statement of its own with nothing but imports and constants in front of it. On 2026-12-24 a writer's script did that in its lease, its relative paths read as the main checkout's, and the lead's commit of the same two files was refused."""
     import ast
 
     def is_chdir(node):
@@ -1898,8 +1898,9 @@ def _py_first_chdir(tree):
     if sum(is_chdir(n) for n in ast.walk(tree)) != 1:
         return ""
     for stmt in tree.body:
-        if isinstance(stmt, ast.Expr) and is_chdir(stmt.value):
-            args = stmt.value.args
+        call = stmt.value if isinstance(stmt, ast.Expr) else None
+        if isinstance(call, ast.Call) and is_chdir(call):
+            args = call.args
             where = args[0].value if args and isinstance(args[0], ast.Constant) else ""
             return where if isinstance(where, str) and where.startswith("/") else ""
         plain = isinstance(stmt, (ast.Expr, ast.Assign)) and isinstance(stmt.value, ast.Constant)
