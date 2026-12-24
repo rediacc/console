@@ -44,7 +44,7 @@ type SuggestInput = z.infer<typeof SuggestInputSchema>;
 export type { SuggestInput };
 
 export const SUGGEST_DESCRIPTION =
-  'Offers next commands as Run and "Open in console" actions: each names a tool, its exact input and a short label such as "Start mail:testa". Runs nothing.';
+  'Offers next commands as Run and "Open in console" actions: each names a tool, its exact input and a short label such as "Start mail:testa". Runs nothing. Not for what the user just ordered: call that tool itself, and the chat asks for the approval it needs.';
 
 /** One suggestion that was not shown, and why. */
 export interface RejectedSuggestion {
