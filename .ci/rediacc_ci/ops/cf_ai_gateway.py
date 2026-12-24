@@ -78,9 +78,10 @@ class GatewayError(Exception):
     """A step failed; the message goes to stderr and the exit status is 1."""
 
 
-def load_budgets(path: pathlib.Path) -> list[dict]:
-    """The policies `budgets` asks for on every gateway, after `load_config` accepted the file."""
-    return cf_ai_budgets.load(json.loads(path.read_text(encoding="utf-8")).get("budgets"))
+def load_budgets(path: pathlib.Path) -> dict[str, list[dict]]:
+    """Gateway id -> the policies its `budgets` ask for, after `load_config` accepted the file."""
+    config = json.loads(path.read_text(encoding="utf-8"))
+    return cf_ai_budgets.load(config.get("budgets"), config["gateways"])
 
 
 def load_config(path: pathlib.Path) -> dict[str, dict]:
@@ -226,12 +227,18 @@ def _require_taken(gid: str, record: dict, settings: dict) -> None:
         )
 
 
-def dry_run(want: dict[str, dict], budgets: list[dict], out: typing.TextIO) -> int:
+def dry_run(want: dict[str, dict], budgets: dict[str, list[dict]], out: typing.TextIO) -> int:
     for gid, settings in sorted(want.items()):
         print("WOULD SET %s %s" % (gid, json.dumps(settings, sort_keys=True)), file=out)
-    for policy in budgets:
-        action = policy["action"]
-        print("WOULD LIMIT each to %s USD %s" % (action["amount"], action["period"]), file=out)
+        for policy in budgets.get(gid, []):
+            action = policy["action"]
+            limit = (
+                "%s USD" % action["amount"] if action["type"] == "limit" else policy["condition"]
+            )
+            print(
+                "WOULD %s %s %s: %s" % (action["type"].upper(), gid, policy["name"], limit),
+                file=out,
+            )
     print("%d gateway(s) configured (dry run, no request made)" % len(want), file=out)
     return 0
 
@@ -241,7 +248,7 @@ def run(
     want: dict[str, dict],
     check: bool,
     out: typing.TextIO | None = None,
-    budgets: typing.Sequence[dict] = (),
+    budgets: typing.Mapping[str, list[dict]] | None = None,
 ) -> int:
     """Make the account's gateways match `want` (or only report, with `check`); return the exit status."""
     out = sys.stdout if out is None else out
@@ -271,7 +278,7 @@ def run(
         for gid in sorted(want):
             # A gateway that is only missing so far has no budgets to compare.
             if not check or gid in existing:
-                changes += cf_ai_budgets.sync(api, gid, list(budgets), check, out)
+                changes += cf_ai_budgets.sync(api, gid, budgets[gid], check, out)
     if check:
         print("%d difference(s) from %s" % (changes, CONFIG_REL), file=out)
         return 1 if changes else 0

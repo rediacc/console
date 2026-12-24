@@ -1,10 +1,14 @@
 """The spending limits of the AI gateways, held as gateway policies (`budgets` of `.ci/config/ai-gateway.json`), for `rediacc_ci.ops.cf_ai_gateway`.
 
-WHY THE JSON HAS NO FIELD TO NARROW ONE. From the first policy on, a gateway answers every request that matches none with a 403 (https://developers.cloudflare.com/ai-gateway/features/policies/, read 2026-12-24). So each budget is written for everyone and all models, and the JSON can set only an amount, a period and the alert shares. Each has a bucket of its own (`actor`), since Cloudflare lets policies of one bucket share it.
+PER GATEWAY, TWO LISTS. `everyone` limits all calls of the gateway together. `per_company` limits each company on its own: one policy splits its budget by the `company_id` the proxy puts in the call's metadata (workers/proxy/src/ai-egress.ts), whatever the number of companies. A shared server and a bench serve no single company, send `shared` or `bench`, and are under `everyone` alone. With `per_company` comes one more policy, which refuses a call that names neither a company nor one of those words. So a gateway gets `per_company` only when every proxy that uses it sends the id: until then the block stops all its calls.
 
-A POLICY THIS TOOL DID NOT WRITE stops the run before any write, those to the gateways' settings included (`refuse_foreign`, asked of every gateway first): it may block what a budget lets through. Ours is known by the whole shape written here, name, bucket, resource, condition and a limit of the period its name says, never by the name alone, so a policy made in the dashboard is neither changed nor deleted for being called `budget-something`. An amount or an alert share changed by hand is drift of ours. A budget the JSON no longer names is deleted, last, when those it does name are in place.
+WHAT A LIMIT IS NOT (seen on the bench gateway or read on Cloudflare's policies page, both 2026-12-24). It is not absolute: a call counts when it is over, so parallel calls overshoot, and a call goes through when Cloudflare cannot read the spend. The credit ledger is the real limit. One company cannot be given more than the others: a second, higher policy for its bucket changed nothing in 15 minutes. And it stops a company that still has paid credits.
 
-AFTER A WRITE the policies are read again, and Cloudflare's test address, which sends nothing and spends nothing, must let a Standard and a Premium call through and name every budget for both. A change takes up to 15 minutes to reach every request, so that is no proof about traffic yet.
+WHY THE JSON HAS NO FIELD TO NARROW ONE. From the first policy on, a gateway answers every request that matches none with a 403 (https://developers.cloudflare.com/ai-gateway/features/policies/, read 2026-12-24). So the JSON can set only an amount, a period and the alert shares. Each limit has a bucket of its own (`actor`), since Cloudflare lets policies of one bucket share it.
+
+A POLICY THIS TOOL DID NOT WRITE stops the run before any write, those to the gateways' settings included (`refuse_foreign`, asked of every gateway first): it may block what a budget lets through. Ours is known by the whole shape written here, name, bucket, resource, condition and action, never by the name alone, so a policy made in the dashboard is neither changed nor deleted for being called `budget-something`. An amount or an alert share changed by hand is drift of ours. A budget the JSON no longer names is deleted, last, when those it does name are in place.
+
+AFTER A WRITE the policies are read again, and Cloudflare's test address, which sends nothing and spends nothing, must treat a Standard and a Premium call as asked: of a company, of a shared server, of a bench, of nobody and of an unknown name. A change takes up to 15 minutes to reach every request, so that is no proof about traffic yet.
 """
 
 from __future__ import annotations
@@ -14,7 +18,30 @@ import typing
 
 PERIODS = ("hourly", "daily", "weekly", "monthly")
 MAX_ALERTS = 5
-NAME_PREFIX = "budget-"
+# The two lists of limits a gateway's entry of `budgets` may hold.
+EVERYONE, PER_COMPANY = "everyone", "per_company"
+# A company's id as `company_id` of the call's metadata carries it, and the words of a proxy that serves no single company (proxy_configs.py `ai_variables`). Cloudflare's conditions have RE2 `matches` (tried 2026-12-24).
+IS_COMPANY = 'metadata.company_id.matches("^c[0-9a-f]{6,}$")'
+NO_SINGLE_COMPANY = ("shared", "bench")
+# List -> (name prefix, budget bucket, condition) of its policies, by period.
+SCOPES = {
+    EVERYONE: ("budget-", "everyone:%s", "true"),
+    PER_COMPANY: ("company-", "company:{metadata.company_id}:%s", IS_COMPANY),
+}
+# Refuses a call that names no company, or none known in shape. A limit per company passes such a call by, and Cloudflare blocks one whose metadata lacks the field, too.
+BLOCK = {
+    "name": "unknown-company",
+    "actor": "unknown-company",
+    "resource": {},
+    "condition": "!(%s)"
+    % " || ".join(
+        [IS_COMPANY, *('metadata.company_id == "%s"' % word for word in NO_SINGLE_COMPANY)]
+    ),
+    "enabled": True,
+    "action": {"type": "block"},
+}
+# Company ids the test address is asked about: one of a company, the two words, and two calls the block must stop.
+A_COMPANY = "c0123456789abcdef"
 # (provider, model) of a Standard and a Premium call, as packages/shared/src/ai-credits/price-table.ts sells them.
 SAMPLES = (
     ("workers-ai", "@cf/google/gemma-4-26b-a4b-it"),
@@ -36,10 +63,10 @@ def _is_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def load(raw: object) -> list[dict]:
-    """The policy of each entry of `budgets`, in order; BudgetError for an entry that is not one."""
+def _limits(raw: object, scope: str) -> list[dict]:
+    """The policy of each entry of one list of limits, in order; BudgetError for an entry that is not one."""
     if not isinstance(raw, list) or not raw:
-        raise BudgetError("`budgets` must be a non-empty list")
+        raise BudgetError("`%s` of a gateway's budgets must be a non-empty list" % scope)
     out = []
     for entry in raw:
         if not isinstance(entry, dict) or set(entry) != {"amount_usd", "period", "alerts"}:
@@ -62,11 +89,8 @@ def load(raw: object) -> list[dict]:
             )
         out.append(
             {
-                "name": NAME_PREFIX + period,
+                **_frame(scope, period),
                 "enabled": True,
-                "actor": "everyone:%s" % period,
-                "resource": {},
-                "condition": "true",
                 "action": {
                     "type": "limit",
                     "amount": amount,
@@ -78,7 +102,37 @@ def load(raw: object) -> list[dict]:
         )
     names = [p["name"] for p in out]
     if len(set(names)) != len(names):
-        raise BudgetError("`budgets` names a period twice")
+        raise BudgetError("`%s` names a period twice" % scope)
+    return out
+
+
+def _frame(scope: str, period: str) -> dict:
+    """What a limit's policy says besides its amount: its name, whose spend it counts, and for which calls."""
+    prefix, actor, condition = SCOPES[scope]
+    return {
+        "name": prefix + period,
+        "actor": actor % period,
+        "resource": {},
+        "condition": condition,
+    }
+
+
+def load(raw: object, gateways: typing.Collection[str]) -> dict[str, list[dict]]:
+    """Gateway id -> the policies its entry of `budgets` asks for, in the order they are written; every gateway needs one. The block comes last, when the limits are in place."""
+    if not isinstance(raw, dict) or set(raw) != set(gateways):
+        raise BudgetError(
+            "`budgets` must name exactly the gateways: %s" % ", ".join(sorted(gateways))
+        )
+    out = {}
+    for gid, entry in raw.items():
+        if not isinstance(entry, dict) or not {EVERYONE} <= set(entry) <= set(SCOPES):
+            raise BudgetError(
+                "the budgets of %s are `%s` and, where every proxy names its company, `%s`"
+                % (gid, EVERYONE, PER_COMPANY)
+            )
+        out[gid] = _limits(entry[EVERYONE], EVERYONE)
+        if PER_COMPANY in entry:
+            out[gid] += [*_limits(entry[PER_COMPANY], PER_COMPANY), dict(BLOCK)]
     return out
 
 
@@ -88,17 +142,17 @@ def differences(have: dict, want: dict) -> dict:
 
 
 def is_ours(policy: dict) -> bool:
-    """Whether a policy has the shape `load` writes, whatever its amount and alerts say."""
+    """Whether a policy has the shape `load` writes, whatever a limit's amount and alerts say."""
     action = policy.get("action")
-    period = action.get("period") if isinstance(action, dict) else None
+    if not isinstance(action, dict):
+        return False
+    if action.get("type") == "block":
+        return not differences(policy, {k: v for k, v in BLOCK.items() if k != "enabled"})
+    period = action.get("period")
     return (
-        period in PERIODS
-        and isinstance(action, dict)
-        and action.get("type") == "limit"
-        and policy.get("name") == NAME_PREFIX + period
-        and policy.get("actor") == "everyone:%s" % period
-        and policy.get("resource") == {}
-        and policy.get("condition") == "true"
+        action.get("type") == "limit"
+        and period in PERIODS
+        and any(not differences(policy, _frame(scope, period)) for scope in SCOPES)
     )
 
 
@@ -137,7 +191,8 @@ def sync(api: PolicyApi, gid: str, want: list[dict], check: bool, out: typing.Te
         if not diff:
             continue
         changes += 1
-        what = "%s %s: %s USD" % (gid, name, policy["action"]["amount"])
+        amount = policy["action"].get("amount")
+        what = "%s %s: %s" % (gid, name, "block" if amount is None else "%s USD" % amount)
         if check:
             print("BUDGET %s %s" % ("DRIFT" if have else "MISSING", what), file=out)
         elif have:
@@ -162,14 +217,40 @@ def _require_written(api: PolicyApi, gid: str, want: list[dict]) -> None:
     wrong += [p["name"] for p in extra]
     if wrong:
         raise BudgetError("gateway %s was written, but still differs: %s" % (gid, ", ".join(wrong)))
-    names = {p["name"] for p in want}
+    everyone = {p["name"] for p in want if p["condition"] == "true"}
+    limits = {p["name"] for p in want if p["action"]["type"] == "limit"}
+    blocks = any(p["action"]["type"] == "block" for p in want)
+    # The company a call names (None: none at all), and the limits it must draw on, or None when it must be refused.
+    cases: list[tuple[str | None, set[str] | None]] = [
+        (A_COMPANY, limits),
+        *((word, everyone) for word in NO_SINGLE_COMPANY),
+        *((word, None if blocks else everyone) for word in (None, "unknown")),
+    ]
     for provider, model in SAMPLES:
-        sample = {"identity": {}, "provider": provider, "model": model}
-        verdict = api.policy_write("POST", gid, "/simulate", sample).get("result")
-        verdict = verdict if isinstance(verdict, dict) else {}
-        drawn = {b.get("policy_name") for b in verdict.get("budgets") or [] if isinstance(b, dict)}
-        if verdict.get("allowed") is not True or not names <= drawn:
-            raise BudgetError(
-                "gateway %s would not serve %s under all its budgets (allowed %r, budgets %s)"
-                % (gid, model, verdict.get("allowed"), ", ".join(sorted(map(str, drawn))) or "none")
-            )
+        for company, expected in cases:
+            identity = {} if company is None else {"metadata": {"company_id": company}}
+            sample = {"identity": identity, "provider": provider, "model": model}
+            _require_verdict(api, gid, sample, company, expected)
+
+
+def _require_verdict(
+    api: PolicyApi, gid: str, sample: dict, company: str | None, expected: set[str] | None
+) -> None:
+    """BudgetError unless Cloudflare's test address lets the call through under exactly `expected`, or refuses it when that is None."""
+    verdict = api.policy_write("POST", gid, "/simulate", sample).get("result")
+    verdict = verdict if isinstance(verdict, dict) else {}
+    drawn = {b.get("policy_name") for b in verdict.get("budgets") or [] if isinstance(b, dict)}
+    allowed = verdict.get("allowed")
+    if (allowed is False) if expected is None else (allowed is True and drawn == expected):
+        return
+    raise BudgetError(
+        "gateway %s would not treat a call to %s from company %s as asked (allowed %r, budgets %s; asked %s)"
+        % (
+            gid,
+            sample["model"],
+            company or "(none)",
+            allowed,
+            ", ".join(sorted(map(str, drawn))) or "none",
+            "refused" if expected is None else ", ".join(sorted(expected)),
+        )
+    )

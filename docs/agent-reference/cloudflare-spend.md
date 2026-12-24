@@ -31,6 +31,25 @@ Limits (per billing cycle, in the product's base unit):
 
 One more policy, `spend-guard:ai-gateway-budgets`, mails when a budget of an AI gateway reaches 50 or 80 percent. The amounts and shares are the `budgets` of `.ci/config/ai-gateway.json`, applied by `rediacc_ci.ops.cf_ai_gateway`, whose module `rediacc_ci.ops.cf_ai_budgets` owns the shares and writes them as gateway policies; `notifications.ai_gateway_budgets` keeps the mail.
 
+### Spending limits of the AI gateways
+
+Each gateway has its own entry under `budgets`:
+
+- `everyone` limits all calls of the gateway together. Shared servers and benches, which send the word `shared` or `bench` as `company_id`, are under this one alone.
+- `per_company` limits each company on its own, the same amount for all. One policy splits the budget by the `company_id` of the call, so the number of companies does not matter.
+- With `per_company` comes the policy `unknown-company`. It refuses a call that names no company, or something that is neither a company id nor one of the two words.
+
+Give a gateway `per_company` only when every proxy that uses it sends the id. Before that, the block stops all its calls. For a production gateway that means: deploy the shared proxy and every company proxy of the region first.
+
+What the limits cannot do (seen on `rediacc-bench`, or read on Cloudflare's policies page, 2026-12-24):
+
+- They are not absolute. A call counts when it is over, so parallel calls overshoot, and calls go through when Cloudflare cannot read the spend. The credit ledger is the real limit.
+- One company cannot be given a higher limit yet. A second, higher policy for its budget changed nothing in 15 minutes.
+- A limit stops a customer who still has paid credits. The daily one starts again at 00:00 UTC, the monthly one on the first of the month.
+- A change takes up to 15 minutes to reach every call.
+
+Apply with `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile ai-gateway -- env PYTHONPATH=.ci python3 -m rediacc_ci.ops.cf_ai_gateway`; `--check` compares and writes nothing.
+
 To raise one, run `npm run settings -- set cf.<id> <value> --reason '<why>'` (ids from `npm run settings -- list`, for example `cf.workers_requests_month`), then run the command above without `--dry-run`. The API accepts only the product names it lists (`products_accepted_by_the_api` in the JSON). A name it refuses answers `17106 Invalid product selection.`, prints `UNAVAILABLE <product>` and fails the run.
 
 Two products have no alert: Workers Observability (ingestion and storage) and Containers. Every candidate name was refused on 2026-10-23, and the evidence sits under `notifications.unavailable`. They print `UNAVAILABLE <name> (recorded ...)` on each run without failing it. Their fallbacks:
