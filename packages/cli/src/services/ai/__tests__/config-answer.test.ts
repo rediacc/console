@@ -146,3 +146,10 @@ it('says that a removed machine keeps running, and which tool destroys one', () 
   expect(said).toMatch(/keeps running.*machine_deprovision/);
   expect(said.endsWith(' Remove it.')).toBe(true);
 });
+
+it('says that a pushed copy is only a backup, and what makes it run there', () => {
+  // "A copy on server-1 that I can run there too" ended after the push, reported as done (W15b).
+  const said = chatDescriptionOf({ name: 'repo_push', description: 'Push it.' });
+  expect(said).toMatch(/^Leaves only a backup .*backup_restore/);
+  expect(said.endsWith(' Push it.')).toBe(true);
+});

@@ -30,6 +30,9 @@ const SAID_FIRST: Readonly<Record<string, string>> = {
   // Asked to restore over the live one, the model deleted it first (q115): that frees nothing.
   repo_delete:
     'Never a step of a restore: deleting an original does not free its name. To get a backup back call backup_restore with a new name in `as`. ',
+  // Asked for a copy that runs on another machine, the model pushed one and called it done (W15b).
+  repo_push:
+    'Leaves only a backup on the other machine: nothing runs there. To run a copy there call backup_restore after it, with `artifact-ref` as repo@machine, `machine` the same machine and a new name in `as`. ',
   // Asked to destroy a machine, the model took this one and the machine stayed.
   machine_remove:
     'Only forgets a machine: it keeps running, and a rented one keeps costing. To destroy a rented machine call machine_deprovision. ',
