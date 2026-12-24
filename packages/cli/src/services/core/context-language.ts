@@ -22,8 +22,9 @@ function normalizeLanguage(lang: string): ConsentLanguage {
 }
 
 /** The system language in the order POSIX reads it; an empty variable counts as unset. */
-export function detectSystemLanguage(env: NodeJS.ProcessEnv = process.env): ConsentLanguage {
-  return normalizeLanguage([env.LC_ALL, env.LC_MESSAGES, env.LANG].find(Boolean) ?? '');
+function detectSystemLanguage(): ConsentLanguage {
+  const { LC_ALL, LC_MESSAGES, LANG } = process.env;
+  return normalizeLanguage([LC_ALL, LC_MESSAGES, LANG].find(Boolean) ?? '');
 }
 
 export function getSupportedLanguages(): string[] {
@@ -34,12 +35,9 @@ export function getSupportedLanguages(): string[] {
  * The one order the consent language is chosen in: `--lang`, REDIACC_LANG, the saved setting, the system language.
  * The first one that is given decides; a value the texts are not written in means English and is never an error.
  */
-export function chooseConsentLanguage(
-  given: { flag?: string; saved?: string },
-  env: NodeJS.ProcessEnv = process.env
-): ConsentLanguage {
-  const chosen = [given.flag, env.REDIACC_LANG, given.saved].find(Boolean);
-  return chosen === undefined ? detectSystemLanguage(env) : normalizeLanguage(chosen);
+export function chooseConsentLanguage(given: { flag?: string; saved?: string }): ConsentLanguage {
+  const chosen = [given.flag, process.env.REDIACC_LANG, given.saved].find(Boolean);
+  return chosen === undefined ? detectSystemLanguage() : normalizeLanguage(chosen);
 }
 
 let processLanguage: ConsentLanguage | undefined;

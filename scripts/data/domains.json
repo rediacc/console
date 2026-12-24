@@ -178,6 +178,17 @@
       ]
     },
     {
+      "id": "devbox-step-order",
+      "paths": ["scripts/dev/step_order.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "Orders the open code steps that one shared worktree can hold, for the /r-sprint command. It was added at scripts/dev beside the other fact gatherers and never given a rule, so the partition gate listed it as unclassified. The command file runs it by path and a pytest module loads it from there, so it stays.",
+      "breaksIfMoved": [
+        ".claude/commands/r-sprint.md runs scripts/dev/step_order.py.",
+        ".ci/rediacc_ci/tests/test_dev_step_order.py loads the module from this path."
+      ]
+    },
+    {
       "id": "devbox-ciquick-schedule",
       "paths": ["scripts/dev/ciquick_schedule.ts"],
       "home": "scripts/dev",

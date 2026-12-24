@@ -22,6 +22,15 @@ const ALL = {
   LANG: 'pt_PT.UTF-8',
 };
 
+/** The choice under exactly these variables; a variable that is not named is unset. */
+function choose(
+  given: { flag?: string; saved?: string },
+  env: Partial<Record<keyof typeof ALL, string>>
+): string {
+  for (const name of Object.keys(ALL) as (keyof typeof ALL)[]) vi.stubEnv(name, env[name]);
+  return chooseConsentLanguage(given);
+}
+
 function request(): CommandRequestContext {
   return { output: createOutputState(), stdout: [], stderr: [] };
 }
@@ -37,29 +46,29 @@ afterEach(() => {
 
 describe('chooseConsentLanguage', () => {
   it('takes --lang, then REDIACC_LANG, then the saved setting, then the system language', () => {
-    expect(chooseConsentLanguage({ flag: 'de', saved: 'tr' }, ALL)).toBe('de');
-    expect(chooseConsentLanguage({ saved: 'tr' }, ALL)).toBe('fr');
-    expect(chooseConsentLanguage({ saved: 'tr' }, { ...ALL, REDIACC_LANG: undefined })).toBe('tr');
-    expect(chooseConsentLanguage({}, { ...ALL, REDIACC_LANG: undefined })).toBe('es');
+    expect(choose({ flag: 'de', saved: 'tr' }, ALL)).toBe('de');
+    expect(choose({ saved: 'tr' }, ALL)).toBe('fr');
+    expect(choose({ saved: 'tr' }, { ...ALL, REDIACC_LANG: undefined })).toBe('tr');
+    expect(choose({}, { ...ALL, REDIACC_LANG: undefined })).toBe('es');
   });
 
   it('reads LC_ALL before LC_MESSAGES before LANG, and an empty variable as unset', () => {
-    expect(chooseConsentLanguage({}, { LC_MESSAGES: 'it_IT', LANG: 'pt_PT' })).toBe('it');
-    expect(chooseConsentLanguage({}, { LC_ALL: '', LC_MESSAGES: '', LANG: 'pt_PT' })).toBe('pt');
-    expect(chooseConsentLanguage({}, { LC_ALL: 'C.UTF-8', LANG: 'de_DE.UTF-8' })).toBe('en');
-    expect(chooseConsentLanguage({}, {})).toBe('en');
+    expect(choose({}, { LC_MESSAGES: 'it_IT', LANG: 'pt_PT' })).toBe('it');
+    expect(choose({}, { LC_ALL: '', LC_MESSAGES: '', LANG: 'pt_PT' })).toBe('pt');
+    expect(choose({}, { LC_ALL: 'C.UTF-8', LANG: 'de_DE.UTF-8' })).toBe('en');
+    expect(choose({}, {})).toBe('en');
   });
 
   it('takes the language out of a region, a character set and a modifier', () => {
     for (const value of ['de', 'DE', 'de-AT', 'de_DE.UTF-8', 'de.UTF-8', 'de@euro']) {
-      expect(chooseConsentLanguage({ flag: value }, {}), value).toBe('de');
+      expect(choose({ flag: value }, {}), value).toBe('de');
     }
   });
 
   it('answers English to a value that names no language of the texts, whatever it is', () => {
     for (const value of ['xx', 'klingon', '../etc', 'constructor', '__proto__', '-']) {
-      expect(chooseConsentLanguage({ flag: value }, ALL), value).toBe('en');
-      expect(chooseConsentLanguage({ saved: value }, {}), value).toBe('en');
+      expect(choose({ flag: value }, ALL), value).toBe('en');
+      expect(choose({ saved: value }, {}), value).toBe('en');
     }
   });
 
