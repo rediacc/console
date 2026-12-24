@@ -229,7 +229,7 @@ function parseSessionProbe(output: string): { home: string; clientAddress?: stri
 }
 
 /**
- * The compare-and-swap: move `tmp` over `file` only when the live file still
+ * The compare-and-swap: move `tmp` over `file` (the file behind it when it is a symlink, which stays) only when the live file still
  * hashes to `expected` (`absent` when it did not exist). On a mismatch the temp
  * file is removed and the script exits 3. Only paths and a hex digest are
  * interpolated, each shell-quoted; the file contents never reach the shell.
@@ -250,13 +250,16 @@ export function buildSwapScript(dir: string, file: string, tmp: string, expected
     'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"; flush "$t"',
     lockSshDirectory('"$d"'),
     SWEEP_FUNCTION,
-    'real=$(readlink -f "$f" 2>/dev/null) || real=$f',
+    // A rename over a symlink would replace the link and leave its target behind, so the real file is replaced.
+    'real=$f; if [ -L "$f" ]; then real=$(readlink -f "$f"); fi',
     'sweep "$d" "${real%/*}"',
+    // The move must be a rename, so the new file lies beside the real one, which may be on another file system.
+    'if [ "$real" != "$f" ]; then n="${real%/*}/${t##*/}"; cp "$t" "$n"; chmod 600 "$n"; flush "$n"; rm -f "$t"; t=$n; fi',
     'if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum < "$1"; }; else sum() { shasum -a 256 < "$1"; }; fi',
     'if [ -e "$f" ]; then have=$(sum "$f"); have=${have%% *}; else have=absent; fi',
     `if [ "$have" != "$want" ]; then rm -f "$t"; exit ${ACCESS_CAS_MISMATCH_EXIT}; fi`,
-    'mv -f "$t" "$f"',
-    'flush "$d"',
+    'mv -f "$t" "$real"',
+    'flush "${real%/*}"',
   ].join('\n');
 }
 

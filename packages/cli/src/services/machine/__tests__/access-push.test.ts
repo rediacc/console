@@ -11,6 +11,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -153,6 +154,15 @@ afterEach(() => {
 function sshDirEntries(): string[] {
   return readdirSync(join(fake.home, '.ssh')).sort();
 }
+
+/** authorized_keys becomes a link to a file elsewhere; the answer is that directory. */
+const linked = () => {
+  const elsewhere = join(fake.home, 'dotfiles');
+  mkdirSync(elsewhere);
+  renameSync(authorizedKeysPath(), join(elsewhere, 'keys'));
+  symlinkSync(join(elsewhere, 'keys'), authorizedKeysPath());
+  return elsewhere;
+};
 
 describe('pushAccess', () => {
   it('an unchanged plan makes zero writeFile calls', async () => {
@@ -367,14 +377,6 @@ describe('what a push whose connection is lost leaves', () => {
       ['-c', buildKeyDeploymentScript('app', SESSION.publicKey, CONFIG_ID, '/mnt/rediacc')],
       { env: { ...process.env, HOME: fake.home }, stdio: 'pipe' }
     );
-  /** authorized_keys becomes a link to a file elsewhere; the answer is that directory. */
-  const linked = () => {
-    const elsewhere = join(fake.home, 'dotfiles');
-    mkdirSync(elsewhere);
-    renameSync(authorizedKeysPath(), join(elsewhere, 'keys'));
-    symlinkSync(join(elsewhere, 'keys'), authorizedKeysPath());
-    return elsewhere;
-  };
   /** The upload is there, and neither the swap nor the clean-up reached the machine. */
   const lostPush = async () => {
     fakeSftp.execStreaming.mockRejectedValueOnce(new Error('connection lost'));
@@ -409,6 +411,57 @@ describe('what a push whose connection is lost leaves', () => {
   });
 });
 
+describe('a symlinked authorized_keys', () => {
+  it('stays a link; the file behind it is replaced and nothing is left beside either', async () => {
+    const elsewhere = linked();
+    const report = await pushAccess('hostinger');
+    expect(report.written).toBe(true);
+    expect(readlinkSync(authorizedKeysPath())).toBe(join(elsewhere, 'keys'));
+    const text = readFileSync(join(elsewhere, 'keys'), 'utf8');
+    expect(text.startsWith(EXISTING)).toBe(true);
+    expect(text).toContain('rdc-access:0f3c9a21:console-probe');
+    expect(readdirSync(elsewhere)).toEqual(['keys']);
+    expect(sshDirEntries()).toEqual(['authorized_keys']);
+  });
+
+  it('the new file is moved from beside the real one, so the move is a rename on any file system', async () => {
+    const elsewhere = linked();
+    const bin = join(fake.root, 'bin');
+    mkdirSync(bin);
+    const mv = execFileSync('/bin/sh', ['-c', 'command -v mv']).toString().trim();
+    writeFileSync(
+      join(bin, 'mv'),
+      `#!/bin/sh\necho "\${2%/*}" > ${join(fake.root, 'from')}\nexec ${mv} "$@"\n`,
+      { mode: 0o755 }
+    );
+    vi.stubEnv('BASH_ENV', undefined);
+    vi.stubEnv('PATH', `${bin}:${process.env.PATH}`);
+    try {
+      await pushAccess('hostinger');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(readFileSync(join(fake.root, 'from'), 'utf8').trim()).toBe(elsewhere);
+  });
+
+  it('a change behind the link between read and swap refuses, and removes the new file', async () => {
+    const elsewhere = linked();
+    fake.afterWrite = () => writeFileSync(join(elsewhere, 'keys'), 'theirs\n');
+    await expect(pushAccess('hostinger')).rejects.toBeInstanceOf(AccessFileChangedError);
+    expect(readFileSync(join(elsewhere, 'keys'), 'utf8')).toBe('theirs\n');
+    expect(readdirSync(elsewhere)).toEqual(['keys']);
+    expect(sshDirEntries()).toEqual(['authorized_keys']);
+  });
+
+  it('a link that leads nowhere is an error, and stays', async () => {
+    rmSync(authorizedKeysPath());
+    symlinkSync(join(fake.home, 'gone', 'keys'), authorizedKeysPath());
+    await expect(pushAccess('hostinger')).rejects.toThrow(/failed \(exit/);
+    expect(readlinkSync(authorizedKeysPath())).toBe(join(fake.home, 'gone', 'keys'));
+    expect(sshDirEntries()).toEqual(['authorized_keys']);
+  });
+});
+
 describe('buildSwapScript (review c29ac396.2)', () => {
   it('runs every preparatory step before the hash, so only the check separates the hash from the mv', () => {
     const lines = buildSwapScript(
@@ -423,7 +476,7 @@ describe('buildSwapScript (review c29ac396.2)', () => {
     expect(check).toBeGreaterThan(hash);
     expect(hash).toBe(check - 1);
     expect(modes).toBeLessThan(hash);
-    expect(lines.slice(check + 1)).toEqual(['mv -f "$t" "$f"', 'flush "$d"']);
+    expect(lines.slice(check + 1)).toEqual(['mv -f "$t" "$real"', 'flush "${real%/*}"']);
     // The new text is on the disk, and other rdc and renet writers wait, before the hash is taken.
     expect(lines.findIndex((line) => line.includes('flush "$t"'))).toBeLessThan(hash);
     expect(lines.findIndex((line) => line.includes('flock'))).toBeLessThan(hash);
