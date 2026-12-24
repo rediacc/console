@@ -67,21 +67,11 @@
         "cf:new:58e578c34d044c88",
         "cf:new:6a69b3bd689754d6",
         "cf:new:9f10461834684688",
-        "cf:ttl:a43e13c0f9807978",
-        "cf:ttl:0fb1eea7188841b3",
-        "cf:ttl:192a9b1046c6f36d",
         "cf:ttl:eb72c9b4d7cab1a0",
-        "cf:ttl:5a35422e7b7f268a",
-        "cf:ttl:3db43fbf5143312d",
-        "cf:ttl:6f720fc9ea3d5081",
-        "cf:ttl:1a07eb9c5e27e0f9",
-        "cf:ttl:aaa61fb0ce93b6f6",
         "cf:ttl:61b4f1b783286fb1",
-        "cf:ttl:c308c57a5b7bbef5",
-        "cf:ttl:c1a402deae8b0bea",
-        "cf:ttl:cbf0ac60ed1d9a0c"
+        "cf:ttl:c1a402deae8b0bea"
       ],
-      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The thirteen `cf:ttl` keys are lab resources of the enterprise onboarding proofs (class lab, owner .ci/rediacc_ci/enterprise/onboarding.py) past their TTL; reaping them deletes buckets and a D1 database, which waits for the operator (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after `cf_inventory reap --write`."
+      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The three `cf:ttl` keys are the Workers and the container of acme, the standing test company on bench that `enterprise proof signer` uses: its registry rows passed their TTL on 2026-12-22 and a redeploy of acme renews them, so nothing is reaped (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after the next acme redeploy."
     },
     {
       "gate": "check:ci-cf-inventory-readonly",
@@ -89,21 +79,11 @@
         "cf:new:58e578c34d044c88",
         "cf:new:6a69b3bd689754d6",
         "cf:new:9f10461834684688",
-        "cf:ttl:a43e13c0f9807978",
-        "cf:ttl:0fb1eea7188841b3",
-        "cf:ttl:192a9b1046c6f36d",
         "cf:ttl:eb72c9b4d7cab1a0",
-        "cf:ttl:5a35422e7b7f268a",
-        "cf:ttl:3db43fbf5143312d",
-        "cf:ttl:6f720fc9ea3d5081",
-        "cf:ttl:1a07eb9c5e27e0f9",
-        "cf:ttl:aaa61fb0ce93b6f6",
         "cf:ttl:61b4f1b783286fb1",
-        "cf:ttl:c308c57a5b7bbef5",
-        "cf:ttl:c1a402deae8b0bea",
-        "cf:ttl:cbf0ac60ed1d9a0c"
+        "cf:ttl:c1a402deae8b0bea"
       ],
-      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The thirteen `cf:ttl` keys are lab resources of the enterprise onboarding proofs (class lab, owner .ci/rediacc_ci/enterprise/onboarding.py) past their TTL; reaping them deletes buckets and a D1 database, which waits for the operator (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after `cf_inventory reap --write`."
+      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The three `cf:ttl` keys are the Workers and the container of acme, the standing test company on bench that `enterprise proof signer` uses: its registry rows passed their TTL on 2026-12-22 and a redeploy of acme renews them, so nothing is reaped (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after the next acme redeploy."
     }
   ]
 }

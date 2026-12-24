@@ -3,10 +3,100 @@
   "resources": [
     {
       "kind": "bucket",
+      "name": "audit-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-23T23:30:50Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "audit-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-18T06:57:02Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "audit-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-18T06:48:33Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
       "name": "audit-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company audit bucket",
-      "created_at": "2026-12-06T09:03:39Z",
+      "created_at": "2026-12-18T10:59:54Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "audit-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-20T06:39:03Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "audit-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-20T06:35:12Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "audit-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-17T13:56:21Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "audit-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company audit bucket",
+      "created_at": "2026-12-23T23:36:13Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-23T23:30:47Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-18T06:56:56Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-18T06:48:28Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -15,7 +105,70 @@
       "name": "backups-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company backups bucket",
-      "created_at": "2026-12-06T09:03:30Z",
+      "created_at": "2026-12-18T10:59:49Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-20T06:39:00Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-20T06:35:09Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-17T13:56:14Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "backups-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backups bucket",
+      "created_at": "2026-12-23T23:36:09Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-23T23:30:44Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-18T06:56:50Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-18T06:48:22Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -24,7 +177,43 @@
       "name": "configs-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company configs bucket",
-      "created_at": "2026-12-06T09:03:21Z",
+      "created_at": "2026-12-18T10:59:45Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-20T06:38:56Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-20T06:35:07Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-17T13:56:08Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "bucket",
+      "name": "configs-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company configs bucket",
+      "created_at": "2026-12-23T23:36:07Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -39,10 +228,82 @@
     },
     {
       "kind": "container",
+      "name": "proxy-proof-listed-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-23T23:31:46Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-loss-asia-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-18T06:58:25Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-loss-eu-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-18T06:39:10Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-loss-us-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-18T06:49:43Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
       "name": "proxy-proof-ring-canary-orgexecutor",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company container",
-      "created_at": "2026-12-06T09:18:40Z",
+      "created_at": "2026-12-20T06:21:33Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-ring-large-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-20T06:40:19Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-ring-medium-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-20T06:36:05Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-ring-small-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-20T06:30:49Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "container",
+      "name": "proxy-proof-unlisted-orgexecutor",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company container",
+      "created_at": "2026-12-23T23:37:08Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -66,10 +327,73 @@
     },
     {
       "kind": "d1",
+      "name": "account-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-23T23:29:47Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
+      "name": "account-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-18T06:55:05Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
+      "name": "account-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-18T06:47:28Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
       "name": "account-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company account database",
-      "created_at": "2026-12-02T11:39:40Z",
+      "created_at": "2026-12-18T10:59:04Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
+      "name": "account-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-20T06:38:23Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
+      "name": "account-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-20T06:34:35Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
+      "name": "account-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-17T13:55:00Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "d1",
+      "name": "account-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company account database",
+      "created_at": "2026-12-23T23:35:11Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -102,10 +426,64 @@
     },
     {
       "kind": "queue",
+      "name": "backup-replicate-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-23T23:30:53Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-listed-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-23T23:30:57Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-18T06:57:09Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-loss-asia-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-18T06:57:17Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-18T06:48:40Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-loss-us-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-18T06:48:47Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
       "name": "backup-replicate-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company backup queue",
-      "created_at": "2026-12-06T09:03:49Z",
+      "created_at": "2026-12-18T10:59:58Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -114,7 +492,106 @@
       "name": "backup-replicate-proof-ring-canary-dlq",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company dead-letter queue",
-      "created_at": "2026-12-06T09:03:59Z",
+      "created_at": "2026-12-18T11:00:04Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-20T06:39:07Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-ring-large-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-20T06:39:11Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-20T06:35:14Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-ring-medium-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-20T06:35:18Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-17T13:56:27Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-ring-small-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-17T13:56:36Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company backup queue",
+      "created_at": "2026-12-23T23:36:16Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "backup-replicate-proof-unlisted-dlq",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company dead-letter queue",
+      "created_at": "2026-12-23T23:36:21Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-23T23:31:02Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-18T06:57:25Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-18T06:48:53Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -123,7 +600,43 @@
       "name": "forensics-compact-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company forensics queue",
-      "created_at": "2026-12-06T09:04:09Z",
+      "created_at": "2026-12-18T11:00:10Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-20T06:39:16Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-20T06:35:21Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-17T13:56:43Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "queue",
+      "name": "forensics-compact-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company forensics queue",
+      "created_at": "2026-12-23T23:36:25Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -138,10 +651,82 @@
     },
     {
       "kind": "script",
+      "name": "account-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-23T23:31:46Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-18T06:58:25Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-loss-eu",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-18T06:39:10Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-18T06:49:43Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
       "name": "account-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
-      "created_at": "2026-12-06T09:18:40Z",
+      "created_at": "2026-12-20T06:21:33Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-20T06:40:19Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-20T06:36:05Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-20T06:30:49Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "account-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-23T23:37:08Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -165,10 +750,82 @@
     },
     {
       "kind": "script",
+      "name": "proxy-proof-listed",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-23T23:31:46Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-loss-asia",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-18T06:58:25Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-loss-eu",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-18T06:39:10Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-loss-us",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-18T06:49:43Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
       "name": "proxy-proof-ring-canary",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
-      "created_at": "2026-12-06T09:18:40Z",
+      "created_at": "2026-12-20T06:21:33Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-ring-large",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-20T06:40:19Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-ring-medium",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-20T06:36:05Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-ring-small",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-20T06:30:49Z",
+      "ttl_hours": 336,
+      "class": "lab"
+    },
+    {
+      "kind": "script",
+      "name": "proxy-proof-unlisted",
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "Enterprise lab company script",
+      "created_at": "2026-12-23T23:37:08Z",
       "ttl_hours": 336,
       "class": "lab"
     },
