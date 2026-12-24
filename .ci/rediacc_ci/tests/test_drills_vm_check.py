@@ -22,6 +22,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import uuid
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
@@ -35,7 +36,6 @@ from rediacc_ci.proof import vm_tier as receipt_mod
 from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, DATASTORE_PATH
 
 if TYPE_CHECKING:
-    import types
     from collections.abc import Callable
 
 TREE = "a" * 40
@@ -8323,3 +8323,41 @@ def test_vm_legs_compare_runs_the_leg_and_lists_it_for_the_ready_flip(
     said = receipt_mod.compare_disagreements(receipt, {"e2e_workers": receipt_mod.JOB_RED})
     assert said, said
     assert "passed on the local VMs" in said[0]
+
+
+def test_the_purge_takes_ssh_on_an_ops_vm_and_the_guarded_cli_anywhere_else() -> None:
+    """The verdict must not depend on who started the session, and only the test network leaves the CLI's guard (review 39050f18)."""
+    guid = "bc5c037b-3737-4c76-a17e-a71d2a0fe420"
+
+    def purge(ip: str) -> tuple[list[list[str]], list[tuple]]:
+        ssh_calls: list[list[str]] = []
+        rdc_calls: list[tuple] = []
+
+        def ssh(argv: list[str], **_kw: Any) -> vm_check.Result:
+            ssh_calls.append(list(argv))
+            return vm_check.Result(0, "PURGED\n")
+
+        def rdc(*args: str, **kw: Any) -> vm_check.Result:
+            rdc_calls.append((args, kw))
+            return vm_check.Result(0, "PURGED\n")
+
+        ctx: Any = types.SimpleNamespace(
+            machine="worker", ssh_user="u", ssh_key="k", environ={}, rdc=rdc
+        )
+        ctx.host = types.SimpleNamespace(run=ssh)
+        ctx._machine_ip = lambda: ip
+        res = vm_check.VmCheck.purge_on_worker(ctx, [guid], extra_env={"REDIACC_CONFIG": "u2"})
+        assert res.rc == 0
+        return ssh_calls, rdc_calls
+
+    ssh_calls, rdc_calls = purge("192.168.111.11")
+    assert [c[0] for c in ssh_calls] == ["ssh"]
+    assert guid in ssh_calls[0][-1]
+    assert rdc_calls == []
+    for other in ("203.0.113.7", "192.168.111.11.example.com", ""):
+        ssh_calls, rdc_calls = purge(other)
+        assert ssh_calls == [], other
+        [(args, kw)] = rdc_calls
+        assert args[:4] == ("term", "connect", "worker", "-c")
+        assert guid in args[4]
+        assert kw == {"refuse": False, "extra_env": {"REDIACC_CONFIG": "u2"}}

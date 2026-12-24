@@ -4082,7 +4082,7 @@ class VmCheck:
     def purge_on_worker(
         self, guids: Sequence[str], extra_env: Mapping[str, str] | None = None
     ) -> Result:
-        """Run `lib.purge_license_state_script` on the worker. An ops VM is reached over the check's own ssh, as drills/license.py does: through `rdc term connect -c` the script's renet call is refused to an agent session the operator started without REDIACC_ALLOW_GRAND_REPO, and the verdict then depended on who started the run (vmc-12240610-c6c1f7, 290 of 291 steps ok). Any other machine keeps the CLI and its guard."""
+        """Run `lib.purge_license_state_script` on the worker. An ops VM is reached over the check's own ssh, as drills/license.py does: through `rdc term connect -c` the script's renet call is refused to an agent session the operator started without REDIACC_ALLOW_GRAND_REPO, and the verdict then depended on who started the run (vmc-12240610-c6c1f7, 290 of 291 steps ok). Any other machine keeps the CLI and its guard; `extra_env` picks the rdc config and so belongs to that call alone. The ops VMs are the network the CLI's own machine guard exempts (packages/cli/src/utils/agent-guard.ts, assertAgentMachineAccess) and the only one where this check deletes a grand (operator ruling 2026-10-15)."""
         script = lib.purge_license_state_script(guids)
         ip = self._machine_ip()
         if is_ops_vm_ip(ip):
