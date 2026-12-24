@@ -15,6 +15,7 @@ vi.mock('../../core/output.js', () => ({
 }));
 
 import { WK_IMAGE_REGISTRY } from '@rediacc/shared/config/well-known.generated';
+import { CONSENT_NOTICES, consentNotice } from '@rediacc/shared/legal';
 import { rdcMust, ServerError, stderrTail } from '../box.js';
 import { imageListText } from '../bundle/manifest.js';
 import { placeImage } from '../common.js';
@@ -40,14 +41,25 @@ describe('--image-file manifest', () => {
 });
 
 describe('the repo-create terms hint (review 45f1fed3.2, 45f1fed3.3)', () => {
-  it('is appended to a Terms of Service refusal', () => {
-    const hinted = withTermsHint(new ServerError('rdc failed: Terms of Service not accepted'));
-    expect((hinted as Error).message).toContain('commands.server.install.termsHint');
-  });
+  it.each(Object.keys(CONSENT_NOTICES) as (keyof typeof CONSENT_NOTICES)[])(
+    'is appended to the Terms refusal of an unattended run in %s',
+    async (language) => {
+      const refusal = consentNotice('cli-flag-unattended', language);
+      const deps = { rdc: () => Promise.resolve({ code: 1, stdout: '', stderr: `${refusal}\n` }) };
+      const failure = await rdcMust(deps as never, ['repo', 'create', 'x']).catch(
+        (e: unknown) => e
+      );
+      expect(failure).toBeInstanceOf(ServerError);
+      const hinted = withTermsHint(failure);
+      expect((hinted as Error).message).toContain('commands.server.install.termsHint');
+    }
+  );
 
   it('is not appended to any other failure', () => {
     const disk = new ServerError('rdc failed: No space left on device');
     expect(withTermsHint(disk)).toBe(disk);
+    const words = new ServerError('rdc failed: read the terms of service of the registry');
+    expect(withTermsHint(words)).toBe(words);
     const other = new Error('boom');
     expect(withTermsHint(other)).toBe(other);
   });
