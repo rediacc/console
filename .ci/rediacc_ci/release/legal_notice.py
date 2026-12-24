@@ -19,9 +19,9 @@ import json
 import sys
 import typing
 import urllib.error
-import urllib.request
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import https
 from rediacc_ci.well_known import SITE_ORIGIN
 
 if typing.TYPE_CHECKING:
@@ -50,10 +50,10 @@ Fetch = typing.Callable[[str], tuple[int, bytes]]
 
 def fetch(url: str) -> tuple[int, bytes]:
     """Status and body of a public GET; raises UnreadableError when nothing answered."""
-    # Https origins from regions.json and well-known.env, never a caller's text.
-    request = urllib.request.Request(url, headers=HEADERS)  # noqa: S310
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as res:  # noqa: S310
+        # Origins from regions.json and well-known.env, never a caller's text.
+        request = https.build_request(url, headers=HEADERS)
+        with https.urlopen(request, timeout=TIMEOUT_S) as res:
             return res.status, res.read()
     except urllib.error.HTTPError as exc:
         return exc.code, b""
