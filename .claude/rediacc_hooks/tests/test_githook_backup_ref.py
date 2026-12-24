@@ -18,6 +18,7 @@ import subprocess
 import sys
 import threading
 
+import pytest
 from rediacc_ci.core import allowlist
 
 from rediacc_hooks.guards import _backup_push
@@ -228,21 +229,34 @@ def test_a_lookalike_url_is_refused(tmp_path, monkeypatch, capsys):
     assert rc == 1
 
 
-def test_a_submodule_pushes_only_to_its_own_pin(tmp_path, monkeypatch, capsys):
+# Written out, not read from `BACKUP_PATHS`: a wrong pin there is what this test has to catch.
+GROUP_URL = "https://gitlab.rediacc.io/rediacc-org/github/%s.git"
+PINNED = ("renet", "account", "elite", "ai-lab")
+
+
+@pytest.mark.parametrize("name", PINNED)
+def test_a_submodule_pushes_only_to_its_own_pin(tmp_path, monkeypatch, capsys, name):
     w = World(tmp_path / "c")
-    sub = w.root / "private" / "renet"
+    sub = w.root / "private" / name
     sub.mkdir(parents=True)
     _git(sub, "init", "-q", "-b", "main")
     (sub / "f").write_text("x\n", encoding="utf-8")
     _git(sub, "add", "-A")
     _git(sub, "commit", "-q", "-m", "seed")
     head = _git(sub, "rev-parse", "HEAD")
-    _git(w.root, "update-index", "--add", "--cacheinfo", "160000,%s,private/renet" % head)
+    _git(w.root, "update-index", "--add", "--cacheinfo", "160000,%s,private/%s" % (head, name))
     _git(w.root, "commit", "-q", "-m", "pin")
-    assert GH.backup_repo_key(str(sub)) == "private/renet"
-    rc, err = _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=RENET_URL)
+    assert GH.backup_repo_key(str(sub)) == "private/" + name
+    rc, err = _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=GROUP_URL % name)
     assert rc == 0, err
-    assert _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=CONSOLE_URL)[0] == 1
+    for other in ("console", *PINNED):
+        if other != name:
+            url = GROUP_URL % other
+            assert _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=url)[0] == 1, other
+
+
+def test_every_pin_of_the_hook_is_tested():
+    assert {rel for rel in GH.BACKUP_PATHS if rel} == {"private/" + name for name in PINNED}
 
 
 # ------------------------------------------------------------------ the scans
