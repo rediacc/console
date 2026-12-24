@@ -603,6 +603,7 @@
         "next": "Eseguire il comando per ogni macchinario appena torna raggiungibile.",
         "nextClean": "Rimuovere i file del cluster da {{machine}}.",
         "nextForce": "Se {{machine}} non tornerà più, annullarne l'appartenenza al cluster senza ripulirlo.",
+        "nodeGone": "Il cluster \"{{cluster}}\" non ha nodi all'indirizzo {{ip}}, quindi resta solo la disinstallazione su {{machine}}.",
         "notCleaned": "{{machine}} contiene ancora file e chiavi del cluster \"{{cluster}}\".",
         "scaledWithLeftovers": "Il pool \"{{pool}}\" del cluster \"{{cluster}}\" ha ora {{count}} nodo/i, ma questi macchinari rimossi contengono ancora file e chiavi del cluster: {{machines}}.",
         "stillRunning": "la disinstallazione è ancora in corso (job {{job}})"

@@ -605,13 +605,16 @@ describe('cluster verbs (one job per phase, one ticket per phase)', () => {
     expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });
   });
 
-  it('evict deregisters inline when the node-side uninstall fails (a dead node)', async () => {
+  it('evict keeps the membership when the node-side uninstall fails, and --force drops it (a dead node)', async () => {
     const { evictCluster } = await import('../../services/cluster/cluster-membership.js');
     machines['c1-ag-1'] = { ip: '10.0.0.2', cluster: { cluster: 'c1', pool: 'ag' } };
     respond = (o) => (o.functionName === 'kube_uninstall' ? FAILED : undefined);
-    await evictCluster('c1-ag-1', {});
-    expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });
+    await expect(evictCluster('c1-ag-1', {})).rejects.toThrow();
+    expect(cfg.updateMachine).not.toHaveBeenCalled();
     expect(cfg.audit).toHaveBeenCalledOnce();
+
+    await evictCluster('c1-ag-1', { force: true });
+    expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });
   });
 
   it('evict handed back at the node removal never uninstalls or deregisters', async () => {

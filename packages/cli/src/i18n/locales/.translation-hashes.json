@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3904,
-    "sourceCommit": "47b3ec2f04f70e93bf3fcc569cbc8d172c83efee"
+    "keyCount": 3905,
+    "sourceCommit": "7b2220e27a0aafab0e79a3d5114794b21271f4f4"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -557,6 +557,7 @@
     "commands.cluster.cleanup.next": "92979e47",
     "commands.cluster.cleanup.nextClean": "81b44678",
     "commands.cluster.cleanup.nextForce": "a9c0bf16",
+    "commands.cluster.cleanup.nodeGone": "92aea0ac",
     "commands.cluster.cleanup.notCleaned": "35ed76e0",
     "commands.cluster.cleanup.scaledWithLeftovers": "8614e767",
     "commands.cluster.cleanup.stillRunning": "cfd915ca",

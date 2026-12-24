@@ -147,6 +147,17 @@ export function leftoverError(message: string, leftovers: LeftoverMachine[]): Cl
   });
 }
 
+/**
+ * Whether a failed `kube_node_remove` says that no node has this address, as after an eviction whose uninstall failed.
+ * renet answers in the operator's language; every one of its texts keeps the word InternalIP followed by the address.
+ */
+export function saysNoSuchNode(error: unknown, ip: string): boolean {
+  const [, rest] = messageOf(error).split('InternalIP', 2);
+  if (rest === undefined) return false;
+  const at = rest.indexOf(ip);
+  return at >= 0 && !/^[.:]?[0-9a-f]/i.test(rest.slice(at + ip.length));
+}
+
 /** The cluster's record, or undefined when the config no longer holds it. */
 export async function recordedCluster(clusterName: string): Promise<ClusterConfig | undefined> {
   try {
@@ -170,16 +181,17 @@ export function isLeftover(
 }
 
 /**
- * `cluster evict` of a leftover: only the uninstall is owed. A failure keeps the membership, so the command can be
- * repeated; `force` lets go of a machine that never comes back.
+ * The node-side half of `cluster evict`, once the control plane holds no node of the machine: the uninstall, then the end
+ * of the membership. A failure keeps the membership, so the command can be repeated; `force` lets go of a machine that
+ * never comes back. Both write an audit record that says the eviction failed.
  */
 export async function evictLeftover(
   clusterName: string,
   machine: string,
   cluster: ClusterConfig | undefined,
-  options: { force?: boolean; debug?: boolean }
+  options: { force?: boolean; debug?: boolean; startedAt?: string }
 ): Promise<void> {
-  const startedAt = new Date().toISOString();
+  const startedAt = options.startedAt ?? new Date().toISOString();
   outputService.info(t('commands.cluster.cleanup.cleaning', { cluster: clusterName, machine }));
   const steps: PlannedStep[] = [
     planStep('updateMachineCluster', { machine }),
@@ -189,24 +201,25 @@ export async function evictLeftover(
   try {
     closing = await uninstallClusterNode(clusterName, machine, cluster, {
       debug: options.debug,
+      label: 'Membership step',
       verb: 'cluster evict',
       steps,
     });
   } catch (error) {
     const reason = messageOf(error);
+    auditService.recordOperation({
+      functionName: 'cluster_evict',
+      machineName: machine,
+      // The machine may still hold files and keys: letting go of it is no successful eviction either.
+      success: false,
+      exitCode: EXIT_CODES.INFRA_FAILED,
+      durationMs: Math.max(0, Date.now() - Date.parse(startedAt)),
+    });
     if (!options.force) throw notCleanedError(clusterName, machine, reason);
     outputService.warn(
       t('commands.cluster.cleanup.letGo', { cluster: clusterName, machine, reason })
     );
     await configService.updateMachine(machine, { cluster: undefined });
-    auditService.recordOperation({
-      functionName: 'cluster_evict',
-      machineName: machine,
-      // The machine still holds files and keys: letting go of it is no successful eviction.
-      success: false,
-      exitCode: EXIT_CODES.INFRA_FAILED,
-      durationMs: Math.max(0, Date.now() - Date.parse(startedAt)),
-    });
     return;
   }
   if (closing.pending) return;

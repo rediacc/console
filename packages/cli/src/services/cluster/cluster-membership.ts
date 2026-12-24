@@ -13,18 +13,14 @@
  */
 
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import { t } from '../../i18n/index.js';
 import type { ClusterConfig, ClusterPool } from '../../types/index.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getCluster } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
-import { auditService } from '../core/audit.js';
 import { outputService } from '../core/output.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
-import {
-  evictLeftover,
-  isLeftover,
-  recordedCluster,
-  uninstallClusterNode,
-} from './cluster-cleanup.js';
+import { evictLeftover, isLeftover, recordedCluster, saysNoSuchNode } from './cluster-cleanup.js';
 import { runClusterPhase } from './cluster-job.js';
 import { allocateAgentNetworkId } from './cluster-kube.js';
 
@@ -208,15 +204,41 @@ export async function evictCluster(
   }
 
   const control = controlMember(clusterName, cluster);
-  const controlMount = controlDatastoreMount(clusterName);
 
   outputService.info(`Evicting "${machineName}" (${machine.ip}) from cluster "${clusterName}"...`);
 
+  uninstallFailures.set(machineName, undefined);
+  try {
+    await runEviction(clusterName, machineName, machine.ip, control.name, startTime, options);
+  } catch (error) {
+    if (!saysNoSuchNode(error, machine.ip)) throw error;
+    outputService.warn(
+      t('commands.cluster.cleanup.nodeGone', {
+        cluster: clusterName,
+        ip: machine.ip,
+        machine: machineName,
+      })
+    );
+    await evictLeftover(clusterName, machineName, cluster, options);
+  } finally {
+    uninstallFailures.delete(machineName);
+  }
+}
+
+/** The two phases of an eviction; throws when either failed. */
+async function runEviction(
+  clusterName: string,
+  machineName: string,
+  ip: string,
+  controlName: string,
+  startTime: number,
+  options: EvictClusterOptions
+): Promise<void> {
   // Drain + delete the Node object on the control plane, resolving the node by its InternalIP (k3s names nodes by hostname, not the config name). renet's kube_node_remove already force-drains (--force --delete-emptydir-data), so a reachable node always drains; an unreachable one is deleted regardless. Two jobs, one per phase: the node removal on the control plane, then (a ticket step) the node-side uninstall and the deregistration.
   const { pending, unfinished } = await runClusterPhase(
     'kube_node_remove',
-    control.name,
-    { mount_path: controlMount, node_ip: machine.ip },
+    controlName,
+    { mount_path: controlDatastoreMount(clusterName), node_ip: ip },
     {
       debug: options.debug,
       label: 'Membership step',
@@ -226,54 +248,45 @@ export async function evictCluster(
           member: machineName,
           cluster: clusterName,
           startedAt: new Date(startTime).toISOString(),
+          ...(options.force && { force: true }),
           ...(options.debug && { debug: true }),
         }),
       ],
     }
   );
+  const failure = uninstallFailures.get(machineName);
+  if (failure) throw failure;
   if (pending) return;
   if (unfinished.length > 0) {
     throw new Error(`Evicting "${machineName}" from "${clusterName}" did not finish.`);
   }
 }
 
-/** The second phase of `cluster evict`: the node-side uninstall, then the deregistration, once the control plane dropped the Node. */
+/** The uninstall failure of an eviction that waits for its second phase, by machine; a machine without an entry has no waiting command. */
+const uninstallFailures = new Map<string, CliExitError | undefined>();
+
+/**
+ * The second phase of `cluster evict`, once the control plane dropped the Node (★ #20): that is only HALF an eviction, since
+ * the machine still runs its own k3s agent and would try to rejoin on reboot. The step never throws: a failed step stays on
+ * its ticket and would run again later, on a machine that may have joined a cluster again by then. The waiting command throws
+ * the failure instead; with none waiting (`rdc job wait`, the finished-while-away notice) it is a warning with the command.
+ */
 bindStepHandler('evictClusterTail', async ({ params }) => {
   const machineName = String(params.member);
   const clusterName = String(params.cluster);
-  const debug = params.debug === true;
-  const cluster = await recordedCluster(clusterName);
-  // ★ #20: the control plane forgetting the Node is only HALF an eviction. The evicted machine still runs its own k3s agent (systemd unit, kubelet, its containers) against a cluster that no longer knows it, and it would try to rejoin on reboot. The node-side k3s is uninstalled ON THE EVICTED MACHINE, against the mount its k3s state lives under (cluster-cleanup.ts). Best-effort: a DEAD node cannot be reached, and refusing to finish the eviction because the corpse will not answer is exactly the failure --force exists for. The control-plane half already succeeded, so the machine is out of the cluster either way. The deregistration and the audit line ride the uninstall's ticket; when the uninstall fails they are written here instead.
   try {
-    const closing = await uninstallClusterNode(clusterName, machineName, cluster, {
-      debug,
-      label: 'Membership step',
-      verb: 'cluster evict',
-      steps: [
-        planStep('updateMachineCluster', { machine: machineName }),
-        planStep('recordClusterAudit', {
-          function: 'cluster_evict',
-          machine: machineName,
-          startedAt: String(params.startedAt),
-        }),
-      ],
+    await evictLeftover(clusterName, machineName, await recordedCluster(clusterName), {
+      force: params.force === true,
+      debug: params.debug === true,
+      startedAt: String(params.startedAt),
     });
-    if (closing.pending) return;
-  } catch (err) {
-    outputService.warn(
-      `Node-side k3s uninstall on "${machineName}" failed (continuing): ${err}. ` +
-        `The node is out of the cluster, but it may still run a stale k3s agent; ` +
-        `re-adopting it with "rdc cluster join" needs that cleaned up first.`
-    );
-    // Deregister: clear the membership backref.
-    await configService.updateMachine(machineName, { cluster: undefined });
-    auditService.recordOperation({
-      functionName: 'cluster_evict',
-      machineName,
-      success: true,
-      exitCode: 0,
-      durationMs: Math.max(0, Date.now() - Date.parse(String(params.startedAt))),
-    });
+  } catch (error) {
+    if (!(error instanceof CliExitError)) throw error;
+    if (uninstallFailures.has(machineName)) {
+      uninstallFailures.set(machineName, error);
+      return;
+    }
+    const commands = error.next?.options?.map((o) => `${o.description} ${o.run}`) ?? [];
+    outputService.warn([error.message, ...(error.details ?? []), ...commands].join('\n'));
   }
-  outputService.success(`"${machineName}" evicted from cluster "${clusterName}".`);
 });

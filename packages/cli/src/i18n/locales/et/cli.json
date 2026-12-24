@@ -603,6 +603,7 @@
         "next": "Käivita käsk iga masina jaoks, kui see on taas kättesaadav.",
         "nextClean": "Eemalda klastri failid masinast {{machine}}.",
         "nextForce": "Kui masin {{machine}} on jäädavalt kadunud, eemalda selle klastriliikmesus ilma puhastamata.",
+        "nodeGone": "Klastris \"{{cluster}}\" ei ole aadressil {{ip}} ühtegi sõlme, seega jääb üle vaid eemaldamine masinas {{machine}}.",
         "notCleaned": "Masinas {{machine}} on endiselt klastri \"{{cluster}}\" faile ja võtmeid.",
         "scaledWithLeftovers": "Klastri \"{{cluster}}\" sõlmepesas \"{{pool}}\" on nüüd {{count}} sõlm(e), kuid nendes eemaldatud masinates on endiselt klastri faile ja võtmeid: {{machines}}.",
         "stillRunning": "eemaldamine seal alles käib (töö {{job}})"

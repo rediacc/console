@@ -603,6 +603,7 @@
         "next": "待每台机器恢复可访问后，运行对应的命令。",
         "nextClean": "从 {{machine}} 删除集群文件。",
         "nextForce": "如果 {{machine}} 已永久丢失，则不清理，直接解除其集群成员关系。",
+        "nodeGone": "集群 \"{{cluster}}\" 中没有地址为 {{ip}} 的节点，因此只剩 {{machine}} 上的卸载。",
         "notCleaned": "{{machine}} 上仍留有集群 \"{{cluster}}\" 的文件和密钥。",
         "scaledWithLeftovers": "集群 \"{{cluster}}\" 的节点池 \"{{pool}}\" 现有 {{count}} 个节点，但以下已移出的机器上仍留有集群文件和密钥：{{machines}}。",
         "stillRunning": "卸载仍在该机器上运行（作业 {{job}}）"

@@ -47,6 +47,8 @@ let calls: { fn: string; machine: string; mount: unknown }[];
 let refused: Set<string>;
 /** Machines whose uninstall outlives the attach window. */
 let running: Set<string>;
+/** What `kube_node_remove` fails with; undefined lets it pass. */
+let removalError: string | undefined;
 /** `state.datastores`: which machine mounts which named datastore. */
 let datastores: Record<string, { attachedTo?: string }>;
 let restoreJobDeps: () => void;
@@ -63,6 +65,7 @@ beforeEach(() => {
   calls = [];
   refused = new Set();
   running = new Set();
+  removalError = undefined;
   datastores = {};
   clusters = {
     prod: {
@@ -129,6 +132,9 @@ beforeEach(() => {
     events.push(`${o.functionName} ${o.machineName}`);
     if (running.has(o.machineName)) {
       return Promise.resolve({ success: true, state: 'running', jobId: 'job-7' } as never);
+    }
+    if (o.functionName === 'kube_node_remove' && removalError) {
+      return Promise.resolve({ success: false, exitCode: 1, error: removalError } as never);
     }
     const fails =
       o.functionName === 'kube_uninstall' &&
@@ -364,8 +370,65 @@ describe('cluster evict finds the files of an agent cluster create made', () => 
 
   it('control: a machine outside the agent pools is never uninstalled at the control plane path', async () => {
     refused.add('own1');
-    await evictCluster('own1', {});
+    await caught(evictCluster('own1', {}));
     expect(uninstalls()).toEqual([{ fn: 'kube_uninstall', machine: 'own1', mount: JOINED_MOUNT }]);
+  });
+});
+
+describe('cluster evict whose uninstall fails', () => {
+  const lastAudit = () => vi.mocked(auditService.recordOperation).mock.lastCall?.[0];
+
+  it('keeps the membership, names the command, and the repeated command finishes the job', async () => {
+    refused.add('own1');
+    const error = await caught(evictCluster('own1', {}));
+    expect(error?.exitCode).toBe(EXIT_CODES.INFRA_FAILED);
+    expect(error?.details?.join()).toContain('no route to host');
+    expect(error?.next?.options?.map((o) => o.run)).toEqual([
+      'rdc cluster evict own1',
+      'rdc cluster evict own1 --force',
+    ]);
+    expect(machines.own1.cluster).toEqual({ cluster: 'prod', pool: 'w' });
+    expect(lastAudit()).toMatchObject({ functionName: 'cluster_evict', success: false });
+    expect(outputService.success).not.toHaveBeenCalled();
+
+    // The control plane dropped the node the first time, so renet finds none at this address now.
+    refused.clear();
+    calls = [];
+    removalError = 'renet exited with code 1: no cluster node has InternalIP 10.0.1.1';
+    await evictCluster('own1', {});
+    expect(calls.map((c) => [c.fn, c.machine])).toEqual([
+      ['kube_node_remove', 'prod-cp-1'],
+      ['kube_uninstall', 'own1'],
+    ]);
+    expect(machines.own1.cluster).toBeUndefined();
+  });
+
+  it('--force lets go of the machine, and the audit record is no success', async () => {
+    refused.add('own1');
+    await evictCluster('own1', { force: true });
+    expect(machines.own1.cluster).toBeUndefined();
+    expect(lastAudit()).toMatchObject({ success: false, exitCode: EXIT_CODES.INFRA_FAILED });
+    expect(outputService.success).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'renet exited with code 1: Kein Clusterknoten hat die InternalIP 10.0.1.1',
+    'renet exited with code 1: InternalIP 10.0.1.1을(를) 가진 클러스터 노드가 없습니다',
+    'renet exited with code 1: لا توجد عقدة في العنقود لها InternalIP بالقيمة 10.0.1.1',
+  ])('reads "no such node" in the language renet answers in: %s', async (message) => {
+    removalError = message;
+    await evictCluster('own1', {});
+    expect(uninstalls()).toHaveLength(1);
+  });
+
+  it.each([
+    'renet exited with code 1: list nodes: connection refused',
+    'renet exited with code 1: no cluster node has InternalIP 10.0.1.10',
+  ])('control: any other failure of the node removal uninstalls nothing: %s', async (message) => {
+    removalError = message;
+    await expect(evictCluster('own1', {})).rejects.toThrow(/kube_node_remove/);
+    expect(uninstalls()).toEqual([]);
+    expect(machines.own1.cluster).toEqual({ cluster: 'prod', pool: 'w' });
   });
 });
 

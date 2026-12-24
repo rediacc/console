@@ -603,6 +603,7 @@
         "next": "Führen Sie den Befehl für jede Maschine aus, sobald sie wieder erreichbar ist.",
         "nextClean": "Die Cluster-Dateien von {{machine}} entfernen.",
         "nextForce": "Falls {{machine}} endgültig weg ist: die Mitgliedschaft ohne Bereinigung aufheben.",
+        "nodeGone": "Der Cluster \"{{cluster}}\" hat keinen Knoten unter {{ip}}, daher fehlt nur noch die Deinstallation auf {{machine}}.",
         "notCleaned": "Auf {{machine}} liegen noch Dateien und Schlüssel des Clusters \"{{cluster}}\".",
         "scaledWithLeftovers": "Der Pool \"{{pool}}\" des Clusters \"{{cluster}}\" hat jetzt {{count}} Knoten, aber auf diesen entfernten Maschinen liegen noch Dateien und Schlüssel des Clusters: {{machines}}.",
         "stillRunning": "die Deinstallation läuft dort noch (Job {{job}})"

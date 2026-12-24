@@ -603,6 +603,7 @@
         "next": "각 머신에 다시 연결할 수 있게 되면 해당 명령을 실행하세요.",
         "nextClean": "{{machine}}에서 클러스터 파일을 제거합니다.",
         "nextForce": "{{machine}}이(가) 영구히 사라졌다면 정리하지 않고 멤버십만 해제합니다.",
+        "nodeGone": "클러스터 \"{{cluster}}\"에 주소가 {{ip}}인 노드가 없으므로 {{machine}}에서 제거하는 작업만 남았습니다.",
         "notCleaned": "{{machine}}에 클러스터 \"{{cluster}}\"의 파일과 키가 아직 남아 있습니다.",
         "scaledWithLeftovers": "클러스터 \"{{cluster}}\"의 풀 \"{{pool}}\"은(는) 이제 노드가 {{count}}개이지만, 제외된 다음 머신에 클러스터 파일과 키가 남아 있습니다: {{machines}}.",
         "stillRunning": "해당 머신에서 제거 작업이 아직 실행 중입니다(작업 {{job}})"

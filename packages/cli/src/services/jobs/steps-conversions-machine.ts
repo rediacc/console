@@ -296,7 +296,7 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'evictClusterTail',
     'success',
-    ['member', 'cluster', 'startedAt', 'debug'],
+    ['member', 'cluster', 'startedAt', 'force', 'debug'],
     () => import('../cluster/cluster-membership.js')
   ),
   {

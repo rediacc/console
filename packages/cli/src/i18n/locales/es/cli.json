@@ -603,6 +603,7 @@
         "next": "Ejecute el comando para cada máquina cuando vuelva a estar accesible.",
         "nextClean": "Eliminar los archivos del clúster de {{machine}}.",
         "nextForce": "Si {{machine}} ya no va a volver, retirar su pertenencia al clúster sin limpiarla.",
+        "nodeGone": "El clúster \"{{cluster}}\" no tiene ningún nodo en {{ip}}, así que solo falta la desinstalación en {{machine}}.",
         "notCleaned": "{{machine}} aún conserva archivos y claves del clúster \"{{cluster}}\".",
         "scaledWithLeftovers": "El pool \"{{pool}}\" del clúster \"{{cluster}}\" tiene ahora {{count}} nodo(s), pero estas máquinas retiradas aún conservan archivos y claves del clúster: {{machines}}.",
         "stillRunning": "la desinstalación sigue en curso allí (trabajo {{job}})"
