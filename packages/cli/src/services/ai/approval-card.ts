@@ -96,7 +96,9 @@ function subjectOf(input: ApprovalCardInput): Subject {
   return onMachine && machine ? { subject: 'machine', name: machine } : { subject: 'config' };
 }
 
-function lossOf({ entry, command }: ApprovalCardInput): AiApprovalCard['loss'] {
+type Called = Pick<ApprovalCardInput, 'entry' | 'command'>;
+
+function lossOf({ entry, command }: Called): AiApprovalCard['loss'] {
   if (isPreviewRun(entry, command.params) || COMES_BACK.has(entry.pathKey)) return 'none';
   if (entry.pathKey === 'machine remove') return 'forgotten';
   if (OVERWRITES.has(entry.pathKey)) return 'overwritten';
@@ -105,6 +107,11 @@ function lossOf({ entry, command }: ApprovalCardInput): AiApprovalCard['loss'] {
 
 /** Parts of a machine go, and the machine itself stays. */
 const PARTS_ONLY: ReadonlySet<string> = new Set(['machine prune', 'repo gc']);
+
+/** Whether a call deletes a whole repository, machine or the like, not only parts of one. */
+export function deletesWhole(call: Called): boolean {
+  return lossOf(call) === 'deleted' && !PARTS_ONLY.has(call.entry.pathKey);
+}
 
 function levelOf(
   subject: AiApprovalCard['subject'],

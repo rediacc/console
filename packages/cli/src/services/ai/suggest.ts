@@ -19,12 +19,15 @@ import {
   AiSuggestionSchema,
   cliLineOf,
 } from '@rediacc/shared/ai/suggestion';
+import { getCommand } from '@rediacc/shared/cli-contract';
+import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { z } from 'zod';
 import { CommandRejected, prepareCommand } from '../serve/command-dispatch.js';
+import { deletesWhole } from './approval-card.js';
 import { shownRepositories } from './config-answer.js';
-import { checkedCommandOf } from './tools.js';
+import { checkedCommandOf, targetFrom } from './tools.js';
 
 export const SuggestInputSchema = z.strictObject({
   suggestions: z
@@ -52,6 +55,22 @@ export interface RejectedSuggestion {
   reason: string;
 }
 
+/** Why the loss of an original, or of a machine and the like, is no button. */
+export const LOSS_IS_NO_BUTTON =
+  'This deletes or destroys something that is not a copy, so it is no button. If the user asked for it, confirm it with ask_user; if not, leave it out.';
+
+/**
+ * Whether a command destroys something that is not a copy. A person clicks a button more lightly than they
+ * answer a question, and a question already shows an original last before a loss (ui-tools.ts `safeOrder`).
+ */
+function losesAnOriginal(command: AiApprovalCommand): boolean {
+  const entry = getCommand(command.pathKey);
+  if (!entry || !deletesWhole({ entry, command })) return false;
+  const { params, positionals } = command;
+  const repo = targetFrom(entry.repoOption, entry.repoPositional, params, positionals);
+  return !repo?.includes(':');
+}
+
 /**
  * One suggestion as it may be shown, or why it may not. Given the session config, a machine or
  * repository it does not hold is refused too, so no button names one (tools.ts `checkedCommandOf`).
@@ -64,6 +83,7 @@ function checkOne(
   if (!spec) return `There is no ${suggestion.tool} tool.`;
   const checked = checkedCommandOf(spec, suggestion.input ?? {}, config);
   if ('reason' in checked) return checked.reason;
+  if (losesAnOriginal(checked.command)) return LOSS_IS_NO_BUTTON;
   const parsed = AiSuggestionSchema.safeParse({
     ...checked.command,
     commandLine: cliLineOf(checked.command),

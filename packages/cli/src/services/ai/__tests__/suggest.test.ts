@@ -23,6 +23,7 @@ import { CLI_FORM_RULE, runAiTurn, SUGGEST_RULE, SYSTEM_PROMPT } from '../loop.j
 import { RESULT_QUERY_TOOL } from '../result-query.js';
 import {
   checkSuggestions,
+  LOSS_IS_NO_BUTTON,
   SUGGESTIONS_FULL_REASON,
   SuggestionBudget,
   suggestAnswer,
@@ -309,5 +310,33 @@ describe("a turn's author", () => {
     expect(transcriptOf(body(author), 'user-2').some((m) => m.author)).toBe(false);
     expect(transcriptOf(body(author)).some((m) => m.author)).toBe(false);
     expect(transcriptOf(body(), 'user-1').some((m) => m.author)).toBe(false);
+  });
+});
+
+describe('the loss of an original as a next step', () => {
+  const offered = (tool: string, input: Record<string, unknown>) =>
+    checkSuggestions({ suggestions: [{ tool, input }] });
+
+  it('is no button, and the model hears to ask instead', () => {
+    for (const [tool, input] of [
+      ['repo_delete', { ref: 'shop' }],
+      ['repo_delete', { ref: 'shop@prod-1' }],
+      ['machine_deprovision', { name: 'prod-2' }],
+    ] as const) {
+      expect(offered(tool, input), JSON.stringify(input)).toEqual({
+        valid: [],
+        rejected: [{ tool, reason: LOSS_IS_NO_BUTTON }],
+      });
+    }
+  });
+
+  it('control: the loss of a copy, and a change of an original that is no loss, stay buttons', () => {
+    for (const [tool, input] of [
+      ['repo_delete', { ref: 'shop:test' }],
+      ['repo_down', { ref: 'shop' }],
+      ['repo_up', { ref: 'shop' }],
+    ] as const) {
+      expect(offered(tool, input), JSON.stringify(input)).toMatchObject({ rejected: [] });
+    }
   });
 });
