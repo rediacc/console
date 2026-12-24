@@ -136,6 +136,9 @@ export const FINDING_TABLE = {
   'license.untracked': {
     description: 'repositories on the machine that this config does not track',
   },
+  'license.not-started': {
+    description: 'repositories that are not in use here and hold no license',
+  },
   'license.refresh-due': {
     description: 'repository licenses inside their refresh window',
     fix: fix('license-refresh', 'operator-only'),

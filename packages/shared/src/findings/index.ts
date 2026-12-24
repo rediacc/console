@@ -56,6 +56,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'backup.coverage.absent',
     'license.refresh-due',
     'license.untracked',
+    'license.not-started',
     'license.expired',
     'license.machine-mismatch',
     'license.invalid-signature',

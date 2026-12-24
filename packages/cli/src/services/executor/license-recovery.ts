@@ -269,6 +269,9 @@ async function renewWithoutToken(
  * path, but it can only run where the operator's subscription token lives,
  * and it stays silent when there is none.
  *
+ * It keeps what is in use here licensed and nothing else: a repository that holds a licence on this machine, or is
+ * mounted on it. A copy that was only pushed here gets its first licence when somebody starts it or runs `plan refresh`.
+ *
  * REDIACC_NO_PROVISION=1 skips it whole, the same explicit hold that keeps the machine's renet in place
  * ({@link renetHold}): a run under that hold (ops health reads, a pinned machine) never writes the machine,
  * licences included. The development-build default hold does not skip it: only the explicit setting does.
@@ -298,7 +301,10 @@ export async function maybeRefreshRepoLicenses(
       machine,
       sshPrivateKey,
       remoteRenetPath,
-      sftp
+      sftp,
+      undefined,
+      undefined,
+      { inUseOnly: true }
     );
     if (result.invalidSignatureDetected > 0) {
       const refreshed = result.issued + result.refreshed;

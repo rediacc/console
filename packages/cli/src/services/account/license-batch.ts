@@ -190,7 +190,20 @@ export interface RepoBatchRefreshOptions {
    * Only `plan refresh --adopt-origin` sets it; every other batch leaves such a licence untouched and warns.
    */
   adoptOrigin?: boolean;
+  /**
+   * Ask for nothing on behalf of a repository that neither holds a licence here nor is in use here. A copy that was
+   * pushed to this machine and never started is such a one, and its first licence would make the machine count
+   * (PLAN-license-machines B28). The background refresh sets it; what a person asks for, and the recovery of a refused
+   * command, does not.
+   */
+  inUseOnly?: boolean;
 }
+
+/** Whether a repository holds a licence on the scanned machine, readable or not in date, or is mounted there. */
+const heldOrMounted = (repo: RemoteRepoLicenseScanEntry): boolean =>
+  repo.mounted === true ||
+  repo.currentRefreshRecommendedAt !== undefined ||
+  repo.currentHardExpiresAt !== undefined;
 
 /** The refusal a batch that sent nothing reports: the foreign-origin skip, the required repo's own when it was one. */
 function foreignSkipSample(
@@ -240,7 +253,7 @@ export function refreshRepoLicensesBatch(
         remoteRenetPath,
         requiredGuid,
         scanned,
-        options.adoptOrigin === true
+        options
       )
   );
 }
@@ -415,10 +428,10 @@ async function runRepoLicenseBatch(
   remoteRenetPath: string | undefined,
   requiredGuid: string | undefined,
   scanned: RemoteRepoLicenseScanEntry[] | undefined,
-  adoptOrigin: boolean
+  options: RepoBatchRefreshOptions
 ): Promise<RepoBatchRefreshResult> {
   const datastore = machine.datastore ?? DEFAULT_DATASTORE;
-  const [machineId, remoteRepos, localRepos, licenseStatuses] = await Promise.all([
+  const [machineId, allRemoteRepos, localRepos, licenseStatuses] = await Promise.all([
     readRemoteMachineId(sftp, remoteRenetPath),
     remoteScan(machineName, datastore, scanned),
     configService.listRepositories().catch((err: unknown) => {
@@ -430,8 +443,16 @@ async function runRepoLicenseBatch(
     scanRemoteLicenseStatuses(machineName, datastore).catch(() => []),
   ]);
 
+  const remoteRepos = options.inUseOnly ? allRemoteRepos.filter(heldOrMounted) : allRemoteRepos;
+
   const { knownRemoteRepos, unknownRepoFailures, foreignSkips, forceReissueGuids } =
-    selectBatchRepos(machineName, remoteRepos, localRepos, licenseStatuses, adoptOrigin);
+    selectBatchRepos(
+      machineName,
+      remoteRepos,
+      localRepos,
+      licenseStatuses,
+      options.adoptOrigin === true
+    );
 
   if (knownRemoteRepos.length === 0) {
     return emptyBatchResult(

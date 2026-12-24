@@ -26,6 +26,8 @@ export interface RemoteRepoLicenseScanEntry {
   currentSubscriptionId?: string;
   /** The machine's online logical CPUs, forwarded in the issuance request for the plan's CPU ceiling. Absent from an older renet. */
   cpuCount?: number;
+  /** The repository is mounted, so in use on this machine now. Absent when it is not, and from an older renet. */
+  mounted?: boolean;
 }
 
 /** The persistent marker renet's backup gate writes when licensing refuses a backup. */

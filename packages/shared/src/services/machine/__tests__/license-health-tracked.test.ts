@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getMachineHealth } from '../parsing-health.js';
 
-function machineWithLicenses(statuses: unknown[]) {
+function machineWithLicenses(statuses: unknown[], repositories: unknown[] = []) {
   return {
     vaultStatus: JSON.stringify({
       network: {},
@@ -9,7 +9,7 @@ function machineWithLicenses(statuses: unknown[]) {
       containers: { containers: [] },
       system_containers: [],
       block_devices: [],
-      repositories: [],
+      repositories,
       license_statuses: statuses,
     }),
   } as unknown as Parameters<typeof getMachineHealth>[0];
@@ -45,5 +45,43 @@ describe('license health judges the repos the config tracks', () => {
   it('judges every repo when the tracked set is not supplied', () => {
     const health = getMachineHealth(machineWithLicenses([missing('u1')]));
     expect(health.exitCode).toBe(2);
+  });
+});
+
+describe('a repository without a license is judged by whether it is in use here (PLAN-license-machines B28)', () => {
+  const repo = (name: string, over: object) => ({
+    name,
+    mounted: false,
+    autostart: false,
+    ...over,
+  });
+  const licenses = (health: ReturnType<typeof getMachineHealth>) =>
+    health.findings.filter((f) => f.code.startsWith('license.')).map((f) => f.code);
+
+  it('a machine that only stores copies nobody started is healthy, and they are noted', () => {
+    const health = getMachineHealth(
+      machineWithLicenses([missing('a'), missing('b')], [repo('a', {}), repo('b', {})])
+    );
+    expect(health.exitCode).toBe(0);
+    expect(licenses(health)).toEqual(['license.not-started']);
+    expect(health.details.licenses).toMatchObject({ total: 0, missing: 0, notStarted: 2 });
+  });
+
+  it.each([
+    ['it runs', { mounted: true }],
+    ['it is meant to run', { autostart: true }],
+  ])('one without a license stays red when %s, beside such a copy', (_name, over) => {
+    const health = getMachineHealth(
+      machineWithLicenses([missing('a'), missing('b')], [repo('a', over), repo('b', {})])
+    );
+    expect(health.exitCode).toBe(2);
+    expect(licenses(health)).toEqual(['license.missing', 'license.not-started']);
+  });
+
+  it('control: an expired license of a stopped repository is still said', () => {
+    const health = getMachineHealth(
+      machineWithLicenses([{ ...missing('a'), status: 'expired' }], [repo('a', {})])
+    );
+    expect(licenses(health)).toEqual(['license.expired']);
   });
 });
