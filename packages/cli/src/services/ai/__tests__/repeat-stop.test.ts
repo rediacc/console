@@ -189,13 +189,16 @@ describe('a reply cut off at its length limit', () => {
     'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.';
 
   /** A turn whose replies are `written` in order, each `length` one cut off after its words. */
-  async function cutTurn(written: { text: string; reason: 'length' | 'stop' | 'fail' }[]) {
+  async function cutTurn(
+    written: { text?: string; call?: string; reason: 'length' | 'stop' | 'fail' | 'tool-calls' }[]
+  ) {
     const model = new MockLanguageModelV4({
       doStream: () => {
-        const { text, reason } = written[model.doStreamCalls.length - 1] ?? {
-          text: '',
-          reason: 'stop',
-        };
+        const {
+          text = '',
+          call,
+          reason,
+        } = written[model.doStreamCalls.length - 1] ?? { reason: 'stop' };
         if (reason === 'fail') return Promise.reject(new Error('rate limited'));
         const words = [
           { type: 'text-start', id: 't' },
@@ -207,6 +210,9 @@ describe('a reply cut off at its length limit', () => {
             chunks: [
               { type: 'stream-start', warnings: [] },
               ...(text ? words : []),
+              ...(call
+                ? [{ type: 'tool-call', toolCallId: 'c1', toolName: call, input: '{}' }]
+                : []),
               { type: 'finish', usage: USAGE, finishReason: { unified: reason, raw: reason } },
             ] as StreamPart[],
           }),
@@ -227,36 +233,63 @@ describe('a reply cut off at its length limit', () => {
     return { said: said.trim(), events, requests: model.doStreamCalls };
   }
 
-  it('before its first word gets one short try to answer, without tools', async () => {
+  it('before its first word may go on once with its tools, and is told not to think it through again', async () => {
+    // Without tools the model wrote the call it was about to make as text, and the user read that the
+    // answer was cut off (q023, q094, q111).
     const { said, events, requests } = await cutTurn([
-      { text: '', reason: 'length' },
+      { reason: 'length' },
+      { call: 'read', reason: 'tool-calls' },
+      { text: 'Done.', reason: 'stop' },
+    ]);
+    expect(said).toBe('Done.');
+    expect(requests).toHaveLength(3);
+    expect(requests[1]?.toolChoice).toEqual({ type: 'auto' });
+    expect(JSON.stringify(requests[1]?.prompt.at(-1))).toContain('Do not think it through again');
+    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(1);
+    expect(events.filter((e) => e.type === 'finish')).toEqual([{ type: 'finish', reason: 'stop' }]);
+  });
+
+  it('cut off again gets one short try to answer, without tools', async () => {
+    const { said, events, requests } = await cutTurn([
+      { reason: 'length' },
+      { reason: 'length' },
       { text: 'Run rdc backup undelete.', reason: 'stop' },
     ]);
     expect(said).toBe('Run rdc backup undelete.');
-    expect(requests).toHaveLength(2);
-    expect(requests[1]?.toolChoice).toEqual({ type: 'none' });
-    expect(requests[1]?.maxOutputTokens).toBeLessThan(requests[0]?.maxOutputTokens ?? 0);
-    expect(JSON.stringify(requests[1]?.prompt)).toContain('restore it');
-    // Both calls are paid for, and the page sees one end.
-    expect(events.filter((e) => e.type === 'usage')).toHaveLength(2);
+    expect(requests).toHaveLength(3);
+    expect(requests[2]?.toolChoice).toEqual({ type: 'none' });
+    expect(requests[2]?.maxOutputTokens).toBeLessThan(requests[0]?.maxOutputTokens ?? 0);
+    expect(JSON.stringify(requests[2]?.prompt)).toContain('restore it');
+    // Every call is paid for, and the page sees one end.
+    expect(events.filter((e) => e.type === 'usage')).toHaveLength(3);
     expect(events.filter((e) => e.type === 'finish')).toEqual([{ type: 'finish', reason: 'stop' }]);
+  });
+
+  it('ends like any cut-off reply when the provider refuses to go on, and does not call it again', async () => {
+    const { said, events, requests } = await cutTurn([{ reason: 'length' }, { reason: 'fail' }]);
+    expect(requests).toHaveLength(2);
+    expect(said).toBe(CUT);
+    expect(events.map((e) => e.type)).not.toContain('error');
+    expect(events.at(-1)).toEqual({ type: 'finish', reason: 'length' });
   });
 
   it('says so when the short try has no words either, and does not try again', async () => {
     const { said, requests } = await cutTurn([
-      { text: '', reason: 'length' },
-      { text: '', reason: 'length' },
+      { reason: 'length' },
+      { reason: 'length' },
+      { reason: 'length' },
     ]);
     expect(said).toBe(CUT);
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(3);
   });
 
   it('ends like any cut-off reply when the short try itself fails, with no error of its own', async () => {
     const { said, events, requests } = await cutTurn([
-      { text: '', reason: 'length' },
-      { text: '', reason: 'fail' },
+      { reason: 'length' },
+      { reason: 'length' },
+      { reason: 'fail' },
     ]);
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(3);
     expect(said).toBe(CUT);
     expect(events.map((e) => e.type)).not.toContain('error');
     expect(events.filter((e) => e.type === 'finish')).toEqual([

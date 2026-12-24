@@ -260,6 +260,8 @@ class TurnFold {
   private readonly calledAnyway = new Set<string>();
   /** The one short call after a reply that was cut off (secondTry), once it was made. */
   shortTry: 'running' | 'failed' | 'ended' | undefined;
+  /** Where the step taken again after a cut-off stands; `failed`: the provider refused it before it began. */
+  goingOn: 'running' | 'failed' | undefined;
   /** Whether the last step hit its length limit before its first word. */
   cutOff: boolean | undefined;
   /** Whether the step in flight wrote any text. */
@@ -380,6 +382,10 @@ class TurnFold {
       return;
     }
     this.modelCall('error');
+    if (this.goingOn && this.cutOff) {
+      this.goingOn = 'failed';
+      return;
+    }
     // The short try after a cut-off reply is the executor's own: its failure is no news to the user.
     if (this.shortTry !== undefined) {
       this.shortTry = 'failed';
@@ -387,6 +393,11 @@ class TurnFold {
     }
     this.failed = true;
     this.input.emit(errorEvent(error));
+  }
+
+  /** Whether the provider refused the step taken again before it began. */
+  refusedToGoOn(): boolean {
+    return this.goingOn === 'failed';
   }
 
   /** End a turn whose short try gave no end of its own: as the cut-off reply it was. */
@@ -669,10 +680,14 @@ function formToolsOf(input: AiTurnInput): ToolSet {
 /** The most tokens of the short try after a reply that was cut off before its first word. */
 const SECOND_TRY_TOKENS = 2048;
 
+/** Said to a model whose step was lost to its length limit, before the step is taken again. */
+const GO_ON_NOTE =
+  'Note from the executor, not from the user: your last step reached its length limit before a word or a call. Do not think it through again: make the next call now, or answer the user in a few plain sentences from the results above.';
+
 const SECOND_TRY_NOTE =
   'Note from the executor, not from the user: the last reply reached its length limit before its first word. No tool can be called now. Do not think it through again: answer the user in a few plain sentences from the results above. If a search hit marked handoff does what is asked, give its rdc line, filled in.';
 
-/** One short call with no tools for a turn that thought until its length limit; what it says, or {@link CUT_OFF}. */
+/** One short call with no tools for a turn that thought until its length limit twice; what it says, or {@link CUT_OFF}. */
 async function secondTry(
   input: AiTurnInput,
   fold: TurnFold,
@@ -684,12 +699,7 @@ async function secondTry(
   const result = streamText({
     model: input.model,
     system: turnSystem(input.model, prompt.system),
-    messages: [
-      ...prompt.messages,
-      // The unfinished thought is left out: it is what filled the reply.
-      ...answered.filter((m) => m.role !== 'assistant' || !isThoughtOnly(m)),
-      { role: 'user', content: SECOND_TRY_NOTE },
-    ],
+    messages: [...prompt.messages, ...answered, { role: 'user', content: SECOND_TRY_NOTE }],
     tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
     toolChoice: 'none',
     // The first reply was lost to thinking: a model that always thinks is asked for less of it.
@@ -713,52 +723,108 @@ function isThoughtOnly({ content }: ModelMessage): boolean {
   );
 }
 
-/** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
-export async function runAiTurn(input: AiTurnInput): Promise<void> {
-  const fold = new TurnFold(input);
+type Step = StepResult<ToolSet>;
+
+/** The runs of one turn: the first, and the one that takes a lost step again. */
+function turnRuns(
+  input: AiTurnInput,
+  fold: TurnFold,
+  prompt: { messages: ModelMessage[]; system: string }
+) {
   // The tool messages this turn's steps cleared, so a cleared result is never sent whole again.
   const cleared = new Set<number>();
-  try {
-    const pages = await docsPages();
-    if (pages) fold.links = new DocsLinks(pages);
-    const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
-    const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
-    const tools = turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input));
+  const tools = turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input));
+  /** Run steps on `messages`, after the steps `before` that the turn has made already. */
+  const run = async (messages: ModelMessage[], before: Step[], effort?: { effort: 'low' }) => {
     const result = streamText({
       model: input.model,
       system: turnSystem(input.model, prompt.system),
-      messages: prompt.messages,
+      messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       // A turn that goes in circles has to speak (repeat-stop.ts).
-      prepareStep: ({ messages, steps }) => {
+      prepareStep: ({ messages: sent, steps: own }) => {
+        const steps = [...before, ...own];
         const state = repeatStateOf(steps, MAX_TOOL_STEPS);
         const due = state === 'speak' || state === 'last';
         fold.speaks = due ? (text) => spokenOf(text, steps) : null;
-        const next = afterRepeats(state, clearConsumedToolResults(messages, cleared));
+        const next = afterRepeats(state, clearConsumedToolResults(sent, cleared));
         const withheld = input.withheld?.(steps);
         if (!withheld) return next;
         return { ...next, activeTools: Object.keys(tools).filter((name) => !withheld.has(name)) };
       },
       tools,
       stopWhen: [
-        isStepCount(MAX_TOOL_STEPS),
+        isStepCount(MAX_TOOL_STEPS - before.length),
         stopOnApproval,
         stopOnQuestion,
         stopOnGuardQuestion(input.askedByExecutor ?? (() => false)),
         stopOnForm,
-        ({ steps }) => repeatStateOf(steps, MAX_TOOL_STEPS) === 'end',
+        ({ steps }) => repeatStateOf([...before, ...steps], MAX_TOOL_STEPS) === 'end',
       ],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
-      ...turnOptionsOf(input),
+      ...turnOptionsOf({ ...input, ...effort }),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.
       maxRetries: 0,
       abortSignal: input.abortSignal,
     });
     await fold.read(result.fullStream);
-    if (fold.cutOff && !input.abortSignal?.aborted) {
-      const { messages } = await result.response;
-      await secondTry(input, fold, prompt, clearConsumedToolResults(messages, cleared));
+    return result;
+  };
+  /** What the calls of a run left, without the thought that filled the reply. */
+  const leftBy = async (result: Awaited<ReturnType<typeof run>>) => {
+    const { messages } = await result.response;
+    return clearConsumedToolResults(messages, cleared).filter(
+      (m) => m.role !== 'assistant' || !isThoughtOnly(m)
+    );
+  };
+  return { run, leftBy };
+}
+
+/**
+ * A turn whose last step reached its length limit before a word or a call: the step is taken once more with
+ * its tools, since it was often a call, and a turn lost again gets one short try to answer without them. A
+ * step that had to speak goes to that short try at once.
+ */
+async function recover(
+  input: AiTurnInput,
+  fold: TurnFold,
+  prompt: { messages: ModelMessage[]; system: string },
+  { run, leftBy }: ReturnType<typeof turnRuns>,
+  first: Awaited<ReturnType<ReturnType<typeof turnRuns>['run']>>
+): Promise<void> {
+  const isLost = () => fold.cutOff === true && !input.abortSignal?.aborted;
+  if (!isLost()) return;
+  const made = (await first.steps).slice(0, -1);
+  let left = await leftBy(first);
+  if (['none', 'hint'].includes(repeatStateOf(made, MAX_TOOL_STEPS))) {
+    const note: ModelMessage = { role: 'user', content: GO_ON_NOTE };
+    fold.goingOn = 'running';
+    const again = await run(
+      [...prompt.messages, ...left, note],
+      made,
+      // The step was lost to thinking: a model that always thinks is asked for less of it.
+      thinksByDefault(input.model) ? { effort: 'low' } : undefined
+    );
+    if (!isLost()) return;
+    if (fold.refusedToGoOn()) {
+      fold.endCutOff();
+      return;
     }
+    left = [...left, ...(await leftBy(again))];
+  }
+  await secondTry(input, fold, prompt, left);
+}
+
+/** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
+export async function runAiTurn(input: AiTurnInput): Promise<void> {
+  const fold = new TurnFold(input);
+  try {
+    const pages = await docsPages();
+    if (pages) fold.links = new DocsLinks(pages);
+    const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
+    const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
+    const runs = turnRuns(input, fold, prompt);
+    await recover(input, fold, prompt, runs, await runs.run(prompt.messages, []));
     // A disconnected client does not wait for the offers: the turn ends with the stream.
     if (!input.abortSignal?.aborted) await fold.settled();
   } catch (error) {
