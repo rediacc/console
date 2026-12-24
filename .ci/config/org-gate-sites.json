@@ -9,13 +9,9 @@
       "count": 2,
       "reason": "the org 2FA check runs before the gate on /portal/org and reads the requested org only to refuse it too; it grants nothing"
     },
-    "private/account/src/routes/auth.ts": {
+    "private/account/src/middleware/sign-in-binding.ts": {
       "count": 3,
-      "reason": "sign-in choosing which org a new session binds to, before any session exists (D1)"
-    },
-    "private/account/src/routes/identity.ts": {
-      "count": 3,
-      "reason": "social sign-in choosing which org a new session binds to, before any session exists (D1)"
+      "reason": "a local or social sign-in choosing which org a new session binds to, before any session exists (D1); the one place of it"
     },
     "private/account/src/routes/test-agent-grant.ts": {
       "count": 1,

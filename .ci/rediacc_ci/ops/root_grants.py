@@ -50,6 +50,7 @@ from rediacc_ci.ops import (
     root_login,
     totp,
 )
+from rediacc_ci.testrun import onprem_license_account
 
 if TYPE_CHECKING:
     import pathlib
@@ -104,8 +105,12 @@ GRANTS_SQL = (
         "o.data_region AS data_region, o.console_executor_blocked_at AS blocked_at, "
         "(SELECT COUNT(*) FROM config_stores c WHERE c.org_id = o.id "
         "AND c.server_recoverable_org_passphrase IS NOT NULL) AS store_count, "
-        "(SELECT COUNT(*) FROM partner_profiles p WHERE p.org_id = o.id) AS profile_count "
-        "FROM organizations o WHERE o.owner_user_id = '@USER@' ORDER BY o.id"
+        "(SELECT COUNT(*) FROM partner_profiles p WHERE p.org_id = o.id) AS profile_count, "
+        # A database from before migration 0229 has no closed_at and no purged_at: the inner name then falls to the NULL of the joined row, where a plain column would fail the read.
+        "(SELECT closed_at FROM organizations c WHERE c.id = o.id) AS closed_at, "
+        "(SELECT purged_at FROM organizations c WHERE c.id = o.id) AS purged_at "
+        "FROM organizations o CROSS JOIN (SELECT NULL AS closed_at, NULL AS purged_at) "
+        "WHERE o.owner_user_id = '@USER@' ORDER BY o.id"
     ),
     (
         "SELECT s.id AS id, s.customer_id AS customer_id, s.plan_code AS plan_code, "
@@ -421,7 +426,25 @@ def _action(
     return out
 
 
-def plan(snapshot: Snapshot, desired: Mapping[str, Any], region: str, now: str) -> dict[str, Any]:
+def _is_personal(org: Mapping[str, Any], partner_ids: Sequence[str], *, bench: bool) -> bool:
+    """Whether `org` is a personal org, open or closed: no partner org, no `Agent bench` org, and on a bench target not the org of the self-hosted test stack, which `onprem_license_account` creates there under the same account."""
+    name = str(org.get("name") or "")
+    return not (
+        org.get("id") in partner_ids
+        or int(org.get("profile_count") or 0) > 0
+        or bench_store.AGENT_ORG_PATTERN.match(name)
+        or (bench and name == onprem_license_account.ORG_NAME)
+    )
+
+
+def plan(
+    snapshot: Snapshot,
+    desired: Mapping[str, Any],
+    region: str,
+    now: str,
+    *,
+    bench: bool = False,
+) -> dict[str, Any]:
     """The `Report` (Design 4) a dry-run of `desired` over one region's snapshot gives, with `applied` false. Pure: no I/O. Mirrors `planGrants` in private/account/src/services/root-grants.service.ts action for action and text for text (box P1 pins the two equal)."""
     report: dict[str, Any] = {
         "region": region,
@@ -441,13 +464,14 @@ def plan(snapshot: Snapshot, desired: Mapping[str, Any], region: str, now: str) 
     skipped: list[dict[str, Any]] = report["skipped"]
     partner_id = partner_org_id(user_id)
     bench_id = bench_partner_org_id(user_id)
-    personal = [
-        o
-        for o in snapshot.orgs
-        if o.get("id") not in (partner_id, bench_id)
-        and int(o.get("profile_count") or 0) == 0
-        and not bench_store.AGENT_ORG_PATTERN.match(str(o.get("name") or ""))
-    ]
+    for org in snapshot.orgs:
+        if org.get("closed_at"):
+            state = "purged" if org.get("purged_at") else "closed"
+            since = str(org.get("purged_at") or org["closed_at"])[:10]
+            reason = "org %s is %s since %s and not counted" % (prefix(org.get("id")), state, since)
+            skipped.append({"code": "org.closed", "reason": reason})
+    mine = [o for o in snapshot.orgs if _is_personal(o, (partner_id, bench_id), bench=bench)]
+    personal = [o for o in mine if not o.get("closed_at")]
     if len(personal) > 1:
         ids = ", ".join(sorted(prefix(o.get("id")) for o in personal))
         skipped.append(
@@ -463,9 +487,12 @@ def plan(snapshot: Snapshot, desired: Mapping[str, Any], region: str, now: str) 
             _action("role.promote", "user", user_id, str(user.get("role")), str(desired["role"]))
         )
     if not personal:
-        skipped.append(
-            {"code": "personal_org.absent", "reason": "no personal org; sign-in provisions it"}
+        reason = (
+            "no open personal org: a closed one is not replaced by sign-in, its owner restores it in the portal"
+            if mine
+            else "no personal org; sign-in provisions it"
         )
+        skipped.append({"code": "personal_org.absent", "reason": reason})
     else:
         _plan_personal(report, personal[0], snapshot, desired, now)
     _plan_partner(report, user_id, partner_id, snapshot, desired["partnerOrg"], "partner")
@@ -955,7 +982,13 @@ def run_phase(
                 if phase == "read":
                     snap = read_snapshot(root, target, env, env[EMAIL_ENV])
                     results[target.id] = {
-                        "report": plan(snap, config.desired(target), target.region, stamp)
+                        "report": plan(
+                            snap,
+                            config.desired(target),
+                            target.region,
+                            stamp,
+                            bench=target.kind == "bench",
+                        )
                     }
                 else:
                     database, bookmark = take_bookmark(root, target, env)
