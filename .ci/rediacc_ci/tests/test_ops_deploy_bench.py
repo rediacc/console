@@ -1108,6 +1108,17 @@ def test_the_rotation_check_hands_its_env_to_the_child(monkeypatch, tmp_path):
     assert seen["env"]["BWS_ACCESS_TOKEN"] == "tok-for-child"
 
 
+def test_the_rotation_check_refuses_a_deploy_that_reads_another_store(monkeypatch):
+    """The check compares with Bitwarden, so its "in sync" would say nothing about what this deploy pushes."""
+    monkeypatch.setenv("BWS_ACCESS_TOKEN", "bws")
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "deploy-bench-eu")
+    monkeypatch.setenv("REDIACC_PROFILE_STORE", "openbao")
+    with pytest.raises(deploy_bench.DeployError, match="REDIACC_PROFILE_STORE=bitwarden"):
+        deploy_bench._rotation_check_env()
+    monkeypatch.setenv("REDIACC_PROFILE_STORE", "bitwarden")
+    assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "bws"
+
+
 def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monkeypatch, tmp_path):
     token_file = tmp_path / "bws-release-token"
     token_file.write_text("0.client.secret:key\n", encoding="utf-8")

@@ -24,7 +24,8 @@ Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python
 `.ci/config/secret-store.json` says it for every profile of `secret-supply.json`: `"store"` is `bitwarden` or `openbao`, and `"exceptions"` gives single profiles the other one, as in `{"rotation": "bitwarden"}`. `bws_env exec`, `names` and `cache-to`, and every tool that hydrates a profile, follow it and print `secrets come from <store> (<what said so>)` on stderr. With no value left to read, nothing is read and nothing is printed.
 
 - **One store per command.** When it fails or lacks a value the command is refused; the other store is never asked. Profiles of two stores in one command are refused as well.
-- **For one command:** `REDIACC_PROFILE_STORE=openbao <command>`. It goes before the exceptions, and the children of that command inherit it. It is never exported in a shell profile.
+- **For one command:** `REDIACC_PROFILE_STORE=openbao <command>`. It goes before the exceptions, and the children of that command inherit it. It is never exported in a shell profile. `./run.sh devbox exec` passes it on.
+- **Bench deploys** refuse to push while their profile is read from OpenBao, because the rotation check compares with Bitwarden only; the refusal names the setting for that one run.
 - **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token is renewed before it expires with `scripts/dev/bao-rotate.py --kind release` or `--kind admin`, on the host; one that has expired is replaced as described in *A dead token* below. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
 - **Writes do not follow the setting**; the next section holds for them. `bws_env compare` always reads Bitwarden, and `bao_env exec` always reads OpenBao.
 
