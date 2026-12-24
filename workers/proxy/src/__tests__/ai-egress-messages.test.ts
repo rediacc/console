@@ -241,6 +241,23 @@ describe('a Messages call that fails', () => {
   it.each([
     ['an empty provider balance', gatewayError(402, 2021)],
     ['an empty Cloudflare balance', gatewayError(402, 2052)],
+    ['a spent budget of our gateway', gatewayError(429, 2045)],
+    [
+      'a spent budget policy of our gateway',
+      () =>
+        Response.json(
+          {
+            success: false,
+            error: {
+              message: 'Spending limit exceeded',
+              bucket: 'SECRET-WORDS',
+              spent: 2,
+              limit: 2,
+            },
+          },
+          { status: 429 }
+        ),
+    ],
     ['no stored key', gatewayError(400, 2044)],
     ['no gateway of that name', gatewayError(400, 2001)],
     ['a rejected key', gatewayError(401, 2009)],

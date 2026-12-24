@@ -137,14 +137,23 @@ export function gatewayHeaders(
 
 /**
  * Gateway error codes about our gateway, its stored key or its balance: no gateway of that name (seen
- * 2026-12-23, on no page), key rejected, AI Gateway off, no key stored, no billing allowed, payment refused
- * and balance too low
- * (https://developers.cloudflare.com/ai-gateway/reference/troubleshooting/, read 2026-12-23).
+ * 2026-12-23, on no page), key rejected, AI Gateway off, no key stored, no billing allowed, payment refused,
+ * balance too low (https://developers.cloudflare.com/ai-gateway/reference/troubleshooting/, read 2026-12-23),
+ * and 2045, a spent budget of the gateway, which comes as a 429
+ * (https://developers.cloudflare.com/ai-gateway/features/spend-limits/, read 2026-12-24).
  */
-const ACCOUNT_CODES: ReadonlySet<unknown> = new Set([2001, 2009, 2021, 2042, 2044, 2049, 2052]);
+const ACCOUNT_CODES: ReadonlySet<unknown> = new Set([
+  2001, 2009, 2021, 2042, 2044, 2045, 2049, 2052,
+]);
 
-/** Anthropic's words for a spend limit we set (HTTP 400) and for our tier's monthly cap (HTTP 429); no field tells the first apart (https://platform.claude.com/docs/en/api/rate-limits, read 2026-12-24). */
-const SPEND_LIMIT = /^You have reached your (?:specified )?(?:workspace )?API usage limits/;
+/**
+ * The words of a spent budget, all of them ours: the gateway's for one of its policies (HTTP 429, with no
+ * code: https://developers.cloudflare.com/ai-gateway/features/policies/), and Anthropic's for a limit we set
+ * (HTTP 400) or our tier's monthly cap (HTTP 429: https://platform.claude.com/docs/en/api/rate-limits; both
+ * read 2026-12-24).
+ */
+const SPEND_LIMIT =
+  /^(?:Spending limit exceeded|You have reached your (?:specified )?(?:workspace )?API usage limits)/;
 
 /** The gateway's own code in an error body, or undefined. */
 function gatewayCode(body: Record<string, unknown>): unknown {
