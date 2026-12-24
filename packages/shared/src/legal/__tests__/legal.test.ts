@@ -256,25 +256,17 @@ describe('the classification of the declared versions', () => {
     expect(short).toEqual(['terms-of-service 2026-11-11']);
   });
 
-  // A privacy version that adds processing is material (review 0ef54602.1 and .3): 2026-12-03 carries the 2026-12-02 additions to notice, and 2026-12-04 adds the partner sharing of pricing quotes.
-  it.each(['2026-12-03', '2026-12-04'])(
-    'the privacy policy %s, which adds processing, is material',
-    (version) => {
-      const found = documentVersions('privacy-policy').find((x) => x.version === version);
-      expect(found?.material).toBe(true);
-    }
-  );
-});
-
-describe('the Terms version of the monthly machine rule (PLAN-licensing-monthly-machines.md LM7)', () => {
-  it('2026-12-18 is the newest Terms, material and effective 2027-01-17', () => {
-    const versions = documentVersions('terms-of-service');
-    const latest = versions[versions.length - 1];
-    expect(latest.version).toBe('2026-12-18');
-    expect(latest.effective).toBe('2027-01-17');
-    expect(latest.material).toBe(true);
-    expect(termsAt(new Date('2027-01-16T23:59:59Z')).upcoming?.version).toBe('2026-12-18');
-    expect(termsAt(new Date('2027-01-17T00:00:00Z')).current.version).toBe('2026-12-18');
+  // Public on 2026-12-24 (every region and the website): the newest version of each document that has more to announce.
+  // The versions after it are merged into one at the release (rediacc_ci.release.legal_dates), so the rule names no
+  // version of its own: what adds processing (review 0ef54602.1 and .3) or changes the machine limits (LM7) is material.
+  it.each([
+    ['terms-of-service', '2026-11-11'],
+    ['privacy-policy', '2026-11-26'],
+    ['service-level-agreement', '2026-11-11'],
+    ['enterprise-license', '2026-11-11'],
+  ] as const)('%s has a material version after the public %s', (id, published) => {
+    const later = documentVersions(id).filter((x) => x.version > published);
+    expect(later.some((x) => x.material)).toBe(true);
   });
 });
 

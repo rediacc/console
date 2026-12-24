@@ -1,0 +1,277 @@
+"""`release/legal_dates.py`: the unpublished versions of each legal document become one with the common date. No test reaches the network, and none writes into the tree."""
+
+from __future__ import annotations
+
+import datetime
+import json
+import typing
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.release import legal_dates, legal_notice
+
+if typing.TYPE_CHECKING:
+    import pathlib
+
+TODAY = datetime.date(2026, 12, 24)
+DAY = datetime.date(2027, 1, 5)
+COMMON = "2027-02-09"
+PUBLIC = "2026-11-11"
+FLOOR = "export const DORMANT_NOTICE_FLOOR = '2027-01-16T00:00:00.000Z';\n"
+
+
+def _v(version: str, effective: str, *, material: bool) -> dict[str, typing.Any]:
+    return {"version": version, "effective": effective, "material": material, "sha256": "x"}
+
+
+DOCUMENTS = {
+    "terms-of-service": (
+        "termsOfService",
+        [
+            _v(PUBLIC, PUBLIC, material=True),
+            _v("2026-12-17", "2027-01-16", material=True),
+            _v("2026-12-18", "2027-01-17", material=False),
+        ],
+    ),
+    "acceptable-use-policy": (
+        "acceptableUsePolicy",
+        [_v(PUBLIC, PUBLIC, material=True), _v("2026-12-16", "2026-12-16", material=False)],
+    ),
+    "service-level-agreement": ("serviceLevelAgreement", [_v(PUBLIC, PUBLIC, material=True)]),
+}
+HEROES = {
+    "en": ("Effective Date: %s", ["January 17, 2027", "December 16, 2026", "November 11, 2026"]),
+    "de": ("Gültig ab: %s", ["17. Januar 2027", "16. Dezember 2026", "11. November 2026"]),
+    "ja": ("発効日：%s", ["2027年1月17日", "2026年12月16日", "2026年11月11日"]),
+}
+
+
+@pytest.fixture
+def root(tmp_path: pathlib.Path) -> pathlib.Path:
+    def put(rel: str, text: str) -> None:
+        file = tmp_path / rel
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+
+    manifest = {
+        "$comment": ["Größe"],
+        "documents": {
+            d: {"page": d, "catalogKey": key, "versions": versions}
+            for d, (key, versions) in DOCUMENTS.items()
+        },
+    }
+    put(
+        ".ci/config/legal-documents.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    )
+    put(
+        "regions.json",
+        json.dumps({"regions": [{"id": r, "domain": r + ".example"} for r in ("eu", "us")]}),
+    )
+    for language, (label, days) in HEROES.items():
+        pages = {
+            key: {"hero": {"title": key, "effectiveDate": label % day}, "note": "ZERO\u200bWIDTH"}
+            for (key, _), day in zip(DOCUMENTS.values(), days, strict=True)
+        }
+        # An escape a JSON library would rewrite.
+        text = json.dumps({"pages": pages}, indent=2, ensure_ascii=False).replace(
+            "\u200b", "\\u200b"
+        )
+        put("%s/%s.json" % (legal_dates.TRANSLATIONS_REL, language), text + "\n")
+    put(legal_dates.TRANSLATIONS_REL + "/.translation-hashes.json", "{}")
+    put(legal_dates.DORMANT_REL, "// before\n" + FLOOR + "// after\n")
+    for document, (_, versions) in DOCUMENTS.items():
+        for v in versions:
+            put("%s/%s-%s.txt" % (legal_dates.ARCHIVE_REL, document, v["version"]), "text")
+    return tmp_path
+
+
+class Targets:
+    """The public answers: what each region and the website serve, with an override per host."""
+
+    def __init__(self, **served: list[str]) -> None:
+        self.served = {"eu": [PUBLIC], "us": [PUBLIC], "www": [PUBLIC], **served}
+        self.broken: dict[str, tuple[int, bytes]] = {}
+
+    def __call__(self, url: str) -> tuple[int, bytes]:
+        host = "www" if "/legal/archive/" in url else url.split("//")[1].split(".", maxsplit=1)[0]
+        if host in self.broken:
+            return self.broken[host]
+        if host == "www":
+            return (200 if any(url.endswith(v + ".txt") for v in self.served["www"]) else 404, b"")
+        body = [
+            {"id": d, "versions": [{"version": v} for v in self.served[host]]} for d in DOCUMENTS
+        ]
+        return 200, json.dumps({"documents": body}).encode()
+
+
+def _plan(
+    root: pathlib.Path, get: legal_notice.Fetch, day: datetime.date = DAY
+) -> legal_dates.Plan:
+    return legal_dates.plan(root, day, TODAY, get)
+
+
+def _snapshot(root: pathlib.Path) -> dict[str, bytes]:
+    return {str(f.relative_to(root)): f.read_bytes() for f in root.rglob("*") if f.is_file()}
+
+
+def _versions(text: str, document: str) -> list[dict[str, typing.Any]]:
+    return json.loads(text)["documents"][document]["versions"]
+
+
+def test_the_unpublished_versions_become_one(root) -> None:
+    manifest = _plan(root, Targets()).files[".ci/config/legal-documents.json"]
+    # Material because one of the merged versions was, although the newest one is not.
+    assert _versions(manifest, "terms-of-service") == [
+        DOCUMENTS["terms-of-service"][1][0],
+        {"version": "2027-01-05", "effective": COMMON, "material": True},
+    ]
+    assert _versions(manifest, "acceptable-use-policy")[1] == {
+        "version": "2027-01-05",
+        "effective": COMMON,
+        "material": False,
+    }
+    # Nothing unpublished: unchanged.
+    assert _versions(manifest, "service-level-agreement") == DOCUMENTS["service-level-agreement"][1]
+    assert "Größe" in manifest
+
+
+def test_only_the_date_changes_in_each_language(root) -> None:
+    files = _plan(root, Targets()).files
+    new = {"en": "February 9, 2027", "de": "9. Februar 2027", "ja": "2027年2月9日"}
+    for language, (label, days) in HEROES.items():
+        rel = "%s/%s.json" % (legal_dates.TRANSLATIONS_REL, language)
+        want = (root / rel).read_text(encoding="utf-8")
+        for old in days[:2]:
+            want = want.replace(label % old, label % new[language])
+        assert files[rel] == want
+        assert "\\u200b" in want
+
+
+def test_the_dormancy_floor_moves_along(root) -> None:
+    text = _plan(root, Targets()).files[legal_dates.DORMANT_REL]
+    assert text == "// before\n" + FLOOR.replace("2027-01-16", COMMON) + "// after\n"
+
+
+def test_the_floor_stays_when_neither_text_with_the_clause_changes(root) -> None:
+    planned = _plan(root, _terms_all_public)
+    assert [m.document for m in planned.merges] == ["acceptable-use-policy"]
+    assert legal_dates.DORMANT_REL not in planned.files
+
+
+def _terms_all_public(url: str) -> tuple[int, bytes]:
+    if "/legal/archive/" in url:
+        public = "terms-of-service" in url or url.endswith(PUBLIC + ".txt")
+        return (200 if public else 404), b""
+    served = {d: [v["version"] for v in vs] for d, (_, vs) in DOCUMENTS.items()}
+    served["acceptable-use-policy"] = [PUBLIC]
+    body = [{"id": d, "versions": [{"version": v} for v in vs]} for d, vs in served.items()]
+    return 200, json.dumps({"documents": body}).encode()
+
+
+@pytest.mark.parametrize("target", ["eu", "us", "www"])
+def test_a_version_one_target_serves_is_public(root, target) -> None:
+    planned = _plan(root, Targets(**{target: [PUBLIC, "2026-12-17"]}))
+    terms = next(m for m in planned.merges if m.document == "terms-of-service")
+    assert [v["version"] for v in terms.replaced] == ["2026-12-18"]
+    # The material one is public, so its own notice runs already.
+    assert terms.version["material"] is False
+
+
+@pytest.mark.parametrize("target", ["eu", "us", "www"])
+@pytest.mark.parametrize("answer", [(503, b""), (200, b"<html>"), (200, b'{"documents": []}')])
+def test_an_unreadable_target_refuses(root, target, answer) -> None:
+    get = Targets()
+    get.broken[target] = answer
+    if target == "www" and answer[0] == 200:
+        pytest.skip("the website answers by status alone")
+    with pytest.raises(legal_dates.RefusedError, match="could not be read"):
+        _plan(root, get)
+
+
+def test_a_target_that_serves_nothing_known_refuses(root) -> None:
+    with pytest.raises(legal_dates.RefusedError, match="cannot be judged"):
+        _plan(root, Targets(eu=["1999-01-01"], us=["1999-01-01"], www=[]))
+
+
+def test_an_unpublished_version_below_a_public_one_refuses(root) -> None:
+    with pytest.raises(legal_dates.RefusedError, match="2026-12-17 is served nowhere"):
+        _plan(root, Targets(eu=[PUBLIC, "2026-12-18"]))
+
+
+def test_a_release_day_in_the_past_or_at_the_public_version_refuses(root) -> None:
+    with pytest.raises(legal_dates.RefusedError, match="in the past"):
+        _plan(root, Targets(), datetime.date(2026, 12, 23))
+    with pytest.raises(legal_dates.RefusedError, match="does not follow"):
+        legal_dates.plan(root, datetime.date(2026, 11, 11), datetime.date(2026, 11, 1), Targets())
+
+
+def test_a_text_whose_date_is_not_the_declared_one_refuses(root) -> None:
+    file = root / legal_dates.TRANSLATIONS_REL / "de.json"
+    file.write_text(file.read_text(encoding="utf-8").replace("17. Januar", "18. Januar"), "utf-8")
+    with pytest.raises(legal_dates.RefusedError, match=r"de\.json: pages\.termsOfService"):
+        _plan(root, Targets())
+
+
+def test_an_archive_of_the_release_day_is_never_reused(root) -> None:
+    (root / legal_dates.ARCHIVE_REL / "terms-of-service-2027-01-05.txt").write_text("other")
+    with pytest.raises(legal_dates.RefusedError, match="never rewritten"):
+        _plan(root, Targets())
+
+
+def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
+    before = _snapshot(root)
+    planned = _plan(root, Targets())
+    assert _snapshot(root) == before
+    ran: list[tuple[str, ...]] = []
+    assert legal_dates.write(root, planned, lambda _r, c: ran.append(c) or 0) is None
+    assert tuple(ran) == legal_dates.COMMANDS
+    after = _snapshot(root)
+    assert set(after) == set(before)
+    assert {rel for rel in after if after[rel] != before[rel]} == set(planned.files)
+    assert planned.unused == [
+        "%s/%s.txt" % (legal_dates.ARCHIVE_REL, name)
+        for name in (
+            "terms-of-service-2026-12-17",
+            "terms-of-service-2026-12-18",
+            "acceptable-use-policy-2026-12-16",
+        )
+    ]
+    # The same day again has nothing to do; a release that slips moves the dates again.
+    assert _plan(root, Targets()).merges == []
+    slipped = _plan(root, Targets(), datetime.date(2027, 1, 12))
+    assert {m.version["effective"] for m in slipped.merges} == {"2027-02-16"}
+    assert slipped.merges[0].version["material"] is True
+
+
+def test_a_failed_generator_is_reported(root) -> None:
+    said = legal_dates.write(root, _plan(root, Targets()), lambda _r, _c: 1)
+    assert "gen-legal.ts --write` ended with 1" in (said or "")
+
+
+def test_the_common_date_keeps_the_promised_notice(root) -> None:
+    assert legal_dates.COMMON_DAYS >= legal_notice.NOTICE_DAYS
+    legal_dates.write(root, _plan(root, Targets()), lambda _r, _c: 0)
+    assert legal_notice.region_refusal(root, "eu", Targets(), DAY) is None
+    last = DAY + datetime.timedelta(days=legal_dates.COMMON_DAYS - legal_notice.NOTICE_DAYS)
+    assert legal_notice.region_refusal(root, "eu", Targets(), last) is None
+    assert legal_notice.region_refusal(root, "eu", Targets(), last + datetime.timedelta(1))
+
+
+def test_the_real_texts_and_the_real_floor_can_be_dated() -> None:
+    """The formats the tool edits are those of the tree: every language, every document, the constant."""
+    root = paths.repo_root()
+    manifest = json.loads(root.joinpath(*legal_notice.DOCUMENTS_REL).read_text(encoding="utf-8"))
+    oldest = {d: e["versions"][0]["version"] for d, e in manifest["documents"].items()}
+
+    def only_the_first(url: str) -> tuple[int, bytes]:
+        if "/legal/archive/" in url:
+            return (200 if any(url.endswith("%s-%s.txt" % i) for i in oldest.items()) else 404), b""
+        body = [{"id": d, "versions": [{"version": v}]} for d, v in oldest.items()]
+        return 200, json.dumps({"documents": body}).encode()
+
+    day = datetime.date(2099, 1, 1)
+    planned = legal_dates.plan(root, day, day, only_the_first)
+    assert {m.document for m in planned.merges} == set(manifest["documents"])
+    assert len([f for f in planned.files if f.startswith(legal_dates.TRANSLATIONS_REL)]) == 13
+    assert "'2099-02-05T00:00:00.000Z'" in planned.files[legal_dates.DORMANT_REL]
