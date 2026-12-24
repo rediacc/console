@@ -44,7 +44,7 @@ Web 控制台是位于 `/account/console` 的、建立在 `rdc` CLI 之上的浏
 
 - **安全模式（默认）。** 控制台显示完整的命令，并要求点按一次审批密钥，该批准仅对这条命令生效一次。
 - **Dangerously allow。** 当组织启用它时，成员可将其开启 15 分钟到 8 小时。横幅会显示结束时间，配置锁定时它会提前结束。
-- **始终询问。** grand 仓库、整个仓库的删除以及 AI 提出的每条命令，在所有模式下都会询问。
+- **不在涵盖范围内。** grand 仓库和整个仓库的删除在 Dangerously allow 开启期间也会询问，Dangerously allow 不涵盖 AI 提出的命令。
 
 默认情况下，解锁用的通行密钥同时也用于审批。参见[解锁密钥与审批密钥](/zh/docs/config-storage#unlock-keys-and-approval-keys)。
 

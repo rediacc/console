@@ -29,7 +29,7 @@ See leht katab passkey'd, mis avavad ja kinnitavad, ohtlike käskude kinnitusre�
 
 - **Ohutu režiim (vaikimisi).** Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib üks kord.
 - **Dangerously allow.** Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks, sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub.
-- **Küsib alati.** Grand-hoidlad, terve hoidla kustutamised ja iga käsk, mida tehisintellekt pakub.
+- **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Dangerously allow on sisse lülitatud, ning Dangerously allow ei hõlma käske, mida AI pakub.
 - **Ajastatud rutiinid.** Turvakontrollid, varukoopiad ja tervisekontrollid rakendavad ainult parandusliike, mille administraator on eelnevalt heaks kiitnud, heakskiidetud masinatel ja hoidlatel. Kõik muu ootab inimest.
 
 ## Võtmevahetus

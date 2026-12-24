@@ -50,7 +50,7 @@ Une commande dangereuse modifie ou supprime des données sur une machine ou un d
 
 - **Mode sûr (par défaut).** Chaque commande dangereuse demande un toucher de la clé d'approbation, valable une seule fois pour cette commande.
 - **Dangerously allow.** Désactivé par défaut. Un propriétaire ou un administrateur l'active pour l'organisation, puis un membre l'active pour une durée de 15 minutes à 8 heures. Une bannière s'affiche jusqu'à la fin.
-- **Demande toujours.** Les dépôts grand, les suppressions de dépôts entiers et chaque commande proposée par une IA demandent une approbation dans tous les modes.
+- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que Dangerously allow est activé, et Dangerously allow ne couvre pas les commandes qu'une IA propose.
 
 ## Configurations par équipe
 

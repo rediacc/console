@@ -27,7 +27,7 @@ One passkey does both by default when it can unlock. A member or the organizatio
 
 - **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.
 - **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks.
-- **Always asks.** Grand repositories, whole-repository deletions and every command an AI proposes.
+- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes.
 - **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person.
 
 ## Key change

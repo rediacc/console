@@ -50,7 +50,7 @@ Un comando pericoloso modifica o elimina dati su una macchina o su un repository
 
 - **Safe mode (predefinita).** Ogni comando pericoloso chiede un tocco della chiave di approvazione, valido una sola volta per quel comando.
 - **Dangerously allow.** Disattivata per impostazione predefinita. Un proprietario o admin la abilita per l'organizzazione, poi un membro la attiva per un periodo da 15 minuti a 8 ore. Un banner resta visibile fino al termine.
-- **Chiede sempre.** Repository grand, eliminazioni di interi repository e ogni comando proposto da un'AI chiedono conferma in ogni modalità.
+- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Dangerously allow è attiva, e Dangerously allow non copre i comandi che un'AI propone.
 
 ## Configurazioni per team
 

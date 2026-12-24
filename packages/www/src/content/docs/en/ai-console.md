@@ -19,7 +19,9 @@ The chat at **/account/console/ai** is a conversation with a model that can read
 1. Open the chat and type a question or an instruction. Stop ends a reply that is still streaming.
 2. To skip naming a resource, open the chat from a machine or repository page, which attaches it as context.
 3. Optionally pick the model and effort. Both default to the provider profile and apply to the next message.
-4. Approve each command that changes or deletes data. The chat shows the full command, and one tap of the approval key runs exactly that command once. This holds in every mode, Dangerously allow included ([Approvals](/en/docs/config-storage#approvals)).
+4. Check each command that the chat holds for approval. The chat shows the full command, and an approval runs that command once. Some approvals need a passkey tap. Dangerously allow does not cover commands that the AI proposes ([Approvals](/en/docs/config-storage#approvals)).
+
+The AI can be wrong. It asks before some steps, and other steps can run without a question: it reads logs and files, takes backup snapshots, makes forks, and makes changes in a fork that can be undone. A shell command that is allowed in a fork can delete files there. Have a tested backup before starting.
 
 An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
 

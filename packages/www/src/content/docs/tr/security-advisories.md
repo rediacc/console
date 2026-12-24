@@ -48,7 +48,7 @@ Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanaca
 
 ## Onaylar
 
-Bugün asistan vaka sohbetinde diğer sohbetlerdeki gibi çalışır: veriyi değiştiren veya silen her komut kendi onayını bekler ([Asistan Sohbeti](/tr/docs/ai-console#assistant-chat)). Planlanmış ve henüz bağlanmamış olan: bir ekip yöneticisi stratejiyi, onay kapsamını ve her veri kaybı seçimini yanıtlar; ilk yanıt kazanır ve yanıtlayanın adıyla kaydedilir.
+Bugün asistan vaka sohbetinde diğer sohbetlerdeki gibi çalışır: bazı adımlardan önce sorar, diğer adımlar ise sorulmadan çalışabilir ([Asistan Sohbeti](/tr/docs/ai-console#assistant-chat)). Planlanmış ve henüz bağlanmamış olan: bir ekip yöneticisi stratejiyi, onay kapsamını ve her veri kaybı seçimini yanıtlar; ilk yanıt kazanır ve yanıtlayanın adıyla kaydedilir.
 
 Bu bağlandığında, bir onay tek bir adımı, seçilen stratejinin bir depodaki her veri açısından güvenli adımını, aynı stratejiyi etkilenen her depoda ya da duyurunun güvenli adımları için adlandırılmış depolarda kalıcı bir ödeneği kapsar. Bir onay plana bağlıdır; bu yüzden farklı bir plan kendi onayını ister ve 24 saat sonra sona erer. Veri kaybedebilecek bir adım asla önceden onaylanmaz: çalıştığı anda sorar ve hiçbir ödenek onu geçemez.
 

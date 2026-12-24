@@ -48,7 +48,7 @@ Le [strategie](/it/docs/security-advisories-fixes#strategies) sono definite, cia
 
 ## Approvazioni
 
-Oggi l'assistente lavora nella chat del caso come in qualsiasi altra chat: ogni comando che modifica o elimina dati attende la propria approvazione ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)). Pianificato e non ancora collegato: un admin del team risponde su strategia, ambito dell'approvazione e ogni scelta con perdita di dati, e vale la prima risposta, che viene salvata con il nome di chi ha risposto.
+Oggi l'assistente lavora nella chat del caso come in qualsiasi altra chat: chiede prima di alcuni passaggi, e altri passaggi possono essere eseguiti senza chiedere ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)). Pianificato e non ancora collegato: un admin del team risponde su strategia, ambito dell'approvazione e ogni scelta con perdita di dati, e vale la prima risposta, che viene salvata con il nome di chi ha risposto.
 
 Quando sarà collegato, un'approvazione coprirà un singolo passaggio, ogni passaggio senza rischi per i dati della strategia scelta su un repository, la stessa strategia su ogni repository interessato, oppure un'autorizzazione permanente per i passaggi sicuri dell'avviso su repository indicati. Un'approvazione è legata al piano, quindi un piano diverso ne richiede una propria, e scade dopo 24 ore. Un passaggio che può far perdere dati non è mai pre-approvato: chiede quando viene eseguito e nessuna autorizzazione lo scavalca.
 

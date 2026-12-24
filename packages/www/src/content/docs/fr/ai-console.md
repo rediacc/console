@@ -21,7 +21,9 @@ Le chat à l'adresse **/account/console/ai** est une conversation avec un modèl
 1. Ouvrez le chat et saisissez une question ou une instruction. Stop interrompt une réponse encore en cours de diffusion.
 2. Pour éviter de nommer une ressource, ouvrez le chat depuis la page d'une machine ou d'un dépôt, qui l'attache comme contexte.
 3. Choisissez si vous le souhaitez le modèle et l'effort. Les deux prennent par défaut le profil du fournisseur et s'appliquent au message suivant.
-4. Approuvez chaque commande qui modifie ou supprime des données. Le chat affiche la commande complète, et une pression sur la clé d'approbation exécute exactement cette commande une seule fois. Cela vaut dans tous les modes, Dangerously allow compris ([Approbations](/fr/docs/config-storage#approvals)).
+4. Vérifiez chaque commande que le chat retient en attente d'approbation. Le chat affiche la commande complète, et une approbation exécute cette commande une seule fois. Certaines approbations demandent un toucher de la passkey. Dangerously allow ne couvre pas les commandes que l'IA propose ([Approbations](/fr/docs/config-storage#approvals)).
+
+L'IA peut se tromper. Elle demande avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question : elle lit des journaux et des fichiers, prend des instantanés de sauvegarde, crée des forks et effectue dans un fork des modifications qui peuvent être annulées. Une commande shell autorisée dans un fork peut y supprimer des fichiers. Ayez une sauvegarde testée avant de commencer.
 
 Un message modifié conserve la version précédente, et les flèches de version permettent de passer d'une branche à l'autre. Les conversations sont listées par utilisation récente et peuvent être épinglées, rouvertes et supprimées. L'ouverture d'une conversation enregistrée exige que la configuration soit déverrouillée. Des compteurs de tokens à côté d'une réponse indiquent les tokens d'entrée et de sortie, et une pastille de crédits affiche le solde lorsque l'IA Rediacc est le fournisseur.
 

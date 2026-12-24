@@ -44,7 +44,7 @@ Une commande dangereuse modifie ou supprime des données sur une machine ou un d
 
 - **Mode sûr (par défaut).** La console affiche la commande complète et demande un toucher de la clé d'approbation, valable une seule fois pour cette commande.
 - **Dangerously allow.** Lorsque l'organisation l'active, un membre l'active pour 15 minutes à 8 heures. Une bannière indique l'heure de fin, et il prend fin plus tôt lorsque la configuration se verrouille.
-- **Demande toujours.** Les dépôts grand, les suppressions de dépôts entiers et chaque commande proposée par une IA demandent dans tous les modes.
+- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que Dangerously allow est activé, et Dangerously allow ne couvre pas les commandes qu'une IA propose.
 
 Par défaut, la passkey de déverrouillage approuve aussi. Voir [Clés de déverrouillage et clés d'approbation](/fr/docs/config-storage#unlock-keys-and-approval-keys).
 

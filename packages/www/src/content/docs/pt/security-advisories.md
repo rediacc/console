@@ -48,7 +48,7 @@ As [estratégias](/pt/docs/security-advisories-fixes#strategies) estão definida
 
 ## Aprovações
 
-Hoje o assistente trabalha no chat do caso como em qualquer outro chat: cada comando que altere ou elimine dados aguarda a sua própria aprovação ([Chat do assistente](/pt/docs/ai-console#assistant-chat)). Planeado e ainda não ligado: um administrador da equipa responde sobre a estratégia, o âmbito da aprovação e cada escolha com perda de dados, e a primeira resposta prevalece e fica guardada com o nome de quem respondeu.
+Hoje o assistente trabalha no chat do caso como em qualquer outro chat: pergunta antes de alguns passos, e outros passos podem correr sem perguntar ([Chat do assistente](/pt/docs/ai-console#assistant-chat)). Planeado e ainda não ligado: um administrador da equipa responde sobre a estratégia, o âmbito da aprovação e cada escolha com perda de dados, e a primeira resposta prevalece e fica guardada com o nome de quem respondeu.
 
 Assim que isso estiver ligado, uma aprovação abrange um único passo, todos os passos seguros para os dados da estratégia escolhida num repositório, a mesma estratégia em todos os repositórios afetados, ou uma autorização permanente para os passos seguros do aviso em repositórios indicados. Uma aprovação fica associada ao plano, pelo que um plano diferente precisa da sua própria, e expira ao fim de 24 horas. Um passo que pode perder dados nunca é pré-aprovado: pergunta quando corre e nenhuma autorização o dispensa.
 

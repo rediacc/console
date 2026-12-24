@@ -42,7 +42,7 @@ A dangerous command changes or deletes data on a machine or repository and needs
 
 - **Safe mode (default).** The console shows the full command and asks for one tap of the approval key, valid for that command once.
 - **Dangerously allow.** When the organization enables it, a member turns it on for 15 minutes to 8 hours. A banner shows the end time, and it ends early when the config locks.
-- **Always asks.** Grand repositories, whole-repository deletions and every command an AI proposes ask in every mode.
+- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes.
 
 By default the unlock passkey also approves. See [Unlock keys and approval keys](/en/docs/config-storage#unlock-keys-and-approval-keys).
 

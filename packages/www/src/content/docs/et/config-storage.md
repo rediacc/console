@@ -50,7 +50,7 @@ Ohtlik käsk muudab või kustutab andmeid masinas või hoidlas.
 
 - **Ohutu režiim (vaikimisi).** Iga ohtlik käsk küsib ühte kinnitusvõtme puudutust, mis kehtib selle käsu jaoks üks kord.
 - **Dangerously allow.** Vaikimisi väljas. Omanik või administraator lubab selle organisatsioonile ja seejärel lülitab liige selle sisse 15 minutiks kuni 8 tunniks. Bänner on näha kuni selle lõpuni.
-- **Küsib alati.** Grand-hoidlad, terve hoidla kustutamised ja iga käsk, mida AI pakub, küsivad igas režiimis.
+- **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Dangerously allow on sisse lülitatud, ning Dangerously allow ei hõlma käske, mida AI pakub.
 
 ## Konfiguratsioonid meeskonna kohta
 

@@ -29,7 +29,7 @@ Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um mem
 
 - **Modo seguro (predefinido).** Um toque por comando perigoso. Cada aprovação assina exatamente esse comando e é válida uma só vez.
 - **Dangerously allow.** A organização ativa-o (desativado por omissão). Um membro liga-o durante 15 minutos a 8 horas, uma faixa aparece enquanto está ligado, e termina quando a configuração bloqueia.
-- **Pergunta sempre.** Os repositórios grand, as eliminações de repositórios inteiros e todos os comandos propostos por uma IA.
+- **Não abrangido.** Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Dangerously allow está ligado, e Dangerously allow não abrange os comandos que uma IA propõe.
 - **Rotinas agendadas.** As verificações de segurança, os backups e as verificações de saúde aplicam apenas os tipos de correção que um administrador pré-aprovou, nas máquinas e repositórios aprovados. Tudo o resto aguarda por uma pessoa.
 
 ## Mudança de chave

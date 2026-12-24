@@ -21,7 +21,9 @@ Vestlus aadressil **/account/console/ai** on vestlus mudeliga, mis saab organisa
 1. Ava vestlus ja kirjuta küsimus või juhis. Stop lõpetab vastuse, mis alles voogedastab.
 2. Ressursi nimetamise vältimiseks ava vestlus masina või hoidla lehelt, mis lisab selle kontekstina.
 3. Soovi korral vali mudel ja pingutus. Mõlemad on vaikimisi pakkuja profiilist ja kehtivad järgmisele sõnumile.
-4. Kinnita iga käsk, mis andmeid muudab või kustutab. Vestlus näitab täielikku käsku ja üks kinnitusvõtme puudutus käivitab täpselt selle käsu üks kord. See kehtib igas režiimis, Dangerously allow kaasa arvatud ([Kinnitused](/et/docs/config-storage#approvals)).
+4. Kontrolli iga käsku, mida vestlus kinnituse ootel kinni hoiab. Vestlus näitab täielikku käsku ja kinnitus käivitab selle käsu üks kord. Mõni kinnitus vajab passkey puudutust. Dangerously allow ei hõlma käske, mida AI pakub ([Kinnitused](/et/docs/config-storage#approvals)).
+
+AI võib eksida. Mõne sammu eel ta küsib ja teised sammud võivad käivituda küsimata: ta loeb logisid ja faile, teeb varukoopia hetktõmmiseid, loob forke ning teeb forkis muudatusi, mida saab tagasi võtta. Forkis lubatud shelli käsk võib seal faile kustutada. Enne alustamist olgu sul olemas testitud varukoopia.
 
 Muudetud sõnum säilitab varasema versiooni ning versiooninooled liiguvad harude vahel. Vestlused on loetletud viimase kasutuse järgi ning neid saab kinnitada, uuesti avada ja kustutada. Salvestatud vestluse avamine vajab avatud konfiguratsiooni. Vastuse kõrval olevad tokeniloendurid näitavad sisend- ja väljundtokeneid ning krediidimärk näitab saldot, kui pakkuja on Rediacci AI.
 

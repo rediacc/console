@@ -50,7 +50,7 @@ Um comando perigoso altera ou elimina dados numa máquina ou num repositório.
 
 - **Modo seguro (predefinido).** Cada comando perigoso pede um toque na chave de aprovação, válido uma só vez para esse comando.
 - **Dangerously allow.** Desativado por omissão. Um proprietário ou administrador ativa-o para a organização, e depois um membro liga-o durante 15 minutos a 8 horas. Um aviso permanece visível até terminar.
-- **Pergunta sempre.** Os repositórios grand, as eliminações de repositórios inteiros e todos os comandos propostos por uma IA perguntam em todos os modos.
+- **Não abrangido.** Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Dangerously allow está ligado, e Dangerously allow não abrange os comandos que uma IA propõe.
 
 ## Configurações por equipa
 

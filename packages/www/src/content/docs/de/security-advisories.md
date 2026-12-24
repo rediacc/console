@@ -48,7 +48,7 @@ Die [Strategien](/de/docs/security-advisories-fixes#strategies) sind definiert, 
 
 ## Genehmigungen
 
-Heute arbeitet der Assistent im Chat des Falls wie in jedem anderen Chat: Jeder Befehl, der Daten ändert oder löscht, wartet auf seine eigene Genehmigung ([Assistant Chat](/de/docs/ai-console#assistant-chat)). Geplant und noch nicht angebunden: Ein Team-Admin beantwortet die Strategie, den Freigabeumfang und jede Entscheidung mit Datenverlust, und die erste Antwort gewinnt und wird mit dem Namen des Antwortenden gespeichert.
+Heute arbeitet der Assistent im Chat des Falls wie in jedem anderen Chat: Vor manchen Schritten fragt er, andere Schritte können ohne Rückfrage laufen ([Assistant Chat](/de/docs/ai-console#assistant-chat)). Geplant und noch nicht angebunden: Ein Team-Admin beantwortet die Strategie, den Freigabeumfang und jede Entscheidung mit Datenverlust, und die erste Antwort gewinnt und wird mit dem Namen des Antwortenden gespeichert.
 
 Sobald das angebunden ist, deckt eine Genehmigung einen einzelnen Schritt ab, jeden datensicheren Schritt der gewählten Strategie auf einem Repository, dieselbe Strategie auf jedem betroffenen Repository oder eine dauerhafte Erlaubnis für die sicheren Schritte des Hinweises auf benannten Repositories. Eine Genehmigung ist an den Plan gebunden, sodass ein anderer Plan eine eigene braucht, und sie läuft nach 24 Stunden ab. Ein Schritt, der Daten verlieren kann, wird nie vorab genehmigt: Er fragt beim Ausführen, und keine Erlaubnis räumt ihn frei.
 

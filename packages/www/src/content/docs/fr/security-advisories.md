@@ -48,7 +48,7 @@ Les [stratégies](/fr/docs/security-advisories-fixes#strategies) sont définies,
 
 ## Approbations
 
-Aujourd'hui, l'assistant travaille dans la conversation du dossier comme dans toute autre conversation : chaque commande qui modifie ou supprime des données attend sa propre approbation ([Assistant Chat](/fr/docs/ai-console#assistant-chat)). Prévu et pas encore branché : un administrateur d'équipe répond pour la stratégie, la portée de l'approbation et chaque choix de perte de données, et la première réponse l'emporte et est enregistrée avec le nom de la personne qui a répondu.
+Aujourd'hui, l'assistant travaille dans la conversation du dossier comme dans toute autre conversation : il demande avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question ([Assistant Chat](/fr/docs/ai-console#assistant-chat)). Prévu et pas encore branché : un administrateur d'équipe répond pour la stratégie, la portée de l'approbation et chaque choix de perte de données, et la première réponse l'emporte et est enregistrée avec le nom de la personne qui a répondu.
 
 Une fois cela branché, une approbation couvrira une seule étape, toutes les étapes sans risque pour les données de la stratégie choisie sur un dépôt, la même stratégie sur tous les dépôts concernés, ou une autorisation permanente pour les étapes sûres de l'avis sur des dépôts nommés. Une approbation est liée au plan : un autre plan a donc besoin de la sienne, et elle expire après 24 heures. Une étape qui peut perdre des données n'est jamais pré-approuvée : elle demande à l'exécution et aucune autorisation ne la lève.
 

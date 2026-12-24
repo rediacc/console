@@ -44,7 +44,7 @@ Tehlikeli bir komut, bir makinedeki veya depodaki veriyi değiştirir ya da sile
 
 - **Güvenli mod (varsayılan).** Konsol tam komutu gösterir ve onay anahtarına bir dokunuş ister; bu yalnızca o komut için bir kez geçerlidir.
 - **Dangerously allow.** Organizasyon etkinleştirdiğinde bir üye onu 15 dakika ile 8 saat arasında açar. Bir başlık bitiş zamanını gösterir ve yapılandırma kilitlendiğinde erken biter.
-- **Her zaman sorar.** Grand depolar, tüm depo silmeleri ve bir yapay zekanın önerdiği her komut, her modda sorar.
+- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Dangerously allow açıkken de sorar; Dangerously allow, bir yapay zekanın önerdiği komutları kapsamaz.
 
 Varsayılan olarak kilit açma passkey'i aynı zamanda onaylar. Bkz. [Kilit açma anahtarları ve onay anahtarları](/en/docs/config-storage#unlock-keys-and-approval-keys).
 

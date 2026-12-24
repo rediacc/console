@@ -44,7 +44,7 @@ Ohtlik käsk muudab või kustutab andmeid masinas või hoidlas ja vajab kinnitus
 
 - **Ohutu režiim (vaikimisi).** Konsool näitab täielikku käsku ja küsib ühte kinnitusvõtme puudutust, mis kehtib selle käsu jaoks üks kord.
 - **Dangerously allow.** Kui organisatsioon selle lubab, lülitab liige selle sisse 15 minutiks kuni 8 tunniks. Bänner näitab lõppaega ja see lõpeb varem, kui konfiguratsioon lukustub.
-- **Küsib alati.** Grand-hoidlad, terve hoidla kustutamised ja iga käsk, mida AI pakub, küsivad igas režiimis.
+- **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Dangerously allow on sisse lülitatud, ning Dangerously allow ei hõlma käske, mida AI pakub.
 
 Vaikimisi kinnitab ka avamise passkey. Vaata [Avamisvõtmed ja kinnitusvõtmed](/et/docs/config-storage#unlock-keys-and-approval-keys).
 

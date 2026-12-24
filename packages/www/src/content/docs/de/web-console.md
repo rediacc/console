@@ -44,7 +44,7 @@ Ein gefährlicher Befehl ändert oder löscht Daten auf einer Maschine oder in e
 
 - **Safe mode (Standard).** Die Konsole zeigt den vollständigen Befehl und verlangt einen Tipp mit dem Freigabeschlüssel, der für diesen Befehl einmal gilt.
 - **Dangerously allow.** Aktiviert die Organisation es, schaltet es ein Mitglied für 15 Minuten bis 8 Stunden ein. Ein Banner zeigt die Endzeit, und es endet vorzeitig, wenn die Config sperrt.
-- **Fragt immer.** Grand-Repositories, das Löschen ganzer Repositories und jeder Befehl, den eine KI vorschlägt, fragen in jedem Modus.
+- **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während Dangerously allow eingeschaltet ist, und Dangerously allow gilt nicht für Befehle, die eine KI vorschlägt.
 
 Standardmäßig gibt der Entsperr-Passkey auch frei. Siehe [Entsperrschlüssel und Freigabeschlüssel](/de/docs/config-storage#unlock-keys-and-approval-keys).
 

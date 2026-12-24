@@ -55,7 +55,7 @@ A dangerous command changes or deletes data on a machine or repository.
 
 - **Safe mode (default).** Each dangerous command asks for one tap of the approval key, valid for that command once.
 - **Dangerously allow.** Off by default. An owner or admin enables it for the organization, then a member switches it on for 15 minutes to 8 hours. A banner shows until it ends.
-- **Always asks.** Grand repositories, whole-repository deletions and every command an AI proposes ask in every mode.
+- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes.
 
 ## Configs per team
 

@@ -29,7 +29,7 @@ Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o 
 
 - **Modo seguro (predeterminado).** Una pulsación por comando peligroso. Cada aprobación firma exactamente ese comando y es válida una sola vez.
 - **Dangerously allow.** La organización lo activa (desactivado por defecto). Un miembro lo enciende durante un periodo de 15 minutos a 8 horas, un banner se muestra mientras está activo y termina cuando la configuración se bloquea.
-- **Pregunta siempre.** Los repositorios grand, el borrado de repositorios enteros y todos los comandos que propone una IA.
+- **No cubierto.** Los repositorios grand y el borrado de repositorios enteros preguntan también mientras Dangerously allow está activado, y Dangerously allow no cubre los comandos que propone una IA.
 - **Rutinas programadas.** Las comprobaciones de seguridad, las copias de seguridad y las comprobaciones de salud aplican solo los tipos de corrección que un administrador aprobó de antemano, en las máquinas y los repositorios aprobados. Todo lo demás espera a una persona.
 
 ## Cambio de clave

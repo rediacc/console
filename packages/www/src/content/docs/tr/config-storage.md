@@ -50,7 +50,7 @@ Tehlikeli bir komut, bir makinedeki veya depodaki veriyi değiştirir ya da sile
 
 - **Güvenli mod (varsayılan).** Her tehlikeli komut, onay anahtarına bir dokunuş ister; bu yalnızca o komut için bir kez geçerlidir.
 - **Dangerously allow.** Varsayılan olarak kapalıdır. Bir sahip veya yönetici onu organizasyon için etkinleştirir, ardından bir üye 15 dakika ile 8 saat arasında açar. Bitene kadar bir başlık gösterilir.
-- **Her zaman sorar.** Grand depolar, tüm depo silmeleri ve bir yapay zekanın önerdiği her komut, her modda sorar.
+- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Dangerously allow açıkken de sorar; Dangerously allow, bir yapay zekanın önerdiği komutları kapsamaz.
 
 ## Ekip başına yapılandırmalar
 

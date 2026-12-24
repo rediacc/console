@@ -21,7 +21,9 @@ La chat su **/account/console/ai** è una conversazione con un modello che può 
 1. Apri la chat e scrivi una domanda o un'istruzione. Stop interrompe una risposta ancora in streaming.
 2. Per non dover indicare una risorsa, apri la chat da una pagina di macchina o di repository, che la allega come contesto.
 3. Se vuoi, scegli il modello e l'impegno (effort). Entrambi seguono per impostazione predefinita il profilo del provider e valgono per il messaggio successivo.
-4. Approva ogni comando che modifica o elimina dati. La chat mostra il comando completo, e un tocco del tasto di approvazione esegue esattamente quel comando una volta. Vale in ogni modalità, Dangerously allow compresa ([Approvazioni](/it/docs/config-storage#approvals)).
+4. Controlla ogni comando che la chat trattiene in attesa di approvazione. La chat mostra il comando completo, e un'approvazione esegue quel comando una volta. Alcune approvazioni richiedono un tocco della passkey. Dangerously allow non copre i comandi che l'AI propone ([Approvazioni](/it/docs/config-storage#approvals)).
+
+L'AI può sbagliare. Chiede prima di alcuni passaggi, e altri passaggi possono essere eseguiti senza chiedere: legge log e file, crea snapshot di backup, crea fork e apporta in un fork modifiche che si possono annullare. Un comando shell consentito in un fork può eliminare file al suo interno. Prima di iniziare, assicurati di avere un backup collaudato.
 
 Un messaggio modificato conserva la versione precedente, e le frecce di versione permettono di passare da un ramo all'altro. Le conversazioni sono elencate per uso recente e possono essere fissate, riaperte ed eliminate. Aprire una conversazione salvata richiede la configurazione sbloccata. Accanto a una risposta, i contatori di token mostrano i token in ingresso e in uscita, e un chip dei crediti mostra il saldo quando il provider è l'AI di Rediacc.
 

@@ -29,7 +29,7 @@ Per impostazione predefinita una passkey svolge entrambi i compiti quando può s
 
 - **Safe mode (predefinita).** Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta.
 - **Dangerously allow.** La abilita l'organizzazione (disattivata per impostazione predefinita). Un membro la attiva per un periodo da 15 minuti a 8 ore, un banner resta visibile mentre è attiva e termina quando la configurazione si blocca.
-- **Chiede sempre.** Repository grand, eliminazioni di interi repository e ogni comando proposto da un'AI.
+- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Dangerously allow è attiva, e Dangerously allow non copre i comandi che un'AI propone.
 - **Routine pianificate.** Controlli di sicurezza, backup e controlli di salute applicano solo i tipi di correzione pre-approvati da un admin, sulle macchine e sui repository approvati. Qualsiasi altra cosa attende una persona.
 
 ## Cambio della chiave

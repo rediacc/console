@@ -29,7 +29,7 @@ Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir �
 
 - **Güvenli mod (varsayılan).** Tehlikeli komut başına bir dokunuş. Her onay tam olarak o komutu imzalar ve bir kez geçerlidir.
 - **Dangerously allow.** Organizasyon etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar, açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer.
-- **Her zaman sorar.** Grand depolar, tüm depo silmeleri ve bir yapay zekanın önerdiği her komut.
+- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Dangerously allow açıkken de sorar; Dangerously allow, bir yapay zekanın önerdiği komutları kapsamaz.
 - **Zamanlanmış rutinler.** Güvenlik denetimleri, yedekler ve sağlık denetimleri yalnızca bir yöneticinin önceden onayladığı düzeltme türlerini, onaylanan makinelerde ve depolarda uygular. Diğer her şey bir kişiyi bekler.
 
 ## Anahtar değişikliği

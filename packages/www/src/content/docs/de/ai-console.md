@@ -21,7 +21,9 @@ Der Chat unter **/account/console/ai** ist ein Gespräch mit einem Modell, das d
 1. Öffnen Sie den Chat und tippen Sie eine Frage oder eine Anweisung. Mit Stop beenden Sie eine Antwort, die noch gestreamt wird.
 2. Um eine Ressource nicht benennen zu müssen, öffnen Sie den Chat von einer Maschinen- oder Repository-Seite aus, die sie als Kontext anhängt.
 3. Wählen Sie optional Modell und Effort. Beide übernehmen standardmäßig das Anbieterprofil und gelten für die nächste Nachricht.
-4. Genehmigen Sie jeden Befehl, der Daten ändert oder löscht. Der Chat zeigt den vollständigen Befehl, und ein Tipp auf den Genehmigungsschlüssel führt genau diesen Befehl einmal aus. Das gilt in jedem Modus, auch bei Dangerously allow ([Genehmigungen](/de/docs/config-storage#approvals)).
+4. Prüfen Sie jeden Befehl, den der Chat zur Genehmigung zurückhält. Der Chat zeigt den vollständigen Befehl, und eine Genehmigung führt diesen Befehl einmal aus. Manche Genehmigungen erfordern einen Tipp auf den Passkey. Dangerously allow gilt nicht für Befehle, die die KI vorschlägt ([Genehmigungen](/de/docs/config-storage#approvals)).
+
+Die KI kann sich irren. Vor manchen Schritten fragt sie, andere Schritte können ohne Rückfrage laufen: Sie liest Logs und Dateien, erstellt Backup-Snapshots, legt Forks an und nimmt in einem Fork Änderungen vor, die sich rückgängig machen lassen. Ein Shell-Befehl, der in einem Fork erlaubt ist, kann dort Dateien löschen. Sorgen Sie vor dem Start für ein getestetes Backup.
 
 Eine bearbeitete Nachricht behält die frühere Version, und die Versionspfeile wechseln zwischen den Zweigen. Konversationen werden nach letzter Nutzung aufgelistet und lassen sich anheften, wieder öffnen und löschen. Zum Öffnen einer gespeicherten Konversation muss die Config entsperrt sein. Token-Zähler neben einer Antwort zeigen Eingabe- und Ausgabe-Token, und ein Guthaben-Chip zeigt den Stand, wenn Rediacc KI der Anbieter ist.
 

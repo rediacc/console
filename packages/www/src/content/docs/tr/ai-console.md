@@ -21,7 +21,9 @@ Web portalında üç yapay zeka sayfası bulunur: asistan sohbeti, sohbetin yara
 1. Sohbeti açın ve bir soru ya da talimat yazın. Stop, hâlâ akmakta olan bir yanıtı sonlandırır.
 2. Bir kaynağı adlandırmayı atlamak için sohbeti bir makine veya depo sayfasından açın; bu, onu bağlam olarak ekler.
 3. İsteğe bağlı olarak modeli ve çabayı seçin. İkisi de varsayılan olarak sağlayıcı profilinden gelir ve sonraki mesaja uygulanır.
-4. Veriyi değiştiren veya silen her komutu onaylayın. Sohbet tam komutu gösterir ve onay anahtarına tek dokunuş, tam olarak o komutu bir kez çalıştırır. Bu, Dangerously allow dahil her modda geçerlidir ([Onaylar](/en/docs/config-storage#approvals)).
+4. Sohbetin onay için beklettiği her komutu kontrol edin. Sohbet tam komutu gösterir ve onay, o komutu bir kez çalıştırır. Bazı onaylar için passkey dokunuşu gerekir. Dangerously allow, yapay zekanın önerdiği komutları kapsamaz ([Onaylar](/en/docs/config-storage#approvals)).
+
+Yapay zeka yanılabilir. Bazı adımlardan önce sorar, diğer adımlar ise sorulmadan çalışabilir: günlükleri ve dosyaları okur, yedek anlık görüntüleri alır, fork oluşturur ve bir fork içinde geri alınabilen değişiklikler yapar. Bir fork içinde izin verilen bir kabuk komutu, oradaki dosyaları silebilir. Başlamadan önce test edilmiş bir yedeğiniz olsun.
 
 Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasında gezinir. Konuşmalar son kullanıma göre listelenir; sabitlenebilir, yeniden açılabilir ve silinebilir. Kayıtlı bir konuşmayı açmak için yapılandırmanın kilidinin açık olması gerekir. Yanıtın yanındaki token sayaçları girdi ve çıktı token'larını gösterir; sağlayıcı Rediacc yapay zekası olduğunda bir kredi rozeti bakiyeyi gösterir.
 

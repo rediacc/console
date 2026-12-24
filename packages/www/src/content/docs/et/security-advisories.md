@@ -48,7 +48,7 @@ Seadete kaart **Security advisories** seab minimaalse raskusastme, vahelejäetav
 
 ## Kinnitused
 
-Praegu töötab assistent juhtumi vestluses nagu igas teises vestluses: iga käsk, mis muudab või kustutab andmeid, ootab oma kinnitust ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)). Kavas ja veel ühendamata: meeskonna administraator vastab strateegiale, kinnituse ulatusele ja igale andmekao valikule ning esimene vastus võidab ja salvestatakse vastaja nimega.
+Praegu töötab assistent juhtumi vestluses nagu igas teises vestluses: mõne sammu eel ta küsib ja teised sammud võivad käivituda küsimata ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)). Kavas ja veel ühendamata: meeskonna administraator vastab strateegiale, kinnituse ulatusele ja igale andmekao valikule ning esimene vastus võidab ja salvestatakse vastaja nimega.
 
 Kui see on ühendatud, katab üks kinnitus ühe sammu, valitud strateegia iga andmeohutu sammu ühel hoidlal, sama strateegia igal mõjutatud hoidlal või püsiva loa turvateate ohutute sammude jaoks nimetatud hoidlatel. Kinnitus on seotud plaaniga, seega vajab teine plaan oma kinnitust ja see aegub 24 tunni pärast. Sammu, mis võib andmeid kaotada, ei kinnitata kunagi ette: see küsib käivitamisel ja ükski luba seda ei vabasta.
 

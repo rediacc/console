@@ -44,7 +44,7 @@ Un comando peligroso modifica o elimina datos en una máquina o un repositorio y
 
 - **Modo seguro (predeterminado).** La consola muestra el comando completo y pide una pulsación de la clave de aprobación, válida una sola vez para ese comando.
 - **Dangerously allow.** Cuando la organización lo activa, un miembro lo enciende durante un periodo de 15 minutos a 8 horas. Un banner muestra la hora de fin, y termina antes si la configuración se bloquea.
-- **Pregunta siempre.** Los repositorios grand, el borrado de repositorios enteros y todos los comandos que propone una IA preguntan en todos los modos.
+- **No cubierto.** Los repositorios grand y el borrado de repositorios enteros preguntan también mientras Dangerously allow está activado, y Dangerously allow no cubre los comandos que propone una IA.
 
 Por defecto, la passkey de desbloqueo también aprueba. Consulta [Claves de desbloqueo y claves de aprobación](/es/docs/config-storage#unlock-keys-and-approval-keys).
 

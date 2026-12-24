@@ -29,7 +29,7 @@ Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrou
 
 - **Mode sûr (par défaut).** Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois.
 - **Dangerously allow.** L'organisation l'active (désactivé par défaut). Un membre l'active pour 15 minutes à 8 heures, une bannière s'affiche tant qu'il est actif, et il prend fin lorsque la configuration se verrouille.
-- **Demande toujours.** Les dépôts grand, les suppressions de dépôts entiers et chaque commande proposée par une IA.
+- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que Dangerously allow est activé, et Dangerously allow ne couvre pas les commandes qu'une IA propose.
 - **Routines planifiées.** Les contrôles de sécurité, les sauvegardes et les contrôles de santé n'appliquent que les types de correction pré-approuvés par un administrateur, sur les machines et dépôts approuvés. Tout le reste attend une personne.
 
 ## Changement de clé
