@@ -122,7 +122,7 @@ def is_repo_guid(value: str) -> bool:
     return bool(_GUID.match(value))
 
 
-def purge_license_state_script(guids: list[str], renet: str = "renet") -> str:
+def purge_license_state_script(guids: Sequence[str], renet: str = "renet") -> str:
     """The machine-side script that removes the installed licence state of repositories a drill created and has deleted: `<root>/repos/<guid>`, `<root>/datastores/*/repos/<guid>` and the blocked-backup marker `<root>/failed/<guid>.json`.
 
     WHY A DRILL HAS TO. renet keeps a repo's licence blobs after the repo is deleted (no code under private/renet/pkg/license removes a store entry), and `renet license renew` renews every blob in the store, so each deleted fixture left a blob that the next renewal tried, and failed, to renew (2026-10-20: 21 of 22 blobs on the ops worker belonged to vm:check forks deleted days earlier).
