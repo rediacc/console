@@ -118,6 +118,8 @@ CALL_SITES = (
 def fresh_copy(module):
     """The module's code executed again in an object of its own. Never `importlib.reload`: a reload gives the shared module new classes, and a later test in the same worker that catches `login_bench.LoginError` misses the one its caller imported before (ci:quick run 37, 2026-12-24)."""
     spec = importlib.util.find_spec(module)
+    assert spec is not None
+    assert spec.loader is not None
     copy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(copy)
     return copy
