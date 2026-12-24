@@ -145,7 +145,10 @@ def test_the_committed_budgets_stay_inside_what_the_operator_allowed():
     config = json.loads(REAL_CONFIG.read_text())
     amounts = {b["period"]: b["amount_usd"] for b in config["budgets"]}
     assert amounts == {"daily": 2, "monthly": 20}
-    assert amounts["monthly"] * len(config["gateways"]) <= 60
+    # Production's three together, and the one of bench on its own.
+    production = set(config["gateways"]) - {"rediacc-bench"}
+    assert amounts["monthly"] * len(production) <= 60
+    assert len(config["gateways"]) == len(production) + 1
 
 
 def test_the_run_puts_the_budgets_on_every_gateway(monkeypatch):

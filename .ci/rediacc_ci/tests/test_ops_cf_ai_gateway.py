@@ -332,7 +332,7 @@ def test_a_refused_write_raises_with_cloudflare_text(monkeypatch, wanted):
 
 def test_committed_config_merges_defaults_for_every_region():
     want = cf_ai_gateway.load_config(REAL_CONFIG)
-    assert sorted(want) == ["rediacc-asia", "rediacc-eu", "rediacc-us"]
+    assert sorted(want) == ["rediacc-asia", "rediacc-bench", "rediacc-eu", "rediacc-us"]
     for settings in want.values():
         assert settings["collect_logs"] is True
         assert settings["cache_ttl"] == 0
@@ -354,7 +354,7 @@ def test_dry_run_reads_no_secret_and_makes_no_request(monkeypatch, capsys):
     assert cf_ai_gateway.main(["--dry-run", "--config", str(REAL_CONFIG)]) == 0
     out = capsys.readouterr().out
     assert "WOULD SET rediacc-eu" in out
-    assert "3 gateway(s) configured" in out
+    assert "4 gateway(s) configured" in out
 
 
 def test_check_without_a_token_fails_before_any_request(monkeypatch, capsys):
@@ -365,7 +365,9 @@ def test_check_without_a_token_fails_before_any_request(monkeypatch, capsys):
 
 
 def test_the_job_token_is_used_as_supplied_and_never_deleted(monkeypatch, capsys):
-    fake = FakeAccount([{**RECORDED_GATEWAY, "id": "rediacc-%s" % r} for r in ("eu", "us", "asia")])
+    fake = FakeAccount(
+        [{**RECORDED_GATEWAY, "id": "rediacc-%s" % r} for r in ("eu", "us", "asia", "bench")]
+    )
     monkeypatch.setattr(cf_auth, "curl_json", fake)
     monkeypatch.setattr(cf_auth, "self_destruct", lambda _auth: pytest.fail("deleted"))
     # The budgets have tests of their own (test_ops_cf_ai_budgets.py).

@@ -515,6 +515,28 @@ def test_env_token_file_mode_is_enforced(tmp_path, bao):
     assert bao.log == []
 
 
+def test_missing_names_what_the_map_lists_and_the_store_does_not_hold(tmp_path, bao):
+    held = ("ci/main/A_NAME", "admin/ADMIN_ONLY", "admin/SHARED_ADMIN", "ci/main/OPT_NAME")
+    bao.store.update(dict.fromkeys(held, VALUE))
+    proc = _bao_env(tmp_path, bao, "missing")
+    assert proc.returncode == 1
+    assert proc.stdout.splitlines() == [
+        "B_NAME ci/main/B_NAME absent",
+        "OFF_LIMITS enterprise/acme/OFF_LIMITS not checked: no local token reads it",
+        "1 of 5 mapped names have no value in OpenBao",
+    ]
+    assert VALUE not in proc.stdout + proc.stderr
+    assert {e["method"] for e in bao.log} == {"GET"}
+    # With every name held and readable it is green.
+    bao.store["ci/main/B_NAME"] = VALUE
+    path = tmp_path / "repo" / ".ci" / "config" / "bao-secret-map.json"
+    doc = json.loads(path.read_text())
+    del doc["secrets"]["OFF_LIMITS"]
+    path.write_text(json.dumps(doc))
+    proc = _bao_env(tmp_path, bao, "missing")
+    assert (proc.returncode, proc.stdout) == (0, "0 of 5 mapped names have no value in OpenBao\n")
+
+
 def test_env_get_reports_presence_and_writes_a_0600_file(tmp_path, bao):
     bao.store["ci/main/A_NAME"] = VALUE
     proc = _bao_env(tmp_path, bao, "get", "A_NAME")

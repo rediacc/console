@@ -46,6 +46,15 @@ def test_company_proxy_has_no_refusal_and_names_its_own_things():
     assert "@@" not in out.proxy
 
 
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_a_bench_company_uses_the_ai_gateway_of_bench_and_no_other_does(region):
+    for bench, gateway in ((False, "rediacc-%s" % region), (True, "rediacc-bench")):
+        proxy = _gen(region=region, bench=bench).proxy
+        assert tomllib.loads(proxy)["vars"]["AI_GATEWAY_ID"] == gateway
+        assert configs.proxy_refusals("acme", region, proxy, bench=bench, root=ROOT) == []
+        assert configs.proxy_refusals("acme", region, proxy, bench=not bench, root=ROOT)
+
+
 def test_company_account_has_no_refusal_and_names_its_own_things():
     out = _gen()
     assert (

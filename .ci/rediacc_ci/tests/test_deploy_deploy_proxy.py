@@ -2636,10 +2636,50 @@ def test_the_bench_anthropic_key_never_reaches_production_nor_the_other_way_roun
     assert "production-key" not in said
 
 
-def test_a_company_deploy_uploads_no_secret(secret_env: pytest.MonkeyPatch) -> None:
+def test_a_companys_proxy_gets_the_ai_secrets_of_its_environment_and_no_identity_key(
+    secret_env: pytest.MonkeyPatch,
+) -> None:
     for name in SECRET_NAMES:
-        secret_env.setenv(name, "x")
-    assert port.worker_secrets("stable", "eu", company=True) == {}
+        secret_env.setenv(name, name)
+    assert port.worker_secrets("stable", "eu", company=True) == {
+        "AI_GATEWAY_TOKEN": "AI_GATEWAY_TOKEN",
+        "AI_ANTHROPIC_KEY": "ANTHROPIC_API_KEY_PRODUCTION",
+    }
+    assert port.worker_secrets("bench", "eu", company=True)["AI_ANTHROPIC_KEY"] == (
+        "ANTHROPIC_API_KEY_BENCH"
+    )
+    # The operator has not issued the production key: Premium stays unavailable, whatever else is bound.
+    secret_env.delenv("ANTHROPIC_API_KEY_PRODUCTION")
+    assert port.worker_secrets("stable", "eu", company=True) == {
+        "AI_GATEWAY_TOKEN": "AI_GATEWAY_TOKEN"
+    }
+
+
+@pytest.mark.parametrize(
+    ("bench", "gateway", "refused"),
+    [
+        (True, "rediacc-bench", False),
+        (True, "rediacc-eu", True),
+        (False, "rediacc-eu", False),
+        (False, "rediacc-bench", True),
+    ],
+)
+def test_a_company_config_names_the_ai_gateway_of_its_environment(
+    bench: bool, gateway: str, refused: bool
+) -> None:
+    company = port.console_executor.CompanyTarget(
+        name="acme", company_id="c12345678", region="eu", domain="x.example", bench=bench
+    )
+    text = 'name = "proxy-acme"\nmain = "%s"\nroutes = ["%s/*"]\n[vars]\nAI_GATEWAY_ID = "%s"\n' % (
+        proxy_configs.MAIN,
+        company.hosts[1],
+        gateway,
+    )
+    assert [r for r in port.company_refusals(text, company) if "AI_GATEWAY_ID" in r] == (
+        ["vars.AI_GATEWAY_ID is %r, not %r" % (gateway, "rediacc-bench" if bench else "rediacc-eu")]
+        if refused
+        else []
+    )
 
 
 def test_an_unregistered_ai_secret_name_is_refused() -> None:
@@ -2689,9 +2729,9 @@ def test_a_company_a_smoke_and_a_dry_run_need_no_identity_key(tmp_path: pathlib.
             root,
             ("--target", "stable", "--region", "eu", flag),
             drop_env=("FAKE_IDENTITY_BOUND",),
-            FAKE_READY_TIMEOUT="0",
+            FAKE_READY_VERSION=PREV_ID,
         )
-        assert proc.stderr
+        assert proc.returncode == 0, proc.stderr
         assert "EXECUTOR_IDENTITY_KEY" not in proc.stderr
 
 

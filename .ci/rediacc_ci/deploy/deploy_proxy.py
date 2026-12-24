@@ -25,7 +25,7 @@ A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m
 
 THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. A deploy whose name is unbound or empty is refused before anything is built or written (`identity_refusal`): an executor whose Worker holds no key refuses every session open with EXECUTOR_IDENTITY_MISSING, and on 2026-12-24 the production eu proxy held none and no deploy had said so. CD fetches each region's key in that region's run alone. A company deploy uploads none: no key is pinned for a company target yet.
 
-THE AI SECRETS travel in the same file, so no AI secret is put by hand: OpenBao and Bitwarden are the only stores, and each deploy that has a value bound overwrites the Worker's. `AI_GATEWAY_TOKEN` is the AI gateway's run token. `AI_ANTHROPIC_KEY` is our Anthropic key for Premium, read from `ANTHROPIC_API_KEY_BENCH` on bench and from `ANTHROPIC_API_KEY_PRODUCTION` on a shared target, never from the other's name (`ai_secret_names`). The production key does not exist yet; without it the Worker answers Premium calls with `ai-unavailable`. A company deploy uploads neither, and a preview deploys no proxy.
+THE AI SECRETS travel in the same file, so no AI secret is put by hand: OpenBao and Bitwarden are the only stores, and each deploy that has a value bound overwrites the Worker's. `AI_GATEWAY_TOKEN` is the AI gateway's run token. `AI_ANTHROPIC_KEY` is our Anthropic key for Premium, read from `ANTHROPIC_API_KEY_BENCH` on bench and from `ANTHROPIC_API_KEY_PRODUCTION` on a shared target, never from the other's name (`ai_secret_names`). The production key does not exist yet; without it the Worker answers Premium calls with `ai-unavailable`. A company's proxy, which runs in our Cloudflare account, gets both like the shared one of its environment (`CompanyTarget.profile_target`): Premium is sold to Enterprise alone, and Enterprise runs only on such proxies. A server a customer runs is never deployed from here, and a preview deploys no proxy.
 
 A VARS OVERRIDE (`--var KEY=VALUE`, repeatable) is bench only, refused on any other target. KEY must already be a `[vars]` key of the config and may be given once, and the config as the overrides leave it must pass the same `config_refusals` the toml does, so an override can change an executor knob (`EXECUTOR_CAP=2`) but never a host or anything else the gate pins (`ACCOUNT_URL`). It reaches wrangler as `wrangler deploy --var KEY:VALUE` (wrangler's own spelling, split at the first colon), so the toml is never rewritten and the override lasts for this deploy only. The record carries `var_overrides` (empty without any).
 """
@@ -310,10 +310,8 @@ AI_GATEWAY_WORKER_VAR = "AI_GATEWAY_TOKEN"
 AI_ANTHROPIC_WORKER_VAR = "AI_ANTHROPIC_KEY"
 
 
-def ai_secret_names(target: str, company: bool) -> dict[str, str]:
-    """{Worker secret: the store name it is read from} for the AI secrets of a target. Bench and the shared set read different Anthropic names, so the bench key cannot reach production; a company gets neither."""
-    if company:
-        return {}
+def ai_secret_names(target: str) -> dict[str, str]:
+    """{Worker secret: the store name it is read from} for the AI secrets of a target, a company's proxy like the shared one of its environment. Bench and production read different Anthropic names, so the bench key cannot reach production."""
     bench = target == BENCH_TARGET
     return {
         AI_GATEWAY_WORKER_VAR: "AI_GATEWAY_TOKEN",
@@ -341,9 +339,7 @@ def worker_secrets(target: str, region: str, company: bool) -> dict[str, str]:
     identity = identity_key_name(target, region, company)
     if identity:
         bound.append((IDENTITY_WORKER_VAR, identity, identity_key_value(identity)))
-    bound += [
-        (var, name, ai_secret_value(name)) for var, name in ai_secret_names(target, company).items()
-    ]
+    bound += [(var, name, ai_secret_value(name)) for var, name in ai_secret_names(target).items()]
     out: dict[str, str] = {}
     for var, name, raw in bound:
         value = (raw or "").strip()
@@ -1164,6 +1160,11 @@ def company_refusals(text: str, company: console_executor.CompanyTarget) -> list
         out.append("an [env.*] table can rename the Worker or its routes; a config carries none")
     if config.get("main") != proxy_configs.MAIN:
         out.append("main is %r, not %r" % (config.get("main"), proxy_configs.MAIN))
+    # A config generated before bench had a gateway of its own still names the region's; regenerate it.
+    gateway = (config.get("vars") or {}).get("AI_GATEWAY_ID")
+    want = proxy_configs.ai_gateway_id(company.region, bench=company.bench)
+    if gateway not in (None, want):
+        out.append("vars.AI_GATEWAY_ID is %r, not %r" % (gateway, want))
     raw = config.get("routes")
     entries = list(raw) if isinstance(raw, list) else []
     if "route" in config:

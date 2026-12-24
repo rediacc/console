@@ -485,7 +485,13 @@ def _missing_verb(argv: list[str]) -> int:
     names = sorted(doc["secrets"])
     if not names:
         raise RefusalError("%s maps no name, so there is nothing to compare" % MAP_REL)
-    kinds = {name: default_kind(doc, doc["secrets"][name]) for name in names}
+    kinds: dict[str, str] = {}
+    unreadable = []
+    for name in names:
+        try:
+            kinds[name] = default_kind(doc, doc["secrets"][name])
+        except RefusalError:
+            unreadable.append(name)
     tokens = {kind: read_token(kind) for kind in sorted(set(kinds.values()))}
     client()  # loaded once, before the threads would each load it
 
@@ -493,11 +499,13 @@ def _missing_verb(argv: list[str]) -> int:
         return bool(read_value(doc, tokens[kinds[name]], doc["secrets"][name]))
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        absent = [n for n, there in zip(names, pool.map(held, names), strict=True) if not there]
+        absent = [n for n, there in zip(kinds, pool.map(held, kinds), strict=True) if not there]
     for name in absent:
         print("%s %s absent" % (name, doc["secrets"][name]))
-    print("%d of %d mapped names have no value in OpenBao" % (len(absent), len(names)))
-    return 1 if absent else 0
+    for name in unreadable:
+        print("%s %s not checked: no local token reads it" % (name, doc["secrets"][name]))
+    print("%d of %d mapped names have no value in OpenBao" % (len(absent), len(kinds)))
+    return 1 if absent or unreadable else 0
 
 
 # ------------------------------------------------------------------ main

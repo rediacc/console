@@ -474,6 +474,16 @@ def test_the_preview_signing_key_is_fetched_for_that_step_and_blanked_after_it(d
 # ---- the executor identity key --------------------------------------------------
 
 
+def deploys_the_proxy(step: dict) -> bool:
+    """Whether a step runs `deploy_proxy` in a form that uploads a version, or a `deploy_record` verb that runs it."""
+    run = " ".join(str(step.get("run") or "").split())
+    if re.search(r"rediacc_ci\.deploy\.deploy_record (?:bootstrap|rollback)\b", run):
+        return True
+    return "rediacc_ci.deploy.deploy_proxy" in run and not re.search(
+        r"--(?:smoke-only|dry-run|rollback)\b", run
+    )
+
+
 def identity_problems(stps: list[dict]) -> list[str]:
     """Why a step that can deploy the proxy could run without its region's identity key, or a run could hold another region's."""
     out = []
@@ -483,14 +493,17 @@ def identity_problems(stps: list[dict]) -> list[str]:
         fetches = [s for s in stps if line in str((s.get("with") or {}).get("secrets") or "")]
         if [s.get("if") for s in fetches] != ["matrix.secretSuffix == '%s'" % region]:
             out.append("%s is not fetched once, in its own region's run" % name)
-        for step in ("Bootstrap proxy Worker", "Deploy proxy Worker", TAIL[0]):
-            env = by_name(stps, step).get("env") or {}
-            if env.get(name) != "${{ env.BWS_%s }}" % name:
-                out.append("%r does not pass %s" % (step, name))
+        out += [
+            "%r does not pass %s" % (base_name(step), name)
+            for step in filter(deploys_the_proxy, stps)
+            if (step.get("env") or {}).get(name) != "${{ env.BWS_%s }}" % name
+        ]
     return out
 
 
 def test_every_step_that_deploys_the_proxy_holds_its_regions_identity_key() -> None:
+    found = [base_name(s) for s in steps(load(ACCOUNT), "deploy") if deploys_the_proxy(s)]
+    assert found == ["Bootstrap proxy Worker", "Deploy proxy Worker", TAIL[0]]
     assert identity_problems(steps(load(ACCOUNT), "deploy")) == []
 
 
@@ -501,7 +514,12 @@ def test_control_a_dropped_key_and_a_fetch_for_every_region_are_seen() -> None:
         s for s in stps if "EXECUTOR_IDENTITY_KEY_EU" in str((s.get("with") or {}).get("secrets"))
     )
     del fetch["if"]
+    run = "PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy\n--target stable --region eu"
+    stps.append({"name": "A later deploy", "run": run, "env": {}})
     assert identity_problems(stps) == [
         "EXECUTOR_IDENTITY_KEY_EU is not fetched once, in its own region's run",
+        "'A later deploy' does not pass EXECUTOR_IDENTITY_KEY_EU",
         "'Deploy proxy Worker' does not pass EXECUTOR_IDENTITY_KEY_US",
+        "'A later deploy' does not pass EXECUTOR_IDENTITY_KEY_US",
+        "'A later deploy' does not pass EXECUTOR_IDENTITY_KEY_ASIA",
     ]

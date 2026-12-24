@@ -65,6 +65,7 @@ ISSUER_BINDING = ("ISSUER", "ExecutorIssuer")
 CREDITS_BINDING = ("CREDITS", "CreditLedgerGate")
 # The Cloudflare account that owns the AI Gateways of .ci/config/ai-gateway.json (the same account cf_auth defaults to).
 AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
+BENCH_AI_GATEWAY_ID = "rediacc-bench"
 FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
 TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
@@ -176,9 +177,17 @@ def executor_vars(key: str) -> tuple[tuple[str, str], ...]:
     )
 
 
-def ai_variables(rid: str) -> tuple[tuple[str, str], ...]:
-    """The AI Gateway vars of a target serving region `rid`: the owning account and the region's gateway (`rediacc-<region>` in .ci/config/ai-gateway.json)."""
-    return (("AI_GATEWAY_ACCOUNT_ID", AI_GATEWAY_ACCOUNT_ID), ("AI_GATEWAY_ID", "rediacc-%s" % rid))
+def ai_gateway_id(rid: str, *, bench: bool) -> str:
+    """The gateway of .ci/config/ai-gateway.json a target uses: its region's, or the one all benches and bench companies share, so that a test neither uses up production's spending limit nor shows in its log. `aiGatewayId` of private/account/src/services/ai-reconcile.service.ts names the same ones."""
+    return BENCH_AI_GATEWAY_ID if bench else "rediacc-%s" % rid
+
+
+def ai_variables(rid: str, *, bench: bool) -> tuple[tuple[str, str], ...]:
+    """The AI Gateway vars of a target serving region `rid`: the owning account and the gateway."""
+    return (
+        ("AI_GATEWAY_ACCOUNT_ID", AI_GATEWAY_ACCOUNT_ID),
+        ("AI_GATEWAY_ID", ai_gateway_id(rid, bench=bench)),
+    )
 
 
 def bench_key(rid: str) -> str:
@@ -217,7 +226,7 @@ def _bench_target(region: dict) -> Target:
             ("ACCOUNT_URL", account_url),
             ("REGION", rid),
             ("ENVIRONMENT", "bench"),
-            *ai_variables(rid),
+            *ai_variables(rid, bench=True),
         ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
@@ -257,7 +266,7 @@ def targets(regions: list[dict]) -> dict[str, Target]:
                 ("ACCOUNT_URL", account_url),
                 ("REGION", rid),
                 ("ENVIRONMENT", SHARED_ENVIRONMENT),
-                *ai_variables(rid),
+                *ai_variables(rid, bench=False),
             ),
             services=(
                 (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
@@ -308,7 +317,9 @@ def allow_ips_refusal(raw: object) -> str | None:
     return None
 
 
-def company_target(company: str, region_id: str, regions: list[dict], domain: str) -> Target:
+def company_target(
+    company: str, region_id: str, regions: list[dict], domain: str, *, bench: bool = False
+) -> Target:
     """The proxy target of one Enterprise company: `proxy-<company>` on `<company>-proxy.<domain>`, bound to `account-<company>`, exporting to its region's destinations."""
     region = next((r for r in regions if str(r.get("id")) == region_id), None)
     if region is None:
@@ -325,7 +336,7 @@ def company_target(company: str, region_id: str, regions: list[dict], domain: st
             ("ACCOUNT_URL", account_url),
             ("REGION", region_id),
             ("ENVIRONMENT", COMPANY_ENVIRONMENT),
-            *ai_variables(region_id),
+            *ai_variables(region_id, bench=bench),
         ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),

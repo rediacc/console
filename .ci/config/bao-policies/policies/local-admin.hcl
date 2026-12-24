@@ -25,6 +25,10 @@ path "admin/metadata/bin/*" {
   capabilities = ["read", "delete", "list"]
 }
 
+path "ci/data/deploy/AI_GATEWAY_TOKEN" {
+  capabilities = ["read"]
+}
+
 path "ci/data/deploy/CLOUDFLARE_TURNSTILE_SECRET_KEY" {
   capabilities = ["read"]
 }

@@ -18,3 +18,11 @@ Each row is the class, the name, the OpenBao path and the reason (archive and bi
 ## Move or add a name
 
 Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`. A moved name moves in the live store too.
+
+## Find a listed name without a value
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env missing
+```
+
+It asks OpenBao for every mapped name and prints the ones it holds no value for, exit 1 when there are any. The map gate cannot see this, because it compares committed files alone. Copy a missing value from Bitwarden with `bws_env exec --profile <P> -- python3 -m rediacc_ci.core.bao_env store-from-env <NAME>`.

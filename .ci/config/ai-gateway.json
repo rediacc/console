@@ -1,5 +1,5 @@
 {
-  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region: logging on, caching off (`cache_ttl` 0, which is how Cloudflare keeps null too), a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retries (`retry_max_attempts` null: a repeated call could be billed twice; that null means off is inferred, PLAN-console-ai-credits.md Risks). `budgets` are spending limits of EACH gateway, for everyone and all models (operator, 2026-12-24: at most 60 USD a month for the three together, raised before the first paying customer). Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
+  "_comment": "Cloudflare AI Gateway settings as code (agent/plans/PLAN-console-ai-credits.md D3), applied by `rediacc_ci.ops.cf_ai_gateway`. One gateway per region for production, and `rediacc-bench` for every bench and bench company (operator, 2026-12-24): logging on, caching off (`cache_ttl` 0, which is how Cloudflare keeps null too), a rate limit, no fallback to Cloudflare's own billing (`byok_only`), one provider per model, and no retries (`retry_max_attempts` null: a repeated call could be billed twice; that null means off is inferred, PLAN-console-ai-credits.md Risks). `budgets` are spending limits of EACH gateway, for everyone and all models (operator, 2026-12-24: at most 60 USD a month for production's three together, raised before the first paying customer, and 20 for bench). Every key in the merged settings is an AI Gateway API field and is compared by `--check`.",
   "settings_defaults": {
     "collect_logs": true,
     "cache_ttl": 0,
@@ -19,7 +19,8 @@
   "gateways": {
     "rediacc-eu": {},
     "rediacc-us": {},
-    "rediacc-asia": {}
+    "rediacc-asia": {},
+    "rediacc-bench": {}
   },
   "dashboard_only": {
     "top_up": "The top-up and the low-balance email are the operator's dashboard steps (PLAN-console-ai-credits.md AC12)."

@@ -2,7 +2,7 @@
 
 CI runs on every push, so a real provider key in a test job spends money on each run; every CI test answers from the scripted provider in packages/shared/src/ai/scripted/ instead.
 
-A job receives a secret through a `secrets.<NAME>` expression, a name in the `secrets:` input of the bws-secrets action, an env key, or a `bws_env exec --profile <p>` whose consumer in .ci/config/secret-supply.json names it. A job receiving an AI provider secret is refused unless it is one of the named OPERATIONAL jobs (workflow file and job id) and runs no test command. The PR review, the watchdog classifier and the docs-proof triage (one model call per stale proof section) call a model because calling one is their job, not to test anything; a `cd-*` deploy job only pushes a secret to a Worker (the read-only AI_GATEWAY_LOGS_TOKEN of the nightly credit reconcile), which spends nothing per run (operator ruling ASKED:2026-11-26T07:34Z).
+A job receives a secret through a `secrets.<NAME>` expression, a name in the `secrets:` input of the bws-secrets action, an env key, or a `bws_env exec --profile <p>` whose consumer in .ci/config/secret-supply.json names it. A job receiving an AI provider secret is refused unless it is one of the named OPERATIONAL jobs (workflow file and job id) and runs no test command. The PR review, the watchdog classifier and the docs-proof triage (one model call per stale proof section) call a model because calling one is their job, not to test anything; a `cd-*` deploy job only pushes a secret to a Worker (the read-only AI_GATEWAY_LOGS_TOKEN of the nightly credit reconcile, the AI_GATEWAY_TOKEN of a proxy), which spends nothing per run (operator ruling ASKED:2026-11-26T07:34Z).
 
 A DISPATCH_ONLY job runs on pull_request too, so its admission is checked, not described (review d647e218.2): every step that fetches its AI secret (a bws-secrets step naming one, a `secrets.<NAME>` expression of one, or a `bws_env exec --profile <p>` whose consumer names one) carries an `if:` whose top-level `&&` conjuncts include `github.event_name == 'workflow_dispatch'` and `github.repository == '<REPOSITORY>'`, with no `||` beside them; any other step may read the key only from the `env.<NAME>` a guarded fetch wrote. A denylist such as `github.event_name != 'pull_request'` is refused, because a trigger added later (push, schedule, pull_request_target) would pass it.
 """
@@ -35,6 +35,7 @@ AI_SECRET = re.compile(
 OPERATIONAL = frozenset(
     {
         ("cd-deploy-account.yml", "deploy"),
+        ("cd-enterprise-release.yml", "release"),
         ("ops-claude-review.yml", "review"),
         ("ops-watchdog-monitor.yml", "monitor"),
         ("quality-docs-proof.yml", "docs-proof"),
