@@ -2383,6 +2383,60 @@ async function heavyLockTimerSelftest(
   }
 }
 
+/** A gate's `pytest-red:` lines reach the runner's stderr while the gate still runs (exec.ts `liveLines`), through real gate processes. The fake check ends green only once it sees the flag file the sink writes, so a line held until the gate ends reds it without any clock deciding the order. */
+async function liveLineSelftest(
+  require_: (cond: boolean, message: string) => void
+): Promise<void> {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-live-'));
+  const seen = path.join(base, 'seen');
+  const run = async (id: string, body: string, mergeOutput = false) => {
+    const passed: string[] = [];
+    const out = await execGate(syntheticSpec(id, body), {
+      cwd: REPO_ROOT,
+      mergeOutput,
+      passLine: (line) => {
+        passed.push(line);
+        if (line.includes('a::b')) fs.writeFileSync(seen, '');
+      },
+    });
+    return { passed, out };
+  };
+  try {
+    const early = await run(
+      'selftest:live',
+      `echo 'pytest-red: a::b'; echo 'held line'; echo ' pytest-red: indented'; for i in $(seq 200); do [ -e '${seen}' ] && exit 0; sleep 0.05; done; exit 1`
+    );
+    require_(
+      early.out.code === 0 && early.passed.join('') === '  selftest:live pytest-red: a::b\n',
+      `a pytest-red line must reach the runner's stderr before its check ends, and no other line may, got exit ${early.out.code} and ${JSON.stringify(early.passed)}`
+    );
+    require_(
+      early.out.stdout === 'pytest-red: a::b\nheld line\n pytest-red: indented\n',
+      `CONTROL: the held output must keep every line, the passed one too, got ${JSON.stringify(early.out.stdout)}`
+    );
+    const split = await run(
+      'selftest:live-split',
+      "printf 'pytest-red: sp' >&2; sleep 0.3; printf 'lit::x\\npytest-red: unended' >&2"
+    );
+    require_(
+      split.passed.join('') === '  selftest:live-split pytest-red: split::x\n' &&
+        split.out.stderr === 'pytest-red: split::x\npytest-red: unended',
+      `a line split over two chunks must be passed once and whole, and an unended one held, got ${JSON.stringify(split.passed)}`
+    );
+    const many = await run(
+      'selftest:live-many',
+      "for i in $(seq 40); do echo \"pytest-red: o$i\"; echo \"pytest-red: e$i\" >&2; done",
+      true
+    );
+    require_(
+      many.passed.length === 60 && many.out.stdout.split('\n').length === 81,
+      `at most 60 lines of one check are passed through, both streams together, and all are held, got ${many.passed.length}`
+    );
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+}
+
 function syntheticSpec(id: string, run: string, needs?: string[]): GateSpec {
   return {
     id,
@@ -3748,6 +3802,8 @@ async function selftest(): Promise<number> {
   );
   const keyed = findingsSelftest();
   for (const f of keyed.failures) require_(false, f);
+
+  await liveLineSelftest(require_);
 
   // THE TIMELINE (report.ts timelineOf): every launched gate has a start and an end relative to the run's start, a skipped one has none, and the footer prints the tail with them. The footer above had no startedAt, which is the control: it must print no timeline.
   {

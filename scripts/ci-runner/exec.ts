@@ -194,6 +194,40 @@ export interface ExecOptions {
   heavyNoticeMs?: number;
   /** Where the progress line goes; the runner's own stderr when absent (never stdout, which parsers read). The selftest captures it. */
   heavyNotice?: (line: string) => void;
+  /** Where a gate's LIVE_PREFIX lines go while it runs; the runner's own stderr when absent. The selftest captures them. */
+  passLine?: (line: string) => void;
+}
+
+/** A gate line that is news at once: check_pytest.py prints one per red test as the test fails (.ci/rediacc_ci/pytest_red_names.py), and the rest of a gate's output is held until it ends. */
+export const LIVE_PREFIX = 'pytest-red: ';
+/** The most lines of one gate passed through early. All of them stay in the held output. */
+export const LIVE_LINE_CAP = 60;
+/** The longest unended line one stream keeps while it waits for the newline; a longer one is not passed early. */
+const LIVE_TAIL_MAX = 8192;
+
+/** One `feed` per stream of one gate: each complete LIVE_PREFIX line goes to `say` as `  <id> <line>`, at most LIVE_LINE_CAP of them over all of the gate's streams. */
+function liveLines(id: string, say: (line: string) => void): () => (chunk: string) => void {
+  let passed = 0;
+  return () => {
+    let tail = '';
+    let overlong = false;
+    return (chunk) => {
+      if (passed >= LIVE_LINE_CAP) return;
+      const lines = (tail + chunk).split('\n');
+      tail = lines.pop() ?? '';
+      for (const line of lines) {
+        if (overlong) overlong = false;
+        else if (line.startsWith(LIVE_PREFIX) && passed < LIVE_LINE_CAP) {
+          passed += 1;
+          say(`  ${id} ${line}\n`);
+        }
+      }
+      if (tail.length > LIVE_TAIL_MAX) {
+        tail = '';
+        overlong = true;
+      }
+    };
+  };
 }
 
 /** A gate queued for the machine-wide heavy lock says so this often; 25 minutes of silence behind build:www on 2026-12-10 read as a hang and a writer cut the run short (defect #ba45f9cc). */
@@ -427,13 +461,18 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
       for (const t of timers.splice(0)) clearTimeout(t);
       armKillTimer();
     };
+    const live = liveLines(spec.id, opts.passLine ?? ((l) => void process.stderr.write(l)));
+    const liveOut = live();
+    const liveErr = live();
     child.stdout?.on('data', (c: string) => {
       out.push(c);
       watchHeavy(c);
+      liveOut(c);
     });
     child.stderr?.on('data', (c: string) => {
       (opts.mergeOutput ? out : err).push(c);
       watchHeavy(c);
+      liveErr(c);
     });
 
     // THE KILL TIMER. SIGTERM to the whole group at the limit, SIGKILL after KILL_GRACE_MS, and a forced settle after twice that: a descendant that put itself in another group (a daemon) can hold the pipes open past every kill, and the runner must still move on and name the gate.
