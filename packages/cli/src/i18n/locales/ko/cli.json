@@ -133,7 +133,7 @@
         "restoringSnapshot": "스냅샷 {{snapshot}}에서 {{name}}을(를) 복원하는 중...",
         "sourceUnknown": "이 설정에 \"{{name}}\"이라는 저장소가 없어 백업 아티팩트를 찾을 수 없습니다",
         "streamUnknown": "원본 머신에서 이 저장소에 해당하는 백업 스트림을 알 수 없습니다 (머신의 백업 검증이 실패했거나, 인덱스에 나열된 커밋된 스냅샷을 보고하지 않았습니다). --any-stream을 지정하면 이 계보의 모든 스트림 중에서 고를 수 있습니다",
-        "targetExists": "\"{{name}}\"이(가) 이미 존재합니다. 다른 이름으로 복원하거나(--as) 먼저 기존 저장소를 삭제하세요",
+        "targetExists": "\"{{name}}\"이(가) 이미 존재합니다. 다른 이름으로 복원하세요(--as)",
         "stats": "복원에서 청크 {{fetched}}개({{bytes}})를 가져오고 {{reused}}개를 재사용했으며, 앵커에서 셀 {{known}}개를 가져오고 오래된 셀 {{punched}}개를 비웠습니다(셀 크기 {{cellBytes}}).",
         "statsSeed": "시드: {{guid}}의 {{seed}} 이미지에서 시작했습니다(프로브가 {{probe}} 읽음).",
         "statsSeedSkipped": "시드 건너뜀: {{skipped}}",

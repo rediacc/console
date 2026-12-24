@@ -133,7 +133,7 @@
         "restoringSnapshot": "\"{{name}}\" taastamine hetktõmmisest {{snapshot}}...",
         "sourceUnknown": "Hoidlat nimega \"{{name}}\" ei tunta selles konfiguratsioonis, seega selle varukoopia artefakti ei õnnestu leida.",
         "streamUnknown": "Ei õnnestu kindlaks teha, milline varundusvoog kuulub sellele hoidlale selle lähtemasinas (varunduse kontroll masinas nurjus või see ei teata ühestki kinnitatud hetktõmmisest, mille indeks loetleb). Kasuta --any-stream, et valida selle liini kõigi voogude seast.",
-        "targetExists": "\"{{name}}\" on juba olemas. Taasta teise nime all (--as) või kustuta esmalt olemasolev hoidla.",
+        "targetExists": "\"{{name}}\" on juba olemas. Taasta teise nime all (--as).",
         "stats": "Taastamine tõmbas {{fetched}} tükki ({{bytes}}), kasutas uuesti {{reused}}, võttis ankrust {{known}} lahtrit ja tühjendas {{punched}} aegunud lahtrit (lahtri suurus {{cellBytes}}).",
         "statsSeed": "Seeme: alustati hoidla {{guid}} {{seed}} kujutisest (sond luges {{probe}}).",
         "statsSeedSkipped": "Seeme jäeti vahele: {{skipped}}",

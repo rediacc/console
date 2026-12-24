@@ -133,7 +133,7 @@
         "restoringSnapshot": "Restaurando {{name}} desde la instantánea {{snapshot}}...",
         "sourceUnknown": "No se conoce ningún repositorio llamado \"{{name}}\" en esta configuración, así que no se puede localizar su artefacto de copia de seguridad.",
         "streamUnknown": "No se puede determinar qué flujo de copia de seguridad corresponde a este repositorio en su máquina de origen (la verificación de la copia en la máquina falló, o no informa de ninguna instantánea confirmada que el índice liste). Usa --any-stream para elegir entre todos los flujos de este linaje.",
-        "targetExists": "\"{{name}}\" ya existe. Restaura con otro nombre (--as) o elimina primero el repositorio existente.",
+        "targetExists": "\"{{name}}\" ya existe. Restaura con otro nombre (--as).",
         "stats": "La restauración descargó {{fetched}} fragmentos ({{bytes}}), reutilizó {{reused}}, tomó {{known}} celdas del ancla y vació {{punched}} celdas obsoletas (tamaño de celda {{cellBytes}}).",
         "statsSeed": "Semilla: se partió de la imagen {{seed}} de {{guid}} (la sonda leyó {{probe}}).",
         "statsSeedSkipped": "Semilla descartada: {{skipped}}",

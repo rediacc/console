@@ -133,7 +133,7 @@
         "restoringSnapshot": "Restauration de {{name}} depuis l'instantané {{snapshot}}...",
         "sourceUnknown": "Aucun dépôt nommé \"{{name}}\" n'est connu dans cette configuration, son artefact de sauvegarde est donc introuvable.",
         "streamUnknown": "Impossible de déterminer quel flux de sauvegarde correspond à ce dépôt sur sa machine source (la vérification de sauvegarde a échoué sur la machine, ou elle ne signale aucun instantané validé que l'index répertorie). Utilisez --any-stream pour choisir parmi tous les flux de cette lignée.",
-        "targetExists": "\"{{name}}\" existe déjà. Restaurez sous un autre nom (--as) ou supprimez d'abord le dépôt existant.",
+        "targetExists": "\"{{name}}\" existe déjà. Restaurez sous un autre nom (--as).",
         "stats": "La restauration a récupéré {{fetched}} blocs ({{bytes}}), en a réutilisé {{reused}}, a repris {{known}} cellules de l'ancre et a vidé {{punched}} cellules périmées (taille de cellule {{cellBytes}}).",
         "statsSeed": "Graine : démarrage depuis l'image {{seed}} de {{guid}} (la sonde a lu {{probe}}).",
         "statsSeedSkipped": "Graine écartée : {{skipped}}",

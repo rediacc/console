@@ -133,7 +133,7 @@
         "restoringSnapshot": "{{name}}, {{snapshot}} anlık görüntüsünden geri yükleniyor...",
         "sourceUnknown": "Bu yapılandırmada \"{{name}}\" adlı bir depo bilinmiyor, bu yüzden yedek artefaktı bulunamıyor.",
         "streamUnknown": "Bu deponun kaynak makinesindeki yedek akışı hangisi, belirlenemiyor (makinedeki yedek doğrulaması başarısız oldu ya da makine, dizinin listelediği işlenmiş bir anlık görüntü bildirmiyor). Bu soyun tüm akışları arasından seçmek için --any-stream kullanın.",
-        "targetExists": "\"{{name}}\" zaten mevcut. Başka bir adla geri yükleyin (--as) veya önce mevcut depoyu silin.",
+        "targetExists": "\"{{name}}\" zaten mevcut. Başka bir adla geri yükleyin (--as).",
         "stats": "Geri yükleme {{fetched}} parça getirdi ({{bytes}}), {{reused}} parçayı yeniden kullandı, {{known}} hücreyi çapadan aldı ve {{punched}} eski hücreyi boşalttı (hücre boyutu {{cellBytes}}).",
         "statsSeed": "Tohum: {{guid}} deposunun {{seed}} imajından başlandı (yoklama {{probe}} okudu).",
         "statsSeedSkipped": "Tohum atlandı: {{skipped}}",

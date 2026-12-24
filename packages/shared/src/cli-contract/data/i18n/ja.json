@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "どのバックアップストアに最新のスナップショットがあるかを読み取れませんでした（{{reason}}）。ホームストアから読み取ります。",
   "commands.backup.restore.storeServed": "バックアップストア {{store}} から読み取りました。",
   "commands.backup.restore.streamUnknown": "元のマシン上のこのリポジトリに対応するバックアップストリームを特定できません（マシンでのバックアップ検証が失敗したか、インデックスに載っているコミット済みスナップショットを報告していません）。--any-stream を指定すると、この系統のすべてのストリームから選べます",
-  "commands.backup.restore.targetExists": "\"{{name}}\" は既に存在します。別名で復元する（--as）か、先に既存のリポジトリを削除してください",
+  "commands.backup.restore.targetExists": "\"{{name}}\" は既に存在します。別名で復元してください（--as）",
   "commands.backup.restore.toNeedsPath": "--to は --path による復元の保存先を指定します。--path も一緒に指定してください。",
   "commands.backup.retention.clear.description": "宣言したポリシーを削除し、プランまたはサーバーのデフォルトが再び適用される",
   "commands.backup.retention.clear.descriptionShort": "宣言済みのポリシーを削除し、プランまたはサーバーの既定値を再び適用する",

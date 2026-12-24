@@ -133,7 +133,7 @@
         "restoringSnapshot": "{{name}} wird aus Snapshot {{snapshot}} wiederhergestellt...",
         "sourceUnknown": "Kein Repository mit dem Namen \"{{name}}\" ist in dieser Konfiguration bekannt, daher kann sein Backup-Artefakt nicht gefunden werden.",
         "streamUnknown": "Es lässt sich nicht bestimmen, welcher Backup-Stream zu diesem Repository auf seiner Quellmaschine gehört (die Backup-Prüfung auf der Maschine ist fehlgeschlagen, oder sie meldet keinen committeten Snapshot, den der Index auflistet). Mit --any-stream wählen Sie unter allen Streams dieser Linie.",
-        "targetExists": "\"{{name}}\" existiert bereits. Stellen Sie unter einem anderen Namen wieder her (--as) oder löschen Sie zuerst das vorhandene Repository.",
+        "targetExists": "\"{{name}}\" existiert bereits. Stellen Sie unter einem anderen Namen wieder her (--as).",
         "stats": "Die Wiederherstellung hat {{fetched}} Chunks geladen ({{bytes}}), {{reused}} wiederverwendet, {{known}} Zellen dem Anker entnommen und {{punched}} veraltete Zellen geleert (Zellgröße {{cellBytes}}).",
         "statsSeed": "Seed: gestartet vom {{seed}}-Abbild von {{guid}} (Probe las {{probe}}).",
         "statsSeedSkipped": "Seed übersprungen: {{skipped}}",

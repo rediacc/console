@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "Es konnte nicht ermittelt werden, welcher Backup-Speicher den neuesten Snapshot enthält ({{reason}}); es wird der Heimspeicher gelesen.",
   "commands.backup.restore.storeServed": "Aus Backup-Speicher {{store}} gelesen.",
   "commands.backup.restore.streamUnknown": "Es lässt sich nicht bestimmen, welcher Backup-Stream zu diesem Repository auf seiner Quellmaschine gehört (die Backup-Prüfung auf der Maschine ist fehlgeschlagen, oder sie meldet keinen committeten Snapshot, den der Index auflistet). Mit --any-stream wählen Sie unter allen Streams dieser Linie.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" existiert bereits. Stellen Sie unter einem anderen Namen wieder her (--as) oder löschen Sie zuerst das vorhandene Repository.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" existiert bereits. Stellen Sie unter einem anderen Namen wieder her (--as).",
   "commands.backup.restore.toNeedsPath": "--to legt das Ziel einer Wiederherstellung mit --path fest, gib daher --path mit an.",
   "commands.backup.retention.clear.description": "Die festgelegte Richtlinie entfernen, sodass wieder der Standard des Tarifs bzw. Servers gilt.",
   "commands.backup.retention.clear.descriptionShort": "Die festgelegte Richtlinie entfernen, sodass wieder der Standard des Tarifs bzw. Servers gilt",

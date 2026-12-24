@@ -2230,7 +2230,7 @@
         "restored": "Restored {{name}} onto {{machine}}",
         "restoringSnapshot": "Restoring {{name}} from snapshot {{snapshot}}...",
         "sourceUnknown": "No repository named \"{{name}}\" is known in this config, so its backup artifact cannot be located.",
-        "targetExists": "\"{{name}}\" already exists. Restore under another name (--as) or delete the existing repository first.",
+        "targetExists": "\"{{name}}\" already exists. Restore under another name (--as).",
         "streamUnknown": "Cannot tell which backup stream is this repo on its source machine (its backup verify failed, or it reports no committed snapshot that the index lists). Pass --any-stream to choose among every stream of this lineage.",
         "stats": "Restore fetched {{fetched}} chunks ({{bytes}}), reused {{reused}}, trusted {{known}} cells from the anchor and punched {{punched}} stale cells (cell size {{cellBytes}}).",
         "statsSeed": "Seed: started from the {{seed}} image of {{guid}} (probe read {{probe}}).",

@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "تعذّرت معرفة أي مخزن للنسخ الاحتياطية يحوي أحدث لقطة ({{reason}})؛ تجري القراءة من المخزن الرئيسي.",
   "commands.backup.restore.storeServed": "تمت القراءة من مخزن النسخ الاحتياطية {{store}}.",
   "commands.backup.restore.streamUnknown": "تعذر تحديد أي مسار نسخ احتياطي يخص هذا المستودع على جهازه المصدر (فشل التحقق من النسخ الاحتياطي على الجهاز، أو لا يبلغ عن أي لقطة مثبتة مدرجة في الفهرس). مرّر --any-stream للاختيار من بين كل مسارات هذا النسب.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" موجود بالفعل. استعده باسم آخر (--as) أو احذف المستودع الحالي أولاً.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" موجود بالفعل. استعده باسم آخر (--as).",
   "commands.backup.restore.toNeedsPath": "يحدد --to مكان وضع استعادة --path، فأضف --path معه.",
   "commands.backup.retention.clear.description": "إزالة السياسة المعلنة، فتعود الخطة أو القيمة الافتراضية للخادم إلى السريان.",
   "commands.backup.retention.clear.descriptionShort": "إزالة السياسة المعلنة، فتعود الخطة أو القيمة الافتراضية للخادم إلى السريان",

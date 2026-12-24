@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "Could not read which backup store holds the newest snapshot ({{reason}}); reading the home store.",
   "commands.backup.restore.storeServed": "Read from backup store {{store}}.",
   "commands.backup.restore.streamUnknown": "Cannot tell which backup stream is this repo on its source machine (its backup verify failed, or it reports no committed snapshot that the index lists). Pass --any-stream to choose among every stream of this lineage.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" already exists. Restore under another name (--as) or delete the existing repository first.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" already exists. Restore under another name (--as).",
   "commands.backup.restore.toNeedsPath": "--to places a --path restore, so pass --path with it.",
   "commands.backup.retention.clear.description": "Remove the declared policy, so the plan or server default applies again.",
   "commands.backup.retention.clear.descriptionShort": "Remove the declared policy, so the plan or server default applies again",

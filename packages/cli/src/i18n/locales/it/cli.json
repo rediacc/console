@@ -133,7 +133,7 @@
         "restoringSnapshot": "Ripristino di {{name}} dallo snapshot {{snapshot}} in corso...",
         "sourceUnknown": "Nessun repository chiamato \"{{name}}\" è noto in questa configurazione, quindi il suo artefatto di backup non può essere individuato.",
         "streamUnknown": "Impossibile stabilire quale flusso di backup appartenga a questo repository sulla sua macchina di origine (la verifica del backup sulla macchina non è riuscita, oppure non segnala alcuno snapshot confermato che l'indice elenchi). Usa --any-stream per scegliere tra tutti i flussi di questa linea.",
-        "targetExists": "\"{{name}}\" esiste già. Ripristina con un altro nome (--as) oppure elimina prima il repository esistente.",
+        "targetExists": "\"{{name}}\" esiste già. Ripristina con un altro nome (--as).",
         "stats": "Il ripristino ha scaricato {{fetched}} chunk ({{bytes}}), ne ha riusati {{reused}}, ha preso {{known}} celle dall'ancora e svuotato {{punched}} celle obsolete (dimensione cella {{cellBytes}}).",
         "statsSeed": "Seed: partito dall'immagine {{seed}} di {{guid}} (la sonda ha letto {{probe}}).",
         "statsSeedSkipped": "Seed scartato: {{skipped}}",

@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "Ei õnnestunud lugeda, milline varunduste hoidla sisaldab uusimat hetktõmmist ({{reason}}); loen põhihoidlat.",
   "commands.backup.restore.storeServed": "Loetud varunduste hoidlast {{store}}.",
   "commands.backup.restore.streamUnknown": "Ei õnnestu kindlaks teha, milline varundusvoog kuulub sellele hoidlale selle lähtemasinas (varunduse kontroll masinas nurjus või see ei teata ühestki kinnitatud hetktõmmisest, mille indeks loetleb). Kasuta --any-stream, et valida selle liini kõigi voogude seast.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" on juba olemas. Taasta teise nime all (--as) või kustuta esmalt olemasolev hoidla.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" on juba olemas. Taasta teise nime all (--as).",
   "commands.backup.restore.toNeedsPath": "--to määrab --path taastamise sihtkoha, nii et lisa ka --path.",
   "commands.backup.retention.clear.description": "Eemalda määratud poliitika, nii et uuesti kehtib paketi või serveri vaikeväärtus.",
   "commands.backup.retention.clear.descriptionShort": "Eemalda määratud poliitika, nii et uuesti kehtib paketi või serveri vaikeväärtus",

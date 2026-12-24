@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "En yeni anlık görüntünün hangi yedek deposunda olduğu okunamadı ({{reason}}); ana depo okunuyor.",
   "commands.backup.restore.storeServed": "Yedek deposu {{store}} üzerinden okundu.",
   "commands.backup.restore.streamUnknown": "Bu deponun kaynak makinesindeki yedek akışı hangisi, belirlenemiyor (makinedeki yedek doğrulaması başarısız oldu ya da makine, dizinin listelediği işlenmiş bir anlık görüntü bildirmiyor). Bu soyun tüm akışları arasından seçmek için --any-stream kullanın.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" zaten mevcut. Başka bir adla geri yükleyin (--as) veya önce mevcut depoyu silin.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" zaten mevcut. Başka bir adla geri yükleyin (--as).",
   "commands.backup.restore.toNeedsPath": "--to, --path ile yapılan geri yüklemenin hedefini belirler; yanına --path de ekleyin.",
   "commands.backup.retention.clear.description": "Tanımlı politikayı kaldırır, böylece planın ya da sunucunun varsayılanı yeniden geçerli olur.",
   "commands.backup.retention.clear.descriptionShort": "Bildirilen politikayı kaldırır, böylece plan veya sunucu varsayılanı yeniden geçerli olur",

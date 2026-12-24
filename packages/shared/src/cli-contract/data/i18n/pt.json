@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "Não foi possível descobrir qual armazém de backups guarda o snapshot mais recente ({{reason}}); a ler o armazém de origem.",
   "commands.backup.restore.storeServed": "Lido do armazém de backups {{store}}.",
   "commands.backup.restore.streamUnknown": "Não é possível determinar qual fluxo de backup pertence a este repositório na sua máquina de origem (a verificação do backup na máquina falhou, ou ela não reporta nenhum snapshot confirmado que o índice liste). Use --any-stream para escolher entre todos os fluxos desta linhagem.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" já existe. Restaure com outro nome (--as) ou elimine primeiro o repositório existente.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" já existe. Restaure com outro nome (--as).",
   "commands.backup.restore.toNeedsPath": "--to define onde fica uma restauração com --path, por isso indique também --path.",
   "commands.backup.retention.clear.description": "Remove a política declarada, para que volte a aplicar-se o valor predefinido do plano ou do servidor.",
   "commands.backup.retention.clear.descriptionShort": "Remove a política declarada, para que volte a aplicar-se o valor predefinido do plano ou do servidor",

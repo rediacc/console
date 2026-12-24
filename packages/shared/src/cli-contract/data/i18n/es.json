@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "No se pudo averiguar qué almacén de copias guarda la instantánea más reciente ({{reason}}); se lee el almacén de origen.",
   "commands.backup.restore.storeServed": "Leído del almacén de copias {{store}}.",
   "commands.backup.restore.streamUnknown": "No se puede determinar qué flujo de copia de seguridad corresponde a este repositorio en su máquina de origen (la verificación de la copia en la máquina falló, o no informa de ninguna instantánea confirmada que el índice liste). Usa --any-stream para elegir entre todos los flujos de este linaje.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" ya existe. Restaura con otro nombre (--as) o elimina primero el repositorio existente.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" ya existe. Restaura con otro nombre (--as).",
   "commands.backup.restore.toNeedsPath": "--to indica dónde se coloca una restauración con --path, así que añade también --path.",
   "commands.backup.retention.clear.description": "Elimina la política declarada, de modo que vuelve a aplicarse el valor predeterminado del plan o del servidor.",
   "commands.backup.retention.clear.descriptionShort": "Elimina la política declarada, de modo que vuelve a aplicarse el valor predeterminado del plan o del servidor",

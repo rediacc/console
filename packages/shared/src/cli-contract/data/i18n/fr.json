@@ -302,7 +302,7 @@
   "commands.backup.restore.storeRankingUnreadable": "Impossible de savoir quel magasin de sauvegardes détient l'instantané le plus récent ({{reason}}) ; lecture du magasin d'origine.",
   "commands.backup.restore.storeServed": "Lecture depuis le magasin de sauvegardes {{store}}.",
   "commands.backup.restore.streamUnknown": "Impossible de déterminer quel flux de sauvegarde correspond à ce dépôt sur sa machine source (la vérification de sauvegarde a échoué sur la machine, ou elle ne signale aucun instantané validé que l'index répertorie). Utilisez --any-stream pour choisir parmi tous les flux de cette lignée.",
-  "commands.backup.restore.targetExists": "\"{{name}}\" existe déjà. Restaurez sous un autre nom (--as) ou supprimez d'abord le dépôt existant.",
+  "commands.backup.restore.targetExists": "\"{{name}}\" existe déjà. Restaurez sous un autre nom (--as).",
   "commands.backup.restore.toNeedsPath": "--to indique où placer une restauration avec --path, ajoutez donc --path.",
   "commands.backup.retention.clear.description": "Supprimer la politique déclarée, afin que la valeur par défaut du forfait ou du serveur s'applique de nouveau.",
   "commands.backup.retention.clear.descriptionShort": "Supprimer la politique déclarée, afin que la valeur par défaut du forfait ou du serveur s'applique de nouveau",
