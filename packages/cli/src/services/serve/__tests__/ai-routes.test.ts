@@ -2677,7 +2677,8 @@ describe('the approval token, end to end', () => {
   );
 
   it('tells the page when the session holds no key to seal the turn under', async () => {
-    toolOf = { name: 'repo_list', input: {} };
+    // A read of the live state, which fails here for a reason no error code names, so the classifier is asked.
+    toolOf = { name: 'repo_status', input: { ref: 'shop:trial' } };
     const { posted, usagePosted, recording } = refusedStore();
     const keyless: AiChatRecording = {
       ...recording,
@@ -2693,7 +2694,8 @@ describe('the approval token, end to end', () => {
   });
 
   it('reports the turn usage once, after the turn, naming the profile and each model call', async () => {
-    toolOf = { name: 'repo_list', input: {} };
+    // A read of the live state, which fails here for a reason no error code names, so the classifier is asked.
+    toolOf = { name: 'repo_status', input: { ref: 'shop:trial' } };
     const { usage, recording } = accountStore();
     const { hono } = flow(OPEN, { chat: { recording } });
     await turnEvents(hono);
