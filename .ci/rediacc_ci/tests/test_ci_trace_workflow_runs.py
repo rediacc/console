@@ -484,3 +484,14 @@ def test_a_run_red_without_a_failed_job_says_why_in_its_json(ct, monkeypatch, ca
     answer = json.loads(capsys.readouterr().out)
     assert answer["failing"] == []
     assert answer["reason"]
+
+
+@pytest.mark.usefixtures("quiet")
+def test_a_cancelled_run_without_a_failed_job_says_why_in_its_json(ct, monkeypatch, capsys):
+    snapshots(
+        ct,
+        monkeypatch,
+        [("completed", "cancelled", [{"name": "Report soaked pins", "conclusion": "success"}])],
+    )
+    assert ct.main(["--run", "39902213758", "--json"]) == 1
+    assert "cancelled" in json.loads(capsys.readouterr().out)["reason"]

@@ -9,7 +9,7 @@ WHY. A full check takes most of an hour, and each small red found at its end cos
 
 - state: uncommitted code, a missing review, a large commit without its proof, a red GitHub job nobody looked at;
 - outside: Cloudflare and the health board, whose findings appear without a commit;
-- tests: `verify-changed.ts` on the changes since the base, and each changed Python test file in a process of its own, which finds the test that needs another one before it.
+- tests: `verify-changed.ts` on the changes since the base while they are few, and each changed Python test file in a process of its own, which finds the test that needs another one before it.
 
 The full check itself then runs with `--stop-on-cheap-red`, so its own short checks end it before the long ones start. No check is skipped, and a pass here is no receipt: only the full check writes one.
 
@@ -60,6 +60,9 @@ RECORDS = (
     "private/concierge",
 )
 NO_TESTS = 5
+# A larger batch repeats most of the full check here (measured: minutes for one finding), and the full check runs its own short checks first.
+SMALL_BATCH = 40
+SAID = ROOT / ".ci" / "cache" / "full-check-said.log"
 CRASH = "Traceback (most recent call last)"
 
 Answer = tuple[int, str]
@@ -103,7 +106,7 @@ def not_carried(log: str, held: dict[str, set[str]]) -> list[str]:
 def outside(output: str, rc: int, held: set[str]) -> list[str]:
     """What stops a run in the output of an outside check: a finding nobody carries, or a red that is no verdict (no key, a crash, a signal)."""
     keys = set(re.findall(r"::finding::(\S+)", output))
-    broken = rc not in (0, 1) or CRASH in output or (rc == 1 and not keys)
+    broken = rc not in (0, 1) or (rc == 1 and (CRASH in output or not keys))
     return sorted(keys - held) + (["failed for a reason it does not name"] if broken else [])
 
 
@@ -116,11 +119,11 @@ def dirty(porcelain: str) -> list[str]:
 
 
 def ended(rc: int, log: str) -> bool:
-    """Whether a full check ran every check. A run stopped at a cheap red, killed or out of memory leaves a log without a red, which is no pass."""
-    return (
-        rc in (0, 1)
-        and re.search(r"^ci:quick: carried \d+, ran \d+, wall ", ANSI.sub("", log), re.MULTILINE)
-        is not None
+    """Whether a full check ran every check and said which failed. A run stopped at a cheap red, killed or out of memory leaves a log without a red, and an exit code of 1 beside no failed check is a failure nobody named; neither is a pass."""
+    text = ANSI.sub("", log)
+    whole = re.search(r"^ci:quick: carried \d+, ran \d+, wall ", text, re.MULTILINE) is not None
+    return whole and (
+        rc == 0 or (rc == 1 and re.search(r"^FAIL\s", text, re.MULTILINE) is not None)
     )
 
 
@@ -210,6 +213,14 @@ def ask_outside() -> list[str]:
 
 
 def ask_changed(base: str) -> list[str]:
+    """The tests of a small batch. The whole answer is kept in a file, since a stop shows a few lines of it."""
+    rc, text = call("git", "diff", "--name-only", base, "HEAD")
+    if rc:
+        return [f"git diff against {base}: {tail(text)}"]
+    files = len(text.splitlines())
+    if files > SMALL_BATCH:
+        print(f"tests of the changed files: left to the full check, {files} files changed")
+        return []
     rc, text = call(
         "npx",
         "tsx",
@@ -220,7 +231,13 @@ def ask_changed(base: str) -> list[str]:
         heavy=True,
         timeout=1500,
     )
-    return [f"tests of the changed files: {tail(text, 8)}"] if rc else []
+    SAID.parent.mkdir(parents=True, exist_ok=True)
+    SAID.write_text(text, encoding="utf-8")
+    return (
+        [f"tests of the changed files, all of it in {SAID.relative_to(ROOT)}: {tail(text, 8)}"]
+        if rc
+        else []
+    )
 
 
 def ask_alone(base: str) -> list[str]:

@@ -88,6 +88,7 @@ def test_an_outside_red_without_a_key_still_stops():
     assert full_check.outside("::finding::a:one\n", 1, {"a:one"}) == []
     assert full_check.outside("::finding::a:one\n::finding::a:new\n", 1, {"a:one"}) == ["a:new"]
     assert full_check.outside("all fine", 0, set()) == []
+    assert full_check.outside("caught: Traceback (most recent call last)", 0, set()) == []
     assert full_check.outside(
         "::finding::a:one\nTraceback (most recent call last):\n", 1, {"a:one"}
     ) == ["failed for a reason it does not name"]
@@ -98,7 +99,8 @@ def test_an_outside_red_without_a_key_still_stops():
 
 def test_only_a_run_that_reached_its_end_can_pass():
     assert full_check.ended(0, END)
-    assert full_check.ended(1, END)
+    assert full_check.ended(1, "FAIL  check:a  3s\n" + END)
+    assert not full_check.ended(1, END), "red, and no check named"
     assert not full_check.ended(5, END), "stopped at a cheap red"
     assert not full_check.ended(1, "npm error\n"), "the runner died"
     assert not full_check.ended(137, END)
@@ -143,3 +145,23 @@ def test_only_a_passed_run_moves_the_base(monkeypatch, tmp_path, code, moved):
     monkeypatch.setattr(full_check.subprocess, "run", run)
     assert full_check.main(["run", "--log", str(tmp_path / "log")]) == (0 if moved else 1)
     assert (tmp_path / "base").exists() is moved
+
+
+def test_a_large_batch_is_left_to_the_full_check_and_a_small_one_is_asked(monkeypatch, tmp_path):
+    asked: list[tuple[str, ...]] = []
+
+    def call(*args, **_kwargs):
+        if args[0] == "git":
+            return 0, "x\n" * size
+        asked.append(args)
+        return 1, "FAILED one\nmore"
+
+    monkeypatch.setattr(full_check, "call", call)
+    monkeypatch.setattr(full_check, "ROOT", tmp_path)
+    monkeypatch.setattr(full_check, "SAID", tmp_path / "said.log")
+    size = full_check.SMALL_BATCH + 1
+    assert full_check.ask_changed("base") == []
+    assert not asked
+    size = full_check.SMALL_BATCH
+    assert "FAILED one" in full_check.ask_changed("base")[0]
+    assert (tmp_path / "said.log").read_text(encoding="utf-8") == "FAILED one\nmore"

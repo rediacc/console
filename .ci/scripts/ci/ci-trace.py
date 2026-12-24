@@ -385,7 +385,13 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
                         "failing": failed,
                         "waiting": live,
                         # Why a run whose jobs all passed is still not green (CI Complete missing or red).
-                        "reason": "" if failed or gate["verdict"] == "green" else gate["reason"],
+                        "reason": ""
+                        if failed
+                        else gate["reason"]
+                        if gate["verdict"] != "green"
+                        else ""
+                        if status != "completed" or conclusion in ("success", "skipped")
+                        else "the run ended `%s` with no failed job" % (conclusion or "?"),
                     },
                     indent=2,
                     sort_keys=True,
