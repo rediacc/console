@@ -11,6 +11,8 @@ MACHINE SAMPLING. Before deciding, each company's own database (`account-<name>`
 
 ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when one step fails (.ci/rediacc_ci/release/local.py `Run.execute`), so each company gets its own `Run` over its own `Step` rows, built from the company's validated `CompanyTarget`: `account-portal` (the shared row's keyed portal build, so `deploy_account` never meets a keyless dist), `record-before`, `preview-stage`, `account-deploy`, `account-smoke`, `executor-stage` (the version's executor artifacts fetched into `workers/proxy/stage/`), `proxy-deploy`, `proxy-smoke`, `executor-enable`, then `rollback` on a failure and `record-after` always, both armed by `record-before`. The company rows drop `account-secrets`: a company's secrets are pushed by its own required list (box D2), never the shared pusher. `record-after` writes the record to the region's control database (`--sink control`), never the releases bucket, which sits behind a public origin. The first attempt of a version is rollout key `v<V>`; a later attempt of the same company is `v<V>+a<n>`, because a rollout key is written once.
 
+THE CONFIG FILES COME FIRST. Before the first company is touched, the generated configs of every company (with `--company`, of the named ones and of those re-smoked) are held to what their proxy deploy would refuse. Each old or missing one is named with the reason and its `reapply` command, nothing is deployed, no stop is latched, and the run exits 1; a dry run names them too and prints its plan.
+
 A FAILURE LATCHES A STOP. A company whose run exits non-zero gets a `failed` rollout row from the runner too (key `v<V>+f<n>`), whatever `record-after` managed, and the run stops naming it. Nothing deploys again until `--resume V --company <id>` names that version and company. A re-smoke that fails latches the same way on the company that failed it.
 
 `--company` TAKES THE OPAQUE ID ONLY (`c` and 8 or more hex digits), never a name, because the GitHub path's inputs can be visible; a name is refused without being echoed. Given alone, it restricts the deploys to the named companies, and the other companies still shape the decision; a named company the run does not deploy (a later ring, already on the version, outside its window, or held by a wait) is named with the reason and the exact command that reaches it, and the run exits 1, never 0 having deployed nothing for it; beside `--resume` it names the company put back in its ring, and the release continues past it. Every line this module prints names a company by its id; labels and hosts reach only child argv.
@@ -47,7 +49,7 @@ from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler as wrangler_cmd
-from rediacc_ci.deploy import console_executor
+from rediacc_ci.deploy import console_executor, deploy_proxy
 from rediacc_ci.enterprise import configs, control_db, lab, proof, registry
 from rediacc_ci.release import local, rings
 from rediacc_ci.well_known import PRODUCT_DOMAIN
@@ -133,6 +135,8 @@ class World:
     root: pathlib.Path
     out: pathlib.Path
     target: Callable[[CompanyRow], console_executor.CompanyTarget]
+    # Why the proxy deploy would refuse the company's config file; the tests that deploy nothing real have no files.
+    file_refusals: Callable[[console_executor.CompanyTarget], list[str]] = lambda _target: []
 
 
 @dataclasses.dataclass
@@ -564,6 +568,31 @@ def _target(world: World, row: CompanyRow) -> console_executor.CompanyTarget | N
         return None
 
 
+def _old_files(world: World, rows: Sequence[CompanyRow]) -> bool:
+    """Whether any company's generated configs would be refused, each named with the reason and the command that writes them again. Asked before the first company is touched, so that a release never stops half way for a file."""
+    old = 0
+    for row in rows:
+        try:
+            company = world.target(row)
+            reasons = world.file_refusals(company)
+        except console_executor.RefusedError as exc:
+            reasons = [str(exc)]
+        if not reasons:
+            continue
+        old += 1
+        _say(
+            "company %s: its config files cannot be deployed: %s; write them again with `%s`"
+            % (
+                row.id,
+                console_executor.mask_label("; ".join(reasons), row.name, row.id),
+                deploy_proxy.reapply_command(row.id, bench=row.bench),
+            )
+        )
+    if old:
+        _say("%d of %d companies have old config files; nothing was deployed" % (old, len(rows)))
+    return old > 0
+
+
 def _prev_ring(read: Read, ring: str | None) -> str | None:
     """The last ring before `ring` that has companies: the one a pause or re-smoke is about."""
     if ring not in rings.COMPANY_RINGS:
@@ -752,6 +781,7 @@ def release(args: argparse.Namespace, world: World) -> int:
     read: Read | None = None
     decision: rings.Decision | None = None
     reached: set[str] = set()
+    files_checked = old_files = False
     for _round in range(MAX_ROUNDS):
         read = read_world(
             world,
@@ -783,6 +813,12 @@ def release(args: argparse.Namespace, world: World) -> int:
         print(describe(decision))
         if decision.action != "deploy":
             break
+        if not files_checked:
+            asked = sorted(only | set(decision.resmoke)) if only else sorted(read.rows)
+            old_files = _old_files(world, [read.rows[c] for c in asked])
+            files_checked = True
+            if old_files and not args.dry_run:
+                return 1
         if decision.resmoke:
             failed = _resmoke(world, read, decision, version, args.dry_run)
             if failed:
@@ -809,7 +845,7 @@ def release(args: argparse.Namespace, world: World) -> int:
     else:
         _say("the run did not settle in %d rounds" % MAX_ROUNDS)
         return 1
-    rc = 1 if decision is not None and decision.action == "stop" else 0
+    rc = 1 if old_files or (decision is not None and decision.action == "stop") else 0
     # A named company the run did not reach is never a success: each one gets the reason and the command that reaches it.
     if read is not None and decision is not None and only - reached:
         for cid in sorted(only - reached):
@@ -931,6 +967,7 @@ def live_world() -> World:
         root=root,
         out=root / OUT_REL / uuid.uuid4().hex[:12],
         target=live_target,
+        file_refusals=lambda company: deploy_proxy.company_file_refusals(root, company),
     )
 
 

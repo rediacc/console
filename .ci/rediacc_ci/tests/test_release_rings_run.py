@@ -16,7 +16,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import console_executor, set_preview_worker_secrets
-from rediacc_ci.enterprise import proof, registry
+from rediacc_ci.enterprise import names, proof, registry
 from rediacc_ci.release import local, rings, rings_run
 
 UTC = datetime.UTC
@@ -632,7 +632,68 @@ def test_a_company_target_refusal_prints_the_id_not_the_label(
     assert r.run() == 1
     err = capsys.readouterr().err
     assert "acme0001" not in err
-    assert "company c00000001 cannot be targeted: name c00000001 is not allowed" in err
+    assert (
+        "company c00000001: its config files cannot be deployed: name c00000001 is not allowed"
+        in err
+    )
+    # Nothing was tried, so no stop is latched.
+    assert r.plane.rows("SELECT * FROM rollout") == []
+
+
+@pytest.mark.parametrize("bench", [False, True])
+def test_every_old_config_file_is_named_before_the_first_company_is_touched(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str], bench: bool
+) -> None:
+    r = rig(tmp_path, bench=bench)
+    r.plane.add("c00000001", 3, override="canary")
+    r.plane.add("c00000002", 3)
+    r.plane.add("c00000003", 60)
+    old = {"c00000002", "c00000003"}
+    r.world.file_refusals = lambda t: (
+        ["vars.AI_COMPANY_ID of %s is None" % t.name] if t.company_id in old else []
+    )
+    flags = ["--bench"] if bench else []
+    assert r.run(*flags) == 1
+    err = capsys.readouterr().err
+    for cid in sorted(old):
+        command = "./run.sh enterprise reapply %s --deploy --bao-path enterprise/<company>%s`" % (
+            cid,
+            " --bench" if bench else "",
+        )
+        assert command in err
+    assert "company c00000001: its config" not in err
+    assert "2 of 3 companies" in err
+    assert "acme" not in err
+    assert r.kids.calls == []
+    assert r.plane.rows("SELECT * FROM rollout") == []
+    # A dry run says the same and still prints its plan; a named company is not held up by another's file.
+    assert r.run(*flags, "--dry-run") == 1
+    assert "would deploy %s to c00000001" % V in capsys.readouterr().out
+    assert r.run(*flags, "--company", "c00000001") == 0
+    assert r.kids.deployed() == ["c00000001"]
+
+
+def test_the_live_check_reads_the_file_the_proxy_deploy_would_refuse(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Read from the real tree and kept, so that this test does not depend on another one having asked before.
+    names.reserved()
+    monkeypatch.setattr(rings_run.paths, "repo_root", lambda: tmp_path)
+    company = dataclasses.replace(
+        target(rings_run.CompanyRow("c00000001", "acme0001", "eu", 0, 3, True, None, (), False)),
+        proxy_config=tmp_path / "enterprise.acme0001.toml",
+    )
+    check = rings_run.live_world().file_refusals
+    assert "cannot be read" in check(company)[0]
+    text = (
+        'name = "proxy-acme0001"\nmain = "src/index.ts"\nroutes = ["%s/*"]\n[vars]\n'
+        % (company.hosts[1])
+    )
+    path = tmp_path / "enterprise.acme0001.toml"
+    path.write_text(text)
+    assert "vars.AI_COMPANY_ID is None" in check(company)[0]
+    path.write_text(text + 'AI_COMPANY_ID = "c00000001"\n')
+    assert check(company) == []
 
 
 def test_a_failed_high_water_write_keeps_the_stored_mark_and_names_the_region(

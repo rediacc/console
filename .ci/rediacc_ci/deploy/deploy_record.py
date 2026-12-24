@@ -1087,7 +1087,12 @@ def cmd_rollback(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
                 % (prior, live, release)
             )
             status = _run_child(
-                deploy_proxy_argv(*target_argv(before, repo_root), "--version", release)
+                deploy_proxy_argv(
+                    *target_argv(before, repo_root),
+                    "--version",
+                    release,
+                    *(["--as-rollback"] if company is not None else []),
+                )
             )
             if status != 0:
                 failures.append("the redeploy of proxy release v%s exited %d" % (release, status))

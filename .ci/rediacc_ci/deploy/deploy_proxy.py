@@ -21,7 +21,7 @@ THE LIVE-PROOF RECORD. A plain bench deploy (no `--var`, no `--company`) whose s
 
 A DRY RUN (`--dry-run`) runs the config refusals and `wrangler deploy --dry-run --containers-rollout none` for any target, and needs no credentials, fetch or build. The `none` rollout is load-bearing: wrangler 4.152's dry run DOES build the container image (measured 2026-10-25, it failed on the unstaged `workers/proxy/stage/`), and `none` compiles the Worker without building or updating any container. The image itself is built and booted by check:ci-proxy-image-smoke.
 
-A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
+A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. A company's rollback, and the redeploy of its earlier release by `deploy_record rollback` (`--as-rollback`), goes on with a loud warning when AI variables are all that is wrong with its config file. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
 
 THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. A deploy whose name is unbound or empty is refused before anything is built or written (`identity_refusal`): an executor whose Worker holds no key refuses every session open with EXECUTOR_IDENTITY_MISSING, and on 2026-12-24 the production eu proxy held none and no deploy had said so. CD fetches each region's key in that region's run alone. A company deploy uploads none: no key is pinned for a company target yet.
 
@@ -1139,6 +1139,10 @@ def closing_lines(
 # ---- main -------------------------------------------------------------------
 
 
+# How the reasons about a config's AI variables begin, the only ones a rollback goes on with (`select_company`).
+AI_VAR_REASON = "vars.AI_"
+
+
 def company_refusals(text: str, company: console_executor.CompanyTarget) -> list[str]:
     """Why this text must not stand as `company`'s proxy config; empty when it may.
 
@@ -1186,10 +1190,12 @@ def select_company(
     repo_root: pathlib.Path,
     company: console_executor.CompanyTarget,
     spec: proxy_configs.Target | None = None,
+    *,
+    putting_back: bool = False,
 ) -> tuple[proxy_configs.Target, str]:
     """`select` for a company: its own proxy config, read from the path the caller named, refused before anything else runs.
 
-    `spec` is the company generator's own `Target`; without it the structural `company_refusals` apply."""
+    `spec` is the company generator's own `Target`; without it the structural `company_refusals` apply. `putting_back` (a rollback) goes on, with a warning, when AI variables are all that is wrong: a company held on a broken release is worse off than one whose AI waits for a new config."""
     if company.proxy_config is None:
         raise RefusedError("--company needs --proxy-config")
     try:
@@ -1217,9 +1223,38 @@ def select_company(
             generated=True,
             own_tokens=frozenset({company.region}),
         )
-    if reasons:
+    if putting_back and reasons and all(r.startswith(AI_VAR_REASON) for r in reasons):
+        for reason in reasons:
+            log.warn(
+                "ROLLBACK GOES ON WITH AN OLD CONFIG of company %s: %s"
+                % (company.company_id, reason)
+            )
+        log.warn(
+            "Its AI calls may be refused or miss the company's spending limit until its config is generated again: %s"
+            % reapply_command(company.company_id, bench=company.bench)
+        )
+    elif reasons:
         raise RefusedError(*("--company %s refused: %s" % (company.company_id, r) for r in reasons))
     return spec, text
+
+
+def reapply_command(company_id: str, *, bench: bool) -> str:
+    """The command that generates a company's configs again and deploys them; the label stays `<company>`."""
+    return "./run.sh enterprise reapply %s --deploy --bao-path enterprise/<company>%s" % (
+        company_id,
+        " --bench" if bench else "",
+    )
+
+
+def company_file_refusals(
+    repo_root: pathlib.Path, company: console_executor.CompanyTarget
+) -> list[str]:
+    """Why a deploy would refuse the company's proxy config file as it stands; empty when it would take it."""
+    try:
+        select_company(repo_root, company)
+    except RefusedError as exc:
+        return list(exc.lines)
+    return []
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -1245,6 +1280,11 @@ def _parser() -> argparse.ArgumentParser:
         "--defer-smoke",
         action="store_true",
         help="company only: deploy and cross-check, then leave the smoke to a later --smoke-only run",
+    )
+    parser.add_argument(
+        "--as-rollback",
+        action="store_true",
+        help="company only: this deploy puts an earlier release back, so a config whose AI variables alone are old is taken, with a warning",
     )
     parser.add_argument(
         "--rollback",
@@ -1443,7 +1483,9 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
                 raise RefusedError("--company needs --proxy-config")
             target = company.profile_target
             worker_dir = company.proxy_config.parent
-            spec, text = select_company(repo_root, company)
+            spec, text = select_company(
+                repo_root, company, putting_back=args.rollback is not None or args.as_rollback
+            )
             region = company.region
             shown = company.mask
         else:
@@ -1465,6 +1507,8 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             )
         if args.var and args.smoke_only:
             raise RefusedError("--var is refused with --smoke-only: nothing is deployed")
+        if args.as_rollback and company is None:
+            raise RefusedError("--as-rollback is refused without --company")
         if args.defer_smoke and company is None:
             raise RefusedError(
                 "--defer-smoke is refused without --company: a shared target is smoked by its own deploy"

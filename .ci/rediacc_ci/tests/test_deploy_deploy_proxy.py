@@ -2465,7 +2465,7 @@ def _company_main(
     )
     spec = types.SimpleNamespace(name="proxy-c1", config="wrangler.toml", routes=["p.example"])
     monkeypatch.setattr(port.console_executor, "company_from_values", lambda *_a: company)
-    monkeypatch.setattr(port, "select_company", lambda *_a: (spec, ""))
+    monkeypatch.setattr(port, "select_company", lambda *_a, **_kw: (spec, ""))
     monkeypatch.setattr(port, "override_refusals", lambda *_a: [])
     monkeypatch.setattr(port, "stage_release", lambda *_a: 0)
     monkeypatch.setattr(port, "forward_only_state", lambda *_a, **_k: (False, None))

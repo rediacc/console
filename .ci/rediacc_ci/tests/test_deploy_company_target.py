@@ -798,6 +798,7 @@ def test_bootstrap_and_rollback_name_the_company_in_their_children(root, tmp_pat
     assert closed[0][1].company_id == COMPANY_ID
     assert children
     assert "--company" in children[0]
+    assert "--as-rollback" in children[0]
     assert "1.4.1" in children[0]
 
 
@@ -1088,6 +1089,36 @@ def test_the_proxy_rollback_logs_no_label(lroot, capsys):
     out = capsys.readouterr()
     assert LABEL_ID in out.err
     assert LABEL not in out.out + out.err
+
+
+def _old_proxy_config(lroot, edit=lambda text: text):
+    cfg = lroot / "workers" / "proxy" / ("enterprise.%s.toml" % LABEL)
+    text = PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)
+    cfg.write_text(edit(text.replace('AI_COMPANY_ID = "%s"\n' % COMPANY_ID, "")))
+
+
+@pytest.mark.usefixtures("proxy_fakes")
+@pytest.mark.parametrize(
+    "how", [("--rollback", PROXY_LIVE), ("--version", VERSION, "--as-rollback")]
+)
+def test_a_rollback_goes_on_over_a_config_whose_ai_variables_alone_are_old(lroot, capsys, how):
+    _old_proxy_config(lroot)
+    assert dp.main([*lflags(lroot, "proxy"), *how]) == 0
+    err = capsys.readouterr().err
+    assert "ROLLBACK GOES ON WITH AN OLD CONFIG of company %s: vars.AI_COMPANY_ID" % LABEL_ID in err
+    assert "./run.sh enterprise reapply %s --deploy" % LABEL_ID in err
+    assert LABEL not in err
+    # A plain deploy stays refused, and so does a rollback when anything else is wrong too.
+    assert dp.main([*lflags(lroot, "proxy"), "--version", VERSION]) == 1
+    assert "refused: vars.AI_COMPANY_ID" in capsys.readouterr().err
+    _old_proxy_config(lroot, lambda text: text.replace("src/index.ts", "src/other.ts"))
+    assert dp.main([*lflags(lroot, "proxy"), *how]) == 1
+    assert "main is" in capsys.readouterr().err
+
+
+def test_as_rollback_is_for_a_company_alone(capsys):
+    assert dp.main(["--target", "stable", "--region", "eu", "--as-rollback"]) == 1
+    assert "--as-rollback is refused without --company" in capsys.readouterr().err
 
 
 @pytest.mark.usefixtures("proxy_fakes")
