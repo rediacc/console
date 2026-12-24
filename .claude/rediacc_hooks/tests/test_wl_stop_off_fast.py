@@ -7,6 +7,7 @@ import json
 import os
 import pathlib
 import subprocess
+import time
 
 import pytest
 
@@ -134,3 +135,44 @@ def test_control_a_non_utf8_queue_reads_as_not_off(tmp_path):
     _stamp(repo, "effort: off")
     (repo / "agent" / "plans" / "QUEUE.md").write_bytes(b"effort: off \xff\xfe\n")
     assert _load()._effort_off(repo) is False
+
+
+def test_a_sprint_ends_by_itself_and_a_pause_does_not(tmp_path):
+    """A session that died in a sprint would leave every later one without a hook (review finding 9abbe868.1)."""
+    mod = _load()
+    sprint = "effort: off -- pause: /r-sprint 2026-12-24T09:00Z all"
+    pause = "effort: off -- pause: /r-pause restart"
+
+    def off(line, age_s):
+        repo = _repo(tmp_path / ("%s%s" % (len(line), age_s)), line)
+        written = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - age_s))
+        body = {"line_sha256": hashlib.sha256(line.encode()).hexdigest(), "written": written}
+        (repo / ".git" / MARKER).write_text(json.dumps(body), encoding="utf-8")
+        return mod._effort_off(str(repo))
+
+    assert off(sprint, 60)
+    assert off(sprint, mod.SPRINT_OFF_S - 60)
+    assert not off(sprint, mod.SPRINT_OFF_S + 60)
+    assert not off(sprint, -3600), "a stamp from the future is no fresh one"
+    assert off(pause, 30 * 86400)
+
+
+def test_a_sprint_marker_without_a_readable_time_does_not_count(tmp_path):
+    line = "effort: off -- pause: /r-sprint now all"
+    repo = _repo(tmp_path, line)
+    _stamp(repo, line)
+    assert not _load()._effort_off(str(repo))
+
+
+def test_the_verb_renews_a_sprint(cli):
+    """The same command again writes a new time, which is how a long sprint stays off."""
+    mod, repo = cli
+    argv = ["--queue-set", "abcdef12", "effort=off", "--", "pause:", "/r-sprint", "all"]
+    mod._queue_set_cli(argv)
+    marker = repo / ".git" / MARKER
+    body = json.loads(marker.read_text(encoding="utf-8"))
+    body["written"] = "2026-01-01T00:00:00Z"
+    marker.write_text(json.dumps(body), encoding="utf-8")
+    assert not _load()._effort_off(str(repo))
+    mod._queue_set_cli(argv)
+    assert _load()._effort_off(str(repo))

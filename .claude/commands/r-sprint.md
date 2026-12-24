@@ -17,7 +17,7 @@ The operator invoked `/r-sprint $ARGUMENTS`. The scope is that text and nothing 
 
 ### 1. Clear the desk
 
-- Note the level in force, then `python3 .claude/hooks/stop/worklist.py --queue-set <me> effort=off -- pause: /r-sprint <UTC minute> <scope>` and commit `agent/plans/QUEUE.md` by path. With `keep` the level stays.
+- Note the level in force, then `python3 .claude/hooks/stop/worklist.py --queue-set <me> effort=off -- pause: /r-sprint <UTC minute> <scope>` and commit `agent/plans/QUEUE.md` by path. With `keep` the level stays. A sprint's `off` lapses after three hours, so a session that dies leaves no silent hook behind; the same command renews it, at the latest with each new workflow.
 - `off` silences the Stop hook and nothing else. Every guard before a command, every commit hook, the commit reviews and every gate stay in force, and none of them is worked around.
 - What the hook no longer reminds of is the session's own duty until step 7: one wake timer per wait, each finished agent's report read, a red GitHub run looked at, review findings answered before a push, STATE.md and the resume notes written before each long wait.
 - Ask the other live sessions which steps they are writing (`ListAgents`, then one message each), and leave those out. Their answers go into a file for `--without`.

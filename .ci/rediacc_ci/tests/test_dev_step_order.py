@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import sys
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
@@ -38,6 +39,12 @@ PLAN_A = """# PLAN: a
   Depends on: S99.
 - [ ] S7 [lead] The lead's own.
   Depends on: none.
+- [ ] S8 [writer] Waits for a whole plan.
+  Depends on: PLAN-c.md.
+- [ ] S9 [writer] Waits for something in words.
+  Depends on: the new design.
+- [ ] S10 [writer] Behind a held step.
+  Depends on: S5.
 """
 PLAN_B = """# PLAN: b
 
@@ -69,14 +76,22 @@ def test_a_step_follows_the_one_before_it_without_a_landing(tmp_path, capsys):
     """S3 and T1 are HELD in the survey because S2 has not landed; in one tree they are the next waves."""
     text, found = _run(tmp_path, capsys)
     assert found == [["S2"], ["S3"], ["T1"]]
-    assert "5 code steps: 3 writable in 3 waves, 2 held" in text
+    assert "8 code steps: 3 writable in 3 waves, 5 held" in text
 
 
 def test_a_step_behind_a_live_run_or_an_unknown_name_is_held_and_says_by_what(tmp_path, capsys):
     text, found = _run(tmp_path, capsys)
     assert not {"S5", "S6"} & {s for wave in found for s in wave}
-    assert "held by PLAN-a.md#S4: 1" in text
+    assert "held by PLAN-a.md#S4: 2" in text, "S10 waits for it through S5"
     assert "held by PLAN-a.md#S99: 1" in text
+    assert "held by PLAN-c.md#?: 1" in text
+    assert "held by PLAN-a.md#?: 1" in text
+
+
+def test_the_hook_folder_does_not_stay_on_the_import_path():
+    before = list(sys.path)
+    step_order.signatures(A, PLAN_A)
+    assert sys.path == before
 
 
 def test_a_step_of_another_session_is_left_out_with_what_waits_for_it(tmp_path, capsys):

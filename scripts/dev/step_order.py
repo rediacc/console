@@ -3,7 +3,7 @@
 
     python3 scripts/dev/step_order.py <survey.md> [--verdicts <journal.jsonl>] [--without <file>] [--json <out>]
 
-WHY. The survey calls a step startable when everything before it has LANDED. In a shared worktree the next step sees the previous one at once, so only a step that waits for something no writer can produce (a live run, a decision, a date) is held. On 2026-12-24 the survey named 13 startable code steps and this order 165 of 256.
+WHY. The survey calls a step startable when everything before it has LANDED. In a shared worktree the next step sees the previous one at once, so only a step that waits for something no writer can produce (a live run, a decision, a date) is held. On 2026-12-24 the survey named 13 startable code steps and this order 161 of 256.
 
 A step is writable when each step on its `Depends on:` line is ticked or sits in an earlier wave. The lines are read from the plan files; the survey gives the class of each step only. `--verdicts` takes the journal of a read-only round, whose verdict per step outranks the survey's class. `--without` names steps other sessions write, one `<PLAN-file>.md#<step or sig>` or `<PLAN-file>.md` per line; they are left out, and so is what waits for them.
 
@@ -27,6 +27,7 @@ Step = tuple[str, str]
 BOX = re.compile(r"- \[([ x])\] \*{0,2}([A-Z][\w.\-]*)")
 DEPENDS = re.compile(r"Depends on:\s*(.*?)(?=\s+(?:Owns|Accept|Tests first):|$)")
 REF = re.compile(r"(?:(PLAN-[\w-]+\.md)#)?\b([A-Z][A-Za-z]*-?[A-Za-z]*\d+[a-z]?(?:\.\d+)?)\b")
+NOTHING = re.compile(r"\W*(?:none|nothing|no step)?\b\W*$|\W*none\b", re.IGNORECASE)
 WRITABLE = frozenset({"code-to-write", "nearly-done", "waits-step"})
 
 
@@ -61,15 +62,22 @@ def read_plan(plan: str, text: str) -> tuple[dict[Step, bool], dict[Step, set[St
         found = DEPENDS.search(line)
         if found and not ticked[current]:
             names = {(p or plan, name) for p, name in REF.findall(found[1])}
+            # A whole plan, or words that name no step: kept as a need nothing meets.
+            names |= {(p, "?") for p in re.findall(r"(PLAN-[\w-]+\.md)(?!#[A-Z])", found[1])}
+            if not names and not NOTHING.match(found[1]):
+                names = {(plan, "?")}
             needs[current] = needs.get(current, set()) | names
     return ticked, needs
 
 
 def signatures(plan: str, text: str) -> dict[Step, str]:
     """{step: sig} of a plan's open steps, from the hook's own box parser."""
-    if str(STOP_HOOKS) not in sys.path:
-        sys.path.insert(0, str(STOP_HOOKS))
-    planrec = importlib.import_module("wl_planrec")
+    before = list(sys.path)
+    sys.path.insert(0, str(STOP_HOOKS))
+    try:
+        planrec = importlib.import_module("wl_planrec")
+    finally:
+        sys.path[:] = before
     out = {}
     for _no, raw, _body, sig in planrec.open_boxes(text):
         box = BOX.match(raw.strip())
@@ -90,6 +98,19 @@ def waves(
         done |= set(now)
         left -= set(now)
     return out, {s: needs[s] - done for s in left}
+
+
+def roots(step: Step, held: dict[Step, set[Step]]) -> set[Step]:
+    """What a held step waits for in the end: the needs outside `held`, through every held step between."""
+    seen, stack, out = {step}, [step], set()
+    while stack:
+        for need in held[stack.pop()] - seen:
+            seen.add(need)
+            if need in held:
+                stack.append(need)
+            else:
+                out.add(need)
+    return out
 
 
 def verdicts(journal: str) -> dict[Step, str]:
@@ -149,9 +170,7 @@ def main(argv: list[str] | None = None) -> int:
             by_plan.setdefault(plan[5:-3], []).append(name)
         shown = "; ".join("%s: %s" % (k, " ".join(v)) for k, v in by_plan.items())
         print("wave %d (%d): %s" % (no, len(wave), shown))
-    why = collections.Counter(
-        "%s#%s" % w for waits in held.values() for w in waits if w not in held
-    )
+    why = collections.Counter("%s#%s" % root for step in held for root in roots(step, held))
     for ref, count in why.most_common(20):
         print("held by %s: %d" % (ref, count))
     if args.json:

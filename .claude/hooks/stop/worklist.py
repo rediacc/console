@@ -61,6 +61,7 @@ What still allows a stop:
   3. A peer session: neither the development master (`worklist.py --master-set <me>` claims the role) nor the landing tree's session.
 """
 
+import calendar
 import contextlib
 import hashlib
 import json
@@ -325,6 +326,20 @@ def _local_worklist_path(start):
     return d / (slug + ".md")
 
 
+# The off line `/r-sprint` writes names itself, and it lapses: a session that dies in the middle of a sprint would leave every later one without a hook (review finding 9abbe868.1). `/r-pause` names itself too and holds until the operator resumes.
+SPRINT_NOTE = "/r-sprint"
+SPRINT_OFF_S = 3 * 3600
+
+
+def _sprint_is_fresh(written):
+    """True while a sprint's off line is younger than SPRINT_OFF_S; an unreadable or future stamp reads as lapsed, so the hook runs."""
+    try:
+        at = calendar.timegm(time.strptime(str(written), "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return False
+    return -60 <= time.time() - at < SPRINT_OFF_S
+
+
 def _effort_off(start):
     """True when the repository's agent/plans/QUEUE.md sets `effort: off` AND the `--queue-set` verb wrote that line, read without any sibling module so the off switch works even when one is broken.
 
@@ -362,7 +377,9 @@ def _effort_off(start):
         except (OSError, ValueError):
             return False
         want = marker.get("line_sha256") if isinstance(marker, dict) else None
-        return want == hashlib.sha256(line.group(0).encode("utf-8")).hexdigest()
+        if want != hashlib.sha256(line.group(0).encode("utf-8")).hexdigest():
+            return False
+        return SPRINT_NOTE not in line.group(0) or _sprint_is_fresh(marker.get("written"))
     return False
 
 
