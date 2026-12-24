@@ -44,7 +44,7 @@ def wanted() -> dict:
     return w.rule_body(CONFIG["rules"][0], w.account_hosts(ROOT))
 
 
-def test_the_rule_matches_the_plan_numbers() -> None:
+def test_the_rule_holds_the_ruled_numbers() -> None:
     rule = wanted()
     assert rule["ref"] == "free-license-rate"
     assert rule["action"] == "block"

@@ -6,11 +6,11 @@
     "duplicates it. The hostnames are not listed here: the applier derives them from",
     "the `routes` of workers/account/wrangler.*.toml, so a new region is covered the",
     "moment its Worker config exists.",
-    "free-license-rate is agent/plans/PLAN-free-license.md R10 and F8: the D1 counter",
+    "free-license-rate stands for agent/plans/PLAN-free-license.md R10 and F8, with other numbers than planned there: the D1 counter",
     "(8 new FREE licences per IP key per 72 h) is the real bound, and this rule stops a",
     "flood before it reaches D1.",
     "A zone is named by its zoneId; its display name is the apex domain (WK_APEX_DOMAIN) unless `domain` says `product` (WK_PRODUCT_DOMAIN) or a `name` is given. The applier refuses a zone whose name does not cover every account host: the account routes moved to the product zone in the product-domain rename.",
-    "The product zone's Cloudflare plan allows a period of 10 seconds only (measured 2026-11-08 and 2026-12-23), so this rule stops a fast flood and nothing slower; the server's own limits stay the bound (operator ruling ASKED:2026-12-24T09:47Z)."
+    "The product zone's Cloudflare plan allows a period of 10 seconds only (measured 2026-11-08 and 2026-12-23), so this rule stops a fast flood and nothing slower; Cloudflare counts per IP and per location of its network; the server's own limits stay the bound (operator ruling ASKED:2026-12-24T09:47Z)."
   ],
   "zones": [
     {
