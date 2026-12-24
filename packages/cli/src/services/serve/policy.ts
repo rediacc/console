@@ -277,7 +277,14 @@ function noPolicyGrandRefusal(command: DecisionCommand, target: DecisionTarget):
     reason:
       `"rdc ${command.pathKey}" ${subject}, and the executor refuses grand-repo changes with no policy` +
       wayPast,
-    next: { run: `rdc repo fork ${repoName ?? POLICY_DEFAULTS.REPO_NAME_PLACEHOLDER} --tag <tag>` },
+    // Nothing to fork where the command would make the repo: an AI that followed the advice forked the live one.
+    ...(creates
+      ? {}
+      : {
+          next: {
+            run: `rdc repo fork ${repoName ?? POLICY_DEFAULTS.REPO_NAME_PLACEHOLDER} --tag <tag>`,
+          },
+        }),
   };
 }
 

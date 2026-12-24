@@ -104,6 +104,46 @@ describe('a repo the config does not name', () => {
   });
 });
 
+describe('the fork hint of a command that makes a repo', () => {
+  const restoreInto = (state: 'unresolved' | 'grand') =>
+    decide(
+      ctx({
+        command: { pathKey: 'backup restore', grandGuard: true, createsGrand: true },
+        target: { repo: { name: 'mail-restored', state }, isOpsVm: false },
+        overrides: NO_OPT_IN,
+      })
+    );
+
+  it('is left out for a name with no record: there is nothing to fork', () => {
+    // No record is also what a failed lookup leaves, so an unknown name gets no advice either.
+    const got = restoreInto('unresolved');
+    expect(got).toMatchObject({ verdict: 'deny', code: 'AGENT_OPT_IN_MISSING' });
+    expect(got.next).toBeUndefined();
+    expect(got.reason).toContain('would create mail-restored, a new grand repo (not a fork)');
+    expect(got.reason).not.toContain('was not found');
+  });
+
+  it('is left out as well when the policy refuses the name', () => {
+    const got = decide(
+      ctx({
+        command: { pathKey: 'backup restore', grandGuard: true, createsGrand: true },
+        target: { repo: { name: 'mail-restored', state: 'unresolved' }, isOpsVm: false },
+        policy: {
+          org: { version: 1, defaults: { commands: { allow: ['*'] }, allowGrandRepos: false } },
+          locked: [],
+          ignoredLocked: [],
+        },
+      })
+    );
+    expect(got).toMatchObject({ verdict: 'deny', code: 'GRAND_REPO_DENIED' });
+    expect(got.next).toBeUndefined();
+  });
+
+  it('control: stays for a repo that exists', () => {
+    expect(restoreInto('grand').next).toEqual({ run: 'rdc repo fork mail-restored --tag <tag>' });
+  });
+});
+
 describe('a wildcard opt-in', () => {
   /** The product AI's opt-in: an agent grant row (rdc serve, the AI chat tools, remote MCP). */
   const productAi: DecisionContext['overrides'] = {

@@ -221,8 +221,14 @@ function parsesAsRef(name: string): boolean {
   }
 }
 
-/** The fork command a grand-repo refusal advises; a name that does not parse becomes the placeholder (K2). */
-function forkHint(repoName: string | undefined): DecisionNext {
+/**
+ * The fork command a grand-repo refusal advises; a name that does not parse becomes the placeholder (K2).
+ * None for a command that would make the repo (`backup restore --as <new>`): there is nothing to fork, and
+ * an AI that followed the advice forked the live repo unasked.
+ */
+function forkHint(ctx: DecisionContext): DecisionNext | undefined {
+  const repoName = ctx.target.repo?.name;
+  if (ctx.command.createsGrand && ctx.target.repo?.state === 'unresolved') return undefined;
   const name =
     repoName !== undefined && parsesAsRef(repoName)
       ? repoName
@@ -261,6 +267,10 @@ function clusterRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision |
  */
 function grandSubject(ctx: DecisionContext, grandWords: string): string {
   const label = ctx.target.repo?.name ?? POLICY_DEFAULTS.UNNAMED_REPO;
+  // The name of a repo the command would create resolves to nothing either, which is no wrong name.
+  if (ctx.command.createsGrand && ctx.target.repo?.state === 'unresolved') {
+    return `would create ${label}, a new grand repo (not a fork)`;
+  }
   return ctx.target.repo?.state === 'unresolved'
     ? `names ${label}, a repository that was not found in this config and is refused like a grand repo`
     : `would change ${label}, ${grandWords}`;
@@ -277,7 +287,7 @@ function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | n
     return deny(
       'GRAND_REPO_DENIED',
       `"rdc ${ctx.command.pathKey}" ${subject}. ${ceiling.reason}`,
-      forkHint(repoName)
+      forkHint(ctx)
     );
   }
   if (ctx.principal.kind !== 'agent') return null;
@@ -285,7 +295,7 @@ function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | n
     return deny(
       'AGENT_OPT_IN_MISSING',
       `"rdc ${ctx.command.pathKey}" ${subject}, and no grand-repo opt-in set by a human covers it.${wildcardNote(ctx)}`,
-      forkHint(repoName)
+      forkHint(ctx)
     );
   }
   return approvalRule(ctx, repoName);

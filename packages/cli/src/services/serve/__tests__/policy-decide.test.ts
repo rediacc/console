@@ -154,6 +154,7 @@ describe('authorize: a ref the config does not name', () => {
     expect(got.reason).toContain('would create shop-restored, a new grand repo (not a fork)');
     expect(got.reason).toContain('allowGrandRepos');
     expect(got.reason).not.toContain('was not found');
+    expect(got.next).toBeUndefined();
   });
 
   it('is refused for an agent under a policy as not found', () => {
