@@ -30,6 +30,7 @@ import {
   isStepCount,
   type LanguageModel,
   type ModelMessage,
+  type StepResult,
   type SystemModelMessage,
   streamText,
   ToolChoiceViolationError,
@@ -189,6 +190,11 @@ export interface AiTurnInput {
    * candidates, GR4); the turn ends after the step that ran it, as after `ask_user`. Absent: none did.
    */
   askedByExecutor?: (toolCallId: string) => boolean;
+  /**
+   * The tools a step does not offer, asked before each one: a host with a small context keeps a tool back
+   * until a search names it. Absent, as in the served chat today: every tool is offered in every step.
+   */
+  withheld?: (steps: readonly StepResult<ToolSet>[]) => ReadonlySet<string>;
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -717,6 +723,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
     if (pages) fold.links = new DocsLinks(pages);
     const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
     const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
+    const tools = turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input));
     const result = streamText({
       model: input.model,
       system: turnSystem(input.model, prompt.system),
@@ -727,9 +734,12 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
         const state = repeatStateOf(steps, MAX_TOOL_STEPS);
         const due = state === 'speak' || state === 'last';
         fold.speaks = due ? (text) => spokenOf(text, steps) : null;
-        return afterRepeats(state, clearConsumedToolResults(messages, cleared));
+        const next = afterRepeats(state, clearConsumedToolResults(messages, cleared));
+        const withheld = input.withheld?.(steps);
+        if (!withheld) return next;
+        return { ...next, activeTools: Object.keys(tools).filter((name) => !withheld.has(name)) };
       },
-      tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
+      tools,
       stopWhen: [
         isStepCount(MAX_TOOL_STEPS),
         stopOnApproval,
