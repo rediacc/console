@@ -27,7 +27,7 @@
  * is listed ("unchanged") and left alone, so drift stays visible.
  *
  * WHAT IT REFUSES, per key: a missing or empty locale value; a value byte-identical to
- * English unless the key is structural (`.id` anchors, `.slug`, `.methodologyHref` paths, `rdc` lines under `.command`) or the value carries no
+ * English unless the key is structural (`.id` anchors, `.slug`, `.methodologyHref` paths, `rdc` lines under `.command`), the word is the same in that language (SAME_WORD), or the value carries no
  * letters at all; a {{placeholder}} set that differs from English. Refused keys are listed
  * and left unstamped, and the run exits 1, mirroring the pipeline's --mark-done contract.
  * It refuses an empty prefix: there is no whole-catalog mode.
@@ -135,8 +135,16 @@ function isCommandLine(value: string): boolean {
   return command.positionals.some((p) => p.variadic) || args <= command.positionals.length;
 }
 
+/** One-word texts whose translation is the English word itself, by key and language. */
+const SAME_WORD: Readonly<Record<string, readonly string[]>> = {
+  'cliReference.optionLabels.no': ['es', 'it'], // No
+  'cliReference.admonitions.note': ['fr'], // Note
+  'cliReference.tableHeaders.flag': ['it', 'pt'], // Flag
+};
+
 /** A value byte-identical to English is acceptable only where translating it is wrong. */
-export function identicalAllowed(key: string, value: string): boolean {
+export function identicalAllowed(key: string, value: string, lang: string): boolean {
+  if (Object.hasOwn(SAME_WORD, key) && SAME_WORD[key].includes(lang)) return true;
   if (/\.(id|slug)$/.test(key)) return true; // anchors and URL slugs stay byte-identical
   if (/\.legend\.\d+\.tone$/.test(key)) return true; // the colour role a diagram's legend reads, a name of the visual kit
   // A site path stays byte-identical, but only a value that is one: a lowercase slug path (`/blog/x`), never a sentence or a capitalised word like `/Methodology`.
@@ -204,7 +212,7 @@ export function planStamps(input: {
       }
       if (typeof tr !== 'string' || !tr.trim()) {
         plan.refused.push({ key, reason: 'locale value missing or empty' });
-      } else if (tr === en && !identicalAllowed(key, tr)) {
+      } else if (tr === en && !identicalAllowed(key, tr, lang)) {
         plan.refused.push({ key, reason: `identical to English: ${JSON.stringify(en)}` });
       } else if (placeholders(tr) !== placeholders(en)) {
         plan.refused.push({ key, reason: 'placeholder set differs from English' });

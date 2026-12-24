@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
  *
  * ---- gate ----
  * step: Source-authored lint rules, host-run
- * needs: node
+ * needs: node, submodules
  * selftest: true
  * run: tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/__tests__/source-rules.i18n-scope.test.ts && tsx scripts/gates/check-source-rules.ts
  * lane: quality-code
@@ -194,6 +194,10 @@ function readJson(rel: string): Record<string, unknown> {
 }
 
 const EN_CLI = 'packages/cli/src/i18n/locales/en/cli.json';
+/** The portal carries the translated texts the cross-language probes stand on. */
+const PORTAL_LOCALES = 'private/account/web/src/i18n/locales';
+const EN_COMMON = `${PORTAL_LOCALES}/en/common.json`;
+const EN_COMMAND_TEXTS = `${PORTAL_LOCALES}/en/commandTexts.json`;
 const EN_TRANSCRIPT =
   'packages/www/src/data/tutorial-transcripts/en/tutorial-storage-management.json';
 
@@ -225,8 +229,8 @@ function localeFixtures(): { asymmetric: string; symmetric: string } {
   const write = (dir: string, en: object, tr: object) => {
     fs.mkdirSync(path.join(dir, 'en'), { recursive: true });
     fs.mkdirSync(path.join(dir, 'tr'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'en', 'cli.json'), JSON.stringify(en));
-    fs.writeFileSync(path.join(dir, 'tr', 'cli.json'), JSON.stringify(tr));
+    fs.writeFileSync(path.join(dir, 'en', 'common.json'), JSON.stringify(en));
+    fs.writeFileSync(path.join(dir, 'tr', 'common.json'), JSON.stringify(tr));
   };
   const asymmetric = path.join(root, 'asymmetric');
   const symmetric = path.join(root, 'symmetric');
@@ -560,45 +564,48 @@ function buildProbes(): Probe[] {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/cli-flag-consistency.js',
       exportName: 'cliFlagConsistency',
-      filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-      bad: JSON.stringify({ cli: { description: 'Makineleri --current-ita ile yonet' } }),
-      good: JSON.stringify({ cli: { description: 'Makineleri --current ile yonet' } }),
-      options: [{ localesDir: 'packages/cli/src/i18n/locales' }],
-      precondition: () =>
-        typeof keyPath(readJson(EN_CLI), 'cli.description') === 'string'
+      filePath: `${PORTAL_LOCALES}/tr/commandTexts.json`,
+      bad: rotateSummary('Degeri --current-ita ile yenile'),
+      good: rotateSummary('Degeri --current olmadan yenile'),
+      options: [{ localesDir: PORTAL_LOCALES }],
+      precondition: () => {
+        const value = keyPath(
+          readJson(EN_COMMAND_TEXTS),
+          'commands.config.field.rotate.descriptionShort'
+        );
+        return typeof value === 'string' && value.includes('--current')
           ? null
-          : `${EN_CLI} no longer has cli.description`,
+          : `${EN_COMMAND_TEXTS} commands.config.field.rotate.descriptionShort no longer names --current`;
+      },
     },
     {
       ruleId: 'i18n/no-untranslated-values',
       kind: 'json',
       modulePath: 'eslint-rules/i18n/no-untranslated-values.js',
       exportName: 'noUntranslatedValues',
-      filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-      bad: JSON.stringify({ cli: { description: EN_CLI_DESCRIPTION() } }),
-      good: JSON.stringify({ cli: { description: 'Turkce farkli bir metin buraya' } }),
-      options: [{ localesDir: 'packages/cli/src/i18n/locales', minLength: 3, allowedPatterns: [] }],
+      filePath: `${PORTAL_LOCALES}/tr/common.json`,
+      bad: JSON.stringify({ repoLicenseIssuancesLabel: EN_ISSUANCES_LABEL() }),
+      good: JSON.stringify({ repoLicenseIssuancesLabel: 'Turkce farkli bir metin buraya' }),
+      options: [{ localesDir: PORTAL_LOCALES, minLength: 3, allowedPatterns: [] }],
       precondition: () =>
-        keyPath(readJson(EN_CLI), 'cli.description') === EN_CLI_DESCRIPTION()
+        EN_ISSUANCES_LABEL().length > 0
           ? null
-          : `${EN_CLI} cli.description no longer matches the probe's copy`,
+          : `${EN_COMMON} no longer has repoLicenseIssuancesLabel`,
     },
     {
       ruleId: 'i18n/interpolation-consistency',
       kind: 'json',
       modulePath: 'eslint-rules/i18n/interpolation-consistency.js',
       exportName: 'interpolationConsistency',
-      filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-      bad: JSON.stringify({ timing: { step: { configLoaded: 'Yapilandirma yuklendi' } } }),
-      good: JSON.stringify({
-        timing: { step: { configLoaded: 'Yapilandirma {{duration}} icinde yuklendi' } },
-      }),
-      options: [{ localesDir: 'packages/cli/src/i18n/locales' }],
+      filePath: `${PORTAL_LOCALES}/tr/common.json`,
+      bad: JSON.stringify({ currentTeamOption: 'Gecerli ekip' }),
+      good: JSON.stringify({ currentTeamOption: 'Gecerli ekip: {{team}}' }),
+      options: [{ localesDir: PORTAL_LOCALES }],
       precondition: () => {
-        const value = keyPath(readJson(EN_CLI), 'timing.step.configLoaded');
-        return typeof value === 'string' && value.includes('{{duration}}')
+        const value = keyPath(readJson(EN_COMMON), 'currentTeamOption');
+        return typeof value === 'string' && value.includes('{{team}}')
           ? null
-          : `${EN_CLI} timing.step.configLoaded no longer carries {{duration}}`;
+          : `${EN_COMMON} currentTeamOption no longer carries {{team}}`;
       },
     },
     {
@@ -606,12 +613,12 @@ function buildProbes(): Probe[] {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/cross-language-consistency.js',
       exportName: 'crossLanguageConsistency',
-      filePath: path.join(FIXTURES.asymmetric, 'en', 'cli.json'),
+      filePath: path.join(FIXTURES.asymmetric, 'en', 'common.json'),
       bad: JSON.stringify({ a: 'x', b: 'y' }),
       good: JSON.stringify({ a: 'x' }),
       options: [{ localesDir: FIXTURES.asymmetric, sourceLanguage: 'en' }],
       // The rule reads en's keys straight off DISK (loadLocaleKeys(filePath)), never from the linted text, so the GREEN half needs a different fixture directory -- the symmetric one -- not just a different string.
-      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'cli.json'),
+      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'common.json'),
       goodOptions: [{ localesDir: FIXTURES.symmetric, sourceLanguage: 'en' }],
     },
     {
@@ -619,19 +626,22 @@ function buildProbes(): Probe[] {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/translation-coverage.js',
       exportName: 'translationCoverage',
-      filePath: path.join(FIXTURES.asymmetric, 'en', 'cli.json'),
+      filePath: path.join(FIXTURES.asymmetric, 'en', 'common.json'),
       bad: JSON.stringify({ a: 'x', b: 'y' }),
       good: JSON.stringify({ a: 'x' }),
       options: [{ localesDir: FIXTURES.asymmetric, sourceLanguage: 'en', minimumCoverage: 100 }],
-      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'cli.json'),
+      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'common.json'),
       goodOptions: [{ localesDir: FIXTURES.symmetric, sourceLanguage: 'en', minimumCoverage: 100 }],
     },
   ];
 }
 
 const CLI_EN = 'packages/cli/src/i18n/locales/en';
-const EN_CLI_DESCRIPTION = () =>
-  (keyPath(readJson(EN_CLI), 'cli.description') as string | undefined) ?? '';
+const EN_ISSUANCES_LABEL = () =>
+  (keyPath(readJson(EN_COMMON), 'repoLicenseIssuancesLabel') as string | undefined) ?? '';
+/** A command summary of the portal, at the key path its English file has. */
+const rotateSummary = (text: string): string =>
+  JSON.stringify({ commands: { config: { field: { rotate: { descriptionShort: text } } } } });
 const EN_TRANSCRIPT_TEXT = () =>
   (keyPath(readJson(EN_TRANSCRIPT), 'events.0.text') as string | undefined) ?? '';
 

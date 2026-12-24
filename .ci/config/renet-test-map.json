@@ -14,7 +14,7 @@
   "always": [
     {
       "package": "pkg/i18n",
-      "why": "extract_baseline_test.go reads every Go source under pkg/ and cmd/ as text, so any Go change can turn it red"
+      "why": "catalog_keys_test.go and format_contract_test.go parse every Go source under pkg/ and cmd/, so any Go change can turn them red"
     }
   ],
   "console": [

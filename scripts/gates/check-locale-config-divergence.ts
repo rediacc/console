@@ -56,14 +56,13 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
  * as scripts/gates/check-i18n-cross-locale.ts, and for the same reason: a root that is not in
  * the table is indistinguishable in the output from a root that is clean.
  *
- * The three non-www roots hold ZERO non-string leaves today, so they contribute no
- * comparisons. They are scanned anyway: the day someone adds a flag to the CLI catalogs is
+ * The two account roots hold ZERO non-string leaves today, so they contribute no
+ * comparisons. They are scanned anyway: the day someone adds a flag to the portal catalogs is
  * the day this gate needs to already be watching them, and a root added later is a root
  * that was unwatched in between.
  */
 const LOCALE_ROOTS: readonly { root: string; layout: 'dir' | 'flat' }[] = [
   { root: 'packages/www/src/i18n/translations', layout: 'flat' },
-  { root: 'packages/cli/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/web/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/src/i18n/locales', layout: 'dir' },
 ];

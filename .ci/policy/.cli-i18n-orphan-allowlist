@@ -28,7 +28,4 @@ commands.repo.importCheck.step.  # BLOCKER: services/import-check/plan.ts builds
 commands.repo.importCheck.checklist.  # BLOCKER: services/import-check/source-tree.ts builds t(`commands.repo.importCheck.checklist.${...}`) over the items of the Windows checklist; the code is the JSON contract and the leaf its text, so no leaf is ever a static t() literal.
 commands.server.ai.reasons.  # BLOCKER: install-ai.ts renders t(`commands.server.ai.reasons.${reason}`) over the probe's reason code (flag, offline, no-gpu, probe-failed, catalog, too-small); the per-reason leaves are built at runtime and never appear as a static t() literal.
 
-docs.  # BLOCKER: the docs.* namespace is the www cli-docs generator's private vocabulary (packages/www/scripts/generate-cli-docs.js), not CLI t(); it reads docs.frontmatter directly and emits docs.* via runtime-built {{t:cli.docs.*}} the committed markdown may not fully enumerate, so a static CLI scan cannot see these references.
-
 commands.proxyBlocked.  # BLOCKER: generate-cli-contract.ts resolves proxyBlockedReasonKey at generation time from PROXY_EXCLUSIONS and the plane reasons, so the leaves are never static t() literals (CS4, 2026-11-23)
-commands.server.ai.reasons.  # BLOCKER: install-ai.ts:165 and install.ts:433 render t(`commands.server.ai.reasons.${reason}`) over the AI step skip reasons (flag, offline, no-gpu, probe-failed, catalog, too-small); the per-reason leaves are built at runtime and never appear as a static t() literal.

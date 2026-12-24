@@ -170,23 +170,6 @@ const UNTRANSLATED_BASE_PATTERNS = [
   '^[A-Z]{2,}([ /|,+-]+[A-Z]{2,})+$',
 ];
 
-const CLI_EXTRA_UNTRANSLATED_PATTERNS = [
-  '^[A-Za-z]+\\d+$',
-  '^(Docker|Renet|Go|Node\\.js|Status|Version|Machines|Configuration)$',
-  // Product names that no locale translates: the doctor check labels for OpenTofu and rsync.
-  '^(OpenTofu|rsync)$',
-  // The plan names are product tier names and stay in English in every locale, as in the www pricing page and the account portal (commands.plan.names.*).
-  '^(Professional|Business|Enterprise)$',
-  '^rdc\\s',
-  '^(Installation|Description|Note|Error|Reference|Infrastructure)$',
-  '^(Rename|Create|Delete|Show)\\s',
-  'vault management',
-  'vault status',
-  'dedicated TLS cert',
-  'Generate command reference',
-  '^Activation failed$',
-];
-
 const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^[A-Za-z]+\\d+$',
   '^(Rediacc|Stripe|Docker|Kubernetes|rdc|rediacc)$',
@@ -236,7 +219,7 @@ export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> 
 /** Same-as-English values one locale of the account server's email catalog shares with English (the account server's counterpart of ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS). */
 const ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   it: ['^Account$'], // the loanword Italian uses for an account (security.newDeviceLogin.labels.account)
-  de: ['^(Bank|Repositories)$'], // the German word for the bank in the payment details (billingNotice.payment.bank), and the plural German uses for repositories (valueStatement.repositories; 129 times in the German CLI catalog)
+  de: ['^(Bank|Repositories)$'], // the German word for the bank in the payment details (billingNotice.payment.bank), and the plural German uses for repositories (valueStatement.repositories)
 };
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
@@ -652,6 +635,7 @@ const CUSTOM_SOURCE_RULES: RuleInstance[] = [
 export function i18nJsonInstances(cfg: {
   localesDir: string;
   cliSyntax?: { exemptCommandPrefixes: string[] };
+  /** The texts name rdc flags: a translation carries the flags of its English unchanged. */
   cliFlags?: boolean;
   extraUntranslatedPatterns?: string[];
   /** Allowed patterns that apply to one locale only (locale code to patterns). */
@@ -687,14 +671,6 @@ export function i18nJsonInstances(cfg: {
       exportName: 'cliFlagConsistency',
       files: [`${cfg.localesDir}/**/*.json`],
       options: [{ localesDir: localesDirAbs }],
-    });
-    out.push({
-      ruleId: 'i18n/no-undefined-cli-flags',
-      kind: 'json',
-      modulePath: 'eslint-rules/i18n/no-undefined-cli-flags.js',
-      exportName: 'noUndefinedCliFlags',
-      files: [`${cfg.localesDir}/en/**/*.json`],
-      options: [{ exemptFlags: [], exemptKeyPrefixes: [] }],
     });
   }
   out.push(
@@ -781,15 +757,30 @@ const ACCOUNT_WEB_EXEMPT_PREFIXES = [
   'rdc ceph',
 ];
 
-const CLI_JSON = i18nJsonInstances({
-  localesDir: 'packages/cli/src/i18n/locales',
-  cliSyntax: { exemptCommandPrefixes: [] },
-  cliFlags: true,
-  extraUntranslatedPatterns: CLI_EXTRA_UNTRANSLATED_PATTERNS,
-});
+/** The texts of rdc are English only, so its catalog is held to the live command tree and has no translation to compare. */
+const CLI_JSON: RuleInstance[] = [
+  {
+    ruleId: 'i18n/no-positional-cli-syntax',
+    kind: 'json',
+    modulePath: 'eslint-rules/i18n/no-positional-cli-syntax.js',
+    exportName: 'noPositionalCliSyntax',
+    files: [`${CLI_EN_LOCALE_DIR}/**/*.json`],
+    options: [{ autoDerive: true, exemptCommandPrefixes: [] }],
+  },
+  {
+    ruleId: 'i18n/no-undefined-cli-flags',
+    kind: 'json',
+    modulePath: 'eslint-rules/i18n/no-undefined-cli-flags.js',
+    exportName: 'noUndefinedCliFlags',
+    files: [`${CLI_EN_LOCALE_DIR}/**/*.json`],
+    options: [{ exemptFlags: [], exemptKeyPrefixes: [] }],
+  },
+];
 const ACCOUNT_WEB_JSON = i18nJsonInstances({
   localesDir: 'private/account/web/src/i18n/locales',
   cliSyntax: { exemptCommandPrefixes: ACCOUNT_WEB_EXEMPT_PREFIXES },
+  // commandTexts.json holds the command summaries of the console, and other pages quote rdc commands.
+  cliFlags: true,
   extraUntranslatedPatterns: ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS,
   localeUntranslatedPatterns: ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS,
 });

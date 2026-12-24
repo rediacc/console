@@ -1359,12 +1359,6 @@ function main(): void {
     flatFiles?: boolean;
     submoduleMarker?: string;
   }[] = [
-    { name: 'cli', label: 'CLI', dir: path.join(__dirname, '../../packages/cli/src/i18n/locales') },
-    {
-      name: 'shared',
-      label: 'shared',
-      dir: path.join(__dirname, '../../packages/shared/src/i18n/locales'),
-    },
     {
       name: 'www',
       label: 'WWW',

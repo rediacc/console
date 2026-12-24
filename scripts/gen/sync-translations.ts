@@ -36,10 +36,6 @@ export interface LocaleConfig {
 
 const LOCALE_CONFIGS: LocaleConfig[] = [
   {
-    name: 'cli',
-    dir: path.join(__dirname, '../../packages/cli/src/i18n/locales'),
-  },
-  {
     name: 'www',
     dir: path.join(__dirname, '../../packages/www/src/i18n/translations'),
     flatFiles: true,

@@ -18,7 +18,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { glob } from 'glob';
 // The positional-detector control runs at import and exits 1 on a failed case, so the gate proves its detector before it validates anything
 import '../__tests__/positional-cli-detector.control.ts';
 // Same for the corrected-box skip: a superseded plan box is only skipped when the sanctioned sub-line exists
@@ -47,7 +46,8 @@ import {
 } from '../lib/corrected-box.ts';
 // Shared positional-syntax detector (zero-positional commands)
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
-import { onlyTracked, trackedFiles } from '../lib/tracked-files.ts';
+import { requireSubmodule, submodulePath } from '../lib/submodule-presence.ts';
+import { trackedGlob } from '../lib/tracked-glob.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -69,10 +69,8 @@ const TARGET_GLOBS = [
   'packages/cli/src/commands/**/*.ts',
   'packages/cli/templates/**/docker-compose.yml',
 
-  // i18n locales — ALL languages (positional-syntax drift surfaces in translated `rdc …` fragments even when the surrounding prose is correctly translated).
-  // All 13 locales. et/ko/pt/it were absent and therefore never validated;
-  // measured clean at the time they were added, so this closes a latent hole rather than importing a backlog.
-  'packages/cli/src/i18n/locales/{ar,de,en,es,et,fr,it,ja,ko,pt,ru,tr,zh}/cli.json',
+  // The texts of rdc, which are English only.
+  'packages/cli/src/i18n/locales/en/cli.json',
   'private/account/web/src/i18n/locales/en/**/*.json',
 
   // Surfaces that carried real stale commands with NO gate at all. `.cast` recordings are deliberately absent: validate-tutorial-cast-output.js already gates those, and double-gating one surface with two engines means two suppression records to keep honest.
@@ -140,7 +138,7 @@ const COMMAND_PATH_GLOBS = [
  * this comment already promised to skip. The exclusion was right; it just could not see
  * the files it was written for. */
 const COMMAND_PATH_IGNORE =
-  /(?:__tests__|\.test\.ts$|\.spec\.ts$|(?:^|\/)tests?\/|(?:^|\/)test_[^/]*\.py$|_test\.py$)/;
+  /(?:__tests__|\.test\.ts$|\.spec\.ts$|_test\.go$|(?:^|\/)tests?\/|(?:^|\/)test_[^/]*\.py$|_test\.py$)/;
 
 /**
  * Files a scan must NOT read, because their content is EVIDENCE rather than instruction.
@@ -672,11 +670,7 @@ function scanFileForPositional(content: string, filePath: string, violations: Vi
  * what lets it run over every source file rather than the curated doc globs.
  */
 async function scanForStaleCommandPaths(violations: Violation[]): Promise<void> {
-  const files: string[] = [];
-  for (const pattern of COMMAND_PATH_GLOBS) {
-    files.push(...(await glob(pattern, { cwd: ROOT, absolute: false })));
-  }
-  const unique = onlyTracked([...new Set(files)], trackedFiles(ROOT))
+  const unique = [...new Set(trackedGlob(COMMAND_PATH_GLOBS, { root: ROOT, cwd: ROOT }))]
     .filter((f) => !isExcluded(f) && !COMMAND_PATH_IGNORE.test(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
 
@@ -744,18 +738,20 @@ const colors = {
 async function main(): Promise<void> {
   const violations: Violation[] = [];
 
-  // Resolve all target files
-  const files: string[] = [];
-  for (const pattern of TARGET_GLOBS) {
-    const matches = await glob(pattern, { cwd: ROOT, absolute: false });
-    files.push(...matches);
-  }
-
   // Deduplicate, minus the evidence documents (see EXCLUDED_FILES)
   // Tracked files only: the verdict must not depend on scratch a session left on disk (an untracked note quoting a bad example turned the gate red).
-  const uniqueFiles = onlyTracked([...new Set(files)], trackedFiles(ROOT))
+  // A submodule's own index counts, so the portal and renet files the globs name are read too.
+  const uniqueFiles = [...new Set(trackedGlob(TARGET_GLOBS, { root: ROOT, cwd: ROOT }))]
     .filter((f) => !isExcluded(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
+
+  // The globs name both submodules. From 2026-12-09 to 2026-12-24 the tracked filter dropped every file of them, and the gate stayed green over texts it never opened.
+  for (const sub of ['private/account', 'private/renet']) {
+    if (!requireSubmodule(`rdc commands in ${sub}`, [submodulePath(sub, '.git')])) continue;
+    if (uniqueFiles.some((f) => f.startsWith(`${sub}/`))) continue;
+    console.error(`VACUOUS: the globs name ${sub}, and no file of it is in the scan`);
+    process.exit(1);
+  }
 
   console.log(colors.dim(`Scanning ${uniqueFiles.length} files...`));
 

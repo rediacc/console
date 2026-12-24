@@ -256,7 +256,6 @@
     "format:imports": "biome check --write packages/ private/account/",
     "i18n:check-hashes": "tsx scripts/gates/check-translation-hashes.ts",
     "i18n:naturalize-status": "tsx scripts/gates/check-i18n-naturalization.ts --report",
-    "i18n:coverage": "tsx scripts/gen/i18n-coverage-report.ts",
     "i18n:generate-hashes": "tsx scripts/gen/generate-translation-hashes.ts",
     "i18n:sync": "tsx scripts/gen/sync-translations.ts",
     "i18n:update-hashes": "tsx scripts/gen/generate-translation-hashes.ts",

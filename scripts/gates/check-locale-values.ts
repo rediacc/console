@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * One table-driven gate for the rules that judge a single translated value against its English
- * source: placeholder parity, eaten currency amounts and untranslated fallbacks. Each rule is one
+ * source: placeholder parity and eaten currency amounts. Each rule is one
  * row in RULES (the sets it reads, a judge, its controls); the scan and the control run are shared.
  * It replaces three single-rule gates
  * (agent/plans/PLAN-tooling-code-reduction.md CR4, the pattern-only i18n and locale members).
@@ -12,10 +12,7 @@
  * currency: a value equal to English with every `$<digit>` deleted lost a currency amount to an
  *   unescaped `$n` backreference (Arabic shipped `.88M` for `$4.88M`, 2026-08-27). Legitimate
  *   localisation, where the amount is rewritten wholesale, does not match.
- * untranslated: a value byte-identical to English and at least MIN_LENGTH long is the sync
- *   fallback, not a translation (`commands.repo.promote.confirm` shipped in English in all twelve
- *   locales). A value with no prose left after placeholders, flags and live command words cannot
- *   differ from English and is exempt by construction, so there is no allowlist to go stale.
+ * An untranslated value is check-translation-completeness.ts' to judge, in every set.
  *
  * `--selftest` runs only the controls: every rule must fire on its planted defect and stay silent
  * on the legitimate look-alike. A plain run also runs them first, so a regex that stopped matching
@@ -37,10 +34,7 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SOURCE = 'en';
-/** Below this an identical value is not evidence: "OK", "ID", a product name. The shortest real defect was 38. */
-const MIN_LENGTH = 30;
-
-/** `flat` sets keep one JSON per locale (www/ja.json), `dir` sets a directory per locale of JSON files (cli/ja/cli.json). */
+/** `flat` sets keep one JSON per locale (www/ja.json), `dir` sets a directory per locale of JSON files (account-web/ja/common.json). */
 interface LocaleSet {
   name: string;
   dir: string;
@@ -50,11 +44,16 @@ interface LocaleSet {
 }
 
 const LOCALE_SETS: LocaleSet[] = [
-  { name: 'cli', dir: path.join(ROOT, 'packages/cli/src/i18n/locales'), layout: 'dir' },
   { name: 'www', dir: path.join(ROOT, 'packages/www/src/i18n/translations'), layout: 'flat' },
   {
     name: 'account-web',
     dir: submodulePath('private/account/web/src/i18n/locales'),
+    layout: 'dir',
+    submoduleMarker: submodulePath('private/account/.git'),
+  },
+  {
+    name: 'account-emails',
+    dir: submodulePath('private/account/src/i18n/locales'),
     layout: 'dir',
     submoduleMarker: submodulePath('private/account/.git'),
   },
@@ -91,29 +90,6 @@ function localesOf(set: LocaleSet): string[] {
   ).sort();
 }
 
-function liveCommandWords(): Set<string> {
-  const words = new Set<string>(['rdc']);
-  type N = { name?: string; subcommands?: N[] };
-  const walk = (n: N): void => {
-    if (n.name) words.add(n.name.toLowerCase());
-    for (const s of n.subcommands ?? []) walk(s);
-  };
-  walk(
-    JSON.parse(fs.readFileSync(path.join(ROOT, 'packages/cli/scripts/command-tree.json'), 'utf-8'))
-  );
-  return words;
-}
-
-let commandWords: Set<string> | undefined;
-/** True when no translatable prose remains once placeholders and flag bodies are stripped. */
-function isPureCommandOrFormat(value: string): boolean {
-  commandWords ??= liveCommandWords();
-  const bare = value.replace(/\{\{\w+\}\}/g, ' ').replace(/(^|\s)-{1,2}[a-zA-Z][\w-]*/g, ' ');
-  for (const [word] of bare.matchAll(/[A-Za-z]{2,}/g))
-    if (!commandWords.has(word.toLowerCase())) return false;
-  return true;
-}
-
 const names = (s: string, re: RegExp, group: number): Set<string> =>
   new Set([...s.matchAll(re)].map((m) => m[group]));
 const only = (a: Set<string>, b: Set<string>): string[] =>
@@ -143,7 +119,7 @@ const EN_TR = 'How we stack up against other vendors on the tech, not the price 
 const RULES: Rule[] = [
   {
     id: 'placeholders',
-    sets: ['cli', 'www', 'account-web'],
+    sets: ['www', 'account-web', 'account-emails'],
     judge: (en, loc) => [
       ...only(names(en, PLACEHOLDER, 1), names(loc, PLACEHOLDER, 1)).map(
         (p) => `DROPPED {{${p}}} (information silently lost)`
@@ -215,36 +191,6 @@ const RULES: Rule[] = [
       },
       { name: 'a value equal to English is silent', en: '$200/hr', loc: '$200/hr', fires: false },
       { name: 'a repaired value is silent', en: '$90K–$300K', loc: '$90K–$300K', fires: false },
-    ],
-  },
-  {
-    id: 'untranslated',
-    sets: ['cli'],
-    judge: (en, loc) =>
-      loc === en && en.length >= MIN_LENGTH && !isPureCommandOrFormat(en)
-        ? ['identical to English (the fallback, not a translation)']
-        : [],
-    hint: 'A value identical to English is the FALLBACK, not a translation.',
-    controls: [
-      {
-        name: 'a long prose value identical to English fires',
-        en: 'To revert the promotion, run the command below.',
-        loc: 'To revert the promotion, run the command below.',
-        fires: true,
-      },
-      {
-        name: 'a translated value is silent',
-        en: 'To revert the promotion, run the command below.',
-        loc: 'Pour annuler la promotion, lancez la commande ci-dessous.',
-        fires: false,
-      },
-      { name: 'a short identical value is silent', en: 'OK', loc: 'OK', fires: false },
-      {
-        name: 'a pure placeholder-and-flag value is silent',
-        en: '{{alpha}} --force {{beta}} {{gamma}} {{delta}}',
-        loc: '{{alpha}} --force {{beta}} {{gamma}} {{delta}}',
-        fires: false,
-      },
     ],
   },
 ];

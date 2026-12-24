@@ -125,6 +125,10 @@ export const CATALOG_CONSUMERS: ReadonlyArray<{ file: string; why: string }> = [
     file: 'scripts/gen/gen-legal.ts',
     why: 'renders legal.consent.<method> of every locale into packages/shared/src/legal/consent.generated.ts',
   },
+  {
+    file: 'packages/www/scripts/generate-cli-docs.js',
+    why: 'writes the title, the description and the {{t:cliReference.*}} slots of the command reference pages',
+  },
 ];
 
 /** Floors. Either one failing means the scan lost its input, not that the site is clean. */

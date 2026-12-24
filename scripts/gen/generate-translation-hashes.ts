@@ -9,7 +9,7 @@
  * Usage:
  *   npx tsx scripts/gen/generate-translation-hashes.ts
  *   npm run i18n:generate-hashes
- *   npm run i18n:generate-hashes -- --surface cli   (one surface: www, cli, account-web, account-emails)
+ *   npm run i18n:generate-hashes -- --surface www   (one surface: www, account-web, account-emails)
  *   npm run i18n:update-hashes (alias)
  */
 
@@ -48,12 +48,6 @@ interface ProcessResult {
 
 // Configuration for each locale directory
 const LOCALE_CONFIGS: LocaleConfig[] = [
-  {
-    name: 'cli',
-    dir: path.join(__dirname, '../../packages/cli/src/i18n/locales'),
-    // CLI has single file per language (cli.json)
-    multipleNamespaces: false,
-  },
   {
     name: 'www',
     dir: path.join(__dirname, '../../packages/www/src/i18n/translations'),

@@ -173,7 +173,7 @@ if (unresolved.length > 0) {
       `Fix: resolution lives in packages/www/src/plugins/translation-keys.mjs and is used by\n` +
       `BOTH remark-resolve-translations.ts (rendered pages) and generate-search-index.js\n` +
       `(the index). A placeholder surviving here means the index path stopped calling it,\n` +
-      `or the key is genuinely missing from packages/cli/src/i18n/locales/<lang>/.`
+      `or the key is genuinely missing from packages/cli/src/i18n/locales/en/cli.json, or a cliReference key from packages/www/src/i18n/translations/<lang>.json.`
   );
 }
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env tsx
 /**
  * check-rule-registry: every licensing and pricing rule the website, the Terms, the Enterprise Software License and
- * the docs state carries the one value of packages/shared/src/subscription/rule-registry.ts, in all 13 languages.
+ * the docs state carries the one value of packages/shared/src/subscription/rule-registry.ts, in all 13 languages. rdc is
+ * English only, so its statements are held to the value in English.
  *
  * The registry names each rule's value (imported from constants.ts, or from license-rule-values.ts for the values
  * renet and the account server own) and every place that states it. Blocking checks:
@@ -18,12 +19,12 @@
  *   D  retired     English matches no retired claim, and no locale of a rule's registered keys (on every surface)
  *                  carries a number the rule retired.
  *   L  ledger      each registered key's English equals what its translation hash ledger recorded
- *                  (packages/www .translation-hashes.json; the CLI, account-web and account-emails manifests), and on
+ *                  (packages/www .translation-hashes.json; the account-web and account-emails manifests), and on
  *                  the site every locale's naturalization record (.naturalized-hashes.json) is the current English
  *                  hash, so a locale cannot keep an old claim after the English is corrected. The ledgers are read,
  *                  with the hash function that writes them (scripts/lib/crc32.ts), never rewritten here.
  *   S  app         the CLI (packages/cli cli.json), portal (private/account/web) and email (private/account emails.json)
- *                  catalogs: their registered keys go through A, C, D and L like the site's. A checkout without
+ *                  catalogs: their registered keys go through A, C, D and, where they are translated, L like the site's. A checkout without
  *                  private/account FAILS for the portal and email surfaces (fail closed); it never skips them.
  *   V  sources     license-rule-values.generated.json equals the renet and account sources it was generated from
  *                  (checked where the submodules are present; a checkout without them prints SKIPPED for that part),
@@ -89,13 +90,14 @@ const NATURALIZED_LEDGER = `${TRANSLATIONS}/.naturalized-hashes.json`;
 /**
  * The CLI, portal and email catalogs. `file`: one JSON per locale; no `file`: one JSON per namespace, whose keys the
  * registry writes `<namespace>:<key>` and the hash ledger `<namespace>.<key>`. The ledger is `<dir>/.translation-hashes.json`
- * (scripts/gen/generate-translation-hashes.ts --surface cli | account-web | account-emails).
+ * (scripts/gen/generate-translation-hashes.ts --surface account-web | account-emails). A surface without `ledgerSurface`
+ * is written in English only: it has no locale to read and no ledger.
  */
 export const APP_SOURCES: Record<
   AppSurface,
-  { dir: string; file?: string; ledgerSurface: string; submodule?: string }
+  { dir: string; file?: string; ledgerSurface?: string; submodule?: string }
 > = {
-  cli: { dir: 'packages/cli/src/i18n/locales', file: 'cli.json', ledgerSurface: 'cli' },
+  cli: { dir: 'packages/cli/src/i18n/locales', file: 'cli.json' },
   portal: {
     dir: 'private/account/web/src/i18n/locales',
     ledgerSurface: 'account-web',
@@ -109,6 +111,10 @@ export const APP_SOURCES: Record<
   },
 };
 const APP_SURFACES = Object.keys(APP_SOURCES) as AppSurface[];
+
+/** The languages an app surface is written in: all 13, or English alone. */
+export const appLocales = (surface: AppSurface): readonly RuleLocale[] =>
+  APP_SOURCES[surface].ledgerSurface === undefined ? ['en'] : RULE_LOCALES;
 const ACCOUNT_SUBSCRIPTION = 'private/account/src/services/subscription.service.ts';
 
 /**
@@ -123,6 +129,8 @@ const MIN_STATEMENTS = 30;
 const MIN_APP_STATEMENTS = 12;
 
 type Catalog = Record<string, unknown>;
+/** English is always there; the other languages are, on a translated surface. */
+type AppCatalogs = { en: Catalog } & Partial<Record<RuleLocale, Catalog>>;
 
 /** Every input the checks read, loaded once so a control can mutate a copy. */
 export interface Sources {
@@ -138,7 +146,7 @@ export interface Sources {
    * The CLI, portal and email catalogs by locale (a portal locale is `{ <namespace>: catalog }`), or undefined with the
    * reason in `appMissing` when the surface is not checked out: a missing surface is a finding, never a skip.
    */
-  app: Record<AppSurface, Record<RuleLocale, Catalog> | undefined>;
+  app: Record<AppSurface, AppCatalogs | undefined>;
   appMissing: Partial<Record<AppSurface, string>>;
   ledgers: {
     /** packages/www .translation-hashes.json `hashes`: the English CRC32 per flat key. */
@@ -459,9 +467,9 @@ function checkAppValues(src: Sources, reg: Registry): Findings {
     for (const st of appStatements(rule)) {
       const catalogs = src.app[st.surface];
       if (!catalogs) continue;
-      for (const locale of RULE_LOCALES) {
+      for (const locale of appLocales(st.surface)) {
         const where = `A ${rule.id} ${st.surface} ${locale} ${st.key}`;
-        const text = resolveKey(catalogs[locale], appPath(st));
+        const text = resolveKey(catalogs[locale] ?? {}, appPath(st));
         if (text === undefined) {
           out.push(`${where}: missing`);
           continue;
@@ -708,8 +716,8 @@ function checkRetired(src: Sources, reg: Registry): Findings {
       for (const st of appStatements(rule)) {
         const catalogs = src.app[st.surface];
         if (!catalogs) continue;
-        for (const locale of RULE_LOCALES) {
-          const text = resolveKey(catalogs[locale], appPath(st)) ?? '';
+        for (const locale of appLocales(st.surface)) {
+          const text = resolveKey(catalogs[locale] ?? {}, appPath(st)) ?? '';
           if (numberValues(stripPlaceholders(text)).includes(r.number)) {
             out.push(
               `D ${rule.id} ${st.surface} ${locale} ${st.key}: carries the retired figure ${r.number} (since ${r.since})`
@@ -801,8 +809,9 @@ function checkLedgers(src: Sources, reg: Registry): Findings {
   for (const surface of APP_SURFACES) {
     const catalogs = src.app[surface];
     if (!catalogs) continue;
-    const ledger = src.ledgers.app[surface];
     const { dir, file, ledgerSurface } = APP_SOURCES[surface];
+    if (ledgerSurface === undefined) continue;
+    const ledger = src.ledgers.app[surface];
     if (!ledger) {
       out.push(`L ${surface}: ${dir}/${HASH_LEDGER} is missing or unreadable`);
       continue;
@@ -919,7 +928,7 @@ export function loadSources(): Sources {
  * One app surface's catalogs by locale, or why they cannot be read. A surface in a submodule that is not checked out
  * is reported, so the gate fails closed: the portal and email statements are never silently left unchecked.
  */
-function loadAppSurface(surface: AppSurface): Record<RuleLocale, Catalog> | string {
+function loadAppSurface(surface: AppSurface): AppCatalogs | string {
   const { dir, file, submodule } = APP_SOURCES[surface];
   const enDir = path.join(REPO_ROOT, dir, 'en');
   if (!fs.existsSync(enDir) || fs.readdirSync(enDir).length === 0) {
@@ -927,8 +936,8 @@ function loadAppSurface(surface: AppSurface): Record<RuleLocale, Catalog> | stri
       ? `${submodule} is not checked out (${dir}/en is absent), so the ${surface} statements cannot be checked; run git submodule update --init ${submodule}`
       : `${dir}/en is absent, so the ${surface} statements cannot be checked`;
   }
-  const out = {} as Record<RuleLocale, Catalog>;
-  for (const locale of RULE_LOCALES) {
+  const out = {} as AppCatalogs;
+  for (const locale of appLocales(surface)) {
     const localeDir = path.join(REPO_ROOT, dir, locale);
     if (!fs.existsSync(localeDir)) return `${dir}/${locale} is absent`;
     if (file) {
@@ -1227,19 +1236,31 @@ function addKey(root: Catalog, dotted: string, text: string): void {
 /** The CLI, portal and email controls (step 4 surfaces, the D figure on them, and the L ledgers). */
 const APP_CONTROLS: Control[] = [
   {
-    name: 'cli placeholder: ja types 7 for {{days}} in the removal note',
-    expect: 'A removed-machine-return-days cli ja commands.machine.remove.placeNote: lost {{days}}',
+    name: 'cli placeholder: the removal note types 7 for {{days}}',
+    expect: 'A removed-machine-return-days cli en commands.machine.remove.placeNote: lost {{days}}',
     plant: (s) =>
-      setKey(appCatalog(s, 'cli', 'ja'), 'commands.machine.remove.placeNote', (t) =>
+      setKey(appCatalog(s, 'cli', 'en'), 'commands.machine.remove.placeNote', (t) =>
         t.replace('{{days}}', '7')
       ),
   },
   {
-    name: 'cli placeholder: ar states 24 beside {{hours}} in the removal note',
+    name: 'cli placeholder: the removal note states 24 beside {{hours}}',
     expect:
-      'A removed-machine-undo-hours cli ar commands.machine.remove.placeNote: states 24 as a digit',
+      'A removed-machine-undo-hours cli en commands.machine.remove.placeNote: states 24 as a digit',
     plant: (s) =>
-      setKey(appCatalog(s, 'cli', 'ar'), 'commands.machine.remove.placeNote', (t) => `${t} (24)`),
+      setKey(appCatalog(s, 'cli', 'en'), 'commands.machine.remove.placeNote', (t) => `${t} (24)`),
+  },
+  {
+    name: 'portal placeholder: ja types 7 for {{days}} in the note on new machines',
+    expect: 'A new-machine-free-days portal ja machines:planNote: lost {{days}}',
+    plant: (s) =>
+      setKey(appCatalog(s, 'portal', 'ja'), 'machines.planNote', (t) => t.replace('{{days}}', '7')),
+  },
+  {
+    name: 'email placeholder: ar states 7 beside {{freeDays}} in the mail before a machine counts',
+    expect: 'A new-machine-free-days email ar machines.willCount.body: states 7 as a digit',
+    plant: (s) =>
+      setKey(appCatalog(s, 'email', 'ar'), 'machines.willCount.body', (t) => `${t} (7)`),
   },
   {
     name: 'portal placeholder: de types 7 for {{days}} in the note on new machines',
@@ -1363,15 +1384,10 @@ const APP_CONTROLS: Control[] = [
     },
   },
   {
-    name: 'L cli: the English removal note changes and the CLI manifest is not regenerated',
-    expect:
-      'L removed-machine-return-days cli en commands.machine.remove.placeNote: the English hash is',
+    name: 'L portal: the English note on new machines changes and the manifest is not regenerated',
+    expect: 'L new-machine-free-days portal en machines:planNote: the English hash is',
     plant: (s) =>
-      setKey(
-        appCatalog(s, 'cli', 'en'),
-        'commands.machine.remove.placeNote',
-        (t) => `${t} Corrected.`
-      ),
+      setKey(appCatalog(s, 'portal', 'en'), 'machines.planNote', (t) => `${t} Corrected.`),
   },
   {
     name: 'L email: the account-emails manifest lost the mail before a machine counts',

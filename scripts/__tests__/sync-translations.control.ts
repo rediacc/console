@@ -1,7 +1,7 @@
 /**
  * Control for scripts/gen/sync-translations.ts (`npm run i18n:sync`).
  *
- * On 2026-11-11 a sync meant to add 5 CLI keys rewrote all 12 cli.json files (re-sorted),
+ * On 2026-11-11 a sync meant to add 5 rdc keys rewrote the 12 translated cli.json files of that time (re-sorted),
  * all 12 www catalogs (re-serialized) and 72 account files that had no English change.
  * These checks pin the contract that prevents it:
  *   1. idempotence: with no English delta no file changes, in the flat and the directory layout;
@@ -285,13 +285,14 @@ fs.writeFileSync(path.join(scope.root, 'flat/en.json'), enDelta);
 fs.writeFileSync(path.join(scope.root, 'dir/en/ns.json'), enDelta);
 const treeConfigs = [
   { name: 'www', dir: path.join(scope.root, 'flat'), flatFiles: true },
-  { name: 'cli', dir: path.join(scope.root, 'dir') },
+  { name: 'account-web', dir: path.join(scope.root, 'dir') },
 ];
 const quietScope = console.log;
 console.log = () => undefined;
 try {
-  const scoped = parseTrees(['--tree', 'cli']);
-  if (probe(scoped.join() !== 'cli')) fail(`parseTrees gave ${scoped.join()}, want cli`);
+  const scoped = parseTrees(['--tree', 'account-web']);
+  if (probe(scoped.join() !== 'account-web'))
+    fail(`parseTrees gave ${scoped.join()}, want account-web`);
   syncTrees(selectConfigs(treeConfigs, scoped));
 } finally {
   console.log = quietScope;
@@ -302,9 +303,9 @@ if (
       scope.files.get('flat/de.json')
   )
 )
-  fail('a run scoped to --tree cli rewrote the www tree');
+  fail('a run scoped to --tree account-web rewrote the www tree');
 if (probe(!fs.readFileSync(path.join(scope.root, 'dir/de/ns.json'), 'utf-8').includes('"added"')))
-  fail('a run scoped to --tree cli did not sync the cli tree');
+  fail('a run scoped to --tree account-web did not sync the account-web tree');
 if (probe(selectConfigs(treeConfigs, []).length !== 2)) fail('no --tree must select every tree');
 let unknownTree = '';
 try {

@@ -98,6 +98,10 @@ const REACH_FLOOR = { 'custom/require-testid': 20 };
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
 const EN_CLI = 'packages/cli/src/i18n/locales/en/cli.json';
+/** The portal carries the translated texts the cross-language probes stand on. */
+const PORTAL_LOCALES = 'private/account/web/src/i18n/locales';
+const EN_COMMON = `${PORTAL_LOCALES}/en/common.json`;
+const EN_COMMAND_TEXTS = `${PORTAL_LOCALES}/en/commandTexts.json`;
 const EN_TRANSCRIPT =
   'packages/www/src/data/tutorial-transcripts/en/tutorial-storage-management.json';
 
@@ -123,7 +127,7 @@ const zeroPositionalLeaves = () => {
   return leaves;
 };
 
-const EN_CLI_DESCRIPTION = 'Manage machines, repositories, and deployments over SSH';
+const EN_ISSUANCES_LABEL = 'Monthly repo license issuances';
 const EN_TRANSCRIPT_TEXT =
   'Fill the repository most of the way and check: the filesystem is getting tight.';
 
@@ -159,16 +163,24 @@ const preconditions = {
     }
     return null;
   },
-  cliDescriptionKeyExists: () => {
-    if (typeof readJson(EN_CLI).cli?.description !== 'string') {
-      return `${EN_CLI} no longer has cli.description, and cli-flag-consistency only checks key paths that exist in the English source`;
+  rotateSummaryNamesTheFlag: () => {
+    const value = readJson(EN_COMMAND_TEXTS).commands?.config?.field?.rotate?.descriptionShort;
+    if (typeof value !== 'string' || !value.includes('--current')) {
+      return `${EN_COMMAND_TEXTS} commands.config.field.rotate.descriptionShort no longer names --current, and cli-flag-consistency compares the flags of a key that exists in the English source`;
     }
     return null;
   },
-  cliDescriptionMatchesSpecimen: () => {
-    const value = readJson(EN_CLI).cli?.description;
-    if (value !== EN_CLI_DESCRIPTION) {
-      return `${EN_CLI} cli.description is now ${JSON.stringify(value)}; the specimen copies the OLD English text, so it is no longer byte-identical and no-untranslated-values has nothing to report`;
+  issuancesLabelMatchesSpecimen: () => {
+    const value = readJson(EN_COMMON).repoLicenseIssuancesLabel;
+    if (value !== EN_ISSUANCES_LABEL) {
+      return `${EN_COMMON} repoLicenseIssuancesLabel is now ${JSON.stringify(value)}; the specimen copies the OLD English text, so it is no longer byte-identical and no-untranslated-values has nothing to report`;
+    }
+    return null;
+  },
+  currentTeamHasTeam: () => {
+    const value = readJson(EN_COMMON).currentTeamOption;
+    if (typeof value !== 'string' || !value.includes('{{team}}')) {
+      return `${EN_COMMON} currentTeamOption is now ${JSON.stringify(value)} and no longer carries {{team}}, so a translation without it loses nothing`;
     }
     return null;
   },
@@ -343,38 +355,44 @@ const MATRIX = {
     code: JSON.stringify({ cli: { description: 'Use --zzz-not-a-flag now' } }, null, 2),
   },
 
-  // -- packages/cli/src/i18n/locales/tr/cli.json ---------------------------
+  // -- private/account/web/src/i18n/locales/tr ------------------------------
   'i18n/cli-flag-consistency': {
-    filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-    // The key path must EXIST in the real en/cli.json; the rule returns {} for en/.
-    code: JSON.stringify({ cli: { description: 'Makineleri --current-ita ile yonet' } }, null, 2),
-    precondition: preconditions.cliDescriptionKeyExists,
+    filePath: `${PORTAL_LOCALES}/tr/commandTexts.json`,
+    // The key path must EXIST in the English file of the same name; the rule returns {} for en/.
+    code: JSON.stringify(
+      {
+        commands: {
+          config: { field: { rotate: { descriptionShort: 'Degeri --current-ita ile yenile' } } },
+        },
+      },
+      null,
+      2
+    ),
+    precondition: preconditions.rotateSummaryNamesTheFlag,
   },
   'i18n/no-untranslated-values': {
-    filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-    // Byte-identical to en AND must survive the allowlist at eslint.config.js:46-81
-    // plus :670-687, which exempts anything with a dot, colon, at-sign or placeholder. cli.description is one of the few en values that qualifies.
-    code: JSON.stringify({ cli: { description: EN_CLI_DESCRIPTION } }, null, 2),
-    precondition: preconditions.cliDescriptionMatchesSpecimen,
+    filePath: `${PORTAL_LOCALES}/tr/common.json`,
+    // Byte-identical to en AND must survive the allowlist of the portal (scripts/data/source-rules.ts), which exempts anything with a dot, colon, at-sign or placeholder.
+    code: JSON.stringify({ repoLicenseIssuancesLabel: EN_ISSUANCES_LABEL }, null, 2),
+    precondition: preconditions.issuancesLabelMatchesSpecimen,
   },
   'i18n/interpolation-consistency': {
-    filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-    // The nested key path must mirror en exactly; the same string at a flat key
-    // is silent. Rule returns {} for en/.
-    code: JSON.stringify({ timing: { step: { configLoaded: 'Yapilandirma yuklendi' } } }, null, 2),
-    precondition: preconditions.configLoadedHasDuration,
+    filePath: `${PORTAL_LOCALES}/tr/common.json`,
+    // The key path must mirror en exactly. Rule returns {} for en/.
+    code: JSON.stringify({ currentTeamOption: 'Gecerli ekip' }, null, 2),
+    precondition: preconditions.currentTeamHasTeam,
   },
 
   // -- option-override mode ------------------------------------------------- These two never read the linted text beyond a type check: they read English off DISK from localesDir. A text-based liveness probe scores them dead while
   // they work. Probe path and severity stay real; only localesDir moves.
   'i18n/cross-language-consistency': {
-    filePath: EN_CLI,
+    filePath: EN_COMMON,
     code: JSON.stringify({ a: 'x', b: 'y' }, null, 2),
     mode: 'option-dir',
     options: (dir) => ({ localesDir: dir, sourceLanguage: 'en' }),
   },
   'i18n/translation-coverage': {
-    filePath: EN_CLI,
+    filePath: EN_COMMON,
     code: JSON.stringify({ a: 'x', b: 'y' }, null, 2),
     mode: 'option-dir',
     options: (dir) => ({ localesDir: dir, sourceLanguage: 'en', minimumCoverage: 100 }),
@@ -1335,8 +1353,8 @@ async function main() {
     ]) {
       await fs.promises.mkdir(path.join(dir, 'en'), { recursive: true });
       await fs.promises.mkdir(path.join(dir, 'tr'), { recursive: true });
-      await fs.promises.writeFile(path.join(dir, 'en', 'cli.json'), JSON.stringify(en));
-      await fs.promises.writeFile(path.join(dir, 'tr', 'cli.json'), JSON.stringify(tr));
+      await fs.promises.writeFile(path.join(dir, 'en', 'common.json'), JSON.stringify(en));
+      await fs.promises.writeFile(path.join(dir, 'tr', 'common.json'), JSON.stringify(tr));
     }
 
     const optionRules = [...matrixKeys].filter((r) => MATRIX[r].mode === 'option-dir');

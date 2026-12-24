@@ -1,17 +1,15 @@
 """Every command in the committed CLI contract carries the semantics the web console and the executor read.
 
-WHAT IT CHECKS (PLAN-console-contract-semantics.md D8). The committed `packages/shared/src/cli-contract/data/contract.json` and its locale bundles under `i18n/`, never the generator. For every command:
+WHAT IT CHECKS (PLAN-console-contract-semantics.md D8). The committed `packages/shared/src/cli-contract/data/contract.json` and its English texts in `i18n/en.json`, never the generator. For every command:
 
   * a `severity` of `none`, `caution` or `destructive`;
   * a non-empty `summaryKey`, and a `summary` of 1 to 100 characters;
-  * the `summaryKey` present and non-empty in every bundle the contract's `languages` names;
+  * the `summaryKey` present and non-empty in the English texts;
   * a `preview`, when present, whose `flag` is the long name of one of the command's own options and whose `polarity` is `opt-in` or `default`.
 
-And for the contract as a whole: a non-empty `errorCodes` list in which every row has a code, an `origin` of `user`, `environment` or `rediacc`, and no code appears twice.
+And for the contract as a whole: `languages` is English alone, since rdc is written in English only (the web console keeps its own translated summaries, and `command-texts.test.tsx` in private/account holds their English to this contract); and a non-empty `errorCodes` list in which every row has a code, an `origin` of `user`, `environment` or `rediacc`, and no code appears twice.
 
 WHY THE ARTIFACT AND NOT THE SOURCE. The CLI-side tests (command-safety.test.ts, error-origins.test.ts, agent-refused-options.test.ts) are the type-level half: they prove the tables the generator reads are complete. This gate proves the file the web bundle and the executor actually load says the same thing. check:ci-cli-contract proves the committed file equals what the generator emits today; neither of the two implies the other, because a generator that dropped a field would regenerate a contract that is fresh and empty in the same commit.
-
-THE 100-CHARACTER LIMIT BINDS THE ENGLISH SOURCE. Translated summaries are judged present and non-empty, not measured, because a naturalized translation runs longer than its English by design (docs/i18n/CONVENTIONS.md). The count of translations over 100 characters is PRINTED on every run, so the number is visible and a reader can tell when it grows.
 
 EXIT CODES. 0 every command covered, 1 a finding, 2 a failed control or an unknown argument, 77 the gate CANNOT RUN: the contract is missing, unparseable, or names no command or no language. 77 is never a verdict: a contract with zero commands would otherwise pass every per-command rule vacuously, and that green would mean nothing.
 
@@ -29,19 +27,17 @@ import contextlib
 import io
 import json
 import pathlib
-import re
 import shutil
 import sys
 import tempfile
-import typing
 
 from rediacc_ci import log, paths
 from rediacc_ci.controls import Controls, controls_first
 
 # Where the committed contract lives, relative to the repository root. The same constant cli_contract.py carries; duplicated rather than imported so neither gate's module is the other's dependency.
 DATA_SUBDIR = "packages/shared/src/cli-contract/data"
-LANGUAGES_REL = "packages/shared/src/i18n/types.ts"
-_SUPPORTED_RE = re.compile(r"SUPPORTED_LANGUAGES\s*=\s*\[(.*?)\]", re.DOTALL)
+LANGUAGES = ["en"]
+TEXTS_REL = "i18n/en.json"
 
 SEVERITIES = ("none", "caution", "destructive")
 POLARITIES = ("opt-in", "default")
@@ -61,7 +57,7 @@ class CannotRunError(Exception):
 def load_contract(data_dir: pathlib.Path) -> dict:
     """The parsed contract, or CannotRunError naming what is missing.
 
-    Zero commands or zero languages is CannotRunError, not a pass: every per-command and per-bundle rule below holds vacuously over an empty list.
+    Zero commands or zero languages is CannotRunError, not a pass: every per-command rule below holds vacuously over an empty list.
     """
     path = data_dir / "contract.json"
     try:
@@ -77,35 +73,27 @@ def load_contract(data_dir: pathlib.Path) -> dict:
         raise CannotRunError("%s names no command, so every rule would hold vacuously" % path)
     languages = contract.get("languages")
     if not isinstance(languages, list) or not languages:
-        raise CannotRunError("%s names no language, so no bundle would be read" % path)
+        raise CannotRunError("%s names no language, so its texts are in none" % path)
     return contract
 
 
-def load_bundles(data_dir: pathlib.Path, languages: list) -> tuple[dict[str, dict], list[str]]:
-    """`({lang: bundle}, findings)`. A declared language with no readable bundle is a FINDING, reported once rather than once per command."""
-    bundles: dict[str, dict] = {}
-    findings: list[str] = []
-    for lang in languages:
-        path = data_dir / "i18n" / ("%s.json" % lang)
-        try:
-            bundle = json.loads(path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
-            findings.append(
-                "i18n/%s.json: the contract declares language %r and no bundle exists. "
-                "Fix: npm run generate:cli-contract -w @rediacc/cli" % (lang, lang)
-            )
-            continue
-        except (OSError, ValueError) as exc:
-            findings.append("i18n/%s.json: cannot be read as JSON (%s)" % (lang, exc))
-            continue
-        if not isinstance(bundle, dict):
-            findings.append("i18n/%s.json: not a JSON object" % lang)
-            continue
-        bundles[lang] = bundle
-    return bundles, findings
+def load_texts(data_dir: pathlib.Path) -> tuple[dict | None, list[str]]:
+    """`(English texts, findings)`. No readable file is a FINDING, reported once rather than once per command."""
+    path = data_dir / TEXTS_REL
+    try:
+        texts = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, [
+            "%s: does not exist. Fix: npm run generate:cli-contract -w @rediacc/cli" % TEXTS_REL
+        ]
+    except (OSError, ValueError) as exc:
+        return None, ["%s: cannot be read as JSON (%s)" % (TEXTS_REL, exc)]
+    if not isinstance(texts, dict):
+        return None, ["%s: not a JSON object" % TEXTS_REL]
+    return texts, []
 
 
-def command_findings(command: dict, bundles: dict[str, dict]) -> list[str]:
+def command_findings(command: dict, texts: dict | None) -> list[str]:
     """Every coverage defect of one contract command, each naming the command, the field and the fix."""
     key = command.get("pathKey") or "<command with no pathKey>"
     out: list[str] = []
@@ -138,15 +126,14 @@ def command_findings(command: dict, bundles: dict[str, dict]) -> list[str]:
             % (key, len(summary), SUMMARY_MAX)
         )
 
-    if summary_key is not None:
-        for lang, bundle in sorted(bundles.items()):
-            text = bundle.get(summary_key)
-            if not isinstance(text, str) or not text.strip():
-                out.append(
-                    "%s: summaryKey %s is absent or empty in i18n/%s.json. Fix: translate it in "
-                    "packages/cli/src/i18n/locales/%s/cli.json and regenerate"
-                    % (key, summary_key, lang, lang)
-                )
+    if summary_key is not None and texts is not None:
+        text = texts.get(summary_key)
+        if not isinstance(text, str) or not text.strip():
+            out.append(
+                "%s: summaryKey %s is absent or empty in %s. Fix: write it in "
+                "packages/cli/src/i18n/locales/en/cli.json and regenerate"
+                % (key, summary_key, TEXTS_REL)
+            )
 
     preview = command.get("preview")
     if preview is not None:
@@ -202,61 +189,36 @@ def error_code_findings(rows: object) -> list[str]:
     return out
 
 
-def supported_languages(root: pathlib.Path) -> list[str]:
-    """The locale set the product ships, read from `SUPPORTED_LANGUAGES` in the shared i18n types. CannotRunError when it cannot be read, because the contract's own `languages` list cannot vouch for itself."""
-    path = root / LANGUAGES_REL
-    try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, ValueError) as exc:
-        raise CannotRunError("%s cannot be read: %s" % (path, exc)) from None
-    match = _SUPPORTED_RE.search(text)
-    # A tagged locale ('zh-CN', 'pt-BR') is one entry, so the pattern takes a region subtag after the language.
-    found = re.findall(r"'([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)'", match.group(1)) if match else []
-    if not found:
-        raise CannotRunError("%s names no SUPPORTED_LANGUAGES" % path)
-    return found
-
-
-def evaluate(data_dir: pathlib.Path, supported: list[str]) -> tuple[list[str], dict]:
-    """`(findings, shape)` for the contract under `data_dir`. `supported` is the shipped locale set the contract's `languages` must equal. Raises CannotRunError when there is nothing to judge."""
+def evaluate(data_dir: pathlib.Path) -> tuple[list[str], dict]:
+    """`(findings, shape)` for the contract under `data_dir`. Raises CannotRunError when there is nothing to judge."""
     contract = load_contract(data_dir)
-    bundles, findings = load_bundles(data_dir, contract["languages"])
-    if sorted(contract["languages"]) != sorted(supported):
-        missing = sorted(set(supported) - set(contract["languages"]))
-        extra = sorted(set(contract["languages"]) - set(supported))
+    texts, findings = load_texts(data_dir)
+    if contract["languages"] != LANGUAGES:
         findings.append(
-            "languages: the contract declares %d, the product ships %d (missing %s, extra %s). "
+            "languages: the contract declares %r, and rdc is written in English only (%r). "
             "Fix: npm run generate:cli-contract -w @rediacc/cli"
-            % (len(contract["languages"]), len(supported), missing or "none", extra or "none")
+            % (contract["languages"], LANGUAGES)
         )
     severities = dict.fromkeys(SEVERITIES, 0)
     previews = 0
-    long_translations = 0
     for command in contract["commands"]:
         if not isinstance(command, dict):
             findings.append("commands: an entry is not an object (%r)" % (command,))
             continue
-        findings.extend(command_findings(command, bundles))
+        findings.extend(command_findings(command, texts))
         severity = command.get("severity")
         if isinstance(severity, str) and severity in severities:
             severities[severity] += 1
         if isinstance(command.get("preview"), dict):
             previews += 1
-        summary_key = command.get("summaryKey")
-        for lang, bundle in bundles.items():
-            text = bundle.get(summary_key) if isinstance(summary_key, str) else None
-            if lang != "en" and isinstance(text, str) and len(text) > SUMMARY_MAX:
-                long_translations += 1
     error_codes = contract.get("errorCodes")
     findings.extend(error_code_findings(error_codes))
     shape = {
         "commands": len(contract["commands"]),
-        "bundles": len(bundles),
-        "languages": len(contract["languages"]),
+        "texts": len(texts or {}),
         "previews": previews,
         "error_codes": len(error_codes) if isinstance(error_codes, list) else 0,
         "severities": severities,
-        "long_translations": long_translations,
     }
     return findings, shape
 
@@ -264,14 +226,13 @@ def evaluate(data_dir: pathlib.Path, supported: list[str]) -> tuple[list[str], d
 def _shape_line(shape: dict) -> str:
     sev = shape["severities"]
     return (
-        "%d commands (none %d, caution %d, destructive %d), %d of %d bundles, %d previews, %d error codes"
+        "%d commands (none %d, caution %d, destructive %d), %d English texts, %d previews, %d error codes"
         % (
             shape["commands"],
             sev["none"],
             sev["caution"],
             sev["destructive"],
-            shape["bundles"],
-            shape["languages"],
+            shape["texts"],
             shape["previews"],
             shape["error_codes"],
         )
@@ -282,16 +243,12 @@ def verdict(root: pathlib.Path) -> int:
     """Judge the contract under `root`. The exit code; prints the shape either way."""
     data_dir = root / DATA_SUBDIR
     try:
-        findings, shape = evaluate(data_dir, supported_languages(root))
+        findings, shape = evaluate(data_dir)
     except CannotRunError as exc:
         log.error("CANNOT RUN (exit 77, which is not a verdict): %s" % exc)
         log.error("the gate is not seeing the contract; its green would mean nothing")
         return CANNOT_RUN
     log.info("read: %s" % _shape_line(shape))
-    log.info(
-        "note: %d translated summaries exceed %d characters (the limit binds the English source)"
-        % (shape["long_translations"], SUMMARY_MAX)
-    )
     if findings:
         for finding in findings:
             log.error("  %s" % finding)
@@ -318,14 +275,12 @@ def main(argv: list[str] | None = None) -> int:
 # selftest
 # -----------------------------------------------------------------------------
 
-_LANGS = ("en", "tr")
 
-
-def _fixture() -> tuple[dict, dict[str, dict]]:
-    """The smallest contract that passes every rule: two commands, two locales, one preview, two error codes. Every plant is this with exactly one thing changed."""
+def _fixture() -> tuple[dict, dict]:
+    """The smallest contract that passes every rule: two commands, their English texts, one preview, two error codes. Every plant is this with exactly one thing changed."""
     contract = {
         "version": "0123456789abcdef",
-        "languages": list(_LANGS),
+        "languages": ["en"],
         "commands": [
             {
                 "pathKey": "repo prune",
@@ -348,38 +303,23 @@ def _fixture() -> tuple[dict, dict[str, dict]]:
             {"code": "INVALID_ARGUMENT", "origin": "user"},
         ],
     }
-    bundles = {
-        "en": {
-            "commands.repo.prune.descriptionShort": "Remove orphaned repository data",
-            "commands.repo.list.descriptionShort": "List repositories",
-        },
-        "tr": {
-            "commands.repo.prune.descriptionShort": "Sahipsiz depo verisini kaldir",
-            "commands.repo.list.descriptionShort": "Depolari listele",
-        },
+    texts = {
+        "commands.repo.prune.descriptionShort": "Remove orphaned repository data",
+        "commands.repo.list.descriptionShort": "List repositories",
     }
-    return contract, bundles
+    return contract, texts
 
 
-def _write(
-    root: pathlib.Path, contract: object, bundles: typing.Mapping[str, object]
-) -> pathlib.Path:
+def _write(root: pathlib.Path, contract: object, texts: dict | None) -> pathlib.Path:
     if root.exists():
         shutil.rmtree(root)
     data = root / DATA_SUBDIR
     (data / "i18n").mkdir(parents=True)
-    types = root / LANGUAGES_REL
-    types.parent.mkdir(parents=True)
-    types.write_text(
-        "export const SUPPORTED_LANGUAGES = [%s] as const;\n"
-        % ", ".join("'%s'" % lang for lang in _LANGS),
-        encoding="utf-8",
-    )
     if contract is not None:
         text = contract if isinstance(contract, str) else json.dumps(contract)
         (data / "contract.json").write_text(text, encoding="utf-8")
-    for lang, bundle in bundles.items():
-        (data / "i18n" / ("%s.json" % lang)).write_text(json.dumps(bundle), encoding="utf-8")
+    if texts is not None:
+        (data / TEXTS_REL).write_text(json.dumps(texts), encoding="utf-8")
     return root
 
 
@@ -395,12 +335,14 @@ def selftest() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp)
 
-        def run(mutate=None, *, contract_text: str | None = None) -> int:
-            contract, bundles = _fixture()
+        def run(mutate=None, *, contract_text: str | None = None, texts: bool = True) -> int:
+            contract, english = _fixture()
             if mutate is not None:
-                mutate(contract, bundles)
+                mutate(contract, english)
             root = _write(
-                base / "root", contract_text if contract_text is not None else contract, bundles
+                base / "root",
+                contract_text if contract_text is not None else contract,
+                english if texts else None,
             )
             return _quiet_verdict(root)
 
@@ -424,27 +366,16 @@ def selftest() -> int:
             "MIRROR: a 100-character summary passes", run(setf(1, "summary", "x" * SUMMARY_MAX)), 0
         )
         ctl.check(
-            "PLANT: a summary key absent from one bundle is caught",
-            run(lambda _c, b: b["tr"].pop("commands.repo.list.descriptionShort")),
+            "PLANT: a summary key absent from the English texts is caught",
+            run(lambda _c, t: t.pop("commands.repo.list.descriptionShort")),
             FINDING,
         )
         ctl.check(
-            "PLANT: a summary key empty in one bundle is caught",
-            run(lambda _c, b: b["tr"].__setitem__("commands.repo.list.descriptionShort", "")),
+            "PLANT: a summary key empty in the English texts is caught",
+            run(lambda _c, t: t.__setitem__("commands.repo.list.descriptionShort", "")),
             FINDING,
         )
-        ctl.check(
-            "PLANT: a declared language with no bundle is caught",
-            run(lambda _c, b: b.pop("tr")),
-            FINDING,
-        )
-        ctl.check(
-            "MIRROR: a translation over 100 characters is not a finding",
-            run(
-                lambda _c, b: b["tr"].__setitem__("commands.repo.list.descriptionShort", "y" * 140)
-            ),
-            0,
-        )
+        ctl.check("PLANT: a contract with no English texts is caught", run(texts=False), FINDING)
         ctl.check(
             "PLANT: a preview flag naming no option is caught",
             run(lambda c, _b: c["commands"][0]["preview"].__setitem__("flag", "dry-run")),
@@ -485,8 +416,8 @@ def selftest() -> int:
             CANNOT_RUN,
         )
         ctl.check(
-            "PLANT: a contract that drops a shipped language reds (b2ffbf55.1)",
-            run(lambda c, _b: c.__setitem__("languages", ["en"])),
+            "PLANT: a contract that declares a second language is caught",
+            run(lambda c, _b: c.__setitem__("languages", ["en", "tr"])),
             FINDING,
         )
         ctl.check(
@@ -504,13 +435,13 @@ def selftest() -> int:
         )
 
         # The helper's findings name the command and the field, so a red is actionable.
-        contract, bundles = _fixture()
+        contract, english = _fixture()
         contract["commands"][1]["summary"] = "x" * 101
         ctl.truthy(
             "MESSAGE: a finding names the command and the limit",
             any(
                 "repo list" in f and "101 characters" in f
-                for f in command_findings(contract["commands"][1], bundles)
+                for f in command_findings(contract["commands"][1], english)
             ),
         )
 

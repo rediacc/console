@@ -148,7 +148,7 @@ const SURFACES: readonly Surface[] = [
   // packages/cli. The first two join at ZERO (measured clean when they were added); the third rides the baseline, because 93 percent of its findings are prose inside JSDoc where the dash often does real syntactic work, and a mechanical pass over that changes documented meaning.
   //
   // THE NESTING IS LOAD-BEARING. `packages/cli/src/i18n/locales` sits INSIDE `packages/cli/src`, and they stay disjoint only because their extension sets do not intersect. Adding '.json' to the source surface would count every catalog finding twice. `nestedSurfaceOverlap()` below turns that from a comment into a check.
-  { dir: 'packages/cli/src/i18n/locales', kind: 'catalog', exts: ['.json'], minFiles: 10 },
+  { dir: 'packages/cli/src/i18n/locales', kind: 'catalog', exts: ['.json'], minFiles: 1 },
   { dir: 'packages/cli/scripts', kind: 'source', exts: ['.ts'], minFiles: 8 },
   { dir: 'packages/cli/src', kind: 'source', exts: ['.ts'], minFiles: 300 },
 ];
@@ -256,7 +256,7 @@ const ZERO_SURFACES: readonly string[] = [
   '.claude/commands',
   '.claude/hooks',
   '.claude/agents',
-  // Both measured clean when they joined, and both are reader-facing: the locales are what `rdc --help` prints. Listing them here is what makes 'joins at zero' a RULE rather than a fact about one afternoon, because --write-baseline refuses to bake in a finding from a zero surface.
+  // Both measured clean when they joined, and both are reader-facing: the English catalog is what `rdc --help` prints. Listing them here is what makes 'joins at zero' a RULE rather than a fact about one afternoon, because --write-baseline refuses to bake in a finding from a zero surface.
   'packages/cli/src/i18n/locales',
   'packages/cli/scripts',
 ];

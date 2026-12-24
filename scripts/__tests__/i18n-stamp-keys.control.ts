@@ -184,6 +184,23 @@ try {
   if (probe(wordHref.stamp.map(([k]) => k).join() !== 'p.other.methodologyHref'))
     fail('a lowercase slug path under methodologyHref was refused');
 
+  // A word that is the same in one language is stamped there and refused in every other language, and only under its own key.
+  const sameWord = (key: string, lang: string) =>
+    planStamps({
+      enValues: { [key]: 'Note' },
+      enHashes: { [key]: '6' },
+      localeValues: { [lang]: { [key]: 'Note' } },
+      ledger: { languages: {} },
+      prefixes: ['cliReference'],
+      langs: [lang],
+    })[lang];
+  if (probe(sameWord('cliReference.admonitions.note', 'fr').stamp.length !== 1))
+    fail('the French word that equals English was refused');
+  if (probe(sameWord('cliReference.admonitions.note', 'de').refused.length !== 1))
+    fail('an untranslated German word was stamped');
+  if (probe(sameWord('cliReference.admonitions.other', 'fr').refused.length !== 1))
+    fail('an untranslated French word under another key was stamped');
+
   // A typed `rdc` command under a `.command` key stays byte-identical; a sentence there, or one about rdc elsewhere, is prose.
   const cmdValues = {
     'p.command': 'rdc repo list',
@@ -225,7 +242,7 @@ try {
     'rdc term connect -c "docker ps" !': false,
   };
   for (const [value, want] of Object.entries(parsed)) {
-    if (probe(identicalAllowed('p.command', value) !== want))
+    if (probe(identicalAllowed('p.command', value, 'de') !== want))
       fail(`command line ${JSON.stringify(value)}: allowed=${!want}, want ${want}`);
   }
 

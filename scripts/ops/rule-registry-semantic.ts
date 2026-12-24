@@ -9,14 +9,14 @@
  * verdicts are, and reports a mismatch in its report (step summary) and, in --live --issue mode, in one tracking issue
  * it opens or updates. Exit 1 is a crash; exit 2 is --live without the token.
  *
- * WHAT IS SENT. Every catalog statement of packages/shared/src/subscription/rule-registry.ts (site, Terms, ESL, CLI,
- * portal, email; docs sections are not keys and stay with the gate), per rule: the rule's summary, value and unit, then
+ * WHAT IS SENT. Every catalog statement of packages/shared/src/subscription/rule-registry.ts (site, Terms, ESL,
+ * portal, email; docs sections are not keys and stay with the gate, and the texts of rdc are English only), per rule: the rule's summary, value and unit, then
  * for each statement the English text and one translation, as JSON data between markers. The model gets no tools and
  * no system prompt, and its reply must be one JSON object of the requested shape (structured output); anything else is
  * recorded as "unparsed", never as a verdict.
  *
  * CACHE. A verdict is cached per (rule, surface, key, locale) under the hash the translation ledgers already hold: on
- * the site the English hash of .translation-hashes.json and the locale's .naturalized-hashes.json record; on the CLI,
+ * the site the English hash of .translation-hashes.json and the locale's .naturalized-hashes.json record; on the
  * portal and email surfaces (no per-locale ledger) the English hash of the surface's manifest and the locale text's
  * CRC32 (scripts/lib/crc32.ts, the ledgers' own function). Only a pair whose hash moved is judged again.
  *
@@ -46,6 +46,7 @@ import {
   type LicensingRule,
 } from '@rediacc/shared/subscription/rule-registry';
 import {
+  appLocales,
   appPath,
   concreteKey,
   loadSources,
@@ -116,9 +117,9 @@ export function collectPairs(
       const enHash = app
         ? (src.ledgers.app[st.surface as AppSurface]?.[flatKey] ?? 'none')
         : (src.ledgers.www[flatKey] ?? 'none');
-      for (const locale of RULE_LOCALES) {
+      for (const locale of app ? appLocales(st.surface as AppSurface) : RULE_LOCALES) {
         if (locale === 'en') continue;
-        const translation = resolveKey(catalogs[locale], flatKey);
+        const translation = resolveKey(catalogs[locale] ?? {}, flatKey);
         if (translation === undefined) continue;
         const localeHash = app
           ? crc(translation)
@@ -388,9 +389,9 @@ function readCache(file: string): Cache {
 async function selftest(): Promise<number> {
   const rule = LICENSING_RULES[0];
   const pair = (locale: RuleLocale, hash: string): Pair => ({
-    id: `${rule.id}|cli|k|${locale}`,
+    id: `${rule.id}|portal|k|${locale}`,
     rule: rule.id,
-    surface: 'cli',
+    surface: 'portal',
     key: 'k',
     locale,
     english: 'for {{slotHoldHours}} hours after',
@@ -461,8 +462,10 @@ async function selftest(): Promise<number> {
   const src = loadSources();
   const { pairs } = collectPairs(src);
   check(
-    'the real registry yields pairs on every loaded surface',
-    ['www', 'terms', 'cli'].every((s) => pairs.some((p) => p.surface === s)) && pairs.length > 300
+    'the real registry yields pairs on every translated surface and none for the English texts of rdc',
+    ['www', 'terms', 'portal', 'email'].every((s) => pairs.some((p) => p.surface === s)) &&
+      !pairs.some((p) => p.surface === 'cli') &&
+      pairs.length > 300
   );
   for (const [name, ok] of cases) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}`);
   const failed = cases.filter(([, ok]) => !ok).length;

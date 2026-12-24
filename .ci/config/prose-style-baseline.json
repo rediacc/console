@@ -15,15 +15,15 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2063,
+ "count": 2059,
  "files": 565,
  "by_rule": {
-  "R1": 922,
+  "R1": 921,
   "R11": 96,
   "R18": 1,
   "R19": 21,
-  "R2": 628,
-  "R7": 395
+  "R2": 627,
+  "R7": 393
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -989,11 +989,7 @@
     "4b45508c8d3c2448",
     "522cba3b707e3847",
     "898da22382e8a50f",
-    "9f18f09432206600",
-    "e573885a014d7926"
-   ],
-   "R2": [
-    "738fbbad051c320f"
+    "9f18f09432206600"
    ]
   },
   ".claude/agents/licensing-ops.md": {
@@ -4623,8 +4619,6 @@
   },
   "scripts/gates/check-cli-docs.ts": {
    "R7": [
-    "44a2faedd2d8cb62",
-    "82786814d40233a4",
     "960d0401066a82b4"
    ]
   },

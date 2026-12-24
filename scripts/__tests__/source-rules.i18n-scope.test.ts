@@ -58,20 +58,23 @@ for (const lang of ['it', 'ja', 'ko', 'ru', 'zh', 'ar']) {
   assert.equal(allows(scoped, lang, 'Terminal'), false, `${lang} still flags Terminal`);
 }
 
-// (4) the plan names are product tier names, accepted in English by the CLI and account email catalogs for every locale, and the pattern is anchored so a longer English value is still flagged
-const CLI_DIR = 'packages/cli/src/i18n/locales';
+// (4) the plan names are product tier names, accepted in English by the account portal and email catalogs for every locale, and the pattern is anchored so a longer English value is still flagged
 const ACCOUNT_DIR = 'private/account/src/i18n/locales';
 const ACCOUNT_WEB_DIR = 'private/account/web/src/i18n/locales';
 for (const lang of ['ar', 'de', 'ja', 'tr', 'zh']) {
   for (const name of ['Professional', 'Business', 'Enterprise']) {
-    assert.equal(allows(RULE_INSTANCES, lang, name, CLI_DIR), true, `cli ${lang} allows ${name}`);
+    assert.equal(
+      allows(RULE_INSTANCES, lang, name, ACCOUNT_WEB_DIR),
+      true,
+      `portal ${lang} allows ${name}`
+    );
     assert.equal(
       allows(RULE_INSTANCES, lang, name, ACCOUNT_DIR),
       true,
       `emails ${lang} allows ${name}`
     );
   }
-  for (const dir of [CLI_DIR, ACCOUNT_DIR]) {
+  for (const dir of [ACCOUNT_WEB_DIR, ACCOUNT_DIR]) {
     assert.equal(
       allows(RULE_INSTANCES, lang, 'Enterprise Edition', dir),
       false,
@@ -103,5 +106,20 @@ for (const lang of ['fr', 'es', 'tr']) {
     `portal ${lang} still flags Repositories`
   );
 }
+
+// (6) the catalogs of rdc are English only: its rules read the English directory alone, and a flag of a translated command summary is held to its English in the portal
+const CLI_DIR = 'packages/cli/src/i18n/locales';
+const cliRules = RULE_INSTANCES.filter((r) => r.files.some((f) => f.startsWith(`${CLI_DIR}/`)));
+assert.deepEqual(
+  cliRules.map((r) => [r.ruleId, r.files]),
+  [
+    ['i18n/no-positional-cli-syntax', [`${CLI_DIR}/en/**/*.json`]],
+    ['i18n/no-undefined-cli-flags', [`${CLI_DIR}/en/**/*.json`]],
+  ]
+);
+assert.deepEqual(
+  RULE_INSTANCES.filter((r) => r.ruleId === 'i18n/cli-flag-consistency').map((r) => r.files),
+  [[`${ACCOUNT_WEB_DIR}/**/*.json`]]
+);
 
 console.log('source-rules i18n scope controls: ok');

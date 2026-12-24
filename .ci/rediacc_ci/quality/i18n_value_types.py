@@ -30,7 +30,6 @@ import sys
 
 # (english file, [sibling locale files]) pairs are discovered, not listed, so a new locale is covered the day it is added rather than the day someone remembers this file. The locale SET is deliberately not hard-coded here -- @rediacc/locales is the single source for that, and a hand-rolled list in a gate is how a 379-key blind spot happened once before.
 WWW = "packages/www/src/i18n/translations"
-CLI = "packages/cli/src/i18n/locales"
 
 
 def flatten(node, path, out):
@@ -66,7 +65,7 @@ def compare(en_doc, loc_doc):
 
 
 def locale_pairs(root):
-    """[(label, en path, locale path)] across both layouts in this repo."""
+    """[(label, en path, locale path)] of the website catalogs, one JSON file per locale."""
     pairs = []
     www = root / WWW
     if (www / "en.json").is_file():
@@ -74,15 +73,6 @@ def locale_pairs(root):
             if path.name.startswith(".") or path.name == "en.json":
                 continue
             pairs.append(("www/" + path.stem, www / "en.json", path))
-    cli = root / CLI
-    if (cli / "en").is_dir():
-        for en_file in sorted((cli / "en").glob("*.json")):
-            for locale_dir in sorted(p for p in cli.iterdir() if p.is_dir()):
-                if locale_dir.name == "en":
-                    continue
-                sibling = locale_dir / en_file.name
-                if sibling.is_file():
-                    pairs.append(("cli/%s/%s" % (locale_dir.name, en_file.stem), en_file, sibling))
     return pairs
 
 

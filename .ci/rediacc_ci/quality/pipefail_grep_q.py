@@ -84,8 +84,8 @@ THREE CAVEATS ON THAT DROP-IN, each paid for by a site in the 2026-09-16 sweep:
 
   1. KEEP EVERY GREP FLAG EXCEPT `-q`. The spelling above is an EXAMPLE, not the
      rule. `proxy-go-unit.sh:124` was `grep -qx` and became `grep -Fx`;
-     `renet .ci/scripts/quality/i18n.sh:229` is `grep -q --` and the `--` is
-     load-bearing, because its pattern starts `--- PASS:`.
+     `renet .ci/scripts/quality/i18n.sh` was `grep -q --` and is `grep --`: the
+     `--` is load-bearing, because its pattern starts `--- PASS:`.
 
   2. `[ -n "$(...)" ]` IS NOT EQUIVALENT WHEN THE PATTERN CAN MATCH AN EMPTY
      LINE. Command substitution strips trailing newlines, so a matched empty line

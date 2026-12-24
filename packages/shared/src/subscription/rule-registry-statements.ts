@@ -65,7 +65,7 @@ export interface DocsStatement {
 interface AppStatementBase {
   surface: AppSurface;
   /**
-   * cli: dotted key in packages/cli/src/i18n/locales/<locale>/cli.json. portal: `<namespace>:<dotted key>` in
+   * cli: dotted key in packages/cli/src/i18n/locales/en/cli.json. portal: `<namespace>:<dotted key>` in
    * private/account/web/src/i18n/locales/<locale>/<namespace>.json. email: dotted key in
    * private/account/src/i18n/locales/<locale>/emails.json.
    */

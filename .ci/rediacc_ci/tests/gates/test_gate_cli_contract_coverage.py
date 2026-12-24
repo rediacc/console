@@ -1,6 +1,6 @@
 """Gate test for `rediacc_ci.quality.cli_contract_coverage` (`check:ci-cli-contract-coverage`).
 
-The gate reads the committed CLI contract and its 13 locale bundles and refuses a command without a severity, a summaryKey, or a summary of 1 to 100 characters present in every bundle, a preview flag naming no option, and an error code without an origin (PLAN-console-contract-semantics.md D8).
+The gate reads the committed CLI contract and its English texts and refuses a second language, a command without a severity, a summaryKey, or a summary of 1 to 100 characters present in the English texts, a preview flag naming no option, and an error code without an origin (PLAN-console-contract-semantics.md D8).
 
 BOTH DIRECTIONS, ON THE REAL SHAPE. The selftest proves the rules against a two-command fixture. That proves the helpers, not that the gate reads the contract the generator actually writes, so the plants here start from a COPY OF THE REAL `packages/shared/src/cli-contract/data` under a root override and change exactly one thing each. The unplanted copy is the control: it must be green, or every red below could be red for a reason unrelated to its plant.
 
@@ -9,22 +9,18 @@ ZERO INPUTS IS 77. An empty root has no contract; the gate must say it cannot ru
 NO `xdist_group`. Every case is a short-lived subprocess over the real tree (read only) or over its own tmp_path copy.
 """
 
-import inspect
 import json
 import pathlib
 import shutil
 import sys
 
 from rediacc_ci import paths
-from rediacc_ci.quality import cli_contract_coverage as ccc
 from rediacc_ci.tests.gates import harness
 
 MODULE = "rediacc_ci.quality.cli_contract_coverage"
 SUT = paths.from_root(".ci", "rediacc_ci", "quality", "cli_contract_coverage.py")
 DATA_SUBDIR = "packages/shared/src/cli-contract/data"
 REAL_DATA = paths.from_root(*DATA_SUBDIR.split("/"))
-LANGUAGES_REL = "packages/shared/src/i18n/types.ts"
-REAL_TYPES = paths.from_root(*LANGUAGES_REL.split("/"))
 
 
 def _run(*args: str, root: pathlib.Path | None = None) -> harness.RunResult:
@@ -38,9 +34,6 @@ def _copy_root(tmp_path: pathlib.Path) -> pathlib.Path:
     """A root holding a byte-for-byte copy of the real contract data and nothing else."""
     root = tmp_path / "root"
     shutil.copytree(REAL_DATA, root / DATA_SUBDIR)
-    types = root / LANGUAGES_REL
-    types.parent.mkdir(parents=True)
-    shutil.copy(REAL_TYPES, types)
     return root
 
 
@@ -76,8 +69,8 @@ def test_gate_green_on_real_tree_with_a_non_trivial_shape(gate):
     )
     gate.assert_contains(
         result.combined,
-        "%d of %d bundles" % (len(contract["languages"]), len(contract["languages"])),
-        "every declared bundle was read",
+        "%d English texts" % len(json.loads((REAL_DATA / "i18n" / "en.json").read_text())),
+        "the English texts were read whole",
     )
     if commands < 100:
         gate.log_fail(
@@ -152,11 +145,11 @@ def test_101_character_summary_is_caught(gate, tmp_path):
     )
 
 
-def test_summary_key_absent_from_one_bundle_is_caught(gate, tmp_path):
+def test_summary_key_absent_from_the_english_texts_is_caught(gate, tmp_path):
     def mutate(root: pathlib.Path) -> None:
         _, contract = _contract(root)
         key = next(c for c in contract["commands"] if c["pathKey"] == "repo prune")["summaryKey"]
-        bundle_path = root / DATA_SUBDIR / "i18n" / "tr.json"
+        bundle_path = root / DATA_SUBDIR / "i18n" / "en.json"
         bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
         del bundle[key]
         bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
@@ -164,9 +157,9 @@ def test_summary_key_absent_from_one_bundle_is_caught(gate, tmp_path):
     _plant_case(
         gate,
         tmp_path,
-        "a summary key absent from one bundle",
+        "a summary key absent from the English texts",
         mutate,
-        "is absent or empty in i18n/tr.json",
+        "is absent or empty in i18n/en.json",
     )
 
 
@@ -228,19 +221,15 @@ def test_unknown_argument_is_refused(gate):
     gate.log_pass("unknown argument refused")
 
 
-def test_contract_dropping_a_shipped_language_is_caught(gate, tmp_path):
-    """b2ffbf55.1: a contract that drops a language and its bundle still has to name every shipped locale."""
-    gate.log_test("a shortened languages list reds against SUPPORTED_LANGUAGES")
-    _require_subject(gate)
-    root = _copy_root(tmp_path)
-    path, contract = _contract(root)
-    contract["languages"] = [lang for lang in contract["languages"] if lang != "ko"]
-    path.write_text(json.dumps(contract), encoding="utf-8")
-    (root / DATA_SUBDIR / "i18n" / "ko.json").unlink()
-    result = _run(root=root)
-    gate.assert_exit(1, result, "a dropped language must exit 1")
-    gate.assert_contains(result.combined, "missing ['ko']", "names the dropped language")
-    gate.log_pass("the dropped language is a finding")
+def test_contract_declaring_a_second_language_is_caught(gate, tmp_path):
+    """rdc is written in English only, so a second language in the contract names texts nobody writes."""
+    _plant_case(
+        gate,
+        tmp_path,
+        "a second language",
+        _mutate_command(lambda _, contract: contract["languages"].append("ko")),
+        "declares ['en', 'ko']",
+    )
 
 
 def test_unhashable_severity_is_a_finding_not_a_traceback(gate, tmp_path):
@@ -265,30 +254,10 @@ def test_unhashable_preview_flag_is_a_finding_not_a_traceback(gate, tmp_path):
     )
 
 
-def test_non_utf8_types_file_cannot_run(gate, tmp_path):
-    """db0d7c52.2: undecodable bytes in the locale source are CANNOT RUN (77), never an uncaught UnicodeDecodeError."""
-    gate.log_test("a non-UTF-8 types.ts exits 77")
-    _require_subject(gate)
-    root = _copy_root(tmp_path)
-    (root / LANGUAGES_REL).write_bytes(b"export const SUPPORTED_LANGUAGES = ['en', '\xff\xfe'];\n")
-    result = _run(root=root)
-    gate.assert_exit(77, result, "an unreadable locale source must exit 77")
-    gate.assert_contains(result.combined, "CANNOT RUN", "says it could not run")
-    gate.log_pass("non-UTF-8 types.ts exits 77")
+def test_non_utf8_texts_are_a_finding_not_a_traceback(gate, tmp_path):
+    """db0d7c52.2: undecodable bytes in the texts are a finding, never an uncaught UnicodeDecodeError."""
 
+    def mutate(root: pathlib.Path) -> None:
+        (root / DATA_SUBDIR / "i18n" / "en.json").write_bytes(b'{"a": "\xff\xfe"}')
 
-def test_tagged_locale_is_one_supported_language(tmp_path):
-    """db0d7c52.1: 'zh-CN' and 'pt-BR' stay in the shipped set instead of being dropped by the regex."""
-    types = tmp_path / ccc.LANGUAGES_REL
-    types.parent.mkdir(parents=True)
-    types.write_text(
-        "export const SUPPORTED_LANGUAGES = ['en', 'zh-CN', 'pt-BR', 'fil'] as const;\n",
-        encoding="utf-8",
-    )
-    assert ccc.supported_languages(tmp_path) == ["en", "zh-CN", "pt-BR", "fil"]
-
-
-def test_evaluate_has_no_skip_default_for_the_shipped_locale_set():
-    """db0d7c52.3: `supported` is required, so no caller can silently skip the languages check."""
-    param = inspect.signature(ccc.evaluate).parameters["supported"]
-    assert param.default is inspect.Parameter.empty
+    _plant_case(gate, tmp_path, "undecodable English texts", mutate, "cannot be read as JSON")

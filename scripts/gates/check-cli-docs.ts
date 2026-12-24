@@ -21,10 +21,7 @@
  *   npx tsx scripts/gates/check-cli-docs.ts            # report violations, exit 1 if any
  *   npx tsx scripts/gates/check-cli-docs.ts --fix      # apply curated renames, then report
  *
- * `--locales-only` runs only the two i18n checks (English absolute and per-locale command
- * parity) for a readable answer by hand. CI runs the full gate, which includes both, inside the
- * shared `i18n` step; the `--locales-only` registration was retired as a subset alias
- * (agent/plans/PLAN-tooling-code-reduction.md D4).
+ * `--catalog-only` runs only the two checks of the texts of rdc, for a readable answer by hand. CI runs the full gate, which includes both.
  *
  * ---- gate ----
  * step: CLI docs
@@ -58,11 +55,9 @@ const DOC_GLOBS = [
   'packages/www/src/content/docs/en',
   // Executable CI tutorial scripts. They were never covered, which is why the reshape broke them silently — see listCheckableFiles().
   '.ci/tutorials',
-  // ★ The executable CI TEST DRIVERS, one directory over. Adding `.ci/tutorials` fixed the instance and left the class: these scripts drive the `Tests + Infra` jobs against a live machine, and they still spoke the pre-P4 CLI (`rdc config machine setup`, `repo template apply`, `repo up --name`). Nothing caught it, because that tier is gated behind the upstream gates and had never
-  // once run in this campaign — so they failed at RUNTIME, in the one place where a stale command is not a typo but a broken build.
+  // ★ The executable CI TEST DRIVERS, one directory over. Adding `.ci/tutorials` fixed the instance and left the class: these scripts drive the `Tests + Infra` jobs against a live machine, and they still spoke the pre-P4 CLI (`rdc config machine setup`, `repo template apply`, `repo up --name`). Nothing caught it, because that tier is gated behind the upstream gates and had never once run in this campaign — so they failed at RUNTIME, in the one place where a stale command is not a typo but a broken build.
   //
-  // Scoped to `private/` (the drivers), NOT all of `.ci/scripts`: the sibling setup/test/gates scripts MENTION rdc without invoking it (`command -v rdc`, an error string naming "an rdc executable", a heredoc echoing fake `rdc version` output) and the positional-detector gate carries deliberately dead specimens as FIXTURES — one is literally labeled "MUST NOT FLAG". This extractor
-  // cannot tell an invocation from a mention in that code, and a gate that cries wolf gets an allowlist, which is how a gate dies. Widening this needs a smarter extractor, not a bigger glob.
+  // Scoped to `private/` (the drivers), NOT all of `.ci/scripts`: the sibling setup/test/gates scripts MENTION rdc without invoking it (`command -v rdc`, an error string naming "an rdc executable", a heredoc echoing fake `rdc version` output) and the positional-detector gate carries deliberately dead specimens as FIXTURES — one is literally labeled "MUST NOT FLAG". This extractor cannot tell an invocation from a mention in that code, and a gate that cries wolf gets an allowlist, which is how a gate dies. Widening this needs a smarter extractor, not a bigger glob.
   '.ci/scripts/private',
   // Repo docs. See EXCLUDED_DIRS: docs/design/** is held out.
   'docs',
@@ -93,10 +88,8 @@ const GLOBAL_SHORT_FLAGS = new Set(['-h']);
 // Global options that consume the following token as their value (so we skip it when locating the first real subcommand, e.g. `rdc --config prod machine …`).
 const GLOBAL_VALUE_FLAGS = new Set<string>();
 
-// Curated renames applied by --fix: stale command prefixes whose current form is unambiguous (verified against `rdc <cmd> --help`). Keys/values are the tokens after `rdc`. Applied longest-key-first as a prefix replace. ★ P4 REVERSED SEVERAL OF THESE. The map used to carry `'machine status': 'machine query'` and `'subscription refresh': 'subscription refresh activation'` — both of
-// which now point at commands that NO LONGER EXIST, because P4 renamed them in the OPPOSITE direction (`machine query` became
-// `machine status`; the three `subscription refresh *` leaves collapsed into
-// `subscription refresh`). Running `--fix` would have rewritten CORRECT docs into broken ones, which is worse than not having a fixer at all: the tool that repairs staleness would have been the thing introducing it.
+// Curated renames applied by --fix: stale command prefixes whose current form is unambiguous (verified against `rdc <cmd> --help`). Keys/values are the tokens after `rdc`. Applied longest-key-first as a prefix replace. ★ P4 REVERSED SEVERAL OF THESE. The map used to carry `'machine status': 'machine query'` and `'subscription refresh': 'subscription refresh activation'` — both of which now point at commands that NO LONGER EXIST, because P4 renamed them in the OPPOSITE direction (`machine query` became `machine status`; the three `subscription refresh *` leaves collapsed into `subscription refresh`).
+// Running `--fix` would have rewritten CORRECT docs into broken ones, which is worse than not having a fixer at all: the tool that repairs staleness would have been the thing introducing it.
 //
 // Only unambiguous CURRENT targets belong here, and every value is checked below against the live tree so this map can never again name a command that is gone.
 const RENAMES: Record<string, string> = {
@@ -180,10 +173,8 @@ for (const option of [...(tree.options ?? []), ...(tree.globalOptions ?? [])]) {
 
 // Top-level commands that export-command-tree.ts drops via EXCLUDED_TOP_LEVEL. They are real and take positional args, so register them as arg-accepting leaves to avoid false "unknown subcommand" reports.
 //
-// IMPORTED, not re-listed. This used to be a hand-copy that had drifted to ['run', 'login', 'logout', 'trace', 'cancel', 'retry'] — five names that are not commands. Every one of them was therefore registered here as a VALID arg-accepting command, so this validator would have blessed a doc snippet like `rdc login --whatever` instead of reporting it. A stale allowlist in the gate
-// that exists to catch stale docs is the worst place for one, and the only fix that holds is to make divergence impossible rather than to correct the copy. ★ THEIR REAL FLAGS, READ FROM THE LIVE COMMANDER TREE — NOT AN EMPTY SET, AND NOT A PERMISSIVE ONE. `run` is held out of the generated CONTRACT, not out of the CLI: it exists, and it has `-f/--function`, `-m/--machine`,
-// `--param` and the rest. An EMPTY flag set made every flag on it read as unknown (it reported the CORRECT `rdc run -f <fn>` as an error). The tempting fix — let any flag through — would be a FAIL-OPEN: tomorrow a doc could teach `rdc run --parent` and this gate would bless it. ★★ CLOSING A FALSE POSITIVE BY OPENING A BLIND SPOT IS THE TRADE THIS PHASE REFUSED SIX TIMES. So ask
-// the thing that decides: the live Commander tree.
+// IMPORTED, not re-listed. This used to be a hand-copy that had drifted to ['run', 'login', 'logout', 'trace', 'cancel', 'retry'] — five names that are not commands. Every one of them was therefore registered here as a VALID arg-accepting command, so this validator would have blessed a doc snippet like `rdc login --whatever` instead of reporting it. A stale allowlist in the gate that exists to catch stale docs is the worst place for one, and the only fix that holds is to make divergence impossible rather than to correct the copy. ★ THEIR REAL FLAGS, READ FROM THE LIVE COMMANDER TREE — NOT AN EMPTY SET, AND NOT A PERMISSIVE ONE.
+// `run` is held out of the generated CONTRACT, not out of the CLI: it exists, and it has `-f/--function`, `-m/--machine`, `--param` and the rest. An EMPTY flag set made every flag on it read as unknown (it reported the CORRECT `rdc run -f <fn>` as an error). The tempting fix — let any flag through — would be a FAIL-OPEN: tomorrow a doc could teach `rdc run --parent` and this gate would bless it. ★★ CLOSING A FALSE POSITIVE BY OPENING A BLIND SPOT IS THE TRADE THIS PHASE REFUSED SIX TIMES. So ask the thing that decides: the live Commander tree.
 for (const name of EXCLUDED_TOP_LEVEL) {
   if (ROOT_CMD.subcommands.has(name)) continue;
   const live = cli.commands.find((c) => c.name() === name);
@@ -196,9 +187,9 @@ for (const name of EXCLUDED_TOP_LEVEL) {
   });
 }
 
-// ─── cli.json command-key validation ─────────────────────────────────────── The CLI docs (cli-application*.md) are generated from cli.json: a node with a `description` becomes a documented command. A stale command key (left after a command is renamed/removed) silently produces a doc section for a command that no longer exists. Catch those by checking every cli.json command-key
-// path against the live command tree.
-const CLI_JSON_PATH = path.join(ROOT, 'packages/cli/src/i18n/locales/en/cli.json');
+// ─── cli.json command-key validation ─────────────────────────────────────── The CLI docs (cli-application*.md) are generated from cli.json: a node with a `description` becomes a documented command. A stale command key (left after a command is renamed/removed) silently produces a doc section for a command that no longer exists. Catch those by checking every cli.json command-key path against the live command tree.
+const CLI_JSON = 'packages/cli/src/i18n/locales/en/cli.json';
+const CLI_JSON_PATH = path.join(ROOT, CLI_JSON);
 // Real top-level command groups (camelCase keys map to kebab tree names).
 const COMMAND_GROUPS = new Set([
   'agent',
@@ -255,12 +246,12 @@ function validCommandPaths(): Set<string> {
  *     "rdc repo secret get --name {{repository}} --key {{key}}"
  * when `repo secret get` takes a positional `<ref>` and only `--key`. It is the NEXT-STEP HINT
  * printed after a precondition failure: when something has already gone wrong, the CLI handed
- * the user a command that fails too. Byte-identical in all twelve locales.
+ * the user a command that fails too.
  *
  * This reuses `validateInvocation` — the same per-command resolver the docs use — so a flag is
  * checked against the command it is written on, which is the only question worth asking.
  */
-// English function words that can never name a command. A locale value is PROSE with commands embedded in it, so `rdc --help for architecture ...` puts "for" in command position. Without this the gate cries wolf, and a gate nobody trusts is a gate nobody runs.
+// English function words that can never name a command. A text is PROSE with commands embedded in it, so `rdc --help for architecture ...` puts "for" in command position. Without this the gate cries wolf, and a gate nobody trusts is a gate nobody runs.
 const PROSE_WORDS = new Set([
   'for',
   'to',
@@ -293,173 +284,33 @@ const PROSE_WORDS = new Set([
 const isProseToken = (token: string): boolean =>
   PROSE_WORDS.has(token.toLowerCase()) || /[.,;:)\]]$/.test(token);
 
-/**
- * English locale values: validate every `rdc ...` example PER COMMAND (absolute check).
- * Non-English locales: validate COMMAND PARITY against English (relative check).
- *
- * ★ WHY THE TWO ARE DIFFERENT, AND WHY AN ABSOLUTE CHECK CANNOT WORK ON A LOCALE.
- * A locale value is PROSE with commands embedded, and the prose is translated. So
- * `rdc repo sync en su lugar:` (Spanish) puts "en" in command position, and
- * `rdc para usar la versión anterior` puts "para" there. An absolute checker reports both as
- * unknown subcommands. No list of English function words can fix that, and no list of TWELVE
- * languages' function words is a thing anyone should maintain.
- *
- * ★★ THE INVARIANT THAT DOES HOLD: A COMMAND NAME IS NEVER TRANSLATED. `repo up` is `repo up`
- * in every language, and so is `--name`. So for a given key, the command PATHS and FLAGS in the
- * locale must be exactly the ones in English. That is the same shape as placeholder parity, and
- * it is language-invariant: translated prose after a valid path simply ends the path, and is
- * ignored in both sides equally.
- *
- * This catches the real defect (a locale still saying `rdc repo up --name X -m Y` while English
- * says `rdc repo up {{repository}}`, or a locale still saying `repo takeover`) without ever
- * needing to know what a Spanish preposition looks like.
- */
-const TOP_LEVEL = new Set(ROOT_CMD.subcommands.keys());
-
-/** The (command path, flags) pairs of every real invocation in a string. */
-function invocationShapes(value: string): string[] {
-  const shapes: string[] = [];
-
-  for (const { raw } of extractInvocations(value, true)) {
-    const tokens = raw.split(/\s+/).slice(1); // drop "rdc"
-    const flags: string[] = [];
-    const parts: string[] = [];
-    let node = ROOT_CMD;
-    let started = false;
-
-    for (const token of tokens) {
-      if (token.startsWith('-')) {
-        flags.push(token.split('=')[0].replace(/[.,;:)\]]+$/, ''));
-        continue;
-      }
-      // ★ A COMMAND NAME IS ASCII. Japanese, Korean and Arabic attach punctuation and grammatical particles DIRECTLY to it with no space — `rdc subscription login。`, `rdc repo sync를`, `rdc subscription login،`. Splitting on whitespace yields `login。` / `sync를`, which resolve to nothing, so the gate reported CORRECT Japanese and Korean as stale commands. Take the leading ASCII run:
-      // anything non-ASCII glued to a command name is foreign punctuation, never part of the name.
-      const clean = (token.match(/^[A-Za-z0-9-]+/) ?? [''])[0];
-      // The path ends at the first token that is not a subcommand of where we are. In a locale that is usually where the translated prose begins, and that is exactly right.
-      const next = clean ? node.subcommands.get(clean) : undefined;
-      if (!next) break;
-      if (!started && !TOP_LEVEL.has(clean)) break;
-      started = true;
-      parts.push(clean);
-      node = next;
-    }
-
-    // Only invocations that actually name a command are compared. `rdc para usar ...` names nothing, so it is prose in every language, including English.
-    if (parts.length > 0) {
-      shapes.push(
-        `${parts.join(' ')} [${flags.sort((a, b) => Number(a > b) - Number(a < b)).join(' ')}]`
-      );
-      continue;
-    }
-
-    // ★ THE HEAD RESOLVED TO NOTHING. Two very different things look like this: (a) PROSE — `rdc para usar la versión anterior` (a Spanish preposition), or English's own `rdc --help for architecture`. Not a command, never was. (b) A DEAD NOUN — `rdc auth login`. `auth` was a real top-level command until the cloud adapter was deleted. It is the single worst string in the catalogue:
-    // the CLI telling a user to run a noun that no longer exists. Skipping both (the first attempt) means the FALSE-POSITIVE FILTER BLINDS THE GATE TO ITS MOST
-    // SEVERE CASE. So record the unresolved head; the caller decides, using English as the
-    // discriminator: if ENGLISH names a real command for this key and the LOCALE's head names nothing, the locale is stale — prose does not replace a command, a dead noun does.
-    const head = tokens.find((t) => !t.startsWith('-'))?.replace(/[.,;:)\]'"]+$/, '');
-    if (head && /^[a-z][a-z0-9-]*$/.test(head)) shapes.push(`?${head}`);
-  }
-
-  return shapes.sort((a, b) => Number(a > b) - Number(a < b));
-}
-
-/** The refusal of a locale directory with no English or no other locale: parity with English would compare nothing. Throws the message. */
-function assertParityCorpus(locales: readonly string[], localesDir: string): void {
-  if (!locales.includes('en') || locales.length < 2) {
-    throw new Error(
-      `VACUOUS: ${localesDir} lists ${locales.length} locale(s); parity with English has nothing to compare`
-    );
+/** The refusal of a catalog that names no `rdc` command: a check over nothing would report a clean one. Throws the message. */
+function assertCommandCorpus(invocations: number): void {
+  if (invocations === 0) {
+    throw new Error(`VACUOUS: ${CLI_JSON} names no rdc command; there is nothing to check`);
   }
 }
 
+/** Every `rdc ...` a text of rdc names must exist, with valid flags, checked per command. */
 function checkI18nCommandExamples(out: Violation[]): void {
-  const localesDir = path.join(ROOT, 'packages/cli/src/i18n/locales');
-  const englishFile = path.join(localesDir, 'en', 'cli.json');
-  const english = flattenStrings(JSON.parse(fs.readFileSync(englishFile, 'utf-8')));
+  const english = flattenStrings(JSON.parse(fs.readFileSync(CLI_JSON_PATH, 'utf-8')));
 
-  // English: the absolute check. Every command it names must exist, with valid flags.
+  let invocations = 0;
   for (const [key, value] of Object.entries(english)) {
     for (const { raw: invocation } of extractInvocations(value, true)) {
+      invocations += 1;
       const before = out.length;
-      validateInvocation(`packages/cli/src/i18n/locales/en/cli.json (${key})`, 0, invocation, out);
+      validateInvocation(`${CLI_JSON} (${key})`, 0, invocation, out);
       for (let i = out.length - 1; i >= before; i--) {
         const match = /unknown subcommand `([^`]+)`/.exec(out[i].message);
         if (match && isProseToken(match[1])) out.splice(i, 1);
       }
     }
   }
-
-  // Every other locale: parity with English.
-  const locales = fs.readdirSync(localesDir).sort();
-  assertParityCorpus(locales, localesDir);
-  for (const locale of locales) {
-    if (locale === 'en') continue;
-    const file = path.join(localesDir, locale, 'cli.json');
-    if (!fs.existsSync(file)) continue;
-
-    for (const [key, value] of Object.entries(
-      flattenStrings(JSON.parse(fs.readFileSync(file, 'utf-8')))
-    )) {
-      const source = english[key];
-      if (source === undefined) continue;
-
-      // ★ THE RULE IS SUBSET, NOT EQUALITY: a locale must not name a command that English does
-      // NOT name. Naming FEWER is a legitimate stylistic choice (a translator may mention a
-      // command once where English mentions it twice). Naming something ELSE is staleness or
-      // invention, and it is always a bug — the locale is teaching a command the product does
-      // not document, or no longer has.
-      // ★★ ONLY RESOLVED COMMANDS ARE COMPARABLE ACROSS LANGUAGES. An unresolved head (`?word`)
-      // is PROSE, and prose differs by language BY CONSTRUCTION: German's "Installieren Sie rdc
-      // neu" yields `?neu`, English's "with an intact rdc installation" yields `?installation`.
-      // Comparing those to each other manufactures a violation on every such key, in every
-      // language, forever — no matter how perfect the translation. An earlier version did exactly
-      // that: 72% of its output was noise, and it would have sent translators to "fix" strings
-      // that were already correct.
-      const wantResolved = new Set(invocationShapes(source).filter((sh) => !sh.startsWith('?')));
-      const gotResolved = invocationShapes(value).filter((sh) => !sh.startsWith('?'));
-
-      // RULE 1 — the locale must not name a RESOLVED command English does not name.
-      const extra = gotResolved.filter((shape) => !wantResolved.has(shape));
-
-      // RULE 2 — the dead-noun test (#76), kept as its OWN check rather than folded into rule 1.
-      //
-      // ★ IT REQUIRES AN UNRESOLVED INVOCATION, not merely the ABSENCE of a resolved one. "The
-      // locale resolves nothing" is true both when it names a DEAD NOUN (`rdc auth login`) and when
-      // THE EXTRACTOR SIMPLY FAILED TO SEE THE INVOCATION. Conflating those makes every extractor
-      // blind spot come out as a confident accusation against a correct translation — which is
-      // exactly what happened to Chinese. So the rule fires only on POSITIVE evidence: the locale
-      // HAS an `rdc …` whose head resolves to nothing, while English names a real command.
-      const localeHasUnresolvedInvocation = invocationShapes(value).some((sh) =>
-        sh.startsWith('?')
-      );
-      const lostTheCommand =
-        wantResolved.size > 0 && gotResolved.length === 0 && localeHasUnresolvedInvocation;
-
-      if (extra.length === 0 && !lostTheCommand) continue;
-
-      const detail = lostTheCommand
-        ? `      ${locale} names NO live command, but en names: ${[...wantResolved].join('  ')}\n` +
-          '      (a dead noun resolves to nothing — e.g. `rdc auth login` after `auth` was deleted)'
-        : `      ${locale} names: ${extra.join('  ')}\n` +
-          `      en names:  ${[...wantResolved].join('  ') || '(none)'}`;
-
-      out.push({
-        file: `packages/cli/src/i18n/locales/${locale}/cli.json`,
-        line: 0,
-        message:
-          `"${key}" names a command English does not. A command name is never translated, so a ` +
-          `locale can only be stale or inventing here.\n${detail}`,
-        // `command`, not `snippet`: Violation has no `snippet` field, and the
-        // reporter at the bottom of this file prints `in: ${v.command}`. Written
-        // as `snippet` this violation reached that line with command undefined
-        // and printed "in: undefined".
-        command: key,
-      });
-    }
-  }
+  assertCommandCorpus(invocations);
 }
 
-/** Flatten a locale document to dotted key -> string. */
+/** Flatten a catalog to dotted key -> string. */
 function flattenStrings(
   node: unknown,
   prefix = '',
@@ -496,7 +347,7 @@ function checkI18nCommandKeys(out: Violation[]): void {
         if (!valid.has(cmdPath)) {
           const sugg = nearest(partsNow.at(-1) ?? '', [...ROOT_CMD.subcommands.keys()]);
           out.push({
-            file: 'packages/cli/src/i18n/locales/en/cli.json',
+            file: CLI_JSON,
             line: 0,
             command: `commands.${partsNow.join('.')}`,
             message: `stale command key \`commands.${partsNow.join('.')}\` → documents \`rdc ${cmdPath}\`, which is not a real command${sugg ? ` (did you mean \`${sugg}\`?)` : ''}. Remove the key (and its \`description\`) or correct it.`,
@@ -618,15 +469,12 @@ function validateInvocation(file: string, line: number, raw: string, out: Violat
       continue;
     }
     if (isPlaceholder(tok)) break; // positional placeholder — stop path resolution
-    // `a/b` shorthand (e.g. `repo push/pull`): accept when every part is a valid
-    // subcommand of this node — it means "a or b", not a single command.
+    // `a/b` shorthand (e.g. `repo push/pull`): accept when every part is a valid subcommand of this node — it means "a or b", not a single command.
     if (tok.includes('/')) {
       const parts = tok.split('/');
       if (parts.length > 1 && parts.every((p) => node.subcommands.has(p))) break;
     }
-    // Unknown word in command position. Only high-signal: the node expects a
-    // subcommand (has subs) and takes no positional argument, so this cannot be
-    // a valid argument — it's a stale/typo'd subcommand.
+    // Unknown word in command position. Only high-signal: the node expects a subcommand (has subs) and takes no positional argument, so this cannot be a valid argument — it's a stale/typo'd subcommand.
     if (node.hasSubs && !node.hasArgs) {
       const cmd = `rdc ${pathParts.join(' ')}`.trim();
       const sugg = nearest(tok, node.subcommands.keys());
@@ -670,19 +518,12 @@ function extractInvocations(content: string, shellFile = false): { line: number;
     const re = /(?<![\w-])rdc\s+[^\n`]*/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(norm))) {
-      // ★ The strip class MUST match the match class. It did not: the match class was widened
-      // to accept a QUOTE before `rdc` (for `run_cmd "rdc ..."`), but this strip still only
-      // removed whitespace/backtick/paren — so a quoted invocation was matched, kept its leading
-      // quote, failed `startsWith('rdc')`, and WAS SILENTLY DISCARDED. The scanner reported zero
-      // and had looked at nothing. Half a fix is a fresh blind spot.
+      // ★ The strip class MUST match the match class. It did not: the match class was widened to accept a QUOTE before `rdc` (for `run_cmd "rdc ..."`), but this strip still only removed whitespace/backtick/paren — so a quoted invocation was matched, kept its leading quote, failed `startsWith('rdc')`, and WAS SILENTLY DISCARDED. The scanner reported zero and had looked at nothing. Half a fix is a fresh blind spot.
       const before = m.index > 0 ? norm[m.index - 1] : '';
       const opener = before === '"' || before === "'" ? before : '';
       let raw = m[0].trim();
 
-      // ★ A QUOTED invocation ENDS AT ITS CLOSING QUOTE. Without this, `run_cmd "rdc config show"`
-      // yields the token `show"` and the checker reports an unknown subcommand for a command that
-      // is perfectly correct — the closing delimiter is not part of the command. A gate that
-      // invents defects is as useless as one that misses them.
+      // ★ A QUOTED invocation ENDS AT ITS CLOSING QUOTE. Without this, `run_cmd "rdc config show"` yields the token `show"` and the checker reports an unknown subcommand for a command that is perfectly correct — the closing delimiter is not part of the command. A gate that invents defects is as useless as one that misses them.
       if (opener === '"' || opener === "'") {
         const close = raw.indexOf(opener);
         if (close !== -1) raw = raw.slice(0, close).trim();
@@ -731,11 +572,7 @@ function extractInvocations(content: string, shellFile = false): { line: number;
   return found;
 }
 
-// Generated docs (cli-application*.md) are produced from cli.json by the doc
-// generator and freshness-checked by `validate:cli-docs`; their command refs are
-// the generator's responsibility, not a hand-authored concern. Skip them here so
-// we don't double-cover (and so a stale cli.json key surfaces in that pipeline,
-// not this one).
+// Generated docs (cli-application*.md) are produced from cli.json by the doc generator and freshness-checked by `validate:cli-docs`; their command refs are the generator's responsibility, not a hand-authored concern. Skip them here so we don't double-cover (and so a stale cli.json key surfaces in that pipeline, not this one).
 function isGenerated(absFile: string): boolean {
   const head = fs.readFileSync(absFile, 'utf-8').slice(0, 600);
   return head.includes('AUTO-GENERATED') || /^generated:\s*true/m.test(head);
@@ -831,18 +668,18 @@ function selftest(): boolean {
 
   for (const c of sharedSelftestCases()) check(c.name, c.ok, c.detail ?? '');
 
-  // Review a33009c0.3: the empty-corpus refusal fires on no English and on a lone locale, and admits en plus another.
-  const refuses = (locales: string[]): boolean => {
+  // The empty-corpus refusal fires on a catalog that names no command and admits one that does.
+  const refuses = (invocations: number): boolean => {
     try {
-      assertParityCorpus(locales, '<control>');
+      assertCommandCorpus(invocations);
       return false;
     } catch (err) {
       return String(err).includes('VACUOUS');
     }
   };
   check(
-    'CONTROL: the parity corpus is refused with no English or no second locale, and admitted with both',
-    refuses([]) && refuses(['en']) && refuses(['de', 'fr']) && !refuses(['en', 'de'])
+    'CONTROL: a catalog that names no rdc command is refused, and one that names a command is admitted',
+    refuses(0) && !refuses(1)
   );
 
   const p7 = path.resolve(__dirname, '../../packages/www/scripts/lib/p7-backlog.js');
@@ -885,31 +722,23 @@ function main(): void {
 
   assertRenameTargetsExist();
 
-  // ★ `--locales-only` runs ONLY the i18n checks (English absolute + per-locale command parity)
-  // and skips the doc globs. It exists because the doc scan carries 309 SANCTIONED-RED www
-  // violations (deferred to P7), and burying the i18n answer inside them makes the instrument
-  // unreadable exactly when someone needs to read it. Same code, same source of truth — no second
-  // copy of the logic, because a fourth hand-copy is the bug this repo has now found six times.
-  if (process.argv.includes('--locales-only')) {
+  // `--catalog-only` judges the texts of rdc alone and skips the doc globs, for a readable answer by hand.
+  if (process.argv.includes('--catalog-only')) {
     const violations: Violation[] = [];
     checkI18nCommandKeys(violations);
     checkI18nCommandExamples(violations);
 
     if (violations.length === 0) {
-      console.log('\x1b[32m✓\x1b[0m CLI i18n command parity holds (English absolute + 12 locales)');
+      console.log('\x1b[32m✓\x1b[0m every rdc command the texts of rdc name exists');
       return;
     }
 
     console.error(
-      `\x1b[31m✗\x1b[0m ${violations.length} CLI-command violation(s) in the i18n catalogue:\n`
+      `\x1b[31m✗\x1b[0m ${violations.length} CLI-command violation(s) in the texts of rdc:\n`
     );
     for (const v of violations) {
       console.error(`  ${v.file}: ${v.message}`);
     }
-    console.error(
-      '\n  A command name is never translated. A locale naming a command English does not is ' +
-        'stale or inventing.\n'
-    );
     process.exit(1);
   }
   const fix = process.argv.includes('--fix');
@@ -934,18 +763,12 @@ function main(): void {
     console.log(`Applied curated renames in ${fixedCount} file(s).`);
   }
 
-  // The frozen P7 backlog: see packages/www/scripts/lib/p7-backlog.js for the BLOCKER and
-  // the self-destruct condition. The backlog is a RATCHET: a NEW doc or a GROWING count fails,
-  // and so does a count that FELL or an entry with no violations left. There is deliberately no
+  // The frozen P7 backlog: see packages/www/scripts/lib/p7-backlog.js for the BLOCKER and the self-destruct condition. The backlog is a RATCHET: a NEW doc or a GROWING count fails, and so does a count that FELL or an entry with no violations left. There is deliberately no
   // `violations.length === 0` short-circuit before it — zero violations against a non-empty
   // baseline is exactly the stale-entry case.
   const baselinePath = path.resolve(__dirname, '../cli-docs-baseline.json');
   if (process.argv.includes('--write-baseline')) {
-    // The composition guard lives in writeBacklog itself (packages/www/scripts/lib/
-    // p7-backlog.js), which is the choke point all four consumers of this backlog share.
-    // It refuses and exits non-zero rather than returning, so there is nothing to handle
-    // here; duplicating the check at this call site would be a second copy of the rule to
-    // drift, which is exactly what the shared module exists to prevent.
+    // The composition guard lives in writeBacklog itself (packages/www/scripts/lib/ p7-backlog.js), which is the choke point all four consumers of this backlog share. It refuses and exits non-zero rather than returning, so there is nothing to handle here; duplicating the check at this call site would be a second copy of the rule to drift, which is exactly what the shared module exists to prevent.
     const { files: n, violations: v } = writeBacklog(baselinePath, violations);
     console.log(`Wrote P7 backlog: ${n} files, ${v} violations.`);
     return;

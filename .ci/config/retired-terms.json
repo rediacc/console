@@ -304,12 +304,6 @@
       "blocker": "BLOCKER: rclone code and tests in private/renet/pkg/functions/commands/backup.go are removed by agent/plans/PLAN-backup-program.md H7 with the rclone pull and push paths"
     },
     {
-      "path": "private/renet/pkg/i18n/rules.go",
-      "term": "rclone",
-      "count": 1,
-      "blocker": "BLOCKER: rclone strings in private/renet/pkg/i18n/rules.go are locale catalog entries that agent/plans/PLAN-backup-program.md H11 rewrites with the catalog sweep"
-    },
-    {
       "path": "private/renet/pkg/infra/ceph/provisioner.go",
       "term": "rclone",
       "count": 1,

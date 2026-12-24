@@ -33,7 +33,7 @@
  *      legitimately share whole strings.
  *
  * Measured on the tree at authoring time: 379 findings, all four contaminated
- * account-web locales, zero findings in packages/www and packages/cli. Every filter
+ * account-web locales, zero findings in packages/www. Every filter
  * above was added because dropping it produced false positives that are listed by
  * name in this comment, not because it seemed prudent.
  *
@@ -75,7 +75,6 @@ const DEFAULT_BASELINE = 'scripts/data/locale-de-contamination-baseline.json';
 /** Locale trees in this repo. `dir` = one directory per locale; `flat` = one file per locale. */
 const LOCALE_ROOTS: { root: string; layout: 'dir' | 'flat' }[] = [
   { root: 'packages/www/src/i18n/translations', layout: 'flat' },
-  { root: 'packages/cli/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/web/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/src/i18n/locales', layout: 'dir' },
 ];

@@ -27,7 +27,7 @@ Design: agent/plans/PLAN-lint-rule-matrix-probe.md
 
 ---- gate ----
 step: Enabled lint rules can actually fire
-needs: none
+needs: submodules
 selftest: true
 lane: quality-content
 slow: true

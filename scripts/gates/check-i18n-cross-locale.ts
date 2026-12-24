@@ -78,11 +78,11 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 /**
  * Locale roots to scan, each with the shape its tree actually has.
  *
- * `dir`  -- one DIRECTORY per locale, holding several .json files. Three of the four.
+ * `dir`  -- one DIRECTORY per locale, holding several .json files. The two account trees.
  * `flat` -- one FILE per locale (`en.json`, `de.json`, ...). This is packages/www.
  *
  * WHY packages/www WAS MISSING, AND WHY THAT WAS INVISIBLE. This table used to name the
- * cli and account trees only, so the single largest locale tree in the repo -- 13 catalogs
+ * other trees only, so the single largest locale tree in the repo -- 13 catalogs
  * of roughly 6,600 leaves each -- was never cross-checked at all. Nothing reported that:
  * the gate walked the roots it was given, found them clean, and printed a checkmark. A
  * root that is not in the table is indistinguishable in the output from a root that is
@@ -91,7 +91,6 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
  * modelled rather than worked around.
  */
 const LOCALE_ROOTS: readonly { root: string; layout: 'dir' | 'flat' }[] = [
-  { root: 'packages/cli/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/web/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/src/i18n/locales', layout: 'dir' },
   { root: 'packages/www/src/i18n/translations', layout: 'flat' },

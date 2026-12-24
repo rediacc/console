@@ -146,7 +146,6 @@
     "go-skip|private/renet/pkg/hostmetrics/host_metrics_reach_test.go|t.Skip(\"needs root (CAP_BPF, CAP_SYS_ADMIN, CAP_NET_ADMIN)\")|#1",
     "go-skip|private/renet/pkg/hostmetrics/host_metrics_reach_test.go|t.Skipf(\"kernel prerequisites not met: %v\", err)|#1",
     "go-skip|private/renet/pkg/hub/wait_test.go|t.Skipf(\"late-binder port reuse lost the race (acceptable, see comment): %v\", err)|#1",
-    "go-skip|private/renet/pkg/i18n/locales/registry_test.go|t.Skip(\"hi registrar present from another test; skipping no-op check\")|#1",
     "go-skip|private/renet/pkg/infra/aptretry/aptretry_behavior_test.go|t.Skipf(\"%s not available: %v\", name, err)|#1",
     "go-skip|private/renet/pkg/infra/aptretry/require_apt_test.go|t.Skip(\"bash not found\")|#1",
     "go-skip|private/renet/pkg/infra/aptsources/aptsources_test.go|t.Skip(\"sh not available\")|#1",

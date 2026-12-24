@@ -11,7 +11,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { isPlanRecordFile, maskPlanBoxes } from '../lib/corrected-box';
-import { onlyTracked, trackedFiles } from '../lib/tracked-files';
 import { resetTrackedCache, staticPrefix, trackedGlob } from '../lib/tracked-glob';
 
 let failed = 0;
@@ -30,9 +29,7 @@ try {
   fs.writeFileSync(path.join(dir, 'docs', 'tracked.md'), `\`${BAD}\`\n`);
   fs.writeFileSync(path.join(dir, 'docs', 'scratch.md'), `\`${BAD}\`\n`);
   git('add', 'docs/tracked.md');
-  const tracked = trackedFiles(dir);
-  const onDisk = ['docs/tracked.md', 'docs/scratch.md'];
-  const kept = onlyTracked(onDisk, tracked);
+  const kept = trackedGlob('docs/*.md', { root: dir, cwd: dir });
   check(
     'CONTROL: a tracked doc with a bad example is still in the scan',
     kept.includes('docs/tracked.md')
@@ -46,7 +43,7 @@ try {
     execFileSync('git', ['init', '-q'], { cwd: empty });
     let threw = false;
     try {
-      trackedFiles(empty);
+      trackedGlob('docs/*.md', { root: empty, cwd: empty });
     } catch {
       threw = true;
     }

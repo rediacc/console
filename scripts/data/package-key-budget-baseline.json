@@ -30,7 +30,6 @@
   "gate:bind",
   "i18n:backfill-commits",
   "i18n:check-hashes",
-  "i18n:coverage",
   "i18n:generate-hashes",
   "i18n:naturalize-status",
   "i18n:sync",

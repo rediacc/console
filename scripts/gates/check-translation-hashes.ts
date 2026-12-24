@@ -56,12 +56,6 @@ interface LocaleCheckConfig {
 
 const LOCALE_CONFIGS: LocaleCheckConfig[] = [
   {
-    name: 'cli',
-    dir: path.join(__dirname, '../../packages/cli/src/i18n/locales'),
-    useNamespacePrefix: false,
-    flatFiles: false,
-  },
-  {
     name: 'www',
     dir: path.join(__dirname, '../../packages/www/src/i18n/translations'),
     useNamespacePrefix: false,
@@ -323,7 +317,9 @@ function main(): void {
     console.error(
       '     lists what is stale). Its config targets that directory and ONLY that one.'
     );
-    console.error('  - packages/cli/src/i18n/locales/       -> that pipeline CANNOT do these.');
+    console.error(
+      '  - private/account/{web/src,src}/i18n/locales/ -> that pipeline CANNOT do these.'
+    );
     console.error('    config.py points at packages/www; pointing it here silently does nothing.');
     console.error('    Translate them directly (a Sonnet sub-agent, per the repo model policy).');
     console.error('See docs/i18n/CONVENTIONS.md.');
