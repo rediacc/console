@@ -5,11 +5,14 @@
  * of the config and where it is placed, and says that this is not the live state.
  */
 
+import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
+import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { grandTagsOf } from '../config/config-resources-resolve.js';
 import { flattenRepositories } from '../config/resource-state.js';
+import { BACKGROUND_FIELD } from './tools/request.js';
 
 const SOURCE =
   'the saved config; no machine was asked. For the live state (running, mounted, size) name a machine.';
@@ -34,17 +37,24 @@ export function chatDescriptionOf(entry: { name: string; description: string }):
   return `${SAID_FIRST[entry.name] ?? ''}${entry.description}`;
 }
 
-/** The field a client of the stdio MCP server repeats a refused call with (commands/mcp/executor.ts). */
-const MCP_CONFIRM = 'confirm';
-
 /**
- * A tool's input as the chat offers it: the registry's without `confirm`. The chat asks a person on the
- * approval card, and its executor refuses the field, so a model that saw it was told two things at once.
+ * A tool's input as the chat offers it: the fields its command takes, and the ask to run in the background.
+ * The registry adds fields of the MCP servers (`confirm`, which repeats a refused call, and `page`), which the
+ * chat's executor refuses, so a model that saw one was told two things at once.
  */
-export function chatSchemaOf<T extends { properties?: Record<string, unknown> }>(schema: T): T {
-  if (!schema.properties || !(MCP_CONFIRM in schema.properties)) return schema;
-  const { [MCP_CONFIRM]: _, ...properties } = schema.properties;
-  return { ...schema, properties };
+export function chatSchemaOf(
+  entry: Pick<McpToolEntry, 'command' | 'inputSchema'>
+): McpToolEntry['inputSchema'] {
+  const command = getCommand(entry.command);
+  const { properties } = entry.inputSchema;
+  if (!command || !properties) return entry.inputSchema;
+  const taken = new Set([
+    ...command.positionals.map(({ name }) => name),
+    ...command.options.map(({ long }) => long.replaceAll('-', '_')),
+    BACKGROUND_FIELD,
+  ]);
+  const kept = Object.entries(properties).filter(([field]) => taken.has(field));
+  return { ...entry.inputSchema, properties: Object.fromEntries(kept) };
 }
 
 /** The original of a family goes by its bare name (`shop`, not `shop:latest`), a fork by name and tag. */

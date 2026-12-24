@@ -471,7 +471,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
     if (memoizable(entry)) reads.add(entry.name);
     tools[entry.name] = tool({
       description: chatDescriptionOf(entry),
-      inputSchema: jsonSchema<Record<string, unknown>>(chatSchemaOf(entry.inputSchema)),
+      inputSchema: jsonSchema<Record<string, unknown>>(chatSchemaOf(entry)),
       execute: async (input, options) => {
         const result = await runChatTool(turnHost, entry, input, {
           toolCallId: options.toolCallId,

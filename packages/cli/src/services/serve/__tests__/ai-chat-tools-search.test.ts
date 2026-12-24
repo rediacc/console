@@ -107,17 +107,20 @@ it('says that the chat lists all repositories without a machine, and changes few
   expect(tools.repo_list?.description?.endsWith(own)).toBe(true);
 });
 
-it('offers no field that the chat refuses: a confirmation is the approval card, never an argument', () => {
+it('offers no field that the chat refuses, and leaves out no other', () => {
   // backup_restore named `confirm`, the executor answered "has no --confirm option", and the model
   // thought about the contradiction until its reply was cut off (q094).
   const tools = served() as Record<string, { inputSchema: { jsonSchema: JsonFields } } | undefined>;
-  let named = 0;
-  for (const entry of listProxyTools()) {
-    const { confirm, ...rest } = (entry.inputSchema as JsonFields).properties ?? {};
-    if (confirm) named += 1;
+  const left = listProxyTools().flatMap((entry) => {
+    const own = entry.inputSchema as JsonFields;
     const offered = tools[entry.name]?.inputSchema.jsonSchema;
-    expect(offered?.properties ?? {}, entry.name).toEqual(rest);
-    expect(offered?.required).toEqual((entry.inputSchema as JsonFields).required);
-  }
-  expect(named).toBeGreaterThan(5);
+    expect(offered?.required).toEqual(own.required);
+    return Object.keys(own.properties ?? {})
+      .filter((field) => !(field in (offered?.properties ?? {})))
+      .map((field) => `${entry.name}.${field}`);
+  });
+  const pages = left.filter((field) => !field.endsWith('.confirm'));
+  // config_audit_log keeps its `page`, which is an option of the command.
+  expect(pages).toEqual(['job_logs.page', 'repo_logs.page']);
+  expect(left).toContain('backup_restore.confirm');
 });

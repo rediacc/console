@@ -17,7 +17,7 @@ import { COMMAND_REJECTED } from '../guards/pipeline.js';
 import type { AiToolResult, AiToolSpec } from './types.js';
 
 /** The tool input field that asks for `--background`; not a contract option. */
-const BACKGROUND_FIELD = 'background';
+export const BACKGROUND_FIELD = 'background';
 
 /**
  * The registry's `machine status` views (commands/mcp/custom-tools.ts): each
