@@ -241,17 +241,30 @@ describe('reconcile adjustments', () => {
 
   it('adjustLot adds credit back to an unexpired lot and reports the amount applied', () => {
     const core = funded(1_000);
-    expect(core.adjustLot('lot1', 250, nowIso)).toBe(250);
+    expect(core.adjustLot('lot1', 250, nowIso, 'r1')).toBe(250);
     expect(core.balance(nowIso)).toBe(1_250);
+  });
+
+  it('adjustLot adjusts a reservation once and answers a repeated call with what it applied', () => {
+    const core = funded(1_000);
+    expect(core.adjustLot('lot1', 250, nowIso, 'res-a')).toBe(250);
+    // The repeat may come after the lot expired, or name another amount.
+    expect(core.adjustLot('lot1', 250, nowIso, 'res-a')).toBe(250);
+    expect(core.adjustLot('lot1', 9, AFTER_EXPIRY, 'res-a')).toBe(250);
+    expect(core.balance(nowIso)).toBe(1_250);
+    // Another reservation has its own, and one that applied nothing can still be adjusted.
+    expect(core.adjustLot('lot1', 5, AFTER_EXPIRY, 'res-b')).toBe(0);
+    expect(core.adjustLot('lot1', 5, nowIso, 'res-b')).toBe(5);
+    expect(core.balance(nowIso)).toBe(1_255);
   });
 
   it('adjustLot applies nothing to an unknown or expired lot or to a bad amount', () => {
     const core = funded(1_000);
-    expect(core.adjustLot('nope', 5, nowIso)).toBe(0);
-    expect(core.adjustLot('lot1', 5, AFTER_EXPIRY)).toBe(0);
-    expect(core.adjustLot('lot1', 0, nowIso)).toBe(0);
-    expect(core.adjustLot('lot1', -3, nowIso)).toBe(0);
-    expect(core.adjustLot('lot1', 1.5, nowIso)).toBe(0);
+    expect(core.adjustLot('nope', 5, nowIso, 'r2')).toBe(0);
+    expect(core.adjustLot('lot1', 5, AFTER_EXPIRY, 'r3')).toBe(0);
+    expect(core.adjustLot('lot1', 0, nowIso, 'r4')).toBe(0);
+    expect(core.adjustLot('lot1', -3, nowIso, 'r5')).toBe(0);
+    expect(core.adjustLot('lot1', 1.5, nowIso, 'r6')).toBe(0);
     expect(core.balance(nowIso)).toBe(1_000);
   });
 

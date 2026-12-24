@@ -149,10 +149,14 @@ export class CreditLedgerCore {
   /**
    * Adds `credits` back to an unexpired lot (the reconcile's correction toward the gateway's real
    * cost) and returns the credits applied: 0 for an unknown or expired lot or a non-positive or
-   * fractional amount, which the reconcile reads as definitive. The amount is not keyed, so the
-   * caller owns once-only delivery; a repeated call adds again.
+   * fractional amount, which the reconcile reads as definitive. A reservation is adjusted once: a
+   * repeated call for it changes nothing and returns what the first one applied, so a caller that
+   * never saw the answer can ask again.
    */
-  adjustLot(lotId: string, credits: number, nowIso: string): number {
+  adjustLot(lotId: string, credits: number, nowIso: string, reservationId: string): number {
+    const key = `adjusted:${reservationId}`;
+    const before = this.one('SELECT value FROM meta WHERE key = ?', key);
+    if (before) return num(before.value);
     if (!Number.isInteger(credits) || credits < 1) return 0;
     const lot = this.one('SELECT expires_at AS e FROM lots WHERE id = ?', lotId);
     if (!lot || String(lot.e) <= nowIso) return 0;
@@ -161,6 +165,7 @@ export class CreditLedgerCore {
       credits,
       lotId
     );
+    this.sql.exec('INSERT INTO meta (key, value) VALUES (?, ?)', key, String(credits));
     return credits;
   }
 
@@ -527,8 +532,8 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     return this.core.refundLot(lotId, new Date().toISOString());
   }
 
-  adjustLot(lotId: string, credits: number): number {
-    return this.core.adjustLot(lotId, credits, new Date().toISOString());
+  adjustLot(lotId: string, credits: number, reservationId: string): number {
+    return this.core.adjustLot(lotId, credits, new Date().toISOString(), reservationId);
   }
 
   lapseLot(lotId: string): number {
