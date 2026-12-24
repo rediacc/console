@@ -50,9 +50,9 @@ def test_the_rule_matches_the_plan_numbers() -> None:
     assert rule["action"] == "block"
     assert rule["ratelimit"] == {
         "characteristics": ["cf.colo.id", "ip.src"],
-        "period": 600,
-        "requests_per_period": 20,
-        "mitigation_timeout": 3600,
+        "period": 10,
+        "requests_per_period": 5,
+        "mitigation_timeout": 10,
     }
     assert 'http.request.uri.path eq "/account/api/v1/licenses/free"' in rule["expression"]
     assert 'http.request.method eq "POST"' in rule["expression"]
