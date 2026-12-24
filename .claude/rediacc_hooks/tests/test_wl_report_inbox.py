@@ -1860,6 +1860,9 @@ def test_a_workflow_agent_that_returned_its_result_is_not_an_unread_silence(sc):
 
     stop("areturned00001111", "Structured output provided successfully")
     assert not sc.index.exists() or "0000" not in sc.index_text(), "the returned result was indexed"
+    # CONTROL: a result that only quotes the acceptance is no acceptance.
+    stop("aquoted000044445555", 'ACCEPTED = "Structured output provided successfully"')
+    assert "aquoted" in (sc.store / json.loads(sc.index_lines()[0])["body"]).read_text("utf-8")
     # CONTROL: one that stopped with no accepted result stays visible.
     stop("adied000022223333", "Error: the command timed out")
     assert '"silent":true' in sc.index_text(), "a workflow agent that died in silence was dropped"

@@ -52,7 +52,7 @@ import wl_store as S
 # 1024 leaves headroom for every platform's weaker guarantee and is still ~5x a typical line.
 INDEX_LINE_MAX = 1024
 # The harness's own answer to an accepted StructuredOutput call, and how much of a transcript's end is read for it.
-WORKFLOW_ACCEPTED = b"Structured output provided successfully"
+WORKFLOW_ACCEPTED = "Structured output provided successfully"
 WORKFLOW_TAIL_BYTES = 16384
 # Below this many characters, an agent's final message is an acknowledgement rather than a report. Calibrated against a measured capture: a real teammate's in-transcript final message runs 1.5-6 KB, so 200 separates "said nothing" from "said something terse" without mislabelling either.
 SILENT_FLOOR = int(os.environ.get("WORKLIST_REPORT_SILENT_FLOOR", "200"))
@@ -215,6 +215,20 @@ def is_phantom(agent_type, transcript):
     return not str(agent_type or "").strip() and not _resolves(transcript)
 
 
+def _is_accepted_output(line):
+    """Is this transcript line the harness's acceptance itself? A result that only quotes the sentence, such as a read of this file, is longer than it."""
+    try:
+        content = json.loads(line)["message"]["content"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    return isinstance(content, list) and any(
+        isinstance(c, dict)
+        and c.get("type") == "tool_result"
+        and c.get("content") == WORKFLOW_ACCEPTED
+        for c in content
+    )
+
+
 def is_workflow_return(transcript):
     """Did this agent hand its result to the workflow that started it?
 
@@ -229,7 +243,7 @@ def is_workflow_return(transcript):
             lines = fh.read().splitlines()
     except OSError:
         return False
-    return any(b'"tool_result"' in ln and WORKFLOW_ACCEPTED in ln for ln in lines[-4:])
+    return any(_is_accepted_output(ln) for ln in lines[-4:])
 
 
 def read_index(store, max_bytes=INDEX_READ_MAX_BYTES):
