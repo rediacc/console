@@ -67,7 +67,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-enterprise-tenants.md -- 40 of 47 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-onprem-relicence-inbox.md -- 12 of 13 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-d1-eu-jurisdiction.md -- 7 of 22 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
-  - agent/plans/PLAN-hostinger-to-bench.md -- 18 of 22 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
+  - agent/plans/PLAN-hostinger-to-bench.md -- 19 of 22 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-multi-region-bench.md -- 21 of 23 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-root-api-token.md -- 13 of 15 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-root-grants.md -- 16 of 19 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
@@ -201,24 +201,24 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 318 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4439 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 4389 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 4390 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
 - Writers: 1 live (session d778be9d): worker:a3145eafd2a439b56.
 - Leased items: 71: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #02435ac6 (worker:land:d778be9d-1555, d778be9d), #02a98ccf (worker:land:d778be9d-1713, d778be9d), #06e50add (worker:a36da19d02e05f90c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0a366439 (worker:land:agent-a9e5d345fd889e1f2, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), #20866fd0 (worker:af63166f0a5b1f775, d778be9d), and 59 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
-  - Open boxes wait on: code 346, live run 265, done but not ticked 0, time 9, operator 23, GitHub 41, unsure 4.
+  - Open boxes wait on: code 346, live run 264, done but not ticked 0, time 9, operator 23, GitHub 41, unsure 4.
   - Partly done: 2 open boxes with landed parts (2 parts landed), 0 of them waiting only on a live run (0 parts owed).
-  - Pace, last 24 hours to the newest tick (2026-12-24T10:31Z): 35 ticked, 40 added.
-  - Pace, last 7 days to the newest tick (2026-12-24T10:31Z): 324 ticked, 176 added.
-  - 10-day pace of the Promoted plans, to the newest tick (2026-12-24T10:31Z): 38 ticked/day, 20 added/day, net 17/day.
-  - Estimated completion: 2027-02-02 (688 open boxes at a net 17 boxes/day).
-  - Leases open: 118 (6 with a live writer; gc reading as of 2026-12-24T11:08Z, 10m old).
-  - Leases finished and waiting to land (not queued, deferred or held): 16.
+  - Pace, last 24 hours to the newest tick (2026-12-24T11:22Z): 36 ticked, 40 added.
+  - Pace, last 7 days to the newest tick (2026-12-24T11:22Z): 323 ticked, 176 added.
+  - 10-day pace of the Promoted plans, to the newest tick (2026-12-24T11:22Z): 38 ticked/day, 20 added/day, net 17/day.
+  - Estimated completion: 2027-02-02 (687 open boxes at a net 17 boxes/day).
+  - Leases open: 117 (3 with a live writer; gc reading as of 2026-12-24T11:19Z, 12m old).
+  - Leases finished and waiting to land (not queued, deferred or held): 17.
   - Leases in the landing queue: 0 (0 pending, 0 running).
   - Leases deferred by a landing batch: 64 (other 44, needs hand resolution 9, held 7, waits on another lease 2, uncommitted work 2).
   - Leases held, do not land: 26.
-  - Leases collectable by gc: 0.
+  - Leases collectable by gc: 1.
   - Oldest finished lease waiting to land: d778be9d-897, 16d 19h since its writer finished.
   - PLAN-ciquick-cpu.md: code 1, live run 5; est. done 2027-02-22 at 0.1 ticked/day.
   - PLAN-backup-program.md: GitHub 1; est. done 2027-01-03 at 0.1 ticked/day.
@@ -249,7 +249,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - PLAN-enterprise-tenants.md: live run 7; est. done 2027-01-03 at 0.7 ticked/day.
   - PLAN-onprem-relicence-inbox.md: live run 1; no recent ticks.
   - PLAN-d1-eu-jurisdiction.md: code 1, live run 14; no recent ticks.
-  - PLAN-hostinger-to-bench.md: live run 4; no recent ticks.
+  - PLAN-hostinger-to-bench.md: live run 3; est. done 2027-01-23 at 0.1 ticked/day.
   - PLAN-multi-region-bench.md: live run 2; no recent ticks.
   - PLAN-root-api-token.md: code 1, live run 1; no recent ticks.
   - PLAN-root-grants.md: code 1, operator 2; est. done 2027-01-03 at 0.3 ticked/day.

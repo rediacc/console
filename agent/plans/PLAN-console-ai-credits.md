@@ -142,6 +142,7 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
   Depends on: AC5, AC6, AC7, AC10, AC12, AC13, LP-bench.
   Accept: the evidence records each balance read, the refusal codes, the gateway log count for the day and the reconcile drift figure.
 - [ ] AC14 [writer] BYOK egress (RD2): `AiEgress` calls the gateway with the provider keys held in the gateway BYOK store (or, if a bench test shows stored keys do not apply, Worker secrets), Workers AI unchanged; the 5% Unified Billing fee factor leaves the egress path. A mock OpenAI-compatible upstream drives abort mid-stream, no usage chunk, 5xx after a partial stream, a 402 from an exhausted balance and a slow upstream.
+  (corrected 2026-12-24, operator) The keys are not held in the gateway: OpenBao and Bitwarden stay the only stores, and `rediacc_ci.deploy.deploy_proxy` uploads AI_GATEWAY_TOKEN and AI_ANTHROPIC_KEY as Worker secrets with every proxy deploy. The key travels as `x-api-key` on Premium calls; Cloudflare's credential order puts a key on the request before stored keys and Unified Billing, and three real calls through rediacc-eu passed on 2026-12-24 (tool call, stream, cache write and read). Production has no key yet (`ANTHROPIC_API_KEY_PRODUCTION`), so Premium answers `ai-unavailable` there. Open here: an error inside a running stream reaches the container as the provider wrote it.
   Owns: workers/proxy/src/ai-egress.ts, workers/proxy/src/__tests__/ai-egress*.test.ts, workers/proxy/wrangler.*.toml
   Depends on: AC13.
   Accept: `cd workers/proxy && npx vitest run src/__tests__/ai-egress` rc 0 with each failure mode a named test seen red on the old code.
@@ -150,6 +151,7 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
   Depends on: AC14.
   Accept: the price-table margin test and `private/account` ai-credits tests rc 0, with a grant refused when one provider is over its cap while another has headroom.
 - [ ] AC16 [writer] Reconcile without a gateway cost figure (RD2): the daily reconcile run (the account cron) compares committed tokens times the price rows with each provider's own usage, alerting on drift as today.
+  (corrected 2026-12-24, lead) Not a condition for the first Premium customer. The gateway logs a cost for calls on our own key too, and three calls of 2026-12-24 matched the price list, cache write and read included, so the nightly run on that figure already finds a call our ledger missed or booked too low. Its logged input tokens leave out cached tokens, so compare cost, not tokens. What Anthropic's own usage report would add: calls made with our key outside the gateway, a wrong or late price in Cloudflare's table (the logged cost is Cloudflare's estimate, not the invoice), and days whose gateway log is incomplete.
   Owns: private/account/src/services/ai-reconcile.service.ts, private/account/tests/integration/ai-reconcile.test.ts
   Depends on: AC15.
   Accept: `ai-reconcile.test.ts` rc 0 with a drift case per provider seen red first.
