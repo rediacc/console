@@ -136,7 +136,69 @@ const start = (r: { at: Map<string, GateResult> }, id: string): number =>
 const end = (r: { at: Map<string, GateResult> }, id: string): number =>
   r.at.get(id)?.endAt ?? Number.NaN;
 
+/**
+ * Whether a stalled pool gets past the hold line when gates end between two clock ticks. Returns the end, or the wait that did not move the clock.
+ *
+ * Two replays of a recorded run (2026-12-24) never ended: with walls like 2,116,843.333 ms the wait up to HOLD_SAY_MS came out as 2.3e-10 ms, less than the clock can tell apart at that size, so the same instant came back for ever. The real clock counts whole milliseconds and never did this.
+ */
+async function pastHoldLine(startS: number): Promise<number | string> {
+  const clock = virtualClock();
+  let last = -1;
+  let still = 0;
+  let stuck: (why: string) => void = () => {};
+  const never = new Promise<string>((resolve) => {
+    stuck = resolve;
+  });
+  const setTimer = clock.setTimer;
+  clock.setTimer = (ms, fire) => {
+    still = clock.now() === last ? still + 1 : 0;
+    last = clock.now();
+    if (still < 1000) return setTimer(ms, fire);
+    stuck(`waits ${ms} ms at ${last} for ever`);
+    return () => {};
+  };
+  const walls = new Map([
+    ['first', startS * 1000],
+    ['holder', 100_000],
+    ['waiter', 1000],
+  ]);
+  const spec = (id: string, needs?: string[]): GateSpec => ({
+    id,
+    run: 'true',
+    gate: true,
+    needs,
+    leaves: [],
+    mutex: id === 'first' ? [] : ['one'],
+    ci: { kind: 'local-only', blocker: 'BLOCKER: synthetic test fixture' },
+  });
+  const pooled = runPool([spec('first'), spec('holder', ['first']), spec('waiter', ['first'])], {
+    jobs: C,
+    heavyLimit: 3,
+    failFast: false,
+    sched: 'cores',
+    durations: walls,
+    clock,
+    say: () => {},
+    exec: (g) =>
+      new Promise((resolve) => {
+        const ms = walls.get(g.id) ?? 0;
+        clock.setTimer(ms, () => resolve({ code: 0, stdout: '', stderr: '', ms }));
+      }),
+  }).then((results) => Math.max(...results.map((r) => r.endAt ?? 0)));
+  return Promise.race([pooled, never]);
+}
+
 async function main(): Promise<void> {
+  // 40 starts of a third of a millisecond each, so the rounding error does not hang on one lucky figure.
+  const ends = await Promise.all(
+    Array.from({ length: 40 }, (_, i) => pastHoldLine(2000 + i * 7.0001 + 1 / 3000))
+  );
+  check(
+    'a pool on a clock with fractions of a millisecond gets past the hold line and ends',
+    ends.every((e, i) => typeof e === 'number' && e > (2000 + i * 7) * 1000 + 100_000),
+    ends.filter((e) => typeof e === 'string').slice(0, 2)
+  );
+
   const crowd = [BIG, ...Array.from({ length: 60 }, (_, i) => small(i))];
   const ids = crowd.slice(1).map((g) => g.id);
 
@@ -266,6 +328,6 @@ async function main(): Promise<void> {
   );
 
   console.log(`pool-oversized: ${checks - failed}/${checks} check(s) hold`);
-  if (failed > 0 || checks !== 16) process.exit(1);
+  if (failed > 0 || checks !== 17) process.exit(1);
 }
 void main();

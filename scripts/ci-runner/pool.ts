@@ -1824,7 +1824,8 @@ export async function runPool(
       pass.held.length > 0 &&
       quiet < HOLD_SAY_MS
     )
-      tick = Math.min(tick ?? Number.POSITIVE_INFINITY, HOLD_SAY_MS - quiet);
+      // At least 1 ms, as `nap`: on a clock with fractions the rest of the wait can be smaller than one step of the clock at that hour, and the pool then re-read the same instant for ever.
+      tick = Math.min(tick ?? Number.POSITIVE_INFINITY, Math.max(1, HOLD_SAY_MS - quiet));
     if (reclaiming) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, reclaimPollMs);
     if (releasing) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, releasePollMs);
     let cancelTick: (() => void) | undefined;
