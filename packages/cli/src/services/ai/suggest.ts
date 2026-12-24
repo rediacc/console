@@ -27,6 +27,7 @@ import { z } from 'zod';
 import { CommandRejected, prepareCommand } from '../serve/command-dispatch.js';
 import { deletesWhole } from './approval-card.js';
 import { shownRepositories } from './config-answer.js';
+import { restoreInputStop } from './guards/restore-input.js';
 import { checkedCommandOf, targetFrom } from './tools.js';
 
 export const SuggestInputSchema = z.strictObject({
@@ -75,6 +76,13 @@ function deletionProblem(command: AiApprovalCommand): string | null {
   return repo?.includes(':') ? DELETION_IS_NO_BUTTON : LOSS_IS_NO_BUTTON;
 }
 
+/** Why a restore could not run as offered, with the input that can; a click on it would only be refused. */
+function restoreProblem(command: AiApprovalCommand, config: RdcConfig | undefined): string | null {
+  const entry = getCommand(command.pathKey);
+  if (!entry || !config) return null;
+  return restoreInputStop({ entry, command, config })?.reason ?? null;
+}
+
 /**
  * One suggestion as it may be shown, or why it may not. Given the session config, a machine or
  * repository it does not hold is refused too, so no button names one (tools.ts `checkedCommandOf`).
@@ -87,8 +95,8 @@ function checkOne(
   if (!spec) return `There is no ${suggestion.tool} tool.`;
   const checked = checkedCommandOf(spec, suggestion.input ?? {}, config);
   if ('reason' in checked) return checked.reason;
-  const deletion = deletionProblem(checked.command);
-  if (deletion) return deletion;
+  const problem = deletionProblem(checked.command) ?? restoreProblem(checked.command, config);
+  if (problem) return problem;
   const parsed = AiSuggestionSchema.safeParse({
     ...checked.command,
     commandLine: cliLineOf(checked.command),

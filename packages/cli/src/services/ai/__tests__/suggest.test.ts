@@ -12,6 +12,7 @@ import {
 } from '@rediacc/shared/ai/suggestion';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { type AiEvent, AiEventSchema } from '@rediacc/shared/cli-contract/wire';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, simulateReadableStream, tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
@@ -346,5 +347,36 @@ describe('a deletion as a next step', () => {
     ] as const) {
       expect(offered(tool, input), JSON.stringify(input)).toMatchObject({ rejected: [] });
     }
+  });
+});
+
+describe('a restore as a next step', () => {
+  const CONFIG = {
+    resources: {
+      machines: { m1: {} },
+      repositories: {
+        shop: {
+          grand: 'latest',
+          placement: { machine: 'm1' },
+          tags: { latest: { repositoryGuid: '00000000-0000-4000-8000-000000000001' } },
+        },
+      },
+    },
+  } as unknown as RdcConfig;
+  const AT = '20261205T030000Z-ae65c04967f9b48e';
+  const offered = (input: Record<string, unknown>) =>
+    checkSuggestions({ suggestions: [{ tool: 'backup_restore', input }] }, CONFIG);
+
+  it('is no button when the restore would be refused, and the model gets the input that works', () => {
+    // A Restore button over the live name ended the reply, and a click on it could only fail (q093, q158).
+    const { valid, rejected } = offered({ 'artifact-ref': `shop:${AT}`, as: 'shop', up: true });
+    expect(valid).toEqual([]);
+    expect(rejected[0]?.reason).toContain('"as":"shop-restored"');
+    expect(rejected[0]?.reason).toContain(`"at":"${AT}"`);
+  });
+
+  it('control: a restore that can run is a button', () => {
+    const input = { 'artifact-ref': 'shop@m1', at: AT, machine: 'm1', as: 'shop-restored' };
+    expect(offered(input)).toMatchObject({ valid: [{ pathKey: 'backup restore' }], rejected: [] });
   });
 });

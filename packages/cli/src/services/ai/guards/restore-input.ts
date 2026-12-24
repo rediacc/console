@@ -53,6 +53,9 @@ function parsed(ref: string): ReturnType<typeof parseRef> | undefined {
   }
 }
 
+/** What the check of a restore reads of a call; a button that offers one has no more (suggest.ts). */
+type Restore = Pick<GuardCall, 'entry' | 'command' | 'config'>;
+
 /** What an `artifact-ref` says, with a snapshot id taken out of it, and how the config sees it. */
 interface Artifact {
   family: string;
@@ -81,10 +84,7 @@ function namesOf(config: GuardCall['config']) {
 }
 
 /** Null for a ref no config entry stands behind: the target check names that problem better. */
-function artifactOf(
-  call: GuardCall,
-  homeOf: (name: string) => string | undefined
-): Artifact | null {
+function artifactOf(call: Restore, homeOf: (name: string) => string | undefined): Artifact | null {
   const given = text(call.command.positionals['artifact-ref']) ?? '';
   const snapshot = SNAPSHOT_ID.exec(given)?.[0];
   const ref = parsed(withoutSnapshot(given));
@@ -124,7 +124,7 @@ function dropWholeOnly(
 
 /** The input the restore needs, and why each changed field changes; null when it cannot be worked out. */
 function correctedOf(
-  call: GuardCall
+  call: Restore
 ): { input: Record<string, unknown>; why: string[]; overLive: boolean } | null {
   const { params, positionals } = call.command;
   const { exists, homeOf } = namesOf(call.config);
@@ -153,7 +153,7 @@ function correctedOf(
 }
 
 /** The refusal of a restore whose input cannot run, or null for any other call and a restore that can. */
-export function restoreInputStop(call: GuardCall): GuardStop | null {
+export function restoreInputStop(call: Restore): GuardStop | null {
   if (call.entry.pathKey !== 'backup restore') return null;
   const corrected = correctedOf(call);
   if (!corrected || corrected.why.length === 0) return null;
