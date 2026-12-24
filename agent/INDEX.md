@@ -564,12 +564,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fix-german-translation-artifacts.md` | compacted | 50 | 0 | 0 | 3117 |
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
 | `agent/plans/PLAN-fix-tutorial-player-debug-hook-attachment.md` | compacted | 37 | 0 | 0 | 3148 |
-| `agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md` | executing | 35 | 1 | 1 | 5010 |
+| `agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md` | executing | 36 | 0 | 2 | 5193 |
 | `agent/plans/PLAN-forensics-alerts-notices.md` | approved | 143 | 1 | 14 | 32818 |
-| `agent/plans/PLAN-forensics-capture.md` | approved | 133 | 1 | 12 | 21606 |
+| `agent/plans/PLAN-forensics-capture.md` | approved | 134 | 0 | 13 | 21830 |
 | `agent/plans/PLAN-forensics-detection.md` | approved | 137 | 2 | 13 | 26158 |
 | `agent/plans/PLAN-forensics-docs-legal.md` | approved | 123 | 0 | 13 | 24051 |
-| `agent/plans/PLAN-forensics-investigation.md` | approved | 149 | 1 | 16 | 35146 |
+| `agent/plans/PLAN-forensics-investigation.md` | approved | 150 | 0 | 17 | 35348 |
 | `agent/plans/PLAN-forensics-reports.md` | approved | 130 | 0 | 14 | 26707 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 142 | 1 | 15 | 36420 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32263 |
@@ -597,7 +597,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-gpu-device-grants.md` | approved | 90 | 0 | 14 | 32228 |
 | `agent/plans/PLAN-greenlight-verify-at-read.md` | compacted | 44 | 0 | 0 | 3606 |
 | `agent/plans/PLAN-haiku-model-routing.md` | executing | 250 | 9 | 11 | 30586 |
-| `agent/plans/PLAN-health-checks-local.md` | approved | 721 | 11 | 70 | 136038 |
+| `agent/plans/PLAN-health-checks-local.md` | approved | 722 | 10 | 71 | 136243 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 119 | 3 | 19 | 26468 |
 | `agent/plans/PLAN-identity-sso.md` | approved | 369 | 15 | 35 | 69106 |
@@ -665,7 +665,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-release-notes.md` | approved | 138 | 2 | 11 | 31181 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |
 | `agent/plans/PLAN-remove-autopilot.md` | compacted | 97 | 0 | 30 | 9220 |
-| `agent/plans/PLAN-renet-docker-running-semantics.md` | executing | 79 | 1 | 14 | 17008 |
+| `agent/plans/PLAN-renet-docker-running-semantics.md` | executing | 80 | 0 | 15 | 17226 |
 | `agent/plans/PLAN-renet-down-before-kill.md` | approved | 155 | 2 | 13 | 32215 |
 | `agent/plans/PLAN-renet-i18n-baseline-drain.md` | proposed | 77 | 0 | 16 | 17647 |
 | `agent/plans/PLAN-repo-resource-limits.md` | approved | 189 | 3 | 10 | 28179 |

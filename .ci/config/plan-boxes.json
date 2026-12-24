@@ -2599,13 +2599,12 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 1,
-      "open_sigs": [
-        "fd28a95f"
-      ],
+      "open": 0,
+      "done": 2,
+      "open_sigs": [],
       "done_sigs": [
-        "15031d34"
+        "15031d34",
+        "fd28a95f"
       ]
     },
     "agent/plans/PLAN-forensics-alerts-notices.md": {
@@ -2640,13 +2639,12 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 12,
-      "open_sigs": [
-        "2bf03b47"
-      ],
+      "open": 0,
+      "done": 13,
+      "open_sigs": [],
       "done_sigs": [
         "1778ed35",
+        "2bf03b47",
         "4438e4d1",
         "5667dbee",
         "6701e5d1",
@@ -2716,11 +2714,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 16,
-      "open_sigs": [
-        "ed4df7d5"
-      ],
+      "open": 0,
+      "done": 17,
+      "open_sigs": [],
       "done_sigs": [
         "19042123",
         "3180c467",
@@ -2737,6 +2733,7 @@
         "b5163282",
         "c0384c17",
         "d1115075",
+        "ed4df7d5",
         "fcaafcc9"
       ]
     },
@@ -3342,8 +3339,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 70,
+      "open": 10,
+      "done": 71,
       "open_sigs": [
         "121aedb1",
         "161312b4",
@@ -3353,7 +3350,6 @@
         "75b25301",
         "85f55665",
         "89250539",
-        "b820f351",
         "bbefca9a",
         "edeff428"
       ],
@@ -3408,6 +3404,7 @@
         "b317b310",
         "b3cce7b6",
         "b6eb9ada",
+        "b820f351",
         "c1e7ac95",
         "c818adf7",
         "cd83810e",
@@ -5122,16 +5119,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 14,
-      "open_sigs": [
-        "38554e84"
-      ],
+      "open": 0,
+      "done": 15,
+      "open_sigs": [],
       "done_sigs": [
         "098555d6",
         "11388dba",
         "2d60d810",
         "36976254",
+        "38554e84",
         "448f6839",
         "45fa063c",
         "68d0cf87",

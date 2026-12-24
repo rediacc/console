@@ -647,9 +647,10 @@ The hostinger-side scripts are written on hostinger and live only in its repos. 
 
 ### P: proof before the merge (lead)
 
-- [ ] P1: vm:check on the head carrying C3, C4 and K4: the renet phase plus the backup area's receipt leg and the 2 GiB external leg.
+- [x] P1: vm:check on the head carrying C3, C4 and K4: the renet phase plus the backup area's receipt leg and the 2 GiB external leg.
   (corrected 2026-11-06, operator rulings A to E4) vm:check on the head carrying C3, C4, G1 to G6, X2 to X5 and K4: the renet phase plus the backup area's receipt leg and the 2 GiB external leg.
   - Accept: `npm run vm:check -- --changed` VERIFIED, with the receipt admitted by `vm_tier.admit` (block_vm_unverified_push passes).
+    (ticked) 2026-12-24T19:33:49Z by d778be9d: npm run vm:check VERIFIED 2026-12-14T20:13Z, 311 steps, run vmc-12141646-9a5cc7, commit:11a6d53ec8 on 1121-1; backup area ok, backup-large-2g ok with 5 tests
 - [ ] P2: PR CI green on the head, including N1, N3, the K5 leg and the new ops-health gate (L4), read with the ci-watch skill.
   (corrected 2026-11-06, operator rulings A to E4) PR CI green on the head, including N1, N3, the G and X tests, the K5 leg and the new ops-health gate (L4), read with the ci-watch skill.
   - Accept: CI Complete SUCCESS.

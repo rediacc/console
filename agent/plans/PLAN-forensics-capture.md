@@ -114,9 +114,10 @@ D14. **Budget.** Basic and Standard cost at most 3% throughput on an iperf3 run 
   Depends on: FC7, PLAN-tooling-code-reduction.md#CR2.
   Accept: `npm run check:ci-renet-test-map` rc 0; `sudo go test -tags=ebpf_e2e -run TestEBPF_Netaudit -v ./pkg/ebpf/` rc 0 on an ops VM, its budget lines within D14.
     (ticked) 2026-12-03T13:21:34Z by d778be9d: present-sweep 2026-12-03: the box's files and tests are in the tree, landed in 991324ddbb (sweep result line read against the tree)
-- [ ] FC11 [lead] Land the renet commits submodule-first, bump the gitlink, and run the VM battery on the touched areas.
+- [x] FC11 [lead] Land the renet commits submodule-first, bump the gitlink, and run the VM battery on the touched areas.
   Depends on: FC1, FC2, FC3, FC4, FC5, FC6, FC7, FC8, FC9, FC10.
   Accept: `npm run vm:check -- --changed` VERIFIED receipt; `npm run check:ci-renet` rc 0.
+    (ticked) 2026-12-24T19:33:43Z by d778be9d: npm run vm:check VERIFIED 2026-12-24T07:45Z, 291 steps, run vmc-12240659-aff04b, commit:b1e4d24044 on 1121-1; npm run check:ci-renet exit 0 in the full check of the same commit
 - [x] LP-hostinger [live] On hostinger, set one paid repo to Full, generate outbound traffic and a `.env` read inside it, and show the flow, DNS name, file open and a valid chain through `renet netaudit status` and the spool verifier.
   Accept: live-proof hostinger renet-live machine=hostinger
     (ticked) 2026-11-24T00:03:01Z by ace763dd: live-proof lp-bd3af689b84a VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-forensics-capture.md box f2169bfa proven live on hostinger

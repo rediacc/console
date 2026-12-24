@@ -130,10 +130,11 @@ D9. **UI.** `Investigate.tsx` under `/console/investigate/:kind/:ref`: scrubber 
   Depends on: PLAN-forensics-capture.md#FC7.
   Accept: `(cd private/renet && go test ./pkg/functions/... ./pkg/license/...)` rc 0 (TestTierMapCoversRegistry included); `npm run check:ci-renet-types`, `npm run check:ci-renet-tiers` and `npm run check:ci-e2e-coverage` rc 0.
     (ticked) 2026-11-26T05:02:10Z by d778be9d: FI14 forensicslevel function landed; go test ./pkg/functions/... ./pkg/license/... rc 0 (TestTierMapCoversRegistry included), check:ci-renet-types, check:ci-renet-tiers and check:ci-e2e-coverage rc 0 on the merged tree DEPS-WAIVED: renet code boxes; the unfinished prerequisite plans feed no code path these tests exercise commit: fileline:private/renet/pkg/functions/commands/forensics.go:1
-- [ ] FI15 [lead] Land FI14's renet commits submodule-first, bump the gitlink, and run `npm run vm:check -- --changed` on the touched areas before the push.
+- [x] FI15 [lead] Land FI14's renet commits submodule-first, bump the gitlink, and run `npm run vm:check -- --changed` on the touched areas before the push.
   Owns: private/renet (gitlink bump only)
   Depends on: FI14.
   Accept: the VERIFIED vm:check receipt and the gitlink commit sha quoted in the tick.
+    (ticked) 2026-12-24T19:33:46Z by d778be9d: npm run vm:check VERIFIED 2026-12-24T07:45Z, 291 steps, run vmc-12240659-aff04b, commit:b1e4d24044 on 1121-1; its renet gitlink 021dc65b is the tested one
 - [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), generate outbound traffic from a bench repo at Standard, open its investigation after a passkey step-up, verify the window, declare an incident (fork, hold, lock rule, Full) and read it back with `./rdc.sh --config eu-bench incident status` and `repo flows`; cli-bench runs as additional verification.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:38Z by d778be9d: tick-proven: live-proof lp-d0fc0de2199d bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
