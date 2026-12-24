@@ -5,8 +5,10 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const [HELD, PUSHED] = ['1', '2'].map((c) => `${c.repeat(8)}-1111-4111-8111-111111111111`);
-const h = vi.hoisted(() => ({ fetch: vi.fn(), scan: vi.fn(), remember: vi.fn() }));
+const [HELD, PUSHED, STRANGER] = ['1', '2', '3'].map(
+  (c) => `${c.repeat(8)}-1111-4111-8111-111111111111`
+);
+const h = vi.hoisted(() => ({ fetch: vi.fn(), scan: vi.fn(), remember: vi.fn(), warn: vi.fn() }));
 
 vi.mock('../../../i18n/index.js', () => ({ t: (key: string) => key }));
 vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
@@ -36,7 +38,7 @@ vi.mock('../../config/config-resources.js', () => ({
       ]),
   },
 }));
-vi.mock('../../core/output.js', () => ({ outputService: { info: vi.fn(), warn: vi.fn() } }));
+vi.mock('../../core/output.js', () => ({ outputService: { info: vi.fn(), warn: h.warn } }));
 vi.mock('../../machine/machine-connection.js', () => ({
   machineConnections: { acquire: vi.fn() },
   sftpConfigForMachine: () => ({}),
@@ -102,6 +104,36 @@ describe('the background refresh and a copy nobody started', () => {
     h.scan.mockResolvedValue([held, { ...pushed, mounted: true }]);
     await refresh();
     expect(asked()).toEqual([HELD, PUSHED]);
+  });
+
+  it('an autostart app that is stopped and has no license gets one: it is meant to run here', async () => {
+    h.scan.mockResolvedValue([held, { ...pushed, autostart: true }]);
+    await refresh();
+    expect(asked()).toEqual([HELD, PUSHED]);
+    expect(h.warn).not.toHaveBeenCalled();
+  });
+
+  it('an app whose use the machine cannot tell is not asked for, and is named with what to do', async () => {
+    h.scan.mockResolvedValue([held, { ...pushed, useUnknown: 'findmnt is missing' }]);
+    await refresh();
+    expect(asked()).toEqual([HELD]);
+    expect(h.warn.mock.calls).toEqual([
+      [
+        expect.stringMatching(
+          /^shop has no license on backup.*findmnt is missing.*plan refresh -m backup$/
+        ),
+      ],
+    ]);
+  });
+
+  it.each([
+    ['holds a license', { ...held, useUnknown: 'x' }],
+    ['is not in this config', { ...pushed, repositoryGuid: STRANGER, useUnknown: 'x' }],
+    ['is a stored copy the machine could tell', pushed],
+  ])('control: nothing is said about one that %s', async (_name, entry) => {
+    h.scan.mockResolvedValue([entry]);
+    await refresh();
+    expect(h.warn).not.toHaveBeenCalled();
   });
 
   it('a stopped app whose license has ended is still renewed', async () => {

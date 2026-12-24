@@ -49,8 +49,12 @@ describe('license health judges the repos the config tracks', () => {
 });
 
 describe('a repository without a license is judged by whether it is in use here (PLAN-license-machines B28)', () => {
-  const repo = (name: string, over: object) => ({
-    name,
+  // As renet lists them: `name` holds the GUID and `repo_name` the name a person gave.
+  const [SHOP, WEB] = ['1', '2'].map((c) => `${c.repeat(8)}-1111-4111-8111-111111111111`);
+  const names: Record<string, string> = { [SHOP]: 'shop', [WEB]: 'web' };
+  const repo = (guid: string, over: object) => ({
+    name: guid,
+    repo_name: names[guid],
     mounted: false,
     autostart: false,
     ...over,
@@ -60,7 +64,7 @@ describe('a repository without a license is judged by whether it is in use here 
 
   it('a machine that only stores copies nobody started is healthy, and they are noted', () => {
     const health = getMachineHealth(
-      machineWithLicenses([missing('a'), missing('b')], [repo('a', {}), repo('b', {})])
+      machineWithLicenses([missing(SHOP), missing(WEB)], [repo(SHOP, {}), repo(WEB, {})])
     );
     expect(health.exitCode).toBe(0);
     expect(licenses(health)).toEqual(['license.not-started']);
@@ -72,7 +76,7 @@ describe('a repository without a license is judged by whether it is in use here 
     ['it is meant to run', { autostart: true }],
   ])('one without a license stays red when %s, beside such a copy', (_name, over) => {
     const health = getMachineHealth(
-      machineWithLicenses([missing('a'), missing('b')], [repo('a', over), repo('b', {})])
+      machineWithLicenses([missing(SHOP), missing(WEB)], [repo(SHOP, over), repo(WEB, {})])
     );
     expect(health.exitCode).toBe(2);
     expect(licenses(health)).toEqual(['license.missing', 'license.not-started']);
@@ -80,7 +84,7 @@ describe('a repository without a license is judged by whether it is in use here 
 
   it('control: an expired license of a stopped repository is still said', () => {
     const health = getMachineHealth(
-      machineWithLicenses([{ ...missing('a'), status: 'expired' }], [repo('a', {})])
+      machineWithLicenses([{ ...missing(SHOP), status: 'expired' }], [repo(SHOP, {})])
     );
     expect(licenses(health)).toEqual(['license.expired']);
   });

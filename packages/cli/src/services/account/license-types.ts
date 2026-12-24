@@ -28,6 +28,10 @@ export interface RemoteRepoLicenseScanEntry {
   cpuCount?: number;
   /** The repository is mounted, so in use on this machine now. Absent when it is not, and from an older renet. */
   mounted?: boolean;
+  /** The repository is registered to start with this machine. Absent when it is not, and from an older renet. */
+  autostart?: boolean;
+  /** Why `mounted` or `autostart` could not be read; their absence then proves nothing. */
+  useUnknown?: string;
 }
 
 /** The persistent marker renet's backup gate writes when licensing refuses a backup. */

@@ -191,7 +191,7 @@ export interface RepoBatchRefreshOptions {
    */
   adoptOrigin?: boolean;
   /**
-   * Ask for nothing on behalf of a repository that neither holds a licence here nor is in use here. A copy that was
+   * Ask for nothing on behalf of a repository that neither holds a licence here nor runs or is meant to run here. A copy that was
    * pushed to this machine and never started is such a one, and its first licence would make the machine count
    * (PLAN-license-machines B28). The background refresh sets it; what a person asks for, and the recovery of a refused
    * command, does not.
@@ -199,11 +199,35 @@ export interface RepoBatchRefreshOptions {
   inUseOnly?: boolean;
 }
 
-/** Whether a repository holds a licence on the scanned machine, readable or not in date, or is mounted there. */
-const heldOrMounted = (repo: RemoteRepoLicenseScanEntry): boolean =>
+/** Whether a repository holds a licence on the scanned machine, in date or not, or is mounted there or set to start with it. A pushed copy has no autostart. */
+const heldOrInUse = (repo: RemoteRepoLicenseScanEntry): boolean =>
   repo.mounted === true ||
+  repo.autostart === true ||
   repo.currentRefreshRecommendedAt !== undefined ||
   repo.currentHardExpiresAt !== undefined;
+
+/**
+ * The repositories the background refresh asks for. One whose use the machine could not tell is NOT asked for: a missing
+ * tool there would otherwise turn every stored copy into a counted app. It is named instead, with what to do, so a
+ * running app is never left without a licence in silence.
+ */
+function reposInUse(
+  machineName: string,
+  remoteRepos: RemoteRepoLicenseScanEntry[],
+  localRepos: { name: string; config: { repositoryGuid: string } }[]
+): RemoteRepoLicenseScanEntry[] {
+  const nameByGuid = new Map(localRepos.map((repo) => [repo.config.repositoryGuid, repo.name]));
+  return remoteRepos.filter((repo) => {
+    if (heldOrInUse(repo)) return true;
+    const name = nameByGuid.get(repo.repositoryGuid);
+    if (repo.useUnknown && name) {
+      outputService.warn(
+        `${name} has no license on ${machineName}, and the machine could not tell whether it runs there (${repo.useUnknown}). If it does, run: rdc plan refresh -m ${machineName}`
+      );
+    }
+    return false;
+  });
+}
 
 /** The refusal a batch that sent nothing reports: the foreign-origin skip, the required repo's own when it was one. */
 function foreignSkipSample(
@@ -443,7 +467,9 @@ async function runRepoLicenseBatch(
     scanRemoteLicenseStatuses(machineName, datastore).catch(() => []),
   ]);
 
-  const remoteRepos = options.inUseOnly ? allRemoteRepos.filter(heldOrMounted) : allRemoteRepos;
+  const remoteRepos = options.inUseOnly
+    ? reposInUse(machineName, allRemoteRepos, localRepos)
+    : allRemoteRepos;
 
   const { knownRemoteRepos, unknownRepoFailures, foreignSkips, forceReissueGuids } =
     selectBatchRepos(
