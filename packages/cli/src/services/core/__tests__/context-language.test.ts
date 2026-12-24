@@ -110,6 +110,8 @@ describe('the language in force', () => {
     expect(seen).toEqual(['de', 'tr']);
     expect(consentLanguage()).toBe('fr');
     expect(process.env.RDC_CONSENT_LANG).toBe('fr');
-    expect(runInRequestContext(request(), () => consentLanguage())).toBe('fr');
+    await expect(
+      runInRequestContext(request(), () => Promise.resolve(consentLanguage()))
+    ).resolves.toBe('fr');
   });
 });

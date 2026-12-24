@@ -99,8 +99,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
+      "at": "2026-12-24",
+      "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
     }
   },
   "machine converge": {
@@ -229,8 +229,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
+      "at": "2026-12-24",
+      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
     }
   },
   "machine infra set": {
@@ -255,8 +255,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
+      "at": "2026-12-24",
+      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
     }
   },
   "machine infra show": {
@@ -281,8 +281,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
+      "at": "2026-12-24",
+      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
     }
   },
   "machine infra tls clear": {
@@ -307,8 +307,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
+      "at": "2026-12-24",
+      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
     }
   },
   "machine infra tls push": {
@@ -333,8 +333,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
+      "at": "2026-12-24",
+      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
     }
   },
   "machine infra tls status": {
@@ -359,8 +359,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7980f83156f6ed26a85bda91ffb62ff012d6993e3f99fc7352abdecc29d20f5c"
+      "at": "2026-12-24",
+      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
     }
   },
   "machine list": {
@@ -385,8 +385,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
+      "at": "2026-12-24",
+      "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
     }
   },
   "machine provision": {
@@ -463,8 +463,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
+      "at": "2026-12-24",
+      "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
     }
   },
   "machine repair": {
@@ -541,8 +541,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
+      "at": "2026-12-24",
+      "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
     }
   },
   "machine setup": {
@@ -567,8 +567,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "09ebab8152b74a13838cfe2024e49780590cfbb4f4fba593f616f91205cd400f"
+      "at": "2026-12-24",
+      "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
     }
   },
   "machine status": {
