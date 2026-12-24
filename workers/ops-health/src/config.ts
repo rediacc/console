@@ -11,6 +11,8 @@ export interface OpsHealthConfig {
     max_age_h: Record<string, number>;
     /** Sources that must keep reporting: once one has posted, a heartbeat older than its `max_age_h` is red (`state.ts` `ingestView`). Keys are spelled as in `max_age_h`. */
     expected?: string[];
+    /** Hours after a company became active within which each of its jobs must have reported for the first time (`companies.ts`). */
+    first_report_h: Record<'hourly' | 'daily' | 'detect' | 'ai-costs', number>;
     /** Hours after which a stale source that only a `<prefix>*` key of `expected` covers is dropped (a removed company's heartbeat); an exact key never retires. */
     retire_h?: number;
   };

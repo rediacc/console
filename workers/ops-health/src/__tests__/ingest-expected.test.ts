@@ -81,7 +81,11 @@ function cronSources(): string[] {
 describe('ingestExpected', () => {
   const config: OpsHealthConfig = {
     ...CONFIG,
-    ingest: { max_age_h: { default: 24 }, expected: ['cron-eu-hourly', 'cron-ent-hourly-*'] },
+    ingest: {
+      ...CONFIG.ingest,
+      max_age_h: { default: 24 },
+      expected: ['cron-eu-hourly', 'cron-ent-hourly-*'],
+    },
   };
 
   it('tells an exact key from a pattern key, and leaves the rest unexpected', () => {
@@ -89,7 +93,12 @@ describe('ingestExpected', () => {
     expect(ingestExpected(`cron-ent-hourly-${KEY}`, config)).toBe('pattern');
     expect(ingestExpected('cron-eu-daily', config)).toBeNull();
     expect(ingestExpected('cron-ent-hourly-*', config)).toBe('pattern');
-    expect(ingestExpected('x', { ...CONFIG, ingest: { max_age_h: {} } })).toBeNull();
+    expect(
+      ingestExpected('x', {
+        ...CONFIG,
+        ingest: { max_age_h: {}, first_report_h: CONFIG.ingest.first_report_h },
+      })
+    ).toBeNull();
   });
 
   it('the shipped config expects every region, bench and company cron job, each with its own age limit', () => {

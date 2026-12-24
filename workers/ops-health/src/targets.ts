@@ -32,10 +32,10 @@ export interface TargetsLoad {
 }
 
 /** Probe ids the Worker itself owns; a target file may not reuse them. */
-export const RESERVED_IDS = ['targets', 'mailer'] as const;
+export const RESERVED_IDS = ['targets', 'mailer', 'companies'] as const;
 
 /** The id namespace of the build-time regions.json endpoints. */
-const RESERVED_PREFIXES = ['health:', 'account-api-', 'bench-account-api-'] as const;
+const RESERVED_PREFIXES = ['company:', 'health:', 'account-api-', 'bench-account-api-'] as const;
 
 const ID_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/;
 const HOST_RE = /^[A-Za-z0-9.-]{1,253}$/;
@@ -111,7 +111,7 @@ function parseDnsbl(section: unknown): { ip?: string; probes: ProbeTarget[] } {
   };
 }
 
-/** Refuses a duplicate id, a Worker-owned id (RESERVED_IDS), and any id in a namespace regionEndpoints builds at build time (RESERVED_PREFIXES: `health:`, `account-api-`, `bench-account-api-`). */
+/** Refuses a duplicate id, a Worker-owned id (RESERVED_IDS), and any id in a namespace regionEndpoints builds at build time (RESERVED_PREFIXES: `company:`, `health:`, `account-api-`, `bench-account-api-`). */
 function checkIds(probes: ProbeTarget[]): void {
   const seen = new Set<string>();
   for (const probe of probes) {

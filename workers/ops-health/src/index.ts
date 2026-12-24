@@ -1,5 +1,6 @@
 import { connect } from 'cloudflare:sockets';
 
+import { companySource, parseCompany } from './companies';
 import { CONFIG } from './config';
 import type { Env } from './env';
 import {
@@ -155,8 +156,6 @@ export async function bearerOk(request: Request, expected: string | undefined): 
   return diff === 0;
 }
 
-/** An Enterprise company's heartbeat source (private/account/src/services/cron-heartbeat.ts `heartbeatSource`): the job, then the company's masked key, the first 8 hex digits of sha256 of its opaque id. Only the jobs an `ingest.expected` pattern row covers: the Worker's catch-all job `all` is not one, so a company token never stores a source that cannot alert (review 83a037f7.1). */
-const COMPANY_SOURCE_RE = /^cron-ent-(?:hourly|daily|detect|ai-costs)-([0-9a-f]{8})$/;
 const COMPANY_TOKEN_LABEL = 'company-ingest:';
 
 /**
@@ -244,8 +243,8 @@ async function companyEntry(
   body: unknown
 ): Promise<IngestInput | null> {
   const entry = parseIngest(body);
-  const match = typeof entry === 'string' ? null : COMPANY_SOURCE_RE.exec(entry.source);
-  if (!match || !(await bearerOk(request, await companyIngestToken(shared, match[1])))) return null;
+  const own = typeof entry === 'string' ? null : companySource(entry.source);
+  if (!own || !(await bearerOk(request, await companyIngestToken(shared, own.key)))) return null;
   return entry as IngestInput;
 }
 
@@ -277,11 +276,23 @@ async function handleIngest(request: Request, env: Env, at: string): Promise<Res
   return json({ ok: true, transition });
 }
 
+/** `POST /v1/companies` `{key, region, state, since}`: one company's state as the registry holds it. The shared ingest token alone; a company's own token opens nothing here. */
+async function handleCompany(request: Request, env: Env, at: string): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  if (!(await bearerOk(request, env.OPS_HEALTH_INGEST_TOKEN))) {
+    return json({ error: 'unauthorized' }, 401);
+  }
+  const entry = parseCompany(await request.json().catch(() => null), Date.parse(at));
+  if (typeof entry === 'string') return json({ error: entry }, 400);
+  return json({ ok: true, ...(await stateStub(env).tellCompany(entry, at)) });
+}
+
 export function handleFetch(request: Request, env: Env, rt: Runtime): Promise<Response> {
   const url = new URL(request.url);
   const at = new Date(rt.now()).toISOString();
   if (url.pathname === '/v1/status') return handleStatus(request, env, url, at);
   if (url.pathname === '/v1/ingest') return handleIngest(request, env, at);
+  if (url.pathname === '/v1/companies') return handleCompany(request, env, at);
   return Promise.resolve(json({ error: 'not found' }, 404));
 }
 

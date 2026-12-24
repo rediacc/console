@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
+import { type CompanyDoc, type CompanyInput, companyProbes, companyRule } from './companies';
 import {
   type AlertClass,
   alertClass,
@@ -13,7 +14,7 @@ import type { ProbeResult } from './probes';
 import type { TriState } from './targets';
 
 /**
- * The `OpsState` Durable Object of D-record: one SQLite-backed instance (`idFromName("state")`) holding three keys, `alerts`, `ingest` and `targets`. Every read-modify-write runs through one promise chain, so a cron run and an ingest POST that overlap are applied one after the other and neither write is lost. The object does no network I/O; mail is sent by the Worker, which reports back through `markMailed`.
+ * The `OpsState` Durable Object of D-record: one SQLite-backed instance (`idFromName("state")`) holding four keys, `alerts`, `ingest`, `targets` and `companies`. Every read-modify-write runs through one promise chain, so a cron run and an ingest POST that overlap are applied one after the other and neither write is lost. The object does no network I/O; mail is sent by the Worker, which reports back through `markMailed`.
  */
 
 export interface StorageLike {
@@ -117,6 +118,8 @@ export interface StatusView {
     detail: string;
   }>;
   ingest: Array<{ source: string; state: TriState; at: string; detail: string }>;
+  /** The companies told to this Worker, by masked key: what a ring release compares with the registry. */
+  companies: CompanyInput[];
   verdict: TriState;
   mail_log?: MailLogEntry[];
   last_mail_error?: { at: string; detail: string } | null;
@@ -225,15 +228,25 @@ export interface IngestView {
 }
 
 /**
- * One ingest record as the alerter judges it at `now`. A source `ingest.expected` covers is red once its last heartbeat is older than its `max_age_h`, whatever that heartbeat said, because a cron that stopped cannot report that it stopped; the row then carries `now` as its `at`, so a reader that judges freshness by `at` (rediacc_ci.ops.ops_health `recompute_verdict`) counts the stale red too. Every other record is shown as it was posted.
+ * One ingest record as the alerter judges it at `now`. A source `ingest.expected` covers is red once its last heartbeat is older than its `max_age_h`, whatever that heartbeat said, because a cron that stopped cannot report that it stopped; the row then carries `now` as its `at`, so a reader that judges freshness by `at` (rediacc_ci.ops.ops_health `recompute_verdict`) counts the stale red too. Every other record is shown as it was posted. A company that is suspended or removed is not judged at all, and one that became active a moment ago is not stale yet (`companyRule`).
  */
 export function ingestView(
   source: string,
   record: IngestRecord,
   now: number,
-  config: OpsHealthConfig = CONFIG
+  config: OpsHealthConfig = CONFIG,
+  companies: CompanyDoc = {}
 ): IngestView {
-  if (ingestExpected(source, config) === null || ingestFresh(source, record, now, config)) {
+  const rule = companyRule(source, companies, now, config);
+  if (rule !== null && rule !== 'grace') {
+    const detail = `not judged, the company is ${rule.muted}; it last said ${record.state}: ${record.detail}`;
+    return { state: 'unknown', detail: detail.slice(0, DETAIL_MAX), at: record.at, stale: false };
+  }
+  if (
+    rule === 'grace' ||
+    ingestExpected(source, config) === null ||
+    ingestFresh(source, record, now, config)
+  ) {
     return { state: record.state, detail: record.detail, at: record.at, stale: false };
   }
   const limit = ingestMaxAgeHours(source, config);
@@ -247,9 +260,15 @@ export function ingestView(
 }
 
 /** Whether a record counts red at `now`: stale and expected, or red and still fresh. */
-function ingestRed(source: string, record: IngestRecord, now: number, config: OpsHealthConfig) {
-  const view = ingestView(source, record, now, config);
-  return view.stale || (record.state === 'red' && ingestFresh(source, record, now, config));
+function ingestRed(
+  source: string,
+  record: IngestRecord,
+  now: number,
+  config: OpsHealthConfig,
+  companies: CompanyDoc
+) {
+  const view = ingestView(source, record, now, config, companies);
+  return view.stale || (view.state === 'red' && ingestFresh(source, record, now, config));
 }
 
 /** Each item's state becomes its mailed state, so the same transition is not due again. */
@@ -285,12 +304,33 @@ export class OpsStateCore {
     return (await this.storage.get<IngestDoc>('ingest')) ?? {};
   }
 
+  private async companies(): Promise<CompanyDoc> {
+    return (await this.storage.get<CompanyDoc>('companies')) ?? {};
+  }
+
+  /** Takes one company's state from the registry. `kept` when a later state is held already, so a report repeated late never brings an old one back. */
+  tellCompany(entry: CompanyInput, at: string): Promise<{ kept: boolean }> {
+    return this.serial(async () => {
+      const companies = await this.companies();
+      const { key, ...told } = entry;
+      const held = companies[key];
+      if (held && Date.parse(held.since) > Date.parse(told.since)) return { kept: true };
+      companies[key] = { ...told, told_at: at };
+      await this.storage.put('companies', companies);
+      return { kept: false };
+    });
+  }
+
   /** Applies one cron run's results and answers the transitions that are due a mail now. Probes absent from the run (a removed target) are dropped. */
   applyRun(input: RunInput): Promise<DueItem[]> {
     return this.serial(async () => {
       const alerts = await this.alerts();
+      const companies = await this.companies();
+      const ingest = await this.ingestDoc();
+      const now = Date.parse(input.at);
       const probes: Record<string, ProbeRecord> = {};
-      for (const result of input.results) {
+      const results = [...input.results, ...companyProbes(companies, ingest, now, this.config)];
+      for (const result of results) {
         probes[result.id] = step(alerts.probes[result.id], result, input.at, this.config);
       }
       alerts.probes = probes;
@@ -302,9 +342,8 @@ export class OpsStateCore {
         probe_count: input.targets.probe_count,
         loaded_at: input.at,
       });
-      const ingest = await this.ingestDoc();
-      if (this.retire(ingest, Date.parse(input.at))) await this.storage.put('ingest', ingest);
-      return this.due(alerts, ingest, Date.parse(input.at));
+      if (this.retire(ingest, now)) await this.storage.put('ingest', ingest);
+      return this.due(alerts, ingest, companies, now);
     });
   }
 
@@ -327,7 +366,7 @@ export class OpsStateCore {
     return dropped;
   }
 
-  private due(alerts: AlertsDoc, ingest: IngestDoc, now: number): DueItem[] {
+  private due(alerts: AlertsDoc, ingest: IngestDoc, companies: CompanyDoc, now: number): DueItem[] {
     const out: DueItem[] = [];
     for (const [id, record] of Object.entries(alerts.probes)) {
       const reason = dueReason(
@@ -348,7 +387,7 @@ export class OpsStateCore {
         });
     }
     for (const [source, record] of Object.entries(ingest)) {
-      const view = ingestView(source, record, now, this.config);
+      const view = ingestView(source, record, now, this.config, companies);
       if (!view.stale && record.state === 'red' && !ingestFresh(source, record, now, this.config))
         continue;
       const reason = dueReason(
@@ -443,6 +482,7 @@ export class OpsStateCore {
       const alerts = await this.alerts();
       const ingest = await this.ingestDoc();
       const targets = await this.storage.get<TargetsDoc>('targets');
+      const companies = await this.companies();
       const now = Date.parse(at);
       const probes = Object.entries(alerts.probes)
         .sort(([a], [b]) => a.localeCompare(b))
@@ -456,7 +496,7 @@ export class OpsStateCore {
       const ingestRows = Object.entries(ingest)
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([source, r]) => {
-          const v = ingestView(source, r, now, this.config);
+          const v = ingestView(source, r, now, this.config, companies);
           return { source, state: v.state, at: v.at, detail: v.detail };
         });
       const view: StatusView = {
@@ -464,7 +504,10 @@ export class OpsStateCore {
         targets_sha: targets?.sha ?? null,
         probes,
         ingest: ingestRows,
-        verdict: this.verdict(alerts, ingest, now),
+        companies: Object.entries(companies)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([key, { region, state, since }]) => ({ key, region, state, since })),
+        verdict: this.verdict(alerts, ingest, companies, now),
       };
       if (withMail) {
         view.mail_log = alerts.mail_log;
@@ -478,10 +521,15 @@ export class OpsStateCore {
   }
 
   /** Red when any probe is red, a fresh ingest entry is red, or an expected source has gone stale; unknown when no cron has run, the last one is stale, or any probe is unknown; green otherwise. */
-  private verdict(alerts: AlertsDoc, ingest: IngestDoc, now: number): TriState {
+  private verdict(
+    alerts: AlertsDoc,
+    ingest: IngestDoc,
+    companies: CompanyDoc,
+    now: number
+  ): TriState {
     const records = Object.values(alerts.probes);
     if (records.some((r) => r.state === 'red')) return 'red';
-    if (Object.entries(ingest).some(([s, r]) => ingestRed(s, r, now, this.config))) {
+    if (Object.entries(ingest).some(([s, r]) => ingestRed(s, r, now, this.config, companies))) {
       return 'red';
     }
     if (!alerts.last_cron_at) return 'unknown';
@@ -518,6 +566,10 @@ export class OpsState extends DurableObject<Env> {
 
   ingest(entry: IngestInput, receivedAt: string): Promise<{ transition: boolean }> {
     return this.core.ingest(entry, receivedAt);
+  }
+
+  tellCompany(entry: CompanyInput, at: string): Promise<{ kept: boolean }> {
+    return this.core.tellCompany(entry, at);
   }
 
   ctCache(): Promise<Record<string, CtCacheEntry>> {
