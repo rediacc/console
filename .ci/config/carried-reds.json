@@ -62,6 +62,13 @@
       "reason": "Off-box state the push itself clears: the probe reports that the head edabe10a of PR 607, pushed 2026-11-29, has no Console CI run. GitHub gives the new head its run once this push lands. Lift: drop this entry when the first probe after the push posts green."
     },
     {
+      "gate": "check:ci-ops-health",
+      "findings": [
+        "ingest:local-root-grants"
+      ],
+      "reason": "Off-box state on bench, not code: since 2026-12-24T16:21Z the root-grants check reports `personal_org.ambiguous` on bench-eu, because the operator's bench account owns a second organization beside its own 35eb74dc. It is 0fd3a781, 'Premium bench', made at 12:00Z that day by the side session cyber for the first Premium chats and no longer needed. The other targets report no drift (`root_grants --target all --dry-run`, 2026-12-24T17:33Z: three AMBER operator items, which are allowed). Lift: drop this entry when the organization is gone and the next probe posts green."
+    },
+    {
       "gate": "check:ci-cf-inventory",
       "findings": [
         "cf:new:58e578c34d044c88",
