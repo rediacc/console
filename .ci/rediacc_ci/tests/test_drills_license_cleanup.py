@@ -12,6 +12,7 @@ import pytest
 
 from rediacc_ci.drills import lib
 from rediacc_ci.drills import license as lic
+from rediacc_ci.well_known import DATASTORE_PATH
 
 if TYPE_CHECKING:
     import pathlib
@@ -92,7 +93,9 @@ def machine(tmp_path: pathlib.Path) -> pathlib.Path:
     units = tmp_path / "units"
     (units / "rediacc-docker-131904.service").write_text("--repo-mount-path %s/mounts/a\n" % MOUNT)
     (units / "rediacc-ceph-mnt-rediacc-ds-drill-ds.service").write_text("--path %s\n" % MOUNT)
-    (units / "rediacc-docker-2816.service").write_text("--repo-mount-path /mnt/rediacc/mounts/b\n")
+    (units / "rediacc-docker-2816.service").write_text(
+        "--repo-mount-path %s/mounts/b\n" % DATASTORE_PATH
+    )
     put(
         tmp_path,
         {

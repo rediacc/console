@@ -20,6 +20,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { AccessSchema } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateSSHKeyPair } from '../../../utils/ssh-keygen.js';
@@ -374,7 +375,7 @@ describe('what a push whose connection is lost leaves', () => {
   const rewrite = () =>
     execFileSync(
       'sh',
-      ['-c', buildKeyDeploymentScript('app', SESSION.publicKey, CONFIG_ID, '/mnt/rediacc')],
+      ['-c', buildKeyDeploymentScript('app', SESSION.publicKey, CONFIG_ID, WK_DATASTORE_PATH)],
       { env: { ...process.env, HOME: fake.home }, stdio: 'pipe' }
     );
   /** The upload is there, and neither the swap nor the clean-up reached the machine. */
