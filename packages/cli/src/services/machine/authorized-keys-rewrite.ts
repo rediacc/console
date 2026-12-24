@@ -16,6 +16,13 @@ export function lockSshDirectory(dir: string): string {
 /** Flush one file or directory; an older `sync` without arguments flushes everything. */
 export const FLUSH_FUNCTION = 'flush() { sync "$1" 2>/dev/null || sync; }';
 
+const alnum = '[0-9A-Za-z]'.repeat(6);
+const hex = '[0-9a-f]'.repeat(16);
+/**
+ * Remove what a power cut left of an earlier rewrite beside the keys file: the directory `mktemp` makes below, and the file `machine access push` uploads (access-push.ts). Each holds a copy of the public keys, and no trap runs when the power goes. Only these exact names, only a real directory or a real file (`find` follows no link), and only after an hour, so a rewrite that is under way keeps its own. Runs under the lock; a failure never stops the rewrite.
+ */
+export const SWEEP_FUNCTION = `sweep() { find "$1/." -maxdepth 1 \\( -type d -name '.authorized_keys.rdc-${alnum}' -o -type f -name '.authorized_keys.rdc-${hex}' \\) -mmin +60 -exec rm -rf {} + 2>/dev/null || true; }`;
+
 export interface AuthorizedKeysEdit {
   /** An awk program that prints the new lines. It reads its values from `ENVIRON`, never from the program text. */
   awk: string;
@@ -42,6 +49,7 @@ export function buildAuthorizedKeysRewrite({ awk, env, create }: AuthorizedKeysE
     'export LC_ALL=C',
     'fail() { echo "authorized_keys rewrite failed: $1; the file is unchanged" >&2; exit 1; }',
     FLUSH_FUNCTION,
+    SWEEP_FUNCTION,
     // cksum is POSIX, so every machine has it; it tells two versions of one file apart, it proves nothing to an attacker.
     'sum() { cksum < "$1" || fail "cksum"; }',
     'd="$HOME/.ssh"',
@@ -49,6 +57,7 @@ export function buildAuthorizedKeysRewrite({ awk, env, create }: AuthorizedKeysE
     lockSshDirectory('"$d"'),
     // The real file: a rename over a symlink would replace the link and leave its target behind.
     'f=$(readlink -f "$d/authorized_keys")',
+    'sweep "${f%/*}"',
     't=$(mktemp -d "${f%/*}/.authorized_keys.rdc-XXXXXX") || fail "no temporary directory"',
     `trap 'rm -rf "$t"' EXIT`,
     'tries=0',

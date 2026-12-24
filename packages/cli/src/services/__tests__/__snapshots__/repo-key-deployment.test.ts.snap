@@ -5,11 +5,13 @@ exports[`buildKeyDeploymentScript > produces the exact deployment script (byte-i
 export LC_ALL=C
 fail() { echo "authorized_keys rewrite failed: $1; the file is unchanged" >&2; exit 1; }
 flush() { sync "$1" 2>/dev/null || sync; }
+sweep() { find "$1/." -maxdepth 1 \\( -type d -name '.authorized_keys.rdc-[0-9A-Za-z][0-9A-Za-z][0-9A-Za-z][0-9A-Za-z][0-9A-Za-z][0-9A-Za-z]' -o -type f -name '.authorized_keys.rdc-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]' \\) -mmin +60 -exec rm -rf {} + 2>/dev/null || true; }
 sum() { cksum < "$1" || fail "cksum"; }
 d="$HOME/.ssh"
 mkdir -p "$d"; chmod 700 "$d"
 if command -v flock >/dev/null 2>&1 && exec 9<"$d"; then flock -w 30 9 || true; fi
 f=$(readlink -f "$d/authorized_keys")
+sweep "\${f%/*}"
 t=$(mktemp -d "\${f%/*}/.authorized_keys.rdc-XXXXXX") || fail "no temporary directory"
 trap 'rm -rf "$t"' EXIT
 tries=0

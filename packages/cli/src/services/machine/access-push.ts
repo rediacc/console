@@ -29,7 +29,7 @@ import {
   parseAuthorizedKeys,
   planAccessRewrite,
 } from './authorized-keys.js';
-import { FLUSH_FUNCTION, lockSshDirectory } from './authorized-keys-rewrite.js';
+import { FLUSH_FUNCTION, lockSshDirectory, SWEEP_FUNCTION } from './authorized-keys-rewrite.js';
 import { type MachineConnectionLease, machineConnections } from './machine-connection.js';
 
 /** Exit code of the compare-and-swap exec when the live file no longer matches what was read. */
@@ -244,6 +244,8 @@ export function buildSwapScript(dir: string, file: string, tmp: string, expected
     FLUSH_FUNCTION,
     'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"; flush "$t"',
     lockSshDirectory('"$d"'),
+    SWEEP_FUNCTION,
+    'sweep "$d"',
     'if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum < "$1"; }; else sum() { shasum -a 256 < "$1"; }; fi',
     'if [ -e "$f" ]; then have=$(sum "$f"); have=${have%% *}; else have=absent; fi',
     `if [ "$have" != "$want" ]; then rm -f "$t"; exit ${ACCESS_CAS_MISMATCH_EXIT}; fi`,

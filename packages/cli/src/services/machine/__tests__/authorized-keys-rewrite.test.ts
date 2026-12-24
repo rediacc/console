@@ -2,6 +2,7 @@
 import { execFile, execFileSync } from 'node:child_process';
 import {
   chmodSync,
+  lutimesSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -10,6 +11,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -161,6 +163,62 @@ describe('the write', () => {
     rmSync(join(home, 'bin', 'mv'));
     run(deploy());
     expect(accepted()).toHaveLength(2);
+  });
+
+  it('what a kill left is gone with the next run an hour later, and not before', () => {
+    writeFileSync(keys, `${FOREIGN}\n`);
+    standIn('mv', 'kill -9 $PPID');
+    expect(() => run(deploy())).toThrow();
+    rmSync(join(home, 'bin', 'mv'));
+    const ssh = join(home, '.ssh');
+    const [left] = readdirSync(ssh).filter((name) => name.startsWith('.'));
+    expect(left).toMatch(/^\.authorized_keys\.rdc-[0-9A-Za-z]{6}$/);
+
+    // Control: a minute short of an hour it may still belong to a rewrite that is under way.
+    const age = (name: string, minutes: number) => {
+      const at = Date.now() / 1000 - minutes * 60;
+      utimesSync(join(ssh, name), at, at);
+    };
+    age(left, 59);
+    run(deploy());
+    expect(readdirSync(ssh)).toContain(left);
+    age(left, 62);
+    run(deploy());
+    onlyTheFile();
+    expect(accepted()).toHaveLength(2);
+  });
+
+  it('the sweep takes only its own names, and follows no link', () => {
+    writeFileSync(keys, `${FOREIGN}\n`);
+    const ssh = join(home, '.ssh');
+    const old = Date.now() / 1000 - 7200;
+    const kept = [
+      '.authorized_keys.rdc-ab-123',
+      '.authorized_keys.rdc-abc12',
+      '.authorized_keys.rdc-abc1234',
+      '.authorized_keys.rdc-ab.123',
+      'authorized_keys.rdc-abc123',
+      '.authorized_keys.bak',
+    ];
+    for (const name of kept) mkdirSync(join(ssh, name));
+    // A file with the name of the directory, and a directory with the name of the pushed file.
+    writeFileSync(join(ssh, '.authorized_keys.rdc-zzz999'), 'mine');
+    mkdirSync(join(ssh, `.authorized_keys.rdc-${'a'.repeat(16)}`));
+    kept.push('.authorized_keys.rdc-zzz999', `.authorized_keys.rdc-${'a'.repeat(16)}`);
+    const behind = join(home, 'behind');
+    mkdirSync(behind);
+    writeFileSync(join(behind, 'file'), 'mine');
+    symlinkSync(behind, join(ssh, '.authorized_keys.rdc-lnk123'));
+    kept.push('.authorized_keys.rdc-lnk123');
+    // What `machine access push` uploads and a lost connection leaves.
+    writeFileSync(join(ssh, `.authorized_keys.rdc-${'b'.repeat(16)}`), FOREIGN);
+    mkdirSync(join(ssh, '.authorized_keys.rdc-gone12'));
+    for (const name of readdirSync(ssh)) lutimesSync(join(ssh, name), old, old);
+    utimesSync(behind, old, old);
+
+    run(deploy());
+    expect(new Set(readdirSync(ssh))).toEqual(new Set([...kept, 'authorized_keys']));
+    expect(readFileSync(join(behind, 'file'), 'utf8')).toBe('mine');
   });
 
   it('the new file is on the disk before the move, and the directory after it', () => {

@@ -371,6 +371,10 @@ describe('buildSwapScript (review c29ac396.2)', () => {
     // The new text is on the disk, and other rdc and renet writers wait, before the hash is taken.
     expect(lines.findIndex((line) => line.includes('flush "$t"'))).toBeLessThan(hash);
     expect(lines.findIndex((line) => line.includes('flock'))).toBeLessThan(hash);
+    // Leftovers of a power cut go under the lock, also before the hash.
+    const swept = lines.indexOf('sweep "$d"');
+    expect(swept).toBeGreaterThan(lines.findIndex((line) => line.includes('flock')));
+    expect(swept).toBeLessThan(hash);
   });
 });
 
