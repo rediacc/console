@@ -56,7 +56,7 @@
  * ---- gate ----
  * step: Tracked credentials
  * needs: node
- * lane: quality-security
+ * lane: quality-code
  * ---- end gate ----
  */
 /*

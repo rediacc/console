@@ -61,13 +61,25 @@ export function loadFixtures(dir = fixturesDir()): KatFixtures {
  */
 export const MIN_NODE = '26.10.0';
 
-export function assertNodeFloor(): void {
-  const min = MIN_NODE;
-  const [maj, mn] = process.versions.node.split('.').map(Number);
-  const [wantMaj, wantMin] = min.split('.').map(Number);
-  if (maj! < wantMaj! || (maj === wantMaj && mn! < wantMin!)) {
+/** True when Node `version` (`26.10.0`) has the WebCrypto algorithms the Node runner needs. */
+export function meetsNodeFloor(version: string): boolean {
+  const [maj, mn] = version.split('.').map(Number);
+  const [wantMaj, wantMin] = MIN_NODE.split('.').map(Number);
+  return maj! > wantMaj! || (maj === wantMaj && mn! >= wantMin!);
+}
+
+export function assertNodeFloor(version = process.versions.node): void {
+  if (!meetsNodeFloor(version)) {
     throw new Error(
-      `PQ known-answer tests need Node >= ${min} (native WebCrypto MLKEM768-X25519 and ML-DSA-65); this is Node ${process.versions.node}`
+      `PQ known-answer tests need Node >= ${MIN_NODE} (native WebCrypto MLKEM768-X25519 and ML-DSA-65); this is Node ${version}`
     );
   }
+}
+
+/** The runner that needs the floor, relative to packages/shared. */
+export const NODE_RUNNER = 'src/pq-kat/__tests__/kat-node.test.ts';
+
+/** The test files the package's own `vitest run` leaves to `npm run test:pq-node` under Node `version`: the Node runner below the floor, nothing at or above it. */
+export function leftToPqNode(version: string): string[] {
+  return meetsNodeFloor(version) ? [] : [NODE_RUNNER];
 }

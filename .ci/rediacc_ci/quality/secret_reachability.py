@@ -17,7 +17,7 @@ WHAT IT CANNOT DO. It cannot see an org admin removing a repo from an allowlist 
 step: Secret reachability
 needs: python-yaml
 selftest: true
-lane: quality-security
+lane: quality-code
 ---- end gate ----
 """
 

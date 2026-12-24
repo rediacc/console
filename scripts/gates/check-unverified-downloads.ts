@@ -40,7 +40,7 @@
  * ---- gate ----
  * step: Check every Dockerfile download is cryptographically verified
  * needs: node, submodules
- * lane: quality-security
+ * lane: quality-code
  * ---- end gate ----
  */
 

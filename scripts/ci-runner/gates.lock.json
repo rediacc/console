@@ -1478,7 +1478,6 @@
       "packages/cli/src/services/account/account-pointer.ts",
       "packages/cli/src/services/account/active-config-guard.ts",
       "packages/cli/src/services/account/cert-cache.ts",
-      "packages/cli/src/services/account/client-machine-id.ts",
       "packages/cli/src/services/account/executor-principal.ts",
       "packages/cli/src/services/account/free-license.ts",
       "packages/cli/src/services/account/license-batch.ts",
@@ -1796,6 +1795,7 @@
       "packages/cli/src/utils/output-target.ts",
       "packages/cli/src/utils/platform.ts",
       "packages/cli/src/utils/process-ancestry.ts",
+      "packages/cli/src/utils/prompt-refusal.ts",
       "packages/cli/src/utils/prompt.ts",
       "packages/cli/src/utils/region-prompt.ts",
       "packages/cli/src/utils/remote-resolve.ts",
@@ -1819,7 +1819,8 @@
       "packages/shared/package.json",
       "packages/shared/src/advisory/**/*.ts",
       "packages/shared/src/advisory/*.ts",
-      "packages/shared/src/ai-credits/price-table.ts",
+      "packages/shared/src/ai-credits/**/*.ts",
+      "packages/shared/src/ai-credits/*.ts",
       "packages/shared/src/ai/**/*.ts",
       "packages/shared/src/ai/*.ts",
       "packages/shared/src/approval/**/*.ts",
@@ -2295,7 +2296,6 @@
       "packages/cli/src/services/account/account-pointer.ts",
       "packages/cli/src/services/account/active-config-guard.ts",
       "packages/cli/src/services/account/cert-cache.ts",
-      "packages/cli/src/services/account/client-machine-id.ts",
       "packages/cli/src/services/account/executor-principal.ts",
       "packages/cli/src/services/account/free-license.ts",
       "packages/cli/src/services/account/license-batch.ts",
@@ -2613,6 +2613,7 @@
       "packages/cli/src/utils/output-target.ts",
       "packages/cli/src/utils/platform.ts",
       "packages/cli/src/utils/process-ancestry.ts",
+      "packages/cli/src/utils/prompt-refusal.ts",
       "packages/cli/src/utils/prompt.ts",
       "packages/cli/src/utils/region-prompt.ts",
       "packages/cli/src/utils/remote-resolve.ts",
@@ -2636,7 +2637,8 @@
       "packages/shared/package.json",
       "packages/shared/src/advisory/**/*.ts",
       "packages/shared/src/advisory/*.ts",
-      "packages/shared/src/ai-credits/price-table.ts",
+      "packages/shared/src/ai-credits/**/*.ts",
+      "packages/shared/src/ai-credits/*.ts",
       "packages/shared/src/ai/**/*.ts",
       "packages/shared/src/ai/*.ts",
       "packages/shared/src/approval/**/*.ts",
@@ -4756,6 +4758,54 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-packages",
       "step": "Run shared package tests"
+    }
+  },
+  {
+    "id": "check:test-shared-pq-node",
+    "run": "npm run check:test-shared-pq-node",
+    "gate": true,
+    "needs": [
+      "build:packages"
+    ],
+    "paths": [
+      ".npmrc",
+      "package.json",
+      "packages/ai-knowledge/package.json",
+      "packages/cli/package.json",
+      "packages/cli/tsconfig.json",
+      "packages/e2e-tests/package.json",
+      "packages/json/package.json",
+      "packages/locales/package.json",
+      "packages/provisioning/package.json",
+      "packages/shared/package.json",
+      "packages/shared/src/pq-kat/**",
+      "packages/shared/tsconfig.json",
+      "packages/shared/vitest.config.ts",
+      "packages/shared/vitest.pq-node.config.ts",
+      "packages/www/package.json",
+      "scripts/lib/host-memory.mjs",
+      "scripts/lib/runtmp.ts",
+      "scripts/lib/vitest-run-tmp.ts",
+      "scripts/tsconfig.json",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "",
+      "packages",
+      "packages/shared",
+      "packages/shared/src",
+      "scripts",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "vitest"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-packages",
+      "step": "PQ known answers on Node 26"
     }
   },
   {
@@ -8424,6 +8474,7 @@
       "scripts/ci-runner/__tests__/pid-alive-runtmp.test.ts",
       "scripts/ci-runner/__tests__/pool-oversized.test.ts",
       "scripts/ci-runner/__tests__/run-events-lease.test.ts",
+      "scripts/ci-runner/__tests__/trace-honest-lane.test.ts",
       "scripts/ci-runner/__tests__/trace-receipt.test.ts",
       "scripts/ci-runner/__tests__/verify-changed.test.ts",
       "scripts/ci-runner/run.ts"
@@ -11482,7 +11533,7 @@
     "ci": {
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-security",
+      "job": "quality-code",
       "step": "Retired terms"
     }
   },
@@ -15360,7 +15411,7 @@
     "ci": {
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-security",
+      "job": "quality-code",
       "step": "Secret reachability"
     }
   },
@@ -15512,7 +15563,7 @@
     "ci": {
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-security",
+      "job": "quality-code",
       "step": "Tracked credentials"
     }
   },
@@ -15522,6 +15573,8 @@
     "gate": true,
     "paths": [
       ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/gitx.py",
+      ".ci/rediacc_ci/proc.py",
       ".ci/rediacc_ci/quality/__init__.py",
       ".ci/rediacc_ci/quality/scope_completeness.py",
       ".gitmodules",
@@ -27696,7 +27749,7 @@
     "ci": {
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-security",
+      "job": "quality-code",
       "step": "Check every Dockerfile download is cryptographically verified"
     }
   },

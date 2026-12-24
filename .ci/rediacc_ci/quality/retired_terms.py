@@ -56,7 +56,7 @@ THE STOP HOOK'S CALL, described rather than wired here: `.ci/scripts/quality/che
 
 ---- gate ----
 step: Retired terms
-lane: quality-security
+lane: quality-code
 needs: submodules
 why: a retirement does not reach the work already queued against it, nor the shipped
      text still naming it. Worklist item #fcd7316f stayed open to bake rclone into an

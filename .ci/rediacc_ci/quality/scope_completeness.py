@@ -14,6 +14,8 @@ The existing anti-vacuity battery does NOT cover this. It proves each gate rejec
 
 WHAT IT DOES. One precondition, checked once, before the lane's verdicts mean anything: every submodule this repo declares must be present and non-empty. It converts "twelve gates quietly examine less" into a single loud failure that names what is missing.
 
+THE ONE DECLARED ABSENCE. A submodule in `gitx.RESTRICTED_SUBMODULES` is checked out only by an allow-list of jobs, and every other job says so with `git config --global submodule.<path>.update none` before its checkout (`workflow_submodule_deps` enforces both halves). Where that setting is present and the submodule is empty, it is printed as NOT SEEN HERE rather than reported; the gates that judge its files run in quality-code, which holds it. The setting excuses no other submodule, and a restricted one that is empty without it is still a finding.
+
 WHAT IT DOES NOT DO. It does not verify each gate's own scope logic -- that stays each gate's job, and `check_secret_reachability.py` is the model, refusing a verdict when a repo it knows about is unscannable. This is the floor beneath them, not a replacement for them.
 
 ---- gate ----
@@ -27,7 +29,10 @@ lane: quality-security
 import argparse
 import pathlib
 import re
+import subprocess
 import sys
+
+from rediacc_ci import gitx
 
 # A checked-out submodule always has this much. A directory that exists but holds only these is an uninitialised placeholder, which is exactly the state `submodules: false` leaves behind.
 MIN_ENTRIES = 2
@@ -42,6 +47,28 @@ def declared(root):
     if not gm.is_file():
         return []
     return re.findall(r"^\s*path\s*=\s*(.+?)\s*$", gm.read_text(encoding="utf-8"), re.MULTILINE)
+
+
+def update_setting(root, rel):
+    """`submodule.<rel>.update` as git resolves it at `root`, "" when it is unset or git cannot say."""
+    r = subprocess.run(
+        ["git", "-C", str(root), "config", "--get", f"submodule.{rel}.update"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def skipped_on_purpose(root, paths, setting=update_setting):
+    """The restricted submodules this job declared it does not check out: a finding of `verdicts`, and `update = none`."""
+    return sorted(
+        rel
+        for rel in paths
+        if rel in gitx.RESTRICTED_SUBMODULES
+        and verdicts(root, [rel])
+        and setting(root, rel) == "none"
+    )
 
 
 def verdicts(root, paths):
@@ -99,7 +126,14 @@ def main(argv=None):
         )
         return 1
 
-    problems = verdicts(root, paths)
+    skipped = skipped_on_purpose(root, paths)
+    for rel in skipped:
+        print(
+            f"NOT SEEN HERE: {rel}, which this job skips on purpose (submodule.{rel}.update=none). "
+            "No gate of this job judged its files; quality-code holds it and runs the gates that do."
+        )
+    judged = [p for p in paths if p not in skipped]
+    problems = verdicts(root, judged)
     if problems:
         print("Quality gates would run against an incomplete tree:", file=sys.stderr)
         for p in problems:
@@ -114,7 +148,7 @@ def main(argv=None):
         return 1
 
     print(
-        f"all {len(paths)} declared submodule(s) are present and populated "
+        f"{len(judged)} of {len(paths)} declared submodule(s) are present and populated "
         f"(controls fired in both directions)"
     )
     return 0

@@ -8,6 +8,7 @@
     "clean": "rimraf dist",
     "generate:subscription-schema": "tsx scripts/generate-subscription-schema.ts",
     "test": "vitest run",
+    "test:pq-node": "vitest run --config vitest.pq-node.config.ts",
     "test:watch": "vitest"
   },
   "dependencies": {
