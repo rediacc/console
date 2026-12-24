@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-24T12:21:59.364Z",
+  "generatedAt": "2026-12-24T17:30:38.209Z",
   "legs": [
     {
       "index": 1,
@@ -1140,6 +1140,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_sudo_env_drops.py",
         "pytest:.ci/rediacc_ci/tests/test_bootstrap_aws_resolver.py",
         "pytest:.ci/rediacc_ci/tests/test_cf_inventory.py",
+        "pytest:.ci/rediacc_ci/tests/test_check_pytest_red_names.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_assert_job_succeeded.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_cancel_older_runs.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_gate_costs.py",
