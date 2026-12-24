@@ -43,7 +43,16 @@ Out of scope: rbd-mirror as a pre-copy transport, a direct site-to-site push, lo
 
 ## Boxes
 
-- [ ] T0 [live] Spike on two throwaway KVM clusters (PLAN-multicluster-local-suite.md D1 shape, `REDIACC_ALLOW_CLUSTER_OPS` set, never the shared fleet VMs): stream one 2 GiB Ceph image from A to B by hand with `ssh A 'sudo rbd export --export-format 2 rbd/<img> -' | ssh B 'sudo rbd import --export-format 2 - rbd/<img>'`, then one `export-diff --from-snap` round, timing each, and read `sudo ceph fsid` on one monitor per site. Accept: a table under this box with the commands, the byte counts, the times and both fsids, and both clusters destroyed.
+- [x] T0 [live] Spike on two throwaway KVM clusters (PLAN-multicluster-local-suite.md D1 shape, `REDIACC_ALLOW_CLUSTER_OPS` set, never the shared fleet VMs): stream one 2 GiB Ceph image from A to B by hand with `ssh A 'sudo rbd export --export-format 2 rbd/<img> -' | ssh B 'sudo rbd import --export-format 2 - rbd/<img>'`, then one `export-diff --from-snap` round, timing each, and read `sudo ceph fsid` on one monitor per site. Accept: a table under this box with the commands, the byte counts, the times and both fsids, and both clusters destroyed.
+  Measured on 2026-12-22 between two throwaway clusters (t0-a and t0-b), the stream relayed through the host:
+    (ticked) 2026-12-24T19:57:52Z by d778be9d: the table stands under the box: 2147496657 bytes in 68.4 s, 67109172 bytes in 3.9 s, both fsids, equal sha256; both clusters destroyed rc=0 on 2026-12-22T12:37:46Z
+
+  | Step | Command | Bytes | Time |
+  |---|---|---|---|
+  | full copy of a 2 GiB image | `ssh A 'sudo rbd export --no-progress --export-format 2 rbd/t0img -' \| ssh B 'sudo rbd import --no-progress --export-format 2 - rbd/t0img'` | 2147496657 | 68.4 s |
+  | changes after 64 MiB of writes | `ssh A 'sudo rbd export-diff --no-progress --from-snap s1 rbd/t0img@s2 -' \| ssh B 'sudo rbd import-diff --no-progress - rbd/t0img'` | 67109172 | 3.9 s |
+
+  `sudo ceph fsid`: A 3a89ba6b-fe00-11f1-8fe1-525400000015, B b3cdb143-fe02-11f1-a9d0-525400000015. The sha256 of the image is the same on both sites, and both clusters were destroyed with rc 0.
 - [x] T1 [writer] `pkg/datastore/transfer.go` with `transfer_test.go`: argv builders for send and receive (full and diff), the Ceph-only refusal, and the receive-side snapshot verification, all behind a command-runner seam the tests fake. Accept: `(cd private/renet && go test ./pkg/datastore/ -run 'Transfer' -count=1)` rc 0.
     (ticked) 2026-12-02T12:07:38Z by d778be9d: writer TICK done: landed private/renet@65893594; commit:12d5799ca1ca private/renet/cmd/renet/datastore.go:1
 - [x] T2 [writer] `cmd/renet/datastore_transfer.go` with its test: the `send` and `receive` subcommands under `renet datastore` (two `AddCommand` lines in `datastore.go`), messages through renet i18n in all locales with `hashes.json` refreshed. Accept: `(cd private/renet && go test ./cmd/renet/ -run 'DatastoreTransfer' -count=1)` rc 0 and `npm run check:ci-renet` rc 0.
