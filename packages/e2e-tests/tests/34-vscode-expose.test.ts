@@ -40,9 +40,11 @@ import type { ExecResult } from '../src/utils/renet-functions/types';
  * which expose reads) and starts `renet router` as a transient unit with the
  * production unit's data dir; both are removed afterwards.
  *
- * The reaper test waits out the real 15 minute idle window: the idle clock is
- * the latest of the container's creation, its exposed_at label and its last
- * heartbeat, so it cannot be shortened from outside without a renet change.
+ * The reaper test waits out the idle window, whose clock is the latest of the
+ * container's creation, its exposed_at label and its last heartbeat. The route
+ * server this suite starts gets a window of two minutes
+ * (RENET_VSCODE_IDLE_TIMEOUT), since the full 15 minutes are as long as the
+ * time limit of the CI job; a unit found on the machine keeps the full window.
  *
  * Run (one worker, an account server with TEST_MODE seams):
  *   PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --test tests/vscode-expose.test.ts --fail-on-skip
@@ -61,7 +63,8 @@ const ROUTER_DATA_DIR = '/var/lib/rediacc/router';
 const DEFAULT_ROUTER_PORT = 7111;
 const SUITE_MACHINE = 'e2e-vscode';
 const SUITE_BASE_DOMAIN = 'renet.local';
-const IDLE_TIMEOUT_S = 15 * 60;
+const FULL_IDLE_TIMEOUT_S = 15 * 60;
+const SUITE_IDLE_TIMEOUT_S = 2 * 60;
 /** The reaper ticks once a minute; two ticks plus a sweep is the slack after the idle window. */
 const REAPER_SLACK_S = 150;
 const SESSION_COOKIE = 'rdc_vscode_session';
@@ -280,7 +283,7 @@ test.describe
       must(
         'starting the route server',
         await runner.executeViaBridge(
-          `sudo systemd-run --unit=${TRANSIENT_UNIT} --collect ${renet} router --port=${DEFAULT_ROUTER_PORT} --base-domain=${SUITE_BASE_DOMAIN} --machine-name=${SUITE_MACHINE} --data-dir=${ROUTER_DATA_DIR} --refresh-interval=3 --watchdog=false`
+          `sudo systemd-run --unit=${TRANSIENT_UNIT} --setenv=RENET_VSCODE_IDLE_TIMEOUT=${SUITE_IDLE_TIMEOUT_S}s --collect ${renet} router --port=${DEFAULT_ROUTER_PORT} --base-domain=${SUITE_BASE_DOMAIN} --machine-name=${SUITE_MACHINE} --data-dir=${ROUTER_DATA_DIR} --refresh-interval=3 --watchdog=false`
         )
       );
       const health = await runner.executeViaBridge(
@@ -414,8 +417,10 @@ test.describe
       expect(await editorState()).toBe('');
     });
 
-    test('the idle reaper removes an editor 15 minutes after it was exposed', async () => {
-      test.setTimeout((IDLE_TIMEOUT_S + REAPER_SLACK_S) * 1000 + 900_000);
+    test('the idle reaper removes an editor once its idle window has passed', async () => {
+      const idleTimeoutS =
+        routerUnit === TRANSIENT_UNIT ? SUITE_IDLE_TIMEOUT_S : FULL_IDLE_TIMEOUT_S;
+      test.setTimeout((idleTimeoutS + REAPER_SLACK_S) * 1000 + 900_000);
       must('repository_vscode_expose (again)', await expose());
       expect(await editorState()).toBe('running');
       const exposedAt = Number(
@@ -438,13 +443,13 @@ test.describe
         expect(
           now - exposedAt,
           `the editor still runs ${now - exposedAt}s after exposure`
-        ).toBeLessThan(IDLE_TIMEOUT_S + REAPER_SLACK_S);
+        ).toBeLessThan(idleTimeoutS + REAPER_SLACK_S);
         await new Promise((resolve) => setTimeout(resolve, 20_000));
       }
       expect(
         goneAt - exposedAt,
         'the editor was removed inside the idle window, so something other than the reaper removed it'
-      ).toBeGreaterThanOrEqual(IDLE_TIMEOUT_S);
+      ).toBeGreaterThanOrEqual(idleTimeoutS);
 
       // The route server's own log names the removal.
       const log = await runner.executeViaBridge(
