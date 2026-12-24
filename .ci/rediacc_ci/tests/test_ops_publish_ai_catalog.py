@@ -334,11 +334,12 @@ def test_build_dry_run_touches_nothing(tmp_path: pathlib.Path) -> None:
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.skipif(
-    not (paths.repo_root() / "private" / "ai-lab" / ".git").exists(),
-    reason="private/ai-lab is not checked out: few GitHub jobs may read it (RESTRICTED in workflow_submodule_deps.py); the pre-push run holds it",
-)
 def test_the_real_pins_resolve_to_the_models_env_values() -> None:
+    # Few GitHub jobs may read private/ai-lab (RESTRICTED in workflow_submodule_deps.py). Without it the pins are an error, never an empty list.
+    if not (paths.repo_root() / "private" / "ai-lab" / ".git").exists():
+        with pytest.raises(FileNotFoundError, match="ai-lab"):
+            pac.model_pins()
+        return
     pins = {p.id: p for p in pac.model_pins()}
     assert {"model:gemma-4-12b-qat", "model:bge-m3-q8"} <= set(pins)
     assert all(pac.SHA256.match(p.sha256) and len(p.revision) == 40 for p in pins.values())

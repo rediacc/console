@@ -3773,4 +3773,7 @@ jobs:
 
       - name: Quality shard receipts
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          # The legs skip the steps that need the outside world on this value, so the expected count drops them too.
+          EXTERNAL_QUALITY: ${{ inputs.external_quality }}
         run: npm run check:ci-quality-complete -- --receipts /tmp/quality-shards

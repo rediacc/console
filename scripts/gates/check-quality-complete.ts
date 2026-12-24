@@ -562,6 +562,38 @@ export function regionStepNames(workflowText: string): Map<string, Set<string>> 
   return out;
 }
 
+/** The conjunct the binder writes on a step that needs the outside world, which the `no-external-quality` label turns off. */
+const EXTERNAL_CONJUNCT = "inputs.external_quality != 'skip'";
+
+/**
+ * `regionSteps` without the steps a run started with `external_quality: skip` never runs.
+ *
+ * A leg counts the steps whose outcome is not `skipped`, so on such a run the plan is one higher than the receipt on each leg that holds one of them, and the composition clause reds a leg that ran everything it was given (GitHub run 51546866952: 18 of 19 and 20 of 21).
+ * Any other value of `external` narrows nothing, so a leg that dropped such a step on a normal run still reds.
+ */
+export function stepsThatRun(
+  regionSteps: ReadonlyMap<string, Set<string>>,
+  workflowText: string,
+  external: string | undefined
+): Map<string, Set<string>> {
+  const out = new Map([...regionSteps].map(([lane, steps]) => [lane, new Set(steps)]));
+  if (external !== 'skip') return out;
+  let job: string | null = null;
+  let step: string | null = null;
+  for (const raw of workflowText.split('\n')) {
+    const m = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(raw);
+    if (m) {
+      job = m[1] as string;
+      step = null;
+      continue;
+    }
+    if (/^ {6}- /.test(raw)) step = /^\s*-\s*name:\s*(.+?)\s*$/.exec(raw)?.[1] ?? null;
+    if (job === null || step === null) continue;
+    if (/^ {8}if:/.test(raw) && raw.includes(EXTERNAL_CONJUNCT)) out.get(job)?.delete(step);
+  }
+  return out;
+}
+
 /**
  * The declared plan, RESTATED IN THE CURRENCY A RECEIPT CAN COUNT.
  *
@@ -835,7 +867,7 @@ function main(argv: readonly string[]): number {
     const countable = conjunctableShards(
       declared,
       new Map(lock.filter((e) => e.ci.step !== undefined).map((e) => [e.id, e.ci.step as string])),
-      regionStepNames(workflowText)
+      stepsThatRun(regionStepNames(workflowText), workflowText, process.env.EXTERNAL_QUALITY)
     );
     findings.push(...countable.findings);
     findings.push(...judgeReceipts(countable.shards, receipts));
@@ -1463,6 +1495,42 @@ function selftestControls(scratch: string[]): number {
         new Map([['lane-a', new Set(['Inside'])]])
       ).findings.some((f) => f.includes('NOT ONE of them')),
     },
+    ...(() => {
+      const text = [
+        'jobs:',
+        '  lane-a:',
+        '    steps:',
+        '      # >>> gate-bind',
+        '      - name: Inside',
+        '        if: ${{ !cancelled() && (matrix.shard == 1) }}',
+        '        run: npm run a',
+        '      - name: Outside world',
+        "        if: ${{ !cancelled() && ((inputs.external_quality != 'skip') && matrix.shard == 1) }}",
+        '        run: npm run b',
+        '      # <<< gate-bind',
+      ].join('\n');
+      const names = (external: string | undefined): string =>
+        [...(stepsThatRun(regionStepNames(text), text, external).get('lane-a') ?? [])].join(',');
+      return [
+        {
+          name: 'a run started without the outside checks does not expect their steps',
+          ok: names('skip') === 'Inside',
+        },
+        {
+          name: 'CONTROL: every other run expects them, so a leg that dropped one still reds',
+          ok: [undefined, '', 'hard', 'soft'].every((v) => names(v) === 'Inside,Outside world'),
+        },
+        {
+          name: 'CONTROL: the live workflow holds such a step in the sharded lane, so the clause is not fixture-only',
+          ok: (() => {
+            const live = readFileSync(path.join(ROOT, WORKFLOW), 'utf-8');
+            const all = regionStepNames(live);
+            const run = stepsThatRun(all, live, 'skip');
+            return (run.get('quality-code')?.size ?? 0) < (all.get('quality-code')?.size ?? 0);
+          })(),
+        },
+      ];
+    })(),
     {
       name: 'CONTROL: the live plan narrows to a NON-EMPTY set on every leg, so the clause is not fixture-only',
       ok: (() => {
