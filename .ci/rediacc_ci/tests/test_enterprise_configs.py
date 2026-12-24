@@ -507,3 +507,34 @@ def test_heartbeat_plants_are_refused_by_name(edit, bench, needle):
     assert _refusals(_gen().account, False) == []
     reasons = _refusals(edit(_gen().account), bench)
     assert any(needle in r for r in reasons), reasons
+
+
+def test_a_new_companys_server_has_rediacc_ai_off_and_a_bench_companys_on():
+    """The committed state: production stays off until the contracts are in place."""
+    for bench, want in ((False, pc.production_ai_switch(ROOT)), (True, "on")):
+        account = _gen(bench=bench).account
+        assert tomllib.loads(account)["vars"][pc.AI_SWITCH_VAR] == want
+
+
+def test_a_companys_config_cannot_switch_rediacc_ai_on_by_itself():
+    text = _gen().account
+    assert 'REDIACC_AI = "off"' in text
+    on = _refusals(text.replace('REDIACC_AI = "off"', 'REDIACC_AI = "on"'), False)
+    assert any("REDIACC_AI is 'on'" in r and "says 'off' for production" in r for r in on)
+    odd = _refusals(text.replace('REDIACC_AI = "off"', 'REDIACC_AI = "yes"'), False)
+    assert any("REDIACC_AI is 'yes', not off or on" in r for r in odd)
+
+
+def test_a_company_config_from_before_the_switch_may_still_be_released():
+    assert _refusals(_gen().account.replace('REDIACC_AI = "off"\n', ""), False) == []
+
+
+def test_a_bench_company_tries_the_held_back_tier_and_no_other_company_may():
+    assert tomllib.loads(_gen(bench=True).proxy)["vars"]["AI_BENCH_TIERS"] == "standard"
+    proxy = _gen().proxy
+    assert "AI_BENCH_TIERS" not in proxy
+    regions = pc.load_regions(ROOT)
+    target = pc.company_target("acme", "eu", regions, PRODUCT_DOMAIN, company_id=COMPANY_ID)
+    planted = proxy.replace("[vars]\n", '[vars]\nAI_BENCH_TIERS = "standard"\n', 1)
+    reasons = pc.config_refusals(planted, target, frozenset(str(r["id"]) for r in regions))
+    assert any("vars.AI_BENCH_TIERS is not one" in r for r in reasons), reasons

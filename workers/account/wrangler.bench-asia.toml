@@ -26,6 +26,8 @@ routes = [
 [vars]
 REGION = "asia"
 ENVIRONMENT = "bench"
+# The switch of Rediacc AI: the credit ledger refuses every call unless this is "on" (.ci/config/rediacc-ai.json).
+REDIACC_AI = "on"
 OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 ALLOWED_EMAIL_DOMAINS = "rediacc.com,rediacc.io"
 WEBAUTHN_RP_ID = "bench-asia.rediacc.cloud"

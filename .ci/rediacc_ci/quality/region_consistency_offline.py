@@ -105,13 +105,19 @@ OPS_HEALTH_INGEST_URL = OPS_HEALTH_ORIGIN + "/v1/ingest"
 CHANNEL_VARS: dict[str, dict[str, str | None]] = {
     # ENVIRONMENT=edge stays on the shared Workers: it picks the CLI's update channel (private/account/src/app.ts:234).
     # OPS_HEALTH_INGEST_URL on every account Worker: the cron heartbeat's ingest endpoint (PLAN-cloud-inventory DI10, DI11).
-    SHARED: {"ENVIRONMENT": "edge", "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL},
+    # REDIACC_AI is the switch of Rediacc AI: on on every bench, and in production what .ci/config/rediacc-ai.json says, which rediacc_ci.deploy.proxy_configs holds.
+    SHARED: {
+        "ENVIRONMENT": "edge",
+        "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
+        "REDIACC_AI": None,
+    },
     # Bench-only switches, each documented in wrangler.bench-eu.toml as "never add to a production config".
     BENCH: {
         "ENVIRONMENT": "bench",
         "ALLOWED_EMAIL_DOMAINS": None,
         "TURNSTILE_ENABLED": "false",
         "EMAIL_CAPTURE_D1": "true",
+        "REDIACC_AI": "on",
         "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
     },
 }

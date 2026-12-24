@@ -28,3 +28,4 @@ export {
   type TokenUsage,
   worstCaseCredits,
 } from './reserve-math.js';
+export { rediaccAiOn } from './switch.js';

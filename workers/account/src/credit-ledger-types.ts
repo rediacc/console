@@ -56,6 +56,7 @@ export interface LedgerSql {
 }
 
 export type RefusalCode =
+  | 'SWITCHED_OFF'
   | 'PLAN_NOT_ENTITLED'
   | 'ORG_BLOCKED'
   | 'GLOBAL_PAUSED'

@@ -14,6 +14,8 @@ THE RECORD is the `audit` table of the company's control database: `credits-aske
 
 OUR PROVIDER BALANCE is checked before anything is written, over every customer of the environment: what the shared servers and all companies still hold, valued at what it costs us, plus this grant, may not pass 90 percent of the funding recorded on the shared servers (`ai_funding`; one top-up recorded on several of them counts once, by its reference). A database that cannot be read refuses the grant. A company's own server is told nothing of it.
 
+WHILE REDIACC AI IS SWITCHED OFF on the company's server (`REDIACC_AI` in its config) a grant still works, and the printed line says that the credits cannot be used yet.
+
 A REFUND returns the unused part of one grant, once.
 """
 
@@ -41,6 +43,7 @@ API_KEY_ENTRY = "ACCOUNT_SERVER_API_KEY"
 CREDITS_PATH = onboarding.SUBSCRIPTIONS_PATH + "ai-credits"
 REFUND_PATH = CREDITS_PATH + "/refund"
 MAX_CREDITS = 1_000_000
+SWITCHED_OFF = ". Rediacc AI is switched off on this server (REDIACC_AI), so the credits cannot be used yet; their end date stays as it is"
 MAX_REFERENCE = 200
 MONTHS = 12
 # The twins of packages/shared/src/ai-credits/price-table.ts and of FUNDING_CAP_SHARE in private/account/src/services/ai-credits.service.ts; test_enterprise_ai_credits.py compares them.
@@ -276,13 +279,15 @@ def _finish(
     if status in (200, 201) and answer.get("lotId"):
         detail |= {"lot": answer["lotId"], "expires": answer.get("expiresAt")}
         _record(ctx, company, GRANTED, by, detail)
-        return "company %s: %d credits granted for %s, until %s; key %s" % (
+        line = "company %s: %d credits granted for %s, until %s; key %s" % (
             company.id,
             asked.credits,
             asked.reference,
             str(answer.get("expiresAt"))[:10],
             asked.key,
         )
+        # Said for a server that does not know the field too: it is older than the switch, and cannot tell.
+        return line if answer.get("available") is True else line + SWITCHED_OFF
     said = _said(status, answer)
     if 400 <= status < 500:
         _record(ctx, company, REFUSED, by, {**detail, "why": said})

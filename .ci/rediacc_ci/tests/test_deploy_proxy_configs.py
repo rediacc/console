@@ -53,6 +53,9 @@ def plant(text: str, old: str, new: str) -> str:
 
 def copy_tree(dest: pathlib.Path) -> pathlib.Path:
     shutil.copy2(ROOT / pc.REGIONS_REL, dest / pc.REGIONS_REL)
+    switch = dest.joinpath(*pc.AI_SWITCH_REL)
+    switch.parent.mkdir(parents=True)
+    shutil.copy2(ROOT.joinpath(*pc.AI_SWITCH_REL), switch)
     for rel in (pc.PROXY_REL, pc.ACCOUNT_REL):
         target = dest.joinpath(*rel)
         target.mkdir(parents=True)
@@ -709,3 +712,73 @@ def test_a_bench_target_owns_the_bench_token_and_its_own_region(key: str) -> Non
     text = plant(real(key), 'name = "%s"' % name, 'name = "%s-%s"' % (name, other))
     out = refusals(text, key)
     assert any("names %s, which is not %s" % (other, key) in r for r in out), out
+
+
+# ---- the switch of Rediacc AI in the account configs ----
+
+
+CONTRACTS = "2027-01-10 the operator: the data contracts with the model companies"
+
+
+def set_switch(tree: pathlib.Path, production: str, contracts: object) -> None:
+    doc = {"production": production, "contracts_in_place": contracts}
+    tree.joinpath(*pc.AI_SWITCH_REL).write_text(json.dumps(doc), encoding="utf-8")
+
+
+def turn(tree: pathlib.Path, name: str, old: str, new: str) -> None:
+    path = tree.joinpath(*pc.ACCOUNT_REL) / name
+    path.write_text(plant(path.read_text(encoding="utf-8"), old, new), encoding="utf-8")
+
+
+def test_rediacc_ai_is_off_in_production_and_on_on_every_bench() -> None:
+    for key in ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia"):
+        text = (ROOT.joinpath(*pc.ACCOUNT_REL) / TARGETS[key].config).read_text(encoding="utf-8")
+        want = "on" if key.startswith("bench") else pc.production_ai_switch(ROOT)
+        assert tomllib.loads(text)["vars"][pc.AI_SWITCH_VAR] == want, key
+
+
+@pytest.mark.parametrize("name", ["wrangler.eu.toml", "wrangler.us.toml", "wrangler.asia.toml"])
+def test_a_production_config_that_switches_rediacc_ai_on_is_refused(
+    tmp_path: pathlib.Path, name: str
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "off", "")
+    turn(tree, name, 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
+    hits = [r for r in pc.check(tree) if name in r]
+    assert any("vars.REDIACC_AI is 'on'" in r and "says 'off' for production" in r for r in hits)
+
+
+@pytest.mark.parametrize("contracts", ["", None, True, "yes", "2027-01-10", "2027-01-10 someone:"])
+def test_production_needs_the_line_about_the_contracts(
+    tmp_path: pathlib.Path, contracts: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", contracts)
+    turn(tree, "wrangler.eu.toml", 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
+    assert any("contracts_in_place is" in r and "wrangler.eu.toml" in r for r in pc.check(tree))
+
+
+def test_with_that_line_production_may_be_on_and_must_be_on_everywhere(
+    tmp_path: pathlib.Path,
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS)
+    for name in ("wrangler.eu.toml", "wrangler.us.toml"):
+        turn(tree, name, 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
+    hits = [r for r in pc.check(tree) if pc.AI_SWITCH_VAR in r]
+    assert len(hits) == 1, hits
+    assert "wrangler.asia.toml" in hits[0]
+
+
+@pytest.mark.parametrize("line", ["", 'REDIACC_AI = ""\n', "REDIACC_AI = true\n"])
+def test_a_shared_config_says_the_switch_in_words(tmp_path: pathlib.Path, line: str) -> None:
+    tree = copy_tree(tmp_path)
+    for name, value in (("wrangler.eu.toml", "off"), ("wrangler.bench-eu.toml", "on")):
+        turn(tree, name, 'REDIACC_AI = "%s"\n' % value, line)
+        assert any(name in r and "not off or on" in r for r in pc.check(tree)), name
+
+
+def test_a_switch_file_that_cannot_be_read_refuses_production(tmp_path: pathlib.Path) -> None:
+    tree = copy_tree(tmp_path)
+    tree.joinpath(*pc.AI_SWITCH_REL).unlink()
+    assert any("rediacc-ai.json cannot be read" in r for r in pc.check(tree))

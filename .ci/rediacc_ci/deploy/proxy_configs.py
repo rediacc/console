@@ -70,17 +70,25 @@ BENCH_AI_GATEWAY_ID = "rediacc-bench"
 SHARED_AI_COMPANY_ID = "shared"
 BENCH_AI_COMPANY_ID = "bench"
 FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
+# The switch of Rediacc AI in an account config, and the file that says what production carries (packages/shared/src/ai-credits/switch.ts).
+AI_SWITCH_VAR = "REDIACC_AI"
+AI_SWITCH_REL = (".ci", "config", "rediacc-ai.json")
+AI_SWITCH_VALUES = ("off", "on")
+CONTRACTS_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
 TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
 CAP = "25"
 HEAVY_CAP = "5"
 EXECUTOR_VARS = ("EXECUTOR_CAP", "EXECUTOR_HEAVY_CAP")
 # The bench config alone may carry the reachability drill's probe redirect (PLAN-org-executor-connect-timeout-relocate box E15); any other target carrying it is refused as a var it may not carry.
-# AI_BENCH_TIERS offers an AI tier on that bench before customers get it (workers/proxy/src/ai-egress.ts).
+# AI_BENCH_TIERS offers an AI tier on that bench and on a bench company before customers get it; the Worker reads it only beside the AI Gateway of bench (workers/proxy/src/ai-egress.ts).
 BENCH_OPTIONAL_VARS = frozenset({"AI_BENCH_TIERS", "EGRESS_DRILL_PROBE"})
 AI_TIERS = ("standard", "premium")
 # A company config may carry the opt-in IP allowlist (workers/proxy/src/ip-allowlist.ts) and reports the stable channel (PLAN-enterprise-isolation.md ruling 12).
 COMPANY_OPTIONAL_VARS = frozenset({"ALLOW_IPS"})
+BENCH_COMPANY_OPTIONAL_VARS = COMPANY_OPTIONAL_VARS | {"AI_BENCH_TIERS"}
+# The tiers a bench company tries, the ones the shared eu bench tries.
+BENCH_COMPANY_TIERS = "standard"
 COMPANY_ENVIRONMENT = "stable"
 # The drill var's shape as workers/proxy/src/drill.ts reads it: `<host:port>=<host:port>`, a host bare or an IPv6 literal in brackets, a decimal port up to 65535. The Worker falls back silently on anything else, so a typo is refused here; whether an address is one the probe admits stays the Worker's own check.
 DRILL_SIDE = r"(?:\[[0-9a-fA-F:.]+\]|[^\s:\[\]=]+):\d{1,5}"
@@ -368,7 +376,7 @@ def company_target(
             ("EXECUTOR_CAP", str(MAX_EXECUTOR_CAP)),
             ("EXECUTOR_HEAVY_CAP", str(MAX_EXECUTOR_HEAVY_CAP)),
         ),
-        optional_variables=COMPANY_OPTIONAL_VARS,
+        optional_variables=BENCH_COMPANY_OPTIONAL_VARS if bench else COMPANY_OPTIONAL_VARS,
         zone=domain,
     )
 
@@ -707,6 +715,44 @@ def account_refusals(
     return out
 
 
+def production_ai_switch(root: pathlib.Path) -> str:
+    """What every production account config carries as REDIACC_AI, from .ci/config/rediacc-ai.json: `on` only beside a line that says the contracts with the model companies are in place."""
+    rel = "/".join(AI_SWITCH_REL)
+    try:
+        doc = json.loads(root.joinpath(*AI_SWITCH_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ConfigError("%s cannot be read: %s" % (rel, exc)) from None
+    value = doc.get("production") if isinstance(doc, dict) else None
+    if value not in AI_SWITCH_VALUES:
+        raise ConfigError("%s production is %r, not off or on" % (rel, value))
+    contracts = doc.get("contracts_in_place")
+    if value == "on" and not (isinstance(contracts, str) and CONTRACTS_RE.fullmatch(contracts)):
+        raise ConfigError(
+            "%s switches Rediacc AI on in production, but contracts_in_place is %r: it must name the date, who confirmed the contracts with the model companies, and which"
+            % (rel, contracts)
+        )
+    return value
+
+
+def ai_switch_refusals(variables: object, *, bench: bool, root: pathlib.Path) -> list[str]:
+    """Why an account config's switch of Rediacc AI may not stand: it says in words `on` or `off`, and outside bench what .ci/config/rediacc-ai.json says for production."""
+    value = variables.get(AI_SWITCH_VAR) if isinstance(variables, dict) else None
+    if value not in AI_SWITCH_VALUES:
+        return ["vars.%s is %r, not off or on" % (AI_SWITCH_VAR, value)]
+    if bench:
+        return []
+    try:
+        want = production_ai_switch(root)
+    except ConfigError as exc:
+        return [str(exc)]
+    if value == want:
+        return []
+    return [
+        "vars.%s is %r, but %s says %r for production"
+        % (AI_SWITCH_VAR, value, "/".join(AI_SWITCH_REL), want)
+    ]
+
+
 def deployable_refusals(config: dict, bench: dict) -> list[str]:
     """Why a parsed bench account config and its regions.json `bench.deployable` disagree: a placeholder database id is allowed only while the bench is marked not deployable, and a real one only once it is marked deployable."""
     dbs = [d for d in config.get("d1_databases") or [] if isinstance(d, dict)]
@@ -822,12 +868,17 @@ def check(root: pathlib.Path) -> list[str]:
                 dict(target.variables).get("REGION"),
             )
         )
-        if target.key.startswith("bench"):
+        bench = target.key.startswith("bench")
+        try:
+            parsed = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            parsed = {}
+        out.extend(
+            "%s: %s" % (arel, r)
+            for r in ai_switch_refusals(parsed.get("vars"), bench=bench, root=root)
+        )
+        if bench:
             row = next(r for r in regions if bench_key(str(r["id"])) == target.key)
-            try:
-                parsed = tomllib.loads(text)
-            except tomllib.TOMLDecodeError:
-                parsed = {}
             out.extend(
                 "%s: %s" % (arel, r) for r in deployable_refusals(parsed, bench_object(row) or {})
             )

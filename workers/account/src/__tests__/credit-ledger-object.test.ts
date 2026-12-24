@@ -11,7 +11,10 @@ const { CreditLedger, HISTORY_RETRY_MS } = await import('../credit-ledger.js');
  */
 
 /** The Durable Object class over real SQLite storage and a scripted D1, as the Worker runs it. */
-function durableObject(db: { first: () => unknown; run: (args: unknown[]) => unknown }) {
+function durableObject(
+  db: { first: () => unknown; run: (args: unknown[]) => unknown },
+  vars: { REDIACC_AI?: unknown } = { REDIACC_AI: 'on' }
+) {
   const sqlite = new DatabaseSync(':memory:');
   let alarm: number | null = null;
   const ctx = {
@@ -32,6 +35,7 @@ function durableObject(db: { first: () => unknown; run: (args: unknown[]) => unk
   };
   const inserted: unknown[][] = [];
   const env = {
+    ...vars,
     DB: {
       prepare: () => ({
         first: () => Promise.resolve(db.first()),
@@ -65,6 +69,33 @@ describe('the pause read fails closed', () => {
   it('control: an unpaused control row lets the reserve through', async () => {
     const { object } = durableObject({ first: () => ({ p: null }), run: () => undefined });
     expect((await object.reserve(request('r1'))).ok).toBe(true);
+  });
+});
+
+describe('the switch of this server', () => {
+  const db = { first: () => ({ p: null }), run: () => undefined };
+
+  it.each([
+    ['missing', {}],
+    ['empty', { REDIACC_AI: '' }],
+    ['off', { REDIACC_AI: 'off' }],
+    ['misspelled', { REDIACC_AI: 'On ' }],
+    ['a boolean', { REDIACC_AI: true }],
+  ])('refuses every reserve and holds no credit while it is %s', async (_name, vars) => {
+    const { object, alarm } = durableObject(db, vars);
+    const before = object.balance();
+    expect(await object.reserve(request('r1'))).toEqual({ ok: false, code: 'SWITCHED_OFF' });
+    expect(object.balance()).toBe(before);
+    expect(alarm()).toBeNull();
+  });
+
+  it('takes grants while it is off', () => {
+    expect(durableObject(db, {}).object.balance()).toBe(100_000);
+  });
+
+  it("leaves root's pause in force while it is on", async () => {
+    const { object } = durableObject({ ...db, first: () => ({ p: '2026-12-24T00:00:00.000Z' }) });
+    expect(await object.reserve(request('r1'))).toEqual({ ok: false, code: 'GLOBAL_PAUSED' });
   });
 });
 

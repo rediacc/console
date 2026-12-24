@@ -185,6 +185,7 @@ describe('AiEgress reserve', () => {
   it.each([
     ['PLAN_NOT_ENTITLED', 403],
     ['ORG_BLOCKED', 403],
+    ['SWITCHED_OFF', 403],
     ['GLOBAL_PAUSED', 403],
     ['INSUFFICIENT_CREDITS', 402],
     ['DAILY_CAP', 429],
@@ -291,8 +292,8 @@ describe('AiEgress forward', () => {
   });
 
   it.each([
-    ['production, whatever its var says', { ENVIRONMENT: 'edge' }],
-    ['a Worker that names no environment', { ENVIRONMENT: undefined }],
+    ['a region, whatever its var says', { AI_GATEWAY_ID: 'rediacc-eu' }],
+    ['a company outside bench, whatever its var says', { AI_GATEWAY_ID: 'rediacc-us' }],
     ['a bench without the var', { AI_BENCH_TIERS: undefined }],
   ])('refuses the tier held back before any reservation on %s', async (_name, env) => {
     const { egress, calls } = setup({ env });

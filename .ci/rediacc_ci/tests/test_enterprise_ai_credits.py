@@ -59,6 +59,8 @@ class World:
         self.refunds: set[str] = set()
         self.calls: list[tuple[str, dict]] = []
         self.lose_answer = False
+        # Whether the server says that Rediacc AI is on; None is a server from before the switch.
+        self.available: bool | None = True
         self.keys = {secrets.store_name(ACME, ai_credits.API_KEY_ENTRY): KEY}
 
     def fund(self, milli, database=None, reference="top-up-1"):
@@ -103,7 +105,8 @@ class World:
             return 0, {}
         if had != body["credits"]:
             return 409, {"reason": "KEY_USED"}
-        return 201, {"lotId": lot, "credits": had, "expiresAt": "2027-12-24T18:00:00.000Z"}
+        answer = {"lotId": lot, "credits": had, "expiresAt": "2027-12-24T18:00:00.000Z"}
+        return 201, answer if self.available is None else {**answer, "available": self.available}
 
     def rows(self, region="eu"):
         db = self.dbs[registry.control_database(region, self.bench)]
@@ -129,6 +132,14 @@ def run(world, capsys):
         return rc, done.out + done.err
 
     return go
+
+
+@pytest.mark.parametrize(("available", "said_off"), [(True, False), (False, True), (None, True)])
+def test_a_grant_says_when_rediacc_ai_is_switched_off(world, run, available, said_off):
+    world.available = available
+    rc, said = run("--credits", "100000", *INVOICE)
+    assert rc == 0, said
+    assert ("switched off on this server" in said) is said_off
 
 
 def test_a_bought_grant_is_recorded_with_who_how_much_and_what_for(world, run):

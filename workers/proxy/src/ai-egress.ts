@@ -65,6 +65,7 @@ const ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 /** The ledger's reserve refusal codes (workers/account/src/credit-ledger.ts `RefusalCode`). */
 type CreditRefusalCode =
+  | 'SWITCHED_OFF'
   | 'PLAN_NOT_ENTITLED'
   | 'ORG_BLOCKED'
   | 'GLOBAL_PAUSED'
@@ -123,8 +124,7 @@ export interface AiEgressEnv {
   AI_COMPANY_ID?: string;
   /** Secret: Anthropic's key for a Messages call. It goes to the gateway and nowhere else: not to the container, a log or an answer. */
   AI_ANTHROPIC_KEY?: string;
-  ENVIRONMENT?: string;
-  /** Var of the eu bench alone (proxy_configs refuses it elsewhere): tiers to offer there before customers get them, comma-separated. */
+  /** Var of the eu bench and the bench companies (proxy_configs refuses it elsewhere): tiers to offer there before customers get them, comma-separated. */
   AI_BENCH_TIERS?: string;
 }
 
@@ -139,9 +139,17 @@ function aiSettings(env: AiEgressEnv) {
   return { CREDITS, companyId, gateway };
 }
 
-/** The tiers a call may use on this Worker: the offered ones, and on bench those its var adds. */
-function offeredTiers(env: Pick<AiEgressEnv, 'ENVIRONMENT' | 'AI_BENCH_TIERS'>): readonly string[] {
-  if (env.ENVIRONMENT !== 'bench') return REDIACC_OFFERED_TIERS;
+/** The AI Gateway of every bench and bench company, and of nothing else (proxy_configs.py `ai_gateway_id`). */
+const BENCH_GATEWAY_ID = 'rediacc-bench';
+
+/**
+ * The tiers a call may use on this Worker: the offered ones, and on bench those its var adds. Bench is told by the
+ * gateway: a bench company's Worker names the environment of a company's, and no production Worker uses this gateway.
+ */
+function offeredTiers(
+  env: Pick<AiEgressEnv, 'AI_GATEWAY_ID' | 'AI_BENCH_TIERS'>
+): readonly string[] {
+  if (env.AI_GATEWAY_ID !== BENCH_GATEWAY_ID) return REDIACC_OFFERED_TIERS;
   return [...REDIACC_OFFERED_TIERS, ...(env.AI_BENCH_TIERS ?? '').split(',')];
 }
 
@@ -150,6 +158,7 @@ const DEFAULT_REFUSAL_STATUS = 403;
 
 /** The HTTP status each ledger refusal is answered with. */
 const REFUSAL_STATUS: Record<CreditRefusalCode, number> = {
+  SWITCHED_OFF: 403,
   PLAN_NOT_ENTITLED: 403,
   ORG_BLOCKED: 403,
   GLOBAL_PAUSED: 403,

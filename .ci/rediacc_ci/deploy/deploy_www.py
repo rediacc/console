@@ -197,6 +197,8 @@ ALLOWED_EMAIL_DOMAINS = \""""
 # bakes in channel pr-N. A CLI installed from a preview would then self-update
 # off the wrong channel. See private/account/src/types/env.ts.
 ENVIRONMENT = "preview"
+# Rediacc AI is off on a preview, as on production (.ci/config/rediacc-ai.json).
+REDIACC_AI = "off"
 # Keys the production configs carry, present here so a preview boots on the same variable shape
 # (check:ci-config-parity, PLAN-account-api-health B2). Empty values read as unset by the env
 # schema: a preview has no forensics bucket, no ops-health ingest and no per-region store, and a

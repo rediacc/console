@@ -5,6 +5,7 @@ import {
   clampMaxTokens,
   findPriceRow,
   PRICE_TABLE_VERSION,
+  rediaccAiOn,
   worstCaseCredits,
 } from '../../../packages/shared/src/ai-credits/index.js';
 import {
@@ -410,6 +411,8 @@ export class CreditLedgerCore {
 export interface CreditLedgerEnv {
   DB: D1Database;
   REGION?: string;
+  /** Var: `on` lets calls of Rediacc AI through; anything else, or no var, refuses them all (`rediaccAiOn`). */
+  REDIACC_AI?: string;
   CREDIT_LEDGER?: DurableObjectNamespace<CreditLedger>;
 }
 
@@ -505,6 +508,7 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
   }
 
   async reserve(req: ReserveRequest): Promise<ReserveAnswer> {
+    if (!rediaccAiOn(this.env.REDIACC_AI)) return { ok: false, code: 'SWITCHED_OFF' };
     const paused = await this.paused(Date.now());
     // Synchronous from here: no other call interleaves between the checks and the insert.
     const answer = this.core.reserve(req, Date.now(), paused);

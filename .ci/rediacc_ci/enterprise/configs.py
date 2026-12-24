@@ -316,6 +316,7 @@ def account_refusals(
                 "WEBAUTHN_RP_ID",
                 "WEBAUTHN_ORIGIN",
                 "ALLOW_IPS",
+                pc.AI_SWITCH_VAR,
                 "EMAIL_CAPTURE_D1",
                 "ACCOUNT_FORENSICS_S3_BUCKET",
                 "ACCOUNT_FORENSICS_S3_REGION",
@@ -325,6 +326,9 @@ def account_refusals(
         )
     )
     out.extend(heartbeat_refusals(variables, bench=bench, company_id=company_id))
+    # Off is safe everywhere, and a file from before the switch has no such var, which is off too: neither may hold up a ring release.
+    if variables.get(pc.AI_SWITCH_VAR, "off") != "off":
+        out.extend(pc.ai_switch_refusals(variables, bench=bench, root=root))
     # The capture store exists only when EMAIL_CAPTURE_D1 is on AND the Worker is bench (private/account/src/services/email-capture.service.ts), so a bench company carries both and no other company carries the switch.
     capture = variables.get("EMAIL_CAPTURE_D1")
     if variables.get("ENVIRONMENT") == "bench":
@@ -411,7 +415,9 @@ def generate(
         account_template = (root.joinpath(*pc.ACCOUNT_REL) / ACCOUNT_TEMPLATE).read_text(
             encoding="utf-8"
         )
-        proxy = pc.render(proxy_template, target, extra)
+        tiers = (("AI_BENCH_TIERS", pc.BENCH_COMPANY_TIERS),) if bench else ()
+        proxy = pc.render(proxy_template, target, (*extra, *tiers))
+        ai_switch = "on" if bench else pc.production_ai_switch(root)
     except (OSError, pc.ConfigError) as exc:
         raise ConfigError(str(exc)) from None
     jurisdiction = entry.get("r2Jurisdiction")
@@ -428,6 +434,7 @@ def generate(
         "HOST": "%s.%s" % (company, PRODUCT_DOMAIN),
         "REGION": region,
         "ENVIRONMENT": pc.COMPANY_ENVIRONMENT,
+        "REDIACC_AI": ai_switch,
         "EXTRA_VARS": "".join('\n%s = "%s"' % kv for kv in extra),
         "HEARTBEAT_VARS": "".join(
             '\n%s = "%s"' % kv for kv in heartbeat_vars(company_id, bench=bench)

@@ -16,6 +16,8 @@ routes = [
 [vars]
 REGION = "us"
 ENVIRONMENT = "edge"
+# The switch of Rediacc AI: the credit ledger refuses every call unless this is "on" (.ci/config/rediacc-ai.json).
+REDIACC_AI = "off"
 OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 WEBAUTHN_RP_ID = "us.rediacc.cloud"
 WEBAUTHN_ORIGIN = "https://us.rediacc.cloud"

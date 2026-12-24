@@ -92,6 +92,8 @@ export function isRediaccProfile(profile: Pick<Profile, 'baseURL' | 'preset'>): 
 
 /** The ledger's reserve refusals (workers/account/src/credit-ledger.ts) and the egress's own refusals. */
 export const CREDIT_REFUSAL_MESSAGES = {
+  SWITCHED_OFF:
+    'Rediacc AI is not available yet. Until then you can use the AI assistant with your own provider key.',
   PLAN_NOT_ENTITLED: 'Rediacc AI credits need an enterprise plan.',
   ORG_BLOCKED: 'Rediacc AI is switched off for this organization.',
   GLOBAL_PAUSED: 'Rediacc AI is paused for every organization at the moment.',
