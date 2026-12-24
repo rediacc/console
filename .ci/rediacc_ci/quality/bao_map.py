@@ -391,8 +391,20 @@ def normalize_classes(raw: object) -> dict[str, list[str]]:
 
 
 def normalize_openbao_only(raw: object) -> list[str]:
-    """`classes.openbao_only`: the names OpenBao alone holds, sorted. It places nothing: each name sits in a class list or is placed by the rules like any other."""
-    return sorted(bao_env.openbao_only({"classes": raw}))
+    """`classes.openbao_only`: the names OpenBao alone holds, sorted. It places nothing: each name sits in a class list or is placed by the rules like any other. A missing or misshapen list counts as empty here; `openbao_only_shape` is what refuses it, in the gate and before a write."""
+    return [] if openbao_only_shape(raw) else sorted(bao_env.openbao_only({"classes": raw}))
+
+
+def openbao_only_shape(raw: object) -> list[str]:
+    """Why `classes.openbao_only` is no list of names (missing, a bare string, ...), as the writers of Bitwarden would refuse it; empty when it is one."""
+    try:
+        bao_env.openbao_only({"classes": raw})
+    except bao_env.RefusalError as exc:
+        return [
+            "%s; every Bitwarden writer refuses until it is. Restore it from git (an empty list is written as [])"
+            % exc
+        ]
+    return []
 
 
 def normalize_reasons(raw: object) -> dict[str, str]:
@@ -839,9 +851,9 @@ def archive_problems(doc: dict) -> list[str]:
 
 
 def openbao_only_problems(doc: dict, bws_map: dict) -> list[str]:
-    """Rule 10: a name held by OpenBao alone has a path there, not a retired one, and the Bitwarden map does not hold it."""
+    """Rule 10: `classes.openbao_only` is a list of names; a name held by OpenBao alone has a path there, not a retired one, and the Bitwarden map does not hold it."""
     held = bws_map.get("secrets") or {}
-    problems: list[str] = []
+    problems = openbao_only_shape(doc.get("classes"))
     for name in normalize_openbao_only(doc.get("classes")):
         lead = "%s: %s is listed as held by OpenBao alone and" % (MAP_REL, name)
         path = str((doc.get("secrets") or {}).get(name) or "")
@@ -1123,6 +1135,13 @@ def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | N
         ("clean reasons", reason_problems(good), None),
         ("clean openbao-only", openbao_only_problems(good, bws), None),
         (
+            "openbao-only as a bare string",
+            openbao_only_problems(
+                doc_with(lambda d: d["classes"].update(openbao_only="CF_ROTATION_TOKEN")), bws
+            ),
+            "classes.openbao_only",
+        ),
+        (
             "openbao-only name Bitwarden holds too",
             openbao_only_problems(
                 doc_with(lambda d: d["classes"]["openbao_only"].append("KEEP_1")), bws
@@ -1392,6 +1411,11 @@ def main(argv: list[str]) -> int:
         return 1
     fresh = generate(bws_map, pr_path, requests, consumers)
     if args.write:
+        misshapen = openbao_only_shape(committed_classes())
+        if misshapen:
+            # Written back it would be an empty list, and the names it held would be lost.
+            print("✗ nothing was written: %s" % misshapen[0], file=sys.stderr)
+            return 1
         for note in malformed_reasons(committed_classes()):
             print("! %s: %s" % (MAP_REL, note), file=sys.stderr)
         if len(fresh["secrets"]) < MIN_MAP_ENTRIES:

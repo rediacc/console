@@ -1091,7 +1091,12 @@ def cmd_rollback(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
                     *target_argv(before, repo_root),
                     "--version",
                     release,
-                    *(["--as-rollback"] if company is not None else []),
+                    # The record is what entitles the child to it: deploy_proxy takes the flag for the company and the release this record names, and for nobody else.
+                    *(
+                        ["--as-rollback", str(pathlib.Path(args.before).resolve())]
+                        if company is not None
+                        else []
+                    ),
                 )
             )
             if status != 0:

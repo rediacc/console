@@ -571,7 +571,7 @@ def _alone(tmp_path, *names):
 def test_env_store_from_env_takes_only_names_openbao_holds_alone(tmp_path, bao):
     """A value of a shared name in OpenBao alone is undone by the next repair, which copies Bitwarden's older one."""
     _alone(tmp_path, "B_NAME")
-    asks = (
+    asks: tuple[tuple[tuple[str, ...], dict[str, str]], ...] = (
         (("A_NAME > LOCAL_A",), {}),
         (("B_NAME > LOCAL_A", "A_NAME > LOCAL_A"), {}),
         (("--stdin", "A_NAME"), {}),
@@ -587,6 +587,22 @@ def test_env_store_from_env_takes_only_names_openbao_holds_alone(tmp_path, bao):
     assert bao.log == []
     # Nobody learns from the refusal how to get past it.
     assert "SECOND_STORE" not in proc.stderr
+    # The name is one OpenBao holds alone; the path is another's.
+    proc = _bao_env(
+        tmp_path,
+        bao,
+        "store-from-env",
+        "--stdin",
+        "B_NAME",
+        "--path",
+        "ci/main/A_NAME",
+        stdin=VALUE,
+    )
+    assert proc.returncode == 1
+    assert "--path" in proc.stderr
+    assert "SECOND_STORE" not in proc.stderr
+    assert VALUE not in proc.stdout + proc.stderr
+    assert bao.log == []
     proc = _bao_env(tmp_path, bao, "store-from-env", "B_NAME > LOCAL_A", LOCAL_A=VALUE)
     assert proc.returncode == 0, proc.stderr
     assert bao.store["ci/main/B_NAME"] == VALUE

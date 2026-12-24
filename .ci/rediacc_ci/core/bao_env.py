@@ -15,7 +15,7 @@ TOKENS COME FROM FILES. `${XDG_CONFIG_HOME:-~/.config}/rediacc/bao-{release,admi
 
 CLASSES LISTS THE SEALED NAMES. `classes` prints each name of a decided class (`archive` kept for future use, `bin` retired, `admin`, `local`; default `all`) with its OpenBao path and, for archive and bin, the one-line reason from `classes.reasons` of the map. It reads the committed map only: no token, no network, no value.
 
-STORE-FROM-ENV IS FOR THE NAMES OPENBAO HOLDS ALONE (`classes.openbao_only`). Any other name is held by Bitwarden too and goes through `bws_env store-from-env`, which writes both; the one exception is the rotation tool, which has just written Bitwarden and says so (SECOND_STORE_ENV).
+STORE-FROM-ENV IS FOR THE NAMES OPENBAO HOLDS ALONE (`classes.openbao_only`). Any other name is held by Bitwarden too and goes through `bws_env store-from-env`, which writes both; the one exception is the rotation tool, which has just written Bitwarden and says so (SECOND_STORE_ENV). `--path` is the rotation tool's too: for anyone else the map says where a name lives, since the check is on the name.
 
 MISSING ASKS THE STORE. `missing` reads every name of the map and prints the ones OpenBao holds no value for, exit 1 when there are any. It is run by hand: the `bao_map` gate compares committed files alone, and on 2026-12-24 the store held 23 of the 308 mapped names.
 
@@ -384,18 +384,25 @@ def _get_verb(argv: list[str]) -> int:
 
 
 def openbao_only(doc: dict) -> set[str]:
-    """The names of `classes.openbao_only`: private keys and their like, which never get a copy in Bitwarden (operator, 2026-12-24)."""
+    """The names of `classes.openbao_only`: private keys and their like, which never get a copy in Bitwarden (operator, 2026-12-24). A missing list or one in another shape raises: read as empty, it would let every private key into Bitwarden."""
     classes = doc.get("classes")
     listed = classes.get("openbao_only") if isinstance(classes, dict) else None
-    return {str(n) for n in listed if str(n)} if isinstance(listed, list) else set()
+    if not isinstance(listed, list) or not all(
+        isinstance(n, str) and bws_env.IDENT_RE.fullmatch(n) for n in listed
+    ):
+        raise RefusalError("classes.openbao_only of %s is not a list of names" % MAP_REL)
+    return set(listed)
 
 
 def bitwarden_refusal(names: Iterable[str]) -> str:
-    """Why Bitwarden may not take `names`, or "". A checkout without the map refuses nothing: it lists nothing."""
+    """Why Bitwarden may not take `names`, or "". Without a readable list every name is refused: nothing says then which ones OpenBao holds alone."""
     try:
         alone = sorted(set(names) & openbao_only(load_map()))
-    except RefusalError:
-        return ""
+    except RefusalError as exc:
+        return (
+            "%s, and it says which names OpenBao holds alone, so nothing was written. Restore the map (git checkout -- %s) and run this again"
+            % (exc, MAP_REL)
+        )
     if not alone:
         return ""
     return (
@@ -412,8 +419,11 @@ def repair_command(names: list[str]) -> str:
     return "PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_sync repair %s" % " ".join(names)
 
 
+REDIRECTED = "Bitwarden is redirected (BWS_SERVER_URL or BWS_ENV_ROOT) and OpenBao is not"
+
+
 def redirected(environ: Mapping[str, str]) -> bool:
-    """Whether this process talks to another Bitwarden (a test's) but would still reach the live OpenBao: its values must not be copied there."""
+    """Whether this process talks to another Bitwarden (a test's, or one of its own in earnest) but would still reach the live OpenBao: its values must not be copied there."""
     other = any(environ.get(k) for k in ("BWS_SERVER_URL", "BWS_ENV_ROOT"))
     return other and not environ.get("BAO_ADDR")
 
@@ -421,10 +431,8 @@ def redirected(environ: Mapping[str, str]) -> bool:
 def second_store(values: Mapping[str, str]) -> list[str]:
     """Write each NAME's value, which Bitwarden has just taken, to its OpenBao path and read it back; the names OpenBao did not take. One line per name goes to stderr, never a value.
 
-    A name the map does not place is told and is no failure: there is no path to write to, and `bao_map --write` gives a new name one."""
-    if redirected(os.environ):
-        print(TAG + "not copied: Bitwarden is redirected and OpenBao is not", file=sys.stderr)
-        return []
+    A name the map does not place is told and is no failure: there is no path to write to, and `bao_map --write` gives a new name one. A write skipped because the process is `redirected` is a failure: Bitwarden may be another one in earnest, and a test that wants green sets BAO_ADDR to its own."""
+    elsewhere = redirected(os.environ)
     failed: list[str] = []
     try:
         doc = load_map()
@@ -439,6 +447,10 @@ def second_store(values: Mapping[str, str]) -> list[str]:
                 file=sys.stderr,
             )
             continue
+        if elsewhere:
+            print(TAG + "%s %s not copied: %s" % (name, path, REDIRECTED), file=sys.stderr)
+            failed.append(name)
+            continue
         try:
             write_value(doc, read_token(write_kind(doc, path)), path, value)
             took = read_value(doc, read_token(default_kind(doc, path)), path) == value
@@ -451,8 +463,14 @@ def second_store(values: Mapping[str, str]) -> list[str]:
     if failed:
         print(
             TAG
-            + "Bitwarden holds the new value of %s and OpenBao does not. The new value stays; repair OpenBao with:\n  %s"
-            % (", ".join(failed), repair_command(failed)),
+            + "Bitwarden holds the new value of %s and OpenBao does not. The new value stays; %srepair OpenBao with:\n  %s"
+            % (
+                ", ".join(failed),
+                "set BAO_ADDR to the OpenBao that belongs to this Bitwarden, then "
+                if elsewhere
+                else "",
+                repair_command(failed),
+            ),
             file=sys.stderr,
         )
     return failed
@@ -495,9 +513,18 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
             return 2
         name = argv[0]
         _refuse_shared([name], doc)
+        if path_override and os.environ.get(SECOND_STORE_ENV) != SECOND_STORE_OF:
+            # The name is what `_refuse_shared` checks; a path of the caller's own could be any other name's.
+            raise RefusalError(
+                "store-from-env: --path is not taken here: %s alone says where a name lives. A new name gets its path there first (PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write)"
+                % MAP_REL
+            )
         path = path_override or doc["secrets"].get(name)
         if not path:
-            raise RefusalError("%s is not in %s; pass --path to store a new name" % (name, MAP_REL))
+            raise RefusalError(
+                "%s is not in %s; it gets its path there first (PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write)"
+                % (name, MAP_REL)
+            )
         value = stdin_value.removesuffix("\n")
         if not value:
             raise RefusalError("store-from-env --stdin: the value on stdin is empty")

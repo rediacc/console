@@ -44,7 +44,7 @@ SUPPLY = {
         },
     }
 }
-CLASSES = {"admin": ["ROT_TOKEN"], "archive": [], "bin": [], "local": []}
+CLASSES = {"admin": ["ROT_TOKEN"], "archive": [], "bin": [], "local": [], "openbao_only": []}
 
 WORKFLOW_OK = (
     """\
@@ -164,7 +164,7 @@ def test_write_places_every_name_by_its_reader(tree):
     assert s["ENTERPRISE_PEPPER"] == "enterprise/_shared/ENTERPRISE_PEPPER"
     assert s["ROT_TOKEN"] == "admin/ROT_TOKEN"
     assert doc["pending"] == ["OLD_ONE", "UNUSED_ONE"]
-    assert doc["classes"] == {**CLASSES, "openbao_only": [], "reasons": {}}
+    assert doc["classes"] == {**CLASSES, "reasons": {}}
     assert list(s) == sorted(s)
     assert (tree / gate.POLICY_DIR_REL / "policies" / "main.hcl").is_file()
     assert (tree / gate.POLICY_DIR_REL / "roles" / "release.json").is_file()
@@ -347,6 +347,28 @@ def test_a_name_held_by_openbao_alone_is_mapped_and_unknown_to_bitwarden(tree):
     _edit_map(tree, lambda d: d["classes"].update(openbao_only=["SEED_ONE", "GHOST_ONE"]))
     _write(tree)
     _red(tree, "GHOST_ONE is listed as held by OpenBao alone and has no path")
+
+
+@pytest.mark.parametrize(
+    "shape", [None, "SEED_ONE", {"SEED_ONE": ""}, [["SEED_ONE"]], ["SEED_ONE "]]
+)
+def test_a_list_of_openbao_alone_in_the_wrong_shape_is_red_and_never_written_over(tree, shape):
+    """Read as an empty list it would let every private key into Bitwarden, and `--write` would make that the record."""
+
+    def edit(doc):
+        if shape is None:
+            doc["classes"].pop("openbao_only")
+        else:
+            doc["classes"]["openbao_only"] = shape
+
+    _write(tree)
+    _edit_map(tree, edit)
+    _red(tree, "classes.openbao_only")
+    before = (tree / gate.MAP_REL).read_bytes()
+    proc = _run(tree, "--write")
+    assert proc.returncode == 1
+    assert "classes.openbao_only" in proc.stderr
+    assert (tree / gate.MAP_REL).read_bytes() == before
 
 
 def test_the_real_map_marks_the_twelve_names_openbao_alone_holds():

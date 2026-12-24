@@ -1287,8 +1287,9 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--as-rollback",
-        action="store_true",
-        help="company only: this deploy puts an earlier release back, so a config whose AI variables alone are old is taken, with a warning",
+        default=None,
+        metavar="BEFORE_JSON",
+        help="company only, passed by `deploy_record rollback`: the before record of the deploy being undone. --version must be the release it names for this company; a config that only lacks AI variables is then taken, with a warning",
     )
     parser.add_argument(
         "--rollback",
@@ -1304,6 +1305,37 @@ def _parser() -> argparse.ArgumentParser:
         help="bench only, repeatable: override one [vars] value for this deploy (wrangler --var)",
     )
     return parser
+
+
+def as_rollback_refusals(
+    before: pathlib.Path, company: console_executor.CompanyTarget, version: str | None
+) -> list[str]:
+    """Why `--as-rollback` is not taken; empty when BEFORE is the before record of a deploy of this very company and VERSION the release that was live then. The flag lets a config without AI variables through, so without the record any deploy could claim it. No reason names a path or a label."""
+    lead = "--as-rollback is refused: "
+    try:
+        record = json.loads(before.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [lead + "the before record cannot be read (%s)" % type(exc).__name__]
+    record = record if isinstance(record, dict) else {}
+    of, proxy = record.get("company"), record.get("proxy")
+    kind = (record.get("phase"), record.get("target"))
+    if kind != ("before", "company") or not isinstance(of, dict) or not isinstance(proxy, dict):
+        return [lead + "that file is not the before record of a company deploy"]
+    if (of.get("id"), record.get("region"), of.get("proxy_config")) != (
+        company.company_id,
+        company.region,
+        str(company.proxy_config),
+    ):
+        return [lead + "the before record is of another company, region or config"]
+    if not proxy.get("version_before") or not proxy.get("release_before"):
+        return [lead + "the before record names no earlier release to put back"]
+    if version != proxy["release_before"]:
+        return [
+            lead
+            + "--version is %s, and the release live before that deploy was %s"
+            % (version, proxy["release_before"])
+        ]
+    return []
 
 
 def rollback_refusals(args: argparse.Namespace) -> list[str]:
@@ -1487,8 +1519,16 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
                 raise RefusedError("--company needs --proxy-config")
             target = company.profile_target
             worker_dir = company.proxy_config.parent
+            if args.as_rollback is not None:
+                reasons = as_rollback_refusals(
+                    pathlib.Path(args.as_rollback), company, args.version
+                )
+                if reasons:
+                    raise RefusedError(*reasons)
             spec, text = select_company(
-                repo_root, company, putting_back=args.rollback is not None or args.as_rollback
+                repo_root,
+                company,
+                putting_back=args.rollback is not None or args.as_rollback is not None,
             )
             region = company.region
             shown = company.mask
@@ -1511,7 +1551,7 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             )
         if args.var and args.smoke_only:
             raise RefusedError("--var is refused with --smoke-only: nothing is deployed")
-        if args.as_rollback and company is None:
+        if args.as_rollback is not None and company is None:
             raise RefusedError("--as-rollback is refused without --company")
         if args.defer_smoke and company is None:
             raise RefusedError(

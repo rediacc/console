@@ -98,7 +98,7 @@ def test_check_holds_a_name_of_openbao_alone_to_the_map(
     if not in_openbao:
         del bao.kv[TABLE["D_ONLY_BAO"]]
     if not listed:
-        bao.doc["classes"] = {}
+        bao.doc["classes"] = {"openbao_only": []}
     held = {**HELD, **({"D_ONLY_BAO": SECRET} if in_bitwarden else {})}
     assert _main(bao, "check", held=held) == (0 if verdict is None else 1)
     said = "D_ONLY_BAO admin/D_ONLY_BAO %s" % verdict
@@ -162,7 +162,9 @@ def second(monkeypatch):
             raise bao_env.RefusalError("writing %s failed: HTTP 503 (transient)" % path)
         kv[path] = value
 
-    monkeypatch.setattr(bao_env, "load_map", lambda: {"secrets": dict(TABLE)})
+    monkeypatch.setattr(
+        bao_env, "load_map", lambda: {"secrets": dict(TABLE), "classes": {"openbao_only": []}}
+    )
     monkeypatch.setattr(bao_env, "read_token", lambda kind: kind)
     monkeypatch.setattr(bao_env, "default_kind", lambda _doc, _path: "release")
     monkeypatch.setattr(bao_env, "write_value", write)
@@ -191,14 +193,35 @@ def test_a_refusal_names_the_repair_and_does_not_stop_the_next_name(second, caps
     assert SECRET not in err
 
 
-def test_a_redirected_bitwarden_never_reaches_the_live_openbao(second, monkeypatch):
+@pytest.mark.parametrize("name", ["BWS_SERVER_URL", "BWS_ENV_ROOT"])
+def test_a_redirected_bitwarden_never_reaches_the_live_openbao(second, monkeypatch, capsys, name):
+    """The skipped write is a failure with its repair; a name the map does not place is none here either."""
     kv, _ = second
-    monkeypatch.setenv("BWS_SERVER_URL", "http://127.0.0.1:9")
-    assert bao_env.second_store({"A_SAME": SECRET}) == []
+    monkeypatch.setenv(name, "http://127.0.0.1:9")
+    assert bao_env.second_store({"A_SAME": SECRET, "BRAND_NEW": SECRET}) == ["A_SAME"]
     assert kv == {}
+    err = capsys.readouterr().err
+    assert "set BAO_ADDR to the OpenBao that belongs to this Bitwarden" in err
+    assert "rediacc_ci.ops.bao_sync repair A_SAME" in err
+    assert SECRET not in err
     monkeypatch.setenv("BAO_ADDR", "http://127.0.0.1:9")
     assert bao_env.second_store({"A_SAME": SECRET}) == []
     assert kv == {TABLE["A_SAME"]: SECRET}
+
+
+@pytest.mark.parametrize("argv", [("repair", "B_DIFFERS"), ("fill", "--write")])
+def test_the_repair_does_not_copy_another_bitwarden_into_the_live_openbao(
+    monkeypatch, capsys, argv
+):
+    monkeypatch.setenv("BWS_SERVER_URL", "http://127.0.0.1:9")
+    monkeypatch.delenv("BAO_ADDR", raising=False)
+    bao = FakeBao()
+    assert _main(bao, *argv) == 1
+    assert bao.writes == []
+    assert "set BAO_ADDR to the OpenBao" in capsys.readouterr().err
+    monkeypatch.setenv("BAO_ADDR", "http://127.0.0.1:9")
+    _main(bao, *argv)
+    assert bao.writes
 
 
 def test_store_from_env_keeps_the_bitwarden_value_and_exits_3_when_openbao_refuses(tmp_path):
@@ -210,6 +233,7 @@ def test_store_from_env_keeps_the_bitwarden_value_and_exits_3_when_openbao_refus
         json.dumps(
             {
                 "secrets": {"DEMO_KEY_DEV": "ci/main/DEMO_KEY_DEV"},
+                "classes": {"openbao_only": []},
                 "scopes": {"ci/main/": {"read": ["local-release"], "write": ["local-release"]}},
                 "local_tokens": {"release": {"policy": "local-release"}},
             }
@@ -274,7 +298,7 @@ class Vault:
 
     def listing(self, _bws, _env):
         if self.unreadable and self.writes:
-            raise bws_env.RefusalError("the store could not be read")
+            raise bws_env.RefusalError(["the store could not be read"])
         return [dict(r) for r in self.rows.values()]
 
     def write(self, _account, request, _env):
@@ -495,6 +519,42 @@ def test_bitwarden_never_takes_a_name_of_openbao_alone(verb, tmp_path):
     assert out == ""
     assert "DEMO_KEY_DEV is held by OpenBao alone" in err
     assert "rediacc_ci.core.bao_env store-from-env" in err
+    assert store_test._spawns(root) == []
+
+
+@pytest.mark.parametrize("verb", ["store-from-env", "put"])
+@pytest.mark.parametrize(
+    "content",
+    [
+        None,
+        "not json",
+        json.dumps({"secrets": {}}),
+        json.dumps({"secrets": {}, "classes": []}),
+        json.dumps({"secrets": {}, "classes": {}}),
+        json.dumps({"secrets": {}, "classes": {"openbao_only": "DEMO_KEY_DEV"}}),
+        json.dumps({"secrets": {}, "classes": {"openbao_only": {"DEMO_KEY_DEV": ""}}}),
+        json.dumps({"secrets": {}, "classes": {"openbao_only": [["DEMO_KEY_DEV"]]}}),
+        json.dumps({"secrets": {}, "classes": {"openbao_only": ["DEMO_KEY_DEV "]}}),
+    ],
+)
+def test_without_a_readable_map_bitwarden_takes_nothing(verb, content, tmp_path):
+    """Nothing says then which names OpenBao holds alone, so a private key could go to Bitwarden."""
+    root = store_test._fixture(tmp_path / "bare")
+    if content is not None:
+        (root / ".ci" / "config").mkdir(parents=True)
+        (root / ".ci" / "config" / "bao-secret-map.json").write_text(content, encoding="utf-8")
+    value = root / "value"
+    value.write_text(store_test.VALUE, encoding="utf-8")
+    value.chmod(0o600)
+    argv = {
+        "store-from-env": "store-from-env 'DEMO_KEY_DEV > DEMO_KEY'",
+        "put": "put DEMO_KEY_DEV --from-file %s --update" % value,
+    }[verb]
+    code, out, err = store_test._run(root, argv=argv, extra={"BAO_ENV_ROOT": str(root)})
+    assert code == 1
+    assert out == ""
+    assert "bao-secret-map.json" in err
+    assert "nothing was written" in err
     assert store_test._spawns(root) == []
 
 

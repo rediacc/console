@@ -798,7 +798,8 @@ def test_bootstrap_and_rollback_name_the_company_in_their_children(root, tmp_pat
     assert closed[0][1].company_id == COMPANY_ID
     assert children
     assert "--company" in children[0]
-    assert "--as-rollback" in children[0]
+    # The record itself goes along: the child takes the flag for its company and release alone.
+    assert children[0][children[0].index("--as-rollback") + 1] == str(before.resolve())
     assert "1.4.1" in children[0]
 
 
@@ -1091,6 +1092,28 @@ def test_the_proxy_rollback_logs_no_label(lroot, capsys):
     assert LABEL not in out.out + out.err
 
 
+def _before_record(lroot, edit=lambda _record: None):
+    """The before record of a deploy that replaced VERSION, as `deploy_record before` writes it."""
+    record: dict[str, Any] = {
+        "phase": "before",
+        "target": "company",
+        "region": "eu",
+        "version": "9.9.9",
+        "company": dr.company_record_part(ltarget(lroot)),
+        "proxy": {"version_before": PROXY_LIVE, "release_before": VERSION},
+    }
+    edit(record)
+    path = lroot / "before.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return str(path)
+
+
+def _putting_back(lroot, how):
+    if how == "--rollback":
+        return ["--rollback", PROXY_LIVE]
+    return ["--version", VERSION, "--as-rollback", _before_record(lroot)]
+
+
 def _old_proxy_config(lroot, edit=lambda text: text):
     cfg = lroot / "workers" / "proxy" / ("enterprise.%s.toml" % LABEL)
     text = PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)
@@ -1098,10 +1121,9 @@ def _old_proxy_config(lroot, edit=lambda text: text):
 
 
 @pytest.mark.usefixtures("proxy_fakes")
-@pytest.mark.parametrize(
-    "how", [("--rollback", PROXY_LIVE), ("--version", VERSION, "--as-rollback")]
-)
+@pytest.mark.parametrize("how", ["--rollback", "--as-rollback"])
 def test_a_rollback_goes_on_over_a_config_whose_ai_variables_alone_are_old(lroot, capsys, how):
+    how = _putting_back(lroot, how)
     _old_proxy_config(lroot)
     assert dp.main([*lflags(lroot, "proxy"), *how]) == 0
     err = capsys.readouterr().err
@@ -1117,9 +1139,7 @@ def test_a_rollback_goes_on_over_a_config_whose_ai_variables_alone_are_old(lroot
 
 
 @pytest.mark.usefixtures("proxy_fakes")
-@pytest.mark.parametrize(
-    "how", [("--rollback", PROXY_LIVE), ("--version", VERSION, "--as-rollback")]
-)
+@pytest.mark.parametrize("how", ["--rollback", "--as-rollback"])
 @pytest.mark.parametrize(
     ("line", "name"),
     [
@@ -1132,6 +1152,7 @@ def test_a_rollback_goes_on_over_a_config_whose_ai_variables_alone_are_old(lroot
 )
 def test_a_rollback_never_puts_back_somebody_elses_ai_account(lroot, capsys, how, line, name):
     """A missing variable is an old config; another value would book the calls on another company or gateway."""
+    how = _putting_back(lroot, how)
     _old_proxy_config(lroot, lambda text: text.replace("[vars]\n", "[vars]\n%s\n" % line, 1))
     assert dp.main([*lflags(lroot, "proxy"), *how]) == 1
     err = capsys.readouterr().err
@@ -1141,8 +1162,46 @@ def test_a_rollback_never_puts_back_somebody_elses_ai_account(lroot, capsys, how
     assert LABEL not in err
 
 
+@pytest.mark.usefixtures("proxy_fakes")
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda r: r["company"].update(id="c0000000000000bad"),
+        lambda r: r.update(region="us"),
+        lambda r: r["company"].update(proxy_config="/elsewhere/enterprise.toml"),
+        lambda r: r["proxy"].update(release_before="0.0.1"),
+        lambda r: r["proxy"].update(release_before=None),
+        lambda r: r["proxy"].update(version_before=None),
+        lambda r: r.update(phase="after"),
+        lambda r: r.update(target="stable"),
+        lambda r: r.pop("company"),
+        lambda r: r.update(proxy="x"),
+    ],
+)
+def test_as_rollback_takes_only_the_recorded_company_and_release(lroot, capsys, edit):
+    """Otherwise a missing AI_COMPANY_ID would pass on any deploy whose caller types the flag."""
+    _old_proxy_config(lroot)
+    flags = [*lflags(lroot, "proxy"), "--version", VERSION, "--as-rollback"]
+    assert dp.main([*flags, _before_record(lroot)]) == 0
+    capsys.readouterr()
+    assert dp.main([*flags, _before_record(lroot, edit)]) == 1
+    err = capsys.readouterr().err
+    assert "--as-rollback is refused" in err
+    assert "ROLLBACK GOES ON" not in err
+    assert LABEL not in err
+
+
+@pytest.mark.usefixtures("proxy_fakes")
+def test_as_rollback_without_a_readable_record_is_refused(lroot, capsys):
+    _old_proxy_config(lroot)
+    flags = [*lflags(lroot, "proxy"), "--version", VERSION, "--as-rollback"]
+    assert dp.main([*flags, str(lroot / "none.json")]) == 1
+    assert "--as-rollback is refused" in capsys.readouterr().err
+    assert dp.main(flags) == 2
+
+
 def test_as_rollback_is_for_a_company_alone(capsys):
-    assert dp.main(["--target", "stable", "--region", "eu", "--as-rollback"]) == 1
+    assert dp.main(["--target", "stable", "--region", "eu", "--as-rollback", "x.json"]) == 1
     assert "--as-rollback is refused without --company" in capsys.readouterr().err
 
 

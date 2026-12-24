@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import os
 import sys
 import time
 from typing import TYPE_CHECKING
@@ -190,6 +191,12 @@ def main(
     repair.add_argument("names", nargs="+", metavar="NAME")
     args = parser.parse_args(argv)
     try:
+        writes = args.verb == "repair" or (args.verb == "fill" and args.write)
+        if writes and bao_env.redirected(os.environ):
+            raise SyncError(
+                "nothing was written: %s, so set BAO_ADDR to the OpenBao that belongs to this Bitwarden"
+                % bao_env.REDIRECTED
+            )
         bao, held = store(), values()
         table, alone = bao.doc["secrets"], bao_env.openbao_only(bao.doc)
         if args.verb == "repair":
