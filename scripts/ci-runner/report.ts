@@ -545,11 +545,12 @@ export function coveredByCarried(
   keys: string[] | null,
   carried: readonly CarriedEntry[]
 ): boolean {
-  const e = carried.find((c) => c.gate === id);
-  if (e === undefined) return false;
-  if (e.findings === '*') return true;
+  // A gate may have several entries, one reason each; the push guard joins them (parse_carry_doc).
+  const mine = carried.filter((c) => c.gate === id);
+  if (mine.length === 0) return false;
+  if (mine.some((c) => c.findings === '*')) return true;
   if (keys === null) return false;
-  const set = new Set(e.findings);
+  const set = new Set(mine.flatMap((c) => c.findings));
   return keys.every((k) => set.has(k));
 }
 
@@ -877,6 +878,17 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
     'CONTROL: no parsable keys is never covered by a keyed entry'
   );
   check(coveredByCarried('fx:w', null, carried), "a '*' entry covers its gate whatever it printed");
+  const split = parseCarried(
+    '{"version":2,"carried":[{"gate":"fx:s","findings":["k1"]},{"gate":"fx:s","findings":["k2"]}]}'
+  );
+  check(
+    coveredByCarried('fx:s', ['k1', 'k2'], split),
+    'a red whose keys stand in several entries of its gate is covered, as the push guard reads it'
+  );
+  check(
+    !coveredByCarried('fx:s', ['k1', 'k3'], split),
+    'CONTROL: a key in none of the entries uncovers it'
+  );
   check(parseCarried('{').length === 0, 'CONTROL: an unreadable carried-reds covers nothing');
 
   // The stage lines and the stop, with events captured.
