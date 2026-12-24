@@ -27,6 +27,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 
@@ -80,7 +81,8 @@ function load(set: LocaleSet, locale: string): Flat {
 }
 
 function localesOf(set: LocaleSet): string[] {
-  const names = fs.readdirSync(set.dir);
+  // A dot file is a hash table beside the languages, not a language.
+  const names = fs.readdirSync(set.dir).filter((n) => !n.startsWith('.'));
   return (
     set.layout === 'flat'
       ? names
@@ -225,7 +227,15 @@ function scan(): number {
     }
     counts.sets++;
     const english = load(set, SOURCE);
-    for (const locale of localesOf(set)) {
+    const locales = localesOf(set);
+    // Every set holds all the site's languages; a set with fewer is a reader that lost its corpus.
+    if (locales.length < NON_ENGLISH_LOCALES.length) {
+      missing.push(
+        `VACUOUS: [${set.name}] holds ${locales.length} translated language(s), floor ${NON_ENGLISH_LOCALES.length}`
+      );
+      continue;
+    }
+    for (const locale of locales) {
       counts.files++;
       for (const [key, value] of Object.entries(load(set, locale))) {
         const en = english[key];

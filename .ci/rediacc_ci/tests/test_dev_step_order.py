@@ -134,3 +134,11 @@ def test_a_survey_without_steps_is_refused(tmp_path, capsys):
     (tmp_path / "survey.md").write_text("## Totals\n", encoding="utf-8")
     assert step_order.main([str(tmp_path / "survey.md"), "--plans", str(tmp_path)]) == 2
     assert "VACUOUS" in capsys.readouterr().err
+
+
+def test_a_survey_without_a_step_table_is_refused_and_never_read_as_nothing_to_do(tmp_path, capsys):
+    (tmp_path / A).write_text(PLAN_A, encoding="utf-8")
+    survey = tmp_path / "survey.md"
+    survey.write_text("## tables\nno row here\n", encoding="utf-8")
+    assert step_order.main([str(survey), "--plans", str(tmp_path)]) == 2
+    assert "VACUOUS" in capsys.readouterr().err
