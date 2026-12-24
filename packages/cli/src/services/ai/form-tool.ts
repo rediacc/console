@@ -37,6 +37,7 @@ import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { permitRows } from '../../config/command-reversibility.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
+import { deletesWhole } from './approval-card.js';
 import { unknownRefProblem } from './config-refs.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
 import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
@@ -208,6 +209,20 @@ export function askFormPermits(raw: unknown, permit: ReadonlySet<string>): numbe
   return permits;
 }
 
+/**
+ * Why a command that deletes something whole is refused. One submit would run it past the stops of a delete
+ * (guards/delete-with-copies.ts, guards/restore-input.ts) and past the typed name of its own card.
+ */
+function deletionProblem(input: AskFormInput, index: number): string | null {
+  const { pathKey = '', values = {} } = input.commands[index] ?? {};
+  const entry = getCommand(pathKey);
+  if (!entry) return null;
+  const command = { pathKey, ...splitValues(entry, values) };
+  return deletesWhole({ entry, command })
+    ? `command ${index + 1} (${pathKey}) deletes or destroys something, which a form does not do; if the user asked for it, call the tool itself, and the chat asks for the approval`
+    : null;
+}
+
 /** Why a permitted command is refused for an option a form does not take. */
 function withheldOptionProblem(input: AskFormInput, index: number): string | null {
   const command = input.commands[index];
@@ -325,14 +340,14 @@ export async function checkAskForm(
   // Every problem at once: a contract problem does not hide the config and policy problems of the same form.
   const problems = [...formInputProblems(input, entryOf)];
   for (let index = 0; index < input.commands.length; index++) {
-    const excluded = exclusionProblem(input, index, permit);
-    if (excluded) problems.push(excluded);
-    const option = withheldOptionProblem(input, index);
-    if (option) problems.push(option);
-    const idle = idleStrategyProblem(ctx, input, index);
-    if (idle) problems.push(idle);
-    const undeployed = undeployedProblem(input, index);
-    if (undeployed) problems.push(undeployed);
+    const own = [
+      exclusionProblem(input, index, permit),
+      deletionProblem(input, index),
+      withheldOptionProblem(input, index),
+      idleStrategyProblem(ctx, input, index),
+      undeployedProblem(input, index),
+    ];
+    problems.push(...own.filter((problem) => problem !== null));
     problems.push(...(await sessionProblems(ctx, input, index)));
   }
   return problems;

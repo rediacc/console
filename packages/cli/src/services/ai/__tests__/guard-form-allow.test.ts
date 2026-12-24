@@ -287,3 +287,21 @@ describe('the ask_form guidance drops the steer toward infrastructure and config
     expect(ASK_FORM_RULE).toContain('ask_form');
   });
 });
+
+describe('a deletion in a form', () => {
+  // A form is no way round the stops of a delete (delete-with-copies.ts, restore-input.ts) or the typed name:
+  // one submit would have deleted every copy beside a restore.
+  it.each([
+    ['a copy', { pathKey: 'repo delete', values: { ref: 'shop:trial' } }],
+    ['an original', { pathKey: 'repo delete', values: { ref: 'shop' } }],
+    ['a server', { pathKey: 'machine deprovision', values: { name: 'm1' } }],
+  ])('of %s is refused, and the model hears to call the tool', async (_what, command) => {
+    const problems = await checkAskForm(CTX, formOf(command));
+    expect(problems.join('\n')).toMatch(/deletes or destroys .* call the tool itself/);
+  });
+
+  it('control: a change that deletes nothing stays a form', async () => {
+    const command = { pathKey: 'machine setup', values: { name: 'm1' } };
+    expect(await checkAskForm(CTX, formOf(command))).toEqual([]);
+  });
+});

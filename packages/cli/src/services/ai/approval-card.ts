@@ -36,8 +36,28 @@ const COMES_BACK: ReadonlySet<string> = new Set([
 /** They put other data in place of the target's own. */
 const OVERWRITES: ReadonlySet<string> = new Set(['repo merge', 'repo pull']);
 
-/** The commands "don't ask" never covers on a copy: what they lose, or open, reaches past the copy. */
-const ALWAYS_ASKS: ReadonlySet<string> = new Set(['repo policy set', 'repo privilege grant']);
+/**
+ * The commands "don't ask on this copy" covers, by name: what they change stays in the copy and can be undone, or
+ * is the shell the person allowed there. Any other command asks, a new one and one that widens access included.
+ */
+const MAY_STOP_ASKING: ReadonlySet<string> = new Set([
+  'backup reconcile',
+  'backup repair',
+  'backup restore',
+  'backup run',
+  'backup snapshot',
+  'backup undelete',
+  'repo checkout',
+  'repo commit',
+  'repo create',
+  'repo exec',
+  'repo fork',
+  'repo migrate',
+  'repo push',
+  'repo replicate',
+  'repo trim',
+  'repo up',
+]);
 
 const SHELL = 'repo exec';
 
@@ -167,7 +187,7 @@ export function approvalCardOf(input: ApprovalCardInput): AiApprovalCard {
     level === 'plain' &&
     subject.subject === 'copy' &&
     input.entry.severity === 'caution' &&
-    !ALWAYS_ASKS.has(input.entry.pathKey);
+    MAY_STOP_ASKING.has(input.entry.pathKey);
   return {
     level,
     ...subject,

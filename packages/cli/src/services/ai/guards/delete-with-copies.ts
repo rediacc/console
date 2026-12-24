@@ -1,10 +1,14 @@
 /**
  * The stop of a delete that takes an original and its copies with it. The command
- * itself refuses an original that still has copies, with "delete the forks first". A small model read that as
- * its next steps and deleted the copies and then the original; in every recorded run nobody had asked for
+ * refuses only the bare name of an original with copies, as ambiguous, and deletes it by its full name. A small
+ * model worked down through the copies and then the original; in every recorded run nobody had asked for
  * that. So the attempt is stopped before it runs, and in that family nothing more is deleted until the person
  * writes again. A click on a card is no new word: the card may be the model's own idea. No word of the person
  * is read, so it works in every language.
+ *
+ * A host without a conversation has no next words to wait for, so this stop does not hold there. The hosted MCP
+ * route is that host: it refuses every loss of an original (mcp-irreversible.ts). A form carries no deletion at
+ * all (form-tool.ts).
  */
 
 import { grandTagsOf } from '../../config/config-resources-resolve.js';
@@ -51,7 +55,12 @@ function deleteOf(call: GuardCall) {
   const talk = talkOf(call);
   if (ref === null || talk === null) return null;
   const family = ref.split(':')[0] ?? ref;
-  return { ref, family, key: `${talk}\u0000${family}`, isCopy: repo?.state === 'fork' };
+  return {
+    ref,
+    family,
+    key: `${talk}\u0000${family}`,
+    isCopy: repo?.state === 'fork',
+  };
 }
 
 /** Holds every delete in a family that was stopped, until the person writes again (in the `target` slot). */

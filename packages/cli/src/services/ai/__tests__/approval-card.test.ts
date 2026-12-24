@@ -1,6 +1,7 @@
 import { AiApprovalCardSchema } from '@rediacc/shared/ai/approval-card';
 import { CLI_CONTRACT, getCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
 import { type ApprovalCardInput, approvalCardOf, runsUnasked } from '../approval-card.js';
@@ -179,4 +180,29 @@ describe('what runs in a copy without a question', () => {
       }
     }
   });
+});
+
+it('covers by "don\'t ask on this copy" only what is named here, so a new command asks', () => {
+  // Every changing tool, named or not: a new one that widens access must not get it by default.
+  const covered = listProxyTools()
+    .map((tool) => tool.command)
+    .filter((pathKey) => card(pathKey, repo('fork')).dontAskFor !== undefined);
+  expect(covered.sort((a, b) => a.localeCompare(b))).toEqual([
+    'backup reconcile',
+    'backup repair',
+    'backup restore',
+    'backup run',
+    'backup snapshot',
+    'backup undelete',
+    'repo checkout',
+    'repo commit',
+    'repo create',
+    'repo exec',
+    'repo fork',
+    'repo migrate',
+    'repo push',
+    'repo replicate',
+    'repo trim',
+    'repo up',
+  ]);
 });

@@ -1,7 +1,8 @@
 /**
- * No original is deleted by working down through its copies. The command refuses an original that still has
- * copies with "delete the forks first", and a small model took that as its next steps: in four recorded runs it
- * went on, and each time it lost the original and copies nobody had asked it to delete.
+ * No original is deleted by working down through its copies. In four recorded runs of the simulator a small model
+ * did that, and each time the original and copies were gone that nobody had asked it to delete. The simulator
+ * refused an original with copies; the real command refuses only the bare name as ambiguous and deletes the
+ * original by its full name (`shop:latest`), so the stop has to hold for both spellings.
  */
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
@@ -118,7 +119,7 @@ it('stops the delete of an original that has copies, and of the copies after it,
   expect(answer).toMatchObject({ status: 'refused', code: DELETE_WITH_COPIES });
   expect((answer as { reason: string }).reason).toMatch(/shop:trial, shop:b/);
   expect((answer as { reason: string }).reason).toMatch(/write/);
-  for (const ref of ['shop:trial', 'shop:b', 'shop@m1']) {
+  for (const ref of ['shop:trial', 'shop:b', 'shop@m1', 'shop:latest']) {
     expect(await remove(ctx, ref), ref).toMatchObject({ code: DELETE_WITH_COPIES });
   }
   expect(runs).toHaveLength(0);
@@ -152,4 +153,13 @@ it('control: another conversation and a host without one keep no memory of it', 
     status: 'ok',
   });
   expect(await remove(contextOf(run), 'shop:trial')).toMatchObject({ status: 'ok' });
+});
+
+it('stops the original by its full name too, which the command itself would delete with its copies left behind', async () => {
+  const { runs, run } = recorder();
+  const named = { ...turn('1'), userTexts: ['delete shop:latest'] };
+  expect(await remove(contextOf(run, named), 'shop:latest')).toMatchObject({
+    code: DELETE_WITH_COPIES,
+  });
+  expect(runs).toHaveLength(0);
 });

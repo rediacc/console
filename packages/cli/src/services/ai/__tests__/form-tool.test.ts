@@ -148,7 +148,7 @@ describe('the ask_form check (D2)', () => {
       ...CTX,
       agentGrant: { allowGrandRepos: ['shop'], allowClusterOps: false },
     };
-    const command = { pathKey: 'repo delete', values: { ref: 'shop' } };
+    const command = { pathKey: 'repo down', values: { ref: 'shop' } };
     expect(await checkAskForm(granted, formOf(command))).toEqual([]);
   });
 
