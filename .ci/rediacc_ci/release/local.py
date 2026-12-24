@@ -245,6 +245,15 @@ def _table() -> tuple[Step, ...]:
             readonly=True,
             **w,
         ),
+        # Judged here and again by each deploy: found only there, the version would already be tagged and published.
+        Step(
+            "legal-notice",
+            "gates",
+            (*PY, "rediacc_ci.release.legal_notice"),
+            cwd="root",
+            readonly=True,
+            **w,
+        ),
         Step("clone-origin", "gates", ("git", "remote", "set-url", "origin", "{origin_url}"), **w),
         Step("clone-credential", "gates", ("sh", "-c", GH_CREDENTIAL), **w),
         Step("release-run", "gates", (), cwd="root", kind="release-run", **w),
@@ -3021,9 +3030,9 @@ def dry_run(
     )
     result = gates(root, version, ctx)
     refusals += filter_workers(result.refusals, args.workers_only)
-    # The read-only gate rows past the version (the stable rollback-label search) run too, once the version is known.
+    # The read-only gate rows past the version (the stable rollback-label search, the legal notice period) run too, once the version is known.
     for step in steps:
-        gate_row = step.section == "gates" and step.readonly and step.kind in run.internal
+        gate_row = step.section == "gates" and step.readonly and step.kind != "gates"
         if gate_row and version and run.run_step(step) != 0:
             refusals.append("%s: refused (see above)" % step.id)
     print("gates:")

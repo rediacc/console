@@ -78,6 +78,7 @@ from rediacc_ci.ops import (
     queues_audit,
     service_bindings_audit,
 )
+from rediacc_ci.release import legal_notice
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.deploy_account"
@@ -717,6 +718,16 @@ def stub_main(
     return 0
 
 
+def notice_refused(region: str, company: object | None) -> bool:
+    """Whether the deploy would shorten the promised notice of a legal change. The shared regions only: the bench has no customers, and a company's users are told as its Order Form says."""
+    if company is not None or region.startswith("bench"):
+        return False
+    early = legal_notice.region_refusal(common.repo_root(), region)
+    if early:
+        log.error(early)
+    return early is not None
+
+
 def main(argv: list[str]) -> int:
     try:
         args = common.parse_args(argv, allowed=ACCEPTED_ARGS)
@@ -789,6 +800,8 @@ def main(argv: list[str]) -> int:
             log.error("Could not read database_name from %s" % shown(config))
             return 1
         log.step("DRY RUN: %s; no command is run" % label)
+        if notice_refused(region, company):
+            return 1
         if migration_refused(
             worker_dir, config, db_preview, os.environ, shown, bench=bench, dry_run=True
         ):
@@ -862,6 +875,8 @@ def main(argv: list[str]) -> int:
         check_services(common.repo_root(), "/".join((*WORKER_SUBDIR, config)), os.environ)
     except ServiceBindingError as exc:
         log.error(shown(str(exc)))
+        return 1
+    if notice_refused(region, company):
         return 1
     # After the read-only services audit (which names an unparseable config first) and before the queue check's first write.
     if migration_refused(worker_dir, config, db_name, os.environ, shown, bench=bench):

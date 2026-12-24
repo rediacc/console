@@ -419,10 +419,11 @@ def test_the_dry_run_prints_every_step_with_profiles_and_names_the_refusals(
             r"^  \[%s\] %s  profile=" % (step.section, re.escape(step.id)), out, re.MULTILINE
         ), step.id
     assert lines[-1] == "refused: 2 refusal(s): ci-quick, origin-main"
-    # Only the two read-only version rows ran; nothing else was started and no run directory was made.
+    # Only the two read-only version rows and the read-only legal notice check ran; nothing else was started and no run directory was made.
     assert [c[2] for c in runner.calls] == [
         "rediacc_ci.version.detect_bump_type",
         "rediacc_ci.version.resolve_version",
+        "rediacc_ci.release.legal_notice",
     ]
     after = (
         sorted((ROOT / local.CLONE_REL).glob("out-*")) if (ROOT / local.CLONE_REL).is_dir() else []

@@ -120,6 +120,7 @@ from rediacc_ci.deploy import (
 )
 from rediacc_ci.proof import live_tier, receipt
 from rediacc_ci.proof import surfaces as proof_surfaces
+from rediacc_ci.release import legal_notice
 from rediacc_ci.well_known import APEX_DOMAIN, INFRA_DOMAIN
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
@@ -928,6 +929,10 @@ def main(argv: list[str]) -> int:
         if status != 0:
             return status
         return _record_bench(root, worker_dir, config, built)
+    early = legal_notice.site_refusal(common.repo_root())
+    if early:
+        log.error(early)
+        return 1
     log.step("Deploying www production worker...")
     return deploy_record.record_www_deploy(
         worker_dir, PRODUCTION_CONFIG, "www-stable", _deploy_production

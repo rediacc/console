@@ -63,6 +63,7 @@ def _fixture(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, calls: lis
     monkeypatch.setattr(port.common, "repo_root", lambda: tmp_path)
     monkeypatch.setattr(port.common, "require_cmd", lambda _name: None)
     monkeypatch.setattr(port, "www_sitekey_refusal", lambda *_: None)
+    monkeypatch.setattr(port.legal_notice, "site_refusal", lambda _root: None)
     monkeypatch.setattr(port, "_run", lambda argv: cast("Any", calls).append(("run", argv)) or 0)
     monkeypatch.setattr(
         port, "_push_pepper", lambda config=None: cast("Any", calls).append(("pepper", config)) or 0
@@ -153,6 +154,17 @@ def test_no_target_still_deploys_production_with_no_config_flag(
     assert port.main([]) == 0
     assert calls[0] == ("record", "wrangler.toml", "www-stable")
     assert ("run", [*port.wrangler.ARGV, "deploy"]) in calls
+
+
+def test_a_legal_change_without_its_notice_stops_production_and_not_bench(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list = []
+    _fixture(tmp_path, monkeypatch, calls)
+    monkeypatch.setattr(port.legal_notice, "site_refusal", lambda _root: "too early")
+    assert port.main([]) == 1
+    assert calls == []
+    assert port.main(["--target", "bench"]) == 0
 
 
 @pytest.mark.parametrize("args", [["--target", "stable"], ["--target", "bench", "--name", "pr-1"]])

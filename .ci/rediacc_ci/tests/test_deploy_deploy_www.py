@@ -207,6 +207,9 @@ def fixture(
     if TWIN.exists():  # the bash side is recorded only while the twin is on disk
         shutil.copy2(TWIN, root / ".ci" / "scripts" / "deploy" / TWIN.name)
     (root / ".ci" / "config").mkdir(parents=True, exist_ok=True)
+    (root / ".ci" / "config" / "legal-documents.json").write_text(
+        '{"documents": {}}', encoding="utf-8"
+    )
     shutil.copy2(
         ROOT / ".ci" / "config" / "well-known.env", root / ".ci" / "config" / "well-known.env"
     )

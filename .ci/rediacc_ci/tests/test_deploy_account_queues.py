@@ -110,6 +110,7 @@ def _tree(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> list[list[
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(port, "notice_refused", lambda *_a: False)
     return ran
 
 
@@ -123,6 +124,17 @@ def test_main_refuses_before_any_migration(
 
     monkeypatch.setattr(port, "check_queues", refuse)
     assert port.main(["--region", "eu"]) == 1
+    assert ran == []
+
+
+@pytest.mark.parametrize("extra", [[], ["--dry-run"]])
+def test_main_stops_before_any_write_when_the_legal_notice_is_too_short(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+) -> None:
+    ran = _tree(tmp_path, monkeypatch)
+    monkeypatch.setattr(port, "notice_refused", lambda *_a: True)
+    monkeypatch.setattr(port, "check_queues", lambda *_a, **_k: ran.append(["queues"]) or [])
+    assert port.main(["--region", "eu", *extra]) == 1
     assert ran == []
 
 

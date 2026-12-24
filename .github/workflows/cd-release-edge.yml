@@ -237,6 +237,12 @@ jobs:
           CI_RUN_ID: ${{ steps.resolve.outputs.ci_run_id }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.assert_artifact_version
 
+      # The Terms promise thirty days' notice of a material change, and the notice
+      # starts with this release. Judged before the tag, and on --workers-only too,
+      # since those Workers are what serves the texts and sends the mails.
+      - name: Legal notice period
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.release.legal_notice
+
       # THE TAG AND THE SENTINEL ARE ONE UNIT. ci.yml's finalize-release-sentinel
       # sealed cli/v<V>/.released before dispatching this run, and Check
       # Release State requires a v<V> tag for every sentinel. So the tag is
