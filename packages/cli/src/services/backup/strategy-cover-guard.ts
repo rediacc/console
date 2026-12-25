@@ -9,7 +9,9 @@
  *   an AI agent in a served request     refused, since nobody can be asked there (request-context.ts says who counts as one)
  */
 
+import { DEFAULTS } from '@rediacc/shared/config';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
 import { configService } from '../config/config-resources.js';
@@ -41,9 +43,7 @@ function newlyCovered(before: RdcConfig, after: RdcConfig): string[] {
 export type Recheck = (before: RdcConfig, after: RdcConfig) => void;
 
 export const changedMeanwhile = (): ValidationError =>
-  new ValidationError(
-    'The config was changed by somebody else meanwhile, and a rule about old backups would reach more repositories now. Nothing was changed. Repeat the command'
-  );
+  new ValidationError(t('commands.backup.strategy.guard.changedMeanwhile'));
 
 /** Whether an AI agent makes this change, at a terminal or in a served request. */
 export const isAgentCaller = (): boolean =>
@@ -60,9 +60,7 @@ export async function assertAgentMayCoverMore(
   if (!isAgentCaller()) return () => undefined;
   const asked = new Set(newlyCovered(before, after));
   if (asked.size > 0 && currentRequestContext()?.agent) {
-    throw new ValidationError(
-      'A strategy with a rule about old backups would cover more repositories, and the rule deletes backups there. Nothing was changed. A person changes it at a terminal: rdc backup strategy set <strategy> --include <repos> or --exclude <repos>'
-    );
+    throw new ValidationError(t('commands.backup.strategy.guard.coverPersonOnly'));
   }
   for (const lineage of asked) await assertAgentMayTakeBackups(lineage);
   return (was, is) => {
@@ -82,7 +80,9 @@ export async function assertAgentMayBringBack(guid: string, name?: string): Prom
     (record) => record.repositoryGuid === guid
   );
   if (!config || !archived) return;
-  const [family, tag = archived.tag ?? 'latest'] = (name ?? archived.name).split(':');
+  const [family, tag = archived.tag ?? DEFAULTS.REPOSITORY.TAG] = (name ?? archived.name).split(
+    ':'
+  );
   const repositories = config.resources?.repositories ?? {};
   const old = repositories[family] ?? { tags: {} };
   const back = { ...old, tags: { ...old.tags, [tag]: archived } } as typeof old;

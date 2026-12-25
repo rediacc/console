@@ -773,7 +773,8 @@ const CLI_JSON: RuleInstance[] = [
     modulePath: 'eslint-rules/i18n/no-undefined-cli-flags.js',
     exportName: 'noUndefinedCliFlags',
     files: [`${CLI_EN_LOCALE_DIR}/**/*.json`],
-    options: [{ exemptFlags: [], exemptKeyPrefixes: [] }],
+    // Flags of another program: two texts of `rdc cluster` give the exact `sudo virsh undefine` command for a VM that no config records.
+    options: [{ exemptFlags: ['--remove-all-storage', '--nvram'], exemptKeyPrefixes: [] }],
   },
 ];
 const ACCOUNT_WEB_JSON = i18nJsonInstances({

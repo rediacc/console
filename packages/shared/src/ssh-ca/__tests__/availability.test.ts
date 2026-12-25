@@ -14,7 +14,7 @@ import {
 } from '../availability.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../../..', import.meta.url)));
-const TREES = ['packages/cli/src', 'private/account/src', 'private/account/web/src'];
+const TREES = ['packages/cli/src', 'private/account/src', 'private/account/web/src'] as const;
 const SIGNS_OR_SEALS = /\b(?:presignPasses|sealAuthorityToAdmin|resealAuthority)\(|sshca install/;
 
 function sources(dir: string): string[] {

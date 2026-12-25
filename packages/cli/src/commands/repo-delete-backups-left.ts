@@ -4,6 +4,7 @@
  * whether they are still in use. So what stays, counts against the quota until a person deletes it, and that is said here.
  */
 
+import { t } from '../i18n/index.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
@@ -38,13 +39,23 @@ export async function sayWhatStays(
     const own = guests.find((guest) => guest.repositoryGuid === repositoryGuid);
     if (!own) return;
     const others = guests.filter((guest) => guest !== own).map((guest) => short(guest.name));
-    const along = [app ?? 'the app they are stored with', ...others].join(', ');
+    const along = [app ?? t('commands.repo.delete.backupsLeft.hostApp'), ...others].join(', ');
     outputService.warn(
-      `The ${amount(own)} cloud backup(s) of "${shown}" stay, and they count against the backup storage of the subscription. They are stored with those of ${app ?? 'an app that is not in this config'}, and all of them at once can only be deleted together with those. The command for that is "${command}". It also deletes the backups of: ${along}`
+      t('commands.repo.delete.backupsLeft.ownStay', {
+        amount: amount(own),
+        name: shown,
+        app: app ?? t('commands.repo.delete.backupsLeft.unknownApp'),
+        command,
+        along,
+      })
     );
   } catch (error) {
     outputService.warn(
-      `Whether "${shown}" has cloud backups could not be read (${reasonOf(error)}). If it has, they stay and count against the backup storage of the subscription. The command "${command}" deletes them, together with those of every repository that is stored there`
+      t('commands.repo.delete.backupsLeft.ownUnknown', {
+        name: shown,
+        reason: reasonOf(error),
+        command,
+      })
     );
   }
 }
@@ -58,11 +69,11 @@ export async function sayWhoStays(name: string, lineage: string): Promise<void> 
     const { command } = await purgeCommand(lineage);
     const list = guests.map((guest) => `${short(guest.name)} (${amount(guest)})`).join(', ');
     outputService.warn(
-      `The cloud backups of others that are stored with those of "${shown}" stay, and count against the backup storage of the subscription: ${list}. The command that deletes all of them: ${command}`
+      t('commands.repo.delete.backupsLeft.othersStay', { name: shown, list, command })
     );
   } catch (error) {
     outputService.warn(
-      `Whether others have cloud backups stored with those of "${shown}" could not be read (${reasonOf(error)}). If so, those stay`
+      t('commands.repo.delete.backupsLeft.othersUnknown', { name: shown, reason: reasonOf(error) })
     );
   }
 }

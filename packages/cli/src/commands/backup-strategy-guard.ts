@@ -7,6 +7,7 @@
  *   a served request    refused: `backup retention set` is not served either, and nobody there reads what a rule deletes
  */
 
+import { t } from '../i18n/index.js';
 import {
   assertAgentMayCoverMore,
   changedMeanwhile,
@@ -24,9 +25,7 @@ import { ValidationError } from '../utils/errors.js';
 
 function refuseServedRequest(): void {
   if (!currentRequestContext()) return;
-  throw new ValidationError(
-    'A rule about how long backups are kept deletes the others, so a person sets it at a terminal: rdc backup strategy set <strategy> --retention <rule>. The rule was not set'
-  );
+  throw new ValidationError(t('commands.backup.strategy.guard.retentionPersonOnly'));
 }
 
 /**
@@ -63,9 +62,7 @@ export async function isWindowLeftOut(
     await assertAgentMaySetRetention(name, strategy);
     return false;
   } catch {
-    outputService.warn(
-      `Strategy "${name}" has no rule of its own about how long backups are kept, so the default of the account applies. A person sets one at a terminal: rdc backup strategy set ${name} --retention <rule>`
-    );
+    outputService.warn(t('commands.backup.strategy.guard.noRule', { name }));
     return true;
   }
 }

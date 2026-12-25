@@ -205,7 +205,7 @@ export function gateFieldEdit(
 }
 
 /** The login of this device: a login and `config init --server` write it, under a rule of their own. */
-const LOGIN_POINTERS = ['/account/accountServer', '/account/e2ePublicKey'];
+const LOGIN_POINTERS = ['/account/accountServer', '/account/e2ePublicKey'] as const;
 
 /**
  * Refuse an agent a new config that differs in what only a person may change. For `config init` on a config in use,

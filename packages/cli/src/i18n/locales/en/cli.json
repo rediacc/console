@@ -1324,6 +1324,14 @@
         }
       },
       "delete": {
+        "backupsLeft": {
+          "hostApp": "the app they are stored with",
+          "unknownApp": "an app that is not in this config",
+          "ownStay": "The {{amount}} cloud backup(s) of \"{{name}}\" stay, and they count against the backup storage of the subscription. They are stored with those of {{app}}, and all of them at once can only be deleted together with those. The command for that is \"{{command}}\". It also deletes the backups of: {{along}}",
+          "ownUnknown": "Whether \"{{name}}\" has cloud backups could not be read ({{reason}}). If it has, they stay and count against the backup storage of the subscription. The command \"{{command}}\" deletes them, together with those of every repository that is stored there",
+          "othersStay": "The cloud backups of others that are stored with those of \"{{name}}\" stay, and count against the backup storage of the subscription: {{list}}. The command that deletes all of them: {{command}}",
+          "othersUnknown": "Whether others have cloud backups stored with those of \"{{name}}\" could not be read ({{reason}}). If so, those stay"
+        },
         "archiveHint": "To archive credentials for recovery: rerun with --archive-config",
         "archiveOption": "Move config entry to deletedRepositories for later recovery",
         "archived": "Credential for \"{{repository}}\" archived",
@@ -2449,6 +2457,12 @@
         "exclusionsNotChecked": "Not checked: what the timers on {{machine}} leave out. This command ran on the hosted executor, which holds only a part of the config. To compare the timers with the config, run this on a computer with rdc, without --proxy: rdc backup status -m {{machine}}"
       },
       "strategy": {
+        "guard": {
+          "retentionPersonOnly": "A rule about how long backups are kept deletes the others, so a person sets it at a terminal: rdc backup strategy set <strategy> --retention <rule>. The rule was not set",
+          "coverPersonOnly": "A strategy with a rule about old backups would cover more repositories, and the rule deletes backups there. Nothing was changed. A person changes it at a terminal: rdc backup strategy set <strategy> --include <repos> or --exclude <repos>",
+          "changedMeanwhile": "The config was changed by somebody else meanwhile, and a rule about old backups would reach more repositories now. Nothing was changed. Repeat the command",
+          "noRule": "Strategy \"{{name}}\" has no rule of its own about how long backups are kept, so the default of the account applies. A person sets one at a terminal: rdc backup strategy set {{name}} --retention <rule>"
+        },
         "description": "Manage named backup strategies (hot/cold modes, destinations, scheduling)",
         "bandwidthUnconvertible": "Bandwidth limit \"{{value}}\" cannot be converted ({{reason}}). Use bytes/second (12500000), decimal bytes (12.5M), binary bytes (12Mi) or bits (100Mbps).",
         "readBandwidthUnconvertible": "Read bandwidth limit \"{{value}}\" cannot be converted ({{reason}}). Use bytes/second (50000000), decimal bytes (50M), binary bytes (48Mi), bits (400Mbps) or 0 for unlimited.",
@@ -4949,7 +4963,7 @@
       "serviceKeepsImages": "this service cannot read every config that may name the image, so it deletes none; run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"
     },
     "planGuard": {
-      "unknownProvider": "Refused: this run would change {{resources}}, and rdc does not know whether the provider {{provider}} installs the server anew for that. Nothing was changed. Make the change at the provider, or repeat the command with the settings the server has.",
+      "unknownProvider": "Refused: this run would change {{resources}}, and it is not known whether the provider {{provider}} installs the server anew for that. Nothing was changed. Make the change at the provider, or repeat the command with the settings the server has.",
       "confirm": "This run changes servers that exist: {{resources}}. The provider may restart them. Continue?",
       "declined": "Nothing was changed. Repeat the command with the settings the servers have to go on without a change."
     },
