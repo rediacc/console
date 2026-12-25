@@ -218,11 +218,38 @@
       "class": "lab"
     },
     {
+      "kind": "bucket",
+      "name": "d1-exports-asia",
+      "owner": ".ci/rediacc_ci/ops/backup_d1.py",
+      "purpose": "Sealed database exports before a destructive migration, asia; 90-day lock and expiry",
+      "created_at": "2026-12-25T08:29:52Z",
+      "ttl_hours": "permanent",
+      "class": "infra"
+    },
+    {
+      "kind": "bucket",
+      "name": "d1-exports-eu",
+      "owner": ".ci/rediacc_ci/ops/backup_d1.py",
+      "purpose": "Sealed database exports before a destructive migration, eu; 90-day lock and expiry",
+      "created_at": "2026-12-25T08:29:51Z",
+      "ttl_hours": "permanent",
+      "class": "infra"
+    },
+    {
+      "kind": "bucket",
+      "name": "d1-exports-us",
+      "owner": ".ci/rediacc_ci/ops/backup_d1.py",
+      "purpose": "Sealed database exports before a destructive migration, us; 90-day lock and expiry",
+      "created_at": "2026-12-25T08:29:51Z",
+      "ttl_hours": "permanent",
+      "class": "infra"
+    },
+    {
       "kind": "container",
       "name": "proxy-acme-orgexecutor",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company container; the bench test company acme, kept until 2027-01-31 for the AI demonstration",
-      "created_at": "2026-12-08T12:00:43Z",
+      "created_at": "2026-12-25T07:54:57Z",
       "ttl_hours": 1296,
       "class": "lab"
     },
@@ -645,7 +672,7 @@
       "name": "account-acme",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script; the bench test company acme, kept until 2027-01-31 for the AI demonstration",
-      "created_at": "2026-12-08T12:00:43Z",
+      "created_at": "2026-12-25T07:54:57Z",
       "ttl_hours": 1296,
       "class": "lab"
     },
@@ -753,7 +780,7 @@
       "name": "proxy-acme",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script; the bench test company acme, kept until 2027-01-31 for the AI demonstration",
-      "created_at": "2026-12-08T12:00:43Z",
+      "created_at": "2026-12-25T07:54:57Z",
       "ttl_hours": 1296,
       "class": "lab"
     },
