@@ -87,6 +87,8 @@ MAX_DETAIL = 500
 VERSION_NEEDED = "the deploy of a production company needs --version, the release its console image is built from; run it in a checkout of that release, since the account Worker is built from the tree"
 # The module that switches a target's console executor on (`--enable` puts EXECUTOR_MODE=proxy and reads it back).
 EXECUTOR_SWITCH = "rediacc_ci.deploy.console_executor"
+# A released version. A `-branch.<sha>` one, which `deploy_proxy` takes too, is no release a company may run.
+RELEASE_RE = re.compile(r"\d+\.\d+\.\d+")
 
 
 class OnboardingError(RuntimeError):
@@ -463,6 +465,30 @@ class Proc(NamedTuple):
     returncode: int
     stdout: str
     stderr: str
+
+
+def release_refusal(version: str, root: pathlib.Path | None = None) -> str:
+    """Why a production company may not be deployed from this checkout as release VERSION; empty when it may. The proxy image takes its CLI and renet from the release and both Workers are built from the tree, so the tree must be that release: HEAD is the tag `v<version>`, and no tracked file or submodule differs from it."""
+    if not version:
+        return VERSION_NEEDED
+    if not RELEASE_RE.fullmatch(version):
+        return "--version %r is not a release (X.Y.Z)" % version
+    tree = root if root is not None else paths.repo_root()
+
+    def git(*args: str) -> str | None:
+        done = run_captured(["git", *args], cwd=tree)
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    tag = "v" + version
+    released = git("rev-parse", "--verify", "--quiet", "refs/tags/%s^{commit}" % tag)
+    if not released:
+        return "this checkout does not know the tag %s; fetch it first" % tag
+    if git("rev-parse", "HEAD") != released:
+        return "this checkout is not at %s; check that tag out, with its submodules" % tag
+    changed = git("status", "--porcelain", "--untracked-files=no")
+    if changed is None or changed:
+        return "this checkout of %s has changed files or submodules at another commit" % tag
+    return ""
 
 
 def run_captured(argv: list[str], *, cwd: pathlib.Path | str | None = None) -> Proc:

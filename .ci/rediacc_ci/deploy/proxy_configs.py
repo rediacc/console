@@ -736,6 +736,17 @@ def production_ai_switch(root: pathlib.Path) -> str:
             % (rel, contracts)
         )
     if value == "on":
+        # The consent text promises that the gateways' logs are deleted. ops-health judges a source from its first report on, so a clean-up that never ran is silent there.
+        cleaned = doc.get("log_cleanup_seen")
+        regions = [str(r["id"]) for r in load_regions(root)]
+        what = cleaned.partition(": ")[2] if isinstance(cleaned, str) else ""
+        if not (isinstance(cleaned, str) and CONFIRMED_RE.fullmatch(cleaned)) or not all(
+            re.search(r"\b%s\b" % re.escape(r), what) for r in regions
+        ):
+            raise ConfigError(
+                "%s switches Rediacc AI on in production, but log_cleanup_seen is %r: it must name the date, who saw it, and that the clean-up of the AI gateways' logs ran green in each of %s"
+                % (rel, cleaned, ", ".join(regions))
+            )
         consent = "/".join(AI_CONSENT_REL)
         try:
             text = root.joinpath(*AI_CONSENT_REL).read_text(encoding="utf-8")

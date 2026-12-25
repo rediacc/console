@@ -93,10 +93,11 @@ def run(
     deploy: bool = False,
     dry_run: bool = False,
     empty_allowlist: bool = False,
+    no_release: str = "",
     now: Callable[[], str] = onboarding.utc_now,
     out: Callable[[str], None] = print,
 ) -> onboarding.Outcome:
-    """Resolve `key`, read the stored row, and run `secrets` (with `configs` and `deploy` when drifted or asked); the Outcome names the key, never the id.
+    """Resolve `key`, read the stored row, and run `secrets` (with `configs` and `deploy` when drifted or asked); the Outcome names the key, never the id. `no_release` says why this checkout may not deploy a production company (`onboarding.release_refusal`): a run that would deploy then stops before its first step.
 
     A run that would redeploy the configs (drifted, or `deploy`) of a company whose stored allowlist is empty is refused with rc 1 before any step unless `empty_allowlist` confirms it, and that refusal comes BEFORE the `dry_run` branch, so a dry run of such a run is refused too rather than printing a plan it could not run."""
     try:
@@ -186,6 +187,8 @@ def run(
         why = "configs drifted"
     else:
         why = "--deploy asked" if deploy else "configs unchanged"
+    if "deploy" in steps and no_release:
+        return refuse("company %s: this run would deploy (%s): %s" % (label, why, no_release))
     # A company added before `enterprise add` stored its --allow-ip list (a886702713) reads back an empty allowlist, and a configs redeploy from that row would drop the Worker's IP restriction.
     # An empty list plus a configs run is refused unless the operator confirms the company really has no allowlist (review finding ac2f54ca.1).
     if "configs" in steps and not allow_ips and not empty_allowlist:
@@ -229,6 +232,15 @@ def run(
                     masked(
                         "%s; company %s: its stored allowlist is empty and the deploy would redeploy its configs; if the company had an --allow-ip list, restore it first with `enterprise update <company> --allow-ip ...`, or pass --empty-allowlist to confirm it has none"
                         % (error, label)
+                    ),
+                )
+            if no_release:
+                return onboarding.Outcome(
+                    1,
+                    label,
+                    tuple(changed),
+                    masked(
+                        "%s; company %s: a deploy is needed first: %s" % (error, label, no_release)
                     ),
                 )
             deployed_first = True

@@ -133,8 +133,9 @@ def _add_parser() -> argparse.ArgumentParser:
 def live_add(req: onboarding.Request, opts: argparse.Namespace) -> onboarding.Outcome:
     """The production add: every control database ensured, then the resumable run over the live steps."""
     # Before the first step, or the run would stop half way, at `deploy`.
-    if not req.bench and not opts.version:
-        return onboarding.Outcome(1, "", (), "refused: %s" % onboarding.VERSION_NEEDED)
+    refusal = "" if req.bench else onboarding.release_refusal(opts.version)
+    if refusal:
+        return onboarding.Outcome(1, "", (), "refused: %s" % refusal)
     try:
         control_db.ensure_all(bench=req.bench)
     except control_db.ControlDbError as exc:
@@ -220,6 +221,8 @@ def live_reapply(opts: argparse.Namespace) -> onboarding.Outcome:
         deploy=opts.deploy,
         dry_run=opts.dry_run,
         empty_allowlist=opts.empty_allowlist,
+        # Read here, said by `run` before its first step, and only when it would deploy.
+        no_release="" if opts.bench else onboarding.release_refusal(opts.version),
     )
 
 

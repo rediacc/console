@@ -163,6 +163,19 @@ def test_deploy_flag_runs_every_converge_step_without_drift():
     assert rec.calls == list(onboarding.CONVERGE_STEPS)
 
 
+def test_a_checkout_that_is_not_the_release_deploys_nothing_and_may_still_push_secrets():
+    world = World()
+    world.seed(digest="d-old")
+    rec = Recorder(digest="d-new")
+    for kw in ({}, {"deploy": True}):
+        outcome, _ = _run(world, rec, no_release="this checkout is not at v5.0.0", **kw)
+        assert outcome.rc == 1
+        assert "would deploy" in outcome.error
+        assert "not at v5.0.0" in outcome.error
+    assert rec.calls == []
+    assert _run(world, Recorder(digest="d-old"), no_release="x")[0].changed == ("secrets",)
+
+
 def test_an_unknown_key_is_refused():
     world = World()
     world.seed()
@@ -511,6 +524,17 @@ class Blocked(Recorder):
 
         acts["secrets"] = secrets_step
         return acts
+
+
+def test_secrets_that_need_a_deploy_first_stop_where_this_checkout_may_not_deploy():
+    world = World()
+    world.seed()
+    rec = Blocked()
+    outcome, _ = _run(world, rec, no_release="this checkout is not at v5.0.0")
+    assert outcome.rc == 1
+    assert "a deploy is needed first" in outcome.error
+    assert rec.calls == ["secrets"]
+    _no_identity(outcome.error)
 
 
 @pytest.mark.parametrize(

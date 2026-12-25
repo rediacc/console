@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sqlite3
+import subprocess
 import sys
 import types
 import urllib.error
@@ -2439,3 +2440,35 @@ def test_build_portal_strips_only_the_sitekey_among_its_binds(tmp_path, monkeypa
     assert onboarding.build_portal(tmp_path, env) == 0
     assert calls[0]["VITE_TURNSTILE_SITE_KEY"] == "0xKEY"
     assert calls[0]["VITE_OTHER"] == "  keep \n"
+
+
+def test_a_production_company_is_deployed_from_a_checkout_of_its_release_alone(tmp_path):
+    """The CLI and renet come from the release, both Workers from the tree: from any other commit the two would not fit together."""
+
+    def git(*args: str) -> None:
+        name = [
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t.example",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ]
+        subprocess.run(["git", *name, *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    (tmp_path / "f").write_text("1", encoding="utf-8")
+    git("add", "f")
+    git("commit", "-qm", "one")
+    assert "--version" in onboarding.release_refusal("", tmp_path)
+    for odd in ("5.0", "v5.0.0", "5.0.0-branch.abcdef1", "5.0.0\n"):
+        assert "not a release" in onboarding.release_refusal(odd, tmp_path)
+    assert "does not know the tag v5.0.0" in onboarding.release_refusal("5.0.0", tmp_path)
+    git("tag", "-am", "release", "v5.0.0")
+    assert onboarding.release_refusal("5.0.0", tmp_path) == ""
+    (tmp_path / "beside").write_text("untracked", encoding="utf-8")
+    assert onboarding.release_refusal("5.0.0", tmp_path) == ""
+    (tmp_path / "f").write_text("2", encoding="utf-8")
+    assert "changed files" in onboarding.release_refusal("5.0.0", tmp_path)
+    git("commit", "-qam", "two")
+    assert "not at v5.0.0" in onboarding.release_refusal("5.0.0", tmp_path)

@@ -318,6 +318,7 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
     seen: dict[str, Any] = {}
     monkeypatch.setattr(cli.control_db, "ensure_all", lambda **_k: None)
     monkeypatch.setattr(cli.control_db, "transport", lambda *_a, **_k: None)
+    monkeypatch.setattr(cli.onboarding, "release_refusal", lambda _version: "")
     monkeypatch.setattr(cli.onboarding, "live_provision", lambda project: ("provision", project))
     monkeypatch.setattr(cli.onboarding, "live_api_key", lambda project: ("api_key_of", project))
     monkeypatch.setattr(cli.onboarding, "live_actions", lambda **kw: seen.update(kw) or {})
@@ -344,18 +345,48 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
     assert seen["api_key_of"] is None
 
 
-def test_a_production_add_without_a_release_stops_before_its_first_step(monkeypatch):
-    """`deploy_proxy` refuses a production deploy without --version, which stopped such an add half way, after the database and the buckets."""
+@pytest.mark.parametrize("version", ["", "5.0", "5.0.0"])
+def test_a_production_add_that_cannot_deploy_stops_before_its_first_step(
+    monkeypatch, tmp_path, version
+):
+    """`deploy_proxy` refuses a production deploy without a release, which stopped such an add half way, after the database and the buckets. Here nothing knows a tag v5.0.0."""
 
     def never(**_k: Any) -> None:
         raise AssertionError("a step ran")
 
     monkeypatch.setattr(cli.control_db, "ensure_all", never)
+    monkeypatch.setattr(cli.onboarding.paths, "repo_root", lambda: tmp_path)
     req = cli.onboarding.Request(name="acme", region="eu", owner="o@acme.example", storage_gb=5)
-    opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns", version="")
+    opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns", version=version)
     outcome = cli.live_add(req, opts)
     assert outcome.rc == 1
-    assert "--version" in outcome.error
+    assert ("tag v5.0.0" if version == "5.0.0" else "--version") in outcome.error
+
+
+def test_a_reapply_reads_the_release_of_a_production_company_only(monkeypatch):
+    seen: list[str] = []
+    monkeypatch.setattr(cli.control_db, "transport", lambda: None)
+    monkeypatch.setattr(cli.onboarding, "live_actions", lambda **_k: {})
+    monkeypatch.setattr(cli.onboarding, "release_refusal", lambda version: "no " + version)
+
+    def run(_key: str, **kw: Any) -> Any:
+        seen.append(kw["no_release"])
+        return cli.onboarding.Outcome(0, "k", ())
+
+    monkeypatch.setattr(cli.reapply, "run", run)
+    for bench in (False, True):
+        cli.live_reapply(
+            argparse.Namespace(
+                key="k",
+                bao_path="",
+                version="5.0.0",
+                bench=bench,
+                deploy=False,
+                dry_run=False,
+                empty_allowlist=False,
+            )
+        )
+    assert seen == ["no 5.0.0", ""]
 
 
 def test_remove_reaches_a_real_cloudflare_teardown(rig, monkeypatch):

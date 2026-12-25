@@ -729,13 +729,23 @@ def test_a_bench_target_owns_the_bench_token_and_its_own_region(key: str) -> Non
 CONTRACTS = "2027-01-10 the operator: the data contracts with the model companies"
 
 
+CLEANED = "2027-01-10 cyber: seen green in eu, us and asia"
 FINAL = {"2": {"sha256": "x", "final": "2027-01-10 the operator: the text of the lawyers"}}
 
 
 def set_switch(
-    tree: pathlib.Path, production: str, contracts: object, texts: object = FINAL
+    tree: pathlib.Path,
+    production: str,
+    contracts: object,
+    texts: object = FINAL,
+    cleaned: object = CLEANED,
 ) -> None:
-    doc = {"production": production, "contracts_in_place": contracts, "consent_texts": texts}
+    doc = {
+        "production": production,
+        "contracts_in_place": contracts,
+        "log_cleanup_seen": cleaned,
+        "consent_texts": texts,
+    }
     tree.joinpath(*pc.AI_SWITCH_REL).write_text(json.dumps(doc), encoding="utf-8")
 
 
@@ -770,6 +780,30 @@ def test_production_needs_the_line_about_the_contracts(
     set_switch(tree, "on", contracts)
     turn(tree, "wrangler.eu.toml", 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
     assert any("contracts_in_place is" in r and "wrangler.eu.toml" in r for r in pc.check(tree))
+
+
+@pytest.mark.parametrize(
+    "cleaned",
+    [
+        "",
+        None,
+        True,
+        "2027-01-10",
+        "cyber: seen green in eu, us and asia",
+        "2027-01-10 cyber: seen green in eu and us",
+        "2027-01-10 cyber: seen green in Europe, us and asia",
+        "2027-01-10 eu us asia: seen green",
+    ],
+)
+def test_production_waits_until_the_log_cleanup_was_seen_in_every_region(
+    tmp_path: pathlib.Path, cleaned: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS, cleaned=cleaned)
+    with pytest.raises(pc.ConfigError, match=r"log_cleanup_seen is .* each of eu, us, asia"):
+        pc.production_ai_switch(tree)
+    set_switch(tree, "on", CONTRACTS)
+    assert pc.production_ai_switch(tree) == "on"
 
 
 def test_with_that_line_production_may_be_on_and_must_be_on_everywhere(
