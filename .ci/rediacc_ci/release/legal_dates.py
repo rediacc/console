@@ -22,6 +22,7 @@ import sys
 import typing
 
 from rediacc_ci import log, paths
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.release import legal_notice
 from rediacc_ci.well_known import SITE_ORIGIN
 
@@ -111,15 +112,14 @@ def merge_document(
 
 def git_knows(root: pathlib.Path, rel: str) -> bool:
     """Whether a file is in the index or in the last commit. Only a plain no from git counts as no."""
-    listed = subprocess.run(
-        ["git", "ls-files", "--", rel], cwd=root, capture_output=True, text=True, check=False
+    listed = git_bounded.run(
+        ["git", "ls-files", "--", rel], cwd=root, capture_output=True, text=True
     )
-    committed = subprocess.run(
+    committed = git_bounded.run(
         ["git", "ls-tree", "--name-only", "HEAD", "--", rel],
         cwd=root,
         capture_output=True,
         text=True,
-        check=False,
     )
     answers = (listed, committed)
     return any(a.returncode != 0 or a.stdout.strip() for a in answers)
