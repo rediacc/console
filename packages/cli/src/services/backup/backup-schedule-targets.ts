@@ -218,6 +218,19 @@ export function knownForksByDatastore(
   }));
 }
 
+/** Everything on each datastore of a machine that is not a known fork. */
+export function originalsByDatastore(
+  config: RdcConfig,
+  machineName: string
+): { path: string; guids: string[] }[] {
+  const forks = knownForks(config);
+  const families = config.resources?.repositories ?? {};
+  return scheduleDatastoresFor(config, machineName).map((ds) => ({
+    path: ds.path,
+    guids: guidsOnDatastore(families, machineName, ds).filter((guid) => !forks.has(guid)),
+  }));
+}
+
 /**
  * What a bare name takes: `originals` for a list that covers repositories, `exact` for one that singles a repository
  * out (an exclusion, a per-repo target), `family` when the strategy takes forks in.

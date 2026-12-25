@@ -201,7 +201,7 @@ afterEach(() => {
 
 describe('a repository change through the hosted executor', () => {
   it('re-renders the schedule of its own account server, and the units carry the public origin', async () => {
-    machineHolds(WK_BENCH_ORIGIN);
+    machineHolds(WK_BENCH_ORIGIN, ['nightly'], `${OLD_WIDE} --repo ${MAIL}`);
     const mail = family({ latest: MAIL, trial: MAIL_FORK });
     await expect(afterChange(sliceDocument({ mail }, { include: ['mail'] }))).resolves.toBe(true);
     expect(warned()).not.toContain('schedule');

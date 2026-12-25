@@ -58,7 +58,7 @@ export async function readDeployedSnapshots(machineName: string): Promise<string
   }
 }
 
-interface DeployedSnapshot {
+export interface DeployedSnapshot {
   unit: string;
   datastore: string | undefined;
   include: Set<string>;
@@ -72,7 +72,7 @@ function flagValues(command: string, flag: string): string[] {
 }
 
 /** Every snapshot command of {@link readDeployedSnapshots}. A unit with several destinations has them in one line. */
-function parseSnapshots(output: string): DeployedSnapshot[] {
+export function parseSnapshots(output: string): DeployedSnapshot[] {
   return output.split('\n').flatMap((line) => {
     const colon = line.indexOf(':');
     const unit = parseStrategyFromPath(line.slice(0, colon))?.strategy;

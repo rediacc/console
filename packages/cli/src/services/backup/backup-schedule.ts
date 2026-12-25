@@ -41,6 +41,7 @@ import {
 } from '../renet/renet-upload-decision.js';
 import { envFilePath, generateEnvFile } from './backup-env-file.js';
 import { planToClear, sayNothingRuns } from './backup-schedule-clear.js';
+import { guardOriginalsCover } from './backup-schedule-cover.js';
 import { warnOfForksLeftOut } from './backup-schedule-deployed.js';
 import {
   buildSchedulePayload,
@@ -543,6 +544,7 @@ export async function pushBackupSchedule(
         : `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`;
     return clearSchedule(machineName, machine, sshPrivateKey, reason, options);
   }
+  await guardOriginalsCover(machineName, specs, options);
   await warnOfForksLeftOut(machineName, strategies, specs);
 
   const remoteRenetPath = await preDeployProvisioning(

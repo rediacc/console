@@ -188,9 +188,10 @@ describe('a fork that left the schedule', () => {
   it('is not named when the timers cannot be read after the deploy, and that is said', async () => {
     server([stream(TRIAL)]);
     const read = mocks.exec.getMockImplementation() as (...args: unknown[]) => Promise<number>;
-    let reads = 0;
     mocks.exec.mockImplementation((cmd: string, ...rest: unknown[]) =>
-      cmd.includes('grep -H') && ++reads > 1 ? Promise.resolve(255) : read(cmd, ...rest)
+      cmd.includes('grep -H') && mocks.runCommandJob.mock.calls.length > 0
+        ? Promise.resolve(255)
+        : read(cmd, ...rest)
     );
     await expect(pushBackupSchedule('web')).resolves.toBe('applied');
     expect(told()).toBeUndefined();

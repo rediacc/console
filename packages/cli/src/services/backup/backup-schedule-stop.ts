@@ -8,7 +8,8 @@
  *   a served request          refused: the page of the assistant does not say yet what stops
  *   a development VM          nobody is asked
  *
- * A rule for part of the timers of a machine asks here too, with what it is about in `stops`.
+ * That is for the last timers of a machine (backup-schedule-clear.ts). A deploy that takes the backup off some originals
+ * asks here too (backup-schedule-cover.ts), and there a person or a script is not asked: the result names them.
  */
 
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
@@ -25,6 +26,8 @@ export interface StopOfBackups {
   command: string;
   /** Said on the command line already, by whoever typed it. */
   isSaid: boolean;
+  /** The caller names what stops in its result, so nobody but an agent and a served request is held up. */
+  personIsTold?: boolean;
 }
 
 export async function assertMayStopBackups(stop: StopOfBackups): Promise<void> {
@@ -39,6 +42,7 @@ export async function assertMayStopBackups(stop: StopOfBackups): Promise<void> {
   if (currentRequestContext()) {
     throw refused(`A person decides that, at a terminal: ${command}`);
   }
+  if (stop.personIsTold) return;
   const answer = await personConfirms(`${stops}. Go on?`);
   if (answer || (answer === undefined && isSaid)) return;
   throw refused(
