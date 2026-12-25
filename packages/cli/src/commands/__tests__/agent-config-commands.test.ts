@@ -1,0 +1,196 @@
+/** What an AI agent is refused by the config commands other than `config field`, and what stays open to it. */
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { DEFAULT_REGION } from '@rediacc/shared/regions';
+import { Command } from 'commander';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const m = vi.hoisted(() => ({
+  agent: true,
+  served: false,
+  access: undefined as object | undefined,
+  updateAccess: vi.fn(),
+  addCloudProvider: vi.fn(),
+  push: vi.fn(async () => ({ changes: [], written: false })),
+}));
+vi.mock('../../i18n/index.js', () => ({
+  t: (key: string, vars?: object) => `${key} ${JSON.stringify(vars ?? {})}`,
+}));
+vi.mock('../../utils/agent-guard.js', () => ({
+  isAgentEnvironment: () => m.agent,
+  // The rule of the real one, without its overrides: a development VM is open to an agent.
+  assertAgentMachineAccess: (name: string) =>
+    m.agent && name !== 'dev-vm'
+      ? Promise.reject(new Error(`machineGuard ${name}`))
+      : Promise.resolve(),
+}));
+vi.mock('../../services/config/config-resources.js', () => ({
+  configService: {
+    getAccess: async () => m.access,
+    updateAccess: m.updateAccess,
+    getLocalMachine: async () => ({}),
+    addCloudProvider: m.addCloudProvider,
+  },
+}));
+vi.mock('../../services/core/request-context.js', async (actual) => ({
+  ...(await actual<typeof import('../../services/core/request-context.js')>()),
+  currentRequestContext: () => (m.served ? {} : undefined),
+}));
+vi.mock('../../services/machine/access-push.js', () => ({ pushAccess: m.push }));
+vi.mock('../../services/core/output.js', () => ({
+  outputService: { success: vi.fn(), info: vi.fn(), print: vi.fn(), warn: vi.fn() },
+}));
+vi.mock('../../utils/errors.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/errors.js')>()),
+  handleError: (error: unknown) => {
+    throw error;
+  },
+}));
+
+const { registerAccessCommands } = await import('../config-access.js');
+const { assertAgentKeepsPolicy } = await import('../../services/config/field-gate.js');
+const { registerAccessCommands: registerMachineAccess } = await import('../machine/access.js');
+const { registerProviderCommands } = await import('../machine/provider.js');
+const { assertAgentMayUnlink } = await import('../config-remote-unlink.js');
+
+const KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7gIAHNNi3h3d3UbYWPMG9ICxHNb8WcMmfMGrYmop66';
+
+const run = async (...args: string[]) => {
+  const program = new Command();
+  program.exitOverride().option('-o, --output <format>', '', 'json');
+  registerAccessCommands(program.command('config'), program);
+  registerMachineAccess(program.command('machine'), program);
+  registerProviderCommands(program);
+  await program.parseAsync(args, { from: 'user' });
+};
+const boundTo = (machine: string) => ({
+  keys: { ops: { publicKey: KEY, machines: { [machine]: {} } } },
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  Object.assign(m, { agent: true, served: false, access: undefined });
+  process.env.TEST_PROVIDER_TOKEN = 'token';
+});
+
+describe('who may log in to a machine', () => {
+  const commands = (machine: string) => [
+    ['config', 'access', 'add', 'ops', '--public-key', KEY],
+    ['config', 'access', 'ranges', '--ipv4', '203.0.113.0/24'],
+    ['config', 'access', 'ranges', '--clear'],
+    ['machine', 'access', 'set', machine, '--key', 'ops'],
+    ['machine', 'access', 'push', machine],
+    ['config', 'access', 'remove', 'ops'],
+    ['machine', 'access', 'remove', machine, '--key', 'ops'],
+  ];
+  const changes = () => m.updateAccess.mock.calls.length + m.push.mock.calls.length;
+
+  it('is not changed by an agent on a real machine', async () => {
+    m.access = boundTo('prod');
+    for (const args of commands('prod')) {
+      await expect(run(...args), args.join(' ')).rejects.toThrow('machineGuard prod');
+    }
+    expect(changes()).toBe(0);
+  });
+
+  it('is changed by an agent on a development VM, and by a person anywhere', async () => {
+    m.access = boundTo('dev-vm');
+    for (const args of commands('dev-vm')) await run(...args);
+    m.agent = false;
+    m.access = boundTo('prod');
+    for (const args of commands('prod')) await run(...args);
+    expect(changes()).toBe(14);
+  });
+
+  it('a key bound to no machine, and a dry run, open nothing', async () => {
+    await run('config', 'access', 'add', 'new', '--public-key', KEY);
+    await run('machine', 'access', 'push', 'prod', '--dry-run');
+    expect(changes()).toBe(2);
+  });
+});
+
+describe('what only a person switches', () => {
+  it('a local policy, by attaching the config to a store', () => {
+    const governed = { policy: { version: 1 } } as never;
+    expect(() => assertAgentKeepsPolicy(governed)).toThrow('/policy');
+    assertAgentKeepsPolicy({} as never);
+    m.agent = false;
+    assertAgentKeepsPolicy(governed);
+  });
+});
+
+describe('provider add', () => {
+  const add = (...args: string[]) =>
+    run('provider', 'add', 'p', '--token-env', 'TEST_PROVIDER_TOKEN', ...args);
+
+  it('takes the module source from a person only', async () => {
+    await expect(add('--source', 'x/y')).rejects.toThrow('fieldByPerson');
+    expect(m.addCloudProvider).not.toHaveBeenCalled();
+    await add('--provider', 'hetzner');
+    m.agent = false;
+    await add('--source', 'x/y');
+    expect(m.addCloudProvider).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('vault disable', () => {
+  const context = (policy: object | null) => ({ policy }) as never;
+  const governed = context({ org: { version: 1 }, locked: [] });
+  const free = context({ locked: [] });
+  // null: this device never recorded a session.
+  const unlink = (server: string, local: boolean, recorded: unknown = free, live = recorded) =>
+    assertAgentMayUnlink('c', server, local, async () => ({
+      cachedPolicyContext: async () => (recorded ?? undefined) as never,
+      policyContext: async () => live as never,
+    }));
+  // The list the CLI ships is a copy of this file (check_regions_sync.py).
+  const file = join(import.meta.dirname, '..', '..', '..', '..', '..', 'regions.json');
+  const rows = JSON.parse(readFileSync(file, 'utf8')).regions as {
+    bench: { retiredHosts?: string[] };
+  }[];
+  const [retiredHost] = rows.flatMap(({ bench }) => bench.retiredHosts ?? []);
+  const retired = `https://${retiredHost}`;
+
+  describe.each([true, false])('--local: %s', (local) => {
+    it.each([
+      ['a production server', `https://${DEFAULT_REGION.domain}`],
+      ['an address nobody knows', 'https://vault.example.com'],
+      ['a name that only looks like bench', `${WK_BENCH_ORIGIN}.example.com`],
+      ['bench on another port', `${WK_BENCH_ORIGIN}:8443`],
+      ['a name that only starts like localhost', 'http://localhost.example.com'],
+      ['no address at all', 'not a url'],
+    ])('is refused to an agent on %s, with or without a policy', async (_what, server) => {
+      for (const recorded of [free, governed, null]) {
+        await expect(unlink(server, local, recorded)).rejects.toThrow('vaultDisable');
+      }
+    });
+
+    it.each([
+      ['bench', WK_BENCH_ORIGIN],
+      ['the retired bench address', retired],
+      ['localhost', 'http://localhost:4800'],
+      ['the loopback address', 'http://127.0.0.1:4800'],
+    ])('is open to an agent on %s, but not where a policy governs it', async (_what, server) => {
+      await unlink(server, local);
+      await expect(unlink(server, local, governed)).rejects.toThrow('vaultDisable');
+    });
+  });
+
+  it('--local reads what this device recorded, and the other form asks the server', async () => {
+    await unlink(WK_BENCH_ORIGIN, true, null, governed);
+    await unlink(WK_BENCH_ORIGIN, true, free, governed);
+    await unlink(WK_BENCH_ORIGIN, false, governed, free);
+    await expect(unlink(WK_BENCH_ORIGIN, false, free, governed)).rejects.toThrow('vaultDisable');
+  });
+
+  it('is refused to a served request, and open to a person', async () => {
+    Object.assign(m, { agent: false, served: true });
+    const production = `https://${DEFAULT_REGION.domain}`;
+    await expect(unlink(production, true)).rejects.toThrow('vaultDisable');
+    m.served = false;
+    await unlink(production, true, governed);
+    await unlink(production, false, governed);
+  });
+});

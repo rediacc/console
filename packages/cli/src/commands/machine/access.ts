@@ -19,6 +19,7 @@ import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import type { AccessPushReport } from '../../services/machine/access-push.js';
 import type { OutputFormat } from '../../types/index.js';
+import { assertAgentMachineAccess } from '../../utils/agent-guard.js';
 import { excludes, rulesOn } from '../../utils/command-rules.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { omitKey } from '../../utils/omit-key.js';
@@ -135,6 +136,8 @@ function registerSet(access: Command): void {
       try {
         // An unknown machine is refused before anything is written.
         await configService.getLocalMachine(machineName);
+        // Who may log in to a real machine is for a person to say; the development VMs are open.
+        await assertAgentMachineAccess(machineName);
         const ranges = rangesFromOptions({ ipv4: options.ipv4, ipv6: options.ipv6 });
         if (options.clearRanges && ranges) {
           throw new ValidationError(t('commands.machine.access.set.clearConflict'));
@@ -165,6 +168,7 @@ function registerRemove(access: Command): void {
     .requiredOption('--key <key>', t('commands.machine.access.optionKey'))
     .action(async (machineName: string, options: { key: string }) => {
       try {
+        await assertAgentMachineAccess(machineName);
         await configService.updateAccess((current) =>
           unbindAccessKey(current, machineName, options.key)
         );
@@ -223,6 +227,7 @@ function registerPush(access: Command, program: Command): void {
         await configService.getLocalMachine(machineName);
         const { pushAccess } = await import('../../services/machine/access-push.js');
         const dryRun = options.dryRun === true;
+        if (!dryRun) await assertAgentMachineAccess(machineName);
         const report = await pushAccess(machineName, { dryRun });
         const format = program.opts().output as OutputFormat;
         if (format === 'table') printPushReport(report, dryRun);

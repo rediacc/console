@@ -17,10 +17,10 @@ When Claude Code, Cursor, Gemini CLI, Copilot CLI or a similar assistant drives 
 
 ## What agents can and cannot do
 
-- **Allowed:** reading config with secrets redacted (`config show`, `config field get`), and `config field set` on a public field, or on a sensitive field with the correct `--current`.
+- **Allowed:** reading config with secrets redacted (`config show`, `config field get`), and `config field set` where only public fields change, or where the correct `--current` comes with it.
 - **Refused, with a human alternative:** any `--reveal` (use `--digest`), and `term connect <machine>` without a repository (fork a repository and connect to the fork).
-- **Refused, no override:** `config edit` in any form and `config field rotate`. A human runs them at a terminal.
-- **Refused without an opt-in:** changing a grand (production) repository, and cluster or datastore lifecycle operations.
+- **Refused, no override:** `config edit` in any form, `config field rotate`, restoring the backup of a config, and `vault disable`. So is changing the policy, the account server, the link to the config store, the address of an AI provider, the source of a cloud provider module or the renet path in the config. A human does these at a terminal.
+- **Refused without an opt-in:** changing a grand (production) repository, changing who may log in to a machine (`config access`, `machine access`), and cluster or datastore lifecycle operations.
 
 Every refusal is written to the [audit log](/en/docs/ai-agents-safety-audit). Whole-document config edits have no agent path, because the config carries every repository's encryption credential.
 
@@ -32,7 +32,7 @@ The CLI treats a process as an agent when `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI
 
 The CLI, both MCP servers, `rdc --proxy` and the web console share one decision, so they refuse and allow the same things. An agent acts only where both conditions hold.
 
-1. **The policy ceiling.** The organization policy, narrowed by the team policy, decides which commands, machines and repositories a caller may use, and whether grand-repository changes and cluster operations are allowed at all. Without a policy record, owners and admins may act and members may not. Only owners and admins write the policy ([Security model](/en/docs/security-model#policy)).
+1. **The policy ceiling.** The organization policy, narrowed by the team policy, decides which commands, machines and repositories a caller may use, and whether grand-repository changes and cluster operations are allowed at all. Without a policy record, owners and admins may act and members may not. Only owners and admins write the policy of a stored config, and a local config file can carry its own, which `rdc` lets only a person change ([Security model](/en/docs/security-model#policy)).
 2. **The human opt-in.** Inside the ceiling, a human names the grand repository or cluster the agent may change.
    - **Local agents:** export `REDIACC_ALLOW_GRAND_REPO` (repository names, or `*`) or `REDIACC_ALLOW_CLUSTER_OPS` (cluster names, or `*`) in the terminal, then start the agent. A variable the agent sets mid-session does not count.
    - **Remote agents:** the opt-ins are part of the grant ([Remote MCP server](/en/docs/ai-agents-mcp-remote)).
@@ -47,7 +47,7 @@ Each refusal carries a stable error code such as `POLICY_DENIED`, `GRAND_REPO_DE
 
 ## Limits of the behavioral model
 
-The guardrails are behavioral, not cryptographic. An agent running as the same user as the config file can read the file directly. For cryptographic enforcement, use the [encrypted config store](/en/docs/config-storage), where the server refuses a write whose `--current` precondition does not match.
+The guardrails are behavioral, not cryptographic. An agent running as the same user as the config file can read and change the file directly, its local policy included. For cryptographic enforcement, use the [encrypted config store](/en/docs/config-storage), where the server refuses a write whose `--current` precondition does not match.
 
 ## What Rediacc does not isolate
 

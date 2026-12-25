@@ -46,6 +46,11 @@ vi.mock('../../adapters/config-file-storage.js', async (importOriginal) => {
   return { ...original, configFileStorage: new original.ConfigFileStorage(h.dir.current) };
 });
 
+const who = vi.hoisted(() => ({ agent: false }));
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => who.agent,
+}));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { success: h.success, info: h.info, warn: vi.fn(), print: h.print },
 }));
@@ -226,5 +231,21 @@ describe('seal off', () => {
 
   it('a missing config is refused', async () => {
     await expect(run('off', 'nosuchconfig')).rejects.toThrow(/nosuchconfig/);
+  });
+});
+
+describe('an agent', () => {
+  it('may read the mode and seal, and may not take the seal off', async () => {
+    who.agent = true;
+    try {
+      const before = await rawText(REMOTE);
+      await expect(run('off', REMOTE)).rejects.toThrow('/encryption');
+      expect(await rawText(REMOTE)).toBe(before);
+      await run('status', REMOTE);
+      await run('on', REMOTE);
+      expect((await rawConfig(REMOTE)).encryption?.mode).not.toBe('plaintext');
+    } finally {
+      who.agent = false;
+    }
   });
 });

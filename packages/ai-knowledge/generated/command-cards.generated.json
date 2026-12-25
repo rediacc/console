@@ -1053,7 +1053,7 @@
         "at": "2026-12-07",
         "sourceHash": "2087d92de7fe87701a7a5d82475cd6835a6eef6f1516cb4b363ad479332693f4"
       },
-      "sourcesHash": "866a868f0ffaef91a31dbc5275398707ff01a259db62d041391c2479e7601d50"
+      "sourcesHash": "ea1e43a07fea6df51f31d2a9a59ab2bee198bbb649f9ddde7e1ee8462df53e47"
     },
     "config clear": {
       "purpose": "Clears the defaults, either all of them or one named key.",
@@ -1080,7 +1080,7 @@
         "at": "2026-12-07",
         "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "2121a0d250162dfbdb1b96234db5ca2aee6684691e26bf805f91f7f152e6b027"
+      "sourcesHash": "5523030c7c88bbfe6760b8b9b568d389e705b615d63f201cea8da478d4be8ddf"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1107,7 +1107,7 @@
         "at": "2026-12-07",
         "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
       },
-      "sourcesHash": "3bedc768cea4315b4f99ebf9d8025ff4deb2498d39d3f760f71d1b4b099e8c69"
+      "sourcesHash": "b793571f551b98da407426dc1881f49c1e23ce258a17533199eb2848c32da315"
     },
     "config field set": {
       "purpose": "Writes a config value at a JSON Pointer.",
@@ -1134,7 +1134,7 @@
         "at": "2026-12-07",
         "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
       },
-      "sourcesHash": "01d0eca31405291be9b1e65aa3d3ff80630fb29a74c1e759df72aa7aabc95e22"
+      "sourcesHash": "7810e41e5f36026da7ecde59a258948ae8a18cb74c3027f2294f5493fd3a2a25"
     },
     "config field unset": {
       "purpose": "Deletes a config value at a JSON Pointer.",
@@ -1161,7 +1161,7 @@
         "at": "2026-12-07",
         "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
       },
-      "sourcesHash": "cd5bc2ba305d8c204c313e680d9c20d6bb39535bee05603bfb9b1c4a80b33d4d"
+      "sourcesHash": "07fb82a61dc7147fee2940c400b22b7df43e29780308772cd3b758bce22e4f85"
     },
     "config prune": {
       "purpose": "Sweeps stale leftovers out of the local config file.",
@@ -1215,7 +1215,7 @@
         "at": "2026-12-07",
         "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "84231d5bd36094e6b5c93d7e8ee6fa33bccd015aa3de9ab7649ea81530ce94a6"
+      "sourcesHash": "42cc7d17f360708a8f8f61b910b85b1c2577819f43bf72503f10f7a4b0791c30"
     },
     "config set": {
       "purpose": "Sets a default value such as the team, region or bridge.",
@@ -1242,7 +1242,7 @@
         "at": "2026-12-07",
         "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "8dd4eac0a877ad748b957f1b1471ccefc65389622611745bacd6ae3a5944bfdb"
+      "sourcesHash": "6529d547668651cae1b1fe4fcbfff9cd9b463a05a67f440cc6804d85b72257c0"
     },
     "config show": {
       "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
@@ -1269,7 +1269,7 @@
         "at": "2026-12-07",
         "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
       },
-      "sourcesHash": "f2562f1151e25b76a51c0ab43fb4833fef01da396327c5e978815a3fca312115"
+      "sourcesHash": "a9a6f4d25fdf1fd74f8122355a26bbb1c6b7a2bddd1b1990a890bf8c5fd1f637"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine.",
@@ -1944,7 +1944,7 @@
         "at": "2026-12-07",
         "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "9dbf1507739fcd2baf7c7c85c5607eaa87cf721045087875c0f4752b7ca18855"
+      "sourcesHash": "1fe71cab558b2b80514797f6ede9b68686718572e86cd7b0d9cd8d595b59940f"
     },
     "machine access set": {
       "purpose": "Binds an access key to a machine.",
@@ -1971,7 +1971,7 @@
         "at": "2026-12-07",
         "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "c8711a1583e490b8f8f82ca1dc1b4a5dc1c8d85fa4a829a11c948181f8135e2b"
+      "sourcesHash": "e437925eed1eae9c14b024c252056c771c5375fad5e394585472525bf5c990b2"
     },
     "machine access show": {
       "purpose": "Shows the access keys bound to a machine and the ranges each resolves to there.",
@@ -1998,7 +1998,7 @@
         "at": "2026-12-07",
         "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "8ba5c6f6d6faddab1bdb5800e98a020c92add26694948809efb75a7d93809cc0"
+      "sourcesHash": "c5cb0754c6f07a2f327384cbd933226ae779cdfbdcbd6ade41336b0ea9d64f31"
     },
     "machine add": {
       "purpose": "Adds a machine to the current config.",
@@ -2624,7 +2624,7 @@
         "at": "2026-12-13",
         "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
       },
-      "sourcesHash": "b9634ed4a506ac7a2dee5613bcc4f205e0d37fed9f2ba92edb576b8429d6370e"
+      "sourcesHash": "280071b86513beca2bcdc83774100c8025de0f68d04bdb07219df98da4aa5d21"
     },
     "provider list": {
       "purpose": "Lists the configured cloud providers.",
@@ -2651,7 +2651,7 @@
         "at": "2026-12-13",
         "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
       },
-      "sourcesHash": "85acd597147e19667bee199019fbde41ab678cf4ef1fea9bf961e3b2de75932c"
+      "sourcesHash": "39a9e98bb8b9ad0e9b484f56acbacb72c67991685c84fbd2433894a9c4b91127"
     },
     "provider remove": {
       "purpose": "Removes a cloud provider configuration.",
@@ -2678,7 +2678,7 @@
         "at": "2026-12-13",
         "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
       },
-      "sourcesHash": "0cff485a3cb1544c7f95b9cacc93c938926033d3ea750f45b8a3bdfad452b9e8"
+      "sourcesHash": "5f64c94bb318d68390ca2b1f522bab70163442a1bdf7566145062fc09fc9690b"
     },
     "repo admin autostart disable": {
       "purpose": "Disables autostart for a repository, or for all of them when no name is given.",

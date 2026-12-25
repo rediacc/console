@@ -358,14 +358,14 @@
           "description": "Write a config value at a JSON Pointer. Sensitive paths require --current (knowledge-gate).",
           "optionPointer": "JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)",
           "optionNew": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number). Pass `-` to read it from stdin.",
-          "optionCurrent": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof). Pass `-` to read it from stdin.",
+          "optionCurrent": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin.",
           "success": "Set {{pointer}}"
         },
         "unset": {
           "descriptionShort": "Delete a config value at a JSON Pointer",
           "description": "Delete a config value at a JSON Pointer. Sensitive paths require --current.",
           "optionPointer": "JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)",
-          "optionCurrent": "Current plaintext value, required for sensitive-path deletions. Pass `-` to read it from stdin.",
+          "optionCurrent": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin.",
           "success": "Unset {{pointer}}"
         },
         "rotate": {
@@ -4241,6 +4241,13 @@
       "clusterOpBlocked": "Cluster command \"{{command}}\" is blocked in agent mode. Cluster operations provision or tear down real infrastructure, so an agent cannot authorize them itself. User: to allow this, set REDIACC_ALLOW_CLUSTER_OPS=<cluster-name> (or * for all clusters) in your terminal BEFORE starting the agent session. An override set from inside the agent is not accepted.",
       "configEdit": "Editing the config is blocked in agent environments: the interactive editor, --apply and --reveal can rewrite the whole config or print its secrets, and no override exists.\n\nAlternatives:\n  • rdc config edit --dump --redacted > config.jsonc    (read-only, redacted)\n  • rdc config field set --pointer <pointer> --current <old> --new <new>",
       "fieldReveal": "--reveal for sensitive field {{pointer}} is blocked in agent environments. Agents should use --digest. A real user at an interactive terminal can --reveal.",
+      "fieldByPerson": "Only a person may change {{pointers}}: it decides what an AI agent may do, who may log in, which server is believed or gets a stored key, or which program runs. An AI agent and a served request are refused, with --current too. Ask the person to make the change at a terminal",
+      "configReplace": "Nothing was changed. This would replace or remove values that an AI agent has to prove it knows: {{pointers}}. Ask a person to run the command",
+      "importLimited": "Config \"{{name}}\" is limited by a policy, and a copy of its machines in another config would leave that policy behind. Ask a person to run the command",
+      "configRecover": "An AI agent cannot restore the backup of a config: the backup can hold an older policy and older credentials. Ask a person to run the command at a terminal",
+      "vaultDisable": "Nothing was changed. Only a person may unlink config \"{{name}}\" from its store: the local copy holds its credentials without the seal of the store, and no policy governs it. Ask a person to run \"{{cmd}}\" at a terminal",
+      "serverChange": "Config \"{{name}}\" is linked to a store or carries a policy, so only a person may point it at an account server that it does not name. Nothing was changed. Ask a person to run the command with --server {{server}} at a terminal",
+      "lineageField": "{{pointer}}: an AI agent cannot make a repository count as a fork in the config, because it may change and delete a fork freely. A fork is made with \"rdc repo fork\"",
       "showReveal": "--reveal is blocked in agent environments. Use `rdc config show` (redacted) or `rdc config field get --pointer <pointer> --digest` for a safe fingerprint.",
       "revealRequiresTty": "--reveal requires an interactive TTY; refusing to print sensitive value to a pipe.",
       "showRevealRequiresTty": "--reveal requires an interactive TTY; refusing to pipe plaintext to a non-TTY sink.",

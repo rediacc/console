@@ -17,6 +17,7 @@ import type {
 import { t } from '../../i18n/index.js';
 import type { RdcConfig } from '../../types/index.js';
 import { ValidationError } from '../../utils/errors.js';
+import { assertAgentMayReplace } from './field-gate.js';
 import { pullOrPurge, writeRemoteCache } from './remote-cache.js';
 
 /** The archived versions of the config, newest first. */
@@ -63,6 +64,7 @@ export async function restoreRemoteVersion(
   }
   const old = await adapter.pullVersion(version);
   const content = keepAllocatorAhead(old, current);
+  assertAgentMayReplace(current.config, content);
 
   if (!(await confirm(current.version))) return null;
 

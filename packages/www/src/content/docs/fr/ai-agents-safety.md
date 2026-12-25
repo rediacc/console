@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "86f3aa83795e6ddb"
+sourceHash: "2785faa0c49f636b"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -16,10 +16,10 @@ Lorsque Claude Code, Cursor, Gemini CLI, Copilot CLI ou un assistant similaire p
 
 ## Ce que les agents peuvent et ne peuvent pas faire
 
-- **Autorisé :** lire la configuration avec les secrets masqués (`config show`, `config field get`), et `config field set` sur un champ public, ou sur un champ sensible avec le bon `--current`.
+- **Autorisé :** lire la configuration avec les secrets masqués (`config show`, `config field get`), et `config field set` lorsque seuls des champs publics changent, ou lorsque le bon `--current` l'accompagne.
 - **Refusé, avec une alternative humaine :** tout `--reveal` (utilisez `--digest`), et `term connect <machine>` sans dépôt (forkez un dépôt et connectez-vous au fork).
-- **Refusé, sans dérogation :** `config edit` sous toutes ses formes et `config field rotate`. Un humain les exécute dans un terminal.
-- **Refusé sans accord explicite :** modifier un dépôt grand (de production), et les opérations de cycle de vie des clusters ou des datastores.
+- **Refusé, sans dérogation :** `config edit` sous toutes ses formes, `config field rotate`, la restauration de la sauvegarde d'une configuration et `vault disable`. Il en va de même pour la modification de la politique, du serveur de compte, du rattachement au stockage de configuration, de l'adresse d'un fournisseur d'IA, de la source d'un module de fournisseur cloud ou du chemin de renet dans la configuration. C'est un humain qui le fait dans un terminal.
+- **Refusé sans accord explicite :** modifier un dépôt grand (de production), modifier qui peut se connecter à une machine (`config access`, `machine access`), et les opérations de cycle de vie des clusters ou des datastores.
 
 Chaque refus est écrit dans le [journal d'audit](/fr/docs/ai-agents-safety-audit). Les modifications de la configuration entière n'ont aucun chemin pour les agents, car la configuration contient l'identifiant de chiffrement de chaque dépôt.
 
@@ -31,7 +31,7 @@ La CLI traite un processus comme un agent lorsque `REDIACC_AGENT`, `CLAUDECODE`,
 
 La CLI, les deux serveurs MCP, `rdc --proxy` et la console web partagent une même décision, de sorte qu'ils refusent et autorisent les mêmes choses. Un agent n'agit que lorsque les deux conditions sont réunies.
 
-1. **Le plafond de politique.** La politique de l'organisation, restreinte par celle de l'équipe, décide quelles commandes, machines et quels dépôts un appelant peut utiliser, et si les modifications de dépôts grand et les opérations de cluster sont autorisées. Sans enregistrement de politique, les propriétaires et les administrateurs peuvent agir, pas les membres. Seuls les propriétaires et les administrateurs écrivent la politique ([Modèle de sécurité](/fr/docs/security-model#policy)).
+1. **Le plafond de politique.** La politique de l'organisation, restreinte par celle de l'équipe, décide quelles commandes, machines et quels dépôts un appelant peut utiliser, et si les modifications de dépôts grand et les opérations de cluster sont autorisées. Sans enregistrement de politique, les propriétaires et les administrateurs peuvent agir, pas les membres. Seuls les propriétaires et les administrateurs écrivent la politique d'une configuration stockée, et un fichier de configuration local peut porter la sienne, que `rdc` ne laisse modifier que par un humain ([Modèle de sécurité](/fr/docs/security-model#policy)).
 2. **L'accord explicite de l'humain.** À l'intérieur du plafond, un humain désigne le dépôt grand ou le cluster que l'agent peut modifier.
    - **Agents locaux :** exportez `REDIACC_ALLOW_GRAND_REPO` (noms de dépôts, ou `*`) ou `REDIACC_ALLOW_CLUSTER_OPS` (noms de clusters, ou `*`) dans le terminal, puis lancez l'agent. Une variable que l'agent définit en cours de session ne compte pas.
    - **Agents distants :** les accords font partie de l'autorisation ([Serveur MCP distant](/fr/docs/ai-agents-mcp-remote)).
@@ -46,7 +46,7 @@ Chaque refus porte un code d'erreur stable comme `POLICY_DENIED`, `GRAND_REPO_DE
 
 ## Limites du modèle comportemental
 
-Les garde-fous sont comportementaux, non cryptographiques. Un agent qui s'exécute sous le même utilisateur que le fichier de configuration peut lire ce fichier directement. Pour une application cryptographique, utilisez le [stockage de configuration chiffré](/fr/docs/config-storage), où le serveur refuse une écriture dont la précondition `--current` ne correspond pas.
+Les garde-fous sont comportementaux, non cryptographiques. Un agent qui s'exécute sous le même utilisateur que le fichier de configuration peut lire et modifier ce fichier directement, y compris sa politique locale. Pour une application cryptographique, utilisez le [stockage de configuration chiffré](/fr/docs/config-storage), où le serveur refuse une écriture dont la précondition `--current` ne correspond pas.
 
 ## Ce que Rediacc n'isole pas
 

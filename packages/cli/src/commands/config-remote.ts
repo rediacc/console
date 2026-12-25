@@ -64,6 +64,8 @@ async function disableRemote(configName: string): Promise<void> {
   const secureStorage = getSecureStorage();
 
   const adapter = new RemoteConfigAdapter(remote, configName, remoteTokenStorage, secureStorage);
+  const { assertAgentMayUnlink } = await import('./config-remote-unlink.js');
+  await assertAgentMayUnlink(configName, remote.apiUrl, false, () => Promise.resolve(adapter));
 
   // Disable is deliberately SERVER-ONLY: restoring from the offline cache
   // could silently lose another device's newer writes. Reads may cache-serve;

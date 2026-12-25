@@ -43,6 +43,11 @@ const { server, secureMem, relay, account, pushSpy, messages, active } = vi.hois
   active: { name: '' },
 }));
 
+// These cases are a person's; what an agent is refused is in agent-config-commands.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../utils/secure-storage.js', () => ({
   getSecureStorage: () => ({
     type: 'mem',

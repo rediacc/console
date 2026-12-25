@@ -12,6 +12,11 @@ const h = vi.hoisted(() => ({
   exists: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in server-change-guard.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({ t: h.t }));
 vi.mock('../../services/account/account-client.js', () => ({
   accountServerFetch: vi.fn(),

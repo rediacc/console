@@ -16,6 +16,11 @@ const h = vi.hoisted(() => ({
   info: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in config-writers-agent.test.ts.
+vi.mock('../../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../../utils/secure-storage.js', async (importOriginal) => {
   const storage = {
     type: 'fake-native',

@@ -14,7 +14,7 @@ import {
   coverageControlSchema,
 } from '../coverage.js';
 import { RdcConfigSchema } from '../schemas.js';
-import { listSensitivityTemplates } from '../sensitivity.js';
+import { listSensitivityTemplates, PERSON_ONLY_POINTERS } from '../sensitivity.js';
 
 describe('computeSchemaCoverage — firing (fail-closed)', () => {
   it('reports an unregistered leaf as uncovered', () => {
@@ -101,6 +101,15 @@ describe('computeSchemaCoverage — coverage semantics', () => {
 });
 
 describe('the real schema against the real registry', () => {
+  it('what is left out of the registry is for a person only, so something guards it', () => {
+    const templates = listSensitivityTemplates();
+    expect(
+      computeSchemaCoverage(RdcConfigSchema, templates, PERSON_ONLY_POINTERS).uncovered
+    ).toEqual([]);
+    const planted = computeSchemaCoverage(coverageControlSchema(), templates, PERSON_ONLY_POINTERS);
+    expect(planted.uncovered).toEqual([COVERAGE_CONTROL_POINTER]);
+  });
+
   it('every RdcConfigSchema leaf is registered and no registry entry is stale', () => {
     const report = computeSchemaCoverage(RdcConfigSchema, listSensitivityTemplates());
     expect(report.uncovered).toEqual([]);

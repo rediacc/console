@@ -1,8 +1,10 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { assertAgentKeepsServer } from '../services/account/server-change-guard.js';
 import { normalizeServerUrl } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertAgentKeepsLimits, assertPersonRecovers } from '../services/config/field-gate.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import type { OutputFormat, RdcConfig } from '../types/index.js';
@@ -341,6 +343,9 @@ ${t('help.examples')}
 
         const sshContent = options.sshKey ? await readSshKeyForInit(options.sshKey) : undefined;
 
+        if (options.server) {
+          await assertAgentKeepsServer(configName, normalizeServerUrl(options.server));
+        }
         const accountUpdate = await buildInitAccountUpdate(options.server);
 
         const mpUpdate = await handleMasterPasswordSetup(
@@ -348,15 +353,19 @@ ${t('help.examples')}
           async () => (await configFileStorage.load(configName)).id
         );
         const parts = { renetPath: options.renetPath, accountUpdate, sshContent, mpUpdate };
+        const merged = (cfg: RdcConfig) => {
+          const next = mergeInitUpdates(cfg, parts);
+          return exists ? assertAgentKeepsLimits(cfg, next) : next;
+        };
         const { isRemoteConfigFile, updateSyncedConfig } = await import(
           '../services/config/synced-write.js'
         );
         if (exists && (await isRemoteConfigFile(configName))) {
           // Re-initializing a remote config edits the store, not only this host's cache of it.
-          await updateSyncedConfig(configName, (cfg) => mergeInitUpdates(cfg, parts));
+          await updateSyncedConfig(configName, merged);
         } else {
           // A read-modify-write inside the lock: a `load` here and a `save` later wrote the earlier read back over anything another process stored in between.
-          await configFileStorage.update(configName, (cfg) => mergeInitUpdates(cfg, parts));
+          await configFileStorage.update(configName, merged);
         }
         outputService.success(t('commands.config.init.success', { name: configName }));
       } catch (error) {
@@ -502,6 +511,7 @@ ${t('help.examples')}
       try {
         const { configFileStorage } = await import('../adapters/config-file-storage.js');
         const configName = name ?? configService.getCurrentName();
+        assertPersonRecovers();
 
         const backupInfo = await configFileStorage.getBackupInfo(configName);
         if (!backupInfo) {

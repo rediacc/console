@@ -84,6 +84,8 @@ function hasPrunedAncestor(registrySegs: string[], pruned: string[][]): boolean 
  * `encryption` holds the at-rest MODE plus the ciphertexts OF other fields —
  * classifying ciphertexts as sensitive would be circular. Everything else in
  * the schema, present or future, must carry a registry entry.
+ *
+ * Without an entry `--current` guards nothing, so each one is on PERSON_ONLY_POINTERS (sensitivity.ts).
  */
 export const ENVELOPE_EXCLUSIONS = ['/schemaVersion', '/id', '/version', '/encryption'] as const;
 
@@ -92,6 +94,10 @@ export const ENVELOPE_EXCLUSIONS = ['/schemaVersion', '/id', '/version', '/encry
  * `policy` is the local-file ceiling (D24). RdcConfigSchema refuses it beside
  * a `remote` block and buildConfigPushPayload refuses to seal one, so it is never pushed, committed or synced; a remote
  * config's policy is its own record (PLAN-rmcp-policy-record.md Design 1).
+ *
+ * It limits what an agent may run, so an agent must not write it. No registry entry guards it: it is on
+ * PERSON_ONLY_POINTERS (sensitivity.ts), which the CLI enforces in services/config/field-gate.ts, and
+ * `config edit` is refused to agents whole.
  */
 export const LOCAL_ONLY_EXCLUSIONS = ['/policy'] as const;
 

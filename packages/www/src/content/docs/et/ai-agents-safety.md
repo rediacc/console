@@ -11,7 +11,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "86f3aa83795e6ddb"
+sourceHash: "2785faa0c49f636b"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -19,10 +19,10 @@ Kui Claude Code, Cursor, Gemini CLI, Copilot CLI või sarnane assistent juhib `r
 
 ## Mida agendid teha tohivad ja ei tohi
 
-- **Lubatud:** konfiguratsiooni lugemine varjatud saladustega (`config show`, `config field get`) ning `config field set` avalikule väljale või tundlikule väljale õige `--current` korral.
+- **Lubatud:** konfiguratsiooni lugemine varjatud saladustega (`config show`, `config field get`) ning `config field set`, kui muutuvad ainult avalikud väljad või kui sellega on kaasas õige `--current`.
 - **Keelatud, inimese alternatiiviga:** iga `--reveal` (kasuta `--digest`) ja `term connect <machine>` ilma hoidlata (hargne hoidla ja ühendu hargnemisega).
-- **Keelatud, ilma möödapääsuta:** `config edit` mis tahes kujul ja `config field rotate`. Inimene käivitab need terminalis.
-- **Keelatud ilma nõusolekuta:** grand (tootmis)hoidla muutmine ning klastri või andmehoidla elutsükli toimingud.
+- **Keelatud, ilma möödapääsuta:** `config edit` mis tahes kujul, `config field rotate`, konfiguratsiooni varukoopia taastamine ja `vault disable`. Samuti poliitika, kontoserveri, konfiguratsioonisalve ühenduse, AI teenusepakkuja aadressi, pilveteenuse pakkuja mooduli allika või konfiguratsioonis oleva renet-i tee muutmine. Neid teeb inimene terminalis.
+- **Keelatud ilma nõusolekuta:** grand (tootmis)hoidla muutmine, selle muutmine, kes tohib masinasse sisse logida (`config access`, `machine access`), ning klastri või andmehoidla elutsükli toimingud.
 
 Iga keeldumine kirjutatakse [auditilogisse](/et/docs/ai-agents-safety-audit). Kogu dokumendi konfiguratsiooni muutmisel pole agendi teed, sest konfiguratsioon kannab iga hoidla krüptimismandaati.
 
@@ -34,7 +34,7 @@ CLI käsitleb protsessi agendina, kui `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI
 
 CLI, mõlemad MCP serverid, `rdc --proxy` ja veebikonsool jagavad ühte otsust, seega keelavad ja lubavad nad samu asju. Agent tegutseb ainult seal, kus mõlemad tingimused kehtivad.
 
-1. **Poliitika lagi.** Organisatsiooni poliitika, kitsendatud meeskonna poliitikaga, otsustab, milliseid käske, masinaid ja hoidlaid kutsuja kasutada tohib ning kas grand-hoidla muudatused ja klastritoimingud on üldse lubatud. Ilma poliitikakirjeta võivad omanikud ja administraatorid tegutseda ja liikmed mitte. Poliitikat kirjutavad ainult omanikud ja administraatorid ([Turvamudel](/et/docs/security-model#policy)).
+1. **Poliitika lagi.** Organisatsiooni poliitika, kitsendatud meeskonna poliitikaga, otsustab, milliseid käske, masinaid ja hoidlaid kutsuja kasutada tohib ning kas grand-hoidla muudatused ja klastritoimingud on üldse lubatud. Ilma poliitikakirjeta võivad omanikud ja administraatorid tegutseda ja liikmed mitte. Salvestatud konfiguratsiooni poliitikat kirjutavad ainult omanikud ja administraatorid ning kohalikul konfiguratsioonifailil võib olla oma poliitika, mida `rdc` lubab muuta ainult inimesel ([Turvamudel](/et/docs/security-model#policy)).
 2. **Inimese nõusolek.** Lae piires nimetab inimene grand-hoidla või klastri, mida agent tohib muuta.
    - **Kohalikud agendid:** ekspordi terminalis `REDIACC_ALLOW_GRAND_REPO` (hoidlanimed või `*`) või `REDIACC_ALLOW_CLUSTER_OPS` (klastrinimed või `*`) ja käivita seejärel agent. Muutuja, mille agent seansi keskel seab, ei lähe arvesse.
    - **Kaugagendid:** nõusolekud on osa loast ([Kaug-MCP server](/et/docs/ai-agents-mcp-remote)).
@@ -49,7 +49,7 @@ Iga keeldumine kannab stabiilset veakoodi, näiteks `POLICY_DENIED`, `GRAND_REPO
 
 ## Käitumusliku mudeli piirid
 
-Kaitsemeetmed on käitumuslikud, mitte krüptograafilised. Agent, mis töötab sama kasutajana kui konfiguratsioonifail, saab faili otse lugeda. Krüptograafilise jõustamise jaoks kasuta [krüptitud konfiguratsioonisalve](/et/docs/config-storage), kus server lükkab tagasi kirjutuse, mille eeltingimus `--current` ei vasta.
+Kaitsemeetmed on käitumuslikud, mitte krüptograafilised. Agent, mis töötab sama kasutajana kui konfiguratsioonifail, saab faili otse lugeda ja muuta, ka selle kohalikku poliitikat. Krüptograafilise jõustamise jaoks kasuta [krüptitud konfiguratsioonisalve](/et/docs/config-storage), kus server lükkab tagasi kirjutuse, mille eeltingimus `--current` ei vasta.
 
 ## Mida Rediacc ei eralda
 

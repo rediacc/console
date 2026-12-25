@@ -62,6 +62,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'refuses a limits change on a grand repository by repo identity, not by an option',
   },
+  'config-remote-unlink.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'refuses vault disable by the server and the policy of the config, not by an option',
+  },
   'repo.ts': { sites: 1, refuses: [], none: 'hides the help tree from agents, no option' },
   'machine/index.ts': { sites: 1, refuses: [], none: 'hides the help tree from agents, no option' },
   'term.ts': {

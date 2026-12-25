@@ -476,6 +476,53 @@ export const DEVICE_LOCAL_POINTERS = [
 ] as const satisfies readonly PointerTemplate[];
 
 /**
+ * What only a person may change: the values that decide what an AI agent may do, which servers this
+ * device believes, and what runs with its rights. No proof of the old value lifts this. The CLI refuses
+ * an agent and a served request (packages/cli/src/services/config/field-gate.ts), whichever pointer the
+ * edit is aimed at.
+ *
+ * - `/policy`: the local ceiling itself.
+ * - `/remote`, `/id`: which store and which policy record govern the config. Without `/remote` the
+ *   config is judged as a local one.
+ * - `/account/accountServer`, `/account/e2ePublicKey`, `/preview`: the server that is asked, and the key
+ *   it is believed by.
+ * - `/account/releasesUrl`, `/renetPath`: where the programs come from that run here and, as root, on
+ *   the machines.
+ * - `/access`: who may log in to the machines. An agent uses `config access` and `machine access`, which
+ *   know the development machines.
+ * - `/encryption`, `/schemaVersion`, `/version`: the document's own plumbing.
+ *
+ * Every pointer that coverage.ts leaves out of the registry has to stand here, because nothing else
+ * guards an unregistered value; `__tests__/coverage.test.ts` holds that.
+ */
+export const PERSON_ONLY_POINTERS = [
+  '/policy',
+  '/remote',
+  '/id',
+  '/account/accountServer',
+  '/account/e2ePublicKey',
+  '/preview',
+  '/account/releasesUrl',
+  '/renetPath',
+  '/access',
+  '/encryption',
+  '/schemaVersion',
+  '/version',
+] as const satisfies readonly PointerTemplate[];
+
+/**
+ * The same for values that exist once per entry. `any`: every change. `once-set`: a change or removal; an
+ * agent may still add an entry with its own value.
+ *
+ * - The source of a cloud provider module is code that a later cluster run executes.
+ * - The address of an AI provider is where its stored key is sent.
+ */
+export const PERSON_ONLY_TEMPLATES: ReadonlyMap<PointerTemplate, 'any' | 'once-set'> = new Map([
+  ['/resources/cloudProviders/*/source', 'any'],
+  ['/ai/providers/*/baseURL', 'once-set'],
+]);
+
+/**
  * Read-only list of all sensitivity templates. Useful for tests and coverage gates.
  */
 export function listSensitivityTemplates(): readonly PointerTemplate[] {

@@ -39,6 +39,21 @@ export const BAKED_IN_REGIONS: RegionInfo[] = regionsData.regions.map(
 export const DEFAULT_REGION: RegionInfo =
   BAKED_IN_REGIONS.find((r) => r.default) ?? BAKED_IN_REGIONS[0];
 
+/** The bench servers, the retired addresses included: test servers that hold no customer's data. */
+const BENCH_HOSTS: ReadonlySet<string> = new Set(
+  regionsData.regions.flatMap(({ bench }: { bench: { host: string; retiredHosts?: string[] } }) => [
+    bench.host,
+    ...(bench.retiredHosts ?? []),
+  ])
+);
+
+/** True for the address of a bench server, over https and on its own port only. */
+export function isBenchServer(serverUrl: string): boolean {
+  if (!URL.canParse(serverUrl)) return false;
+  const url = new URL(serverUrl);
+  return url.protocol === 'https:' && url.port === '' && BENCH_HOSTS.has(url.hostname);
+}
+
 /**
  * Verify a signed regions manifest and return the regions if valid.
  * Returns null if the signature is invalid or the payload can't be parsed.

@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../utils/agent-guard.js')>()),
   isAgentEnvironment: () => false,
+  assertAgentMachineAccess: async () => undefined,
 }));
 
 await vi.hoisted(async () => {
@@ -279,12 +280,23 @@ describe('the config-plane commands the console runs through the executor', () =
     const before = store.version();
     const ran = await executor!.command(
       'config field set',
-      { pointer: '/renetPath', new: '/tmp/renet' },
+      { pointer: '/credentials/masterPasswordVerifier', new: 'x' },
       {}
     );
     expect(ran.result.success).toBe(false);
     expect(`${ran.result.error ?? ''}${ran.stdout ?? ''}${ran.stderr ?? ''}`).toMatch(
       /device-local/
+    );
+    expect(store.version()).toBe(before);
+  });
+
+  it('refuses what only a person may change', async () => {
+    const before = store.version();
+    const edit = { pointer: '/renetPath', new: '/tmp/renet' };
+    const ran = await executor!.command('config field set', edit, {});
+    expect(ran.result.success).toBe(false);
+    expect(`${ran.result.error ?? ''}${ran.stdout ?? ''}${ran.stderr ?? ''}`).toContain(
+      'Only a person may change /renetPath'
     );
     expect(store.version()).toBe(before);
   });

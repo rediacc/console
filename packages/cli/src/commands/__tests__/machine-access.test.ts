@@ -25,6 +25,12 @@ const h = vi.hoisted(() => ({
   stdout: [] as string[],
 }));
 
+// These cases are a person's; what an agent is refused is in agent-config-commands.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+  assertAgentMachineAccess: async () => undefined,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,

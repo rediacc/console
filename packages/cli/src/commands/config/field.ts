@@ -8,32 +8,29 @@
  *   rotate <pointer> --new <v>             rotate a sensitive value without --current
  *   list [--sensitive] [--output json]     enumerate every registered pointer
  *
- * The gate check uses MutationGate (services/mutation-gate.ts). Every typed
+ * An edit is judged by what it changes, whatever pointer it names (services/config/field-gate.ts). Every typed
  * command (`config machine add`, `config storage add`, etc.) is encouraged to
  * delegate here so they inherit `--current` enforcement automatically.
  */
 
-import { createHash } from 'node:crypto';
 import { DEFAULTS } from '@rediacc/shared/config';
 import {
-  canonicalJson,
   getByPointer,
+  isSealed,
   listSensitivityTemplates,
   metaForPointer,
+  type RdcConfig,
   SENSITIVITY_REGISTRY,
 } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { digestForPointer } from '../../schema/fingerprint.js';
 import { configService } from '../../services/config/config-resources.js';
+import { type FieldProof, gateFieldEdit } from '../../services/config/field-gate.js';
 import { redactedViewAtPointer } from '../../services/config/pointer-view.js';
 import { updateConfigAtPointer } from '../../services/config/synced-write.js';
 import { type AuditEventDraft, auditLog } from '../../services/core/audit-log.js';
-import {
-  evaluateMutations,
-  type MutationEntry,
-  PreconditionMismatchError,
-} from '../../services/core/mutation-gate.js';
+import { PreconditionMismatchError } from '../../services/core/mutation-gate.js';
 import { outputService } from '../../services/core/output.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
@@ -54,30 +51,46 @@ function emit(draft: AuditEventDraft): void {
   }
 }
 
-/**
- * Apply a JSON-Pointer mutation to the in-memory config, returning the new
- * config. Operates on the v2 shape via getByPointer/setByPointer semantics.
- *
- * Set/unset/rotate are persisted by the caller via updateConfigAtPointer (pushed for a remote
- * config unless the pointer is device-local); MutationGate validates first.
- */
-function applyMutation(config: unknown, pointer: string, newValue: unknown): unknown {
-  if (pointer === '') return newValue;
-  const segments = pointer
-    .split('/')
-    .slice(1)
-    .map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~'));
-  const clone = JSON.parse(JSON.stringify(config)) as Record<string, unknown>;
-  let cursor: Record<string, unknown> = clone;
-  for (let i = 0; i < segments.length - 1; i++) {
-    const segment = segments[i];
-    cursor[segment] ??= {};
-    cursor = cursor[segment] as Record<string, unknown>;
+/** The active config with its values in the clear: a sealed file loads with placeholders, which prove nothing. */
+async function configToEdit(): Promise<RdcConfig> {
+  const config = await configService.getCurrent();
+  if (!config) throw new ValidationError(t('errors.config.noActiveConfig'));
+  return isSealed(config) ? ((await configService.getDecryptedConfig()) ?? config) : config;
+}
+
+/** Judge an edit (services/config/field-gate.ts), write it, and record either outcome. */
+async function writeField(
+  command: string,
+  config: RdcConfig,
+  pointer: string,
+  newValue: unknown,
+  proof: FieldProof
+): Promise<void> {
+  // Judged on the config that is written, not only on the one read before: another device can have changed it since, and a
+  // push that meets a newer version makes the edit again on that one.
+  const judged = (cfg: RdcConfig) => gateFieldEdit(cfg, pointer, newValue, proof);
+  try {
+    judged(config);
+    await updateConfigAtPointer(configService.getCurrentName(), pointer, judged);
+  } catch (err) {
+    const mismatch = err instanceof PreconditionMismatchError;
+    if (!mismatch && !(err instanceof ValidationError)) throw err;
+    emit({
+      command,
+      paths: [pointer],
+      outcome: mismatch ? 'precondition_failed' : 'refused',
+      reason: mismatch ? err.failures.map((f) => f.reason).join('; ') : err.message,
+    });
+    throw mismatch ? new ValidationError(err.message) : err;
   }
-  const last = segments[segments.length - 1];
-  if (newValue === undefined) delete cursor[last];
-  else cursor[last] = newValue;
-  return clone;
+
+  emit({
+    command,
+    paths: [pointer],
+    outcome: proof.rotate ? 'rotate_no_knowledge' : 'ok',
+    configId: config.id,
+    configVersion: config.version,
+  });
 }
 
 /** Gate --reveal for a sensitive field: refuse agents and non-TTY. */
@@ -124,8 +137,9 @@ function printFieldValue(config: unknown, pointer: string, reveal: boolean | und
 }
 
 /** The `--current` knowledge proof: `-` reads it from stdin, so the old secret stays off argv too. */
-async function currentFromArgs(current: string | undefined): Promise<string | undefined> {
-  return current === '-' ? await readStdinValue() : current;
+async function proofFromArgs(current: string | undefined): Promise<FieldProof> {
+  if (current === undefined) return {};
+  return { current: { value: parseValue(current === '-' ? await readStdinValue() : current) } };
 }
 
 export function registerFieldCommands(parent: Command, _program: Command): void {
@@ -172,55 +186,15 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
     .action(async (options: { pointer: string; new: string; current?: string }) => {
       try {
         const { pointer } = options;
-        const config = await configService.getCurrent();
-        if (!config) throw new ValidationError(t('errors.config.noActiveConfig'));
+        const config = await configToEdit();
 
         // `--new -` and `--current -` read the value from stdin, which keeps a secret off argv (utils/stdin.ts); stdin holds one value, so not both.
         if (options.new === '-' && options.current === '-') {
           throw new ValidationError(t('errors.config.stdinTwice'));
         }
         const newValue = parseValue(options.new === '-' ? await readStdinValue() : options.new);
-        const current = await currentFromArgs(options.current);
-        const previousValue = getByPointer(config, pointer);
-
-        const knowledge: Record<string, string> = {};
-        if (current !== undefined) {
-          const claim = parseValue(current);
-          knowledge[pointer] = createHash('sha256').update(canonicalJson(claim)).digest('hex');
-        }
-
-        try {
-          evaluateMutations([{ pointer, previousValue, newValue }] as MutationEntry[], {
-            previousConfig: config,
-            knowledge,
-          });
-        } catch (err) {
-          if (err instanceof PreconditionMismatchError) {
-            emit({
-              command: 'config field set',
-              paths: [pointer],
-              outcome: 'precondition_failed',
-              reason: err.failures.map((f) => f.reason).join('; '),
-            });
-            throw new ValidationError(err.message);
-          }
-          throw err;
-        }
-
-        const configName = configService.getCurrentName();
-        await updateConfigAtPointer(
-          configName,
-          pointer,
-          (cfg) => applyMutation(cfg, pointer, newValue) as typeof cfg
-        );
-
-        emit({
-          command: 'config field set',
-          paths: [pointer],
-          outcome: 'ok',
-          configId: config.id,
-          configVersion: config.version,
-        });
+        const proof = await proofFromArgs(options.current);
+        await writeField('config field set', config, pointer, newValue, proof);
 
         outputService.success(t('commands.config.field.set.success', { pointer }));
       } catch (error) {
@@ -237,53 +211,12 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
     .action(async (options: { pointer: string; current?: string }) => {
       try {
         const { pointer } = options;
-        const config = await configService.getCurrent();
-        if (!config) throw new ValidationError(t('errors.config.noActiveConfig'));
-
-        const previousValue = getByPointer(config, pointer);
-        if (previousValue === undefined) {
+        const config = await configToEdit();
+        if (getByPointer(config, pointer) === undefined) {
           throw new ValidationError(t('errors.config.pointerNotFound', { pointer }));
         }
-
-        const current = await currentFromArgs(options.current);
-        const knowledge: Record<string, string> = {};
-        if (current !== undefined) {
-          const claim = parseValue(current);
-          knowledge[pointer] = createHash('sha256').update(canonicalJson(claim)).digest('hex');
-        }
-
-        try {
-          evaluateMutations([{ pointer, previousValue, newValue: undefined }] as MutationEntry[], {
-            previousConfig: config,
-            knowledge,
-          });
-        } catch (err) {
-          if (err instanceof PreconditionMismatchError) {
-            emit({
-              command: 'config field unset',
-              paths: [pointer],
-              outcome: 'precondition_failed',
-              reason: err.failures.map((f) => f.reason).join('; '),
-            });
-            throw new ValidationError(err.message);
-          }
-          throw err;
-        }
-
-        const configName = configService.getCurrentName();
-        await updateConfigAtPointer(
-          configName,
-          pointer,
-          (cfg) => applyMutation(cfg, pointer, undefined) as typeof cfg
-        );
-
-        emit({
-          command: 'config field unset',
-          paths: [pointer],
-          outcome: 'ok',
-          configId: config.id,
-          configVersion: config.version,
-        });
+        const proof = await proofFromArgs(options.current);
+        await writeField('config field unset', config, pointer, undefined, proof);
 
         outputService.success(t('commands.config.field.unset.success', { pointer }));
       } catch (error) {
@@ -300,8 +233,7 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
     .action(async (options: { pointer: string; new: string }) => {
       try {
         const { pointer } = options;
-        const config = await configService.getCurrent();
-        if (!config) throw new ValidationError(t('errors.config.noActiveConfig'));
+        const config = await configToEdit();
 
         if (!process.stdin.isTTY) {
           throw new ValidationError(t('errors.agent.rotateRequiresTty'));
@@ -313,27 +245,7 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
         }
 
         const newValue = parseValue(options.new);
-        const previousValue = getByPointer(config, pointer);
-
-        evaluateMutations([{ pointer, previousValue, newValue }] as MutationEntry[], {
-          previousConfig: config,
-          rotateAcknowledged: new Set([pointer]),
-        });
-
-        const configName = configService.getCurrentName();
-        await updateConfigAtPointer(
-          configName,
-          pointer,
-          (cfg) => applyMutation(cfg, pointer, newValue) as typeof cfg
-        );
-
-        emit({
-          command: 'config field rotate',
-          paths: [pointer],
-          outcome: 'rotate_no_knowledge',
-          configId: config.id,
-          configVersion: config.version,
-        });
+        await writeField('config field rotate', config, pointer, newValue, { rotate: true });
 
         outputService.success(t('commands.config.field.rotate.success', { pointer }));
       } catch (error) {

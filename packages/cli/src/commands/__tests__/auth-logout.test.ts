@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   stored: true,
   readable: true,
   env: false,
+  keeps: false,
 }));
 
 vi.mock('node:fs', async (importOriginal) => ({
@@ -57,6 +58,11 @@ vi.mock('../../services/config/synced-write.js', () => ({
   },
 }));
 
+vi.mock('../../services/account/server-change-guard.js', () => ({
+  assertAgentKeepsServer: vi.fn(),
+  logoutKeepsServer: async () => h.keeps,
+}));
+
 import { registerAuthCommands } from '../auth.js';
 
 async function logout(): Promise<string> {
@@ -77,6 +83,7 @@ beforeEach(() => {
   h.stored = true;
   h.readable = true;
   h.env = false;
+  h.keeps = false;
   h.removed.mockReset().mockImplementation(() => h.order.push('removed'));
   h.fetch.mockReset().mockImplementation(() => {
     h.order.push('revoke');
@@ -104,6 +111,12 @@ describe('auth logout', () => {
     expect(h.fetch.mock.calls[0][1].body).toBeUndefined();
     expect(said).toContain(REVOKED);
     expect(said).not.toContain(KEPT);
+  });
+
+  it('leaves the server where the config is to keep it', async () => {
+    h.keeps = true;
+    await logout();
+    expect(h.order).toEqual(['removed', 'revoke']);
   });
 
   it('counts a login the server no longer knows as revoked', async () => {

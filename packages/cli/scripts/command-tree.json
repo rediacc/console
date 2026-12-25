@@ -5913,7 +5913,7 @@
                 },
                 {
                   "flags": "--current <value>",
-                  "descriptionKey": "commands.config.field.unset.optionCurrent",
+                  "descriptionKey": "commands.config.field.set.optionCurrent",
                   "mandatory": false,
                   "defaultValue": null
                 }

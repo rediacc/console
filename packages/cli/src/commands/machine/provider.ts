@@ -2,6 +2,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
 import { configService } from '../../services/config/config-resources.js';
+import { assertPersonNamesSource } from '../../services/config/field-gate.js';
 import { outputService } from '../../services/core/output.js';
 import type { CloudProviderConfig, OutputFormat, ProviderSSHKeyConfig } from '../../types/index.js';
 import { assertResourceName } from '../../utils/config-schema.js';
@@ -112,6 +113,8 @@ export function registerProviderCommands(program: Command): void {
             'Either --provider (known provider) or --source (custom provider) is required'
           );
         }
+
+        assertPersonNamesSource(options.source, name);
 
         const providerConfig = buildProviderConfig(options, await resolveApiToken(options));
         await configService.addCloudProvider(name, providerConfig);

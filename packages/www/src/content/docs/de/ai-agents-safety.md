@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "86f3aa83795e6ddb"
+sourceHash: "2785faa0c49f636b"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -20,10 +20,10 @@ Wenn Claude Code, Cursor, Gemini CLI, Copilot CLI oder ein ähnlicher Assistent 
 
 ## Was Agenten können und was nicht
 
-- **Erlaubt:** Config mit geschwärzten Secrets lesen (`config show`, `config field get`) sowie `config field set` bei einem öffentlichen Feld oder bei einem sensiblen Feld mit dem richtigen `--current`.
+- **Erlaubt:** Config mit geschwärzten Secrets lesen (`config show`, `config field get`) sowie `config field set`, wenn sich nur öffentliche Felder ändern oder das richtige `--current` mitgegeben wird.
 - **Abgelehnt, mit Alternative für den Menschen:** jedes `--reveal` (stattdessen `--digest`) und `term connect <machine>` ohne Repository (ein Repository forken und sich mit dem Fork verbinden).
-- **Abgelehnt, ohne Ausnahme:** `config edit` in jeder Form und `config field rotate`. Ein Mensch führt sie an einem Terminal aus.
-- **Ohne Zustimmung abgelehnt:** die Änderung eines Grand-Repositorys (Produktion) sowie Lifecycle-Operationen für Cluster oder Datastores.
+- **Abgelehnt, ohne Ausnahme:** `config edit` in jeder Form, `config field rotate`, das Wiederherstellen des Backups einer Config und `vault disable`. Ebenso das Ändern der Richtlinie, des Account-Servers, der Verknüpfung mit dem Config-Store, der Adresse eines KI-Anbieters, der Quelle eines Cloud-Provider-Moduls oder des renet-Pfads in der Config. Das erledigt ein Mensch an einem Terminal.
+- **Ohne Zustimmung abgelehnt:** die Änderung eines Grand-Repositorys (Produktion), die Änderung, wer sich an einer Maschine anmelden darf (`config access`, `machine access`), sowie Lifecycle-Operationen für Cluster oder Datastores.
 
 Jede Ablehnung wird ins [Audit-Log](/de/docs/ai-agents-safety-audit) geschrieben. Für das Bearbeiten der ganzen Config gibt es keinen Weg für Agenten, weil die Config die Verschlüsselungszugangsdaten jedes Repositorys enthält.
 
@@ -35,7 +35,7 @@ Die CLI behandelt einen Prozess als Agenten, wenn `REDIACC_AGENT`, `CLAUDECODE`,
 
 Die CLI, beide MCP-Server, `rdc --proxy` und die Web-Konsole teilen eine Entscheidung, daher lehnen sie dasselbe ab und erlauben dasselbe. Ein Agent handelt nur, wo beide Bedingungen erfüllt sind.
 
-1. **Die Richtlinienobergrenze.** Die Organisationsrichtlinie, eingeengt durch die Teamrichtlinie, entscheidet, welche Befehle, Maschinen und Repositories ein Aufrufer nutzen darf und ob Änderungen an Grand-Repositories und Cluster-Operationen überhaupt erlaubt sind. Ohne Richtliniendatensatz dürfen Owner und Admins handeln, Member nicht. Nur Owner und Admins schreiben die Richtlinie ([Sicherheitsmodell](/de/docs/security-model#policy)).
+1. **Die Richtlinienobergrenze.** Die Organisationsrichtlinie, eingeengt durch die Teamrichtlinie, entscheidet, welche Befehle, Maschinen und Repositories ein Aufrufer nutzen darf und ob Änderungen an Grand-Repositories und Cluster-Operationen überhaupt erlaubt sind. Ohne Richtliniendatensatz dürfen Owner und Admins handeln, Member nicht. Nur Owner und Admins schreiben die Richtlinie einer gespeicherten Config, und eine lokale Config-Datei kann eine eigene enthalten, die `rdc` nur einen Menschen ändern lässt ([Sicherheitsmodell](/de/docs/security-model#policy)).
 2. **Die Zustimmung des Menschen.** Innerhalb der Obergrenze benennt ein Mensch das Grand-Repository oder den Cluster, den der Agent ändern darf.
    - **Lokale Agenten:** Exportieren Sie `REDIACC_ALLOW_GRAND_REPO` (Repository-Namen oder `*`) oder `REDIACC_ALLOW_CLUSTER_OPS` (Cluster-Namen oder `*`) im Terminal und starten Sie dann den Agenten. Eine Variable, die der Agent mitten in der Sitzung setzt, zählt nicht.
    - **Remote-Agenten:** Die Zustimmungen sind Teil des Grants ([Remote-MCP-Server](/de/docs/ai-agents-mcp-remote)).
@@ -50,7 +50,7 @@ Jede Ablehnung trägt einen stabilen Fehlercode wie `POLICY_DENIED`, `GRAND_REPO
 
 ## Grenzen des Verhaltensmodells
 
-Die Schutzmaßnahmen sind verhaltensbasiert, nicht kryptografisch. Ein Agent, der als derselbe Nutzer wie die Config-Datei läuft, kann die Datei direkt lesen. Für kryptografische Durchsetzung dient der [verschlüsselte Config-Store](/de/docs/config-storage), in dem der Server einen Schreibvorgang ablehnt, dessen `--current`-Vorbedingung nicht stimmt.
+Die Schutzmaßnahmen sind verhaltensbasiert, nicht kryptografisch. Ein Agent, der als derselbe Nutzer wie die Config-Datei läuft, kann die Datei direkt lesen und ändern, ihre lokale Richtlinie eingeschlossen. Für kryptografische Durchsetzung dient der [verschlüsselte Config-Store](/de/docs/config-storage), in dem der Server einen Schreibvorgang ablehnt, dessen `--current`-Vorbedingung nicht stimmt.
 
 ## Was Rediacc nicht isoliert
 

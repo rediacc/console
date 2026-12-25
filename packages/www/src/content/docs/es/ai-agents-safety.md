@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: es
-sourceHash: "86f3aa83795e6ddb"
+sourceHash: "2785faa0c49f636b"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -20,10 +20,10 @@ Cuando Claude Code, Cursor, Gemini CLI, Copilot CLI o un asistente similar manej
 
 ## Qué puede y qué no puede hacer un agente
 
-- **Permitido:** leer la configuración con los secretos ocultos (`config show`, `config field get`), y `config field set` en un campo público, o en un campo sensible con el `--current` correcto.
+- **Permitido:** leer la configuración con los secretos ocultos (`config show`, `config field get`), y `config field set` cuando solo cambian campos públicos, o cuando va acompañado del `--current` correcto.
 - **Rechazado, con una alternativa para la persona:** cualquier `--reveal` (usa `--digest`), y `term connect <machine>` sin repositorio (haz un fork de un repositorio y conéctate al fork).
-- **Rechazado, sin posibilidad de anularlo:** `config edit` en cualquier forma y `config field rotate`. Una persona los ejecuta en una terminal.
-- **Rechazado sin autorización:** modificar un repositorio grand (de producción) y las operaciones del ciclo de vida de clústeres o datastores.
+- **Rechazado, sin posibilidad de anularlo:** `config edit` en cualquier forma, `config field rotate`, restaurar la copia de seguridad de una configuración y `vault disable`. También cambiar la política, el servidor de cuentas, la vinculación con el almacén de configuración, la dirección de un proveedor de IA, el origen de un módulo de proveedor de nube o la ruta de renet en la configuración. Estas cosas las hace una persona en una terminal.
+- **Rechazado sin autorización:** modificar un repositorio grand (de producción), cambiar quién puede iniciar sesión en una máquina (`config access`, `machine access`) y las operaciones del ciclo de vida de clústeres o datastores.
 
 Todo rechazo se escribe en el [registro de auditoría](/es/docs/ai-agents-safety-audit). Las ediciones de la configuración completa no tienen ruta para agentes, porque la configuración contiene la credencial de cifrado de todos los repositorios.
 
@@ -35,7 +35,7 @@ La CLI trata un proceso como agente cuando `REDIACC_AGENT`, `CLAUDECODE`, `GEMIN
 
 La CLI, los dos servidores MCP, `rdc --proxy` y la consola web comparten una única decisión, así que rechazan y permiten lo mismo. Un agente actúa solo donde se cumplen ambas condiciones.
 
-1. **El techo de política.** La política de la organización, acotada por la política del equipo, decide qué comandos, máquinas y repositorios puede usar quien llama, y si se permiten en absoluto los cambios en repositorios grand y las operaciones de clúster. Sin un registro de política, los propietarios y administradores pueden actuar y los miembros no. Solo los propietarios y administradores escriben la política ([Modelo de seguridad](/es/docs/security-model#policy)).
+1. **El techo de política.** La política de la organización, acotada por la política del equipo, decide qué comandos, máquinas y repositorios puede usar quien llama, y si se permiten en absoluto los cambios en repositorios grand y las operaciones de clúster. Sin un registro de política, los propietarios y administradores pueden actuar y los miembros no. Solo los propietarios y administradores escriben la política de una configuración almacenada, y un archivo de configuración local puede llevar la suya propia, que `rdc` solo permite cambiar a una persona ([Modelo de seguridad](/es/docs/security-model#policy)).
 2. **La autorización humana.** Dentro del techo, una persona nombra el repositorio grand o el clúster que el agente puede modificar.
    - **Agentes locales:** exporta `REDIACC_ALLOW_GRAND_REPO` (nombres de repositorios, o `*`) o `REDIACC_ALLOW_CLUSTER_OPS` (nombres de clústeres, o `*`) en la terminal y luego inicia el agente. Una variable que el agente define a mitad de sesión no cuenta.
    - **Agentes remotos:** las autorizaciones forman parte de la concesión ([Servidor MCP remoto](/es/docs/ai-agents-mcp-remote)).
@@ -50,7 +50,7 @@ Cada rechazo lleva un código de error estable como `POLICY_DENIED`, `GRAND_REPO
 
 ## Límites del modelo basado en comportamiento
 
-Las salvaguardas son de comportamiento, no criptográficas. Un agente que se ejecuta con el mismo usuario que el archivo de configuración puede leerlo directamente. Para una garantía criptográfica, usa el [almacén de configuración cifrado](/es/docs/config-storage), donde el servidor rechaza una escritura cuya precondición `--current` no coincide.
+Las salvaguardas son de comportamiento, no criptográficas. Un agente que se ejecuta con el mismo usuario que el archivo de configuración puede leerlo y modificarlo directamente, incluida su política local. Para una garantía criptográfica, usa el [almacén de configuración cifrado](/es/docs/config-storage), donde el servidor rechaza una escritura cuya precondición `--current` no coincide.
 
 ## Lo que Rediacc no aísla
 

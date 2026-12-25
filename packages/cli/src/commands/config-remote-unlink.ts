@@ -26,6 +26,8 @@
  * work (`closedServerPath`, `storeCopyGone`), never as a shortcut around an unreachable server.
  */
 
+import { isBenchServer } from '@rediacc/shared/regions';
+import type { RemoteConfigAdapter } from '../adapters/remote-config-adapter.js';
 import { t } from '../i18n/index.js';
 import {
   ServerE2eKeyUnavailableError,
@@ -36,8 +38,11 @@ import { ConfigServerError } from '../services/config/config-server-client.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
 import { isUnusableOldCopy } from '../services/config/remote-cache.js';
 import { outputService } from '../services/core/output.js';
+import { currentRequestContext } from '../services/core/request-context.js';
+import { isLoopbackHost } from '../services/serve/bind.js';
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import { hasRemoteConfig } from '../types/index.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import { storageKeyInUseElsewhere } from './config-remote-enable.js';
@@ -131,6 +136,37 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
   }
 }
 
+/** What the guard below reads of the adapter. */
+type PolicySource = Pick<RemoteConfigAdapter, 'policyContext' | 'cachedPolicyContext'>;
+
+/** Bench, or a development server on this computer. No other address is known to be a test server. */
+function isTestServer(serverUrl: string): boolean {
+  if (!URL.canParse(serverUrl)) return false;
+  return isBenchServer(serverUrl) || isLoopbackHost(new URL(serverUrl).hostname);
+}
+
+/**
+ * Refuse an agent and a served request the unlink of a stored config. The local copy holds its credentials without the
+ * seal of the store, no policy governs it, and it takes any account server. Only a config of a test server may be
+ * unlinked, and not where a policy governs it: `--local` works without the server and reads what this device recorded,
+ * the other form asks.
+ */
+export async function assertAgentMayUnlink(
+  configName: string,
+  serverUrl: string,
+  local: boolean,
+  open: () => Promise<PolicySource>
+): Promise<void> {
+  if (!isAgentEnvironment() && !currentRequestContext()) return;
+  if (isTestServer(serverUrl)) {
+    const adapter = await open();
+    const context = await (local ? adapter.cachedPolicyContext() : adapter.policyContext());
+    if (!context?.policy?.org && !context?.policy?.team) return;
+  }
+  const cmd = rdcCommand(local ? 'vault disable --local' : 'vault disable', configName);
+  throw new ValidationError(t('errors.agent.vaultDisable', { name: configName, cmd }));
+}
+
 /** Refuses a file that holds no copy to keep: nothing cached, or a copy whose version the load dropped. */
 function assertUsableCopy(remote: RemoteConfig, configName: string): void {
   if (isUnusableOldCopy(remote)) {
@@ -160,6 +196,12 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
     throw new ValidationError(t('commands.vault.disable.notEnabled'));
   }
   const remote = linked.remote;
+  await assertAgentMayUnlink(configName, remote.apiUrl, true, async () => {
+    const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
+    const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
+    const { getSecureStorage } = await import('../utils/secure-storage.js');
+    return new RemoteConfigAdapter(remote, configName, remoteTokenStorage, getSecureStorage());
+  });
 
   assertUsableCopy(remote, configName);
   const version = String(remote.cachedVersion);

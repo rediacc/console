@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'f951d666361fa5e7';
+export const CLI_CONTRACT_VERSION = '468e64ba4ac25b79';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "f951d666361fa5e7",
+  "version": "468e64ba4ac25b79",
   "languages": [
     "en"
   ],
@@ -5880,7 +5880,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionCurrent",
-          "label": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof). Pass `-` to read it from stdin."
+          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
@@ -5940,8 +5940,8 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "sensitive": true,
-          "descriptionKey": "commands.config.field.unset.optionCurrent",
-          "label": "Current plaintext value, required for sensitive-path deletions. Pass `-` to read it from stdin."
+          "descriptionKey": "commands.config.field.set.optionCurrent",
+          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],

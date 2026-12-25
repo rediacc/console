@@ -4,6 +4,7 @@
  */
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { assertPersonSwitchesPreview } from '../services/config/field-gate.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { realPreviewLeaveDeps, realPreviewUseDeps } from '../services/preview/deps.js';
@@ -36,6 +37,7 @@ export function registerPreviewCommand(program: Command): void {
     .option('--accept-format-change', t('commands.preview.use.acceptFormatChange'))
     .action(async (name: string, options: { acceptFormatChange?: boolean }) => {
       try {
+        assertPersonSwitchesPreview();
         await switchToPreview(
           name,
           { acceptFormatChange: options.acceptFormatChange },

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "86f3aa83795e6ddb"
+sourceHash: "2785faa0c49f636b"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -16,10 +16,10 @@ Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o un assistente simile pilot
 
 ## Cosa possono e non possono fare gli agenti
 
-- **Consentito:** leggere la configurazione con i segreti oscurati (`config show`, `config field get`) ed eseguire `config field set` su un campo pubblico, oppure su un campo sensibile con il `--current` corretto.
+- **Consentito:** leggere la configurazione con i segreti oscurati (`config show`, `config field get`) ed eseguire `config field set` quando cambiano solo campi pubblici, oppure quando è accompagnato dal `--current` corretto.
 - **Rifiutato, con un'alternativa per la persona:** qualsiasi `--reveal` (usa `--digest`) e `term connect <machine>` senza un repository (fai il fork di un repository e connettiti al fork).
-- **Rifiutato, senza deroghe:** `config edit` in qualsiasi forma e `config field rotate`. Li esegue una persona da un terminale.
-- **Rifiutato senza un'abilitazione esplicita:** modificare un repository grand (di produzione) e le operazioni sul ciclo di vita di cluster o datastore.
+- **Rifiutato, senza deroghe:** `config edit` in qualsiasi forma, `config field rotate`, il ripristino del backup di una configurazione e `vault disable`. Lo stesso vale per la modifica della policy, del server account, del collegamento all'archivio di configurazione, dell'indirizzo di un provider di IA, della sorgente di un modulo di provider cloud o del percorso di renet nella configurazione. Queste operazioni le esegue una persona da un terminale.
+- **Rifiutato senza un'abilitazione esplicita:** modificare un repository grand (di produzione), modificare chi può accedere a una macchina (`config access`, `machine access`) e le operazioni sul ciclo di vita di cluster o datastore.
 
 Ogni rifiuto viene scritto nel [registro di audit](/it/docs/ai-agents-safety-audit). Le modifiche alla configurazione dell'intero documento non hanno alcun percorso per gli agenti, perché la configurazione contiene la credenziale di cifratura di ogni repository.
 
@@ -31,7 +31,7 @@ La CLI considera un processo un agente quando `REDIACC_AGENT`, `CLAUDECODE`, `GE
 
 La CLI, entrambi i server MCP, `rdc --proxy` e la console web condividono una sola decisione, quindi rifiutano e consentono le stesse cose. Un agente agisce solo dove valgono entrambe le condizioni.
 
-1. **Il tetto di policy.** La policy dell'organizzazione, ristretta da quella del team, decide quali comandi, macchine e repository può usare chi chiama, e se le modifiche ai repository grand e le operazioni sui cluster siano consentite. Senza un record di policy, proprietari e admin possono agire e i membri no. Solo proprietari e admin scrivono la policy ([Modello di sicurezza](/it/docs/security-model#policy)).
+1. **Il tetto di policy.** La policy dell'organizzazione, ristretta da quella del team, decide quali comandi, macchine e repository può usare chi chiama, e se le modifiche ai repository grand e le operazioni sui cluster siano consentite. Senza un record di policy, proprietari e admin possono agire e i membri no. Solo proprietari e admin scrivono la policy di una configurazione archiviata, e un file di configurazione locale può avere una propria policy, che `rdc` consente di modificare solo a una persona ([Modello di sicurezza](/it/docs/security-model#policy)).
 2. **L'abilitazione da parte di una persona.** All'interno del tetto, una persona indica il repository grand o il cluster che l'agente può modificare.
    - **Agenti locali:** esporta `REDIACC_ALLOW_GRAND_REPO` (nomi dei repository, oppure `*`) o `REDIACC_ALLOW_CLUSTER_OPS` (nomi dei cluster, oppure `*`) nel terminale, poi avvia l'agente. Una variabile impostata dall'agente a sessione in corso non vale.
    - **Agenti remoti:** le abilitazioni fanno parte del grant ([Server MCP remoto](/it/docs/ai-agents-mcp-remote)).
@@ -46,7 +46,7 @@ Ogni rifiuto riporta un codice di errore stabile come `POLICY_DENIED`, `GRAND_RE
 
 ## Limiti del modello comportamentale
 
-Le protezioni sono comportamentali, non crittografiche. Un agente eseguito con lo stesso utente del file di configurazione può leggere il file direttamente. Per un'applicazione crittografica usa l'[archivio di configurazione cifrato](/it/docs/config-storage), dove il server rifiuta una scrittura la cui precondizione `--current` non corrisponde.
+Le protezioni sono comportamentali, non crittografiche. Un agente eseguito con lo stesso utente del file di configurazione può leggere e modificare il file direttamente, compresa la sua policy locale. Per un'applicazione crittografica usa l'[archivio di configurazione cifrato](/it/docs/config-storage), dove il server rifiuta una scrittura la cui precondizione `--current` non corrisponde.
 
 ## Cosa Rediacc non isola
 

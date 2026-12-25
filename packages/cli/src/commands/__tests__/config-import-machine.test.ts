@@ -53,6 +53,11 @@ const out = vi.hoisted(() => ({
   warn: vi.fn(),
   error: vi.fn(),
 }));
+// These cases are a person's; what an agent is refused is in services/config/__tests__/config-writers-agent.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../services/core/output.js', () => ({ outputService: out }));
 vi.mock('../../utils/errors.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/errors.js')>()),

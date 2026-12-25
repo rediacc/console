@@ -20,6 +20,7 @@
       "default": true,
       "bench": {
         "host": "bench-eu.rediacc.cloud",
+        "retiredHosts": ["bench.rediacc.cloud"],
         "proxyHost": "proxy.bench-eu.rediacc.cloud",
         "workerName": "account-bench",
         "proxyWorkerName": "proxy-bench",

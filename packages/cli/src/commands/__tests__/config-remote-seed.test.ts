@@ -59,6 +59,8 @@ const {
   };
 });
 
+// A person enables these; an agent may not where the config has a policy (agent-config-commands.test.ts).
+vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
 vi.mock('../../adapters/config-file-storage.js', () => ({
   configFileStorage: mockConfigFileStorage,
 }));

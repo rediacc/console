@@ -26,8 +26,14 @@ vi.mock('../../services/preview/state.js', () => ({
   readPreviewOverlay: () => overlayState.current,
   readRealAccountServer: () => 'https://real.example',
 }));
+const who = vi.hoisted(() => ({ agent: false }));
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => who.agent,
+}));
 vi.mock('../../services/core/output.js', () => ({ outputService: out }));
-vi.mock('../../utils/errors.js', () => ({
+vi.mock('../../utils/errors.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/errors.js')>()),
   handleError: (error: unknown) => {
     throw error;
   },
@@ -62,6 +68,19 @@ describe('rdc preview', () => {
       { acceptFormatChange: true },
       { marker: 'use-deps' }
     );
+  });
+
+  it('an agent does not switch to a preview, and may leave one', async () => {
+    who.agent = true;
+    try {
+      const use = ['preview', 'use', 'pv-amber-river-stone'];
+      await expect(program().parseAsync(use, { from: 'user' })).rejects.toThrow('/preview');
+      expect(flows.switchToPreview).not.toHaveBeenCalled();
+      await program().parseAsync(['preview', 'leave'], { from: 'user' });
+      expect(flows.leavePreviewFlow).toHaveBeenCalledTimes(1);
+    } finally {
+      who.agent = false;
+    }
   });
 
   it('refuses use without a name', async () => {

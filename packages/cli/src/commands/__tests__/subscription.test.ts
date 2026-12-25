@@ -80,6 +80,11 @@ const {
   mockRenewInstalledLicenses: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in server-change-guard.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, vars?: Record<string, string | number>) => {
     return vars ? `${key}:${Object.values(vars).join(':')}` : key;

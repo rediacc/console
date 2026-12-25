@@ -19,7 +19,7 @@ Each level has a distinct owner: this invocation > this shell/CI job > the persi
 | Variable | Purpose | Read by |
 |---|---|---|
 | `REDIACC_CONFIG` | Selects the active config name (`--config` flag wins). Default `rediacc`. | `services/config/config-name.ts` |
-| `REDIACC_ACCOUNT_SERVER` | Account-server URL override for this invocation/job. The one connectivity env var. | `services/account/subscription-auth.ts` |
+| `REDIACC_ACCOUNT_SERVER` | Account-server URL override for this invocation/job. The one connectivity env var. Together with `REDIACC_TOKEN` it points one command at another server; the policy of a config that is linked to a store is read from the server of that link all the same. | `services/account/subscription-auth.ts` |
 | `REDIACC_ACCOUNT_PUBLIC_URL` | The public address of the account server a container executor (`rdc serve --mode container`) calls through its internal egress name: licences and deployed backup units are compared with it, and units are written with it. Set by the proxy Worker from its own `ACCOUNT_URL`; read only while `REDIACC_ACCOUNT_SERVER` names the egress host. | `services/backup/backup-store-universe.ts` |
 | `REDIACC_UPDATE_CHANNEL` | Release-channel override (config field `account.updateChannel` is the persisted value). | `services/update/updater.ts`, telemetry |
 | `REDIACC_REGION` | Region label (`eu`, `us`, `asia`) the container executor (`rdc serve --mode container`) puts on its telemetry as `rediacc.region`; set by the proxy Worker in the container env. Unset reports no region. | `services/telemetry/container-telemetry.ts` |
@@ -40,7 +40,7 @@ Tokens obtained interactively are stored per config at `<configDir>/api-token-<c
 
 ## Agent gates (ancestry-validated; set them BEFORE starting an agent)
 
-Each opt-in is the local half of one decision: an agent acts only where its opt-in AND the policy ceiling allow it (`packages/shared/src/policy/decide.ts`). The ceiling is the org policy narrowed by the team policy, read from the policy record; an opt-in never widens it.
+Each opt-in is the local half of one decision: an agent acts only where its opt-in AND the policy ceiling allow it (`packages/shared/src/policy/decide.ts`). The ceiling is the org policy narrowed by the team policy, read from the policy record. A config that is only a local file uses its own `policy` field, which rdc lets only a person change. An opt-in never widens the ceiling.
 
 | Variable | Purpose |
 |---|---|

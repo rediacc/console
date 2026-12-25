@@ -29,6 +29,7 @@ import type { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertAgentMayImport, assertAgentMayReplace } from '../services/config/field-gate.js';
 import { storedGrandTag } from '../services/config/grand-tag.js';
 import { updateSyncedConfig } from '../services/config/synced-write.js';
 import { outputService } from '../services/core/output.js';
@@ -426,6 +427,7 @@ async function runImportMachine(
     throw new ValidationError(t('commands.config.importMachine.sourceMissing', { name: from }));
   }
   const source = await configFileStorage.loadDecrypted(from);
+  assertAgentMayImport(source, from);
   const target = await configService.getDecryptedConfig();
   if (!target) {
     throw new ValidationError(t('commands.config.importMachine.targetMissing', { name: to }));
@@ -445,6 +447,7 @@ async function runImportMachine(
   await updateSyncedConfig(to, (cfg) => {
     plan = planMachineImport(source, cfg, machine, opts);
     if (plan.refusals > 0) throw refusalError(plan);
+    assertAgentMayReplace(cfg, plan.config, { adds: true });
     return plan.config;
   });
   render(plan, { ...meta, written: plan.changes > 0 }, format);

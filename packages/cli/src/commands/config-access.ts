@@ -19,6 +19,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
+import { assertAgentMachineAccess } from '../utils/agent-guard.js';
 import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { omitKey } from '../utils/omit-key.js';
@@ -80,6 +81,17 @@ export function assertValidAccess(access: AccessConfig): AccessConfig {
     return `${path}${issue.message}`;
   });
   throw new ValidationError(issues.join('; '));
+}
+
+/**
+ * A change to a key that is bound to machines, or to the ranges they inherit, decides who may log in there. For an
+ * agent that is direct machine access: a real machine is refused as in `term connect`, a development VM is not.
+ */
+async function assertAgentMayChangeAccess(keyName?: string): Promise<void> {
+  const keys = (await configService.getAccess())?.keys ?? {};
+  const changed = keyName === undefined ? Object.values(keys) : [keys[keyName]];
+  const machines = new Set(changed.flatMap((key) => Object.keys(key?.machines ?? {})));
+  for (const machine of machines) await assertAgentMachineAccess(machine);
 }
 
 /** `--public-key` takes the key line itself, or a path to a file holding it. */
@@ -168,6 +180,7 @@ function registerAdd(access: Command): void {
       try {
         const publicKey = await readPublicKeyOption(options.publicKey);
         const ranges = rangesFromOptions(options);
+        await assertAgentMayChangeAccess(name);
         const existed = (await configService.getAccess())?.keys?.[name] !== undefined;
         await configService.updateAccess((current) =>
           addAccessKey(current, name, { publicKey, ranges, restrict: options.restrict !== false })
@@ -191,6 +204,8 @@ function registerRemove(access: Command): void {
     .description(t('commands.config.access.remove.description'))
     .action(async (name: string) => {
       try {
+        // A key that is taken out here is gone from the machine with the next push, whoever makes it.
+        await assertAgentMayChangeAccess(name);
         const machines = Object.keys(
           (await configService.getAccess())?.keys?.[name]?.machines ?? {}
         );
@@ -252,6 +267,7 @@ async function runRanges(
   if (options.clear && ranges) {
     throw new ValidationError(t('commands.config.access.ranges.clearConflict'));
   }
+  if (options.clear || ranges) await assertAgentMayChangeAccess();
   if (options.clear) {
     await configService.updateAccess((current) => setDefaultRanges(current, undefined));
     outputService.success(t('commands.config.access.ranges.cleared'));

@@ -11,6 +11,7 @@ import { hasRemoteConfig, usesKeyring } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertPersonSeals } from '../services/config/field-gate.js';
 import { releaseSealKey, unsealForLocal } from '../services/config/seal-recovery.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
@@ -68,6 +69,7 @@ async function runOn(name: string): Promise<void> {
 }
 
 async function runOff(name: string): Promise<void> {
+  assertPersonSeals();
   const files = await requireExisting(name);
   let released: string | undefined;
   await files.updateCache(name, (current) => {

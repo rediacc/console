@@ -12,6 +12,10 @@ import { readAccountPointer } from '../services/account/account-pointer.js';
 import { assertActiveConfigExists } from '../services/account/active-config-guard.js';
 import type { PlanMachines } from '../services/account/machine-view.js';
 import {
+  assertAgentKeepsServer,
+  logoutKeepsServer,
+} from '../services/account/server-change-guard.js';
+import {
   deleteStoredSubscriptionToken,
   getNamedTokenServerUrl,
   getSubscriptionScopeMismatch,
@@ -131,6 +135,7 @@ async function patchActiveAccount(fields: Partial<Record<AccountField, string>>)
 
 /** Persist explicit --server flag and detect server changes. */
 async function persistExplicitServer(server: string): Promise<void> {
+  await assertAgentKeepsServer(getEffectiveConfigName(), server);
   handleServerChange(readAccountPointer().accountServer, server);
   await patchActiveAccount({ accountServer: server });
 }
@@ -169,6 +174,7 @@ async function resolveServerDeferringChannel(options: {
 }): Promise<{ serverUrl: string; applyChannel: () => Promise<void> }> {
   // Resolve the server URL from --server / env / active config / default.
   const serverUrl = getSubscriptionServerUrl(options.server);
+  await assertAgentKeepsServer(getEffectiveConfigName(), serverUrl);
 
   // Pin the resolved server into the active config for per-config isolation.
   await patchActiveAccount({ accountServer: serverUrl });
@@ -359,10 +365,11 @@ async function logout(): Promise<void> {
 /**
  * Clear the active config's server identity, on THIS device only (the login fields are device-local), so the next
  * `login` asks again: for a region on a local config, while a remote config falls back to its store's server
- * (readAccountPointer). updateChannel and releasesUrl (update preferences, not server identity) survive.
+ * (readAccountPointer). An agent's logout keeps it in a config with a policy (logoutKeepsServer). updateChannel and releasesUrl (update preferences, not server identity) survive.
  */
 async function clearLoginFields(): Promise<void> {
   const configName = getEffectiveConfigName();
+  if (await logoutKeepsServer(configName)) return;
   for (const field of LOGIN_FIELDS) {
     try {
       await updateConfigAtPointer(configName, `/account/${field}`, (cfg) => {

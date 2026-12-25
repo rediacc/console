@@ -1,0 +1,194 @@
+/** `config field set|unset` as they are typed: a pointer above a value is judged by the values below it. */
+
+import { Command } from 'commander';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const m = vi.hoisted(() => ({
+  agent: true,
+  write: vi.fn(),
+  config: {} as object,
+  decrypted: undefined as object | undefined,
+}));
+vi.mock('../../../i18n/index.js', () => ({
+  t: (key: string, vars?: object) => `${key} ${JSON.stringify(vars ?? {})}`,
+}));
+vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => m.agent }));
+vi.mock('../../../services/core/audit-log.js', () => ({ auditLog: vi.fn() }));
+vi.mock('../../../services/config/synced-write.js', () => ({ updateConfigAtPointer: m.write }));
+vi.mock('../../../services/config/config-resources.js', () => ({
+  configService: {
+    getCurrent: async () => m.config,
+    getDecryptedConfig: async () => m.decrypted,
+    getCurrentName: () => 'c',
+  },
+}));
+vi.mock('../../../services/core/output.js', () => ({
+  outputService: { success: vi.fn(), print: vi.fn() },
+}));
+vi.mock('../../../utils/errors.js', async (actual) => ({
+  ...(await actual<typeof import('../../../utils/errors.js')>()),
+  handleError: (error: unknown) => {
+    throw error;
+  },
+}));
+
+const { registerFieldCommands } = await import('../field.js');
+
+const FAMILY = '/resources/repositories/shop';
+const RECORD = `${FAMILY}/tags/latest`;
+const record = { repositoryGuid: 'g', credential: 'old-secret', immutable: false };
+const configWith = (extra: object = {}) => ({
+  resources: { repositories: { shop: { grand: 'latest', tags: { latest: record } } } },
+  ...extra,
+});
+
+const field = async (verb: string, pointer: string, ...rest: string[]) => {
+  const program = new Command();
+  registerFieldCommands(program, program);
+  await program.parseAsync(['field', verb, '--pointer', pointer, ...rest], { from: 'user' });
+};
+const json = (value: unknown) => JSON.stringify(value);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.write.mockReset();
+  Object.assign(m, { agent: true, config: configWith(), decrypted: undefined });
+});
+
+describe('a credential below the pointer', () => {
+  const changed = json({ ...record, credential: 'other' });
+
+  it.each([true, false])('is not replaced without --current (agent: %s)', async (agent) => {
+    m.agent = agent;
+    for (const args of [
+      [`${RECORD}/credential`, 'other'],
+      [RECORD, changed],
+    ]) {
+      const error = await field('set', args[0], '--new', args[1]).catch((e: Error) => e);
+      expect((error as Error).message).toContain(`${RECORD}/credential`);
+      expect((error as Error).message).not.toContain('old-secret');
+    }
+    expect(m.write).not.toHaveBeenCalled();
+  });
+
+  it('is replaced with it', async () => {
+    await field('set', `${RECORD}/credential`, '--new', 'other', '--current', 'old-secret');
+    await field('set', RECORD, '--new', changed, '--current', json(record));
+    expect(m.write).toHaveBeenCalledTimes(2);
+  });
+
+  it('needs no --current while it stays the same', async () => {
+    await field('set', RECORD, '--new', json({ ...record, immutable: true }));
+    expect(m.write).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not removed with its parent, unless the parent is known', async () => {
+    await expect(field('unset', FAMILY)).rejects.toThrow(`${RECORD}/credential`);
+    expect(m.write).not.toHaveBeenCalled();
+    const family = { grand: 'latest', tags: { latest: record } };
+    await field('unset', FAMILY, '--current', json(family));
+    expect(m.write).toHaveBeenCalledTimes(1);
+  });
+
+  it('is compared with the real value of a sealed config, not with its placeholder', async () => {
+    m.decrypted = configWith({ encryption: { mode: 'keyring' } });
+    const placeholder = '<encrypted:x>';
+    const tags = { latest: { ...record, credential: placeholder } };
+    m.config = {
+      resources: { repositories: { shop: { grand: 'latest', tags } } },
+      encryption: { mode: 'keyring' },
+    };
+    const credential = `${RECORD}/credential`;
+    await expect(
+      field('set', credential, '--new', 'other', '--current', placeholder)
+    ).rejects.toThrow(credential);
+    await field('set', credential, '--new', 'other', '--current', 'old-secret');
+    expect(m.write).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the policy', () => {
+  const policy = { version: 1 };
+  const other = { version: 1, teams: {} };
+
+  it.each([
+    ['directly', 'set', '/policy', other],
+    ['through a member', 'set', '/policy/teams', {}],
+    ['through the empty pointer', 'set', '', configWith({ policy: other })],
+    ['by leaving it out', 'set', '', configWith()],
+    ['by removing it', 'unset', '/policy', undefined],
+  ])('is not changed by an agent %s', async (_how, verb, pointer, value) => {
+    m.config = configWith({ policy });
+    const rest = value === undefined ? [] : ['--new', json(value)];
+    await expect(field(verb, pointer, ...rest)).rejects.toThrow('fieldByPerson');
+    await expect(field(verb, pointer, ...rest, '--current', json(policy))).rejects.toThrow(
+      'fieldByPerson'
+    );
+    expect(m.write).not.toHaveBeenCalled();
+  });
+
+  it('is changed by a person as before', async () => {
+    m.agent = false;
+    m.config = configWith({ policy });
+    await field('set', '/policy', '--new', json(other));
+    expect(m.write).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a person', () => {
+  beforeEach(() => {
+    m.agent = false;
+  });
+
+  it('adds values, and a member of a value that is registered whole', async () => {
+    m.config = configWith({ access: { keys: {} } });
+    await field('set', '/resources/machines/web', '--new', json({ ip: '10.0.0.1', user: 'u' }));
+    await field('set', '/access/ranges', '--new', json({ ipv4: [] }));
+    await field('set', '/defaults/language', '--new', 'de');
+    expect(m.write).toHaveBeenCalledTimes(3);
+  });
+
+  it('gets no answer for a pointer that is none, or that would reach every object', async () => {
+    await expect(field('set', 'defaults/language', '--new', 'de')).rejects.toThrow('NotFound');
+    await expect(field('set', '/__proto__/x', '--new', 'y')).rejects.toThrow('NotFound');
+    expect(m.write).not.toHaveBeenCalled();
+  });
+});
+
+describe('a config that changed after it was read', () => {
+  it('is judged again as it is when the edit is written', async () => {
+    const meanwhile = configWith();
+    meanwhile.resources.repositories.shop.tags.latest = { ...record, credential: 'newer-secret' };
+    m.write.mockImplementation(async (_name, _pointer, edit) => edit(meanwhile));
+    await expect(
+      field('set', `${RECORD}/credential`, '--new', 'other', '--current', 'old-secret')
+    ).rejects.toThrow(`${RECORD}/credential`);
+  });
+});
+
+describe('what counts as a fork', () => {
+  const own = { repositoryGuid: 'g', credential: 'old-secret', immutable: false };
+  const elsewhere = json('11111111-1111-4111-8111-111111111111');
+
+  it.each([
+    ['at the field', `${RECORD}/grandGuid`, elsewhere, ['--current', 'null']],
+    ['at the record', RECORD, json({ ...own, grandGuid: 'other' }), ['--current', json(own)]],
+  ])('is not said by an agent %s', async (_how, pointer, value, proof) => {
+    await expect(field('set', pointer, '--new', value, ...proof)).rejects.toThrow('lineageField');
+    expect(m.write).not.toHaveBeenCalled();
+  });
+
+  it('is not said on an archived repository either', async () => {
+    const archived = { ...own, name: 'old', deletedAt: '2026-12-01T00:00:00.000Z' };
+    m.config = { resources: { repositories: {}, deletedRepositories: [archived] } };
+    await expect(
+      field('set', '/resources/deletedRepositories/0/grandGuid', '--new', elsewhere)
+    ).rejects.toThrow('lineageField');
+  });
+
+  it('is said by a person', async () => {
+    m.agent = false;
+    await field('set', `${RECORD}/grandGuid`, '--new', elsewhere);
+    expect(m.write).toHaveBeenCalledTimes(1);
+  });
+});

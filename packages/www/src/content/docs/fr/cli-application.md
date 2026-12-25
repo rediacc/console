@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "13d8a43ae0a20ed8"
+sourceHash: "52a12878a8f80277"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -325,7 +325,7 @@ rdc config field unset [options]
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--pointer <pointer>` | {{t:cli.commands.config.field.get.optionPointer}} | {{t:cliReference.optionLabels.yes}} | - |
-| `--current <value>` | {{t:cli.commands.config.field.unset.optionCurrent}} | {{t:cliReference.optionLabels.no}} | - |
+| `--current <value>` | {{t:cli.commands.config.field.set.optionCurrent}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-config-field-unset-card"></a>
 

@@ -14,6 +14,7 @@ from typing import ClassVar
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.ops import bench_preflight, bench_store, login_bench, totp
 from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_ORIGIN
 from rediacc_ci.well_known import (
@@ -583,7 +584,8 @@ def test_a_config_linked_to_the_pre_rename_origin_is_unlinked_and_enabled_with_f
     enable = [i for i, c in enumerate(calls) if "vault enable" in c]
     assert len(disable) == 1
     assert len(enable) == 1
-    assert disable[0] < enable[0]
+    login = [i for i, c in enumerate(calls) if "auth login" in c]
+    assert disable[0] < login[0] < enable[0]
     assert "--force" in calls[enable[0]].split()
 
 
@@ -598,6 +600,77 @@ def test_a_rerun_after_a_failed_enable_still_passes_force():
     enable = [c for c in _argvs(second) if "vault enable" in c]
     assert len(enable) == 1
     assert "--force" in enable[0].split()
+
+
+def _region_rows():
+    return json.loads(paths.from_root("regions.json").read_text(encoding="utf-8"))["regions"]
+
+
+class AgentRunner(FakeRunner):
+    """FakeRunner with the CLI's two rules for an agent: no login to another server while the config is linked, and no unlink from a server that is not a bench of regions.json."""
+
+    def __init__(self, linked):
+        super().__init__(enable=ENABLE_REENROLLED)
+        self.linked = linked
+        rows = _region_rows()
+        hosts = [h for r in rows for h in (r["bench"]["host"], *r["bench"].get("retiredHosts", []))]
+        self.benches = ["https://" + h for h in hosts]
+
+    def __call__(self, argv, env):
+        rc = super().__call__(argv, env)
+        if "disable" in argv:
+            if self.linked not in self.benches:
+                return 2
+            self.linked = None
+        if "login" in argv and "auth" in argv:
+            server = argv[argv.index("--server") + 1]
+            if self.linked is not None and self.linked != server:
+                return 2
+        return rc
+
+
+def _login_as_agent(runner):
+    login_bench.login(
+        [],
+        _env(),
+        runner,
+        now=lambda: FIXED_NOW,
+        sleep=lambda _s: None,
+        capture=runner.capture,
+        api=FakeApi(),
+        config_exists=lambda _c, _e: True,
+        linked_url=lambda _c, _e: runner.linked,
+    )
+
+
+@pytest.mark.parametrize("linked", [None, BENCH_ORIGIN, RETIRED_BENCH_ORIGIN])
+def test_the_whole_login_runs_as_an_agent_under_the_rules_of_the_cli(linked):
+    runner = AgentRunner(linked)
+    _login_as_agent(runner)
+    calls = _argvs(runner)
+    assert any("auth login" in c for c in calls)
+    assert any("vault enable" in c for c in calls)
+    assert calls[-1].endswith("vault status")
+    assert any("vault disable" in c for c in calls) == (linked == RETIRED_BENCH_ORIGIN)
+
+
+def test_an_agent_does_not_unlink_a_bench_config_from_a_production_server():
+    runner = AgentRunner("https://" + _region_rows()[0]["domain"])
+    with pytest.raises(login_bench.LoginError, match="unlinking it locally"):
+        _login_as_agent(runner)
+    assert not any("auth login" in c for c in _argvs(runner))
+
+
+def test_a_failure_after_the_unlink_names_the_rerun_that_finishes_the_work():
+    first = FakeRunner(enable=(1, "boom"))
+    with pytest.raises(login_bench.LoginError) as caught:
+        _login(first, linked=RETIRED_BENCH_ORIGIN)
+    assert RETIRED_BENCH_ORIGIN in str(caught.value)
+    assert "npm run login:bench -- --region eu` again" in str(caught.value)
+    plain = FakeRunner(enable=(1, "boom"))
+    with pytest.raises(login_bench.LoginError) as caught:
+        _login(plain, linked=BENCH_ORIGIN)
+    assert "unlinked" not in str(caught.value)
 
 
 def test_an_unlinked_config_is_enabled_with_force_and_not_disabled():

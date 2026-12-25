@@ -296,6 +296,10 @@ export async function finalizeEnable(
 ): Promise<void> {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const local = await configFileStorage.loadDecrypted(configName);
+  if (local.policy !== undefined) {
+    const { assertAgentKeepsPolicy } = await import('../services/config/field-gate.js');
+    assertAgentKeepsPolicy(local);
+  }
 
   const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
   const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');

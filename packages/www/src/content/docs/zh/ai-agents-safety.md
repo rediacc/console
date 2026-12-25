@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "86f3aa83795e6ddb"
+sourceHash: "2785faa0c49f636b"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -16,10 +16,10 @@ sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 
 ## 代理能做什么，不能做什么
 
-- **允许：** 读取已脱敏密钥的配置（`config show`、`config field get`），以及对公开字段使用 `config field set`，或在提供正确 `--current` 的情况下对敏感字段使用它。
+- **允许：** 读取已脱敏密钥的配置（`config show`、`config field get`），以及在仅更改公开字段、或同时提供正确 `--current` 的情况下使用 `config field set`。
 - **拒绝，并给出人工替代办法：** 任何 `--reveal`（请使用 `--digest`），以及不带仓库的 `term connect <machine>`（请先分叉一个仓库，再连接到该分叉）。
-- **拒绝，无法覆盖：** 任何形式的 `config edit` 和 `config field rotate`。它们由人工在终端中运行。
-- **未开启则拒绝：** 更改 grand（生产）仓库，以及集群或数据存储的生命周期操作。
+- **拒绝，无法覆盖：** 任何形式的 `config edit`、`config field rotate`、恢复某个配置的备份，以及 `vault disable`。更改配置中的策略、账户服务器、与配置存储的关联、AI 提供商的地址、云提供商模块的来源或 renet 路径，同样如此。这些操作由人工在终端中完成。
+- **未开启则拒绝：** 更改 grand（生产）仓库、更改谁可以登录某台机器（`config access`、`machine access`），以及集群或数据存储的生命周期操作。
 
 每一次拒绝都会写入[审计日志](/zh/docs/ai-agents-safety-audit)。整份配置文档的编辑没有代理路径，因为配置中包含每个仓库的加密凭证。
 
@@ -31,7 +31,7 @@ sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 
 CLI、两个 MCP 服务器、`rdc --proxy` 和 Web 控制台共用同一个决策，因此它们拒绝和允许的事项一致。代理只有在两个条件同时满足时才能行动。
 
-1. **策略上限。** 组织策略经团队策略收窄后，决定调用方可以使用哪些命令、机器和仓库，以及是否允许更改 grand 仓库和进行集群操作。没有策略记录时，所有者和管理员可以操作，成员不可以。只有所有者和管理员能编写策略（[安全模型](/zh/docs/security-model#policy)）。
+1. **策略上限。** 组织策略经团队策略收窄后，决定调用方可以使用哪些命令、机器和仓库，以及是否允许更改 grand 仓库和进行集群操作。没有策略记录时，所有者和管理员可以操作，成员不可以。只有所有者和管理员能编写已存储配置的策略；本地配置文件可以带有自己的策略，`rdc` 只允许人工更改它（[安全模型](/zh/docs/security-model#policy)）。
 2. **人工开启。** 在上限之内，由人工指明代理可以更改的 grand 仓库或集群。
    - **本地代理：** 在终端中导出 `REDIACC_ALLOW_GRAND_REPO`（仓库名称，或 `*`）或 `REDIACC_ALLOW_CLUSTER_OPS`（集群名称，或 `*`），然后启动代理。代理在会话中途设置的变量不算数。
    - **远程代理：** 开启项是授权的一部分（[远程 MCP 服务器](/zh/docs/ai-agents-mcp-remote)）。
@@ -46,7 +46,7 @@ CLI、两个 MCP 服务器、`rdc --proxy` 和 Web 控制台共用同一个决�
 
 ## 行为模型的局限
 
-这些防护措施是行为层面的，而不是密码学层面的。以与配置文件相同的用户身份运行的代理可以直接读取该文件。如需密码学层面的强制执行，请使用[加密配置存储](/zh/docs/config-storage)，其中服务器会拒绝 `--current` 前置条件不匹配的写入。
+这些防护措施是行为层面的，而不是密码学层面的。以与配置文件相同的用户身份运行的代理可以直接读取和更改该文件，包括其中的本地策略。如需密码学层面的强制执行，请使用[加密配置存储](/zh/docs/config-storage)，其中服务器会拒绝 `--current` 前置条件不匹配的写入。
 
 ## Rediacc 不隔离的内容
 

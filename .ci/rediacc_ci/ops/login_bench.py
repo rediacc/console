@@ -22,7 +22,7 @@ THE STEPS, in order:
   4. Compute the six-digit TOTP code in memory (`rediacc_ci.ops.totp`), waiting for the next 30 s window when fewer than `MIN_WINDOW_LEFT` seconds remain, then run `./rdc.sh --config eu-bench auth login --server <BENCH_ORIGIN>` with REDIACC_LOGIN_EMAIL, REDIACC_LOGIN_PASSWORD and REDIACC_LOGIN_TOTP in the child environment.
   5. Always run `./rdc.sh --config eu-bench vault enable --machine-secret <REDIACC_MACHINE_SECRET_ID> --api-url <BENCH_ORIGIN>` with REDIACC_MACHINE_SECRET in the child environment (the id rides argv, the secret never does; the login's api token carries the `config:enroll` scope the enrollment needs); `vault status` is not consulted, because it reports "connected" even when this device has lost its key for the store (the Linux kernel keyring is empty after a restart; measured 2026-11-10). Exit 0 is done: a first link, or this device enrolled again against the same store. Exit 2 is done only when the output says the config is linked and this device can already open it (the CLI's "this device can open it, so there is nothing to enable" refusal); any other failure exits 1 naming the step.
   4b. Before the auth login, run `./rdc.sh config init <config> --server <origin>` when the region's rdc config file does not exist yet.
-  5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `vault disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
+  4a. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `vault disable --local -y` before the auth login and add `--force` to step 5: the store's copy replaces the local file (kept as `.bak`), never the reverse. The CLI refuses an agent a login to another server while the config is linked. It lets an agent unlink only a config of a bench server (`bench.host` and `bench.retiredHosts` of regions.json) or of this computer, and not where a policy governs the config: then a person runs it. A run that fails after the unlink says so, and the next run finishes the work.
   6. Print `./rdc.sh --config eu-bench vault status`.
 
 ORG PIN (incident 84b38ccf). A user in several orgs is bound to the org of their newest session, and the headless CLI login cannot name one, so every login landed in the agent org. The login now sets `REDIACC_LOGIN_ORG` to the org that owns the region's config store (`.ci/config/bench-store-orgs.json`; a region with no entry pins nothing), and exits 1 before `vault enable` when `api-token-<config>.json` records another org. A stored token bound to another org is never reused.
@@ -987,16 +987,20 @@ def login(
                 % target.config
             )
             # `auth status` answers 0 on a device whose keyring a restart emptied, so the reuse still runs step 5: it gives this device the store's key back.
-            _enable_store(
-                target,
-                env,
-                run,
-                capture,
-                config_exists,
-                linked_url,
-                base_env(env),
-                read_enroll_values(env, target.region),
-            )
+            enroll = read_enroll_values(env, target.region)
+            unlinked = _unlink_foreign(target, env, run, config_exists, linked_url)
+            with _names_the_rerun(target, unlinked):
+                _enable_store(
+                    target,
+                    env,
+                    run,
+                    capture,
+                    config_exists,
+                    linked_url,
+                    base_env(env),
+                    enroll,
+                    unlinked is not None,
+                )
             return
         _login_locked(target, env, run, now, sleep, capture, api, config_exists, linked_url, held)
 
@@ -1100,32 +1104,82 @@ def _login_locked(
             dict(clean),
         )
 
-    login_env = dict(clean)
-    login_env[LOGIN_EMAIL_ENV] = values[EMAIL_ENV]
-    login_env[LOGIN_PW_ENV] = values[PW_ENV]
-    login_env[LOGIN_TOTP_ENV] = distinct_code(seed, spent, now, sleep)
-    pin = store_org(target.region)
-    if pin:
-        login_env[LOGIN_ORG_ENV] = pin
-    _step(
-        run,
-        "Logging %s in to %s (auth login)" % (config, server),
-        _rdc(config, "auth", "login", "--server", server),
-        login_env,
-    )
-    held.record(seed, window_of(now()))
-    if pin:
-        bound = token_file_org(config, env)
-        if bound != pin:
-            raise LoginError(
-                "%s logged in to org %s, not the org %s that owns its config store: stopping before vault enable"
-                % (config, bound or "(none recorded)", pin),
-                rc=1,
-            )
+    unlinked = _unlink_foreign(target, env, run, config_exists, linked_url)
+    with _names_the_rerun(target, unlinked):
+        login_env = dict(clean)
+        login_env[LOGIN_EMAIL_ENV] = values[EMAIL_ENV]
+        login_env[LOGIN_PW_ENV] = values[PW_ENV]
+        login_env[LOGIN_TOTP_ENV] = distinct_code(seed, spent, now, sleep)
+        pin = store_org(target.region)
+        if pin:
+            login_env[LOGIN_ORG_ENV] = pin
+        _step(
+            run,
+            "Logging %s in to %s (auth login)" % (config, server),
+            _rdc(config, "auth", "login", "--server", server),
+            login_env,
+        )
+        held.record(seed, window_of(now()))
+        if pin:
+            bound = token_file_org(config, env)
+            if bound != pin:
+                raise LoginError(
+                    "%s logged in to org %s, not the org %s that owns its config store: stopping before vault enable"
+                    % (config, bound or "(none recorded)", pin),
+                    rc=1,
+                )
 
-    _enable_store(target, env, run, capture, config_exists, linked_url, clean, enroll)
+        _enable_store(
+            target,
+            env,
+            run,
+            capture,
+            config_exists,
+            linked_url,
+            clean,
+            enroll,
+            unlinked is not None,
+        )
     if note:
         raise LoginError("logged in, but %s: %s" % (seed_entry(target.region), note), rc=1)
+
+
+def _unlink_foreign(
+    target: Target,
+    env: Mapping[str, str],
+    run: Runner,
+    config_exists: Callable[[str, Mapping[str, str]], bool],
+    linked_url: Callable[[str, Mapping[str, str]], str | None],
+) -> str | None:
+    """Step 4a: unlink a config that is linked to another origin (for instance the retired `https://bench.rediacc.cloud`), and return that origin; None when nothing was unlinked. `disable --local` touches no server data. It runs before the login, because the CLI lets an agent log in to another server only where the config has no store link. A bench address that is retired goes into `bench.retiredHosts` of regions.json, or the CLI refuses an agent this step."""
+    if not config_exists(target.config, env):
+        return None
+    linked = linked_url(target.config, env)
+    if linked is None or linked.rstrip("/") == target.server.rstrip("/"):
+        return None
+    _step(
+        run,
+        "%s is linked to %s, not %s: unlinking it locally (vault disable --local)"
+        % (target.config, linked, target.server),
+        _rdc(target.config, "vault", "disable", "--local", "-y"),
+        base_env(env),
+    )
+    return linked
+
+
+@contextlib.contextmanager
+def _names_the_rerun(target: Target, unlinked: str | None):
+    """A failure after the unlink leaves a config without a store link: say so, and that a second run finishes the work (it finds the config unlinked, logs in and enables with `--force`)."""
+    try:
+        yield
+    except LoginError as error:
+        if unlinked is None:
+            raise
+        raise LoginError(
+            "%s. %s was unlinked from %s in this run, so it can be a local config now; run `npm run login:bench -- --region %s` again, which logs in and links it to %s"
+            % (error, target.config, unlinked, target.region, target.server),
+            rc=error.rc,
+        ) from error
 
 
 def _enable_store(
@@ -1137,25 +1191,15 @@ def _enable_store(
     linked_url: Callable[[str, Mapping[str, str]], str | None],
     clean: Mapping[str, str],
     enroll: Mapping[str, str],
+    unlinked: bool,
 ) -> None:
-    """Steps 5, 5c and 6 and the AI provider seed of the module docstring: the remote config store is enabled for this device, then its status is printed. Runs after a login and after a reused token alike. Raises LoginError."""
+    """Steps 5 and 6 and the AI provider seed of the module docstring: the remote config store is enabled for this device, then its status is printed. Runs after a login and after a reused token alike. Raises LoginError."""
     server, config = target.server, target.config
     enable_env = dict(clean)
     enable_env[CLI_LANG_ENV] = CLI_LANG
     enable_env[MS_ENV] = enroll[MS_ENV]
-    # A config linked to another origin (for instance the retired `https://bench.rediacc.cloud`) is refused by `enable` ("can only be enrolled again there"). Unlink it locally (`disable --local`, which touches no server data), then enable again with `--force`. `--force` only skips the confirmation before the local file is replaced by the store's copy (packages/cli/src/commands/config-remote-enable.ts, finalizeEnable): the server copy stays authoritative and is never overwritten, and the CLI keeps the replaced file as `<config>.json.bak`. A config already linked to the target gets neither. A config not linked to the target (linked elsewhere, or unlinked by an earlier run whose enable then failed) gets `--force`, so a rerun after that failure does not hit the refusal again; only one linked elsewhere is unlinked first.
-    force = False
-    if config_exists(config, env):
-        linked = linked_url(config, env)
-        force = linked is None or linked.rstrip("/") != server.rstrip("/")
-        if linked is not None and force:
-            _step(
-                run,
-                "%s is linked to %s, not %s: unlinking it locally (vault disable --local)"
-                % (config, linked, server),
-                _rdc(config, "vault", "disable", "--local", "-y"),
-                dict(clean),
-            )
+    # `--force` only skips the confirmation before the local file is replaced by the store's copy (packages/cli/src/commands/config-remote-enable.ts, finalizeEnable): the server copy stays authoritative and is never overwritten, and the CLI keeps the replaced file as `<config>.json.bak`. A config already linked to the target does not get it. One that is not linked (`_unlink_foreign` ran, or an earlier run stopped after it) gets it, so a rerun does not hit the confirmation.
+    force = unlinked or (config_exists(config, env) and linked_url(config, env) is None)
     enable_argv = _rdc(
         config,
         "-o",

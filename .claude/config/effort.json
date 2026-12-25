@@ -106,7 +106,7 @@
       "block": "on"
     },
     "commit-review": {
-      "block": "none"
+      "block": "on"
     },
     "idle-capacity": {
       "block": "on"
@@ -633,13 +633,13 @@
       "evidence": "eo-d2772b2c, eo-656f5927"
     },
     "commit-review": {
-      "direction": "demote",
+      "direction": "promote",
       "from": {
-        "block": "on"
+        "block": "none"
       },
-      "tuned_at": "2026-12-25T11:49:06Z",
-      "review_after": "2027-01-08T11:49:06Z",
-      "evidence": "eo-838560b7, eo-10c76082, eo-973a9334, eo-87f76d08, eo-8f8bdee4, eo-d48b58e7, eo-74b2c17a, eo-a88ec296, eo-c3bccd05, eo-84b74c15, eo-452bf184, eo-55ea3923"
+      "tuned_at": "2026-12-25T13:32:08Z",
+      "review_after": "2027-01-08T13:32:08Z",
+      "evidence": "eo-f840e42a, eo-955fd26e, eo-ae64ec14, eo-4631020d, eo-4d398b8f, eo-c73942ea, eo-bc4822e8, eo-353de0c7, eo-ba712c10, eo-5815b8bd, eo-df50007a, eo-4e52060a"
     },
     "commit-remind": {
       "direction": "promote",

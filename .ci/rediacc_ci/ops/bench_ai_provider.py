@@ -9,7 +9,7 @@ WHERE A PROVIDER LIVES. An AI provider profile is a secret leaf of the zero-know
 
 THE KEY. ANTHROPIC_API_KEY_BENCH (optional in every `bench-login-<region>` profile) is the bench orgs' Anthropic API key, sent as `x-api-key`. Its own name, not ANTHROPIC_API_KEY: that is the SDK's ambient variable (the `residue` of .ci/config/secret-supply.json), and binding a store entry under it would hand the key to every SDK a bound child runs. When the key is unset or still a placeholder, the seed falls back, with a warning, to ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN (bound by `bench-login-eu` alone), a Claude Code sign-in token that Anthropic accepts as a bearer token with the `oauth-2025-04-20` beta header (PLAN-console-ai-providers.md AP-L1) and rate-limits hard (the portal's test answered HTTP 429 on it, worklist #353f1515). Neither set skips the step, naming the entries.
 
-IDEMPOTENT, AND REPLACED ON A CHANGE. The seed reads `config field get --digest` of the stored profile (an unkeyed SHA-256 over its canonical JSON, packages/cli/src/schema/fingerprint.ts) and compares it with the same digest of the profile the store's credential builds (`canonical_json` mirrors packages/shared/src/config-schema/walker.ts). Equal is left alone; absent is created; different is replaced through the same `config field set` on stdin. That write passes the CLI's MutationGate without `--current` only because the gate judges the pointer written (`/ai/providers/anthropic`, unregistered) and not the secret leaves beneath it; the leaf pointer itself is refused. The bench-only refusal above is what confines the replace. `/ai/default` is set only when absent.
+IDEMPOTENT, AND NEVER REPLACED HERE. The seed reads `config field get --digest` of the stored profile (an unkeyed SHA-256 over its canonical JSON, packages/cli/src/schema/fingerprint.ts) and compares it with the same digest of the profile the store's credential builds (`canonical_json` mirrors packages/shared/src/config-schema/walker.ts). Equal is left alone; absent is created; different is left as it is, with a warning that names the command: the CLI takes a new value for a stored key only from somebody who knows the old one, or from a person at a terminal (`config field rotate`). `/ai/default` is set only when absent.
 
 THE AGENT ORG STORE. The browser checks (the UI crawl, the chat drills) run in the agent org `bench_store provision` recorded in `.ci/cache/bench-store/<region>.json` ("Agent bench"), whose store is not the one the CLI config enrolled in; a profile seeded only through the CLI left that org's chat answering AI_PROFILE_UNRESOLVED (bench crawl 2026-12-01). So `seed` also writes the same profile into the agent store, through private/account/e2e/scripts/bench-store-ai-seed.ts: a node child signs nothing itself, takes a 2FA session of the bench login user (`bench_store.sign_in`) and the store's recovery code (BENCH_STORE_RECOVERY_CODE) in its environment and the profile on stdin, opens the store through its recovery slot, and pushes the next version only when the profile or the default differs. That open counts as one recovery-code use on the server. No agent org recorded, or no code bound, skips this half with a line saying so; a failed write raises like the CLI half. `bench_store provision` seeds a store it has just created the same way.
 
@@ -214,7 +214,7 @@ def seed(
     run: Exec = _exec,
     agent: Callable[..., str] | None = None,
 ) -> str:
-    """Set the Anthropic provider on `target`'s bench config, then on the agent org's store (`agent`, default `seed_agent_store`); return the CLI config's "created", "replaced", "unchanged" or "skipped". Refuses (LoginError rc 2) a target that is not a bench's own. Raises LoginError when either write is refused; the message never carries the credential."""
+    """Set the Anthropic provider on `target`'s bench config, then on the agent org's store (`agent`, default `seed_agent_store`); return the CLI config's "created", "outdated" (another key is stored, which only a person replaces), "unchanged" or "skipped". Refuses (LoginError rc 2) a target that is not a bench's own. Raises LoginError when either write is refused; the message never carries the credential."""
     outcome = _seed_cli_config(target, env, run)
     if outcome != "skipped":
         agent_outcome = (agent or seed_agent_store)(target, env)
@@ -243,14 +243,30 @@ def _seed_cli_config(target: login_bench.Target, env: Mapping[str, str], run: Ex
     stored = _read(config, PROVIDER_POINTER, child, run)
     if stored == digest(wanted):
         outcome = "unchanged"
-    else:
-        outcome = "created" if stored is None else "replaced"
-        log.step(
-            "%s the Anthropic AI provider on %s (%s, config field set, key on stdin)"
-            % ("Setting" if stored is None else "Replacing", config, wanted["authScheme"])
+    elif stored is not None:
+        outcome = "outdated"
+        log.warn(
+            "%s holds another AI key than the environment. A stored key is replaced only by a person: run `rdc --config %s config field rotate --pointer %s/key --new <key>` at a terminal. The old key stays in use until then"
+            % (config, config, PROVIDER_POINTER)
         )
+    else:
+        outcome = "created"
+        log.step(
+            "Setting the Anthropic AI provider on %s (%s, config field set, key on stdin)"
+            % (config, wanted["authScheme"])
+        )
+        # `--current null` says that nothing is there yet, which an agent has to state.
         rc, set_out = run(
-            _field(config, "set", "--pointer", PROVIDER_POINTER, "--new", "-"),
+            _field(
+                config,
+                "set",
+                "--pointer",
+                PROVIDER_POINTER,
+                "--new",
+                "-",
+                "--current",
+                "null",
+            ),
             child,
             json.dumps(wanted),
         )

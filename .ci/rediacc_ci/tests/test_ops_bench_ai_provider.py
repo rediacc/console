@@ -1,4 +1,4 @@
-"""rediacc_ci.ops.bench_ai_provider with a fake rdc: the API key preferred over the sign-in token, a placeholder never seeded, replaced on a change and left alone when unchanged, bench-only, the credential only on stdin; the agent org store seeded beside the CLI config; and the smoke verb over a fake transport."""
+"""rediacc_ci.ops.bench_ai_provider with a fake rdc: the API key preferred over the sign-in token, a placeholder never seeded, another stored key left to a person and an equal one left alone, bench-only, the credential only on stdin; the agent org store seeded beside the CLI config; and the smoke verb over a fake transport."""
 
 import dataclasses
 import hashlib
@@ -98,7 +98,7 @@ def test_the_api_key_is_preferred_and_sent_as_x_api_key_on_stdin_only():
     assert sent["key"] == API_KEY
     assert sent["authScheme"] == "x-api-key"
     assert "headers" not in sent
-    assert writes[0][0][-2:] == ["--new", "-"]
+    assert writes[0][0][-4:] == ["--new", "-", "--current", "null"]
     assert all(w[0][2] == "eu-bench" for w in writes)
     _assert_no_secret_outside_stdin(rdc, API_KEY, TOKEN)
 
@@ -138,33 +138,29 @@ def test_both_unset_or_placeholders_skip():
     assert rdc.calls == []
 
 
-def test_a_changed_credential_replaces_the_stored_profile():
-    """The bench config holds the sign-in-token profile; the store now holds an API key."""
-    rdc = FakeRdc(
-        stored={
-            sut.PROVIDER_POINTER: sut.profile(TOKEN, "bearer"),
-            sut.DEFAULT_POINTER: sut.PROVIDER_NAME,
-        }
-    )
-    assert sut.seed(login_bench.target_for("eu"), _env(), rdc) == "replaced"
-    writes = rdc.writes()
-    assert len(writes) == 1
-    assert writes[0][0][writes[0][0].index("--pointer") + 1] == sut.PROVIDER_POINTER
-    assert rdc.stored[sut.PROVIDER_POINTER] == sut.profile(API_KEY)
-    _assert_no_secret_outside_stdin(rdc, API_KEY, TOKEN)
+def test_a_changed_credential_is_left_to_a_person(capsys):
+    """The CLI replaces a stored key only for a person, so the tool names the command and writes nothing."""
+    old = sut.profile(TOKEN, "bearer")
+    rdc = FakeRdc(stored={sut.PROVIDER_POINTER: old, sut.DEFAULT_POINTER: sut.PROVIDER_NAME})
+    assert sut.seed(login_bench.target_for("eu"), _env(), rdc) == "outdated"
+    assert rdc.writes() == []
+    assert rdc.stored[sut.PROVIDER_POINTER] == old
+    said = "".join(capsys.readouterr())
+    assert "config field rotate --pointer %s/key" % sut.PROVIDER_POINTER in said
+    assert API_KEY not in said
+    assert TOKEN not in said
 
 
-def test_a_rotated_key_replaces_and_an_unchanged_one_writes_nothing():
+def test_a_new_profile_is_stated_as_new_and_an_unchanged_one_writes_nothing():
     target = login_bench.target_for("us")
     rdc = FakeRdc()
     assert sut.seed(target, _env(), rdc) == "created"
+    first = rdc.writes()[0][0]
+    assert first[first.index("--current") + 1] == "null"
+    assert all(w[0][2] == "us-bench" for w in rdc.writes())
     rdc.calls.clear()
     assert sut.seed(target, _env(), rdc) == "unchanged"
     assert rdc.writes() == []
-    rotated = API_KEY + "-ROTATED"
-    assert sut.seed(target, _env(**{sut.API_KEY_ENV: rotated}), rdc) == "replaced"
-    assert rdc.stored[sut.PROVIDER_POINTER]["key"] == rotated
-    assert all(w[0][2] == "us-bench" for w in rdc.writes())
 
 
 def test_the_digest_matches_the_cli_canonical_form():

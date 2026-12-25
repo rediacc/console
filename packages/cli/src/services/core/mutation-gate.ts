@@ -116,7 +116,7 @@ function missingKnowledge(
       pointer,
       reason: agent
         ? 'sensitive path requires --current'
-        : 'sensitive path requires --current (or --rotate-secret at an interactive terminal)',
+        : 'sensitive path requires --current (or, at a terminal, a rotation: config field rotate, or --rotate-secret of repo secret set)',
     },
   };
 }
@@ -179,7 +179,7 @@ function evaluateSensitiveMutation(
         pointer: entry.pointer,
         // An agent is never shown any part of the stored digest, only that its value did not match.
         reason: agent
-          ? `--current digest mismatch (the supplied value did not match the current one, got ${claimed.slice(0, 8)}…)`
+          ? '--current digest mismatch (the supplied value is not the current one)'
           : `--current digest mismatch (expected ${stored.slice(0, 8)}…, got ${claimed.slice(0, 8)}…)`,
       },
     };
