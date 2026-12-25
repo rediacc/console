@@ -355,8 +355,10 @@ export function createServeApp(deps: ServeDeps): Hono {
       // Only the dispatch sits in the try: the success audit and the result write come after it, so a throw while writing the result (a closed stream) can never reach the failure audit and ship a second event for the same command.
       let dispatched: Awaited<ReturnType<typeof dispatchCommand>>;
       try {
+        const sealed = sealedContextOf(c.req.raw);
+        const proof = { sealed: sealed !== undefined, approved: sealed?.approved === true };
         dispatched = await dispatchCommand({
-          prepared,
+          prepared: { ...prepared, proof },
           executor: deps.executor,
           ...(requestConfig ? { config: requestConfig } : {}),
           ...callerOf(deps.mode, principal),
@@ -366,7 +368,6 @@ export function createServeApp(deps: ServeDeps): Hono {
           ...(request.requestId ? { requestId: request.requestId } : {}),
           ...(request.background ? { background: true } : {}),
           ...(request.agent ? { agent: true } : {}),
-          ...(sealedContextOf(c.req.raw) ? { sealed: true } : {}),
           // Announce the job the instant it starts, before any event, so a dropped request can be followed by polling it.
           onJobStarted: (jobId, machine, overlaps) => {
             run?.job(jobId, machine);

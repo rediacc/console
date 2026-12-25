@@ -63,6 +63,8 @@ export interface SealedRequestContext {
   approval?: SealedApproval;
   /** The relay claims a relayed request carried beside its frame (shared ai/sealed-relay.ts). */
   relayClaims?: string;
+  /** Set once the approval was verified for this exact run (refuseUnboundSealedRun). */
+  approved?: true;
   /** The config slice the client sealed for this one run (PLAN-config-unlock-security E4, E12). */
   slice?: RunSlice;
   /** The `ai` leaves of the org's shared config, beside a team config's slice (an AI turn's profiles). */
@@ -400,7 +402,7 @@ export async function refuseUnboundSealedRun(
       },
       runStepKey(sealed.slice)
     );
-    await verifySealedApproval({
+    const approved = await verifySealedApproval({
       approval: sealed.approval,
       attestation: c.req.header(APPROVAL_ATTESTATION_HEADER),
       digest: descriptor.digest,
@@ -410,6 +412,7 @@ export async function refuseUnboundSealedRun(
       sessionId: sealed.sessionId,
       now: Date.now(),
     });
+    if (approved) sealed.approved = true;
     return undefined;
   } catch (error) {
     const { status, message, code } = statusFor(error);

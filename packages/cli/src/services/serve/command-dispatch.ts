@@ -49,6 +49,7 @@ import {
   createRequestConfigScope,
   DispatchExit,
   joinStdout,
+  type RequestProof,
   runInRequestContext,
 } from '../core/request-context.js';
 import type { ExecuteResult, Executor, RenetEvent } from '../executor/types.js';
@@ -96,6 +97,8 @@ export interface PreparedCommand {
    * command) sees it; {@link resolveSecretsBeforeAction} hands it to the action after parsing.
    */
   secrets?: ReadonlyMap<string, string>;
+  /** What the route proved about the request. Set by the route after its own checks, never by prepareCommand. */
+  proof?: RequestProof;
 }
 
 export interface DispatchArgs {
@@ -144,8 +147,6 @@ export interface DispatchArgs {
   callerRoutes?: boolean;
   /** The caller is an AI agent (CommandRequest.agent, or a call over MCP). */
   agent?: boolean;
-  /** The request came over the sealed channel (sealed-channel.ts), so no hop read its values. */
-  sealed?: boolean;
   /**
    * Awaited before each machine call that is not a probe (PLAN-config-unlock-security Design E4):
    * a run on a config slice hands its pending config change to the client here and waits until the
@@ -637,7 +638,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
     ...(args.agent ? { agent: true } : {}),
-    ...(args.sealed || args.prepared.secrets?.size ? { sealed: true } : {}),
+    ...(args.prepared.proof ? { proof: args.prepared.proof } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
     ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),
   };

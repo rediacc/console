@@ -28,6 +28,16 @@ describe('runNeedsApproval', () => {
     ).toBe(true);
   });
 
+  it('a machine add asks when it carries a password, masked or not, and only then', () => {
+    const entry = { severity: 'caution' as const, pathKey: 'machine add' };
+    const where = { ip: '203.0.113.10', user: 'root' };
+    expect(runNeedsApproval(entry, { params: { ...where, password: 'x' } })).toBe(true);
+    expect(runNeedsApproval(entry, { params: { ...where, password: '' } })).toBe(true);
+    expect(runNeedsApproval(entry, { params: where })).toBe(false);
+    const other = { severity: 'caution' as const, pathKey: 'repo up' };
+    expect(runNeedsApproval(other, { params: { password: 'x' } })).toBe(false);
+  });
+
   it('a preview never asks', () => {
     const entry = {
       severity: 'destructive' as const,

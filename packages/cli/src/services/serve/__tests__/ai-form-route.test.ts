@@ -93,6 +93,22 @@ const GRAND_GUID = '11111111-1111-4111-8111-111111111111';
 const FORK_GUID = '22222222-2222-4222-8222-222222222222';
 const OTHER_FORK_GUID = '33333333-3333-4333-8333-333333333333';
 
+/** The proof each dispatched run carried (PreparedCommand.proof), in order. */
+const proofs = vi.hoisted((): unknown[] => []);
+vi.mock('../mcp-call-dispatch.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../mcp-call-dispatch.js')>();
+  return {
+    ...real,
+    dispatcher: (...args: Parameters<typeof real.dispatcher>) => {
+      const dispatch = real.dispatcher(...args);
+      return (run: Parameters<typeof dispatch>[0]) => {
+        proofs.push(run.prepared.proof);
+        return dispatch(run);
+      };
+    },
+  };
+});
+
 const OWNER = {
   active: true,
   scopes: ['proxy:exec'],
@@ -166,11 +182,17 @@ function statusFor(error: unknown) {
   return { status: 500 as const, message: error instanceof Error ? error.message : 'failed' };
 }
 
+const SESSION = 'sess-form';
+
 let approvals: AiApprovalLedger;
 let forms: AiFormLedger;
 let audited: { commandPath: string; params: unknown }[];
 
-function app(config: RdcConfig = fleetConfig(), model?: MockLanguageModelV4): Hono {
+function app(
+  config: RdcConfig = fleetConfig(),
+  model?: MockLanguageModelV4,
+  before: (hono: Hono) => void = () => undefined
+): Hono {
   const deps: ServeDeps = {
     mode: 'container',
     auth: new AuthVerifier({
@@ -197,6 +219,7 @@ function app(config: RdcConfig = fleetConfig(), model?: MockLanguageModelV4): Ho
     },
   };
   const hono = new Hono();
+  before(hono);
   registerAiRoutes(
     hono,
     deps,
@@ -209,7 +232,8 @@ function app(config: RdcConfig = fleetConfig(), model?: MockLanguageModelV4): Ho
       statusFor,
       requestScopedConfig: (c) => c,
       withRequestConfig: (_c, fn) => fn(),
-      configSession: (header) => header?.trim() || undefined,
+      // The sealed session of these tests is the middleware's own; the route's store does not hold it.
+      configSession: (header) => (header === SESSION ? undefined : header?.trim() || undefined),
     },
     {
       modes: new AiConversationStore(),
@@ -232,9 +256,9 @@ async function post(hono: Hono, body: unknown, token = LEG_TOKEN) {
 }
 
 /** Put a form to the user as the chat would, and answer the submit body for it. */
-function asked(form: AskFormInput, toolCallId = 'call-1') {
-  const formToken = forms.issueForm(PRINCIPAL, 'conv-1', toolCallId, form);
-  return { conversationId: 'conv-1', toolCallId, formToken };
+function asked(form: AskFormInput, toolCallId = 'call-1', conversationId = 'conv-1') {
+  const formToken = forms.issueForm(PRINCIPAL, conversationId, toolCallId, form);
+  return { conversationId, toolCallId, formToken };
 }
 
 const states = (body: Record<string, unknown>) =>
@@ -245,6 +269,7 @@ beforeEach(() => {
   approvals = new AiApprovalLedger();
   forms = new AiFormLedger();
   audited = [];
+  proofs.length = 0;
 });
 
 describe('the target state a form approval records (GR25)', () => {
@@ -532,11 +557,11 @@ describe('the redactor of a form refusal (PLAN-sma-security-first SC3)', () => {
 });
 
 describe('the relay check of a sealed form submit', () => {
-  const SESSION = 'sess-form';
   const CONTEXT = { sessionId: SESSION, orgId: 'org-1', target: 'dev' };
   const LEG_PRINCIPAL: SessionPrincipal = { ...PRINCIPAL, attested: true };
 
-  it('takes the secrets out of the body before the route reads it, and hands them to the route alone', async () => {
+  /** A sealed session, and the middlewares the executor puts before its AI routes. */
+  async function sealedSession() {
     const keys = await deriveExecChannelKeys(new Uint8Array(32).fill(7), new Uint8Array(16), 'b');
     const executorChannel = new ExecChannelExecutor(keys, CONTEXT);
     const client = new ExecChannelClient(keys, CONTEXT);
@@ -548,10 +573,60 @@ describe('the relay check of a sealed form submit', () => {
       header === `Bearer ${LEG_TOKEN}`
         ? Promise.resolve(LEG_PRINCIPAL)
         : Promise.reject(new Error('unauthenticated'));
+    const before = (hono: Hono) => {
+      hono.use('*', sealedChannelMiddleware(sessions, authenticate));
+      hono.use('/v1/ai/*', aiSealedRelayMiddleware(authenticate));
+    };
+    return { client, before };
+  }
+
+  /** Send a form submit sealed, through the account server's leg with its `stepUpMethod` claim. */
+  async function submitSealed(
+    hono: Hono,
+    client: ExecChannelClient,
+    body: Record<string, unknown>,
+    stepUpMethod: (string | null)[]
+  ) {
+    const frame = await sealRequest(client, {
+      method: 'POST',
+      path: AI_SEALED_ROUTES.form,
+      contentType: 'application/json',
+      body: toBase64(new TextEncoder().encode(JSON.stringify(body))),
+      slice: keyedSlice(),
+    });
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, getCommand, RELAY_STEP_KEY);
+    expect(JSON.stringify(summary)).not.toContain(SENTINEL);
+    const token = await signRelayClaims(
+      {
+        route: AI_SEALED_ROUTES.form,
+        userId: PRINCIPAL.userId,
+        orgId: 'org-1',
+        sessionId: SESSION,
+        expiresAt: Date.now() + 60_000,
+        summary,
+        fields: { stepUpMethod },
+      },
+      LEG_TOKEN
+    );
+    const res = await hono.request(AI_SEALED_ROUTES.form, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${LEG_TOKEN}`,
+        'x-config-session': SESSION,
+        'content-type': RELAYED_REQUEST_CONTENT_TYPE,
+      },
+      body: encodeRelayedBody(frame, token),
+    });
+    if (!res.body) throw new Error('no answer body');
+    const opened = await openResponseStream(client, frame.n, res.body);
+    return opened;
+  }
+
+  it('takes the secrets out of the body before the route reads it, and hands them to the route alone', async () => {
+    const { client, before } = await sealedSession();
     const seen: { body: string; secrets: unknown }[] = [];
     const hono = new Hono();
-    hono.use('*', sealedChannelMiddleware(sessions, authenticate));
-    hono.use('/v1/ai/*', aiSealedRelayMiddleware(authenticate));
+    before(hono);
     hono.post(AI_SEALED_ROUTES.form, async (c) => {
       seen.push({ body: await c.req.text(), secrets: formSecretsOf(c.req.raw) });
       return c.json({ ok: true });
@@ -570,44 +645,56 @@ describe('the relay check of a sealed form submit', () => {
       ],
       secrets: [{ command: 0, field: 'cf-dns-token', value: SENTINEL }],
     };
-    const frame = await sealRequest(client, {
-      method: 'POST',
-      path: AI_SEALED_ROUTES.form,
-      contentType: 'application/json',
-      body: toBase64(new TextEncoder().encode(JSON.stringify(body))),
-      slice: keyedSlice(),
-    });
-    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, getCommand, RELAY_STEP_KEY);
-    expect(JSON.stringify(summary)).not.toContain(SENTINEL);
-    const token = await signRelayClaims(
-      {
-        route: AI_SEALED_ROUTES.form,
-        userId: PRINCIPAL.userId,
-        orgId: 'org-1',
-        sessionId: SESSION,
-        expiresAt: Date.now() + 60_000,
-        summary,
-        fields: { stepUpMethod: [null] },
-      },
-      LEG_TOKEN
-    );
-    const res = await hono.request(AI_SEALED_ROUTES.form, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${LEG_TOKEN}`,
-        'x-config-session': SESSION,
-        'content-type': RELAYED_REQUEST_CONTENT_TYPE,
-      },
-      body: encodeRelayedBody(frame, token),
-    });
-    if (!res.body) throw new Error('no answer body');
-    const opened = await openResponseStream(client, frame.n, res.body);
+    const opened = await submitSealed(hono, client, body, [null]);
     expect(opened.head.status).toBe(200);
     expect(seen).toHaveLength(1);
     expect(seen[0]?.body).not.toContain(SENTINEL);
     expect(JSON.parse(seen[0]?.body ?? '{}')).toMatchObject({ stepUpMethod: [null] });
     expect(seen[0]?.secrets).toEqual(body.secrets);
   });
+
+  it.each([
+    ['with a step-up', ['passkey'], true],
+    ['without one', [null], false],
+  ])(
+    'a run whose secret came sealed %s carries exactly that proof',
+    async (_name, taps, approved) => {
+      // A conversation of its own: the guard against a repeated call remembers the other cases.
+      const conversationId = `conv-sealed-${String(approved)}`;
+      const { client, before } = await sealedSession();
+      const model = new MockLanguageModelV4({
+        doStream: [
+          step([{ type: 'text-start', id: 't' }, { type: 'text-end', id: 't' }, finish('stop')]),
+        ],
+      });
+      const hono = app({ ...fleetConfig(), ai: AI }, model, before);
+      const field = { pathKey: 'config field set', positionals: {} };
+      const pointer = '/resources/machines/m1/port';
+      const opened = await submitSealed(
+        hono,
+        client,
+        {
+          ...asked(
+            { title: 'Port', commands: [{ ...field, values: { pointer } }] },
+            'call-1',
+            conversationId
+          ),
+          commands: [{ ...field, params: { pointer, new: MASKED } }],
+          secrets: [{ command: 0, field: 'new', value: SENTINEL }],
+        },
+        taps
+      );
+      expect(states((await new Response(opened.body).json()) as Record<string, unknown>)).toEqual([
+        'approved',
+      ]);
+      await chatEvents(hono, {
+        conversationId,
+        messages: [{ role: 'user', content: 'set the port' }],
+        resume: { calls: [{ toolCallId: 'call-1', tool: ASK_FORM, input: {} }] },
+      });
+      expect(proofs).toEqual([{ sealed: true, approved }]);
+    }
+  );
 });
 
 const USAGE = {
@@ -719,6 +806,8 @@ describe('a form card end to end: asked, submitted with a secret, resumed', () =
     expect(ran).toMatchObject({
       output: { status: 'failed', errorCode: 'CONFIG_WRITE_UNAVAILABLE' },
     });
+    // The secret came in a clear body and nobody stepped up: the run says both.
+    expect(proofs).toEqual([{ sealed: false, approved: false }]);
     expect(JSON.stringify(resumed)).not.toContain(SENTINEL);
     expect(JSON.stringify(resumed)).not.toContain(Buffer.from(SENTINEL).toString('base64'));
     const prompt = JSON.stringify(model.doStreamCalls[1]?.prompt);

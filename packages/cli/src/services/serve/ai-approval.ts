@@ -3,7 +3,7 @@
  */
 
 import { isTypedName } from '@rediacc/shared/ai/approval-card';
-import { isPreviewRun, isStepUpMethod } from '@rediacc/shared/auth';
+import { isPreviewRun, isStepUpMethod, logsInWithPassword } from '@rediacc/shared/auth';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import {
@@ -106,17 +106,32 @@ export async function judgeApproval(
     dontAskFor: card.dontAskFor,
   };
   if (body.decision !== 'approve') return judged;
-  const refusal = stepUpRefusal(body, judged) ?? nameRefusal(body, card.typedName);
+  const refusal =
+    stepUpRefusal(body, { ...judged, firstLogin: logsInWithPassword(pathKey, params) }) ??
+    nameRefusal(body, card.typedName);
   return refusal ? { refusal } : judged;
 }
 
-/** The refusal of an approval of a destructive or grand-repo command that names no step-up method. */
+/** Why a command needs a step-up, or undefined when it needs none. */
+function holdReason(held: {
+  grand: boolean;
+  destructive: boolean;
+  repo: string | null;
+  firstLogin: boolean;
+}): string | undefined {
+  if (held.grand) return `targets the grand repo "${held.repo}"`;
+  if (held.destructive) return 'is destructive';
+  return held.firstLogin ? 'logs in to a new machine with a password' : undefined;
+}
+
+/** The refusal of an approval that names no step-up method, for a destructive or grand-repo command or a first login with a password. */
 function stepUpRefusal(
   { command, stepUpMethod }: ApprovalRequest,
-  { grand, destructive, repo }: { grand: boolean; destructive: boolean; repo: string | null }
+  held: { grand: boolean; destructive: boolean; repo: string | null; firstLogin: boolean }
 ): Record<string, unknown> | undefined {
-  if (!(grand || destructive) || isStepUpMethod(stepUpMethod)) return undefined;
-  const why = grand ? `targets the grand repo "${repo}"` : 'is destructive';
+  const { grand, destructive } = held;
+  const why = holdReason(held);
+  if (why === undefined || isStepUpMethod(stepUpMethod)) return undefined;
   return {
     error: `Approving "rdc ${command.pathKey}" needs a fresh re-authentication: the command ${why}.`,
     code: AI_APPROVAL_STEPUP_REQUIRED,

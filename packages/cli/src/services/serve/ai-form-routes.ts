@@ -38,7 +38,7 @@ import {
   isSecretField,
   maskedFormCommand,
 } from '@rediacc/shared/ai/form';
-import { STEP_UP_METHODS, type StepUpMethod } from '@rediacc/shared/auth';
+import { isStepUpMethod, STEP_UP_METHODS, type StepUpMethod } from '@rediacc/shared/auth';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -49,6 +49,7 @@ import { type AiForms } from '../ai/form-ledger.js';
 import { checkAskForm } from '../ai/form-tool.js';
 import { NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
 import { stateDigest } from '../ai/guards/state.js';
+import type { RequestProof } from '../core/request-context.js';
 import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { filledCommandOf } from './ai-chat-resume.js';
@@ -59,6 +60,7 @@ import type { AiRouteDeps, ApprovalRequest } from './ai-route-types.js';
 import { formSecretsOf } from './ai-sealed-relay.js';
 import type { ServeDeps } from './deps.js';
 import type { JobRouteHelpers } from './job-routes.js';
+import { sealedContextOf } from './sealed-channel.js';
 import type { SessionPrincipal } from './sessions.js';
 import { currentRunConfig } from './sliced-config.js';
 
@@ -104,6 +106,8 @@ export interface PlannedCommand {
   masked?: AiApprovalCommand;
   /** The handle of each secret field the user filled. */
   secrets: { field: string; handle: string }[];
+  /** What the submit proved about this command: whether its secrets came sealed, and whether a person stepped up for it. */
+  proof?: RequestProof;
   /** The outcome decided at submit: skipped, missing a value, or refused. */
   settled?: AiFormCommandRun;
 }
@@ -256,6 +260,8 @@ interface SubmitContext {
   config: RdcConfig;
   body: FormRequest;
   secrets: readonly FormSecret[];
+  /** The submit came over the sealed channel. */
+  sealed: boolean;
   /**
    * The session's one redactor (ai-redactor.ts, PLAN-sma-security-first SC3), built as a chat
    * session builds it (ai-chat-tools.ts `chatRedactorOf`) and taught the submit's typed values:
@@ -355,7 +361,7 @@ async function approve(
       value
     ),
   }));
-  return { masked, secrets };
+  return { masked, secrets, proof: { sealed: sc.sealed, approved: isStepUpMethod(stepUpMethod) } };
 }
 
 /** How one submitted command is answered: settled now, or approved for the resume. */
@@ -540,6 +546,7 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
       config: scoped,
       body,
       secrets,
+      sealed: sealedContextOf(c.req.raw) !== undefined,
       redactor,
     };
     const plan = cancelled ? [] : await planForm(sc, asked);

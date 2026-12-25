@@ -31,17 +31,10 @@ vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
   isAgentEnvironment: () => false,
 }));
 
-/** What the running command reads as the request's `sealed` mark. */
-const sealedMarks = vi.hoisted((): (boolean | undefined)[] => []);
-
 // `machine add` scans the new machine's host keys over SSH; the fake machine at 10.2.2.2 does not exist, so the scan is faked rather than left to dial out.
 vi.mock('../../../utils/host-keys.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../utils/host-keys.js')>()),
-  scanHostKeys: async () => {
-    const { currentRequestContext } = await import('../../core/request-context.js');
-    sealedMarks.push(currentRequestContext()?.sealed);
-    return '10.2.2.2 ssh-ed25519 AAAAFAKE';
-  },
+  scanHostKeys: async () => '10.2.2.2 ssh-ed25519 AAAAFAKE',
 }));
 
 await vi.hoisted(async () => {
@@ -178,8 +171,6 @@ describe('a sealed run on a config slice (E12)', () => {
     const run = await sealedRun(s, ADD, slice);
     expect(run.status).toBe(200);
     expect(run.result?.result.success).toBe(true);
-    // The command can tell that its values came sealed (`machine add --password` takes them only then).
-    expect(sealedMarks).toEqual([true]);
     const intents = run.result?.configIntents as {
       configId: string;
       baseVersion: number;

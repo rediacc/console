@@ -36,6 +36,7 @@ import {
   runAiTool,
 } from '../ai/tools.js';
 import { fenceUntrusted } from '../ai/untrusted.js';
+import type { RequestProof } from '../core/request-context.js';
 import type { ForensicsTicket } from '../forensics/client.js';
 import { secretSpellings } from '../redact/spellings.js';
 import {
@@ -178,6 +179,8 @@ export interface ChatToolHost {
   conversationId: string;
   forward: (line: StreamLine) => void;
   gate: AiToolGate;
+  /** What the submit of a form proved about the command being run; absent for every call of the model. */
+  proof?: RequestProof;
   /**
    * The turn's conversation facts the guard pipeline reads (guards/pipeline.ts): the user-authored
    * texts and question-card answers, read from the stored conversation and never from the model,
@@ -350,13 +353,14 @@ export function runFormCommand(
   spec: AiToolSpec,
   input: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal },
-  options: { store: boolean; scrub: <T>(value: T) => T }
+  options: { store: boolean; scrub: <T>(value: T) => T; proof?: RequestProof }
 ): Promise<AiToolResult> {
   const formHost: ChatToolHost = {
     ...host,
     gate: maskedGate(host.gate, sessionValues(host.session.handle.config)),
     forward: (line) => host.forward(options.scrub(line)),
     ...(options.store ? {} : { storeResults: false as const }),
+    ...(options.proof ? { proof: options.proof } : {}),
   };
   return runChatTool(formHost, spec, input, call);
 }
@@ -396,6 +400,7 @@ async function runChatTool(
   input: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal }
 ): Promise<AiToolResult> {
+  const { proof } = host;
   const { handle } = host.session;
   const command = getCommand(entry.command);
   if (!command) return await runAiTool(unrunnable(host), entry, input, call);
@@ -425,7 +430,10 @@ async function runChatTool(
     return await runAiTool(
       {
         ...unrunnable(host),
-        run: (run) => untilAborted(dispatch(run), call.abortSignal),
+        run: (run) => {
+          const prepared = proof ? { ...run.prepared, proof } : run.prepared;
+          return untilAborted(dispatch({ ...run, prepared }), call.abortSignal);
+        },
       },
       entry,
       input,

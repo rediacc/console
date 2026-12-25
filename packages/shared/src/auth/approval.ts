@@ -4,7 +4,7 @@
  * (PLAN-config-unlock-security Design B1, B3).
  *
  * A run needs a tap when its command is `destructive` or a delete command and the run is not a
- * preview. A run always asks, whatever a Dangerously allow window says, when it is a delete
+ * preview, and when it logs in to a new machine with a password (`logsInWithPassword`). A run always asks, whatever a Dangerously allow window says, when it is a delete
  * command, acts on a grand repo, or was proposed by the AI in a user's chat.
  *
  * `runNeedsApproval` is the decision whether a run asks at all, and honours a preview run.
@@ -44,12 +44,21 @@ export function isDeleteCommand(pathKey: string): boolean {
   return DELETE_VERBS.has(words[words.length - 1] ?? '');
 }
 
-/** Whether this run needs a passkey tap: a destructive or delete command that is not a preview. */
+/**
+ * Whether this run logs in to a new machine with a password, to put the config's key there
+ * (`machine add --password`). A masked value counts: it stands for a password that was given.
+ */
+export function logsInWithPassword(pathKey: string, params: Record<string, unknown>): boolean {
+  return pathKey === 'machine add' && params.password !== undefined && params.password !== null;
+}
+
+/** Whether this run needs a passkey tap: a destructive or delete command that is not a preview, or a first login with a password. */
 export function runNeedsApproval(
   entry: Pick<ContractCommand, 'severity' | 'preview'> & { pathKey?: string },
   request: { params: Record<string, unknown>; pathKey?: string }
 ): boolean {
   const pathKey = entry.pathKey ?? request.pathKey ?? '';
+  if (logsInWithPassword(pathKey, request.params)) return true;
   const dangerous = entry.severity === 'destructive' || isDeleteCommand(pathKey);
   return dangerous && !isPreviewRun(entry, request.params);
 }

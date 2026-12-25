@@ -65,6 +65,17 @@ export function createOutputState(): OutputState {
   };
 }
 
+/**
+ * What the serving route proved about a request before it was dispatched. Only a route sets it, never a
+ * caller's field, and a call of the model carries none. `machine add --password` needs both.
+ */
+export interface RequestProof {
+  /** The values came over the sealed channel (serve/sealed-channel.ts). */
+  sealed: boolean;
+  /** A person approved this exact run: a tap bound to its digest, or a step-up on its section of a form. */
+  approved: boolean;
+}
+
 export interface CommandRequestContext {
   /** Per-command output state, isolated from every other in-flight command. */
   output: OutputState;
@@ -114,12 +125,8 @@ export interface CommandRequestContext {
    * the executor: which caller the account server hears of is decided elsewhere (withCallerPrincipal).
    */
   agent?: boolean;
-  /**
-   * The request's secret values reached the executor sealed: the whole request came over the sealed channel, or the
-   * dispatch carries them on its secret channel (PreparedCommand.secrets), as the AI's form card does. A command that
-   * takes a password from a request takes it only then (`machine add --password`).
-   */
-  sealed?: boolean;
+  /** What the route proved about this request. Absent: nothing, so a command that needs a proof refuses. */
+  proof?: RequestProof;
   /** The question of the prompt that refused this request, because its caller had not confirmed. */
   confirmQuestion?: string;
   /**

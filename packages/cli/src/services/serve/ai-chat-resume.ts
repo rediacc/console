@@ -48,6 +48,7 @@ import {
 } from '../ai/tools.js';
 import type { FormIssuer } from '../ai/ui-tools.js';
 import { fenceUntrusted } from '../ai/untrusted.js';
+import type { RequestProof } from '../core/request-context.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
 import type { AiFormAnswers, PlannedCommand } from './ai-form-routes.js';
@@ -207,7 +208,7 @@ export interface FormResumeHost {
     spec: AiToolSpec,
     input: Record<string, unknown>,
     call: { toolCallId: string; abortSignal?: AbortSignal },
-    options: { store: boolean; scrub: <T>(value: T) => T }
+    options: { store: boolean; scrub: <T>(value: T) => T; proof?: RequestProof }
   ) => Promise<AiToolResult>;
   /** Withdraw a grant the run did not spend, so no later call can take it. */
   revokeGrant: (command: AiApprovalCommand) => void;
@@ -316,7 +317,7 @@ async function runWithSecrets(
             toolCallId: subId,
             ...(host.abortSignal ? { abortSignal: host.abortSignal } : {}),
           },
-          { store: secrets.length === 0, scrub }
+          { store: secrets.length === 0, scrub, ...(planned.proof ? { proof: planned.proof } : {}) }
         )
       )
     );
