@@ -18,7 +18,7 @@ import { writeStderr, writeStdout } from '../core/request-context.js';
 import { tofuInstallPath } from '../tools/install.js';
 import { findOnPath } from '../tools/path-lookup.js';
 import { OPENTOFU_PIN } from '../tools/pins.js';
-import type { ResourceChange } from './plan-judge.js';
+import { changesOf, type PlanDocument, type ResourceChange } from './plan-judge.js';
 import { PROVIDER_PINS, type ProviderPin } from './provider-pins.generated.js';
 import { generateProviderLock } from './tf-generator.js';
 
@@ -256,10 +256,8 @@ export class TofuExecutor {
     const plan = join(this.workDir, `.${process.pid}.${randomBytes(6).toString('hex')}.tfplan`);
     try {
       await this.run(['plan', '-input=false', `-out=${plan}`], options);
-      const { resource_changes: changes = [] } = JSON.parse(
-        await this.runCapture(['show', '-json', plan])
-      ) as { resource_changes?: ResourceChange[] };
-      await judge(changes);
+      const shown = await this.runCapture(['show', '-json', plan]);
+      await judge(changesOf(JSON.parse(shown) as PlanDocument));
       await this.run(['apply', '-auto-approve', '-input=false', plan], options);
     } finally {
       // It holds the provider token.

@@ -10,7 +10,12 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProviderMapping } from '../../../types/index.js';
 import { TofuExecutor } from '../executor.js';
-import { assertPlanKeepsServers, judgePlan, type ResourceChange } from '../plan-judge.js';
+import {
+  assertPlanKeepsServers,
+  changesOf,
+  judgePlan,
+  type ResourceChange,
+} from '../plan-judge.js';
 import providerRegistry from '../provider-registry.json' with { type: 'json' };
 import updateRules from '../provider-update-rules.json' with { type: 'json' };
 
@@ -96,6 +101,40 @@ describe('judgePlan', () => {
     expect(judge('display_name')).toEqual(nothing);
     expect(judge('rules', 'acme_firewall')).toEqual(nothing);
     expect(judgePlan([change('contabo_instance', ['create'])], custom)).toEqual(nothing);
+  });
+
+  it('tells an unknown the config causes from one the provider computes', () => {
+    // As `tofu show -json` prints it: the config of the server sets these attributes, two of them by reference.
+    const expressions = {
+      display_name: { constant_value: 'b' },
+      ssh_keys: { references: ['acme_key.machine.id'] },
+      network_id: { references: ['acme_network.machine.id'] },
+    };
+    const plan = (after: object, later: object) => ({
+      resource_changes: [
+        change('contabo_instance', ['update'], { display_name: 'a' }, { ...after }, { ...later }),
+      ],
+      configuration: {
+        root_module: { resources: [{ address: 'contabo_instance.machine', expressions }] },
+      },
+    });
+    const computed = { id: true, status: true, created_at: true, ip_config: true };
+    for (const source of ['acme/cloud', 'contabo/contabo']) {
+      const mapping = { ...contabo, source };
+      const judge = (after: object, later: object) =>
+        judgePlan(changesOf(plan(after, later)), mapping);
+      expect(judge({ display_name: 'b' }, computed), source).toEqual(nothing);
+      expect(judge({ display_name: 'a' }, { ...computed, ssh_keys: true }), source).toEqual({
+        ...nothing,
+        lost: ['contabo_instance.machine (ssh_keys)'],
+      });
+      const network = judge({ display_name: 'a' }, { ...computed, network_id: true });
+      const list = source === 'acme/cloud' ? 'unknown' : 'asked';
+      expect(network, source).toEqual({
+        ...nothing,
+        [list]: ['contabo_instance.machine (network_id)'],
+      });
+    }
   });
 
   it('every provider of the table has a row, with its image and its keys in it', () => {
