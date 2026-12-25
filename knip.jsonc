@@ -302,7 +302,9 @@
       ],
       "ignoreDependencies": [
         // BLOCKER: same as workers/www below -- wrangler is invoked as `npx wrangler ...` from .ci/scripts/deploy/*.sh with this directory as the working directory, never from a package.json script, so knip has no call site to trace
-        "wrangler"
+        "wrangler",
+        // BLOCKER: src/__tests__/helpers/paid-client.ts plays the customer's side with the CLI's own chat loop, loaded from packages/cli, whose package.json declares this package; the Worker itself must not depend on it, and the test resolves the console root's copy
+        "ai"
       ]
     },
     "workers/mta-sts": {
