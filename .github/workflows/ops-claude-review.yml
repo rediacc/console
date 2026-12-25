@@ -95,7 +95,7 @@ jobs:
       # CLAUDE_ARGS_SENT line that claims what was sent.
       REVIEW_MODEL: ${{ inputs.model || 'claude-sonnet-5-6' }}
       # Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354 or later (code.claude.com/docs/en/model-config), and the pinned action installs 2.1.217 by itself. Drop this pin and its install step once the action's own version is new enough. The site is in .ci/config/pins.json.
-      CLAUDE_CODE_VERSION: '2.1.356'
+      CLAUDE_CODE_VERSION: '2.1.357'
     permissions:
       contents: read
       pull-requests: write # inline review comments + summary comment
