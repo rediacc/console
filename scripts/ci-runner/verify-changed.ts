@@ -358,7 +358,7 @@ const RENET_GO_RE = /^private\/renet\/.+\.go$/;
 /** A markdown doc: judged by the doc steps (prose style, markdown form, the www doc gates). */
 export const DOC_RE = /\.(md|mdx)$/i;
 
-/** The www docs tree, and the floor-cheap gates that judge a page of it: untranslated text, inline translation keys, frontmatter, the per-locale structure, the copy units and the locale freshness. */
+/** The www docs tree, and the gates that judge a page of it: untranslated text, inline translation keys, frontmatter, the per-locale structure, the copy units, the locale freshness and the docs proofs. The last one is slow by its CI step (13.9 s) and stands here by name, since the floor's own readers leave a slow gate out. */
 export const WWW_DOCS_PREFIX = 'packages/www/src/content/docs/';
 export const WWW_DOC_GATES = [
   'check:ci-i18n-docs-untranslated',
@@ -367,6 +367,7 @@ export const WWW_DOC_GATES = [
   'check:ci-docs-structure-parity',
   'check:ci-docs-copy-units',
   'check:ci-i18n-www-translation-freshness',
+  'check:ci-docs-proofs',
 ] as const;
 
 /** What judges a changed doc: whether the prose-style corpus admits it, and the doc gates' `run` commands per path prefix. */
