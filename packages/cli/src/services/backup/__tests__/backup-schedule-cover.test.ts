@@ -348,6 +348,102 @@ describe('the gap between two backups of an original', () => {
   });
 });
 
+describe('several timers for one original', () => {
+  const FEWER = /timer\(s\) until now/;
+  const weekly = (day: number, name: string) => ({
+    ...strategy({ schedule: `0 3 * * ${day}` }),
+    destinations: [{ kind: 'hosted-service', name }],
+  });
+  const days = [0, 1, 2, 3, 4, 5, 6];
+  const WEEKLY = every(7 * DAY);
+
+  it('seven weekly ones are a daily backup: an agent may take none of them off', async () => {
+    deployed = Object.fromEntries(days.map((day) => [`d${day}`, WEEKLY]));
+    for (const left of [[0], [0, 1, 2, 3, 4, 5]]) {
+      setConfig(Object.fromEntries(left.map((day) => [`d${day}`, weekly(day, `s${day}`)])));
+      await expectRefused(`mail (${MAIL}): 7 timer(s) until now, ${left.length}`, {}, FEWER);
+    }
+    setConfig(Object.fromEntries(days.map((day) => [`d${day}`, weekly(day, `s${day}`)])));
+    await goesOn();
+    // One that runs more often than each of them takes over.
+    setConfig({ all: strategy() });
+    await goesOn();
+  });
+
+  it('a unit with two stores is one timer', async () => {
+    const command = `--datastore ${WK_DATASTORE_PATH} ${WEEKLY}`;
+    deployed = { all: `${command} && /r/renet backup snapshot --store second ${command}` };
+    setConfig({ all: weekly(0, 'store') });
+    await goesOn();
+  });
+
+  it('what this config does not know has them too', async () => {
+    deployed = { a: '', b: '' };
+    const destinations = [{ kind: 'hosted-service', name: 'own' }];
+    setConfig({ a: strategy(), own: strategy({ include: ['mail', 'shop'], destinations }) });
+    await expectRefused(WK_DATASTORE_PATH, {}, FEWER);
+  });
+
+  it('a person is told', async () => {
+    mocks.agent = false;
+    deployed = { a: '', b: '' };
+    setConfig({ a: strategy() });
+    await expect(deploy()).resolves.toBe('applied');
+    expect(warned()).toContain(`shop (${SHOP}): 2 timer(s) until now, 1 from now on`);
+  });
+});
+
+describe('a repository that a list names and this config does not know', () => {
+  it('a new timer without a list still takes it in: an agent deploys', async () => {
+    deployed = { mail: list(MAIL), theirs: list(STRANGER) };
+    setConfig({ all: strategy() });
+    await goesOn();
+  });
+
+  it('it takes it in less often, or not on that datastore: refused', async () => {
+    deployed = { own: list(MAIL, SHOP), theirs: list(STRANGER) };
+    const own = second({ include: ['mail', 'shop'] });
+    setConfig({ all: strategy({ schedule: '0 3 * * 0' }), own });
+    await expectRefused(`${STRANGER}: 1d until now, 7d`, {}, RARER);
+    deployed = { theirs: `--datastore /mnt/rediacc-ds/data ${list(STRANGER)}` };
+    setConfig({ all: strategy() });
+    await expectRefused(STRANGER);
+  });
+});
+
+describe('nobody can read how often an original was backed up', () => {
+  const { shop } = repositories;
+  const setShop = (strategies: Record<string, object>) =>
+    setConfig(strategies, { repositories: { shop } });
+
+  it('nobody is held up by a daily one, and it is said, also beside a timer that says it', async () => {
+    for (const agent of [true, false]) {
+      mocks.agent = agent;
+      for (const timers of [
+        undefined,
+        { all: every(0) },
+        { all: every(0), often: every(DAY) },
+      ] as (typeof deployed)[]) {
+        mocks.warn.mockClear();
+        deployed = timers;
+        setShop({ all: strategy(), often: second({}) });
+        await goesOn();
+        expect(warned()).toMatch(/could not be read.*shop/s);
+      }
+    }
+  });
+
+  it('nothing is said where every timer says it, or none covered it', async () => {
+    for (const timers of [{ all: '' }, {}] as (typeof deployed)[]) {
+      mocks.warn.mockClear();
+      deployed = timers;
+      setShop({ all: strategy() });
+      await goesOn();
+      expect(warned()).not.toMatch(/could not be read/);
+    }
+  });
+});
+
 describe('a datastore with a timer of its own', () => {
   const PATH = '/mnt/rediacc-ds/data';
   const datastores = { data: { backend: { kind: 'rbd', pool: 'p', image: 'i' }, size: '1G' } };
