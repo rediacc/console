@@ -36,6 +36,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
       Promise.resolve({ key, config: { repositoryGuid: 'g-shop', parentGuid: 'g-grand' } }),
   },
 }));
+const mockKeepReplaced = vi.hoisted(() =>
+  vi.fn((_f: string, _g: string, key: string) => Promise.resolve(key))
+);
+vi.mock('../../services/config/pre-promote-entry.js', () => ({
+  choosePrePromoteKey: () => Promise.resolve('shop:pre-promote-20261225'),
+  keepReplacedData: mockKeepReplaced,
+}));
 // The repo verbs below resolve their ref, policy and network id through these seams; each answers for the one repo `shop`.
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () =>
@@ -360,24 +367,20 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_promote']);
       expect(stepNames(executed[0])).toEqual(['settlePromote']);
-      expect(mockAddRepository).toHaveBeenCalledExactlyOnceWith(
-        expect.stringMatching(/^shop:pre-promote-\d{8}$/),
-        expect.anything()
-      );
-      expect(mockRemoveRepository).toHaveBeenCalledExactlyOnceWith('shop:latest');
+      const planned = 'shop:pre-promote-20261225';
+      expect(mockKeepReplaced).toHaveBeenCalledExactlyOnceWith('shop:latest', 'g-shop', planned);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
     });
 
     it('control: a ticket handed back early swaps no config, and a failed job swaps none either', async () => {
       answer = BACKGROUND;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
-      expect(mockAddRepository).not.toHaveBeenCalled();
-      expect(mockRemoveRepository).not.toHaveBeenCalled();
+      expect(mockKeepReplaced).not.toHaveBeenCalled();
       expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settlePromote']);
 
       answer = FAILED;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
-      expect(mockRemoveRepository).not.toHaveBeenCalled();
+      expect(mockKeepReplaced).not.toHaveBeenCalled();
     });
   });
 

@@ -3,7 +3,7 @@ import { findUnreachable, RemoteWriteFailedClosedError } from '../adapters/remot
 import { t } from '../i18n/index.js';
 import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
 import { configService } from '../services/config/config-resources.js';
-import { PRE_PROMOTE_TAG } from '../services/config/grand-tag.js';
+import { choosePrePromoteKey, keepReplacedData } from '../services/config/pre-promote-entry.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
@@ -48,10 +48,19 @@ function configSaveFailure(error: unknown, params: Record<string, string>): CliE
   );
 }
 
+/** The GUID of the promoted fork. A ticket from before this version has none, and names the record alone. */
+async function promotedGuid(param: unknown, fork: string, backup: string): Promise<string> {
+  if (typeof param === 'string' && param !== '') return param;
+  const record =
+    (await configService.getRepository(fork)) ?? (await configService.getRepository(backup));
+  if (!record) throw new Error(`Repository "${fork}" is not in the config`);
+  return record.repositoryGuid;
+}
+
 /**
  * The `settlePromote` step: the machine swapped the two images, so the config follows. The fork's record moves to the
- * pre-promote backup entry and the backup units re-render. A rerun after the move finds the fork gone and the backup
- * present, and only re-renders the units.
+ * pre-promote backup entry and the backup units re-render (pre-promote-entry.ts). A rerun after the move finds the record
+ * by its GUID, and only re-renders the units.
  */
 bindStepHandler('settlePromote', async ({ params }) => {
   for (const key of ['fork', 'grand', 'machine', 'backup'] as const) {
@@ -62,25 +71,21 @@ bindStepHandler('settlePromote', async ({ params }) => {
   const forkRef = String(params.fork);
   const machineName = String(params.machine);
   const backupName = String(params.backup);
-  const forkConfig = await configService.getRepository(forkRef);
-  if (forkConfig) {
-    try {
-      await configService.addRepository(backupName, forkConfig);
-      await configService.removeRepository(forkRef);
-    } catch (error) {
-      throw configSaveFailure(error, {
-        fork: forkRef,
-        grand: String(params.grand),
-        machine: machineName,
-        backup: backupName,
-      });
-    }
-  } else if (!(await configService.getRepository(backupName))) {
-    throw new Error(`Repository "${forkRef}" is not in the config`);
+  const guid = await promotedGuid(params.forkGuid, forkRef, backupName);
+  let kept: string;
+  try {
+    kept = await keepReplacedData(forkRef, guid, backupName);
+  } catch (error) {
+    throw configSaveFailure(error, {
+      fork: forkRef,
+      grand: String(params.grand),
+      machine: machineName,
+      backup: backupName,
+    });
   }
   outputService.success(t('commands.repo.promote.completed'));
-  outputService.info(t('commands.repo.promote.backupInfo', { backup: backupName }));
-  outputService.info(t('commands.repo.promote.revertHint', { backup: backupName }));
+  outputService.info(t('commands.repo.promote.backupInfo', { backup: kept }));
+  outputService.info(t('commands.repo.promote.revertHint', { backup: kept }));
   // G4: the fork ref was renamed to the pre-promote backup, so the backup units re-render.
   await reconcileBackupSchedules(machineName);
 });
@@ -131,9 +136,7 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
       })
     );
 
-    const { parseRepoRef } = await import('../utils/config-schema.js');
-    const dateSuffix = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-    const backupName = `${parseRepoRef(forkRef).name}:${PRE_PROMOTE_TAG}${dateSuffix}`;
+    const backupName = await choosePrePromoteKey(forkRef);
     // One job; renaming the fork to the backup entry and re-rendering the schedules is its success step, so a ticket handed back early records no swap that has not happened.
     const outcome = await runCommandJob(
       'repo promote',
@@ -153,6 +156,7 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
       [
         planStep('settlePromote', {
           fork: forkRef,
+          forkGuid: forkConfig.repositoryGuid,
           grand: grandEntry.name,
           machine: machineName,
           backup: backupName,

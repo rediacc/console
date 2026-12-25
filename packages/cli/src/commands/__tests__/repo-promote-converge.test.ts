@@ -8,9 +8,10 @@ vi.mock('../../i18n/index.js', () => ({
     params ? `${key}:${JSON.stringify(params)}` : key,
 }));
 
+const PLANNED = 'mautic:pre-promote-20261225';
 const cfg = vi.hoisted(() => ({
-  add: vi.fn(),
-  remove: vi.fn(),
+  keep: vi.fn(),
+  info: vi.fn(),
   exec: vi.fn(),
   reconcile: vi.fn(),
 }));
@@ -27,16 +28,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
       }),
     listRepositories: () =>
       Promise.resolve([{ name: 'mautic', config: { repositoryGuid: 'grand-guid' } }]),
-    // The settle step reads the fork's record; the backup entry does not exist yet.
-    getRepository: (key: string) =>
-      Promise.resolve(
-        key === 'mautic:test'
-          ? { repositoryGuid: 'fork-guid', parentGuid: 'grand-guid' }
-          : undefined
-      ),
-    addRepository: cfg.add,
-    removeRepository: cfg.remove,
   },
+}));
+vi.mock('../../services/config/pre-promote-entry.js', () => ({
+  choosePrePromoteKey: () => Promise.resolve(PLANNED),
+  keepReplacedData: cfg.keep,
 }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: cfg.exec }),
@@ -50,7 +46,7 @@ vi.mock('../../utils/command-policy.js', () => ({
   CMD: { REPO_PROMOTE: 'repo.promote' },
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn() },
+  outputService: { info: cfg.info, success: vi.fn(), warn: vi.fn() },
 }));
 
 const failures = vi.hoisted(() => ({ handled: [] as unknown[] }));
@@ -107,14 +103,14 @@ describe('repo promote after a config save failure', () => {
     failures.handled.length = 0;
     warnings.length = 0;
     installJob();
-    cfg.add.mockReset().mockResolvedValue(undefined);
-    cfg.remove.mockReset().mockResolvedValue(undefined);
+    cfg.keep.mockReset().mockResolvedValue(PLANNED);
+    cfg.info.mockReset();
     cfg.reconcile.mockReset().mockResolvedValue(undefined);
     cfg.exec.mockReset().mockResolvedValue({ success: true, stdout: '', stderr: '', exitCode: 0 });
   });
 
   it('names the manual config fix and forbids a re-run when the save fails (red on old code)', async () => {
-    cfg.remove.mockRejectedValue(
+    cfg.keep.mockRejectedValue(
       new RemoteWriteFailedClosedError('rediacc', WK_ACCOUNT_DEFAULT_ORIGIN, new Error('down'))
     );
     await run();
@@ -122,19 +118,19 @@ describe('repo promote after a config save failure', () => {
     const text = warnings[0];
     expect(text).toContain('commands.repo.promote.configSaveFailed');
     expect(text).toContain('"fork":"mautic:test"');
-    expect(text).toMatch(/"backup":"mautic:pre-promote-\d{8}"/);
+    expect(text).toContain(`"backup":"${PLANNED}"`);
     expect(process.exitCode).toBe(1);
     expect(cfg.reconcile).not.toHaveBeenCalled();
   });
 
   it('a non-network save failure exits with the general error code (red on old code)', async () => {
-    cfg.add.mockRejectedValue(new Error('disk full'));
+    cfg.keep.mockRejectedValue(new Error('disk full'));
     await run();
-    expect(cfg.remove).not.toHaveBeenCalled();
+    expect(cfg.reconcile).not.toHaveBeenCalled();
     const text = warnings[0];
     expect(text).toContain('commands.repo.promote.configSaveFailed');
     expect(text).toContain('"fork":"mautic:test"');
-    expect(text).toMatch(/"backup":"mautic:pre-promote-\d{8}"/);
+    expect(text).toContain(`"backup":"${PLANNED}"`);
     expect(text).toContain('disk full');
     expect(process.exitCode).toBe(1);
   });
@@ -142,12 +138,17 @@ describe('repo promote after a config save failure', () => {
   it('the normal path promotes, settles the config and reconciles, rc 0', async () => {
     await run();
     expect(cfg.exec).toHaveBeenCalledTimes(1);
-    expect(cfg.add).toHaveBeenCalledWith(
-      expect.stringMatching(/^mautic:pre-promote-\d{8}$/),
-      expect.anything()
-    );
-    expect(cfg.remove).toHaveBeenCalledWith('mautic:test');
+    expect(cfg.keep).toHaveBeenCalledExactlyOnceWith('mautic:test', 'fork-guid', PLANNED);
     expect(cfg.reconcile).toHaveBeenCalledWith('hostinger');
     expect(failures.handled).toHaveLength(0);
+  });
+
+  it('names the entry that was really written, when the planned name was taken by then', async () => {
+    cfg.keep.mockResolvedValue(`${PLANNED}-2`);
+    await run();
+    const said = cfg.info.mock.calls.map(([line]) => String(line));
+    for (const key of ['backupInfo', 'revertHint']) {
+      expect(said).toContain(`commands.repo.promote.${key}:{"backup":"${PLANNED}-2"}`);
+    }
   });
 });

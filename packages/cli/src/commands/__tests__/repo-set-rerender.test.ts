@@ -288,7 +288,7 @@ describe('G4 wiring (source): verbs behind executors and prompts', () => {
 
   it('promote reconciles the machine after the fork ref is renamed, in its settlePromote success step', () => {
     const body = sourceFrom('repo-promote.ts', "bindStepHandler('settlePromote'");
-    const rename = body.indexOf('await configService.removeRepository(forkRef)');
+    const rename = body.indexOf('kept = await keepReplacedData(forkRef');
     const hook = body.indexOf('await reconcileBackupSchedules(machineName)');
     expect(rename).toBeGreaterThan(-1);
     expect(hook).toBeGreaterThan(rename);
