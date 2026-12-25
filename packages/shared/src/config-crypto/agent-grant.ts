@@ -31,7 +31,7 @@ import { parseAgentIntentKey } from './agent-intents.js';
 import { canonicalize } from './canonical.js';
 import { ConfigIntegrityError } from './errors.js';
 import { parseSliceKeys, type SliceKeys } from './leaf-keys.js';
-import { parseRunSlice, type RunSlicePolicyKey } from './run-slice.js';
+import { parseRunSlice, type RunSlicePolicyKey, type RunSliceStepKey } from './run-slice.js';
 
 /** Length in bytes of the agent secret `S`, of `authTag`, of `K` and of the slot key. */
 export const AGENT_GRANT_SECRET_BYTES = 32;
@@ -146,6 +146,12 @@ export interface AgentGrantSlice {
    * under it for a person to approve. A grant without one has no way to return a change.
    */
   intentKey?: string;
+  /**
+   * The config's step key (advisory/step-digest.ts), as an interactive run's slice carries it: the executor computes
+   * with it the fingerprint of a command it asks the grant's person to approve. It opens no part of the config and
+   * makes no approval, which takes the person's passkey. A grant without one cannot ask.
+   */
+  stepKey?: RunSliceStepKey;
 }
 
 /** A parsed bearer. */
@@ -375,5 +381,7 @@ export function parseAgentGrantSlice(raw: unknown): AgentGrantSlice {
     baseVersion: run.baseVersion,
     policy: run.policy,
     ...(intentKey === undefined ? {} : { intentKey }),
+    // Refused above when it names another config or content-key version than the leaf keys.
+    ...(run.stepKey === undefined ? {} : { stepKey: run.stepKey }),
   };
 }

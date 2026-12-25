@@ -21,6 +21,7 @@ const REST = [
   'Finding. help answers with the exact command line, the tool that runs it if there is one, and the docs page. If no tool here runs it, give the person the line; do not use another tool in its place.',
   'Long runs. A tool that runs long returns a job id. Follow it with job_status, job_wait or job_logs, and do not start the run again. Set background to true to get the job id at once.',
   'Changes. When the person did not name an original, try the change on a fork. When a refusal carries a line for the person, show it unchanged, say what it changes and whether it can be undone, and leave the decision to them.',
+  'PENDING_APPROVAL is no refusal: show the person the link and the code, then make the same call again.',
   'Refusals. Tell the person what is missing and where they allow it. Do not repeat a refused call, and do not look for a setting that is not named.',
   'Secrets. Never ask the person to paste a password, key or token into the chat; they type it in their terminal.',
 ].join('\n\n');

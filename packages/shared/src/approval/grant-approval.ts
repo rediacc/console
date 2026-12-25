@@ -1,0 +1,95 @@
+/**
+ * What an outside AI may ask its person to approve (PLAN-cli-approval-tap AP6): a call over hosted MCP that policy
+ * holds for a confirmation becomes an action request of kind `mcp-grant`, which the grant's person decides on the
+ * approve page with a passkey. No AI of ours is involved.
+ *
+ * The executor asks with {@link grantMayAsk}, the account server judges the wire step again with the same function,
+ * and both answer no for anything they do not know.
+ */
+import { z } from 'zod';
+import { type DigestStep, isHashedStepValue } from '../advisory/step-digest.js';
+import { contractSlotReadable } from '../advisory/step-display.js';
+import { isDeleteCommand } from '../auth/approval.js';
+import type { ContractCommand } from '../cli-contract/types.js';
+import { agentGrantHkdf } from '../config-crypto/agent-grant.js';
+import { toBase64Url } from '../config-crypto/exec-channel.js';
+import { ACTION_REQUEST_TTL_MS, gateReasons, RaiseActionRequestSchema } from './request.js';
+
+/**
+ * The switch of these approvals on one account server: its var `REDIACC_MCP_APPROVALS`. Only the exact value `on` is
+ * on. While it is off a raise is refused, and the AI hears the line the person can run, as before.
+ */
+export function mcpApprovalsOn(value: unknown): boolean {
+  return value === 'on';
+}
+
+/** The limits of one grant, beside the ones every requester has. */
+export const GRANT_APPROVAL_LIMITS = {
+  /** New requests one grant may raise within {@link ACTION_REQUEST_TTL_MS}. */
+  raises: 5,
+  windowMs: ACTION_REQUEST_TTL_MS,
+} as const;
+
+/** Why a call cannot be put to the person: what it does is out of reach over MCP, or the page could not show all of it. */
+export type CannotAsk = 'command' | 'hidden-value';
+
+function isSet(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== false;
+}
+
+/** Whether the page would draw a placeholder for one of these values. */
+function hides(
+  entry: ContractCommand,
+  where: 'params' | 'positionals',
+  values: Record<string, unknown>
+): boolean {
+  const readable = contractSlotReadable(entry);
+  return Object.entries(values).some(
+    ([key, value]) => isSet(value) && (isHashedStepValue(value) || !readable(where, key))
+  );
+}
+
+/**
+ * Whether a held call may be put to the person, or why not. Out of reach whatever the person says: a delete, a
+ * command that cannot be undone or whose way back is unknown, a key, slot, policy or machine-secret change, and a
+ * reveal, whose result would go through the AI. A value the page would draw as a placeholder (a shell command, a
+ * free name) is not asked about either, since the person would approve what they cannot read.
+ *
+ * `slots` may be the raw run or the wire step: a value counts as hidden when its slot is not readable.
+ */
+export function grantMayAsk(
+  entry: ContractCommand | undefined,
+  slots: Pick<DigestStep, 'params' | 'positionals'>
+): { ok: true } | { ok: false; why: CannotAsk } {
+  const undoable = entry?.reversibility?.class === 'R' || entry?.reversibility?.class === 'U';
+  if (!entry || !undoable || isDeleteCommand(entry.pathKey)) return { ok: false, why: 'command' };
+  const run = { params: slots.params ?? {}, positionals: slots.positionals ?? {} };
+  const out = new Set(['delete', 'secret-reveal', 'key-change', 'machine-secret']);
+  if (gateReasons(entry, run).some((reason) => out.has(reason))) {
+    return { ok: false, why: 'command' };
+  }
+  const hidden = hides(entry, 'params', run.params) || hides(entry, 'positionals', run.positionals);
+  return hidden ? { ok: false, why: 'hidden-value' } : { ok: true };
+}
+
+/**
+ * The poll secret of a grant's request, derived from the agent's secret and the step digest: the hosted server keeps
+ * nothing between calls, so the same call finds its request again without the AI carrying an id.
+ */
+export async function grantPollSecret(agentSecret: Uint8Array, digest: string): Promise<string> {
+  const encoder = new TextEncoder();
+  return toBase64Url(
+    await agentGrantHkdf(
+      agentSecret,
+      encoder.encode(digest),
+      encoder.encode('rediacc-agent-approval-poll-v1'),
+      32
+    )
+  );
+}
+
+/** The body of `POST /action-requests/grant`: the raise, and the auth tag that proves the grant. */
+export const RaiseGrantRequestSchema = z.strictObject({
+  authTag: z.string().min(1).max(128),
+  request: RaiseActionRequestSchema,
+});
