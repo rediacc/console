@@ -25,6 +25,9 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
  * every pull, so a provider deleted elsewhere still stands in it under the newest version. Without its version stamp
  * the file is no copy of a known version, so the next pull replaces it and nothing of it is pushed
  * (services/config/local-edit-guard.ts).
+ *
+ * So a provider that build itself deleted, while the section still held it, is in the loaded document again. It stays
+ * there: a read with the server pulls first, one without it refuses such a copy, and `vault disable --local` too.
  */
 function withoutProviderSection(doc: Record<string, unknown>): Record<string, unknown> {
   if (!('aiProviders' in doc)) return doc;

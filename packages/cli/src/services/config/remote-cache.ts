@@ -268,6 +268,14 @@ export async function pullOrPurge(
 /** A remote pointer that has been cache-stamped by a successful pull/push. */
 export type CachedRemoteConfig = RemoteConfig & { cachedVersion: number };
 
+/**
+ * Whether the file holds a copy an older build wrote, whose version the load dropped (shared
+ * config-schema/normalize.ts): it was cached once, and the next pull makes it usable again.
+ */
+export function isUnusableOldCopy(remote: RemoteConfig | undefined): boolean {
+  return remote?.cachedAt !== undefined && remote.cachedVersion === undefined;
+}
+
 /** Rough humanized age of an ISO timestamp, for the staleness warning. */
 export function formatAge(cachedAt: string | undefined): string {
   const then = cachedAt ? Date.parse(cachedAt) : Number.NaN;

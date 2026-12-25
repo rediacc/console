@@ -216,9 +216,8 @@ export class ConfigServiceBase {
   private async loadRemote(localConfig: RdcConfig, configName: string): Promise<RdcConfig> {
     const adapter = await this.getRemoteAdapter(localConfig, configName);
     const { RemoteUnreachableError } = await import('../../adapters/remote-config-adapter.js');
-    const { formatStaleCacheWarning, pullOrPurge, writeRemoteCache } = await import(
-      './remote-cache.js'
-    );
+    const { formatStaleCacheWarning, isUnusableOldCopy, pullOrPurge, writeRemoteCache } =
+      await import('./remote-cache.js');
     const { outputService } = await import('../core/output.js');
     const { t } = await import('../../i18n/index.js');
 
@@ -234,13 +233,16 @@ export class ConfigServiceBase {
       const cached = await configFileStorage.loadDecrypted(configName);
       const cachedRemote = cached.remote;
       if (cachedRemote?.cachedVersion === undefined) {
-        // Pre-cache bare pointer: nothing safe to serve.
+        // A bare pointer, or a copy whose version is not known: nothing safe to serve.
+        const named = {
+          server: error.apiUrl,
+          config: configName,
+          cmd: rdcCommand('vault refresh', configName),
+        };
         throw new Error(
-          t('commands.vault.offlineNoCache', {
-            server: error.apiUrl,
-            config: configName,
-            cmd: rdcCommand('vault refresh', configName),
-          }),
+          isUnusableOldCopy(cachedRemote)
+            ? t('commands.vault.offlineOldCopy', named)
+            : t('commands.vault.offlineNoCache', named),
           { cause: error }
         );
       }

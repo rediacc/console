@@ -64,3 +64,27 @@ it('nor does the next pull push it as an edit by hand, though that build stamped
   await reconcileLocalEdits(adapter, 'cfg', stamped, pulled);
   expect(push).toHaveBeenCalledTimes(1);
 });
+
+it('a provider the older build deleted itself stays in the loaded document and is never sent', async () => {
+  const kept = { ...provider, model: 'kept' };
+  // It deleted `gone` from the record it knows; the section it does not know still holds it.
+  const file = {
+    ...createEmptyRdcConfig(),
+    remote: { storeId: 's', configId: 'c', apiUrl: 'https://x.example.com', cachedVersion: 8 },
+    ai: { providers: { kept } },
+    aiProviders: { gone: provider, kept },
+  } as unknown as RdcConfig;
+  const local = normalizeV3Document(file);
+  expect(new Set(Object.keys(local.ai?.providers ?? {}))).toEqual(new Set(['gone', 'kept']));
+
+  const pulled = {
+    config: { ...createEmptyRdcConfig(), ai: { providers: { kept } } },
+    version: 8,
+    sdkEpoch: 1,
+  } as unknown as PullResult;
+  const push = vi.fn();
+  const adapter = { push } as unknown as RemoteConfigAdapter;
+  expect(await reconcileLocalEdits(adapter, 'cfg', local, pulled)).toBe(pulled);
+  expect(push).not.toHaveBeenCalled();
+  expect(mergeRemoteIntoCache(local, pulled.config, 8).ai).toEqual({ providers: { kept } });
+});

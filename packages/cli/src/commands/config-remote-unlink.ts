@@ -34,6 +34,7 @@ import {
 import { rdcCommand } from '../services/config/config-name.js';
 import { ConfigServerError } from '../services/config/config-server-client.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
+import { isUnusableOldCopy } from '../services/config/remote-cache.js';
 import { outputService } from '../services/core/output.js';
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import { hasRemoteConfig } from '../types/index.js';
@@ -130,15 +131,16 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
   }
 }
 
-/** `vault disable --local`. See the module doc for the contract. */
-export async function disableLocal(configName: string, opts: { yes?: boolean }): Promise<void> {
-  const { configFileStorage } = await import('../adapters/config-file-storage.js');
-  const linked = await configFileStorage.load(configName);
-  if (!hasRemoteConfig(linked)) {
-    throw new ValidationError(t('commands.vault.disable.notEnabled'));
+/** Refuses a file that holds no copy to keep: nothing cached, or a copy whose version the load dropped. */
+function assertUsableCopy(remote: RemoteConfig, configName: string): void {
+  if (isUnusableOldCopy(remote)) {
+    throw new ValidationError(
+      t('commands.vault.disable.localOldCopy', {
+        name: configName,
+        cmd: rdcCommand('vault refresh', configName),
+      })
+    );
   }
-  const remote = linked.remote;
-
   // A pointer with no cache stamp holds no copy of the config: never pulled here, or removed when the account lost its team.
   if (remote.cachedVersion === undefined) {
     throw new ValidationError(
@@ -148,6 +150,18 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
       })
     );
   }
+}
+
+/** `vault disable --local`. See the module doc for the contract. */
+export async function disableLocal(configName: string, opts: { yes?: boolean }): Promise<void> {
+  const { configFileStorage } = await import('../adapters/config-file-storage.js');
+  const linked = await configFileStorage.load(configName);
+  if (!hasRemoteConfig(linked)) {
+    throw new ValidationError(t('commands.vault.disable.notEnabled'));
+  }
+  const remote = linked.remote;
+
+  assertUsableCopy(remote, configName);
   const version = String(remote.cachedVersion);
 
   // The cache is opened before the question is asked, so a copy that cannot be read is refused with nothing changed and nothing confirmed.

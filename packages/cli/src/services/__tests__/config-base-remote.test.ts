@@ -270,6 +270,17 @@ describe('ConfigServiceBase remote integration', () => {
       warnSpy.mockRestore();
     });
 
+    it('says that a copy of an older build needs one read from the server', async () => {
+      // The load dropped its version (shared config-schema/normalize.ts); the time of the copy is still there.
+      const remote = { ...remotePointer, cachedAt: '2026-12-01T00:00:00.000Z' };
+      const old = { ...cachedOnDisk, remote };
+      mockConfigFileStorage.getOrCreateDefault.mockResolvedValue(old);
+      mockConfigFileStorage.loadDecrypted.mockResolvedValue(old);
+      mockAdapterInstance.pull.mockRejectedValue(await unreachable());
+
+      await expect(service.getCurrent()).rejects.toThrow(/older version of rdc.*vault refresh/s);
+    });
+
     it('rethrows with a refresh hint when the pointer has no cache yet', async () => {
       // Pre-migration bare pointer: no cachedVersion on disk.
       const bare = { ...localConfigWithRemote };

@@ -438,6 +438,25 @@ describe('vault disable --local', () => {
     await expectUntouched(before);
   });
 
+  it('refuses a copy of an older build until it was read from the server once, and says so', async () => {
+    const cache = linkedCache();
+    const provider = {
+      format: 'openai-chat',
+      baseURL: 'https://llm.example.com/v1',
+      key: 'k',
+      model: 'm',
+      authScheme: 'bearer',
+      capabilities: { tools: true, streaming: true, parallelToolCalls: true, vision: false },
+    };
+    await linkedDevice({ ...cache, ai: { providers: {} }, aiProviders: { gone: provider } });
+    const before = await fileBytes();
+
+    const error = await refusal('disable', '--local', '--yes');
+    expect(error.message).toContain('older version of rdc');
+    expect(error.message).toContain('vault refresh');
+    await expectUntouched(before);
+  });
+
   it('refuses a cache its master password cannot open, says what can be recovered, and leaves the file byte-identical', async () => {
     const SECRET = 'cf-token-kept-encrypted-at-rest';
     process.env.REDIACC_MASTER_PASSWORD = 'the-right-password';
