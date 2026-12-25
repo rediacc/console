@@ -257,12 +257,19 @@ describe('tocKeyTargetsFor', () => {
   };
 
   it('takes the lineage from grandGuid, else the repository GUID, for every repo in scope', () => {
-    const specs = machineUnitSpecs([{ name: 's', config: strategy }], config, 'm1');
-    const targets = tocKeyTargetsFor(config, 'm1', specs);
-    expect(targets.map((t) => [t.ref, t.lineage, t.datastore])).toEqual([
+    const targetsOf = (more: Partial<ScheduledStrategy>) =>
+      tocKeyTargetsFor(
+        config,
+        'm1',
+        machineUnitSpecs([{ name: 's', config: { ...strategy, ...more } }], config, 'm1')
+      );
+    const rows = (more: Partial<ScheduledStrategy>) =>
+      targetsOf(more).map((t) => [t.ref, t.lineage, t.datastore]);
+    expect(rows({})).toEqual([['mail:latest', G, WK_DATASTORE_PATH]]);
+    expect(rows({ includeForks: true })).toEqual([
       ['mail:latest', G, WK_DATASTORE_PATH],
       ['mail:trial', G, WK_DATASTORE_PATH],
     ]);
-    expect(targets[0].credential).toBe(SECRET);
+    expect(targetsOf({})[0].credential).toBe(SECRET);
   });
 });

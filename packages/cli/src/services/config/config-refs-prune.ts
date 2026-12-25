@@ -13,7 +13,7 @@
  * report of what was dropped and what raised a soft warning.
  *
  * AN INCLUDE LIST IS NOT LIKE THE OTHERS. What it names is backed up, so a name that leaves it is an app without a backup, and
- * a list without a name means every repository. Nothing in the config records that an app was renamed (that is done by hand), so:
+ * a list without a name means all originals. Nothing in the config records that an app was renamed (that is done by hand), so:
  *
  *   the app under the old name                      what happens to the name
  *   ----------------------------------------------  --------------------------------------------------------------
@@ -194,7 +194,7 @@ function pruneIncludes(
     return {
       kept: gone,
       warnings: [
-        `Strategy "${strategyName}" backs up only ${names}, and nothing of that is in this config. It is left as it is, because an empty list means every repository. If the app has a new name: ${settle(['<name>'])}. If the strategy is not needed any more: rdc backup strategy remove ${strategyName} --unbind`,
+        `Strategy "${strategyName}" backs up only ${names}, and nothing of that is in this config. It is left as it is, because an empty list means all originals. If the app has a new name: ${settle(['<name>'])}. If the strategy is not needed any more: rdc backup strategy remove ${strategyName} --unbind`,
       ],
     };
   }

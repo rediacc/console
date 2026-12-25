@@ -60,7 +60,7 @@ The run lists the GUID, size and age of each image and the configs it read. Conf
 
 1. **Certificate cache entries** whose repository, machine or GUID is no longer in the config.
 2. **Expired archived repositories**, deleted more than 90 days ago. Younger entries are kept and reported with days remaining, because each holds the disk key that opens the backups of its repository.
-3. **Dangling references**: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists. A repository in the `--include` list of a backup strategy is taken out only when it was deleted, or after a question, because an app that was renamed would lose its backup. When its new name is certain, the list follows it. The last name of a list always stays, since an empty list means every repository.
+3. **Dangling references**: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists. A repository in the `--include` list of a backup strategy is taken out only when it was deleted, or after a question, because an app that was renamed would lose its backup. When its new name is certain, the list follows it. The last name of a list always stays, since an empty list means all originals.
 
 ```bash
 rdc config prune --dry-run

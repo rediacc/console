@@ -159,14 +159,14 @@ describe('an app that a strategy names is not lost from its backup without a wor
   );
 
   it.each([{}, { dropIncludes: true }])(
-    'the last name never goes (%j): an empty list is every repository',
+    'the last name never goes (%j): an empty list is all originals',
     (options) => {
       const cfg = baseConfig();
       cfg.resources!.deletedRepositories = [deleted('old', SHOP)];
       daily(cfg).include = ['shop', 'old'];
       const r = run(cfg, options);
       expect(r).toMatchObject({ include: ['shop', 'old'], dropped: [] });
-      expect(r.said).toMatch(/empty list.*every repository/);
+      expect(r.said).toMatch(/empty list.*all originals/);
       expect(r.said).toContain('rdc backup strategy remove daily --unbind');
     }
   );
