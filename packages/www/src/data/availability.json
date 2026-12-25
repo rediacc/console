@@ -1,0 +1,2974 @@
+{
+  "version": 1,
+  "updatedOn": "2026-12-23",
+  "countries": [
+    {
+      "country": "RU",
+      "area": "",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": ["eu_law"],
+        "companies": ["eu_law"],
+        "privatePeople": ["eu_law"]
+      },
+      "free": "closed",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BY",
+      "area": "",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": ["eu_law"],
+        "companies": ["eu_law"],
+        "privatePeople": ["eu_law"]
+      },
+      "free": "closed",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KP",
+      "area": "",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": ["eu_law"],
+        "companies": ["eu_law"],
+        "privatePeople": ["eu_law"]
+      },
+      "free": "closed",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IR",
+      "area": "",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CU",
+      "area": "",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SY",
+      "area": "",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "crimea",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "occupied",
+      "companies": "closed",
+      "privatePeople": "closed",
+      "partners": "closed",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "donetsk",
+      "companies": "check",
+      "privatePeople": "closed",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "luhansk",
+      "companies": "check",
+      "privatePeople": "closed",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "kherson",
+      "companies": "check",
+      "privatePeople": "closed",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "zaporizhzhia",
+      "companies": "check",
+      "privatePeople": "closed",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CY",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "DE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "DK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "EE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ES",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "FI",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "FR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "HR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "HU",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LU",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LV",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "RO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SI",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "open",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MC",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CY",
+      "area": "north",
+      "companies": "not_yet",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["none"],
+        "privatePeople": ["none"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IC",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "EA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GP",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MQ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "RE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GF",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "YT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AX",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MF",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NC",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PF",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "WF",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GB",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": ["work_use_only"],
+        "companies": [],
+        "privatePeople": ["data_representative"]
+      },
+      "free": "work_only",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": ["work_use_only"],
+        "companies": [],
+        "privatePeople": ["data_representative"]
+      },
+      "free": "work_only",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CH",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LI",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IS",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AD",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "VA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "british-columbia",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "quebec",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "saskatchewan",
+      "companies": "order_request",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_registration", "province_differs"],
+        "privatePeople": ["tax_registration", "province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AU",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "HK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "US",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BH",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": ["work_use_only"],
+        "companies": [],
+        "privatePeople": ["data_representative"]
+      },
+      "free": "work_only",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "QA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "OM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "JO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "EG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TN",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LB",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "DZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IQ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "JP",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "IN",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CN",
+      "area": "",
+      "companies": "offer",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["offer_only", "own_encryption_rules", "tax_held_back"],
+        "privatePeople": ["own_encryption_rules", "data_representative", "tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BD",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ID",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MY",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TH",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["data_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "VN",
+      "area": "",
+      "companies": "offer",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["offer_only", "own_encryption_rules", "tax_held_back"],
+        "privatePeople": ["own_encryption_rules"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PH",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KZ",
+      "area": "",
+      "companies": "offer",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["offer_only", "own_encryption_rules", "tax_held_back"],
+        "privatePeople": ["own_encryption_rules"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MX",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UY",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "EC",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "DO",
+      "area": "",
+      "companies": "order_request",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_registration", "tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ZA",
+      "area": "",
+      "companies": "offer",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["offer_only", "own_encryption_rules"],
+        "privatePeople": ["own_encryption_rules"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GH",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ET",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SN",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CI",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KE",
+      "area": "",
+      "companies": "not_yet",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_representative", "tax_registration", "tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "UA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MD",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["data_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "RS",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative", "data_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative", "data_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ME",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative", "data_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "XK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GI",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "JE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["data_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "FO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KH",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NP",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TJ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MU",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CG",
+      "area": "",
+      "companies": "order_request",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_registration"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "RW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BS",
+      "area": "",
+      "companies": "order_request",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_registration"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ZW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "manitoba",
+      "companies": "order_request",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_registration", "province_differs"],
+        "privatePeople": ["tax_registration", "province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CV",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CD",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BI",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SL",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LS",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TD",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BB",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BJ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BF",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "WS",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "ZM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_representative"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PY",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SV",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MN",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GY",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "FJ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "VU",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "TT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "JM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MV",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "NA",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SZ",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "KN",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LC",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SC",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "HT",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "LR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "BO",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AG",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "VE",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "MM",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SD",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "AW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "SX",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CK",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PW",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "GN",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "order_request",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "PR",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["tax_held_back"],
+        "privatePeople": []
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "alberta",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "ontario",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "new-brunswick",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "newfoundland-and-labrador",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "nova-scotia",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "prince-edward-island",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "northwest-territories",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "nunavut",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "CA",
+      "area": "yukon",
+      "companies": "open",
+      "privatePeople": "open",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": ["province_differs"],
+        "privatePeople": ["province_differs"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    },
+    {
+      "country": "*",
+      "area": "",
+      "companies": "open",
+      "privatePeople": "not_yet",
+      "partners": "not_yet",
+      "reasons": {
+        "free": [],
+        "companies": [],
+        "privatePeople": ["tax_registration"]
+      },
+      "free": "open",
+      "since": "2026-12-23"
+    }
+  ]
+}

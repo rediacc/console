@@ -1,0 +1,1439 @@
+{
+  "language": "ro",
+  "name": "Romanian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "Dumneavoastră (second person plural), never \"tu\"; buttons and menu entries as verbal nouns (Salvare, Anulare), requests in the plural imperative.",
+    "legalAndOrderMail": "Dumneavoastră, written out everywhere; \"dvs.\" is not used.",
+    "never": [
+      "tu",
+      "dvs.",
+      "ş and ţ with a cedilla (write ș and ț with a comma below)"
+    ],
+    "uncertain": "Verbal-noun buttons against imperative buttons differs between large software companies; not confirmed by a native speaker."
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licență"
+      },
+      {
+        "en": "license key",
+        "term": "cheie de licență"
+      },
+      {
+        "en": "activation",
+        "term": "activare"
+      },
+      {
+        "en": "machine",
+        "term": "sistem",
+        "uncertain": true,
+        "note": "For the computer that runs the product. \"mașină\" alone reads as a car; \"mașină virtuală\" is the fixed term for a virtual machine.",
+        "avoid": [
+          "mașină"
+        ],
+        "right": [
+          "mașină virtuală"
+        ]
+      },
+      {
+        "en": "server",
+        "term": "server"
+      },
+      {
+        "en": "repository",
+        "term": "depozit",
+        "uncertain": true,
+        "note": "Used by Linux distributions; also means a warehouse, so developers may expect \"repository\"."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "backup",
+        "note": "Plural \"backupuri\". \"copie de rezervă\" only where a sentence explains the word."
+      },
+      {
+        "en": "back up (verb)",
+        "term": "a face backup"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "a restaura"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "restaurare"
+      },
+      {
+        "en": "clone",
+        "term": "clonă"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true,
+        "note": "Without a hyphen: forkul, forkului, forkuri, forkurile.",
+        "avoid": [
+          "fork-ul"
+        ]
+      },
+      {
+        "en": "snapshot",
+        "term": "instantaneu"
+      },
+      {
+        "en": "storage",
+        "term": "stocare"
+      },
+      {
+        "en": "encryption",
+        "term": "criptare"
+      },
+      {
+        "en": "deployment",
+        "term": "implementare",
+        "uncertain": true
+      },
+      {
+        "en": "container",
+        "term": "container"
+      },
+      {
+        "en": "update",
+        "term": "actualizare"
+      },
+      {
+        "en": "account",
+        "term": "cont"
+      },
+      {
+        "en": "portal",
+        "term": "portal"
+      },
+      {
+        "en": "team",
+        "term": "echipă"
+      },
+      {
+        "en": "user",
+        "term": "utilizator"
+      },
+      {
+        "en": "organization",
+        "term": "organizație"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "plan"
+      },
+      {
+        "en": "subscription",
+        "term": "abonament"
+      },
+      {
+        "en": "free plan",
+        "term": "plan gratuit"
+      },
+      {
+        "en": "upgrade",
+        "term": "trecere la un plan superior"
+      },
+      {
+        "en": "downgrade",
+        "term": "trecere la un plan inferior"
+      },
+      {
+        "en": "renewal",
+        "term": "reînnoire"
+      },
+      {
+        "en": "trial",
+        "term": "perioadă de probă"
+      },
+      {
+        "en": "order (noun)",
+        "term": "comandă"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "ofertă de preț",
+        "note": "The PDF with list prices. \"offer\" (sent by Rediacc or a partner) is \"ofertă\"."
+      },
+      {
+        "en": "invoice",
+        "term": "factură"
+      },
+      {
+        "en": "reseller",
+        "term": "revânzător"
+      },
+      {
+        "en": "partner",
+        "term": "partener"
+      },
+      {
+        "en": "partner program",
+        "term": "program de parteneriat"
+      },
+      {
+        "en": "end customer",
+        "term": "client final"
+      },
+      {
+        "en": "customer",
+        "term": "client"
+      },
+      {
+        "en": "invitation",
+        "term": "invitație"
+      },
+      {
+        "en": "commission",
+        "term": "comision"
+      },
+      {
+        "en": "data location",
+        "term": "locația datelor"
+      },
+      {
+        "en": "seat of the data",
+        "term": "locul de stocare a datelor",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "țară"
+      },
+      {
+        "en": "language",
+        "term": "limbă"
+      },
+      {
+        "en": "support",
+        "term": "asistență"
+      },
+      {
+        "en": "documentation",
+        "term": "documentație"
+      },
+      {
+        "en": "command line",
+        "term": "linie de comandă"
+      },
+      {
+        "en": "offer",
+        "term": "ofertă"
+      },
+      {
+        "en": "passkey",
+        "term": "cheie de acces",
+        "note": "\"cheie de acces (passkey)\" where the text explains the word for the first time.",
+        "avoid": [
+          "passkey-ul"
+        ]
+      },
+      {
+        "en": "token",
+        "term": "token",
+        "note": "Plural \"tokenuri\"."
+      },
+      {
+        "en": "credentials",
+        "term": "date de autentificare",
+        "avoid": [
+          "acreditări",
+          "credențiale"
+        ],
+        "note": "Plural only; \"data de autentificare\" reads as a calendar date. The credential of a repository is \"frază de acces\"."
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "autentificare cu doi factori",
+        "avoid": [
+          "autentificare în doi pași"
+        ]
+      },
+      {
+        "en": "recovery code",
+        "term": "cod de recuperare"
+      },
+      {
+        "en": "backup code (sign-in)",
+        "term": "cod de rezervă"
+      },
+      {
+        "en": "backup storage",
+        "term": "stocare de backup",
+        "note": "The feature and its size."
+      },
+      {
+        "en": "backup store",
+        "term": "spațiu de backup",
+        "note": "The place where backups lie; in the plural \"spații de backup\".",
+        "avoid": [
+          "depozit de backup",
+          "spațiu de stocare"
+        ]
+      },
+      {
+        "en": "config storage",
+        "term": "stocarea configurațiilor"
+      },
+      {
+        "en": "config store",
+        "term": "spațiu de configurații"
+      },
+      {
+        "en": "vault",
+        "term": "seif"
+      },
+      {
+        "en": "datastore",
+        "term": "datastore",
+        "uncertain": true,
+        "note": "datastore-ul, datastore-uri. \"depozit de date\" means a data warehouse and collides with \"depozit\" (repository).",
+        "avoid": [
+          "depozit de date"
+        ]
+      },
+      {
+        "en": "recovery",
+        "term": "recuperare"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "recuperare după dezastru",
+        "avoid": [
+          "în caz de dezastru"
+        ]
+      },
+      {
+        "en": "managed recovery",
+        "term": "recuperare administrată"
+      },
+      {
+        "en": "restore test / drill",
+        "term": "exercițiu de restaurare"
+      },
+      {
+        "en": "copy (of an app)",
+        "term": "copie"
+      },
+      {
+        "en": "command",
+        "term": "comandă"
+      },
+      {
+        "en": "health check",
+        "term": "verificare de stare",
+        "avoid": [
+          "verificare de sănătate"
+        ]
+      },
+      {
+        "en": "node",
+        "term": "nod"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket",
+        "note": "Plural \"bucketuri\"."
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware",
+        "note": "With the article: ransomware-ul."
+      },
+      {
+        "en": "downtime",
+        "term": "indisponibilitate"
+      },
+      {
+        "en": "outage",
+        "term": "întrerupere",
+        "note": "A power cut is \"pană de curent\".",
+        "avoid": [
+          "pană"
+        ]
+      },
+      {
+        "en": "uptime",
+        "term": "disponibilitate"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "angajament de disponibilitate"
+      },
+      {
+        "en": "service credit",
+        "term": "credit pentru servicii",
+        "avoid": [
+          "credit de serviciu"
+        ]
+      },
+      {
+        "en": "developer",
+        "term": "dezvoltator"
+      },
+      {
+        "en": "workload",
+        "term": "sarcină de lucru"
+      },
+      {
+        "en": "executor",
+        "term": "executant",
+        "uncertain": true,
+        "note": "\"executor\" reads as a bailiff.",
+        "avoid": [
+          "executor"
+        ]
+      },
+      {
+        "en": "run (noun, console)",
+        "term": "execuție"
+      },
+      {
+        "en": "job (backup or CI job)",
+        "term": "job"
+      },
+      {
+        "en": "dry run",
+        "term": "simulare"
+      },
+      {
+        "en": "tool",
+        "term": "instrument",
+        "avoid": [
+          "unealtă"
+        ]
+      },
+      {
+        "en": "approval",
+        "term": "aprobare"
+      },
+      {
+        "en": "member",
+        "term": "membru"
+      },
+      {
+        "en": "admin",
+        "term": "administrator"
+      },
+      {
+        "en": "agent grant",
+        "term": "autorizație de agent"
+      },
+      {
+        "en": "cutover",
+        "term": "comutare"
+      },
+      {
+        "en": "self-hosted",
+        "term": "găzduit propriu",
+        "uncertain": true
+      },
+      {
+        "en": "large-machine pass",
+        "term": "permis pentru sisteme mari",
+        "uncertain": true,
+        "note": "The paid pass for large machines. The SSH pass of a machine is \"permis pentru sisteme\"."
+      },
+      {
+        "en": "security advisory",
+        "term": "aviz de securitate"
+      },
+      {
+        "en": "early warning",
+        "term": "avertizare timpurie"
+      },
+      {
+        "en": "forensics",
+        "term": "analiză criminalistică",
+        "uncertain": true
+      },
+      {
+        "en": "deal (partner)",
+        "term": "oportunitate",
+        "uncertain": true,
+        "avoid": [
+          "tranzacție"
+        ]
+      },
+      {
+        "en": "fee (partner program)",
+        "term": "comision",
+        "note": "Money for an introduction or a sale. A fee for work that a partner delivers is \"onorariu\"."
+      },
+      {
+        "en": "partner agreement",
+        "term": "contract"
+      },
+      {
+        "en": "statement (partner)",
+        "term": "decont"
+      },
+      {
+        "en": "monthly value statement",
+        "term": "extras lunar"
+      },
+      {
+        "en": "introduction (partner)",
+        "term": "recomandare"
+      },
+      {
+        "en": "referral partner",
+        "term": "partener de recomandare"
+      },
+      {
+        "en": "sales agent",
+        "term": "agent de vânzări"
+      },
+      {
+        "en": "study track",
+        "term": "parcurs"
+      },
+      {
+        "en": "private person",
+        "term": "persoană fizică",
+        "avoid": [
+          "persoană privată"
+        ]
+      },
+      {
+        "en": "business (the buyer)",
+        "term": "firmă"
+      },
+      {
+        "en": "website",
+        "term": "site"
+      },
+      {
+        "en": "newsletter",
+        "term": "newsletter",
+        "avoid": [
+          "buletin informativ"
+        ]
+      },
+      {
+        "en": "checkpoint",
+        "term": "punct de control",
+        "note": "Plural \"puncte de control\". --checkpoint and rediacc.checkpoint stay as code.",
+        "avoid": [
+          "checkpointul"
+        ]
+      },
+      {
+        "en": "live migration",
+        "term": "migrare live",
+        "avoid": [
+          "migrare în timpul funcționării"
+        ]
+      },
+      {
+        "en": "unattended window",
+        "term": "fereastră nesupravegheată",
+        "avoid": [
+          "interval nesupravegheat"
+        ]
+      },
+      {
+        "en": "magic link",
+        "term": "link de conectare",
+        "avoid": [
+          "link magic"
+        ]
+      },
+      {
+        "en": "elevated session",
+        "term": "sesiune cu drepturi ridicate",
+        "avoid": [
+          "sesiune elevată"
+        ]
+      },
+      {
+        "en": "crash-consistent",
+        "term": "consistent ca după o pană de curent",
+        "avoid": [
+          "consecvent"
+        ]
+      },
+      {
+        "en": "application-consistent",
+        "term": "consistent la nivelul aplicației"
+      },
+      {
+        "en": "kernel",
+        "term": "kernel"
+      },
+      {
+        "en": "sandbox",
+        "term": "sandbox",
+        "note": "With the article: sandboxul.",
+        "avoid": [
+          "sandbox-ul"
+        ]
+      },
+      {
+        "en": "daemon",
+        "term": "daemon",
+        "note": "Plural \"daemoni\", masculine: daemoni izolați."
+      },
+      {
+        "en": "air-gapped",
+        "term": "izolat de rețea"
+      },
+      {
+        "en": "finding",
+        "term": "constatare"
+      },
+      {
+        "en": "severity",
+        "term": "gravitate",
+        "avoid": [
+          "severitate"
+        ]
+      },
+      {
+        "en": "rollback",
+        "term": "revenire"
+      },
+      {
+        "en": "retention",
+        "term": "păstrare",
+        "avoid": [
+          "retenție"
+        ]
+      },
+      {
+        "en": "digest (of a secret)",
+        "term": "amprentă"
+      },
+      {
+        "en": "digest (mail)",
+        "term": "rezumat"
+      },
+      {
+        "en": "redaction (of secrets)",
+        "term": "mascare"
+      },
+      {
+        "en": "parent (of a fork)",
+        "term": "depozit părinte"
+      },
+      {
+        "en": "grand repository",
+        "term": "depozit grand"
+      },
+      {
+        "en": "passphrase, repository credential",
+        "term": "frază de acces",
+        "avoid": [
+          "acreditare"
+        ]
+      },
+      {
+        "en": "chunk",
+        "term": "fragment",
+        "note": "A block of a disk image is \"bloc\"."
+      },
+      {
+        "en": "chunk store",
+        "term": "spațiu de fragmente"
+      },
+      {
+        "en": "enroll (a device, a machine)",
+        "term": "a înregistra",
+        "avoid": [
+          "a înrola"
+        ]
+      },
+      {
+        "en": "autostart",
+        "term": "pornire automată"
+      },
+      {
+        "en": "timer",
+        "term": "temporizator"
+      },
+      {
+        "en": "machine pass (SSH)",
+        "term": "permis pentru sisteme"
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Permitere riscantă",
+        "avoid": [
+          "Permisiune periculoasă"
+        ]
+      },
+      {
+        "en": "step-up",
+        "term": "verificare suplimentară"
+      },
+      {
+        "en": "passkey tap",
+        "term": "confirmare cu cheia de acces"
+      },
+      {
+        "en": "plaintext",
+        "term": "text clar"
+      },
+      {
+        "en": "client-side encrypted",
+        "term": "criptat pe partea de client",
+        "note": "\"criptat pe client\" can be read as the customer."
+      },
+      {
+        "en": "account server",
+        "term": "server de conturi"
+      },
+      {
+        "en": "held change",
+        "term": "modificare reținută"
+      },
+      {
+        "en": "Free license (without an account)",
+        "term": "licență Free",
+        "note": "The Free plan of an account is \"planul Free\"."
+      },
+      {
+        "en": "closed country",
+        "term": "țară fără acces",
+        "avoid": [
+          "țară închisă"
+        ]
+      },
+      {
+        "en": "offer builder",
+        "term": "constructor de oferte"
+      },
+      {
+        "en": "Related (heading)",
+        "term": "Pagini conexe"
+      },
+      {
+        "en": "Notices (portal page)",
+        "term": "Notificări"
+      },
+      {
+        "en": "Notifications (portal page for email settings)",
+        "term": "Preferințe de notificare"
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Conectare"
+      },
+      {
+        "en": "Sign out",
+        "term": "Deconectare"
+      },
+      {
+        "en": "Sign up",
+        "term": "Creare cont",
+        "avoid": [
+          "Înscriere"
+        ]
+      },
+      {
+        "en": "Save",
+        "term": "Salvare"
+      },
+      {
+        "en": "Cancel",
+        "term": "Anulare"
+      },
+      {
+        "en": "Delete",
+        "term": "Ștergere"
+      },
+      {
+        "en": "Edit",
+        "term": "Editare"
+      },
+      {
+        "en": "Add",
+        "term": "Adăugare"
+      },
+      {
+        "en": "Remove",
+        "term": "Eliminare"
+      },
+      {
+        "en": "Create",
+        "term": "Creare"
+      },
+      {
+        "en": "Continue",
+        "term": "Continuare"
+      },
+      {
+        "en": "Back",
+        "term": "Înapoi"
+      },
+      {
+        "en": "Next",
+        "term": "Următorul"
+      },
+      {
+        "en": "Close",
+        "term": "Închidere"
+      },
+      {
+        "en": "Confirm",
+        "term": "Confirmare"
+      },
+      {
+        "en": "Submit",
+        "term": "Trimitere"
+      },
+      {
+        "en": "Search",
+        "term": "Căutare"
+      },
+      {
+        "en": "Settings",
+        "term": "Setări"
+      },
+      {
+        "en": "Download",
+        "term": "Descărcare"
+      },
+      {
+        "en": "Upload",
+        "term": "Încărcare"
+      },
+      {
+        "en": "Copy",
+        "term": "Copiere"
+      },
+      {
+        "en": "Home",
+        "term": "Pagina principală"
+      },
+      {
+        "en": "Menu",
+        "term": "Meniu"
+      },
+      {
+        "en": "Help",
+        "term": "Ajutor"
+      },
+      {
+        "en": "Pricing",
+        "term": "Prețuri"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Tablou de bord"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Parolă"
+      },
+      {
+        "en": "Email address",
+        "term": "Adresă de e-mail"
+      },
+      {
+        "en": "Privacy",
+        "term": "Confidențialitate"
+      },
+      {
+        "en": "Learn more",
+        "term": "Aflați mai multe"
+      },
+      {
+        "en": "Get started",
+        "term": "Începeți"
+      },
+      {
+        "en": "Contact us",
+        "term": "Contactați-ne"
+      },
+      {
+        "en": "Error",
+        "term": "Eroare"
+      },
+      {
+        "en": "Loading",
+        "term": "Se încarcă"
+      },
+      {
+        "en": "Create free account",
+        "term": "Creare cont gratuit"
+      },
+      {
+        "en": "Talk to Sales",
+        "term": "Contactați vânzările"
+      },
+      {
+        "en": "Cancel plan",
+        "term": "Anulare plan",
+        "note": "A contract is ended with \"a rezilia\" (website and mails about contracts)."
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "preț"
+      },
+      {
+        "en": "total",
+        "term": "total"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "valoare fără TVA"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "valoare cu TVA"
+      },
+      {
+        "en": "VAT rate",
+        "term": "cota de TVA"
+      },
+      {
+        "en": "tax base",
+        "term": "bază de impozitare",
+        "source": {
+          "law": "Codul fiscal, Legea 227/2015 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+          "day": "2026-12-24",
+          "place": "art. 286"
+        }
+      },
+      {
+        "en": "tax",
+        "term": "taxă / impozit"
+      },
+      {
+        "en": "value added tax",
+        "term": "taxa pe valoarea adăugată"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "cod de înregistrare în scopuri de TVA",
+        "source": {
+          "law": "Codul fiscal, Legea 227/2015 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+          "day": "2026-12-24",
+          "place": "art. 319 alin. (20) lit. d)"
+        }
+      },
+      {
+        "en": "company registration number",
+        "term": "număr de înregistrare în registrul comerțului"
+      },
+      {
+        "en": "payment",
+        "term": "plată"
+      },
+      {
+        "en": "bank transfer",
+        "term": "transfer bancar"
+      },
+      {
+        "en": "payment card",
+        "term": "card de plată"
+      },
+      {
+        "en": "due date",
+        "term": "data scadenței"
+      },
+      {
+        "en": "paid",
+        "term": "plătită",
+        "note": "Agrees with \"factura\" (feminine); \"plătit\" for a neuter noun such as \"abonament\"."
+      },
+      {
+        "en": "unpaid",
+        "term": "neplătită",
+        "note": "Agrees with \"factura\" (feminine)."
+      },
+      {
+        "en": "overdue",
+        "term": "restantă",
+        "note": "Agrees with \"factura\" (feminine)."
+      },
+      {
+        "en": "refund",
+        "term": "rambursare"
+      },
+      {
+        "en": "discount",
+        "term": "reducere"
+      },
+      {
+        "en": "currency",
+        "term": "monedă"
+      },
+      {
+        "en": "exchange rate",
+        "term": "curs de schimb"
+      },
+      {
+        "en": "per month",
+        "term": "pe lună"
+      },
+      {
+        "en": "per year",
+        "term": "pe an"
+      },
+      {
+        "en": "monthly payment",
+        "term": "plată lunară"
+      },
+      {
+        "en": "yearly payment",
+        "term": "plată anuală"
+      },
+      {
+        "en": "billing details",
+        "term": "date de facturare"
+      },
+      {
+        "en": "account statement",
+        "term": "extras de cont"
+      },
+      {
+        "en": "balance",
+        "term": "sold"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "factură proformă"
+      },
+      {
+        "en": "including VAT",
+        "term": "inclusiv TVA"
+      },
+      {
+        "en": "list price",
+        "term": "preț de listă"
+      },
+      {
+        "en": "US dollar / euro (amounts)",
+        "term": "USD / EUR",
+        "note": "The code stands after the number: 9.000 USD, 4,88 mil. USD, 5 milioane de USD.",
+        "avoid": [
+          "$",
+          "€"
+        ]
+      },
+      {
+        "en": "per license",
+        "term": "pe licență"
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "comandă ce implică o obligație de plată",
+        "source": {
+          "law": "OUG 34/2014 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/158913",
+          "day": "2026-12-24",
+          "place": "art. 8 alin. (2)"
+        },
+        "note": "Exact words of the order button; do not shorten or paraphrase.",
+        "avoid": [
+          "Cumpără acum",
+          "Comandați",
+          "Trimite comanda"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "retrageți-vă din contract aici",
+        "source": {
+          "law": "OUG 34/2014 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/158913",
+          "day": "2026-12-24",
+          "place": "art. 11^1 alin. (2)"
+        },
+        "note": "The confirmation button says \"confirmați retragerea\" (art. 11^1 alin. (6)). Applies from 2026-06-19."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "dreptul de retragere",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "a se retrage din contract",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        }
+      },
+      {
+        "en": "withdrawal period",
+        "term": "perioada de retragere",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "model de formular de retragere",
+        "source": {
+          "law": "OUG 34/2014 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/158913",
+          "day": "2026-12-24",
+          "place": "annex, part B; art. 11"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "contract la distanță",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "suport durabil",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "conținut digital",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "serviciu digital",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "profesionist",
+        "source": {
+          "law": "OUG 34/2014 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/158913",
+          "day": "2026-12-24",
+          "place": "art. 2 pct. 2"
+        },
+        "note": "Word of the Romanian act; the Romanian text of Directive 2011/83 says \"comerciant\"."
+      },
+      {
+        "en": "consumer",
+        "term": "consumator",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "garanție comercială",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "conformitate cu contractul",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "recitals"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "clauze contractuale"
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Termeni și condiții",
+        "uncertain": true,
+        "note": "Usual title on Romanian sites; \"de utilizare\" alone would point to the use of a website."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "condiții generale"
+      },
+      {
+        "en": "unfair terms",
+        "term": "clauze abuzive",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "răspundere",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "preaviz",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "annex, point 1(g)"
+        }
+      },
+      {
+        "en": "notice period",
+        "term": "termen de preaviz",
+        "source": {
+          "law": "Codul civil (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/175630",
+          "day": "2026-12-24",
+          "place": "art. 1277"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "TVA",
+        "source": {
+          "law": "Directive 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226 of Directive 2006/112"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "taxare inversă",
+        "source": {
+          "law": "Codul fiscal, Legea 227/2015 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+          "day": "2026-12-24",
+          "place": "art. 319 alin. (20) lit. m)"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "autofactură",
+        "source": {
+          "law": "Codul fiscal, Legea 227/2015 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+          "day": "2026-12-24",
+          "place": "art. 319 alin. (20) lit. k)"
+        },
+        "note": "Word of the national invoice rule; the Romanian text of the Directive says \"autofacturare\"."
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "TVA la încasare",
+        "source": {
+          "law": "Codul fiscal, Legea 227/2015 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+          "day": "2026-12-24",
+          "place": "art. 319 alin. (20) lit. p)"
+        },
+        "note": "Words of the national invoice rule; the Romanian text of the Directive says \"contabilitate de casă\".",
+        "avoid": [
+          "contabilitate de casă"
+        ]
+      },
+      {
+        "en": "credit note",
+        "term": "factură de stornare",
+        "uncertain": true,
+        "source": {
+          "law": "Codul fiscal, Legea 227/2015 (consolidated, official portal legislatie.just.ro)",
+          "link": "https://legislatie.just.ro/Public/DetaliiDocument/171282",
+          "day": "2026-12-24",
+          "place": "art. 330"
+        },
+        "note": "The Fiscal Code has no name for it and describes an invoice with the values in minus (\"cu semnul minus\"); \"factură de stornare\" is the word of bookkeepers."
+      },
+      {
+        "en": "taxable person",
+        "term": "persoană impozabilă",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "politica de confidențialitate"
+      },
+      {
+        "en": "personal data",
+        "term": "date cu caracter personal",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "consimțământ",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "confirmarea comenzii"
+      },
+      {
+        "en": "binding language version",
+        "term": "versiunea lingvistică care prevalează",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; quotation marks „ ”; numbers 1.234,56; date 24.12.2026.",
+  "sameInEnglish": [
+    "+ 1 test",
+    "+{{pp}}pp",
+    "AI",
+    "Acme Labs",
+    "Actor",
+    "Africa",
+    "Agent",
+    "Aspect",
+    "Audit",
+    "Berlin",
+    "Blog",
+    "Bonus",
+    "Browser: {{browser}}",
+    "Calculator",
+    "Card",
+    "Client",
+    "Consultant",
+    "Contact",
+    "Contact:",
+    "Contract",
+    "Control",
+    "Direct",
+    "Document",
+    "Export CSV",
+    "Feedback",
+    "Fork",
+    "Free",
+    "Gold",
+    "Incident",
+    "Model: {{model}}",
+    "Offline",
+    "Online",
+    "Personal",
+    "Plan",
+    "Pointer",
+    "Pro",
+    "Program",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Rev",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "Strict",
+    "Tallinn",
+    "Terminal",
+    "Transfer",
+    "Valid",
+    "auto",
+    "fork",
+    "grand",
+    "intact",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s",
+    "{{userId}} (agent)"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Copia de rezervă este gata. Puteți restaura depozitul pe orice sistem."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Alegeți un plan și verificați comanda înainte de a plăti."
+    },
+    {
+      "en": "The invoice has no VAT: the reverse charge applies.",
+      "text": "Factura nu conține TVA: se aplică taxarea inversă."
+    }
+  ]
+}

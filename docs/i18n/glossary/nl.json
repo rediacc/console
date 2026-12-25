@@ -1,0 +1,1486 @@
+{
+  "language": "nl",
+  "name": "Dutch",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "\"u\" and \"uw\", lowercase; buttons in the infinitive (Opslaan). Verb: \"u heeft\", not \"u hebt\"; \"we\" on the website and in the portal (\"wij\" only with stress), \"wij\" in emails.",
+    "legalAndOrderMail": "\"u\", as in the model texts of Directive 2011/83 Annex I.",
+    "never": [
+      "\"je\" and \"u\" mixed in one text",
+      "gij/ge"
+    ],
+    "uncertain": "Many software products write \"je\"; \"u\" is chosen for business buyers and for one text in the Netherlands and Belgium. Not confirmed by a native speaker."
+  },
+  "writing": [
+    "Numbers 1.234,56; date 24 december 2026.",
+    "Quotation marks “ ”.",
+    "$ 4,88 miljoen for figures from studies, USD 500.000 for limits and prices in rules.",
+    "\"pdf\" in lowercase; \"24/7-ondersteuning\"."
+  ],
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licentie"
+      },
+      {
+        "en": "license key",
+        "term": "licentiesleutel"
+      },
+      {
+        "en": "activation",
+        "term": "activering"
+      },
+      {
+        "en": "machine",
+        "term": "machine"
+      },
+      {
+        "en": "server",
+        "term": "server"
+      },
+      {
+        "en": "repository",
+        "term": "repository",
+        "note": "\"de repository\"; plural \"repository's\"."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "back-up"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "een back-up maken"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "herstellen"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "herstel"
+      },
+      {
+        "en": "clone",
+        "term": "kloon"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true,
+        "note": "Git users keep \"fork\"; \"vertakking\" is not used here."
+      },
+      {
+        "en": "snapshot",
+        "term": "snapshot"
+      },
+      {
+        "en": "storage",
+        "term": "opslag"
+      },
+      {
+        "en": "encryption",
+        "term": "versleuteling"
+      },
+      {
+        "en": "deployment",
+        "term": "deployment",
+        "uncertain": true,
+        "note": "\"implementatie\" reads as a whole introduction project and is not used; \"uitrol\" is the Dutch word for a rollout to many machines."
+      },
+      {
+        "en": "container",
+        "term": "container"
+      },
+      {
+        "en": "update",
+        "term": "update"
+      },
+      {
+        "en": "account",
+        "term": "account"
+      },
+      {
+        "en": "portal",
+        "term": "portaal"
+      },
+      {
+        "en": "team",
+        "term": "team"
+      },
+      {
+        "en": "user",
+        "term": "gebruiker"
+      },
+      {
+        "en": "organization",
+        "term": "organisatie"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "abonnement",
+        "note": "One word for plan and subscription; where both meet, \"plan\" may name the tier."
+      },
+      {
+        "en": "subscription",
+        "term": "abonnement"
+      },
+      {
+        "en": "free plan",
+        "term": "gratis abonnement",
+        "note": "The plan by its name is \"Free-abonnement\"; free Professional is \"gratis Professional-abonnement\"."
+      },
+      {
+        "en": "upgrade",
+        "term": "upgrade"
+      },
+      {
+        "en": "downgrade",
+        "term": "downgrade"
+      },
+      {
+        "en": "renewal",
+        "term": "verlenging"
+      },
+      {
+        "en": "trial",
+        "term": "proefperiode"
+      },
+      {
+        "en": "order (noun)",
+        "term": "bestelling"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "offerte"
+      },
+      {
+        "en": "invoice",
+        "term": "factuur"
+      },
+      {
+        "en": "reseller",
+        "term": "reseller",
+        "uncertain": true,
+        "note": "\"wederverkoper\" is the other common word."
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerprogramma"
+      },
+      {
+        "en": "end customer",
+        "term": "eindklant"
+      },
+      {
+        "en": "customer",
+        "term": "klant"
+      },
+      {
+        "en": "invitation",
+        "term": "uitnodiging"
+      },
+      {
+        "en": "commission",
+        "term": "commissie",
+        "note": "Used in partner programs and in Belgian agency law; Dutch agency law says \"provisie\". One word in all texts: \"commissie\"."
+      },
+      {
+        "en": "data location",
+        "term": "datalocatie"
+      },
+      {
+        "en": "seat of the data",
+        "term": "opslaglocatie van de gegevens",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "land"
+      },
+      {
+        "en": "language",
+        "term": "taal"
+      },
+      {
+        "en": "support",
+        "term": "ondersteuning"
+      },
+      {
+        "en": "documentation",
+        "term": "documentatie"
+      },
+      {
+        "en": "command line",
+        "term": "opdrachtregel",
+        "uncertain": true,
+        "note": "\"opdrachtregel\" (large software companies) against \"commandline\" (developers)."
+      },
+      {
+        "en": "command",
+        "term": "opdracht",
+        "note": "Not \"commando\"."
+      },
+      {
+        "en": "health check",
+        "term": "gezondheidscontrole",
+        "note": "\"statuscontrole\" only for a status check."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "disaster recovery",
+        "note": "Compounds with a hyphen: disaster-recoveryplan, disaster-recoverytest."
+      },
+      {
+        "en": "provider (hosting, cloud, AI, sign-in)",
+        "term": "provider",
+        "note": "\"aanbieder\" only in quotes of EU law (DORA, NIS2) and for a vendor in general."
+      },
+      {
+        "en": "identity provider",
+        "term": "identiteitsprovider"
+      },
+      {
+        "en": "node",
+        "term": "node"
+      },
+      {
+        "en": "self-hosted",
+        "term": "self-hosted",
+        "note": "Not declined; \"Rediacc-hosted\" is \"door Rediacc gehost\"."
+      },
+      {
+        "en": "config",
+        "term": "configuratie",
+        "note": "Config storage is \"configuratieopslag\"; the option --config stays."
+      },
+      {
+        "en": "vault",
+        "term": "kluis"
+      },
+      {
+        "en": "key slot",
+        "term": "sleutelslot"
+      },
+      {
+        "en": "passkey",
+        "term": "passkey"
+      },
+      {
+        "en": "token",
+        "term": "token",
+        "note": "\"het token\"."
+      },
+      {
+        "en": "sign-in (noun)",
+        "term": "login",
+        "note": "The verb is \"inloggen\"; the email link is \"inloglink\"."
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "tweefactorauthenticatie"
+      },
+      {
+        "en": "enroll (a device)",
+        "term": "aanmelden"
+      },
+      {
+        "en": "secret",
+        "term": "geheim"
+      },
+      {
+        "en": "service (container)",
+        "term": "dienst"
+      },
+      {
+        "en": "data",
+        "term": "gegevens"
+      },
+      {
+        "en": "executor",
+        "term": "executor",
+        "note": "\"uitvoerder\" is the actor in a log."
+      },
+      {
+        "en": "grant (for an agent)",
+        "term": "machtiging"
+      },
+      {
+        "en": "approval",
+        "term": "goedkeuring"
+      },
+      {
+        "en": "unattended",
+        "term": "zonder toezicht",
+        "note": "Not \"onbeheerd\", which reads as unmanaged."
+      },
+      {
+        "en": "member",
+        "term": "lid"
+      },
+      {
+        "en": "developer",
+        "term": "ontwikkelaar"
+      },
+      {
+        "en": "workload",
+        "term": "workload"
+      },
+      {
+        "en": "run (console)",
+        "term": "uitvoering",
+        "note": "\"run\" for CI and recorded runs on the website."
+      },
+      {
+        "en": "job",
+        "term": "taak",
+        "note": "\"job\" in CI."
+      },
+      {
+        "en": "backup store",
+        "term": "back-upopslag"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket"
+      },
+      {
+        "en": "copy (noun)",
+        "term": "kopie"
+      },
+      {
+        "en": "disk image",
+        "term": "schijfimage",
+        "note": "\"de schijfimage\"."
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware"
+      },
+      {
+        "en": "downtime",
+        "term": "downtime"
+      },
+      {
+        "en": "outage",
+        "term": "storing",
+        "note": "\"uitval\" when a cloud or a service goes down."
+      },
+      {
+        "en": "uptime commitment",
+        "term": "uptimetoezegging",
+        "note": "Not \"uptimegarantie\": the English promises a commitment, no guarantee."
+      },
+      {
+        "en": "recovery kit",
+        "term": "herstelset"
+      },
+      {
+        "en": "managed recovery",
+        "term": "beheerd herstel"
+      },
+      {
+        "en": "security advisory",
+        "term": "beveiligingsadvies"
+      },
+      {
+        "en": "guardrail",
+        "term": "vangrail"
+      },
+      {
+        "en": "pipeline",
+        "term": "pipeline"
+      },
+      {
+        "en": "AI credits",
+        "term": "AI-credits"
+      },
+      {
+        "en": "sales agent",
+        "term": "handelsagent",
+        "note": "The word of the Dutch and Belgian agency law; not \"verkoopagent\"."
+      },
+      {
+        "en": "referral partner",
+        "term": "verwijzingspartner"
+      },
+      {
+        "en": "leaderboard",
+        "term": "klassement"
+      },
+      {
+        "en": "application (to a program)",
+        "term": "aanvraag"
+      },
+      {
+        "en": "suspended",
+        "term": "geschorst"
+      },
+      {
+        "en": "grace period",
+        "term": "respijtperiode"
+      },
+      {
+        "en": "Maintenance Policy",
+        "term": "onderhoudspolis"
+      },
+      {
+        "en": "flag (command line)",
+        "term": "optie",
+        "note": "Not \"vlag\"."
+      },
+      {
+        "en": "deploy (verb)",
+        "term": "deployen",
+        "note": "\"uitrollen\" only for backup schedules and rollouts to machines."
+      },
+      {
+        "en": "mount (a repository, a volume)",
+        "term": "aankoppelen",
+        "note": "\"aangekoppeld\", \"niet aangekoppeld\"; to end it is \"ontkoppelen\"."
+      },
+      {
+        "en": "attach, bind, link (a datastore, a strategy, an account)",
+        "term": "koppelen"
+      },
+      {
+        "en": "branching (as in Git)",
+        "term": "branchen",
+        "note": "Not \"vertakken\"."
+      },
+      {
+        "en": "check out (a commit)",
+        "term": "uitchecken"
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "promoveren"
+      },
+      {
+        "en": "merge (commits)",
+        "term": "samenvoegen",
+        "note": "\"three-way merge\" stays."
+      },
+      {
+        "en": "renew (a license, a certificate for delegation, a subscription)",
+        "term": "verlengen",
+        "note": "TLS certificates, sessions, SSH passes and \"refresh\" are \"vernieuwen\"."
+      },
+      {
+        "en": "refresh (a license, host keys, a token)",
+        "term": "vernieuwen"
+      },
+      {
+        "en": "credentials",
+        "term": "inloggegevens"
+      },
+      {
+        "en": "credential, disk key (of a repository)",
+        "term": "schijfsleutel",
+        "note": "The generated passphrase that opens the encrypted disk."
+      },
+      {
+        "en": "passphrase",
+        "term": "wachtwoordzin"
+      },
+      {
+        "en": "redaction (of secrets)",
+        "term": "maskering",
+        "note": "Verb \"maskeren\"; not \"redactie\", which means editing."
+      },
+      {
+        "en": "scope (of an API token)",
+        "term": "recht",
+        "note": "\"bereik\" for an agent grant; \"scope\" stays in PCI DSS."
+      },
+      {
+        "en": "Rediaccfile",
+        "term": "Rediaccfile",
+        "note": "\"de Rediaccfile\"."
+      },
+      {
+        "en": "cluster",
+        "term": "cluster",
+        "note": "\"het cluster\"."
+      },
+      {
+        "en": "id",
+        "term": "id",
+        "note": "\"het id\", lowercase in the help pages (machine-id)."
+      },
+      {
+        "en": "template",
+        "term": "sjabloon",
+        "note": "\"het sjabloon\"."
+      },
+      {
+        "en": "exit code",
+        "term": "exitcode"
+      },
+      {
+        "en": "parent repository",
+        "term": "bovenliggende repository"
+      },
+      {
+        "en": "retention policy",
+        "term": "bewaarbeleid",
+        "note": "\"bewaartermijn\" for the time only."
+      },
+      {
+        "en": "hot / cold snapshot",
+        "term": "hot / koude snapshot"
+      },
+      {
+        "en": "setups per month",
+        "term": "serversetups per maand"
+      },
+      {
+        "en": "data region",
+        "term": "dataregio"
+      },
+      {
+        "en": "on-premise",
+        "term": "on-premise",
+        "note": "Compounds with a hyphen: on-premise-installatie, on-premise-server."
+      },
+      {
+        "en": "tamper-evident",
+        "term": "waarin manipulatie zichtbaar wordt",
+        "note": "Not \"manipulatiebestendig\", which promises that it cannot happen."
+      },
+      {
+        "en": "audit log",
+        "term": "auditlogboek"
+      },
+      {
+        "en": "case (security advisory)",
+        "term": "dossier"
+      },
+      {
+        "en": "finding",
+        "term": "bevinding"
+      },
+      {
+        "en": "declare an incident",
+        "term": "een incident melden"
+      },
+      {
+        "en": "unattended window",
+        "term": "tijdvenster zonder toezicht"
+      },
+      {
+        "en": "AI agent",
+        "term": "AI-agent",
+        "note": "Plural \"AI-agents\"; \"agenten\" only for sales agents."
+      },
+      {
+        "en": "egress policy",
+        "term": "beleid voor uitgaand verkeer"
+      },
+      {
+        "en": "Free license (no account)",
+        "term": "gratis licentie",
+        "note": "The plan is the \"Free-abonnement\"."
+      },
+      {
+        "en": "a person decides",
+        "term": "een mens beslist",
+        "note": "\"een medewerker van Rediacc\" for \"a person at Rediacc\"."
+      },
+      {
+        "en": "Notices (page)",
+        "term": "Meldingen"
+      },
+      {
+        "en": "Notifications (page with preferences)",
+        "term": "Meldingsinstellingen",
+        "note": "So that the two pages do not share one name."
+      },
+      {
+        "en": "Vault members (page)",
+        "term": "Kluisleden"
+      },
+      {
+        "en": "Related (heading)",
+        "term": "Gerelateerd"
+      },
+      {
+        "en": "compliance (page titles)",
+        "term": "Naleving van …",
+        "note": "Naleving van de AVG, Naleving van HIPAA."
+      },
+      {
+        "en": "pronouns",
+        "term": "app, fork, image, snapshot, commit: hij/zijn; repository, machine, licentie, opdracht: ze/haar",
+        "note": "As an object \"die\" instead of \"haar\"."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Inloggen"
+      },
+      {
+        "en": "Sign out",
+        "term": "Uitloggen"
+      },
+      {
+        "en": "Sign up",
+        "term": "Registreren"
+      },
+      {
+        "en": "Save",
+        "term": "Opslaan"
+      },
+      {
+        "en": "Cancel",
+        "term": "Annuleren"
+      },
+      {
+        "en": "Delete",
+        "term": "Verwijderen"
+      },
+      {
+        "en": "Edit",
+        "term": "Bewerken"
+      },
+      {
+        "en": "Add",
+        "term": "Toevoegen"
+      },
+      {
+        "en": "Remove",
+        "term": "Verwijderen"
+      },
+      {
+        "en": "Create",
+        "term": "Aanmaken",
+        "note": "\"Maken\" for a file or a copy; accounts, teams and repositories are \"aangemaakt\"."
+      },
+      {
+        "en": "Continue",
+        "term": "Doorgaan"
+      },
+      {
+        "en": "Back",
+        "term": "Terug"
+      },
+      {
+        "en": "Next",
+        "term": "Volgende"
+      },
+      {
+        "en": "Close",
+        "term": "Sluiten"
+      },
+      {
+        "en": "Confirm",
+        "term": "Bevestigen"
+      },
+      {
+        "en": "Submit",
+        "term": "Verzenden"
+      },
+      {
+        "en": "Search",
+        "term": "Zoeken"
+      },
+      {
+        "en": "Settings",
+        "term": "Instellingen"
+      },
+      {
+        "en": "Download",
+        "term": "Downloaden"
+      },
+      {
+        "en": "Upload",
+        "term": "Uploaden"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopiëren"
+      },
+      {
+        "en": "Home",
+        "term": "Home"
+      },
+      {
+        "en": "Menu",
+        "term": "Menu"
+      },
+      {
+        "en": "Help",
+        "term": "Help"
+      },
+      {
+        "en": "Pricing",
+        "term": "Prijzen"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Dashboard"
+      },
+      {
+        "en": "Profile",
+        "term": "Profiel"
+      },
+      {
+        "en": "Password",
+        "term": "Wachtwoord"
+      },
+      {
+        "en": "Email address",
+        "term": "E-mailadres"
+      },
+      {
+        "en": "Privacy",
+        "term": "Privacy"
+      },
+      {
+        "en": "Learn more",
+        "term": "Meer informatie"
+      },
+      {
+        "en": "Get started",
+        "term": "Aan de slag"
+      },
+      {
+        "en": "Contact us",
+        "term": "Contact opnemen"
+      },
+      {
+        "en": "Error",
+        "term": "Fout"
+      },
+      {
+        "en": "Loading",
+        "term": "Bezig met laden"
+      },
+      {
+        "en": "Get an offer",
+        "term": "Offerte aanvragen"
+      },
+      {
+        "en": "Work email",
+        "term": "Zakelijk e-mailadres"
+      },
+      {
+        "en": "Talk to Sales",
+        "term": "Praat met sales"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "prijs"
+      },
+      {
+        "en": "total",
+        "term": "totaal"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "nettobedrag (exclusief btw)"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "brutobedrag (inclusief btw)"
+      },
+      {
+        "en": "VAT rate",
+        "term": "btw-tarief"
+      },
+      {
+        "en": "tax base",
+        "term": "maatstaf van heffing"
+      },
+      {
+        "en": "tax",
+        "term": "belasting"
+      },
+      {
+        "en": "value added tax",
+        "term": "belasting over de toegevoegde waarde"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "btw-identificatienummer"
+      },
+      {
+        "en": "company registration number",
+        "term": "KVK-nummer / ondernemingsnummer",
+        "note": "Netherlands: KVK-nummer. Belgium: ondernemingsnummer."
+      },
+      {
+        "en": "payment",
+        "term": "betaling"
+      },
+      {
+        "en": "bank transfer",
+        "term": "bankoverschrijving"
+      },
+      {
+        "en": "payment card",
+        "term": "betaalkaart"
+      },
+      {
+        "en": "due date",
+        "term": "vervaldatum",
+        "note": "\"uiterste betaaldatum\" in running text."
+      },
+      {
+        "en": "paid",
+        "term": "betaald"
+      },
+      {
+        "en": "unpaid",
+        "term": "onbetaald",
+        "note": "\"openstaand\" for an invoice that is not yet due."
+      },
+      {
+        "en": "overdue",
+        "term": "achterstallig"
+      },
+      {
+        "en": "refund",
+        "term": "terugbetaling"
+      },
+      {
+        "en": "discount",
+        "term": "korting"
+      },
+      {
+        "en": "currency",
+        "term": "valuta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "wisselkoers"
+      },
+      {
+        "en": "per month",
+        "term": "per maand"
+      },
+      {
+        "en": "per year",
+        "term": "per jaar"
+      },
+      {
+        "en": "monthly payment",
+        "term": "maandelijkse betaling"
+      },
+      {
+        "en": "yearly payment",
+        "term": "jaarlijkse betaling"
+      },
+      {
+        "en": "billing details",
+        "term": "factuurgegevens"
+      },
+      {
+        "en": "account statement",
+        "term": "rekeningoverzicht",
+        "uncertain": true,
+        "note": "A bank uses the same word; \"afrekening\" for a partner settlement."
+      },
+      {
+        "en": "balance",
+        "term": "saldo"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "pro-formafactuur"
+      },
+      {
+        "en": "offer (next to a quote)",
+        "term": "aanbod",
+        "note": "The PDF is the \"offerte\"; what Rediacc or a partner then sends to the customer is the \"aanbod\". Where only an offer is meant, \"offerte\"."
+      },
+      {
+        "en": "service credit",
+        "term": "servicetegoed"
+      },
+      {
+        "en": "list price",
+        "term": "catalogusprijs"
+      },
+      {
+        "en": "partner statement",
+        "term": "afrekening"
+      },
+      {
+        "en": "monthly statement",
+        "term": "maandoverzicht"
+      },
+      {
+        "en": "fee (of a referral partner)",
+        "term": "vergoeding"
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "bestelling met betalingsverplichting",
+        "source": {
+          "law": "Burgerlijk Wetboek, Boek 6 (Netherlands)",
+          "link": "https://wetten.overheid.nl/BWBR0005289/",
+          "day": "2026-12-24",
+          "place": "art. 6:230v lid 3"
+        },
+        "note": "The words that the Dutch act accepts as unambiguous and that the Belgian act prescribes (or an equally clear wording); do not shorten or paraphrase.",
+        "avoid": [
+          "Nu kopen",
+          "Bestellen",
+          "Bestelling plaatsen"
+        ],
+        "otherSources": [
+          {
+            "law": "Wetboek van economisch recht, boek VI (Belgium)",
+            "link": "https://www.ejustice.just.fgov.be/cgi_loi/change_lg.pl?language=nl&la=N&cn=2013022819&table_name=wet",
+            "day": "2026-12-24",
+            "place": "art. VI.46 §2"
+          },
+          {
+            "law": "Richtlijn 2011/83/EU",
+            "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+            "day": "2026-12-24",
+            "place": "Art. 8(2)"
+          }
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "hier de overeenkomst herroepen",
+        "source": {
+          "law": "Richtlijn (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(1) as inserted into Directive 2011/83"
+        },
+        "note": "Belgium prescribes these words or an equally clear wording. The Dutch act names no words; its explanatory memorandum (Kamerstukken II 36860, nr. 3) accepts both \"hier de overeenkomst herroepen\" and \"hier de overeenkomst ontbinden\".",
+        "otherSources": [
+          {
+            "law": "Burgerlijk Wetboek, Boek 6 (Netherlands)",
+            "link": "https://wetten.overheid.nl/BWBR0005289/",
+            "day": "2026-12-24",
+            "place": "art. 6:230oa"
+          },
+          {
+            "law": "Wetboek van economisch recht, boek VI (Belgium)",
+            "link": "https://www.ejustice.just.fgov.be/cgi_loi/change_lg.pl?language=nl&la=N&cn=2013022819&table_name=wet",
+            "day": "2026-12-24",
+            "place": "art. VI.61/2"
+          }
+        ]
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "herroeping bevestigen",
+        "source": {
+          "law": "Richtlijn (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(3) as inserted into Directive 2011/83"
+        },
+        "note": "Belgium prescribes these words or an equally clear wording. The Dutch act names no words; its explanatory memorandum also accepts \"ontbinding bevestigen\". Use the verb of the first button.",
+        "otherSources": [
+          {
+            "law": "Burgerlijk Wetboek, Boek 6 (Netherlands)",
+            "link": "https://wetten.overheid.nl/BWBR0005289/",
+            "day": "2026-12-24",
+            "place": "art. 6:230oa lid 3"
+          },
+          {
+            "law": "Wetboek van economisch recht, boek VI (Belgium)",
+            "link": "https://www.ejustice.just.fgov.be/cgi_loi/change_lg.pl?language=nl&la=N&cn=2013022819&table_name=wet",
+            "day": "2026-12-24",
+            "place": "art. VI.61/2 §3"
+          }
+        ]
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "herroepingsrecht",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        },
+        "note": "The Dutch civil code says \"recht van ontbinding\" for the same right; one text uses one of the two words.",
+        "otherSources": [
+          {
+            "law": "Burgerlijk Wetboek, Boek 6 (Netherlands)",
+            "link": "https://wetten.overheid.nl/BWBR0005289/",
+            "day": "2026-12-24",
+            "place": "art. 6:230g, 6:230o"
+          }
+        ]
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "de overeenkomst herroepen",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, Annex I"
+        },
+        "note": "The Dutch civil code says \"ontbinden\"; the Directive, the Belgian act and consumer texts say \"herroepen\"."
+      },
+      {
+        "en": "withdrawal period",
+        "term": "herroepingstermijn",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, 10"
+        },
+        "note": "Dutch civil code: \"ontbindingstermijn\"."
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "modelformulier voor herroeping",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        },
+        "note": "Dutch civil code: \"modelformulier voor ontbinding\"."
+      },
+      {
+        "en": "distance contract",
+        "term": "overeenkomst op afstand",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "duurzame gegevensdrager",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "digitale inhoud",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digitale dienst",
+        "source": {
+          "law": "Richtlijn (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "handelaar",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        },
+        "note": "The Belgian act says \"onderneming\"."
+      },
+      {
+        "en": "consumer",
+        "term": "consument",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "commerciële garantie",
+        "source": {
+          "law": "Richtlijn 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "conformiteit",
+        "source": {
+          "law": "Richtlijn (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 6 to 8"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "contractvoorwaarden",
+        "source": {
+          "law": "Richtlijn (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 16a(1)(u) as inserted into Directive 2011/83"
+        },
+        "note": "A single clause is a \"beding\"."
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Algemene voorwaarden",
+        "uncertain": true,
+        "note": "Customary title of online terms; not taken from a checked legal text."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "algemene voorwaarden",
+        "source": {
+          "law": "Richtlijn 2000/31/EG",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32000L0031",
+          "day": "2026-12-24"
+        },
+        "otherSources": [
+          {
+            "law": "Burgerlijk Wetboek, Boek 6 (Netherlands)",
+            "link": "https://wetten.overheid.nl/BWBR0005289/",
+            "day": "2026-12-24",
+            "place": "art. 6:231"
+          }
+        ]
+      },
+      {
+        "en": "unfair terms",
+        "term": "oneerlijke bedingen",
+        "source": {
+          "law": "Richtlijn 93/13/EEG",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "aansprakelijkheid",
+        "source": {
+          "law": "Verordening (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "opzegging",
+        "source": {
+          "law": "Verordening (EU) 2023/2854",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023R2854",
+          "day": "2026-12-24",
+          "place": "Art. 25"
+        },
+        "note": "The Regulation has the verb \"opzeggen\" and \"opzegtermijn\"; the noun is formed from them. Not \"herroeping\"."
+      },
+      {
+        "en": "notice period",
+        "term": "opzegtermijn",
+        "source": {
+          "law": "Verordening (EU) 2023/2854",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32023R2854",
+          "day": "2026-12-24",
+          "place": "Art. 25"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "btw",
+        "source": {
+          "law": "Richtlijn 2006/112/EG",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24"
+        },
+        "note": "Lowercase, as in the Dutch VAT act; the Directive of 2006 writes \"BTW\"."
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "Btw verlegd",
+        "source": {
+          "law": "Richtlijn 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(11a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording.",
+        "otherSources": [
+          {
+            "law": "Wet op de omzetbelasting 1968 (Netherlands)",
+            "link": "https://wetten.overheid.nl/BWBR0002629/",
+            "day": "2026-12-24",
+            "place": "art. 35a"
+          }
+        ]
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "factuur uitgereikt door afnemer",
+        "source": {
+          "law": "Richtlijn 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(10a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording.",
+        "otherSources": [
+          {
+            "law": "Wet op de omzetbelasting 1968 (Netherlands)",
+            "link": "https://wetten.overheid.nl/BWBR0002629/",
+            "day": "2026-12-24",
+            "place": "art. 35a"
+          }
+        ]
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "kasstelsel",
+        "source": {
+          "law": "Richtlijn 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(7a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording."
+      },
+      {
+        "en": "credit note",
+        "term": "creditfactuur",
+        "source": {
+          "law": "Belastingdienst, factuureisen",
+          "link": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/factuureisen/aangepaste_regels_facturen/u_geeft_korting_voor_tijdige_betalingen",
+          "day": "2026-12-24"
+        },
+        "note": "\"creditnota\" is also used."
+      },
+      {
+        "en": "taxable person",
+        "term": "belastingplichtige",
+        "source": {
+          "law": "Richtlijn 2006/112/EG",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "Privacyverklaring",
+        "uncertain": true,
+        "note": "Customary title; not taken from a checked legal text."
+      },
+      {
+        "en": "personal data",
+        "term": "persoonsgegevens",
+        "source": {
+          "law": "Verordening (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "toestemming",
+        "source": {
+          "law": "Verordening (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "orderbevestiging",
+        "uncertain": true,
+        "note": "Commercial usage; the Directive speaks of confirmation of the contract."
+      },
+      {
+        "en": "binding language version",
+        "term": "bindende taalversie",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a compound with a name takes a hyphen (Docker-container), and a placeholder is never glued to a word.",
+  "sameInEnglish": [
+    "+ 1 test",
+    "+{{pp}}pp",
+    "12. Audits",
+    "AI",
+    "Account",
+    "Accounts",
+    "Acme Labs",
+    "Add-ons",
+    "Agent",
+    "Agents",
+    "Aspect",
+    "Audit",
+    "Bank",
+    "Blog",
+    "Bonus",
+    "Browser: {{browser}}",
+    "Bytes in",
+    "Calculator",
+    "Changelog",
+    "Chats",
+    "Chunks",
+    "Client",
+    "Code: {{code}}",
+    "Console",
+    "Consultant",
+    "Containers",
+    "Credits",
+    "Datastore {{name}}",
+    "Deal",
+    "Deals",
+    "Detail",
+    "Details",
+    "Direct",
+    "Document",
+    "Enablement",
+    "Executor",
+    "Extra headers",
+    "Feedback",
+    "Filter",
+    "Fork",
+    "Free",
+    "Gold",
+    "Help",
+    "Home",
+    "Idempotent",
+    "Incident",
+    "Incident in {{name}}",
+    "Label",
+    "Later",
+    "Live",
+    "Managed service provider",
+    "Max",
+    "Model: {{model}}",
+    "Modules",
+    "Offline",
+    "Online",
+    "Open",
+    "Open deals",
+    "Partner",
+    "Partners",
+    "Platform",
+    "Pointer",
+    "Pro",
+    "Product",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Register",
+    "Repo",
+    "Reseller",
+    "Routine",
+    "Runs",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "Servers / workloads",
+    "Service Level Agreement",
+    "Single sign-on",
+    "Snapshots",
+    "Start",
+    "Tallinn",
+    "Team",
+    "Teams",
+    "Terminal",
+    "Tip",
+    "Tokens",
+    "Tokens in {{scope}}",
+    "Top 10 partners",
+    "Training",
+    "Upgrade",
+    "Upgrades",
+    "Variant",
+    "Website",
+    "auto",
+    "credits",
+    "exit {{code}}",
+    "fork",
+    "grand",
+    "in {{ms}} ms",
+    "intact",
+    "machines",
+    "passkey",
+    "{{balance}} credits",
+    "{{day}}: {{count}} record",
+    "{{day}}: {{count}} records",
+    "{{machines}} machines",
+    "{{percent}}% uptime",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s",
+    "{{seconds}} s downtime",
+    "{{userId}} (agent)",
+    "{{waiting}} in {{chunks}} chunk(s)"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Uw back-up is klaar. U kunt de repository op elke machine herstellen."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Kies een abonnement en controleer de bestelling voordat u betaalt."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "U heeft het recht om binnen een termijn van 14 dagen zonder opgave van redenen de overeenkomst te herroepen."
+    }
+  ]
+}

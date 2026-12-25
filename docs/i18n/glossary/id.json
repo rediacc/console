@@ -1,0 +1,1463 @@
+{
+  "language": "id",
+  "name": "Indonesian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English and checked against the legal texts named here. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. A legal term without \"source\" is usage, not the wording of a law. The language is not one of the Union, so the legal words come from the law of its own country.",
+  "address": {
+    "ui": "Anda, always capitalized; buttons are the bare verb (Simpan, Batal).",
+    "legalAndOrderMail": "Anda; the parties of a contract by their role (Pelanggan, Penyedia). Greeting of a mail: Yth. followed by the name.",
+    "never": [
+      "kamu",
+      "Bapak/Ibu mixed with Anda in one text",
+      "gue, lo",
+      "Halo in order mail or legal text"
+    ],
+    "uncertain": "Usage of large software companies; not confirmed by a native speaker."
+  },
+  "writing": [
+    "Numbers 1.234,56; date 24 Desember 2026.",
+    "Imperatives in running text are polite with silakan.",
+    "Amounts: USD 500.000, $4,88 juta, €1,2 miliar; never M, K or B. Time of day 17.00.",
+    "Quotation marks: “…” on the website, \"…\" in the portal and in mails."
+  ],
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "lisensi"
+      },
+      {
+        "en": "license key",
+        "term": "kunci lisensi"
+      },
+      {
+        "en": "activation",
+        "term": "aktivasi"
+      },
+      {
+        "en": "machine",
+        "term": "mesin"
+      },
+      {
+        "en": "server",
+        "term": "server"
+      },
+      {
+        "en": "repository",
+        "term": "repositori"
+      },
+      {
+        "en": "backup (noun)",
+        "term": "cadangan"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "cadangkan"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "pulihkan"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "pemulihan"
+      },
+      {
+        "en": "clone",
+        "term": "kloning",
+        "note": "Verb mengkloning, dikloning; the copy that results is klon.",
+        "avoid": [
+          "klona"
+        ],
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/devops/repos/git/clone",
+          "day": "2026-12-24",
+          "place": "whole page: kloning, mengkloning, klon"
+        }
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/devops/repos/git/forks",
+          "day": "2026-12-24",
+          "place": "whole page"
+        }
+      },
+      {
+        "en": "snapshot",
+        "term": "snapshot",
+        "uncertain": true
+      },
+      {
+        "en": "storage",
+        "term": "penyimpanan"
+      },
+      {
+        "en": "encryption",
+        "term": "enkripsi"
+      },
+      {
+        "en": "deployment",
+        "term": "deployment",
+        "uncertain": true
+      },
+      {
+        "en": "container",
+        "term": "kontainer"
+      },
+      {
+        "en": "update",
+        "term": "pembaruan"
+      },
+      {
+        "en": "account",
+        "term": "akun"
+      },
+      {
+        "en": "portal",
+        "term": "portal"
+      },
+      {
+        "en": "team",
+        "term": "tim"
+      },
+      {
+        "en": "user",
+        "term": "pengguna"
+      },
+      {
+        "en": "organization",
+        "term": "organisasi"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "paket"
+      },
+      {
+        "en": "subscription",
+        "term": "langganan"
+      },
+      {
+        "en": "free plan",
+        "term": "paket gratis"
+      },
+      {
+        "en": "upgrade",
+        "term": "upgrade"
+      },
+      {
+        "en": "downgrade",
+        "term": "downgrade"
+      },
+      {
+        "en": "renewal",
+        "term": "perpanjangan"
+      },
+      {
+        "en": "trial",
+        "term": "uji coba"
+      },
+      {
+        "en": "order (noun)",
+        "term": "pesanan"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "penawaran harga"
+      },
+      {
+        "en": "invoice",
+        "term": "faktur",
+        "note": "Faktur Pajak is the tax invoice of a registered Indonesian business; an invoice from abroad is never called that."
+      },
+      {
+        "en": "reseller",
+        "term": "reseller"
+      },
+      {
+        "en": "partner",
+        "term": "mitra"
+      },
+      {
+        "en": "partner program",
+        "term": "program kemitraan"
+      },
+      {
+        "en": "end customer",
+        "term": "pelanggan akhir"
+      },
+      {
+        "en": "customer",
+        "term": "pelanggan"
+      },
+      {
+        "en": "invitation",
+        "term": "undangan"
+      },
+      {
+        "en": "commission",
+        "term": "komisi"
+      },
+      {
+        "en": "data location",
+        "term": "lokasi data"
+      },
+      {
+        "en": "seat of the data",
+        "term": "tempat penyimpanan data",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "negara"
+      },
+      {
+        "en": "language",
+        "term": "bahasa"
+      },
+      {
+        "en": "support",
+        "term": "dukungan"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentasi"
+      },
+      {
+        "en": "command line",
+        "term": "baris perintah"
+      },
+      {
+        "en": "backup (the act; strategy, schedule, product)",
+        "term": "pencadangan",
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/backup/backup-overview",
+          "day": "2026-12-24",
+          "place": "whole page"
+        }
+      },
+      {
+        "en": "workload",
+        "term": "beban kerja",
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/backup/backup-overview",
+          "day": "2026-12-24",
+          "place": "whole page"
+        }
+      },
+      {
+        "en": "downtime",
+        "term": "waktu henti",
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/backup/backup-overview",
+          "day": "2026-12-24",
+          "place": "whole page"
+        }
+      },
+      {
+        "en": "health check",
+        "term": "pemeriksaan kesehatan",
+        "avoid": [
+          "cek kesehatan"
+        ],
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/load-balancer/load-balancer-custom-probe-overview",
+          "day": "2026-12-24",
+          "place": "whole page"
+        }
+      },
+      {
+        "en": "default",
+        "term": "default",
+        "avoid": [
+          "secara bawaan"
+        ],
+        "note": "secara default; built-in is bawaan.",
+        "source": {
+          "law": "Microsoft Learn in Indonesian (software usage, not a law)",
+          "link": "https://learn.microsoft.com/id-id/azure/load-balancer/load-balancer-custom-probe-overview",
+          "day": "2026-12-24",
+          "place": "secara default"
+        }
+      },
+      {
+        "en": "backup storage, backup store",
+        "term": "penyimpanan cadangan"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "pemulihan bencana"
+      },
+      {
+        "en": "managed recovery",
+        "term": "pemulihan terkelola"
+      },
+      {
+        "en": "outage",
+        "term": "gangguan"
+      },
+      {
+        "en": "standby machine",
+        "term": "mesin siaga"
+      },
+      {
+        "en": "spare machine",
+        "term": "mesin terpisah",
+        "avoid": [
+          "mesin cadangan"
+        ]
+      },
+      {
+        "en": "command",
+        "term": "perintah"
+      },
+      {
+        "en": "node",
+        "term": "node"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket"
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware"
+      },
+      {
+        "en": "passkey",
+        "term": "passkey"
+      },
+      {
+        "en": "token",
+        "term": "token"
+      },
+      {
+        "en": "unlock key",
+        "term": "kunci pembuka"
+      },
+      {
+        "en": "approval",
+        "term": "persetujuan"
+      },
+      {
+        "en": "member",
+        "term": "anggota"
+      },
+      {
+        "en": "executor",
+        "term": "eksekutor"
+      },
+      {
+        "en": "developer",
+        "term": "developer",
+        "avoid": [
+          "pengembang"
+        ]
+      },
+      {
+        "en": "engineer",
+        "term": "engineer",
+        "avoid": [
+          "insinyur"
+        ]
+      },
+      {
+        "en": "file",
+        "term": "file",
+        "avoid": [
+          "berkas"
+        ]
+      },
+      {
+        "en": "database",
+        "term": "database",
+        "avoid": [
+          "basis data"
+        ]
+      },
+      {
+        "en": "browser",
+        "term": "browser",
+        "avoid": [
+          "peramban"
+        ]
+      },
+      {
+        "en": "online",
+        "term": "online",
+        "avoid": [
+          "daring"
+        ]
+      },
+      {
+        "en": "Rediacc-hosted, hosted",
+        "term": "di-hosting Rediacc, di-hosting",
+        "avoid": [
+          "di-host"
+        ]
+      },
+      {
+        "en": "timeline",
+        "term": "lini masa",
+        "avoid": [
+          "linimasa"
+        ]
+      },
+      {
+        "en": "run (of a command)",
+        "term": "proses",
+        "avoid": [
+          "eksekusi"
+        ]
+      },
+      {
+        "en": "job",
+        "term": "pekerjaan"
+      },
+      {
+        "en": "vault (page of the portal)",
+        "term": "brankas"
+      },
+      {
+        "en": "pairing code",
+        "term": "kode penyandingan"
+      },
+      {
+        "en": "delete window",
+        "term": "masa tunggu",
+        "avoid": [
+          "jendela penghapusan"
+        ]
+      },
+      {
+        "en": "guards, guardrails",
+        "term": "pagar pengaman"
+      },
+      {
+        "en": "security advisory",
+        "term": "advisory keamanan"
+      },
+      {
+        "en": "allowance, quota",
+        "term": "kuota"
+      },
+      {
+        "en": "region (of data or cloud)",
+        "term": "wilayah",
+        "note": "Names of AWS and other vendors keep region."
+      },
+      {
+        "en": "European Union, EU",
+        "term": "Uni Eropa",
+        "avoid": [
+          "UE"
+        ]
+      },
+      {
+        "en": "test license",
+        "term": "lisensi uji coba"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "komitmen uptime"
+      },
+      {
+        "en": "service credit",
+        "term": "kredit layanan"
+      },
+      {
+        "en": "offer",
+        "term": "penawaran",
+        "note": "quote is penawaran harga."
+      },
+      {
+        "en": "referral partner",
+        "term": "mitra referal",
+        "avoid": [
+          "mitra rujukan"
+        ]
+      },
+      {
+        "en": "sales agent",
+        "term": "agen penjualan"
+      },
+      {
+        "en": "fee, commission (partner programs)",
+        "term": "komisi",
+        "note": "The fixed fee for a service that a partner delivers is imbalan."
+      },
+      {
+        "en": "application (to a program)",
+        "term": "permohonan",
+        "avoid": [
+          "pendaftaran",
+          "pengajuan"
+        ]
+      },
+      {
+        "en": "contract",
+        "term": "perjanjian",
+        "note": "kontrak only for a work contract and contracts between third parties."
+      },
+      {
+        "en": "cancel (a plan, a contract)",
+        "term": "mengakhiri",
+        "avoid": [
+          "membatalkan paket"
+        ],
+        "note": "An invoice, a request or a change is dibatalkan; to withdraw from an order is membatalkan."
+      },
+      {
+        "en": "machines beyond the plan (extra machines)",
+        "term": "mesin di luar batas",
+        "avoid": [
+          "mesin tambahan"
+        ]
+      },
+      {
+        "en": "Maintenance Policy",
+        "term": "Kebijakan Pemeliharaan"
+      },
+      {
+        "en": "new work waits",
+        "term": "pekerjaan baru ditunda"
+      },
+      {
+        "en": "mount, unmount (a repository, a disk)",
+        "term": "memasang, melepas",
+        "avoid": [
+          "me-mount",
+          "di-mount"
+        ]
+      },
+      {
+        "en": "install (software)",
+        "term": "menginstal",
+        "avoid": [
+          "memasang (that is mount)"
+        ]
+      },
+      {
+        "en": "free license (without an account)",
+        "term": "lisensi gratis",
+        "avoid": [
+          "Lisensi Free"
+        ]
+      },
+      {
+        "en": "read-only",
+        "term": "hanya baca",
+        "avoid": [
+          "hanya-baca"
+        ]
+      },
+      {
+        "en": "unattended window",
+        "term": "jendela waktu tanpa pengawasan",
+        "avoid": [
+          "jendela tanpa pengawasan"
+        ]
+      },
+      {
+        "en": "machine pass, SSH pass, large-machine pass",
+        "term": "pas mesin, pas SSH, pas mesin besar",
+        "avoid": [
+          "pass"
+        ]
+      },
+      {
+        "en": "verdict (of a check)",
+        "term": "hasil",
+        "avoid": [
+          "putusan"
+        ]
+      },
+      {
+        "en": "notice (page and list in the portal)",
+        "term": "pemberitahuan",
+        "avoid": [
+          "notifikasi"
+        ]
+      },
+      {
+        "en": "notifications (settings page)",
+        "term": "Notifikasi"
+      },
+      {
+        "en": "output",
+        "term": "keluaran",
+        "avoid": [
+          "output"
+        ]
+      },
+      {
+        "en": "exit code",
+        "term": "kode keluar"
+      },
+      {
+        "en": "secret",
+        "term": "rahasia"
+      },
+      {
+        "en": "scope (of a token)",
+        "term": "cakupan",
+        "avoid": [
+          "lingkup"
+        ],
+        "right": [
+          "ruang lingkup"
+        ]
+      },
+      {
+        "en": "grant (access of an agent)",
+        "term": "izin akses, izin agen",
+        "avoid": [
+          "grant"
+        ]
+      },
+      {
+        "en": "elevated session",
+        "term": "sesi terverifikasi",
+        "avoid": [
+          "sesi elevated"
+        ]
+      },
+      {
+        "en": "step-up",
+        "term": "verifikasi tambahan"
+      },
+      {
+        "en": "config storage, config store",
+        "term": "penyimpanan konfigurasi"
+      },
+      {
+        "en": "chunk store",
+        "term": "penyimpanan chunk"
+      },
+      {
+        "en": "hot / cold backup",
+        "term": "pencadangan panas (hot) / dingin (cold)"
+      },
+      {
+        "en": "retention",
+        "term": "retensi"
+      },
+      {
+        "en": "lineage",
+        "term": "silsilah"
+      },
+      {
+        "en": "stream (of backups)",
+        "term": "aliran"
+      },
+      {
+        "en": "passphrase",
+        "term": "frasa sandi"
+      },
+      {
+        "en": "private key, public key",
+        "term": "kunci privat, kunci publik"
+      },
+      {
+        "en": "host key",
+        "term": "kunci host"
+      },
+      {
+        "en": "ciphertext",
+        "term": "ciphertext",
+        "avoid": [
+          "teks tersandi"
+        ]
+      },
+      {
+        "en": "chat",
+        "term": "obrolan",
+        "avoid": [
+          "chat"
+        ]
+      },
+      {
+        "en": "tool",
+        "term": "alat",
+        "avoid": [
+          "tool"
+        ]
+      },
+      {
+        "en": "template",
+        "term": "templat",
+        "avoid": [
+          "template"
+        ]
+      },
+      {
+        "en": "environment",
+        "term": "lingkungan"
+      },
+      {
+        "en": "route, routing",
+        "term": "rute, perutean"
+      },
+      {
+        "en": "cluster",
+        "term": "klaster",
+        "avoid": [
+          "kluster"
+        ]
+      },
+      {
+        "en": "Docker daemon",
+        "term": "daemon Docker"
+      },
+      {
+        "en": "banner",
+        "term": "banner",
+        "avoid": [
+          "spanduk"
+        ]
+      },
+      {
+        "en": "magic link",
+        "term": "magic link",
+        "avoid": [
+          "tautan ajaib"
+        ]
+      },
+      {
+        "en": "deal (of a partner)",
+        "term": "transaksi"
+      },
+      {
+        "en": "statement (of a partner)",
+        "term": "laporan"
+      },
+      {
+        "en": "tamper-evident",
+        "term": "membuat manipulasi terlihat",
+        "avoid": [
+          "tahan manipulasi"
+        ]
+      },
+      {
+        "en": "cross backup",
+        "term": "pencadangan silang"
+      },
+      {
+        "en": "package manager",
+        "term": "pengelola paket"
+      },
+      {
+        "en": "work email",
+        "term": "email kerja",
+        "avoid": [
+          "email kantor"
+        ]
+      },
+      {
+        "en": "branching",
+        "term": "branching",
+        "avoid": [
+          "percabangan"
+        ]
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Masuk"
+      },
+      {
+        "en": "Sign out",
+        "term": "Keluar"
+      },
+      {
+        "en": "Sign up",
+        "term": "Daftar"
+      },
+      {
+        "en": "Save",
+        "term": "Simpan"
+      },
+      {
+        "en": "Cancel",
+        "term": "Batal"
+      },
+      {
+        "en": "Delete",
+        "term": "Hapus"
+      },
+      {
+        "en": "Edit",
+        "term": "Edit"
+      },
+      {
+        "en": "Add",
+        "term": "Tambahkan"
+      },
+      {
+        "en": "Remove",
+        "term": "Hapus"
+      },
+      {
+        "en": "Create",
+        "term": "Buat"
+      },
+      {
+        "en": "Continue",
+        "term": "Lanjutkan"
+      },
+      {
+        "en": "Back",
+        "term": "Kembali"
+      },
+      {
+        "en": "Next",
+        "term": "Berikutnya"
+      },
+      {
+        "en": "Close",
+        "term": "Tutup"
+      },
+      {
+        "en": "Confirm",
+        "term": "Konfirmasi"
+      },
+      {
+        "en": "Submit",
+        "term": "Kirim"
+      },
+      {
+        "en": "Search",
+        "term": "Cari"
+      },
+      {
+        "en": "Settings",
+        "term": "Pengaturan"
+      },
+      {
+        "en": "Download",
+        "term": "Unduh"
+      },
+      {
+        "en": "Upload",
+        "term": "Unggah"
+      },
+      {
+        "en": "Copy",
+        "term": "Salin"
+      },
+      {
+        "en": "Home",
+        "term": "Beranda"
+      },
+      {
+        "en": "Menu",
+        "term": "Menu"
+      },
+      {
+        "en": "Help",
+        "term": "Bantuan"
+      },
+      {
+        "en": "Pricing",
+        "term": "Harga"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Dasbor"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Kata sandi"
+      },
+      {
+        "en": "Email address",
+        "term": "Alamat email"
+      },
+      {
+        "en": "Privacy",
+        "term": "Privasi"
+      },
+      {
+        "en": "Learn more",
+        "term": "Pelajari lebih lanjut"
+      },
+      {
+        "en": "Get started",
+        "term": "Mulai"
+      },
+      {
+        "en": "Contact us",
+        "term": "Hubungi kami"
+      },
+      {
+        "en": "Error",
+        "term": "Kesalahan"
+      },
+      {
+        "en": "Loading",
+        "term": "Memuat"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "harga"
+      },
+      {
+        "en": "total",
+        "term": "total"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "jumlah sebelum PPN",
+        "note": "pajak alone may also mean income tax."
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "jumlah termasuk PPN"
+      },
+      {
+        "en": "VAT rate",
+        "term": "tarif PPN"
+      },
+      {
+        "en": "tax base",
+        "term": "Dasar Pengenaan Pajak"
+      },
+      {
+        "en": "tax",
+        "term": "pajak"
+      },
+      {
+        "en": "value added tax",
+        "term": "Pajak Pertambahan Nilai"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "NPWP (Nomor Pokok Wajib Pajak)",
+        "note": "Only the Indonesian number; for a business in the Union write nomor PPN."
+      },
+      {
+        "en": "company registration number",
+        "term": "Nomor Induk Berusaha (NIB)",
+        "uncertain": true
+      },
+      {
+        "en": "payment",
+        "term": "pembayaran"
+      },
+      {
+        "en": "bank transfer",
+        "term": "transfer bank"
+      },
+      {
+        "en": "payment card",
+        "term": "kartu pembayaran"
+      },
+      {
+        "en": "due date",
+        "term": "tanggal jatuh tempo"
+      },
+      {
+        "en": "paid",
+        "term": "lunas"
+      },
+      {
+        "en": "unpaid",
+        "term": "belum dibayar"
+      },
+      {
+        "en": "overdue",
+        "term": "lewat jatuh tempo",
+        "avoid": [
+          "jatuh tempo terlewati"
+        ]
+      },
+      {
+        "en": "refund",
+        "term": "pengembalian dana"
+      },
+      {
+        "en": "discount",
+        "term": "diskon"
+      },
+      {
+        "en": "currency",
+        "term": "mata uang"
+      },
+      {
+        "en": "exchange rate",
+        "term": "kurs"
+      },
+      {
+        "en": "per month",
+        "term": "per bulan"
+      },
+      {
+        "en": "per year",
+        "term": "per tahun"
+      },
+      {
+        "en": "monthly payment",
+        "term": "pembayaran bulanan"
+      },
+      {
+        "en": "yearly payment",
+        "term": "pembayaran tahunan"
+      },
+      {
+        "en": "billing details",
+        "term": "detail penagihan"
+      },
+      {
+        "en": "account statement",
+        "term": "laporan akun",
+        "uncertain": true,
+        "note": "rekening koran is the statement of a bank account.",
+        "avoid": [
+          "rekening koran"
+        ]
+      },
+      {
+        "en": "balance",
+        "term": "saldo"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "faktur proforma"
+      },
+      {
+        "en": "list price",
+        "term": "harga daftar"
+      },
+      {
+        "en": "VAT number of a business in the Union",
+        "term": "nomor PPN",
+        "avoid": [
+          "NPWP"
+        ],
+        "note": "NPWP is only the Indonesian tax number."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "Pesan dengan kewajiban membayar",
+        "uncertain": true,
+        "note": "No prescribed button words. PP 80/2019 art. 46(3) asks that the buyer clearly states the intention to buy. The button states the duty to pay; it does not say that the payment happens at once.",
+        "avoid": [
+          "Beli sekarang",
+          "Pesan dan bayar"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "Batalkan perjanjian di sini",
+        "uncertain": true,
+        "note": "No statutory online withdrawal function was found."
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "Konfirmasi pembatalan",
+        "uncertain": true
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "hak pembatalan pembelian",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 69"
+        },
+        "uncertain": true,
+        "note": "Art. 69 asks for at least two working days after receipt for exchange or cancellation, and only for the reasons of art. 69(2): wrong goods or service, wrong delivery time, hidden defect, damage, expiry. It is not the Union right of withdrawal without a reason."
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "membatalkan perjanjian",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 70(2) (pembatalan perjanjian)"
+        },
+        "uncertain": true,
+        "note": "perjanjian is the word of the consumer act; Kontrak Elektronik stays only as the defined term of PP 80/2019. One text does not mix perjanjian and kontrak."
+      },
+      {
+        "en": "withdrawal period",
+        "term": "jangka waktu pembatalan pembelian",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 69"
+        },
+        "uncertain": true
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "contoh formulir pembatalan",
+        "uncertain": true
+      },
+      {
+        "en": "distance contract",
+        "term": "Kontrak Elektronik",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 1"
+        },
+        "uncertain": true,
+        "note": "The law defines the electronic contract, not a distance contract."
+      },
+      {
+        "en": "durable medium",
+        "term": "bentuk yang dapat diunduh dan/atau disimpan oleh Konsumen",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 56"
+        },
+        "note": "A description, not a defined noun."
+      },
+      {
+        "en": "digital content",
+        "term": "Barang Digital",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 1(19)"
+        },
+        "note": "The definition names software (piranti lunak), multimedia and electronic data."
+      },
+      {
+        "en": "digital service",
+        "term": "Jasa Digital",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 1(21)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "Pelaku Usaha",
+        "source": {
+          "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+          "day": "2026-12-24",
+          "place": "art. 1(3)"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "Konsumen",
+        "source": {
+          "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+          "day": "2026-12-24",
+          "place": "art. 1(2)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "garansi",
+        "source": {
+          "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+          "day": "2026-12-24",
+          "place": "art. 7(e), art. 25, art. 26"
+        },
+        "note": "The act says jaminan dan/atau garansi; jaminan is the wider word."
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "sesuai dengan perjanjian",
+        "source": {
+          "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+          "day": "2026-12-24",
+          "place": "art. 4, art. 7"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "ketentuan perjanjian",
+        "uncertain": true
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Ketentuan Layanan"
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "Klausula Baku",
+        "source": {
+          "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+          "day": "2026-12-24",
+          "place": "art. 1(10)"
+        },
+        "note": "Legal word for standard terms; a document title says Syarat dan Ketentuan."
+      },
+      {
+        "en": "unfair terms",
+        "term": "klausula baku yang merugikan Konsumen",
+        "source": {
+          "law": "PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik (scan of the official text, university mirror)",
+          "link": "https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf",
+          "day": "2026-12-24",
+          "place": "art. 53(2)"
+        },
+        "note": "The forbidden standard terms are listed in UU 8/1999 art. 18.",
+        "otherSources": [
+          {
+            "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+            "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+            "day": "2026-12-24",
+            "place": "art. 18"
+          }
+        ]
+      },
+      {
+        "en": "liability",
+        "term": "tanggung jawab",
+        "source": {
+          "law": "UU 8/1999 tentang Perlindungan Konsumen (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1999",
+          "day": "2026-12-24",
+          "place": "art. 19"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "pemberitahuan pengakhiran perjanjian",
+        "uncertain": true
+      },
+      {
+        "en": "notice period",
+        "term": "jangka waktu pemberitahuan",
+        "uncertain": true
+      },
+      {
+        "en": "VAT",
+        "term": "PPN",
+        "source": {
+          "law": "UU 8/1983 tentang Pajak Pertambahan Nilai, as first enacted (copy on Wikisource; amended later)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1983",
+          "day": "2026-12-24",
+          "place": "title and body"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "PPN dipungut, disetor, dan dilaporkan sendiri oleh Pemanfaat Jasa",
+        "source": {
+          "law": "PMK 81/2024, chapter VI (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Peraturan_Menteri_Keuangan_Republik_Indonesia_Nomor_81_Tahun_2024/Bab_VI",
+          "day": "2026-12-24",
+          "place": "art. 332 (the rule, not an invoice wording)"
+        },
+        "uncertain": true,
+        "note": "Words of the regulation for services from outside the customs area where no appointed collector charges the VAT. No prescribed invoice words were found."
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "faktur yang diterbitkan oleh pembeli",
+        "uncertain": true,
+        "note": "Never Faktur Pajak: the registered seller issues that document."
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "akuntansi berbasis kas",
+        "uncertain": true
+      },
+      {
+        "en": "credit note",
+        "term": "nota kredit",
+        "uncertain": true,
+        "note": "For tax, the buyer issues a nota retur for returned goods (PMK 81/2024 art. 288) and a nota pembatalan for a cancelled service (art. 289). nota kredit is a commercial word.",
+        "otherSources": [
+          {
+            "law": "PMK 81/2024, chapter VI (copy on Wikisource)",
+            "link": "https://id.wikisource.org/wiki/Peraturan_Menteri_Keuangan_Republik_Indonesia_Nomor_81_Tahun_2024/Bab_VI",
+            "day": "2026-12-24",
+            "place": "art. 288, 289"
+          }
+        ]
+      },
+      {
+        "en": "taxable person",
+        "term": "Pengusaha Kena Pajak",
+        "source": {
+          "law": "UU 8/1983 tentang Pajak Pertambahan Nilai, as first enacted (copy on Wikisource; amended later)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_8_Tahun_1983",
+          "day": "2026-12-24",
+          "place": "art. 1"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "Kebijakan Privasi"
+      },
+      {
+        "en": "personal data",
+        "term": "Data Pribadi",
+        "source": {
+          "law": "UU 27/2022 tentang Pelindungan Data Pribadi (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_27_Tahun_2022",
+          "day": "2026-12-24",
+          "place": "art. 1(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "persetujuan",
+        "source": {
+          "law": "UU 27/2022 tentang Pelindungan Data Pribadi (copy on Wikisource)",
+          "link": "https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_27_Tahun_2022",
+          "day": "2026-12-24",
+          "place": "art. 9, art. 20"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "Konfirmasi Pesanan",
+        "note": "Konfirmasi Elektronik is a different thing: PP 80/2019 art. 1(16) defines it as the chance of the buyer to approve or refuse the contract before it is valid (see also art. 46).",
+        "avoid": [
+          "Konfirmasi Elektronik"
+        ]
+      },
+      {
+        "en": "binding language version",
+        "term": "versi bahasa yang mengikat",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written, in Latin letters; a placeholder is never glued to a word.",
+  "sameInEnglish": [
+    "+{{pp}}pp",
+    "AI",
+    "Acme Labs",
+    "Admin",
+    "Advisory",
+    "Audit",
+    "Bank",
+    "Berlin",
+    "Blog",
+    "Bonus",
+    "Datastore {{name}}",
+    "Default",
+    "Deploy",
+    "Detail",
+    "Distributor",
+    "Domain",
+    "Edit",
+    "Edit advisory",
+    "Elevator Pitch",
+    "Email",
+    "Email:",
+    "File",
+    "Filter",
+    "Fixture",
+    "Flag",
+    "Fork",
+    "Free",
+    "Gold",
+    "Grand repo",
+    "Label",
+    "Legal",
+    "Model: {{model}}",
+    "Multi-Cloud Always",
+    "Offline",
+    "Online",
+    "Platform",
+    "Preset",
+    "Pro",
+    "Program",
+    "Proposal",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Repo",
+    "Reseller",
+    "Rev",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "Single sign-on",
+    "Tallinn",
+    "Target",
+    "Terminal",
+    "Upgrade",
+    "Valid",
+    "Wire transfer",
+    "default",
+    "exit {{code}}",
+    "fork",
+    "grand",
+    "passkey",
+    "{{legalName}}, {{address}}. Email: contact@rediacc.com.",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Cadangan Anda sudah siap. Anda dapat memulihkan repositori di mesin mana pun."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Silakan pilih paket dan periksa pesanan sebelum membayar."
+    },
+    {
+      "en": "If the service does not match the offer, you can exchange it or cancel the purchase within the period stated in the order.",
+      "text": "Jika layanan tidak sesuai dengan penawaran, Anda dapat menukarnya atau membatalkan pembelian dalam jangka waktu yang tercantum pada pesanan.",
+      "note": "The third sentence is not the fourteen-day sentence of the Union: PP 80/2019 art. 69 sets a floor of two working days and names the reasons."
+    }
+  ],
+  "languageDuty": "UU 24/2009 art. 31 asks for Indonesian in agreements with Indonesian private bodies or citizens, and PP 80/2019 art. 55 asks for Indonesian in electronic contracts aimed at consumers in Indonesia. Where a foreign party takes part, art. 31(2) adds the language of that party and/or English. Both bear on the country row of NL2a. Links: https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_24_Tahun_2009 and https://citp.ac.uk/asset/PP-Nomor-80-Tahun-2019.pdf (read 2026-12-24)."
+}

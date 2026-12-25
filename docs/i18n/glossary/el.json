@@ -1,0 +1,1432 @@
+{
+  "language": "el",
+  "name": "Greek",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "Second person plural (εσείς); buttons and menu entries as nouns (Αποθήκευση), requests in the plural imperative (Επιλέξτε).",
+    "legalAndOrderMail": "Second person plural, lower-case pronoun.",
+    "never": [
+      "εσύ",
+      "an accent on text set in capital letters, also capitals made by CSS"
+    ],
+    "uncertain": "Not confirmed by a native speaker."
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "άδεια χρήσης"
+      },
+      {
+        "en": "license key",
+        "term": "κλειδί άδειας χρήσης"
+      },
+      {
+        "en": "activation",
+        "term": "ενεργοποίηση"
+      },
+      {
+        "en": "machine",
+        "term": "μηχάνημα"
+      },
+      {
+        "en": "server",
+        "term": "διακομιστής"
+      },
+      {
+        "en": "repository",
+        "term": "αποθετήριο"
+      },
+      {
+        "en": "backup (noun)",
+        "term": "αντίγραφο ασφαλείας",
+        "avoid": [
+          "αντίγραφο εφεδρείας"
+        ]
+      },
+      {
+        "en": "back up (verb)",
+        "term": "δημιουργώ αντίγραφο ασφαλείας"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "επαναφέρω"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "επαναφορά"
+      },
+      {
+        "en": "clone",
+        "term": "κλώνος"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true
+      },
+      {
+        "en": "snapshot",
+        "term": "στιγμιότυπο"
+      },
+      {
+        "en": "storage",
+        "term": "αποθηκευτικός χώρος"
+      },
+      {
+        "en": "encryption",
+        "term": "κρυπτογράφηση"
+      },
+      {
+        "en": "deployment",
+        "term": "ανάπτυξη",
+        "uncertain": true
+      },
+      {
+        "en": "container",
+        "term": "κοντέινερ",
+        "uncertain": true
+      },
+      {
+        "en": "update",
+        "term": "ενημέρωση"
+      },
+      {
+        "en": "account",
+        "term": "λογαριασμός"
+      },
+      {
+        "en": "portal",
+        "term": "πύλη"
+      },
+      {
+        "en": "team",
+        "term": "ομάδα"
+      },
+      {
+        "en": "user",
+        "term": "χρήστης"
+      },
+      {
+        "en": "organization",
+        "term": "οργανισμός"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "πρόγραμμα"
+      },
+      {
+        "en": "subscription",
+        "term": "συνδρομή"
+      },
+      {
+        "en": "free plan",
+        "term": "δωρεάν πρόγραμμα",
+        "note": "As the name of the plan: πρόγραμμα Free.",
+        "avoid": [
+          "δωρεάν βαθμίδα"
+        ]
+      },
+      {
+        "en": "upgrade",
+        "term": "αναβάθμιση"
+      },
+      {
+        "en": "downgrade",
+        "term": "υποβάθμιση"
+      },
+      {
+        "en": "renewal",
+        "term": "ανανέωση"
+      },
+      {
+        "en": "trial",
+        "term": "δοκιμαστική περίοδος"
+      },
+      {
+        "en": "order (noun)",
+        "term": "παραγγελία"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "προσφορά"
+      },
+      {
+        "en": "invoice",
+        "term": "τιμολόγιο"
+      },
+      {
+        "en": "reseller",
+        "term": "μεταπωλητής"
+      },
+      {
+        "en": "partner",
+        "term": "συνεργάτης"
+      },
+      {
+        "en": "partner program",
+        "term": "πρόγραμμα συνεργατών"
+      },
+      {
+        "en": "end customer",
+        "term": "τελικός πελάτης"
+      },
+      {
+        "en": "customer",
+        "term": "πελάτης"
+      },
+      {
+        "en": "invitation",
+        "term": "πρόσκληση"
+      },
+      {
+        "en": "commission",
+        "term": "προμήθεια"
+      },
+      {
+        "en": "data location",
+        "term": "τοποθεσία των δεδομένων"
+      },
+      {
+        "en": "seat of the data",
+        "term": "τόπος αποθήκευσης των δεδομένων",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "χώρα"
+      },
+      {
+        "en": "language",
+        "term": "γλώσσα"
+      },
+      {
+        "en": "support",
+        "term": "υποστήριξη"
+      },
+      {
+        "en": "documentation",
+        "term": "τεκμηρίωση"
+      },
+      {
+        "en": "command line",
+        "term": "γραμμή εντολών"
+      },
+      {
+        "en": "Rediacc (the product)",
+        "term": "το Rediacc",
+        "note": "Neuter for the software: το Rediacc εκτελείται σε δικούς σας διακομιστές."
+      },
+      {
+        "en": "Rediacc (the company)",
+        "term": "η Rediacc",
+        "note": "Feminine for the company: hosting, support, billing, people, terms, credits."
+      },
+      {
+        "en": "AI",
+        "term": "το AI",
+        "note": "Neuter in all texts."
+      },
+      {
+        "en": "passkey",
+        "term": "κλειδί πρόσβασης",
+        "source": {
+          "link": "https://support.google.com/accounts/answer/13548313?hl=el",
+          "day": "2026-12-24",
+          "place": "Google Account Help, Greek; Apple writes the same (https://support.apple.com/el-gr/guide/iphone/iphf538ea8d0/ios)"
+        },
+        "avoid": [
+          "passkey"
+        ],
+        "note": "With σας or μου: το κλειδί πρόσβασής σας."
+      },
+      {
+        "en": "browser",
+        "term": "πρόγραμμα περιήγησης",
+        "source": {
+          "link": "https://support.google.com/accounts/answer/13548313?hl=el",
+          "day": "2026-12-24",
+          "place": "Google Account Help, Greek; Apple writes the same (https://support.apple.com/el-gr/guide/iphone/iphf538ea8d0/ios)"
+        },
+        "avoid": [
+          "browser"
+        ]
+      },
+      {
+        "en": "token",
+        "term": "token",
+        "note": "Neuter; plural unchanged: τα token. \"Tokens\" only as the name of the page and as a label alone."
+      },
+      {
+        "en": "backup store, backup storage",
+        "term": "χώρος αντιγράφων"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "ανάκαμψη από καταστροφή"
+      },
+      {
+        "en": "recovery",
+        "term": "ανάκαμψη",
+        "note": "\"ανάκτηση\" only for codes, kits and recovery points: κωδικός ανάκτησης, σημείο ανάκτησης."
+      },
+      {
+        "en": "managed recovery",
+        "term": "διαχειριζόμενη ανάκαμψη"
+      },
+      {
+        "en": "restore drill",
+        "term": "άσκηση επαναφοράς",
+        "note": "drill copy = δοκιμαστικό αντίγραφο."
+      },
+      {
+        "en": "copy (of an app)",
+        "term": "αντίγραφο"
+      },
+      {
+        "en": "original (of a fork)",
+        "term": "πρωτότυπο"
+      },
+      {
+        "en": "live app",
+        "term": "ενεργή εφαρμογή",
+        "note": "\"ζωντανός\" only for live migration and live connection."
+      },
+      {
+        "en": "keeps serving",
+        "term": "συνεχίζει να λειτουργεί",
+        "avoid": [
+          "συνεχίζει να εξυπηρετεί"
+        ]
+      },
+      {
+        "en": "command",
+        "term": "εντολή"
+      },
+      {
+        "en": "health check",
+        "term": "έλεγχος υγείας"
+      },
+      {
+        "en": "cluster",
+        "term": "σύμπλεγμα"
+      },
+      {
+        "en": "node",
+        "term": "κόμβος"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket"
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware"
+      },
+      {
+        "en": "volume",
+        "term": "τόμος"
+      },
+      {
+        "en": "checkpoint",
+        "term": "σημείο ελέγχου"
+      },
+      {
+        "en": "downtime, outage",
+        "term": "διακοπή"
+      },
+      {
+        "en": "uptime, uptime commitment",
+        "term": "διαθεσιμότητα, δέσμευση διαθεσιμότητας"
+      },
+      {
+        "en": "service credit",
+        "term": "πίστωση υπηρεσίας"
+      },
+      {
+        "en": "AI credits",
+        "term": "μονάδες AI"
+      },
+      {
+        "en": "workload",
+        "term": "φορτίο εργασίας"
+      },
+      {
+        "en": "server setup (counted)",
+        "term": "δημιουργία διακομιστή"
+      },
+      {
+        "en": "developer",
+        "term": "προγραμματιστής"
+      },
+      {
+        "en": "member",
+        "term": "μέλος"
+      },
+      {
+        "en": "owner",
+        "term": "κάτοχος"
+      },
+      {
+        "en": "admin",
+        "term": "διαχειριστής"
+      },
+      {
+        "en": "executor",
+        "term": "εκτελεστής"
+      },
+      {
+        "en": "approval",
+        "term": "έγκριση"
+      },
+      {
+        "en": "AI agent",
+        "term": "πράκτορας AI"
+      },
+      {
+        "en": "unattended",
+        "term": "χωρίς επίβλεψη"
+      },
+      {
+        "en": "agent grant",
+        "term": "εξουσιοδότηση πράκτορα"
+      },
+      {
+        "en": "scope",
+        "term": "εμβέλεια"
+      },
+      {
+        "en": "fix plan",
+        "term": "σχέδιο διόρθωσης"
+      },
+      {
+        "en": "config",
+        "term": "διαμόρφωση",
+        "note": "\"ρυθμίσεις\" for the settings of a program."
+      },
+      {
+        "en": "config storage, config store",
+        "term": "χώρος διαμόρφωσης",
+        "note": "The page of the portal is called Θησαυροφυλάκιο."
+      },
+      {
+        "en": "vault",
+        "term": "θησαυροφυλάκιο"
+      },
+      {
+        "en": "account server",
+        "term": "διακομιστής λογαριασμών"
+      },
+      {
+        "en": "audit log",
+        "term": "αρχείο ελέγχου"
+      },
+      {
+        "en": "security advisory",
+        "term": "δελτίο ασφαλείας"
+      },
+      {
+        "en": "verdict",
+        "term": "πόρισμα"
+      },
+      {
+        "en": "migration",
+        "term": "μετεγκατάσταση"
+      },
+      {
+        "en": "cutover",
+        "term": "μετάβαση"
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "έλεγχος ταυτότητας δύο παραγόντων"
+      },
+      {
+        "en": "backup code",
+        "term": "εφεδρικός κωδικός"
+      },
+      {
+        "en": "technical brief",
+        "term": "τεχνική σύνοψη",
+        "avoid": [
+          "ενημερωτικό"
+        ]
+      },
+      {
+        "en": "newsletter",
+        "term": "ενημερωτικό δελτίο"
+      },
+      {
+        "en": "paid plan",
+        "term": "πρόγραμμα επί πληρωμή",
+        "avoid": [
+          "πληρωμένο πρόγραμμα"
+        ],
+        "note": "\"πληρωμένος\" is only a period or an invoice that has been paid."
+      },
+      {
+        "en": "large-machine pass",
+        "term": "πάσο μεγάλων μηχανημάτων",
+        "uncertain": true
+      },
+      {
+        "en": "offer (beside a quote)",
+        "term": "εμπορική προσφορά",
+        "note": "Alone, quote and offer are both \"προσφορά\". Where a text has both, the quote is \"προσφορά\" and the offer \"εμπορική προσφορά\"."
+      },
+      {
+        "en": "referral partner",
+        "term": "συνεργάτης συστάσεων"
+      },
+      {
+        "en": "sales agent",
+        "term": "εμπορικός αντιπρόσωπος"
+      },
+      {
+        "en": "deal registration",
+        "term": "καταχώριση συμφωνίας",
+        "avoid": [
+          "κατοχύρωση"
+        ]
+      },
+      {
+        "en": "partner statement",
+        "term": "κατάσταση αμοιβών"
+      },
+      {
+        "en": "fee (of a partner)",
+        "term": "αμοιβή"
+      },
+      {
+        "en": "reward (Refer and earn)",
+        "term": "ανταμοιβή"
+      },
+      {
+        "en": "tier (partner)",
+        "term": "βαθμίδα"
+      },
+      {
+        "en": "work email",
+        "term": "εταιρικό email"
+      },
+      {
+        "en": "passphrase",
+        "term": "φράση πρόσβασης",
+        "avoid": [
+          "συνθηματική φράση"
+        ]
+      },
+      {
+        "en": "at rest",
+        "term": "σε αδράνεια",
+        "avoid": [
+          "σε κατάσταση ηρεμίας",
+          "σε κατάσταση αδράνειας"
+        ]
+      },
+      {
+        "en": "ciphertext",
+        "term": "κρυπτογραφημένα δεδομένα",
+        "avoid": [
+          "κρυπτοκείμενο"
+        ]
+      },
+      {
+        "en": "forensics (feature)",
+        "term": "ψηφιακή διερεύνηση",
+        "note": "The page of the portal is called \"Διερεύνηση\"; one investigation is \"μια διερεύνηση\".",
+        "avoid": [
+          "ψηφιακή εγκληματολογία"
+        ]
+      },
+      {
+        "en": "incident response",
+        "term": "απόκριση σε περιστατικά",
+        "avoid": [
+          "αντιμετώπιση περιστατικών"
+        ]
+      },
+      {
+        "en": "incident report (document)",
+        "term": "έκθεση περιστατικού",
+        "note": "Reporting an incident is \"αναφορά περιστατικού\"."
+      },
+      {
+        "en": "Agentic Operations",
+        "term": "Λειτουργίες με πράκτορες AI"
+      },
+      {
+        "en": "branch (of commits)",
+        "term": "κλάδος",
+        "note": "Branching as a way of working: διακλάδωση."
+      },
+      {
+        "en": "commit",
+        "term": "commit"
+      },
+      {
+        "en": "flag, option (command line)",
+        "term": "επιλογή",
+        "note": "A yes/no property in data is \"ένδειξη\".",
+        "avoid": [
+          "σημαία",
+          "flag"
+        ]
+      },
+      {
+        "en": "a command or function in backticks",
+        "term": "το `rdc repo up`, το `up()`",
+        "note": "Always neuter. Feminine only after the word εντολή or συνάρτηση.",
+        "avoid": [
+          "η `rdc ...`",
+          "η `up()`"
+        ]
+      },
+      {
+        "en": "plural of English words",
+        "term": "τα fork, τα token, τα script, οι host, οι daemon",
+        "note": "No English -s. Exception: \"Tokens\" as the name of the page and as a label alone.",
+        "avoid": [
+          "forks",
+          "scripts",
+          "daemons"
+        ]
+      },
+      {
+        "en": "Docker daemon",
+        "term": "Docker daemon (ο)",
+        "avoid": [
+          "δαίμονας"
+        ]
+      },
+      {
+        "en": "datastore",
+        "term": "datastore (το)",
+        "avoid": [
+          "χώρος δεδομένων"
+        ]
+      },
+      {
+        "en": "host",
+        "term": "host (ο)",
+        "note": "Where the English says server: διακομιστής.",
+        "avoid": [
+          "κεντρικός υπολογιστής"
+        ]
+      },
+      {
+        "en": "shell",
+        "term": "shell (το)",
+        "avoid": [
+          "κέλυφος"
+        ]
+      },
+      {
+        "en": "SSH tunnel",
+        "term": "σήραγγα SSH"
+      },
+      {
+        "en": "domain",
+        "term": "τομέας"
+      },
+      {
+        "en": "self-hosted",
+        "term": "self-hosted",
+        "avoid": [
+          "αυτοφιλοξενούμενος"
+        ]
+      },
+      {
+        "en": "air-gapped",
+        "term": "απομονωμένο δίκτυο (air-gapped)"
+      },
+      {
+        "en": "chunk, chunk store",
+        "term": "τμήμα, χώρος τμημάτων (chunk store)",
+        "note": "The English word only at the first place on a page."
+      },
+      {
+        "en": "hot, cold (backup)",
+        "term": "θερμό, ψυχρό"
+      },
+      {
+        "en": "incremental backup",
+        "term": "αυξητικό αντίγραφο"
+      },
+      {
+        "en": "deduplication",
+        "term": "αποδιπλοτύπηση",
+        "avoid": [
+          "αποδιπλοτυποποίηση"
+        ]
+      },
+      {
+        "en": "lineage",
+        "term": "γενεαλογία",
+        "avoid": [
+          "καταγωγή"
+        ]
+      },
+      {
+        "en": "checksum",
+        "term": "άθροισμα ελέγχου"
+      },
+      {
+        "en": "schedule",
+        "term": "χρονοδιάγραμμα",
+        "note": "\"βάσει προγράμματος\" in running text is fine.",
+        "avoid": [
+          "πρόγραμμα εκτέλεσης"
+        ]
+      },
+      {
+        "en": "timer",
+        "term": "χρονοδιακόπτης"
+      },
+      {
+        "en": "unmounted",
+        "term": "αποπροσαρτημένο"
+      },
+      {
+        "en": "elevated session",
+        "term": "συνεδρία αυξημένων δικαιωμάτων",
+        "avoid": [
+          "αναβαθμισμένη συνεδρία"
+        ]
+      },
+      {
+        "en": "step-up",
+        "term": "πρόσθετη επαλήθευση"
+      },
+      {
+        "en": "social sign-in",
+        "term": "σύνδεση μέσω παρόχου"
+      },
+      {
+        "en": "opt-in (for an agent)",
+        "term": "συγκατάθεση"
+      },
+      {
+        "en": "actor (audit)",
+        "term": "εκτελών",
+        "avoid": [
+          "δράστης"
+        ]
+      },
+      {
+        "en": "new work",
+        "term": "νέες εργασίες"
+      },
+      {
+        "en": "delegation certificate",
+        "term": "πιστοποιητικό ανάθεσης",
+        "avoid": [
+          "πιστοποιητικό εκχώρησης"
+        ]
+      },
+      {
+        "en": "JSON envelope",
+        "term": "περίβλημα JSON"
+      },
+      {
+        "en": "closed country",
+        "term": "κλειστή χώρα",
+        "avoid": [
+          "αποκλεισμένη χώρα"
+        ]
+      },
+      {
+        "en": "Notices, Notifications (pages of the portal)",
+        "term": "Ειδοποιήσεις, Ρυθμίσεις ειδοποιήσεων",
+        "note": "The first is the list, the second chooses the emails; they need different names."
+      },
+      {
+        "en": "Vault (page of the portal)",
+        "term": "Θησαυροφυλάκιο",
+        "note": "The feature is \"χώρος διαμόρφωσης\"; the page and its buttons say Θησαυροφυλάκιο."
+      },
+      {
+        "en": "tutorial",
+        "term": "οδηγός",
+        "avoid": [
+          "μάθημα"
+        ],
+        "right": [
+          "μάθημα πιστοποίησης"
+        ]
+      },
+      {
+        "en": "startup (company)",
+        "term": "νεοφυής επιχείρηση"
+      },
+      {
+        "en": "kernel module",
+        "term": "λειτουργική μονάδα πυρήνα"
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Σύνδεση"
+      },
+      {
+        "en": "Sign out",
+        "term": "Αποσύνδεση"
+      },
+      {
+        "en": "Sign up",
+        "term": "Εγγραφή"
+      },
+      {
+        "en": "Save",
+        "term": "Αποθήκευση"
+      },
+      {
+        "en": "Cancel",
+        "term": "Ακύρωση"
+      },
+      {
+        "en": "Delete",
+        "term": "Διαγραφή"
+      },
+      {
+        "en": "Edit",
+        "term": "Επεξεργασία"
+      },
+      {
+        "en": "Add",
+        "term": "Προσθήκη"
+      },
+      {
+        "en": "Remove",
+        "term": "Κατάργηση"
+      },
+      {
+        "en": "Create",
+        "term": "Δημιουργία"
+      },
+      {
+        "en": "Continue",
+        "term": "Συνέχεια"
+      },
+      {
+        "en": "Back",
+        "term": "Πίσω"
+      },
+      {
+        "en": "Next",
+        "term": "Επόμενο"
+      },
+      {
+        "en": "Close",
+        "term": "Κλείσιμο"
+      },
+      {
+        "en": "Confirm",
+        "term": "Επιβεβαίωση"
+      },
+      {
+        "en": "Submit",
+        "term": "Υποβολή"
+      },
+      {
+        "en": "Search",
+        "term": "Αναζήτηση"
+      },
+      {
+        "en": "Settings",
+        "term": "Ρυθμίσεις"
+      },
+      {
+        "en": "Download",
+        "term": "Λήψη"
+      },
+      {
+        "en": "Upload",
+        "term": "Μεταφόρτωση"
+      },
+      {
+        "en": "Copy",
+        "term": "Αντιγραφή"
+      },
+      {
+        "en": "Home",
+        "term": "Αρχική"
+      },
+      {
+        "en": "Menu",
+        "term": "Μενού"
+      },
+      {
+        "en": "Help",
+        "term": "Βοήθεια"
+      },
+      {
+        "en": "Pricing",
+        "term": "Τιμές"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Πίνακας ελέγχου"
+      },
+      {
+        "en": "Profile",
+        "term": "Προφίλ"
+      },
+      {
+        "en": "Password",
+        "term": "Κωδικός πρόσβασης"
+      },
+      {
+        "en": "Email address",
+        "term": "Διεύθυνση email"
+      },
+      {
+        "en": "Privacy",
+        "term": "Απόρρητο"
+      },
+      {
+        "en": "Learn more",
+        "term": "Μάθετε περισσότερα"
+      },
+      {
+        "en": "Get started",
+        "term": "Ξεκινήστε"
+      },
+      {
+        "en": "Contact us",
+        "term": "Επικοινωνήστε μαζί μας"
+      },
+      {
+        "en": "Error",
+        "term": "Σφάλμα"
+      },
+      {
+        "en": "Loading",
+        "term": "Φόρτωση"
+      },
+      {
+        "en": "Try again, Retry (button)",
+        "term": "Νέα προσπάθεια",
+        "note": "In a sentence: Δοκιμάστε ξανά."
+      },
+      {
+        "en": "Clear filters",
+        "term": "Απαλοιφή φίλτρων"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "τιμή"
+      },
+      {
+        "en": "total",
+        "term": "σύνολο"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "καθαρή αξία (χωρίς ΦΠΑ)"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "ποσό με ΦΠΑ"
+      },
+      {
+        "en": "VAT rate",
+        "term": "συντελεστής ΦΠΑ"
+      },
+      {
+        "en": "tax base",
+        "term": "φορολογητέα αξία",
+        "source": {
+          "law": "Νόμος 5144/2024, VAT Code (Government Gazette A 162, 11 October 2024)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2024/20240100162.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 24"
+        },
+        "note": "Word of the Greek VAT Code."
+      },
+      {
+        "en": "tax",
+        "term": "φόρος"
+      },
+      {
+        "en": "value added tax",
+        "term": "φόρος προστιθέμενης αξίας"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "αριθμός φορολογικού μητρώου ΦΠΑ",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 226(3) and (4)"
+        },
+        "note": "Label of the field and short form in sentences: \"αριθμός ΦΠΑ\" (also for companies outside Greece). \"ΑΦΜ\" is the word of Greek invoices (Νόμος 4308/2014, άρθρο 9)."
+      },
+      {
+        "en": "company registration number",
+        "term": "αριθμός ΓΕΜΗ",
+        "source": {
+          "law": "Νόμος 4919/2022 (Government Gazette A 71)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2022/20220100071.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 22"
+        },
+        "note": "The number of the Greek registry only; for a company of another country \"αριθμός μητρώου εταιρείας\"."
+      },
+      {
+        "en": "payment",
+        "term": "πληρωμή"
+      },
+      {
+        "en": "bank transfer",
+        "term": "τραπεζική μεταφορά"
+      },
+      {
+        "en": "payment card",
+        "term": "κάρτα πληρωμών"
+      },
+      {
+        "en": "due date",
+        "term": "προθεσμία πληρωμής"
+      },
+      {
+        "en": "paid",
+        "term": "εξοφλημένο"
+      },
+      {
+        "en": "unpaid",
+        "term": "ανεξόφλητο"
+      },
+      {
+        "en": "overdue",
+        "term": "ληξιπρόθεσμο"
+      },
+      {
+        "en": "refund",
+        "term": "επιστροφή χρημάτων"
+      },
+      {
+        "en": "discount",
+        "term": "έκπτωση"
+      },
+      {
+        "en": "currency",
+        "term": "νόμισμα"
+      },
+      {
+        "en": "exchange rate",
+        "term": "συναλλαγματική ισοτιμία"
+      },
+      {
+        "en": "per month",
+        "term": "ανά μήνα"
+      },
+      {
+        "en": "per year",
+        "term": "ανά έτος"
+      },
+      {
+        "en": "monthly payment",
+        "term": "μηνιαία πληρωμή"
+      },
+      {
+        "en": "yearly payment",
+        "term": "ετήσια πληρωμή"
+      },
+      {
+        "en": "billing details",
+        "term": "στοιχεία τιμολόγησης"
+      },
+      {
+        "en": "account statement",
+        "term": "κατάσταση λογαριασμού"
+      },
+      {
+        "en": "balance",
+        "term": "υπόλοιπο"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "προτιμολόγιο"
+      },
+      {
+        "en": "bank fee",
+        "term": "τραπεζική προμήθεια, τραπεζικά έξοδα"
+      },
+      {
+        "en": "currency sign",
+        "term": "10 $, 10 €",
+        "note": "Sign after the number. In conditions of a plan the code: 500.000 USD."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "παραγγελία με υποχρέωση πληρωμής",
+        "source": {
+          "law": "Νόμος 5317/2026 (Government Gazette A 108, 10 July 2026)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2026/20260100108.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 83, new text of άρθρο 3δ παρ. 2 of Νόμος 2251/1994"
+        },
+        "note": "Exact words of the order button; do not shorten or paraphrase.",
+        "avoid": [
+          "Αγορά τώρα",
+          "Ολοκλήρωση παραγγελίας",
+          "Παραγγελία"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "Πατήστε εδώ για υπαναχώρηση",
+        "source": {
+          "law": "Νόμος 5317/2026 (Government Gazette A 108, 10 July 2026)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2026/20260100108.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 69, new άρθρο 3ζα παρ. 1 of Νόμος 2251/1994"
+        },
+        "note": "The confirmation button says \"Επιβεβαίωση υπαναχώρησης\" (παρ. 3). Used for the link at the bottom of each page, for the button in the portal and wherever a text names this button."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "δικαίωμα υπαναχώρησης",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "υπαναχωρώ από τη σύμβαση",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        }
+      },
+      {
+        "en": "withdrawal period",
+        "term": "προθεσμία υπαναχώρησης",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9(2)"
+        },
+        "note": "\"περίοδος υπαναχώρησης\" for the time in which the online function must stay available."
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "υπόδειγμα εντύπου υπαναχώρησης",
+        "source": {
+          "law": "Νόμος 2251/1994 (official codification, Decision 5338/2018, Government Gazette B 40, 17 January 2018)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2018/20180200040.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 3β; annex, part B"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "εξ αποστάσεως σύμβαση",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "σταθερό μέσο",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "ψηφιακό περιεχόμενο",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "ψηφιακή υπηρεσία",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "προμηθευτής",
+        "source": {
+          "law": "Νόμος 5317/2026 (Government Gazette A 108, 10 July 2026)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2026/20260100108.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 83, new text of άρθρο 3δ of Νόμος 2251/1994"
+        },
+        "note": "Word of the Greek act; the Greek text of Directive 2011/83 says \"έμπορος\"."
+      },
+      {
+        "en": "consumer",
+        "term": "καταναλωτής",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "εμπορική εγγύηση",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "συμμόρφωση προς τους όρους της σύμβασης",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "recitals"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "όροι της σύμβασης"
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Όροι παροχής υπηρεσιών"
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "γενικοί όροι συναλλαγών",
+        "source": {
+          "law": "Νόμος 2251/1994 (official codification, Decision 5338/2018, Government Gazette B 40, 17 January 2018)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2018/20180200040.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 2"
+        },
+        "note": "The act also writes \"γενικοί όροι των συναλλαγών\"."
+      },
+      {
+        "en": "unfair terms",
+        "term": "καταχρηστικές ρήτρες",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        },
+        "note": "Greek law 2251/1994 speaks of \"καταχρηστικοί γενικοί όροι\"."
+      },
+      {
+        "en": "liability",
+        "term": "ευθύνη",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "annex, point 1(a)"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "προειδοποίηση",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "annex, point 1(g)"
+        }
+      },
+      {
+        "en": "notice period",
+        "term": "προθεσμία προειδοποίησης",
+        "uncertain": true
+      },
+      {
+        "en": "VAT",
+        "term": "ΦΠΑ",
+        "source": {
+          "law": "Directive 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226 of Directive 2006/112"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "Αντίστροφη επιβάρυνση",
+        "source": {
+          "law": "Νόμος 4308/2014 (Government Gazette A 251, 24 November 2014)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2014/20140100251.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 9 παρ. 1 περ. ιγ)"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "Αυτο-τιμολόγηση",
+        "source": {
+          "law": "Νόμος 4308/2014 (Government Gazette A 251, 24 November 2014)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2014/20140100251.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 9 παρ. 1 περ. ια)"
+        },
+        "note": "With a hyphen in the national invoice rule; the Greek text of the Directive writes \"Αυτοτιμολόγηση\"."
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "Καθεστώς ταμειακής λογιστικής",
+        "source": {
+          "law": "Directive 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(7a) of Directive 2006/112"
+        }
+      },
+      {
+        "en": "credit note",
+        "term": "πιστωτικό τιμολόγιο",
+        "source": {
+          "law": "Νόμος 4308/2014 (Government Gazette A 251, 24 November 2014)",
+          "link": "https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2014/20140100251.pdf",
+          "day": "2026-12-24",
+          "place": "άρθρο 8 παρ. 6"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "υποκείμενος στον φόρο",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "πολιτική απορρήτου"
+      },
+      {
+        "en": "personal data",
+        "term": "δεδομένα προσωπικού χαρακτήρα",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "συγκατάθεση",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "επιβεβαίωση της παραγγελίας"
+      },
+      {
+        "en": "binding language version",
+        "term": "γλωσσική έκδοση που υπερισχύει",
+        "uncertain": true,
+        "note": "In sentences: \"Υπερισχύει η έκδοση στα ...\""
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise",
+    "Free"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written, in Latin letters; the question mark is \";\"; quotation marks « »; numbers 1.234,56; date 24/12/2026.",
+  "sameInEnglish": [
+    "AI",
+    "Acme Labs",
+    "Client ID",
+    "Client ID: {{clientId}}",
+    "Client secret",
+    "Datastore {{name}}",
+    "Email",
+    "Email:",
+    "Fixture",
+    "Fork",
+    "Free",
+    "Gold",
+    "Lead magnets",
+    "Platform",
+    "Pro",
+    "SHA-256",
+    "Tokens",
+    "fork",
+    "{{legalName}}, {{address}}. Email: contact@rediacc.com.",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Το αντίγραφο ασφαλείας σας είναι έτοιμο. Μπορείτε να επαναφέρετε το αποθετήριο σε οποιοδήποτε μηχάνημα."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Επιλέξτε ένα πρόγραμμα και ελέγξτε την παραγγελία πριν πληρώσετε."
+    },
+    {
+      "en": "The invoice has no VAT: the reverse charge applies.",
+      "text": "Το τιμολόγιο δεν περιλαμβάνει ΦΠΑ: εφαρμόζεται η αντίστροφη επιβάρυνση."
+    }
+  ]
+}

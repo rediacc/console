@@ -1,0 +1,1473 @@
+{
+  "language": "da",
+  "name": "Danish",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "\"du\" and \"din\", lowercase; buttons in the imperative (Gem).",
+    "legalAndOrderMail": "\"du\" in own texts. The model instructions of Directive 2011/83 Annex I, repeated in annex 1 of the Danish consumer contracts act, are quoted word for word and use \"De\".",
+    "never": [
+      "\"De\" and \"du\" mixed in own text",
+      "Swedish or Norwegian words"
+    ],
+    "uncertain": "The Danish act itself keeps \"De\" in the model notice. Whether that quoted block may be changed to \"du\" needs a lawyer; until then it stays as in the act."
+  },
+  "writing": [
+    "Numbers 1.234,56.",
+    "Code after the amount: 500.000 USD, 5 mio. USD. No $ sign in running text.",
+    "With a space: 50 %.",
+    "”…”, the same sign before and after.",
+    "\"den {{date}}\" before a date in a sentence; times as \"kl. 17.00\".",
+    "\"kopiér\", \"sikkerhedskopiér\", \"kontrollér\", \"aktivér\" with accent; \"installer\", \"registrer\" and \"rediger\" without.",
+    "\"venligst\" is left out in the interface."
+  ],
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licens"
+      },
+      {
+        "en": "license key",
+        "term": "licensnøgle"
+      },
+      {
+        "en": "activation",
+        "term": "aktivering"
+      },
+      {
+        "en": "machine",
+        "term": "maskine"
+      },
+      {
+        "en": "server",
+        "term": "server"
+      },
+      {
+        "en": "repository",
+        "term": "repository",
+        "note": "\"et repository\", definite \"repositoryet\"."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "sikkerhedskopi",
+        "note": "\"backup\" is very common in Danish software; this list prefers \"sikkerhedskopi\" in running text."
+      },
+      {
+        "en": "back up (verb)",
+        "term": "sikkerhedskopiere"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "gendanne"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "gendannelse",
+        "note": "Also \"recovery\"."
+      },
+      {
+        "en": "clone",
+        "term": "klon"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true,
+        "note": "Developers keep \"fork\"."
+      },
+      {
+        "en": "snapshot",
+        "term": "snapshot"
+      },
+      {
+        "en": "storage",
+        "term": "lagerplads",
+        "uncertain": true,
+        "note": "\"lagerplads\" is space on a disk; the place where backups go is \"backuplager\". \"lagring\" is the act of storing."
+      },
+      {
+        "en": "encryption",
+        "term": "kryptering"
+      },
+      {
+        "en": "deployment",
+        "term": "udrulning",
+        "uncertain": true,
+        "note": "\"udrulning\" (large software companies) against \"deployment\" (developers). The texts use \"udrulning\"."
+      },
+      {
+        "en": "container",
+        "term": "container"
+      },
+      {
+        "en": "update",
+        "term": "opdatering"
+      },
+      {
+        "en": "account",
+        "term": "konto"
+      },
+      {
+        "en": "portal",
+        "term": "portal"
+      },
+      {
+        "en": "team",
+        "term": "team"
+      },
+      {
+        "en": "user",
+        "term": "bruger"
+      },
+      {
+        "en": "organization",
+        "term": "organisation"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "plan"
+      },
+      {
+        "en": "subscription",
+        "term": "abonnement"
+      },
+      {
+        "en": "free plan",
+        "term": "gratis plan"
+      },
+      {
+        "en": "upgrade",
+        "term": "opgradering"
+      },
+      {
+        "en": "downgrade",
+        "term": "nedgradering"
+      },
+      {
+        "en": "renewal",
+        "term": "fornyelse"
+      },
+      {
+        "en": "trial",
+        "term": "prøveperiode"
+      },
+      {
+        "en": "order (noun)",
+        "term": "bestilling",
+        "note": "\"ordre\" only in the order button and in \"ordrebekræftelse\"; the Danish act uses both words."
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "tilbud",
+        "note": "\"tilbud\" also for \"offer\"."
+      },
+      {
+        "en": "invoice",
+        "term": "faktura"
+      },
+      {
+        "en": "reseller",
+        "term": "forhandler"
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerprogram"
+      },
+      {
+        "en": "end customer",
+        "term": "slutkunde"
+      },
+      {
+        "en": "customer",
+        "term": "kunde"
+      },
+      {
+        "en": "invitation",
+        "term": "invitation"
+      },
+      {
+        "en": "commission",
+        "term": "provision"
+      },
+      {
+        "en": "data location",
+        "term": "dataplacering"
+      },
+      {
+        "en": "seat of the data",
+        "term": "stedet, hvor data opbevares",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "land"
+      },
+      {
+        "en": "language",
+        "term": "sprog"
+      },
+      {
+        "en": "support",
+        "term": "support"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentation"
+      },
+      {
+        "en": "command line",
+        "term": "kommandolinje"
+      },
+      {
+        "en": "backup store, backup storage",
+        "term": "backuplager",
+        "note": "\"et backuplager\", \"det hostede backuplager\"; afterwards \"lageret\"."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "katastrofegendannelse",
+        "note": "The plan names Recovery Assessment, Recovery Program and Recovery Retainer stay in English."
+      },
+      {
+        "en": "passkey",
+        "term": "adgangsnøgle",
+        "note": "Microsoft and Google write \"adgangsnøgle\", Apple writes \"loginnøgle\". \"en adgangsnøgle\", \"adgangsnøgler\"."
+      },
+      {
+        "en": "token",
+        "term": "token",
+        "note": "\"et token\"."
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "tofaktorgodkendelse"
+      },
+      {
+        "en": "credentials",
+        "term": "adgangsoplysninger",
+        "note": "Plural in Danish, also for one credential."
+      },
+      {
+        "en": "sign-in link",
+        "term": "loginlink",
+        "note": "\"et loginlink\", one word."
+      },
+      {
+        "en": "config, configuration",
+        "term": "konfiguration"
+      },
+      {
+        "en": "config store, config storage",
+        "term": "konfigurationslager",
+        "note": "\"et konfigurationslager\"."
+      },
+      {
+        "en": "vault",
+        "term": "boks"
+      },
+      {
+        "en": "recovery kit",
+        "term": "gendannelsessæt"
+      },
+      {
+        "en": "volume",
+        "term": "volumen",
+        "note": "\"et volumen\"."
+      },
+      {
+        "en": "datastore",
+        "term": "datastore",
+        "note": "\"en datastore\", \"datastoren\"."
+      },
+      {
+        "en": "cluster",
+        "term": "klynge",
+        "note": "\"clustering\" stays as the name of a course; \"Cluster API\" and commands stay."
+      },
+      {
+        "en": "node",
+        "term": "node"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket"
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware"
+      },
+      {
+        "en": "command",
+        "term": "kommando"
+      },
+      {
+        "en": "executor",
+        "term": "executor",
+        "note": "\"executoren\", \"executorer\"."
+      },
+      {
+        "en": "workload",
+        "term": "workload"
+      },
+      {
+        "en": "health check",
+        "term": "sundhedstjek"
+      },
+      {
+        "en": "approval",
+        "term": "godkendelse"
+      },
+      {
+        "en": "downtime",
+        "term": "nedetid"
+      },
+      {
+        "en": "outage",
+        "term": "nedbrud"
+      },
+      {
+        "en": "failover",
+        "term": "failover"
+      },
+      {
+        "en": "cutover",
+        "term": "omskiftning"
+      },
+      {
+        "en": "drill",
+        "term": "øvelse",
+        "note": "\"test drill\" is \"testøvelse\"."
+      },
+      {
+        "en": "developer",
+        "term": "udvikler"
+      },
+      {
+        "en": "engineer",
+        "term": "ingeniør"
+      },
+      {
+        "en": "member",
+        "term": "medlem"
+      },
+      {
+        "en": "account manager",
+        "term": "kundeansvarlig"
+      },
+      {
+        "en": "audit (legal, security)",
+        "term": "revision"
+      },
+      {
+        "en": "audit log",
+        "term": "revisionslog",
+        "note": "Also the menu item \"Audit\". The check of a free plan is \"kontrol\"."
+      },
+      {
+        "en": "forensics data",
+        "term": "efterforskningsdata"
+      },
+      {
+        "en": "security advisory",
+        "term": "sikkerhedsvarsel",
+        "note": "\"et sikkerhedsvarsel\"."
+      },
+      {
+        "en": "guardrails",
+        "term": "værn"
+      },
+      {
+        "en": "site (place)",
+        "term": "lokation"
+      },
+      {
+        "en": "website",
+        "term": "websted"
+      },
+      {
+        "en": "self-hosted",
+        "term": "selvhostet",
+        "note": "\"selvhosting\" for the noun."
+      },
+      {
+        "en": "brief (document)",
+        "term": "notat"
+      },
+      {
+        "en": "large-machine pass",
+        "term": "pas til store maskiner"
+      },
+      {
+        "en": "agent grant",
+        "term": "agenttilladelse"
+      },
+      {
+        "en": "unattended window",
+        "term": "uovervåget tidsrum"
+      },
+      {
+        "en": "fair use",
+        "term": "rimelig brug"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "oppetidsforpligtelse"
+      },
+      {
+        "en": "service credit",
+        "term": "servicekredit"
+      },
+      {
+        "en": "business hours",
+        "term": "kontortiden"
+      },
+      {
+        "en": "business day",
+        "term": "arbejdsdag"
+      },
+      {
+        "en": "managed recovery",
+        "term": "administreret gendannelse"
+      },
+      {
+        "en": "Maintenance Policies",
+        "term": "vedligeholdelsesaftaler (Maintenance Policies)"
+      },
+      {
+        "en": "offer (price offer)",
+        "term": "tilbud",
+        "note": "The same word as for \"quote\"; where both stand in one sentence, name the PDF or the email."
+      },
+      {
+        "en": "estimate",
+        "term": "overslag"
+      },
+      {
+        "en": "list price",
+        "term": "listepris"
+      },
+      {
+        "en": "referral partner",
+        "term": "henvisningspartner"
+      },
+      {
+        "en": "introduction, introduce (a customer)",
+        "term": "introduktion, introducere"
+      },
+      {
+        "en": "Refer and earn",
+        "term": "Henvis og tjen"
+      },
+      {
+        "en": "sales agent",
+        "term": "salgsagent",
+        "note": "\"handelsagent\" only for the legal status of a commercial agent."
+      },
+      {
+        "en": "deal",
+        "term": "salg"
+      },
+      {
+        "en": "deal registration",
+        "term": "salgsregistrering"
+      },
+      {
+        "en": "partner statement",
+        "term": "afregning"
+      },
+      {
+        "en": "fee (for a partner)",
+        "term": "honorar",
+        "note": "\"gebyr\" for a bank fee or a service fee, \"provision\" for commission."
+      },
+      {
+        "en": "a person (decides, reads)",
+        "term": "en medarbejder",
+        "note": "\"et menneske\" only against an AI."
+      },
+      {
+        "en": "sign (agreement)",
+        "term": "underskrive"
+      },
+      {
+        "en": "sign (key, command)",
+        "term": "signere"
+      },
+      {
+        "en": "passphrase",
+        "term": "adgangssætning",
+        "note": "\"adgangskode\" is the word for \"password\".",
+        "uncertain": true
+      },
+      {
+        "en": "scope (of a token)",
+        "term": "rettighed",
+        "note": "Plural \"rettigheder\", as the field in the portal. OAuth scopes in Hub stay \"scopes\"."
+      },
+      {
+        "en": "commit (noun)",
+        "term": "commit",
+        "note": "\"et commit\", \"committet\", plural \"commits\"."
+      },
+      {
+        "en": "branching",
+        "term": "branching",
+        "note": "\"branch\" for the thing."
+      },
+      {
+        "en": "checkpoint",
+        "term": "checkpoint",
+        "note": "\"et checkpoint\"."
+      },
+      {
+        "en": "chunk",
+        "term": "chunk",
+        "note": "\"en chunk\"; \"chunk store\" is \"chunklager\". \"blok\" is a block of a disk or file system."
+      },
+      {
+        "en": "label (container)",
+        "term": "label",
+        "note": "\"en label\", \"labelen\"."
+      },
+      {
+        "en": "grace period",
+        "term": "respitperiode",
+        "note": "\"3 dages respit\"; not \"henstand\"."
+      },
+      {
+        "en": "exposed (security verdict)",
+        "term": "eksponeret",
+        "note": "\"udsat\" means \"snoozed\" and \"postponed\"."
+      },
+      {
+        "en": "snoozed",
+        "term": "udsat"
+      },
+      {
+        "en": "probe (security advisory)",
+        "term": "sonde"
+      },
+      {
+        "en": "finding",
+        "term": "fund",
+        "note": "\"et fund\"."
+      },
+      {
+        "en": "alert",
+        "term": "advarsel"
+      },
+      {
+        "en": "redaction",
+        "term": "maskering"
+      },
+      {
+        "en": "ticket (job)",
+        "term": "ticket",
+        "note": "\"en ticket\", \"ticketen\"."
+      },
+      {
+        "en": "machine pass",
+        "term": "maskinpas"
+      },
+      {
+        "en": "certificate authority, SSH authority",
+        "term": "certifikatmyndighed"
+      },
+      {
+        "en": "lineage",
+        "term": "repository-linje",
+        "uncertain": true
+      },
+      {
+        "en": "parent repository",
+        "term": "det overordnede repository"
+      },
+      {
+        "en": "grand repository",
+        "term": "grand-repository"
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "forfremme",
+        "note": "Noun \"forfremmelse\".",
+        "uncertain": true
+      },
+      {
+        "en": "air-gapped",
+        "term": "uden netadgang",
+        "note": "\"(air-gapped)\" may follow once."
+      },
+      {
+        "en": "on-premise installation",
+        "term": "on-premise-installation"
+      },
+      {
+        "en": "elevated session",
+        "term": "session med ekstra bekræftelse"
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Tillad med risiko"
+      },
+      {
+        "en": "linked account",
+        "term": "sammenkædet konto"
+      },
+      {
+        "en": "magic link",
+        "term": "loginlink",
+        "note": "The same word as for \"sign-in link\"."
+      },
+      {
+        "en": "authenticator app",
+        "term": "godkendelsesapp"
+      },
+      {
+        "en": "provision (a machine)",
+        "term": "klargøre",
+        "note": "\"provision\" is commission."
+      },
+      {
+        "en": "deprovision",
+        "term": "nedlægge"
+      },
+      {
+        "en": "exit code",
+        "term": "exitkode"
+      },
+      {
+        "en": "sandbox",
+        "term": "sandbox"
+      },
+      {
+        "en": "retention",
+        "term": "opbevaring"
+      },
+      {
+        "en": "encryption at rest",
+        "term": "kryptering i hvile"
+      },
+      {
+        "en": "hot backup, cold backup",
+        "term": "varm sikkerhedskopi, kold sikkerhedskopi"
+      },
+      {
+        "en": "backup strategy",
+        "term": "backupstrategi"
+      },
+      {
+        "en": "live migration",
+        "term": "live-migrering"
+      },
+      {
+        "en": "delta transfer",
+        "term": "delta-overførsel"
+      },
+      {
+        "en": "scrub",
+        "term": "scrub",
+        "note": "\"et scrub\"."
+      },
+      {
+        "en": "tamper-evident",
+        "term": "afslører ændringer",
+        "note": "Never \"manipulationssikker\", which is \"tamper-proof\"."
+      },
+      {
+        "en": "server setups per month",
+        "term": "serversetups pr. måned",
+        "note": "\"Setups pr. måned\" in the table of the help pages."
+      },
+      {
+        "en": "early warning (incident)",
+        "term": "tidlig varsling"
+      },
+      {
+        "en": "cheat sheet",
+        "term": "snydeark"
+      },
+      {
+        "en": "compounds with repository",
+        "term": "repository-licens, repository-størrelse",
+        "note": "With a hyphen; only the endings are joined (\"repositoryet\")."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Log ind"
+      },
+      {
+        "en": "Sign out",
+        "term": "Log ud"
+      },
+      {
+        "en": "Sign up",
+        "term": "Tilmeld dig"
+      },
+      {
+        "en": "Save",
+        "term": "Gem"
+      },
+      {
+        "en": "Cancel",
+        "term": "Annuller"
+      },
+      {
+        "en": "Delete",
+        "term": "Slet"
+      },
+      {
+        "en": "Edit",
+        "term": "Rediger"
+      },
+      {
+        "en": "Add",
+        "term": "Tilføj"
+      },
+      {
+        "en": "Remove",
+        "term": "Fjern"
+      },
+      {
+        "en": "Create",
+        "term": "Opret"
+      },
+      {
+        "en": "Continue",
+        "term": "Fortsæt"
+      },
+      {
+        "en": "Back",
+        "term": "Tilbage"
+      },
+      {
+        "en": "Next",
+        "term": "Næste"
+      },
+      {
+        "en": "Close",
+        "term": "Luk"
+      },
+      {
+        "en": "Confirm",
+        "term": "Bekræft"
+      },
+      {
+        "en": "Submit",
+        "term": "Send"
+      },
+      {
+        "en": "Search",
+        "term": "Søg"
+      },
+      {
+        "en": "Settings",
+        "term": "Indstillinger"
+      },
+      {
+        "en": "Download",
+        "term": "Download",
+        "uncertain": true,
+        "note": "\"Hent\" is the other common button word."
+      },
+      {
+        "en": "Upload",
+        "term": "Upload",
+        "uncertain": true,
+        "note": "\"Overfør\" is the other common button word."
+      },
+      {
+        "en": "Copy",
+        "term": "Kopiér"
+      },
+      {
+        "en": "Home",
+        "term": "Forside",
+        "note": "\"Hjem\" is a literal translation; Danish sites call the start page \"Forside\"."
+      },
+      {
+        "en": "Menu",
+        "term": "Menu"
+      },
+      {
+        "en": "Help",
+        "term": "Hjælp"
+      },
+      {
+        "en": "Pricing",
+        "term": "Priser"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Dashboard"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Adgangskode"
+      },
+      {
+        "en": "Email address",
+        "term": "E-mailadresse"
+      },
+      {
+        "en": "Privacy",
+        "term": "Privatliv"
+      },
+      {
+        "en": "Learn more",
+        "term": "Læs mere"
+      },
+      {
+        "en": "Get started",
+        "term": "Kom i gang"
+      },
+      {
+        "en": "Contact us",
+        "term": "Kontakt os"
+      },
+      {
+        "en": "Error",
+        "term": "Fejl"
+      },
+      {
+        "en": "Loading",
+        "term": "Indlæser"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "pris"
+      },
+      {
+        "en": "total",
+        "term": "i alt"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "nettobeløb (ekskl. moms)"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "bruttobeløb (inkl. moms)"
+      },
+      {
+        "en": "VAT rate",
+        "term": "momssats"
+      },
+      {
+        "en": "tax base",
+        "term": "afgiftsgrundlag"
+      },
+      {
+        "en": "tax",
+        "term": "skat"
+      },
+      {
+        "en": "value added tax",
+        "term": "merværdiafgift"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "momsregistreringsnummer"
+      },
+      {
+        "en": "company registration number",
+        "term": "CVR-nummer"
+      },
+      {
+        "en": "payment",
+        "term": "betaling"
+      },
+      {
+        "en": "bank transfer",
+        "term": "bankoverførsel"
+      },
+      {
+        "en": "payment card",
+        "term": "betalingskort"
+      },
+      {
+        "en": "due date",
+        "term": "forfaldsdato"
+      },
+      {
+        "en": "paid",
+        "term": "betalt"
+      },
+      {
+        "en": "unpaid",
+        "term": "ubetalt"
+      },
+      {
+        "en": "overdue",
+        "term": "forfalden"
+      },
+      {
+        "en": "refund",
+        "term": "tilbagebetaling",
+        "note": "Word of the consumer contracts act (§ 22); \"refusion\" is used for expenses and public money."
+      },
+      {
+        "en": "discount",
+        "term": "rabat"
+      },
+      {
+        "en": "currency",
+        "term": "valuta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "valutakurs"
+      },
+      {
+        "en": "per month",
+        "term": "pr. måned"
+      },
+      {
+        "en": "per year",
+        "term": "pr. år"
+      },
+      {
+        "en": "monthly payment",
+        "term": "månedlig betaling"
+      },
+      {
+        "en": "yearly payment",
+        "term": "årlig betaling"
+      },
+      {
+        "en": "billing details",
+        "term": "faktureringsoplysninger"
+      },
+      {
+        "en": "account statement",
+        "term": "kontoudtog",
+        "uncertain": true,
+        "note": "\"kontoudtog\" for the monthly statement of an account; \"afregning\" for a partner."
+      },
+      {
+        "en": "balance",
+        "term": "saldo"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "proformafaktura"
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "ordre med betalingsforpligtelse",
+        "source": {
+          "law": "Forbrugeraftaleloven (LBK nr 1184 af 28/09/2025)",
+          "link": "https://www.retsinformation.dk/eli/lta/2025/1184",
+          "day": "2026-12-24",
+          "place": "§ 12, stk. 2"
+        },
+        "note": "Words of the Danish act (\"el.lign.\" allows a similar wording); do not shorten or paraphrase.",
+        "avoid": [
+          "Køb nu",
+          "Bestil",
+          "Gennemfør køb"
+        ],
+        "otherSources": [
+          {
+            "law": "Direktiv 2011/83/EU",
+            "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+            "day": "2026-12-24",
+            "place": "Art. 8(2)"
+          }
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "Fortryd aftale",
+        "source": {
+          "law": "Direktiv (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(1) as inserted into Directive 2011/83"
+        },
+        "note": "Prescribed by the Danish act in force since 2026-06-19 (or an equally clear wording).",
+        "otherSources": [
+          {
+            "law": "Lov nr 723 af 20/06/2025 om ændring af lov om forbrugeraftaler og lov om forsikringsaftaler",
+            "link": "https://www.retsinformation.dk/eli/lta/2025/723",
+            "day": "2026-12-24",
+            "place": "§ 20 a as inserted into the consumer contracts act"
+          }
+        ]
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "Bekræft fortrydelse",
+        "source": {
+          "law": "Direktiv (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(3) as inserted into Directive 2011/83"
+        },
+        "note": "Prescribed by the Danish act (or an equally clear wording).",
+        "otherSources": [
+          {
+            "law": "Lov nr 723 af 20/06/2025 om ændring af lov om forbrugeraftaler og lov om forsikringsaftaler",
+            "link": "https://www.retsinformation.dk/eli/lta/2025/723",
+            "day": "2026-12-24",
+            "place": "§ 20 a, stk. 3, as inserted into the consumer contracts act"
+          }
+        ]
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "fortrydelsesret",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "gøre fortrydelsesretten gældende",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, Annex I"
+        },
+        "note": "\"fortryde aftalen\" in interface text; the official model notice says \"træde tilbage fra denne aftale\"."
+      },
+      {
+        "en": "withdrawal period",
+        "term": "fortrydelsesfrist",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, 10"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "standardfortrydelsesformular",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "aftale om fjernsalg",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "varigt medium",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "digitalt indhold",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digital tjeneste",
+        "source": {
+          "law": "Direktiv (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "erhvervsdrivende",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "forbruger",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "handelsmæssig garanti",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "kontraktmæssighed",
+        "source": {
+          "law": "Forbrugeraftaleloven (LBK nr 1184 af 28/09/2025)",
+          "link": "https://www.retsinformation.dk/eli/lta/2025/1184",
+          "day": "2026-12-24",
+          "place": "§ 3, nr. 18"
+        },
+        "note": "Directive 2019/770 writes \"overensstemmelse med aftalen\"; that phrase fits running text. A lack of conformity is a \"mangel\"."
+      },
+      {
+        "en": "contract terms",
+        "term": "aftalevilkår",
+        "source": {
+          "law": "Forbrugeraftaleloven (LBK nr 1184 af 28/09/2025)",
+          "link": "https://www.retsinformation.dk/eli/lta/2025/1184",
+          "day": "2026-12-24",
+          "place": "§ 14, stk. 1, nr. 14"
+        },
+        "note": "\"kontraktvilkår\" is the word of Directive 93/13 and stays in \"urimelige kontraktvilkår\"."
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Servicevilkår",
+        "uncertain": true,
+        "note": "Customary title; not taken from a checked legal text. \"Vilkår for brug\" is read as the rules for visiting a website."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "almindelige forretningsbetingelser",
+        "uncertain": true,
+        "note": "Customary in Danish business contracts; web shops write \"handelsbetingelser\". Directive 2000/31 has the literal \"generelle betingelser\", which companies do not use."
+      },
+      {
+        "en": "unfair terms",
+        "term": "urimelige kontraktvilkår",
+        "source": {
+          "law": "Direktiv 93/13/EØF",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "ansvar",
+        "source": {
+          "law": "Forordning (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        },
+        "note": "For damages: \"erstatningsansvar\"."
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "opsigelse",
+        "source": {
+          "law": "Forordning (EU) 2023/2854",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32023R2854",
+          "day": "2026-12-24",
+          "place": "Art. 25"
+        },
+        "note": "Verb: \"opsige\"."
+      },
+      {
+        "en": "notice period",
+        "term": "opsigelsesfrist",
+        "source": {
+          "law": "Forordning (EU) 2023/2854",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32023R2854",
+          "day": "2026-12-24",
+          "place": "Art. 25"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "moms",
+        "source": {
+          "law": "Direktiv 2006/112/EF",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24"
+        },
+        "note": "National abbreviation of \"merværdiafgift\"; lowercase."
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "omvendt betalingspligt",
+        "source": {
+          "law": "Direktiv 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(11a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording. For a Danish seller the VAT order gives the example \"omvendt betalingspligt, køber afregner momsen\".",
+        "otherSources": [
+          {
+            "law": "Momsbekendtgørelsen (BEK nr 1435 af 29/11/2023)",
+            "link": "https://www.retsinformation.dk/eli/lta/2023/1435",
+            "day": "2026-12-24",
+            "place": "§ 59"
+          }
+        ]
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "selvfakturering",
+        "source": {
+          "law": "Direktiv 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(10a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording.",
+        "otherSources": [
+          {
+            "law": "Momsbekendtgørelsen (BEK nr 1435 af 29/11/2023)",
+            "link": "https://www.retsinformation.dk/eli/lta/2023/1435",
+            "day": "2026-12-24",
+            "place": "§ 70"
+          }
+        ]
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "kasseregnskab",
+        "source": {
+          "law": "Direktiv 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(7a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording."
+      },
+      {
+        "en": "credit note",
+        "term": "kreditnota",
+        "source": {
+          "law": "Skattestyrelsen, Den juridiske vejledning A.B.3.3.1.2",
+          "link": "https://info.skat.dk/data.aspx?oid=2068787",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "afgiftspligtig person",
+        "source": {
+          "law": "Direktiv 2006/112/EF",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "Privatlivspolitik",
+        "uncertain": true,
+        "note": "Customary title; not taken from a checked legal text."
+      },
+      {
+        "en": "personal data",
+        "term": "personoplysninger",
+        "source": {
+          "law": "Forordning (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "samtykke",
+        "source": {
+          "law": "Forordning (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "ordrebekræftelse",
+        "uncertain": true,
+        "note": "Commercial usage; the Directive speaks of confirmation of the contract."
+      },
+      {
+        "en": "binding language version",
+        "term": "den gældende sprogversion",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a compound with a name takes a hyphen (Docker-container), and an ending is never glued to a placeholder.",
+  "sameInEnglish": [
+    "+ 1 test",
+    "1 person",
+    "AI",
+    "Acme Labs",
+    "Agent",
+    "Auto",
+    "Bank",
+    "Berlin",
+    "Blog",
+    "Bonus",
+    "Browser: {{browser}}",
+    "Chats",
+    "Chunks",
+    "Destination",
+    "Download",
+    "Download (PDF)",
+    "Download CSV",
+    "Download PDF",
+    "Executor",
+    "Feedback",
+    "Filter",
+    "Find",
+    "Flag",
+    "Fork",
+    "Forking",
+    "Free",
+    "Gold",
+    "Host",
+    "Idempotent",
+    "Input",
+    "Jobs",
+    "Lead magnets",
+    "Live",
+    "Log",
+    "Mine",
+    "Model: {{model}}",
+    "Multi-Cloud Always",
+    "Note",
+    "Offline",
+    "Online",
+    "Output",
+    "Over 1 TB",
+    "Over 250",
+    "Partner",
+    "Pause",
+    "Plan",
+    "Platform",
+    "Pointer",
+    "Pro",
+    "Program",
+    "Push",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Reference",
+    "Reference:",
+    "Region",
+    "Register",
+    "Repo",
+    "Repositories",
+    "Routing",
+    "SHA-256",
+    "Send",
+    "Send invitation",
+    "Single sign-on",
+    "Snapshots",
+    "Start",
+    "Stop",
+    "Support",
+    "System",
+    "Tallinn",
+    "Team",
+    "Teams",
+    "Terminal",
+    "Test",
+    "Test staging",
+    "Tip",
+    "Tokens",
+    "Under 10 GB",
+    "Under {{amount}}",
+    "Variant",
+    "Version",
+    "Version {{version}}",
+    "auto",
+    "exit {{code}}",
+    "fork",
+    "over {{n}}",
+    "over {{n}} apps",
+    "revision {{revision}}",
+    "session",
+    "version {{version}}",
+    "{{n}} repositories",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s",
+    "{{userId}} (agent)",
+    "{{value}} repositories"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Din sikkerhedskopi er klar. Du kan gendanne repositoryet på en hvilken som helst maskine."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Vælg en plan, og gennemgå bestillingen, før du betaler."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "De har ret til at træde tilbage fra denne aftale uden begrundelse inden for 14 dage."
+    }
+  ]
+}

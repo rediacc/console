@@ -1,0 +1,1521 @@
+{
+  "language": "bg",
+  "name": "Bulgarian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. A word without a source is common software or business usage and was not checked against a text.",
+  "address": {
+    "ui": "\"вие\", lowercase, pronoun left out where the verb shows the person; buttons as nouns (Записване, Отказ), requests to the reader in the plural imperative (Научете повече).",
+    "legalAndOrderMail": "\"Вие\", \"Ви\", \"Ваш\" with a capital in a mail to one person and in the withdrawal texts, as in the model text of the consumer act; \"вие\" lowercase where many readers are addressed.",
+    "never": [
+      "ти, also in buttons (Запиши, Затвори)",
+      "\"вас\" and \"вашия\" where the sentence works without them"
+    ],
+    "uncertain": "Some software writes buttons in the singular imperative; nouns are chosen so that no button says \"ти\". Not confirmed by a native speaker."
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "лиценз",
+        "avoid": [
+          "лицензия"
+        ]
+      },
+      {
+        "en": "license key",
+        "term": "лицензен ключ"
+      },
+      {
+        "en": "activation",
+        "term": "активиране"
+      },
+      {
+        "en": "machine",
+        "term": "машина"
+      },
+      {
+        "en": "server",
+        "term": "сървър"
+      },
+      {
+        "en": "repository",
+        "term": "хранилище",
+        "note": "Only for a repository; \"storage\" has its own word."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "резервно копие"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "създавам резервно копие",
+        "note": "Dictionary form; Bulgarian has no infinitive. Button: \"Създаване на резервно копие\"."
+      },
+      {
+        "en": "restore (verb)",
+        "term": "възстановявам",
+        "note": "Dictionary form. Button: \"Възстановяване\"."
+      },
+      {
+        "en": "restore (noun)",
+        "term": "възстановяване"
+      },
+      {
+        "en": "clone",
+        "term": "клонирано копие",
+        "uncertain": true,
+        "avoid": [
+          "клонинг",
+          "клон"
+        ],
+        "note": "\"клонинг\" is a living clone; \"клон\" is a branch in Git."
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "разклонение",
+        "uncertain": true,
+        "avoid": [
+          "клон"
+        ],
+        "note": "\"клон\" is a branch in Git. Developers also say \"fork\"."
+      },
+      {
+        "en": "snapshot",
+        "term": "моментна снимка"
+      },
+      {
+        "en": "storage",
+        "term": "място за съхранение",
+        "avoid": [
+          "хранилище"
+        ],
+        "note": "\"хранилище\" is kept for a repository."
+      },
+      {
+        "en": "encryption",
+        "term": "криптиране"
+      },
+      {
+        "en": "deployment",
+        "term": "внедряване"
+      },
+      {
+        "en": "container",
+        "term": "контейнер"
+      },
+      {
+        "en": "update",
+        "term": "актуализация"
+      },
+      {
+        "en": "account",
+        "term": "акаунт",
+        "note": "\"сметка\" is a bank account, not a user account."
+      },
+      {
+        "en": "portal",
+        "term": "портал"
+      },
+      {
+        "en": "team",
+        "term": "екип"
+      },
+      {
+        "en": "user",
+        "term": "потребител",
+        "note": "Same word as \"consumer\" in law; in contract texts write \"потребител на услугата\" or \"титуляр на акаунта\" for a user of the software."
+      },
+      {
+        "en": "organization",
+        "term": "организация"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "план"
+      },
+      {
+        "en": "subscription",
+        "term": "абонамент"
+      },
+      {
+        "en": "free plan",
+        "term": "безплатен план"
+      },
+      {
+        "en": "upgrade",
+        "term": "преминаване към по-висок план",
+        "uncertain": true
+      },
+      {
+        "en": "downgrade",
+        "term": "преминаване към по-нисък план",
+        "uncertain": true
+      },
+      {
+        "en": "renewal",
+        "term": "подновяване"
+      },
+      {
+        "en": "trial",
+        "term": "пробен период",
+        "note": "Not the withdrawal period."
+      },
+      {
+        "en": "order (noun)",
+        "term": "поръчка"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "оферта"
+      },
+      {
+        "en": "invoice",
+        "term": "фактура"
+      },
+      {
+        "en": "reseller",
+        "term": "риселър",
+        "uncertain": true,
+        "avoid": [
+          "дистрибутор",
+          "прекупвач"
+        ],
+        "note": "\"дистрибутор\" is a distributor, another role; \"прекупвач\" has a bad sound."
+      },
+      {
+        "en": "partner",
+        "term": "партньор"
+      },
+      {
+        "en": "partner program",
+        "term": "партньорска програма"
+      },
+      {
+        "en": "end customer",
+        "term": "краен клиент"
+      },
+      {
+        "en": "customer",
+        "term": "клиент"
+      },
+      {
+        "en": "invitation",
+        "term": "покана"
+      },
+      {
+        "en": "commission",
+        "term": "комисиона",
+        "avoid": [
+          "комисия"
+        ],
+        "note": "\"комисия\" is a committee.",
+        "notIn": [
+          "European Commission"
+        ]
+      },
+      {
+        "en": "data location",
+        "term": "местоположение на данните"
+      },
+      {
+        "en": "seat of the data",
+        "term": "място на съхранение на данните",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "държава"
+      },
+      {
+        "en": "language",
+        "term": "език"
+      },
+      {
+        "en": "support",
+        "term": "поддръжка"
+      },
+      {
+        "en": "documentation",
+        "term": "документация"
+      },
+      {
+        "en": "command line",
+        "term": "команден ред"
+      },
+      {
+        "en": "passkey",
+        "term": "ключ за достъп",
+        "avoid": [
+          "passkey"
+        ],
+        "source": {
+          "law": "Google Account Help (software usage, not a law)",
+          "link": "https://support.google.com/accounts/answer/13548313?hl=bg",
+          "day": "2026-12-24",
+          "place": "\"Създаване на ключ за достъп\", \"Вход с ключ за достъп\""
+        },
+        "note": "Google and Microsoft both write it so. \"unlock key\" is \"ключ за отключване\", \"approval key\" is \"ключ за одобрения\"."
+      },
+      {
+        "en": "token",
+        "term": "токен"
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "двуфакторно удостоверяване"
+      },
+      {
+        "en": "backup code (sign-in)",
+        "term": "резервен код",
+        "note": "\"recovery code\" of the config store is \"код за възстановяване\"."
+      },
+      {
+        "en": "single sign-on (SSO)",
+        "term": "еднократна идентификация",
+        "avoid": [
+          "еднократно влизане"
+        ]
+      },
+      {
+        "en": "identity provider",
+        "term": "доставчик на самоличност"
+      },
+      {
+        "en": "credentials",
+        "term": "данни за достъп"
+      },
+      {
+        "en": "production (the live environment)",
+        "term": "продукционна среда",
+        "uncertain": true,
+        "note": "In titles and at first mention \"продукционна среда\"; later in running text also \"продукцията\". Alone, \"продукция\" can mean goods."
+      },
+      {
+        "en": "backup store, backup storage",
+        "term": "място за резервни копия",
+        "avoid": [
+          "склад за резервни копия",
+          "хранилище за резервни копия"
+        ]
+      },
+      {
+        "en": "backup destination",
+        "term": "дестинация за копия"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket",
+        "avoid": [
+          "кофа"
+        ],
+        "note": "Latin letters, no ending glued on."
+      },
+      {
+        "en": "datastore",
+        "term": "хранилище за данни",
+        "uncertain": true
+      },
+      {
+        "en": "config storage",
+        "term": "съхранение на конфигурации"
+      },
+      {
+        "en": "config store",
+        "term": "склад за конфигурации",
+        "uncertain": true,
+        "avoid": [
+          "хранилище за конфигурации"
+        ]
+      },
+      {
+        "en": "vault",
+        "term": "трезор"
+      },
+      {
+        "en": "recovery kit",
+        "term": "комплект за възстановяване"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "възстановяване след бедствие"
+      },
+      {
+        "en": "restore drill, recovery drill",
+        "term": "учение за възстановяване",
+        "avoid": [
+          "репетиция на възстановяване",
+          "тренировка"
+        ],
+        "note": "The verb \"rehearse\" is \"репетирам\". The daily drill of the partner exam is \"упражнение\"."
+      },
+      {
+        "en": "drill copy",
+        "term": "пробно копие",
+        "avoid": [
+          "копие за учение"
+        ]
+      },
+      {
+        "en": "failover, cutover",
+        "term": "превключване"
+      },
+      {
+        "en": "live migration",
+        "term": "миграция на живо"
+      },
+      {
+        "en": "downtime",
+        "term": "прекъсване",
+        "avoid": [
+          "престой"
+        ],
+        "note": "A provider that breaks down (outage) is \"срив\"."
+      },
+      {
+        "en": "uptime commitment",
+        "term": "ангажимент за достъпност",
+        "avoid": [
+          "ангажимент за време на работа"
+        ],
+        "note": "\"99,5% месечна достъпност\"; \"време на работа\" reads as opening hours."
+      },
+      {
+        "en": "service credit",
+        "term": "кредит за услугата"
+      },
+      {
+        "en": "ransomware",
+        "term": "рансъмуер",
+        "note": "Stays English in the names of publications."
+      },
+      {
+        "en": "health check",
+        "term": "проверка на състоянието",
+        "avoid": [
+          "проверка за изправност"
+        ]
+      },
+      {
+        "en": "cluster node",
+        "term": "възел"
+      },
+      {
+        "en": "command",
+        "term": "команда"
+      },
+      {
+        "en": "executor",
+        "term": "изпълнител"
+      },
+      {
+        "en": "workload",
+        "term": "работно натоварване",
+        "uncertain": true
+      },
+      {
+        "en": "developer",
+        "term": "разработчик"
+      },
+      {
+        "en": "commit (Git)",
+        "term": "къмит",
+        "avoid": [
+          "комит"
+        ],
+        "source": {
+          "law": "Pro Git, Bulgarian translation (software usage, not a law)",
+          "link": "https://git-scm.com/book/bg/v2",
+          "day": "2026-12-24",
+          "place": "GitHub chapter: \"Правите няколко къмита\""
+        }
+      },
+      {
+        "en": "branch (Git)",
+        "term": "клон",
+        "source": {
+          "law": "Pro Git, Bulgarian translation (software usage, not a law)",
+          "link": "https://git-scm.com/book/bg/v2",
+          "day": "2026-12-24",
+          "place": "GitHub chapter: \"Създавате topic клон\""
+        }
+      },
+      {
+        "en": "pull request",
+        "term": "заявка за сливане"
+      },
+      {
+        "en": "pipeline",
+        "term": "конвейер"
+      },
+      {
+        "en": "approval",
+        "term": "одобрение"
+      },
+      {
+        "en": "member",
+        "term": "член"
+      },
+      {
+        "en": "agent grant",
+        "term": "достъп за агент",
+        "avoid": [
+          "права на агент"
+        ],
+        "note": "Plural: \"достъпи за агенти\"."
+      },
+      {
+        "en": "unattended",
+        "term": "без надзор"
+      },
+      {
+        "en": "security advisory",
+        "term": "бюлетин за сигурност",
+        "avoid": [
+          "бюлетин по сигурността"
+        ]
+      },
+      {
+        "en": "alert",
+        "term": "сигнал"
+      },
+      {
+        "en": "finding",
+        "term": "констатация"
+      },
+      {
+        "en": "forensics",
+        "term": "криминалистика",
+        "uncertain": true
+      },
+      {
+        "en": "audit log",
+        "term": "одитен дневник"
+      },
+      {
+        "en": "click (noun)",
+        "term": "щракване",
+        "avoid": [
+          "клик"
+        ]
+      },
+      {
+        "en": "password reset",
+        "term": "нулиране на паролата",
+        "note": "\"Смяна на паролата\" is the change by the user in the settings."
+      },
+      {
+        "en": "notices (page)",
+        "term": "Известия",
+        "avoid": [
+          "Уведомления"
+        ],
+        "when": [
+          "notices page",
+          "page Notices"
+        ]
+      },
+      {
+        "en": "billing period",
+        "term": "период на фактуриране"
+      },
+      {
+        "en": "list price",
+        "term": "каталожна цена",
+        "avoid": [
+          "цена по ценоразпис"
+        ],
+        "note": "\"price list\" is \"ценова листа\"."
+      },
+      {
+        "en": "offer (beside a quote)",
+        "term": "предложение",
+        "note": "Where quote and offer stand side by side, quote = \"оферта\", offer = \"предложение\". Elsewhere an offer is also \"оферта\"."
+      },
+      {
+        "en": "account manager",
+        "term": "акаунт мениджър",
+        "avoid": [
+          "мениджър на акаунта"
+        ]
+      },
+      {
+        "en": "referral partner",
+        "term": "партньор за препоръки",
+        "avoid": [
+          "препоръчващ партньор"
+        ]
+      },
+      {
+        "en": "referral reward (customers)",
+        "term": "награда за препоръка"
+      },
+      {
+        "en": "fee (partner)",
+        "term": "възнаграждение",
+        "avoid": [
+          "такса"
+        ],
+        "when": [
+          "partner",
+          "referral",
+          "agent",
+          "reseller"
+        ]
+      },
+      {
+        "en": "agreement (partner, reseller)",
+        "term": "споразумение",
+        "note": "A sales agent's contract is \"договор\"."
+      },
+      {
+        "en": "application (to a program)",
+        "term": "кандидатура"
+      },
+      {
+        "en": "trade license (AT, CZ, SK)",
+        "term": "разрешение за търговска дейност",
+        "uncertain": true,
+        "avoid": [
+          "търговски лиценз"
+        ]
+      },
+      {
+        "en": "Maintenance Policy",
+        "term": "политика за техническо обслужване"
+      },
+      {
+        "en": "AI",
+        "term": "AI",
+        "avoid": [
+          "ИИ"
+        ]
+      },
+      {
+        "en": "large-machine pass",
+        "term": "пропуск за голяма машина"
+      },
+      {
+        "en": "test restore",
+        "term": "тестово възстановяване",
+        "avoid": [
+          "пробно възстановяване"
+        ]
+      },
+      {
+        "en": "server setup",
+        "term": "инсталация на сървър"
+      },
+      {
+        "en": "Docker daemon",
+        "term": "Docker демон",
+        "avoid": [
+          "Docker daemon"
+        ]
+      },
+      {
+        "en": "grand repository",
+        "term": "оригинално хранилище",
+        "avoid": [
+          "основно хранилище"
+        ]
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "повишаване",
+        "note": "The fork becomes the original: \"повишаване до оригинал\"."
+      },
+      {
+        "en": "lineage",
+        "term": "родословие",
+        "avoid": [
+          "произход"
+        ],
+        "note": "Of a repository and its forks."
+      },
+      {
+        "en": "chunk",
+        "term": "блок",
+        "avoid": [
+          "фрагмент"
+        ]
+      },
+      {
+        "en": "chunk store, chunk storage",
+        "term": "място за съхранение на блокове"
+      },
+      {
+        "en": "cell (backup)",
+        "term": "клетка"
+      },
+      {
+        "en": "retention",
+        "term": "срок на съхранение",
+        "avoid": [
+          "пазене",
+          "срок на пазене"
+        ],
+        "note": "\"retention policy\" is \"политика за съхранение\"; the verb \"keep\" is \"пазя\"."
+      },
+      {
+        "en": "incremental backup",
+        "term": "инкрементално копие"
+      },
+      {
+        "en": "scheduled backup",
+        "term": "резервно копие по график"
+      },
+      {
+        "en": "cross backup",
+        "term": "кръстосано резервно копие"
+      },
+      {
+        "en": "redaction, redacted",
+        "term": "маскиране, маскиран",
+        "avoid": [
+          "прикриване",
+          "заличаване"
+        ]
+      },
+      {
+        "en": "step-up",
+        "term": "допълнителна проверка",
+        "avoid": [
+          "допълнително потвърждаване"
+        ]
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Разрешаване на опасни действия",
+        "avoid": [
+          "Опасно разрешаване"
+        ],
+        "note": "Name of the mode; in running text in „ “."
+      },
+      {
+        "en": "passkey tap",
+        "term": "потвърждение с ключ за достъп",
+        "avoid": [
+          "докосване"
+        ]
+      },
+      {
+        "en": "account server",
+        "term": "сървър за акаунти",
+        "avoid": [
+          "сървър на акаунта"
+        ]
+      },
+      {
+        "en": "upstream server (licensing)",
+        "term": "горестоящ сървър",
+        "avoid": [
+          "отсрещен сървър"
+        ]
+      },
+      {
+        "en": "on-premise installation",
+        "term": "локална инсталация",
+        "avoid": [
+          "инсталация на собствена инфраструктура"
+        ],
+        "note": "The server of such an installation is \"локален сървър\"."
+      },
+      {
+        "en": "headless machine",
+        "term": "машина без екран",
+        "avoid": [
+          "машина без графичен интерфейс"
+        ]
+      },
+      {
+        "en": "machine setup",
+        "term": "настройка на машина",
+        "avoid": [
+          "инсталация на машина"
+        ],
+        "note": "The setup that a plan counts is \"инсталация на сървър\" (server setup)."
+      },
+      {
+        "en": "upgrade (of software)",
+        "term": "надграждане",
+        "note": "An update of Rediacc itself is \"актуализация\"."
+      },
+      {
+        "en": "free license",
+        "term": "безплатен лиценз",
+        "avoid": [
+          "лиценз Free"
+        ],
+        "note": "Works without an account; Free is the plan."
+      },
+      {
+        "en": "magic link",
+        "term": "връзка за влизане по имейл",
+        "avoid": [
+          "магическа връзка"
+        ]
+      },
+      {
+        "en": "host key",
+        "term": "хост ключ"
+      },
+      {
+        "en": "passphrase",
+        "term": "паролна фраза"
+      },
+      {
+        "en": "checkpoint",
+        "term": "контролна точка"
+      },
+      {
+        "en": "sandbox",
+        "term": "изолирана среда"
+      },
+      {
+        "en": "reverse proxy",
+        "term": "обратен прокси сървър"
+      },
+      {
+        "en": "maintenance window",
+        "term": "прозорец за поддръжка"
+      },
+      {
+        "en": "incident response",
+        "term": "реакция при инциденти",
+        "avoid": [
+          "реагиране при инциденти"
+        ]
+      },
+      {
+        "en": "use case example",
+        "term": "примерен сценарий",
+        "avoid": [
+          "пример за случай на употреба"
+        ]
+      },
+      {
+        "en": "case study",
+        "term": "казус"
+      },
+      {
+        "en": "notification settings (page Notifications)",
+        "term": "Настройки за известия",
+        "note": "The page Notices is \"Известия\"."
+      },
+      {
+        "en": "Related (heading)",
+        "term": "Свързани теми",
+        "avoid": [
+          "Свързани страници"
+        ],
+        "notIn": [
+          "Related solution pages"
+        ]
+      },
+      {
+        "en": "tutorial",
+        "term": "урок",
+        "avoid": [
+          "ръководство"
+        ],
+        "note": "\"guide\" is \"ръководство\"."
+      },
+      {
+        "en": "reference (page)",
+        "term": "справочник",
+        "avoid": [
+          "справка"
+        ],
+        "note": "\"cheat sheet\" is \"кратка справка\"."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Влизане"
+      },
+      {
+        "en": "Sign out",
+        "term": "Излизане"
+      },
+      {
+        "en": "Sign up",
+        "term": "Регистрация"
+      },
+      {
+        "en": "Save",
+        "term": "Записване",
+        "source": {
+          "law": "Microsoft Localization Style Guide (software usage, not a law)",
+          "link": "https://aka.ms/bulgarian-styleguide",
+          "day": "2026-12-24",
+          "place": "keyboard shortcut table (File Save)"
+        }
+      },
+      {
+        "en": "Cancel",
+        "term": "Отказ",
+        "source": {
+          "law": "Microsoft Localization Style Guide (software usage, not a law)",
+          "link": "https://aka.ms/bulgarian-styleguide",
+          "day": "2026-12-24",
+          "place": "keyboard shortcut table"
+        }
+      },
+      {
+        "en": "Delete",
+        "term": "Изтриване"
+      },
+      {
+        "en": "Edit",
+        "term": "Редактиране"
+      },
+      {
+        "en": "Add",
+        "term": "Добавяне"
+      },
+      {
+        "en": "Remove",
+        "term": "Премахване"
+      },
+      {
+        "en": "Create",
+        "term": "Създаване"
+      },
+      {
+        "en": "Continue",
+        "term": "Продължаване"
+      },
+      {
+        "en": "Back",
+        "term": "Назад"
+      },
+      {
+        "en": "Next",
+        "term": "Напред"
+      },
+      {
+        "en": "Close",
+        "term": "Затваряне"
+      },
+      {
+        "en": "Confirm",
+        "term": "Потвърждаване"
+      },
+      {
+        "en": "Submit",
+        "term": "Изпращане"
+      },
+      {
+        "en": "Search",
+        "term": "Търсене"
+      },
+      {
+        "en": "Settings",
+        "term": "Настройки"
+      },
+      {
+        "en": "Download",
+        "term": "Изтегляне",
+        "avoid": [
+          "скачать"
+        ]
+      },
+      {
+        "en": "Upload",
+        "term": "Качване"
+      },
+      {
+        "en": "Copy",
+        "term": "Копиране"
+      },
+      {
+        "en": "Home",
+        "term": "Начало"
+      },
+      {
+        "en": "Menu",
+        "term": "Меню"
+      },
+      {
+        "en": "Help",
+        "term": "Помощ"
+      },
+      {
+        "en": "Pricing",
+        "term": "Цени"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Табло"
+      },
+      {
+        "en": "Profile",
+        "term": "Профил"
+      },
+      {
+        "en": "Password",
+        "term": "Парола",
+        "avoid": [
+          "пароль"
+        ]
+      },
+      {
+        "en": "Email address",
+        "term": "Имейл адрес"
+      },
+      {
+        "en": "Privacy",
+        "term": "Поверителност"
+      },
+      {
+        "en": "Learn more",
+        "term": "Научете повече"
+      },
+      {
+        "en": "Get started",
+        "term": "Първи стъпки"
+      },
+      {
+        "en": "Contact us",
+        "term": "Свържете се с нас"
+      },
+      {
+        "en": "Error",
+        "term": "Грешка"
+      },
+      {
+        "en": "Loading",
+        "term": "Зареждане"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "цена"
+      },
+      {
+        "en": "total",
+        "term": "общо"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "сума без ДДС"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "сума с ДДС"
+      },
+      {
+        "en": "VAT rate",
+        "term": "ставка на ДДС"
+      },
+      {
+        "en": "tax base",
+        "term": "данъчна основа"
+      },
+      {
+        "en": "tax",
+        "term": "данък"
+      },
+      {
+        "en": "value added tax",
+        "term": "данък върху добавената стойност"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "идентификационен номер по ДДС"
+      },
+      {
+        "en": "company registration number",
+        "term": "ЕИК (единен идентификационен код)",
+        "note": "Bulgarian companies only. For a company from another country: \"регистрационен номер\"."
+      },
+      {
+        "en": "payment",
+        "term": "плащане"
+      },
+      {
+        "en": "bank transfer",
+        "term": "банков превод"
+      },
+      {
+        "en": "payment card",
+        "term": "платежна карта"
+      },
+      {
+        "en": "due date",
+        "term": "краен срок за плащане"
+      },
+      {
+        "en": "paid",
+        "term": "платена",
+        "note": "Agrees with \"фактура\"; with \"поръчка\" the same form."
+      },
+      {
+        "en": "unpaid",
+        "term": "неплатена"
+      },
+      {
+        "en": "overdue",
+        "term": "просрочена"
+      },
+      {
+        "en": "refund",
+        "term": "възстановяване на сумата"
+      },
+      {
+        "en": "discount",
+        "term": "отстъпка"
+      },
+      {
+        "en": "currency",
+        "term": "валута"
+      },
+      {
+        "en": "exchange rate",
+        "term": "обменен курс"
+      },
+      {
+        "en": "per month",
+        "term": "на месец"
+      },
+      {
+        "en": "per year",
+        "term": "на година"
+      },
+      {
+        "en": "monthly payment",
+        "term": "месечно плащане"
+      },
+      {
+        "en": "yearly payment",
+        "term": "годишно плащане"
+      },
+      {
+        "en": "billing details",
+        "term": "данни за фактуриране"
+      },
+      {
+        "en": "account statement",
+        "term": "справка за начислените суми",
+        "uncertain": true,
+        "avoid": [
+          "извлечение по сметка"
+        ],
+        "note": "A statement of fees; \"извлечение по сметка\" comes from a bank."
+      },
+      {
+        "en": "balance",
+        "term": "салдо"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "проформа фактура"
+      },
+      {
+        "en": "payment reference (purpose line of a transfer)",
+        "term": "основание за плащане",
+        "note": "The free text line of the transfer form."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "поръчка със задължение за плащане",
+        "source": {
+          "law": "Закон за защита на потребителите (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zzp/",
+          "day": "2026-12-24",
+          "place": "чл. 49, ал. 2"
+        },
+        "note": "Exact words of the order button; do not shorten.",
+        "avoid": [
+          "Купи",
+          "Поръчай"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "откажете се от договора тук",
+        "source": {
+          "law": "Закон за защита на потребителите (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zzp/",
+          "day": "2026-12-24",
+          "place": "чл. 52а, ал. 2"
+        }
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "право на отказ от договора",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "да се откажете от договора",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, Annex I"
+        },
+        "note": "\"отказ\" is also the Cancel button; in a contract text write \"отказ от договора\"."
+      },
+      {
+        "en": "withdrawal period",
+        "term": "срок за отказ",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "стандартен формуляр за отказ",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "договор от разстояние",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "траен носител",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "цифрово съдържание",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "цифрова услуга",
+        "source": {
+          "law": "Закон за предоставяне на цифрово съдържание и цифрови услуги и за продажба на стоки (copy of the ministry)",
+          "link": "https://www.mi.government.bg/file/2022/03/file-772-2-6570.pdf",
+          "day": "2026-12-24",
+          "place": "§ 6, т. 2 от допълнителните разпоредби"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "търговец",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "потребител",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        },
+        "note": "Same word as \"user\"; see the note there."
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "търговска гаранция",
+        "source": {
+          "law": "Закон за защита на потребителите (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zzp/",
+          "day": "2026-12-24",
+          "place": "чл. 47, ал. 1"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "съответствие с договора",
+        "source": {
+          "law": "Закон за предоставяне на цифрово съдържание и цифрови услуги и за продажба на стоки (copy of the ministry)",
+          "link": "https://www.mi.government.bg/file/2022/03/file-772-2-6570.pdf",
+          "day": "2026-12-24",
+          "place": "requirements on conformity, \"съответствие с договора\""
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "договорни клаузи",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Art. 3"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Условия за ползване"
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "общи условия",
+        "source": {
+          "law": "Закон за защита на потребителите (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zzp/",
+          "day": "2026-12-24",
+          "place": "чл. 147а"
+        }
+      },
+      {
+        "en": "unfair terms",
+        "term": "неравноправни клаузи",
+        "source": {
+          "law": "Закон за защита на потребителите (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zzp/",
+          "day": "2026-12-24",
+          "place": "чл. 143"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "отговорност",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Annex, point 1(a)"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "предизвестие за прекратяване",
+        "avoid": [
+          "отказ"
+        ],
+        "note": "Ending a running contract; \"отказ от договора\" is the withdrawal of a consumer.",
+        "notIn": [
+          "withdrawal notice",
+          "notice misuse"
+        ]
+      },
+      {
+        "en": "notice period",
+        "term": "срок на предизвестие"
+      },
+      {
+        "en": "VAT",
+        "term": "ДДС"
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "обратно начисляване",
+        "source": {
+          "law": "Закон за данък върху добавената стойност (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zdds/",
+          "day": "2026-12-24",
+          "place": "чл. 114, ал. 4"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "самофактуриране",
+        "source": {
+          "law": "Directive 2010/45/EU, amending Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(10a)"
+        }
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "касова отчетност",
+        "source": {
+          "law": "Directive 2010/45/EU, amending Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(7a)"
+        }
+      },
+      {
+        "en": "credit note",
+        "term": "кредитно известие",
+        "source": {
+          "law": "Закон за данък върху добавената стойност (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zdds/",
+          "day": "2026-12-24",
+          "place": "чл. 115"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "данъчно задължено лице"
+      },
+      {
+        "en": "privacy policy",
+        "term": "политика за поверителност"
+      },
+      {
+        "en": "personal data",
+        "term": "лични данни",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "съгласие",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "потвърждение на поръчката"
+      },
+      {
+        "en": "binding language version",
+        "term": "обвързваща езикова версия",
+        "uncertain": true
+      },
+      {
+        "en": "reverse charge (name of the procedure)",
+        "term": "механизъм за обратно начисляване",
+        "source": {
+          "law": "Закон за данък върху добавената стойност (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zdds/",
+          "day": "2026-12-24",
+          "place": "list of amending directives (механизъм за обратно начисляване)"
+        }
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "потвърждавам отказа",
+        "source": {
+          "law": "Закон за защита на потребителите (unofficial consolidated copy)",
+          "link": "https://kik-info.com/normativna-baza/zakoni/zzp/",
+          "day": "2026-12-24",
+          "place": "чл. 52а, ал. 4"
+        }
+      },
+      {
+        "en": "data controller",
+        "term": "администратор",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(7)"
+        }
+      },
+      {
+        "en": "data processor",
+        "term": "обработващ лични данни",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(8)"
+        }
+      },
+      {
+        "en": "data subject",
+        "term": "субект на данни",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/BG/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise",
+    "Ceph",
+    "Rediaccfile",
+    "rdc",
+    "IBAN",
+    "BIC",
+    "SWIFT",
+    "Free",
+    "bucket",
+    "copy-on-write",
+    "renet"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written, in Latin letters; no Bulgarian article or ending is glued to a name or placeholder. Quotation marks „ “; numbers 1 234,56; date 24.12.2026 г. Currency: the code after the number (500 000 USD) or the word (4,88 милиона щатски долара); „$“ and „€“ after the number only in cited figures. Units stay Latin (s, ms, GB).",
+  "sameInEnglish": [
+    "Acme Labs",
+    "Free",
+    "Multi-Cloud Always",
+    "Pro",
+    "SHA-256",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Резервното ви копие е готово. Можете да възстановите хранилището на всяка машина."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Изберете план и проверете поръчката, преди да платите."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Имате право да се откажете от настоящия договор, без да посочвате причини за това, в срок от 14 дни."
+    }
+  ]
+}

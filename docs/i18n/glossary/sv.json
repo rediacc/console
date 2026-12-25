@@ -1,0 +1,1407 @@
+{
+  "language": "sv",
+  "name": "Swedish",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "\"du\" and \"din\", lowercase; buttons in the imperative (Spara).",
+    "legalAndOrderMail": "\"du\", as in the model texts of Directive 2011/83 Annex I.",
+    "never": [
+      "\"Ni\"/\"Er\" to one reader",
+      "Danish or Norwegian words"
+    ]
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licens"
+      },
+      {
+        "en": "license key",
+        "term": "licensnyckel"
+      },
+      {
+        "en": "activation",
+        "term": "aktivering"
+      },
+      {
+        "en": "machine",
+        "term": "maskin"
+      },
+      {
+        "en": "server",
+        "term": "server"
+      },
+      {
+        "en": "repository",
+        "term": "repository",
+        "note": "Not \"databas\" and not \"arkiv\"; \"ett repository\", \"repositoryt\", plural \"repositoryn\", \"repositoryna\"; compounds in one word (repositorylicens). \"repo\" only where the English has the short form."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "säkerhetskopia"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "säkerhetskopiera"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "återställa"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "återställning"
+      },
+      {
+        "en": "clone",
+        "term": "klon"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true,
+        "note": "\"en fork, forken, forkar\", verb \"forka\", the act \"forkning\". \"förgrening\" is the Swedish word; developers say \"fork\"."
+      },
+      {
+        "en": "snapshot",
+        "term": "ögonblicksbild",
+        "uncertain": true,
+        "note": "\"snapshot\" is common among developers."
+      },
+      {
+        "en": "storage",
+        "term": "lagring"
+      },
+      {
+        "en": "encryption",
+        "term": "kryptering"
+      },
+      {
+        "en": "deployment",
+        "term": "driftsättning",
+        "uncertain": true
+      },
+      {
+        "en": "container",
+        "term": "container"
+      },
+      {
+        "en": "update",
+        "term": "uppdatering"
+      },
+      {
+        "en": "account",
+        "term": "konto"
+      },
+      {
+        "en": "portal",
+        "term": "portal"
+      },
+      {
+        "en": "team",
+        "term": "team"
+      },
+      {
+        "en": "user",
+        "term": "användare"
+      },
+      {
+        "en": "organization",
+        "term": "organisation"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "plan",
+        "uncertain": true,
+        "note": "\"abonnemang\" names the running subscription; \"plan\" names the tier. \"planen {{name}}\" before a placeholder."
+      },
+      {
+        "en": "subscription",
+        "term": "abonnemang"
+      },
+      {
+        "en": "free plan",
+        "term": "gratisplan",
+        "note": "The plan by name (\"the Free plan\", \"the free tier\"): \"Free-planen\". Not \"gratisnivå\"."
+      },
+      {
+        "en": "upgrade",
+        "term": "uppgradering"
+      },
+      {
+        "en": "downgrade",
+        "term": "nedgradering"
+      },
+      {
+        "en": "renewal",
+        "term": "förnyelse"
+      },
+      {
+        "en": "trial",
+        "term": "provperiod"
+      },
+      {
+        "en": "order (noun)",
+        "term": "beställning",
+        "note": "The buyer's own number is \"ordernummer\"."
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "offert",
+        "note": "Where a non-binding quote PDF stands beside an offer (price page, offerRequest mails): quote = \"prisförslag\", offer = \"offert\"."
+      },
+      {
+        "en": "invoice",
+        "term": "faktura"
+      },
+      {
+        "en": "reseller",
+        "term": "återförsäljare"
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerprogram"
+      },
+      {
+        "en": "end customer",
+        "term": "slutkund"
+      },
+      {
+        "en": "customer",
+        "term": "kund"
+      },
+      {
+        "en": "invitation",
+        "term": "inbjudan"
+      },
+      {
+        "en": "commission",
+        "term": "provision"
+      },
+      {
+        "en": "data location",
+        "term": "datalagringsplats"
+      },
+      {
+        "en": "seat of the data",
+        "term": "platsen där data lagras",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "land"
+      },
+      {
+        "en": "language",
+        "term": "språk"
+      },
+      {
+        "en": "support",
+        "term": "support"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentation"
+      },
+      {
+        "en": "command line",
+        "term": "kommandoraden",
+        "note": "Indefinite form: \"kommandorad\"."
+      },
+      {
+        "en": "offer (price offer)",
+        "term": "offert",
+        "note": "\"erbjudande\" only in the general sense."
+      },
+      {
+        "en": "offer builder",
+        "term": "offertverktyg"
+      },
+      {
+        "en": "paid plan",
+        "term": "betald plan",
+        "note": "Not \"betalplan\"."
+      },
+      {
+        "en": "free license",
+        "term": "gratislicens"
+      },
+      {
+        "en": "free account",
+        "term": "gratiskonto"
+      },
+      {
+        "en": "passkey",
+        "term": "passkey",
+        "note": "\"en passkey, passkeyn, passkeys\". No common Swedish word: \"lösennyckel\", \"lösenordsnyckel\", \"nyckel\" are all in use.",
+        "uncertain": true
+      },
+      {
+        "en": "token",
+        "term": "token",
+        "note": "\"en token, tokenen\", plural \"tokens\"."
+      },
+      {
+        "en": "backup store",
+        "term": "lager för säkerhetskopior",
+        "note": "The place where backups lie."
+      },
+      {
+        "en": "backup storage",
+        "term": "lagring för säkerhetskopior",
+        "note": "The service or the space."
+      },
+      {
+        "en": "Rediacc-hosted",
+        "term": "hos Rediacc",
+        "note": "\"lagret hos Rediacc\", not \"det hostade lagret\"."
+      },
+      {
+        "en": "hosted (in general)",
+        "term": "hostad"
+      },
+      {
+        "en": "self-hosted",
+        "term": "självhostad",
+        "note": "As a noun: \"egen drift\"."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "katastrofåterställning"
+      },
+      {
+        "en": "managed recovery",
+        "term": "hanterad återställning"
+      },
+      {
+        "en": "retention (time)",
+        "term": "lagringstid",
+        "note": "The clean-up by rule: \"gallring\"."
+      },
+      {
+        "en": "copy (noun)",
+        "term": "kopia"
+      },
+      {
+        "en": "command",
+        "term": "kommando"
+      },
+      {
+        "en": "health check",
+        "term": "hälsokontroll"
+      },
+      {
+        "en": "healthy (service)",
+        "term": "frisk",
+        "note": "Of a cluster: \"felfri\"."
+      },
+      {
+        "en": "node",
+        "term": "nod"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket"
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware"
+      },
+      {
+        "en": "downtime",
+        "term": "driftstopp"
+      },
+      {
+        "en": "outage",
+        "term": "avbrott"
+      },
+      {
+        "en": "uptime",
+        "term": "drifttid"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "åtagande om drifttid"
+      },
+      {
+        "en": "service credit",
+        "term": "tjänstekredit"
+      },
+      {
+        "en": "developer",
+        "term": "utvecklare"
+      },
+      {
+        "en": "workload",
+        "term": "arbetslast"
+      },
+      {
+        "en": "executor",
+        "term": "exekverare"
+      },
+      {
+        "en": "approval",
+        "term": "godkännande"
+      },
+      {
+        "en": "member",
+        "term": "medlem"
+      },
+      {
+        "en": "live (system)",
+        "term": "skarp",
+        "note": "Also \"i drift\"."
+      },
+      {
+        "en": "keeps serving",
+        "term": "fortsätter att svara"
+      },
+      {
+        "en": "cutover",
+        "term": "omkoppling"
+      },
+      {
+        "en": "guard, guardrail",
+        "term": "spärr"
+      },
+      {
+        "en": "endpoint (API)",
+        "term": "slutpunkt"
+      },
+      {
+        "en": "API (definite form)",
+        "term": "API:et",
+        "note": "In the same way \"CLI:t\", genitive \"CLI:ts\"."
+      },
+      {
+        "en": "config",
+        "term": "konfiguration"
+      },
+      {
+        "en": "config storage",
+        "term": "konfigurationslagring"
+      },
+      {
+        "en": "config store",
+        "term": "konfigurationslager"
+      },
+      {
+        "en": "datastore",
+        "term": "datalager"
+      },
+      {
+        "en": "data",
+        "term": "data",
+        "note": "Plural: \"dina data\", never \"datan\"."
+      },
+      {
+        "en": "provision (verb)",
+        "term": "provisionera"
+      },
+      {
+        "en": "reset (a store)",
+        "term": "nollställa"
+      },
+      {
+        "en": "step-up",
+        "term": "förstärkt verifiering",
+        "uncertain": true
+      },
+      {
+        "en": "single sign-on",
+        "term": "enkel inloggning"
+      },
+      {
+        "en": "security advisory",
+        "term": "säkerhetsmeddelande"
+      },
+      {
+        "en": "investigation",
+        "term": "utredning"
+      },
+      {
+        "en": "notification (push, email)",
+        "term": "avisering"
+      },
+      {
+        "en": "email (message)",
+        "term": "mejl",
+        "note": "The channel and the address: \"e-post\", \"e-postadress\"."
+      },
+      {
+        "en": "tutorial",
+        "term": "handledning"
+      },
+      {
+        "en": "technical brief",
+        "term": "teknisk översikt"
+      },
+      {
+        "en": "disk image",
+        "term": "diskavbildning"
+      },
+      {
+        "en": "audit log",
+        "term": "granskningslogg"
+      },
+      {
+        "en": "referral partner",
+        "term": "hänvisningspartner",
+        "uncertain": true
+      },
+      {
+        "en": "sales agent",
+        "term": "säljagent",
+        "note": "In the country rules, where the law of commercial agents is meant: \"handelsagent\".",
+        "uncertain": true
+      },
+      {
+        "en": "introduction (of a customer)",
+        "term": "introduktion",
+        "note": "Verb: \"introducera\". Not \"förmedla\", which reads as brokerage."
+      },
+      {
+        "en": "Refer and earn",
+        "term": "Tipsa och tjäna"
+      },
+      {
+        "en": "sign (an agreement)",
+        "term": "signera",
+        "note": "The right to sign for a company: \"få skriva under för\"."
+      },
+      {
+        "en": "fee (partner)",
+        "term": "ersättning"
+      },
+      {
+        "en": "monthly statement (value of the plan)",
+        "term": "månadssammanställning"
+      },
+      {
+        "en": "server setup (counted per month)",
+        "term": "serveruppsättning",
+        "uncertain": true,
+        "note": "\"uppsättning\" can also be read as \"set\"."
+      },
+      {
+        "en": "CLI (definite form)",
+        "term": "CLI:t",
+        "note": "Genitive \"CLI:ts\". Without an ending only after a name (\"Rediacc CLI\", \"rdc CLI\") or in the indefinite sense (\"ditt CLI\")."
+      },
+      {
+        "en": "daemon",
+        "term": "daemon",
+        "note": "\"daemonen, daemoner\"."
+      },
+      {
+        "en": "hook",
+        "term": "hook",
+        "note": "\"hooken, hooks\"."
+      },
+      {
+        "en": "checkpoint",
+        "term": "kontrollpunkt"
+      },
+      {
+        "en": "chunk",
+        "term": "datablock",
+        "note": "\"lagret för datablock\"; \"block\" where the context is clear."
+      },
+      {
+        "en": "original / parent (of a fork)",
+        "term": "originalet",
+        "note": "Not \"förälder\" or \"källa\"."
+      },
+      {
+        "en": "parent (of a commit)",
+        "term": "föräldracommit"
+      },
+      {
+        "en": "source (of a move or merge)",
+        "term": "källa"
+      },
+      {
+        "en": "watchdog",
+        "term": "vakthund"
+      },
+      {
+        "en": "heartbeat",
+        "term": "livstecken"
+      },
+      {
+        "en": "route",
+        "term": "rutt",
+        "note": "\"rutten, rutter\"."
+      },
+      {
+        "en": "dry run",
+        "term": "torrkörning"
+      },
+      {
+        "en": "prune",
+        "term": "rensa",
+        "note": "Noun: \"rensning\". By a retention rule: \"gallring\"."
+      },
+      {
+        "en": "merge",
+        "term": "slå ihop",
+        "note": "Noun: \"sammanslagning\"."
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "befordra"
+      },
+      {
+        "en": "live migration",
+        "term": "livemigrering"
+      },
+      {
+        "en": "release channel",
+        "term": "utgivningskanal"
+      },
+      {
+        "en": "grace period",
+        "term": "respittid",
+        "note": "Short: \"respit\"."
+      },
+      {
+        "en": "scope (of a token)",
+        "term": "behörighet"
+      },
+      {
+        "en": "scope (of an agent grant)",
+        "term": "omfattning"
+      },
+      {
+        "en": "grant",
+        "term": "behörighet",
+        "note": "\"agentbehörighet\"."
+      },
+      {
+        "en": "credential",
+        "term": "inloggningsuppgift",
+        "note": "Not \"autentiseringsuppgift\"."
+      },
+      {
+        "en": "elevated session",
+        "term": "förstärkt session"
+      },
+      {
+        "en": "refuse (a request)",
+        "term": "neka",
+        "note": "\"avvisa\" for a file, a license or a setting that is not accepted."
+      },
+      {
+        "en": "dismiss",
+        "term": "avfärda",
+        "note": "A notice, a license, a suggestion."
+      },
+      {
+        "en": "air-gapped environment",
+        "term": "isolerad miljö"
+      },
+      {
+        "en": "upstream (server)",
+        "term": "överordnad"
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Tillåt farliga åtgärder"
+      },
+      {
+        "en": "vault (page)",
+        "term": "Valv",
+        "note": "Page title: \"Valvet\"."
+      },
+      {
+        "en": "Notices (page)",
+        "term": "Aviseringar"
+      },
+      {
+        "en": "Notifications (page)",
+        "term": "Aviseringsinställningar",
+        "note": "Both pages were \"Aviseringar\" before."
+      },
+      {
+        "en": "app",
+        "term": "app"
+      },
+      {
+        "en": "application",
+        "term": "applikation",
+        "note": "Not \"program\" for software in a repository."
+      },
+      {
+        "en": "unattended window",
+        "term": "obevakat fönster"
+      },
+      {
+        "en": "held change",
+        "term": "pausad ändring"
+      },
+      {
+        "en": "wildcard certificate",
+        "term": "wildcard-certifikat"
+      },
+      {
+        "en": "declare (an incident)",
+        "term": "deklarera",
+        "note": "\"anmäla\" only for the report to an authority."
+      },
+      {
+        "en": "passphrase",
+        "term": "lösenfras"
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Logga in"
+      },
+      {
+        "en": "Sign out",
+        "term": "Logga ut"
+      },
+      {
+        "en": "Sign up",
+        "term": "Registrera dig"
+      },
+      {
+        "en": "Save",
+        "term": "Spara"
+      },
+      {
+        "en": "Cancel",
+        "term": "Avbryt"
+      },
+      {
+        "en": "Delete",
+        "term": "Ta bort"
+      },
+      {
+        "en": "Edit",
+        "term": "Redigera"
+      },
+      {
+        "en": "Add",
+        "term": "Lägg till"
+      },
+      {
+        "en": "Remove",
+        "term": "Ta bort"
+      },
+      {
+        "en": "Create",
+        "term": "Skapa"
+      },
+      {
+        "en": "Continue",
+        "term": "Fortsätt"
+      },
+      {
+        "en": "Back",
+        "term": "Tillbaka"
+      },
+      {
+        "en": "Next",
+        "term": "Nästa"
+      },
+      {
+        "en": "Close",
+        "term": "Stäng"
+      },
+      {
+        "en": "Confirm",
+        "term": "Bekräfta"
+      },
+      {
+        "en": "Submit",
+        "term": "Skicka"
+      },
+      {
+        "en": "Search",
+        "term": "Sök"
+      },
+      {
+        "en": "Settings",
+        "term": "Inställningar"
+      },
+      {
+        "en": "Download",
+        "term": "Ladda ned"
+      },
+      {
+        "en": "Upload",
+        "term": "Ladda upp"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopiera"
+      },
+      {
+        "en": "Home",
+        "term": "Start"
+      },
+      {
+        "en": "Menu",
+        "term": "Meny"
+      },
+      {
+        "en": "Help",
+        "term": "Hjälp"
+      },
+      {
+        "en": "Pricing",
+        "term": "Priser"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Instrumentpanel"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Lösenord"
+      },
+      {
+        "en": "Email address",
+        "term": "E-postadress"
+      },
+      {
+        "en": "Privacy",
+        "term": "Integritet"
+      },
+      {
+        "en": "Learn more",
+        "term": "Läs mer"
+      },
+      {
+        "en": "Get started",
+        "term": "Kom igång"
+      },
+      {
+        "en": "Contact us",
+        "term": "Kontakta oss"
+      },
+      {
+        "en": "Error",
+        "term": "Fel"
+      },
+      {
+        "en": "Loading",
+        "term": "Läser in"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "pris"
+      },
+      {
+        "en": "total",
+        "term": "totalt"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "nettobelopp (exklusive moms)"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "bruttobelopp (inklusive moms)"
+      },
+      {
+        "en": "VAT rate",
+        "term": "momssats"
+      },
+      {
+        "en": "tax base",
+        "term": "beskattningsunderlag"
+      },
+      {
+        "en": "tax",
+        "term": "skatt"
+      },
+      {
+        "en": "value added tax",
+        "term": "mervärdesskatt"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "momsregistreringsnummer",
+        "note": "Word of Skatteverket on invoices; the VAT act writes \"registreringsnummer för mervärdesskatt\"."
+      },
+      {
+        "en": "company registration number",
+        "term": "organisationsnummer"
+      },
+      {
+        "en": "payment",
+        "term": "betalning"
+      },
+      {
+        "en": "bank transfer",
+        "term": "banköverföring"
+      },
+      {
+        "en": "payment card",
+        "term": "betalkort"
+      },
+      {
+        "en": "due date",
+        "term": "förfallodag"
+      },
+      {
+        "en": "paid",
+        "term": "betald"
+      },
+      {
+        "en": "unpaid",
+        "term": "obetald"
+      },
+      {
+        "en": "overdue",
+        "term": "förfallen"
+      },
+      {
+        "en": "refund",
+        "term": "återbetalning"
+      },
+      {
+        "en": "discount",
+        "term": "rabatt"
+      },
+      {
+        "en": "currency",
+        "term": "valuta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "växelkurs"
+      },
+      {
+        "en": "per month",
+        "term": "per månad"
+      },
+      {
+        "en": "per year",
+        "term": "per år"
+      },
+      {
+        "en": "monthly payment",
+        "term": "månadsbetalning"
+      },
+      {
+        "en": "yearly payment",
+        "term": "årsbetalning"
+      },
+      {
+        "en": "billing details",
+        "term": "faktureringsuppgifter"
+      },
+      {
+        "en": "account statement",
+        "term": "avräkning",
+        "uncertain": true,
+        "note": "Of a partner settlement. A bank statement is \"kontoutdrag\"."
+      },
+      {
+        "en": "balance",
+        "term": "saldo"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "proformafaktura"
+      },
+      {
+        "en": "cancel an invoice",
+        "term": "makulera"
+      },
+      {
+        "en": "list price",
+        "term": "listpris"
+      },
+      {
+        "en": "price without VAT",
+        "term": "exklusive moms",
+        "note": "\"utan moms\" where \"med moms\" stands beside it, as in the choice of buyer on the price page."
+      },
+      {
+        "en": "currency amounts",
+        "term": "500 000 USD, 9 000 dollar, 36 euro",
+        "note": "Space for thousands, comma for decimals, currency after the amount; \"%\" after a space; time \"kl. 17.00\"."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "beställning förenad med betalningsskyldighet",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 8(2)"
+        },
+        "note": "Words of the Directive. The Swedish act names no words; its preparatory works (prop. 2013/14:15) ask that the text on the button, or right beside it, says that the order brings an obligation to pay. A shorter label is for a lawyer to decide.",
+        "avoid": [
+          "Köp nu",
+          "Beställ",
+          "Slutför köpet"
+        ],
+        "otherSources": [
+          {
+            "law": "Lag (2005:59) om distansavtal och avtal utanför affärslokaler",
+            "link": "https://data.riksdagen.se/dokument/sfs-2005-59.text",
+            "day": "2026-12-24",
+            "place": "3 kap. 9 §"
+          }
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "ångra avtalet här",
+        "source": {
+          "law": "Direktiv (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(1) as inserted into Directive 2011/83"
+        },
+        "note": "The Swedish act asks for a clear and legible label and names no words; its preparatory works (prop. 2025/26:84) accept these words.",
+        "otherSources": [
+          {
+            "law": "Lag (2005:59) om distansavtal och avtal utanför affärslokaler",
+            "link": "https://data.riksdagen.se/dokument/sfs-2005-59.text",
+            "day": "2026-12-24",
+            "place": "2 kap. 10 a §"
+          }
+        ]
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "bekräfta frånträde",
+        "source": {
+          "law": "Direktiv (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(3) as inserted into Directive 2011/83"
+        },
+        "note": "Words of the Directive; the Swedish act asks for an express confirmation and names no words.",
+        "otherSources": [
+          {
+            "law": "Lag (2005:59) om distansavtal och avtal utanför affärslokaler",
+            "link": "https://data.riksdagen.se/dokument/sfs-2005-59.text",
+            "day": "2026-12-24",
+            "place": "2 kap. 10 a §"
+          }
+        ]
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "ångerrätt",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "frånträda avtalet",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, Annex I"
+        },
+        "note": "\"ångra avtalet\" in interface text."
+      },
+      {
+        "en": "withdrawal period",
+        "term": "ångerfrist",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9, 10"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "standardblankett för utövande av ångerrätten",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        },
+        "note": "The Swedish act says \"standardformulär för utövande av ångerrätten\"; the Directive says \"standardblankett\".",
+        "otherSources": [
+          {
+            "law": "Lag (2005:59) om distansavtal och avtal utanför affärslokaler",
+            "link": "https://data.riksdagen.se/dokument/sfs-2005-59.text",
+            "day": "2026-12-24",
+            "place": "2 kap. 2 §, 10 §"
+          }
+        ]
+      },
+      {
+        "en": "distance contract",
+        "term": "distansavtal",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "varaktigt medium",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "digitalt innehåll",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digital tjänst",
+        "source": {
+          "law": "Direktiv (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "näringsidkare",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "konsument",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "garanti",
+        "source": {
+          "law": "Direktiv 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "avtalsenlighet",
+        "source": {
+          "law": "Direktiv (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 6 to 8"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "avtalsvillkor",
+        "source": {
+          "law": "Direktiv 93/13/EEG",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Användarvillkor",
+        "uncertain": true,
+        "note": "Customary title of online terms; not taken from a checked legal text."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "allmänna villkor",
+        "source": {
+          "law": "Direktiv 2000/31/EG",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32000L0031",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "unfair terms",
+        "term": "oskäliga avtalsvillkor",
+        "source": {
+          "law": "Direktiv 93/13/EEG",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "ansvar",
+        "source": {
+          "law": "Förordning (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        },
+        "note": "For damages: \"skadeståndsansvar\"."
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "uppsägning",
+        "source": {
+          "law": "Förordning (EU) 2023/2854",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32023R2854",
+          "day": "2026-12-24",
+          "place": "Art. 25"
+        },
+        "note": "Verb: \"säga upp\"."
+      },
+      {
+        "en": "notice period",
+        "term": "uppsägningstid",
+        "source": {
+          "law": "Förordning (EU) 2023/2854",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32023R2854",
+          "day": "2026-12-24",
+          "place": "Art. 25"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "moms",
+        "source": {
+          "law": "Skatteverket, momslagens regler om fakturering",
+          "link": "https://www.skatteverket.se/foretag/moms/saljavarorochtjanster/momslagensregleromfakturering.4.58d555751259e4d66168000403.html",
+          "day": "2026-12-24"
+        },
+        "note": "Short form of \"mervärdesskatt\", the word of the act and of the Directive; lowercase."
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "omvänd betalningsskyldighet",
+        "source": {
+          "law": "Direktiv 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(11a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording."
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "självfakturering",
+        "source": {
+          "law": "Direktiv 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(10a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording.",
+        "otherSources": [
+          {
+            "law": "Mervärdesskattelag (2023:200)",
+            "link": "https://data.riksdagen.se/dokument/sfs-2023-200.text",
+            "day": "2026-12-24",
+            "place": "17 kap."
+          }
+        ]
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "kontantmetod",
+        "source": {
+          "law": "Direktiv 2010/45/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32010L0045",
+          "day": "2026-12-24",
+          "place": "Art. 226(7a) of Directive 2006/112"
+        },
+        "note": "Mandatory invoice wording of the Directive; the Swedish VAT act does not contain the word."
+      },
+      {
+        "en": "credit note",
+        "term": "kreditfaktura",
+        "source": {
+          "law": "Skatteverket, momslagens regler om fakturering",
+          "link": "https://www.skatteverket.se/foretag/moms/saljavarorochtjanster/momslagensregleromfakturering.4.58d555751259e4d66168000403.html",
+          "day": "2026-12-24"
+        },
+        "note": "Skatteverket also says \"kreditnota\" and, as the general word, \"ändringsfaktura\"."
+      },
+      {
+        "en": "taxable person",
+        "term": "beskattningsbar person",
+        "source": {
+          "law": "Direktiv 2006/112/EG",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "Integritetspolicy",
+        "uncertain": true,
+        "note": "Customary title; not taken from a checked legal text."
+      },
+      {
+        "en": "personal data",
+        "term": "personuppgifter",
+        "source": {
+          "law": "Förordning (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "samtycke",
+        "source": {
+          "law": "Förordning (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "orderbekräftelse",
+        "uncertain": true,
+        "note": "Commercial usage; the Directive speaks of confirmation of the contract."
+      },
+      {
+        "en": "binding language version",
+        "term": "den språkversion som gäller",
+        "uncertain": true
+      },
+      {
+        "en": "fine (GDPR, NIS2)",
+        "term": "sanktionsavgift"
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a compound with a name takes a hyphen (Docker-container), and an ending is never glued to a placeholder.",
+  "sameInEnglish": [
+    "+ 1 test",
+    "1 person",
+    "AI",
+    "Acme Labs",
+    "Agent",
+    "Auto",
+    "Bank",
+    "Berlin",
+    "Bonus",
+    "Destination",
+    "Feedback",
+    "Filter",
+    "Fork",
+    "Free",
+    "Idempotent",
+    "Incident",
+    "Max",
+    "Offline",
+    "Online",
+    "Partner",
+    "Period",
+    "Plan",
+    "Pro",
+    "Program",
+    "Region",
+    "Register",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "Start",
+    "Support",
+    "System",
+    "Tallinn",
+    "Team",
+    "Terminal",
+    "Tokens",
+    "Under 10 GB",
+    "Under {{amount}}",
+    "Variant",
+    "Version",
+    "Version {{version}}",
+    "auto",
+    "fork",
+    "grand",
+    "passkey",
+    "revision {{revision}}",
+    "session",
+    "version {{version}}",
+    "{{rate}}/s",
+    "{{userId}} (agent)"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Din säkerhetskopia är klar. Du kan återställa repositoryt på vilken maskin som helst."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Välj en plan och granska beställningen innan du betalar."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Du har rätt att frånträda detta avtal utan att ange något skäl inom 14 dagar."
+    }
+  ]
+}

@@ -59,7 +59,7 @@ Keys outside the pipeline's surfaces (legal pages, `legal.consent`, `footer.lega
 
 rdc is English. Only a text by which a person agrees to something is translated: it lives in `legal.consent` of the website catalogs, and rdc shows it in the consent language (`--lang`, `REDIACC_LANG`, the saved setting, the system language, English). To add one:
 
-1. Add the key, for example `cliUsageQuestion`, to `legal.consent` of all 13 `packages/www/src/i18n/translations/<locale>.json` files: plain text without HTML, with the same `{{tokens}}` in every language.
+1. Add the key, for example `cliUsageQuestion`, to `legal.consent` of every `packages/www/src/i18n/translations/<locale>.json` with legal texts of its own: plain text without HTML, with the same `{{tokens}}` in every language.
 2. Add the same name to `CLI_CONSENT_TEXT_NAMES` in `scripts/gen/gen-legal.ts`. `CONSENT_KEYS` stays untouched: its keys are the acceptance methods the account server knows.
 3. Run `npx tsx scripts/gen/gen-legal.ts --write`, which renders the text into `packages/shared/src/legal/consent.generated.ts`, and build `packages/shared`.
 4. Run `npm run i18n:generate-hashes -- --surface www` and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix legal.consent.<key> --write`.
@@ -71,6 +71,10 @@ rdc is English. Only a text by which a person agrees to something is translated:
 
 - The console of the portal shows a translated summary of each command and the reason why a command cannot run there. These texts are the portal's own: `private/account/web/src/i18n/locales/<language>/commandTexts.json`. After a summary changes in rdc, `npx tsx scripts/sync-command-texts.ts` in `private/account` takes over the English, drops each translation of a changed text and lists what to translate; it exits 1 until every language has its text, and the hashes are regenerated after that. Option help, long descriptions and examples are English there.
 - The command reference of the website keeps its title, headings and table heads in every language (`cliReference` in the website catalogs). Its command texts come from the English `packages/cli/src/i18n/locales/en/cli.json`.
+
+## Legal texts have a register of their own
+
+`check:ci-legal-translations` knows for every part of a legal text and every language which original its translation was made from. Writing the hash manifests again does not turn it green. After a change of a legal text run `npm run legal:translations -- work --out <file>`, fill in the answers, then `npm run legal:translations -- take <file> --reader "<name>"`; `scripts/gen/legal-translations.ts` lists the other commands. The texts are in `.ci/config/legal-texts.json`.
 
 ## 5. For AI sessions specifically
 

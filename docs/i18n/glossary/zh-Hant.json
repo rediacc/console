@@ -1,0 +1,1575 @@
+{
+  "language": "zh-Hant",
+  "name": "Traditional Chinese (Taiwan)",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English and checked against the legal texts named here. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. A legal term without \"source\" is usage, not the wording of a law. The language is not one of the Union, so the legal words come from the law of its own country.",
+  "address": {
+    "ui": "您 where the reader is addressed; buttons are bare verbs without a pronoun.",
+    "legalAndOrderMail": "您 for every reader, 您的公司 or 您的組織 for the company: the same mail goes to private people and to companies. 貴公司 only where the customer or partner speaks to the seller in a declaration. The seller is 我們, in declarations and order texts 本公司.",
+    "never": [
+      "你 mixed with 您 in one text",
+      "親 as a greeting",
+      "Mainland words: 軟件, 網絡, 服務器, 信息, 默認, 賬戶, 支持（for support）"
+    ],
+    "uncertain": "Usage of large software companies; not confirmed by a native speaker."
+  },
+  "writing": [
+    "Full-width punctuation （，。：；？）, quotation marks 「」.",
+    "A half-width space between Chinese characters and Latin words or numbers.",
+    "Dates 2026年12月24日; the year of the Republic (民國) only where a law asks for it."
+  ],
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "授權"
+      },
+      {
+        "en": "license key",
+        "term": "授權金鑰"
+      },
+      {
+        "en": "activation",
+        "term": "啟用"
+      },
+      {
+        "en": "machine",
+        "term": "機器"
+      },
+      {
+        "en": "server",
+        "term": "伺服器"
+      },
+      {
+        "en": "repository",
+        "term": "儲存庫",
+        "uncertain": true
+      },
+      {
+        "en": "backup (noun)",
+        "term": "備份"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "備份"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "還原",
+        "note": "Bring data back from a backup. The larger recovery of a system is 復原; to resume a state or a service is 恢復."
+      },
+      {
+        "en": "restore (noun)",
+        "term": "還原"
+      },
+      {
+        "en": "clone",
+        "term": "複製（Clone）",
+        "uncertain": true,
+        "note": "Verb 複製; the thing made is 副本, the same word as for a copy. The English word in brackets only where the feature is named."
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "分叉（Fork）",
+        "uncertain": true,
+        "note": "分支 is the word for a branch. The English word in brackets only at the first mention or in a tooltip; otherwise 分叉.",
+        "avoid": [
+          "分支"
+        ],
+        "right": [
+          "提交或分支"
+        ]
+      },
+      {
+        "en": "snapshot",
+        "term": "快照"
+      },
+      {
+        "en": "storage",
+        "term": "儲存空間",
+        "note": "The place or capacity. A named backup or config store is 儲存區; a datastore is 資料儲存區."
+      },
+      {
+        "en": "encryption",
+        "term": "加密"
+      },
+      {
+        "en": "deployment",
+        "term": "部署"
+      },
+      {
+        "en": "container",
+        "term": "容器"
+      },
+      {
+        "en": "update",
+        "term": "更新"
+      },
+      {
+        "en": "account",
+        "term": "帳戶"
+      },
+      {
+        "en": "portal",
+        "term": "入口網站"
+      },
+      {
+        "en": "team",
+        "term": "團隊"
+      },
+      {
+        "en": "user",
+        "term": "使用者"
+      },
+      {
+        "en": "organization",
+        "term": "組織"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "方案"
+      },
+      {
+        "en": "subscription",
+        "term": "訂閱"
+      },
+      {
+        "en": "free plan",
+        "term": "Free 方案",
+        "note": "The plan name stays in English. 免費方案 only for \"a free plan\" in general."
+      },
+      {
+        "en": "upgrade",
+        "term": "升級"
+      },
+      {
+        "en": "downgrade",
+        "term": "降級"
+      },
+      {
+        "en": "renewal",
+        "term": "續訂",
+        "note": "Of a subscription. A license or a certificate renews: 續期."
+      },
+      {
+        "en": "trial",
+        "term": "試用"
+      },
+      {
+        "en": "order (noun)",
+        "term": "訂單"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "報價單",
+        "note": "The document with a number. The offer behind it is 報價."
+      },
+      {
+        "en": "invoice",
+        "term": "發票",
+        "uncertain": true,
+        "note": "In Taiwan 發票 is read as the government uniform invoice (統一發票). An invoice of a seller without a Taiwan tax registration is never called 統一發票."
+      },
+      {
+        "en": "reseller",
+        "term": "經銷商"
+      },
+      {
+        "en": "partner",
+        "term": "合作夥伴"
+      },
+      {
+        "en": "partner program",
+        "term": "合作夥伴計畫"
+      },
+      {
+        "en": "end customer",
+        "term": "最終客戶"
+      },
+      {
+        "en": "customer",
+        "term": "客戶"
+      },
+      {
+        "en": "invitation",
+        "term": "邀請"
+      },
+      {
+        "en": "commission",
+        "term": "佣金"
+      },
+      {
+        "en": "data location",
+        "term": "資料所在地"
+      },
+      {
+        "en": "seat of the data",
+        "term": "資料儲存地點",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "國家／地區"
+      },
+      {
+        "en": "language",
+        "term": "語言"
+      },
+      {
+        "en": "support",
+        "term": "支援"
+      },
+      {
+        "en": "documentation",
+        "term": "說明文件"
+      },
+      {
+        "en": "command line",
+        "term": "命令列"
+      },
+      {
+        "en": "copy (noun)",
+        "term": "副本"
+      },
+      {
+        "en": "replica (of a set)",
+        "term": "複本",
+        "note": "Only for the replica sets of the console."
+      },
+      {
+        "en": "passkey",
+        "term": "通行密鑰",
+        "uncertain": true,
+        "note": "Apple and Microsoft say 通行密鑰, Google says 密碼金鑰.",
+        "avoid": [
+          "密碼金鑰"
+        ]
+      },
+      {
+        "en": "token",
+        "term": "權杖",
+        "note": "Units of an AI model stay \"Token\"."
+      },
+      {
+        "en": "key (cryptographic)",
+        "term": "金鑰"
+      },
+      {
+        "en": "secret (of an app)",
+        "term": "機密"
+      },
+      {
+        "en": "machine secret, client secret, signing secret",
+        "term": "機器密鑰、用戶端密鑰、簽署密鑰",
+        "uncertain": true
+      },
+      {
+        "en": "recovery (noun)",
+        "term": "復原"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "災難復原"
+      },
+      {
+        "en": "undo",
+        "term": "復原",
+        "note": "The word of the usual desktop software."
+      },
+      {
+        "en": "backup store",
+        "term": "儲存區"
+      },
+      {
+        "en": "backup storage",
+        "term": "備份儲存空間"
+      },
+      {
+        "en": "config store",
+        "term": "設定檔儲存區"
+      },
+      {
+        "en": "config storage",
+        "term": "設定檔儲存空間",
+        "note": "The name of the feature and of the help pages. 設定儲存空間 reads as \"to set up storage\". The portal page with the unlock keys is 保險庫 (Vault)."
+      },
+      {
+        "en": "datastore",
+        "term": "資料儲存區",
+        "avoid": [
+          "資料存放區"
+        ]
+      },
+      {
+        "en": "config (the file)",
+        "term": "設定檔"
+      },
+      {
+        "en": "bucket",
+        "term": "儲存貯體",
+        "avoid": [
+          "儲存桶",
+          "值區"
+        ]
+      },
+      {
+        "en": "node",
+        "term": "節點"
+      },
+      {
+        "en": "image (disk, container)",
+        "term": "映像檔"
+      },
+      {
+        "en": "container registry",
+        "term": "容器登錄庫"
+      },
+      {
+        "en": "command",
+        "term": "指令",
+        "note": "命令 only in 命令列."
+      },
+      {
+        "en": "script",
+        "term": "指令稿",
+        "uncertain": true,
+        "avoid": [
+          "指令碼"
+        ]
+      },
+      {
+        "en": "health check",
+        "term": "健康檢查"
+      },
+      {
+        "en": "hosted by Rediacc",
+        "term": "代管",
+        "note": "託管 is kept for managed services."
+      },
+      {
+        "en": "managed service",
+        "term": "託管服務"
+      },
+      {
+        "en": "managed recovery",
+        "term": "託管復原"
+      },
+      {
+        "en": "self-hosted",
+        "term": "自架"
+      },
+      {
+        "en": "on-premise",
+        "term": "地端部署"
+      },
+      {
+        "en": "ransomware",
+        "term": "勒索軟體"
+      },
+      {
+        "en": "downtime",
+        "term": "停機"
+      },
+      {
+        "en": "downtime (duration)",
+        "term": "停機時間"
+      },
+      {
+        "en": "outage",
+        "term": "服務中斷",
+        "note": "Of a cloud: 雲端中斷."
+      },
+      {
+        "en": "uptime commitment",
+        "term": "正常運作時間承諾",
+        "avoid": [
+          "可用時間"
+        ]
+      },
+      {
+        "en": "service credit",
+        "term": "服務抵用金",
+        "uncertain": true,
+        "note": "Never a payment in money.",
+        "avoid": [
+          "服務抵免"
+        ]
+      },
+      {
+        "en": "credits (AI)",
+        "term": "點數"
+      },
+      {
+        "en": "developer",
+        "term": "開發人員"
+      },
+      {
+        "en": "workload",
+        "term": "工作負載"
+      },
+      {
+        "en": "executor",
+        "term": "執行器"
+      },
+      {
+        "en": "runner (CI)",
+        "term": "runner",
+        "uncertain": true
+      },
+      {
+        "en": "approval",
+        "term": "核准",
+        "note": "審核 or 審查 is the review before it."
+      },
+      {
+        "en": "member",
+        "term": "成員"
+      },
+      {
+        "en": "AI agent",
+        "term": "AI 代理程式",
+        "note": "Alone: 代理程式, never 代理 alone, which could be read as a sales agent."
+      },
+      {
+        "en": "sales agent",
+        "term": "業務代理",
+        "uncertain": true,
+        "avoid": [
+          "銷售代理"
+        ]
+      },
+      {
+        "en": "referral partner",
+        "term": "推薦合作夥伴"
+      },
+      {
+        "en": "introduce (a customer)",
+        "term": "介紹",
+        "avoid": [
+          "引介"
+        ]
+      },
+      {
+        "en": "offer",
+        "term": "報價",
+        "avoid": [
+          "優惠方案"
+        ]
+      },
+      {
+        "en": "proposal (of a partner)",
+        "term": "企劃書"
+      },
+      {
+        "en": "deal",
+        "term": "商機"
+      },
+      {
+        "en": "register a deal",
+        "term": "登記商機"
+      },
+      {
+        "en": "tier (of a partner)",
+        "term": "等級",
+        "avoid": [
+          "級別"
+        ]
+      },
+      {
+        "en": "production",
+        "term": "正式環境",
+        "avoid": [
+          "生產環境"
+        ]
+      },
+      {
+        "en": "staging",
+        "term": "預備環境"
+      },
+      {
+        "en": "migration",
+        "term": "遷移"
+      },
+      {
+        "en": "live migration",
+        "term": "即時遷移"
+      },
+      {
+        "en": "failover",
+        "term": "容錯移轉"
+      },
+      {
+        "en": "vendor lock-in",
+        "term": "供應商鎖定"
+      },
+      {
+        "en": "audit log",
+        "term": "稽核紀錄"
+      },
+      {
+        "en": "compliance",
+        "term": "法規遵循",
+        "note": "Short form before a noun: 法遵.",
+        "avoid": [
+          "合規"
+        ]
+      },
+      {
+        "en": "technical brief",
+        "term": "技術簡介",
+        "note": "簡報 is read as a slide deck.",
+        "avoid": [
+          "技術簡報"
+        ]
+      },
+      {
+        "en": "certificate (of an exam)",
+        "term": "證書"
+      },
+      {
+        "en": "certificate (TLS, delegation)",
+        "term": "憑證"
+      },
+      {
+        "en": "certification",
+        "term": "認證"
+      },
+      {
+        "en": "sealed (data)",
+        "term": "密封",
+        "uncertain": true,
+        "note": "封存 is archived.",
+        "avoid": [
+          "封存"
+        ]
+      },
+      {
+        "en": "grand repository",
+        "term": "主儲存庫（Grand repo）",
+        "uncertain": true
+      },
+      {
+        "en": "server setup",
+        "term": "伺服器建置",
+        "avoid": [
+          "伺服器設置"
+        ]
+      },
+      {
+        "en": "seat (user)",
+        "term": "席次"
+      },
+      {
+        "en": "seat (training)",
+        "term": "名額"
+      },
+      {
+        "en": "test license",
+        "term": "測試授權"
+      },
+      {
+        "en": "startup programme",
+        "term": "新創方案"
+      },
+      {
+        "en": "unattended",
+        "term": "無人值守"
+      },
+      {
+        "en": "identity provider",
+        "term": "身分識別提供者"
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "雙重驗證"
+      },
+      {
+        "en": "attestation",
+        "term": "聲明"
+      },
+      {
+        "en": "license (count word)",
+        "term": "一份授權",
+        "avoid": [
+          "一個授權"
+        ]
+      },
+      {
+        "en": "free license",
+        "term": "免費授權"
+      },
+      {
+        "en": "vault (portal page)",
+        "term": "保險庫"
+      },
+      {
+        "en": "access grant, grant",
+        "term": "存取授權",
+        "note": "For a GPU device: 授予. Of an AI agent: 代理程式授權."
+      },
+      {
+        "en": "credential",
+        "term": "認證資訊",
+        "note": "憑證 is a certificate."
+      },
+      {
+        "en": "passphrase",
+        "term": "通關密語"
+      },
+      {
+        "en": "private key",
+        "term": "私密金鑰"
+      },
+      {
+        "en": "approval key",
+        "term": "核准金鑰"
+      },
+      {
+        "en": "unlock key",
+        "term": "解鎖金鑰"
+      },
+      {
+        "en": "to tap a passkey",
+        "term": "觸碰通行密鑰"
+      },
+      {
+        "en": "step-up",
+        "term": "加強驗證"
+      },
+      {
+        "en": "factor (authentication)",
+        "term": "驗證要素"
+      },
+      {
+        "en": "recovery kit",
+        "term": "復原套件"
+      },
+      {
+        "en": "to enroll",
+        "term": "註冊"
+      },
+      {
+        "en": "chunk, cell (backup)",
+        "term": "區塊"
+      },
+      {
+        "en": "chunk store",
+        "term": "區塊儲存區"
+      },
+      {
+        "en": "storage pool",
+        "term": "儲存池"
+      },
+      {
+        "en": "node pool (cluster)",
+        "term": "集區"
+      },
+      {
+        "en": "parent (of a fork)",
+        "term": "父儲存庫"
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "提升"
+      },
+      {
+        "en": "lineage",
+        "term": "沿革"
+      },
+      {
+        "en": "prune",
+        "term": "清理",
+        "note": "清除 reads as wiping everything, which is dangerous beside \"datastore\". purge = 永久清除, clear (a value) = 清除."
+      },
+      {
+        "en": "trim",
+        "term": "修剪"
+      },
+      {
+        "en": "scrub",
+        "term": "檔案系統檢查"
+      },
+      {
+        "en": "garbage collection",
+        "term": "垃圾回收"
+      },
+      {
+        "en": "daemon",
+        "term": "常駐程式"
+      },
+      {
+        "en": "process (OS)",
+        "term": "處理程序"
+      },
+      {
+        "en": "watchdog",
+        "term": "看門狗程式"
+      },
+      {
+        "en": "reconciler",
+        "term": "協調程式"
+      },
+      {
+        "en": "log",
+        "term": "紀錄",
+        "note": "記錄 is the verb. 日誌 only for the journal of a database."
+      },
+      {
+        "en": "exit code",
+        "term": "結束代碼"
+      },
+      {
+        "en": "dry run",
+        "term": "試執行"
+      },
+      {
+        "en": "request",
+        "term": "請求",
+        "note": "Of a program, a sign-in or an approval. 要求 is the verb and a requirement."
+      },
+      {
+        "en": "proxy (reverse proxy on a machine)",
+        "term": "代理伺服器",
+        "note": "Reverse proxy: 反向代理伺服器."
+      },
+      {
+        "en": "proxy executor",
+        "term": "Proxy 執行器",
+        "note": "代理 alone would be read as an AI agent or a sales agent."
+      },
+      {
+        "en": "machine pass",
+        "term": "機器通行憑證"
+      },
+      {
+        "en": "ticket (of a job)",
+        "term": "票證"
+      },
+      {
+        "en": "base domain",
+        "term": "基礎網域"
+      },
+      {
+        "en": "to bind (a token, a strategy)",
+        "term": "綁定",
+        "note": "Of a network address or a mount: 繫結."
+      },
+      {
+        "en": "air-gapped",
+        "term": "實體隔離"
+      },
+      {
+        "en": "headless machine",
+        "term": "無頭主機"
+      },
+      {
+        "en": "installation (a running one)",
+        "term": "安裝環境"
+      },
+      {
+        "en": "region",
+        "term": "區域"
+      },
+      {
+        "en": "infrastructure",
+        "term": "基礎架構"
+      },
+      {
+        "en": "package manager",
+        "term": "套件管理工具"
+      },
+      {
+        "en": "security incident",
+        "term": "資安事件"
+      },
+      {
+        "en": "early warning",
+        "term": "早期預警"
+      },
+      {
+        "en": "incident (forensics)",
+        "term": "事件"
+      },
+      {
+        "en": "finding",
+        "term": "發現項目"
+      },
+      {
+        "en": "severity",
+        "term": "嚴重程度"
+      },
+      {
+        "en": "fix (security)",
+        "term": "修補"
+      },
+      {
+        "en": "fix (agent, health check)",
+        "term": "修正"
+      },
+      {
+        "en": "notices (portal page)",
+        "term": "通知"
+      },
+      {
+        "en": "notifications (portal page)",
+        "term": "通知設定",
+        "note": "The page that sets which emails are sent. Two menu entries must not have the same name."
+      },
+      {
+        "en": "controller / processor (GDPR)",
+        "term": "控管者／處理者"
+      },
+      {
+        "en": "track (partner training)",
+        "term": "路線"
+      },
+      {
+        "en": "agent interview",
+        "term": "面談"
+      },
+      {
+        "en": "closed countries",
+        "term": "禁止提供的國家／地區"
+      },
+      {
+        "en": "Related (heading)",
+        "term": "相關內容"
+      },
+      {
+        "en": "Next: (end of a tutorial)",
+        "term": "下一篇："
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "登入"
+      },
+      {
+        "en": "Sign out",
+        "term": "登出"
+      },
+      {
+        "en": "Sign up",
+        "term": "註冊"
+      },
+      {
+        "en": "Save",
+        "term": "儲存"
+      },
+      {
+        "en": "Cancel",
+        "term": "取消"
+      },
+      {
+        "en": "Delete",
+        "term": "刪除"
+      },
+      {
+        "en": "Edit",
+        "term": "編輯"
+      },
+      {
+        "en": "Add",
+        "term": "新增"
+      },
+      {
+        "en": "Remove",
+        "term": "移除"
+      },
+      {
+        "en": "Create",
+        "term": "建立"
+      },
+      {
+        "en": "Continue",
+        "term": "繼續"
+      },
+      {
+        "en": "Back",
+        "term": "返回"
+      },
+      {
+        "en": "Next",
+        "term": "下一步"
+      },
+      {
+        "en": "Close",
+        "term": "關閉"
+      },
+      {
+        "en": "Confirm",
+        "term": "確認"
+      },
+      {
+        "en": "Submit",
+        "term": "送出"
+      },
+      {
+        "en": "Search",
+        "term": "搜尋"
+      },
+      {
+        "en": "Settings",
+        "term": "設定"
+      },
+      {
+        "en": "Download",
+        "term": "下載"
+      },
+      {
+        "en": "Upload",
+        "term": "上傳"
+      },
+      {
+        "en": "Copy",
+        "term": "複製"
+      },
+      {
+        "en": "Home",
+        "term": "首頁"
+      },
+      {
+        "en": "Menu",
+        "term": "選單"
+      },
+      {
+        "en": "Help",
+        "term": "說明"
+      },
+      {
+        "en": "Pricing",
+        "term": "定價"
+      },
+      {
+        "en": "Dashboard",
+        "term": "儀表板"
+      },
+      {
+        "en": "Profile",
+        "term": "個人檔案"
+      },
+      {
+        "en": "Password",
+        "term": "密碼"
+      },
+      {
+        "en": "Email address",
+        "term": "電子郵件地址"
+      },
+      {
+        "en": "Privacy",
+        "term": "隱私權"
+      },
+      {
+        "en": "Learn more",
+        "term": "瞭解詳情"
+      },
+      {
+        "en": "Get started",
+        "term": "開始使用"
+      },
+      {
+        "en": "Contact us",
+        "term": "聯絡我們"
+      },
+      {
+        "en": "Error",
+        "term": "錯誤"
+      },
+      {
+        "en": "Loading",
+        "term": "載入中"
+      },
+      {
+        "en": "verification code, 6-digit code",
+        "term": "驗證碼",
+        "note": "代碼 stays for a device code, a campaign code and a referral code."
+      },
+      {
+        "en": "backup codes",
+        "term": "備用碼"
+      },
+      {
+        "en": "recovery code",
+        "term": "復原碼"
+      },
+      {
+        "en": "sign-in link, magic link",
+        "term": "登入連結"
+      },
+      {
+        "en": "Click",
+        "term": "按一下",
+        "avoid": [
+          "點擊",
+          "點按"
+        ],
+        "right": [
+          "以及點擊"
+        ]
+      },
+      {
+        "en": "Dismiss (a notice)",
+        "term": "忽略"
+      },
+      {
+        "en": "Hard expired",
+        "term": "已完全過期"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "價格"
+      },
+      {
+        "en": "total",
+        "term": "總計"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "未稅金額"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "含稅金額"
+      },
+      {
+        "en": "VAT rate",
+        "term": "營業稅率"
+      },
+      {
+        "en": "tax base",
+        "term": "銷售額",
+        "source": {
+          "law": "加值型及非加值型營業稅法 (Value-added and Non-value-added Business Tax Act)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340080",
+          "day": "2026-12-24",
+          "place": "art. 14, 16"
+        }
+      },
+      {
+        "en": "tax",
+        "term": "稅"
+      },
+      {
+        "en": "value added tax",
+        "term": "加值型營業稅"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "VAT 號碼",
+        "uncertain": true,
+        "note": "For the number of an EU business. 統一編號 is the number of a Taiwan business and would mislead.",
+        "avoid": [
+          "營業稅號"
+        ]
+      },
+      {
+        "en": "company registration number",
+        "term": "公司統一編號"
+      },
+      {
+        "en": "payment",
+        "term": "付款"
+      },
+      {
+        "en": "bank transfer",
+        "term": "銀行轉帳",
+        "uncertain": true
+      },
+      {
+        "en": "payment card",
+        "term": "信用卡或簽帳金融卡",
+        "avoid": [
+          "付款卡"
+        ]
+      },
+      {
+        "en": "due date",
+        "term": "付款期限",
+        "uncertain": true,
+        "note": "Consumer Protection Act art. 18 says 付款期日 for the date of payment. In a sentence also: 將於 {{date}} 到期."
+      },
+      {
+        "en": "paid",
+        "term": "已付款"
+      },
+      {
+        "en": "unpaid",
+        "term": "未付款"
+      },
+      {
+        "en": "overdue",
+        "term": "逾期"
+      },
+      {
+        "en": "refund",
+        "term": "退款"
+      },
+      {
+        "en": "discount",
+        "term": "折扣"
+      },
+      {
+        "en": "currency",
+        "term": "幣別"
+      },
+      {
+        "en": "exchange rate",
+        "term": "匯率"
+      },
+      {
+        "en": "per month",
+        "term": "每月"
+      },
+      {
+        "en": "per year",
+        "term": "每年"
+      },
+      {
+        "en": "monthly payment",
+        "term": "按月付款"
+      },
+      {
+        "en": "yearly payment",
+        "term": "按年付款"
+      },
+      {
+        "en": "billing details",
+        "term": "帳單資訊"
+      },
+      {
+        "en": "account statement",
+        "term": "對帳單",
+        "uncertain": true
+      },
+      {
+        "en": "balance",
+        "term": "餘額"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "形式發票（Proforma Invoice）",
+        "uncertain": true
+      },
+      {
+        "en": "list price",
+        "term": "定價"
+      },
+      {
+        "en": "partner fee",
+        "term": "報酬",
+        "note": "費用 is a cost."
+      },
+      {
+        "en": "bonus",
+        "term": "獎金"
+      },
+      {
+        "en": "billing period",
+        "term": "計費週期"
+      },
+      {
+        "en": "paid period",
+        "term": "已付款期間"
+      },
+      {
+        "en": "cancelled (invoice)",
+        "term": "作廢"
+      },
+      {
+        "en": "50% off",
+        "term": "5 折",
+        "note": "The price that is paid is written: 5 折 is half of the price."
+      },
+      {
+        "en": "amounts in dollars and euros",
+        "term": "美元、歐元",
+        "note": "The word after the number: 4,000 億美元, 15,600 歐元. A formatted amount in a placeholder stays as it is."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "確認訂購並同意付款",
+        "uncertain": true,
+        "note": "No Taiwan text read prescribes button words. The online retail terms (item 5, quoted by the Executive Yuan at https://www.ey.gov.tw/Page/24C4B877E850ED4E/938e77ff-f5d7-4aa0-8b52-956d021b79ea) ask for a way to check kind, quantity and price before the contract. The button states the duty to pay; it does not say that the payment happens at once.",
+        "avoid": [
+          "立即搶購",
+          "下單並付款"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "在此解除契約",
+        "uncertain": true,
+        "note": "Taiwan has no statutory online withdrawal function in the texts read; built on 解除契約."
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "確認解除契約",
+        "uncertain": true
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "解除權",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 19"
+        },
+        "note": "Marketing text often says 猶豫期 (cooling-off period); contracts use 解除權. It does not apply to digital content without a physical medium or to an online service complete on supply, if the consumer agreed before and was told of the exclusion (exceptions rules, art. 2(5)).",
+        "avoid": [
+          "撤回權"
+        ],
+        "otherSources": [
+          {
+            "law": "通訊交易解除權合理例外情事適用準則 (exceptions to the right to rescind distance contracts)",
+            "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012",
+            "day": "2026-12-24",
+            "place": "art. 2"
+          }
+        ]
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "解除契約",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 19"
+        },
+        "note": "解除 undoes the contract from the start; 終止 ends a running contract for the future. The two are never exchanged.",
+        "avoid": [
+          "取消合約"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "解除契約之行使期限",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 18(1)(3), art. 19"
+        },
+        "note": "Seven days from receipt (art. 19). Art. 19(3) also says 七日期間."
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "解除契約通知書範本",
+        "uncertain": true
+      },
+      {
+        "en": "distance contract",
+        "term": "通訊交易",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 2(10)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "可供消費者完整查閱、儲存之電子方式",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 18"
+        },
+        "note": "A description, not a defined noun."
+      },
+      {
+        "en": "digital content",
+        "term": "數位內容",
+        "source": {
+          "law": "通訊交易解除權合理例外情事適用準則 (exceptions to the right to rescind distance contracts)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170012",
+          "day": "2026-12-24",
+          "place": "art. 2(5)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "數位服務",
+        "uncertain": true,
+        "note": "The tax word for services sold online is 電子勞務 (Business Tax Act art. 2-1)."
+      },
+      {
+        "en": "trader",
+        "term": "企業經營者",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 2(2)"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "消費者",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "保固",
+        "uncertain": true,
+        "note": "Consumer Protection Act art. 25 speaks of 保證 and of a written 保證書; 保固 is the usual word for hardware."
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "符合契約約定",
+        "uncertain": true
+      },
+      {
+        "en": "contract terms",
+        "term": "契約條款",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 2(7)"
+        },
+        "note": "The act defines 定型化契約條款 (standard terms) as 契約條款 drafted in advance; use the long form only for standard terms toward consumers."
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "服務條款",
+        "uncertain": true
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "定型化契約",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 2(9)"
+        }
+      },
+      {
+        "en": "unfair terms",
+        "term": "顯失公平之條款",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 12"
+        },
+        "note": "Art. 12 makes a standard term void when it is 顯失公平 toward the consumer."
+      },
+      {
+        "en": "liability",
+        "term": "賠償責任",
+        "source": {
+          "law": "消費者保護法 (Consumer Protection Act, Taiwan)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001",
+          "day": "2026-12-24",
+          "place": "art. 7"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "終止契約之通知",
+        "uncertain": true
+      },
+      {
+        "en": "notice period",
+        "term": "事前通知期間",
+        "uncertain": true,
+        "note": "預告期間 is the word of labor law (勞動基準法 art. 16).",
+        "avoid": [
+          "預告期間"
+        ]
+      },
+      {
+        "en": "VAT",
+        "term": "營業稅",
+        "source": {
+          "law": "加值型及非加值型營業稅法 (Value-added and Non-value-added Business Tax Act)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340080",
+          "day": "2026-12-24",
+          "place": "title, art. 1"
+        },
+        "note": "增值稅 is the mainland word.",
+        "avoid": [
+          "增值稅"
+        ]
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "營業稅由勞務買受人繳納",
+        "source": {
+          "law": "加值型及非加值型營業稅法 (Value-added and Non-value-added Business Tax Act)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340080",
+          "day": "2026-12-24",
+          "place": "art. 36 (the rule, not an invoice wording)"
+        },
+        "uncertain": true,
+        "note": "Art. 36 makes the buyer of services from abroad pay the tax. It does not apply to electronic services sold to private people: there the foreign seller is taxable (art. 2-1). No prescribed invoice words were found.",
+        "avoid": [
+          "反向收費"
+        ]
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "買受人開立之發票",
+        "uncertain": true,
+        "note": "Under art. 32 of the Business Tax Act the seller issues the uniform invoice, so these words never stand on a 統一發票. 代開發票 means issuing an invoice in place of somebody else and sounds like a tax offense.",
+        "avoid": [
+          "買受人代開發票"
+        ]
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "收付實現制",
+        "uncertain": true
+      },
+      {
+        "en": "credit note",
+        "term": "銷貨退回、進貨退出或折讓證明單",
+        "source": {
+          "law": "統一發票使用辦法 (Regulations Governing the Use of Uniform Invoices)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340082",
+          "day": "2026-12-24",
+          "place": "art. 20"
+        },
+        "note": "Short form in running text: 折讓證明單. For a paper invoice the buyer issues it (art. 20); for an electronic invoice both sides agree and it is issued electronically (art. 20-1). It belongs to a 統一發票.",
+        "avoid": [
+          "貸項通知單"
+        ]
+      },
+      {
+        "en": "taxable person",
+        "term": "納稅義務人",
+        "source": {
+          "law": "加值型及非加值型營業稅法 (Value-added and Non-value-added Business Tax Act)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340080",
+          "day": "2026-12-24",
+          "place": "art. 2"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "隱私權政策",
+        "uncertain": true
+      },
+      {
+        "en": "personal data",
+        "term": "個人資料",
+        "source": {
+          "law": "個人資料保護法 (Personal Data Protection Act)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021",
+          "day": "2026-12-24",
+          "place": "art. 2(1)"
+        },
+        "avoid": [
+          "個人信息"
+        ]
+      },
+      {
+        "en": "consent",
+        "term": "同意",
+        "source": {
+          "law": "個人資料保護法 (Personal Data Protection Act)",
+          "link": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021",
+          "day": "2026-12-24",
+          "place": "art. 7"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "訂單確認",
+        "uncertain": true
+      },
+      {
+        "en": "binding language version",
+        "term": "以該語言版本為準",
+        "uncertain": true
+      },
+      {
+        "en": "cancel a contract or plan (order mail)",
+        "term": "終止",
+        "uncertain": true,
+        "note": "取消 in the portal for a subscription; 解除 only for the right of withdrawal."
+      },
+      {
+        "en": "agreement",
+        "term": "協議"
+      },
+      {
+        "en": "contract",
+        "term": "契約",
+        "avoid": [
+          "合約"
+        ]
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written, in Latin letters; a placeholder is never glued to a word.",
+  "sameInEnglish": [
+    "+{{pp}}pp",
+    "AI",
+    "Acme Labs",
+    "Free",
+    "Platform",
+    "Pro",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "SHA-256",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "您的備份已完成。您可以在任何機器上還原儲存庫。"
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "請選擇方案，並在付款前確認訂單內容。"
+    },
+    {
+      "en": "You may withdraw from this contract within seven days of receiving the goods or the service, without giving any reason.",
+      "text": "您得於收受商品或接受服務後七日內解除本契約，無須說明理由。",
+      "note": "The third sentence follows art. 19 of the Taiwan Consumer Protection Act (seven days), not the fourteen days of the Union. It is not used where the exceptions rules exclude the right (see \"right of withdrawal\")."
+    }
+  ],
+  "languageDuty": "Consumer Protection Act art. 24 asks for Chinese labels and instructions on imported goods and services, no less complete than the original ones. Art. 18 asks for the information before a distance contract in clear and easily understood wording and names no language. Whether art. 24 reaches an online service was not settled. Bears on the country row of NL2a. Link: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0170001 (read 2026-12-24)."
+}

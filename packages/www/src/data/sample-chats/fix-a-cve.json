@@ -42,16 +42,16 @@
         "questions": [
           {
             "header": "Approval scope",
-            "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+            "question": "What should one approval cover? A change to a live app needs its own passkey.",
             "options": [
               {
                 "label": "This step only",
-                "description": "Each change waits for its own approval.",
+                "description": "The approval covers this one step.",
                 "recommended": true
               },
               {
                 "label": "The whole plan on shop",
-                "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                "description": "Covers its click steps. A change to shop needs its own passkey."
               },
               {
                 "label": "This fix on every affected app",
@@ -85,16 +85,16 @@
         "questions": [
           {
             "header": "Approval scope",
-            "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+            "question": "What should one approval cover? A change to a live app needs its own passkey.",
             "options": [
               {
                 "label": "This step only",
-                "description": "Each change waits for its own approval.",
+                "description": "The approval covers this one step.",
                 "recommended": true
               },
               {
                 "label": "The whole plan on shop",
-                "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                "description": "Covers its click steps. A change to shop needs its own passkey."
               },
               {
                 "label": "This fix on every affected app",
@@ -549,16 +549,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -582,16 +582,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -976,16 +976,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -1009,16 +1009,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -1233,16 +1233,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -1266,16 +1266,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -1710,16 +1710,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -1743,16 +1743,16 @@
             "questions": [
               {
                 "header": "Approval scope",
-                "question": "What should one approval cover? A change to a live app always asks for its own passkey.",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
                 "options": [
                   {
                     "label": "This step only",
-                    "description": "Each change waits for its own approval.",
+                    "description": "The approval covers this one step.",
                     "recommended": true
                   },
                   {
                     "label": "The whole plan on shop",
-                    "description": "Covers its click steps. Each change to shop still asks for its own passkey."
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
                   },
                   {
                     "label": "This fix on every affected app",
@@ -1843,7 +1843,7 @@
         },
         {
           "role": "assistant",
-          "text": "A saved copy, shop:before-fix, comes first. Each change to shop needs its own passkey, starting with pausing orders.",
+          "text": "A saved copy, shop:before-fix, comes first. The changes to shop need your passkey, starting with pausing orders.",
           "steps": [
             {
               "textChars": 44,
@@ -1864,7 +1864,7 @@
               ]
             },
             {
-              "textChars": 72,
+              "textChars": 68,
               "calls": [
                 {
                   "toolCallId": "c3",

@@ -1,0 +1,1557 @@
+{
+  "language": "sl",
+  "name": "Slovenian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. A word without a source is common software or business usage and was not checked against a text.",
+  "address": {
+    "ui": "Vikanje, lowercase \"vi\". A button that does something: second person singular imperative (Shrani, Prenesi PDF). A title, a menu entry or a link that speaks to the reader: second person plural (Poiščite partnerja). Participles for the reader in the masculine plural.",
+    "legalAndOrderMail": "Vikanje; capital \"Vi\" only in a letter to one named person.",
+    "never": [
+      "tikanje in running text",
+      "a count without the dual form"
+    ],
+    "uncertain": "Not confirmed by a native speaker."
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licenca"
+      },
+      {
+        "en": "license key",
+        "term": "licenčni ključ"
+      },
+      {
+        "en": "activation",
+        "term": "aktivacija"
+      },
+      {
+        "en": "machine",
+        "term": "stroj",
+        "uncertain": true
+      },
+      {
+        "en": "server",
+        "term": "strežnik"
+      },
+      {
+        "en": "repository",
+        "term": "repozitorij"
+      },
+      {
+        "en": "backup (noun)",
+        "term": "varnostna kopija"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "varnostno kopirati"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "obnoviti"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "obnovitev"
+      },
+      {
+        "en": "clone",
+        "term": "klon"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true,
+        "note": "Developers keep \"fork\"; declined as a Slovenian noun (forka, forki). The repository it comes from is \"izvirnik\"."
+      },
+      {
+        "en": "snapshot",
+        "term": "posnetek stanja",
+        "uncertain": true
+      },
+      {
+        "en": "storage",
+        "term": "shramba"
+      },
+      {
+        "en": "encryption",
+        "term": "šifriranje"
+      },
+      {
+        "en": "deployment",
+        "term": "uvedba",
+        "uncertain": true
+      },
+      {
+        "en": "container",
+        "term": "vsebnik"
+      },
+      {
+        "en": "update",
+        "term": "posodobitev"
+      },
+      {
+        "en": "account",
+        "term": "uporabniški račun",
+        "note": "\"račun\" alone reads as invoice; write \"uporabniški račun\"."
+      },
+      {
+        "en": "portal",
+        "term": "portal"
+      },
+      {
+        "en": "team",
+        "term": "ekipa"
+      },
+      {
+        "en": "user",
+        "term": "uporabnik"
+      },
+      {
+        "en": "organization",
+        "term": "organizacija"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "paket"
+      },
+      {
+        "en": "subscription",
+        "term": "naročnina"
+      },
+      {
+        "en": "free plan",
+        "term": "brezplačni paket"
+      },
+      {
+        "en": "upgrade",
+        "term": "nadgradnja"
+      },
+      {
+        "en": "downgrade",
+        "term": "prehod na nižji paket",
+        "uncertain": true
+      },
+      {
+        "en": "renewal",
+        "term": "podaljšanje",
+        "note": "\"obnovitev\" is kept for restoring a backup."
+      },
+      {
+        "en": "trial",
+        "term": "preizkusno obdobje"
+      },
+      {
+        "en": "order (noun)",
+        "term": "naročilo"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "ponudba",
+        "note": "Where a PDF quote and an offer stand together: \"ponudba v PDF\" and \"ponudba po e-pošti\"."
+      },
+      {
+        "en": "invoice",
+        "term": "račun"
+      },
+      {
+        "en": "reseller",
+        "term": "preprodajalec",
+        "uncertain": true,
+        "note": "A partner page may also say \"prodajni partner\"."
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerski program"
+      },
+      {
+        "en": "end customer",
+        "term": "končni kupec"
+      },
+      {
+        "en": "customer",
+        "term": "stranka",
+        "note": "In contract texts \"naročnik\"; \"stranka\" is there a party to the contract."
+      },
+      {
+        "en": "invitation",
+        "term": "povabilo"
+      },
+      {
+        "en": "commission",
+        "term": "provizija",
+        "note": "Also for the partner \"fee\". \"nagrada\" is the reward of Refer and earn."
+      },
+      {
+        "en": "data location",
+        "term": "lokacija podatkov"
+      },
+      {
+        "en": "seat of the data",
+        "term": "kraj hrambe podatkov",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "država"
+      },
+      {
+        "en": "language",
+        "term": "jezik"
+      },
+      {
+        "en": "support",
+        "term": "podpora"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentacija"
+      },
+      {
+        "en": "command line",
+        "term": "ukazna vrstica"
+      },
+      {
+        "en": "virtual machine",
+        "term": "virtualni stroj",
+        "avoid": [
+          "navidezni stroj"
+        ]
+      },
+      {
+        "en": "account server",
+        "term": "strežnik uporabniških računov",
+        "avoid": [
+          "strežnik računov"
+        ]
+      },
+      {
+        "en": "free account (short label)",
+        "term": "brezplačni račun",
+        "note": "Only together with \"brezplačni\"; the button is \"Ustvari brezplačen račun\"."
+      },
+      {
+        "en": "backup storage, backup store",
+        "term": "shramba varnostnih kopij"
+      },
+      {
+        "en": "config storage",
+        "term": "shramba konfiguracij"
+      },
+      {
+        "en": "datastore",
+        "term": "shramba podatkov"
+      },
+      {
+        "en": "bucket (S3)",
+        "term": "shramba S3",
+        "avoid": [
+          "vedro"
+        ],
+        "note": "\"S3-compatible bucket\" is \"shramba, združljiva s S3\"."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "obnovitev po katastrofi",
+        "avoid": [
+          "okrevanje",
+          "obnova"
+        ]
+      },
+      {
+        "en": "recovery",
+        "term": "obnovitev"
+      },
+      {
+        "en": "restore drill",
+        "term": "vaja obnovitve"
+      },
+      {
+        "en": "copy (noun)",
+        "term": "kopija",
+        "note": "Write \"varnostna kopija\" where a backup is meant."
+      },
+      {
+        "en": "grand repository",
+        "term": "glavni repozitorij"
+      },
+      {
+        "en": "parent of a fork",
+        "term": "izvirnik",
+        "avoid": [
+          "starš"
+        ]
+      },
+      {
+        "en": "command",
+        "term": "ukaz"
+      },
+      {
+        "en": "health check",
+        "term": "preverjanje stanja",
+        "avoid": [
+          "preverjanje zdravja"
+        ]
+      },
+      {
+        "en": "cluster",
+        "term": "gruča",
+        "avoid": [
+          "grozd"
+        ]
+      },
+      {
+        "en": "node",
+        "term": "vozlišče"
+      },
+      {
+        "en": "volume",
+        "term": "nosilec"
+      },
+      {
+        "en": "disk image",
+        "term": "slika diska"
+      },
+      {
+        "en": "database",
+        "term": "podatkovna zbirka",
+        "avoid": [
+          "podatkovna baza",
+          "baza podatkov"
+        ]
+      },
+      {
+        "en": "copy-on-write",
+        "term": "kopiranje ob pisanju"
+      },
+      {
+        "en": "live migration",
+        "term": "selitev v živo"
+      },
+      {
+        "en": "canary",
+        "term": "kanarčna različica",
+        "uncertain": true
+      },
+      {
+        "en": "staging environment",
+        "term": "testno okolje"
+      },
+      {
+        "en": "workload",
+        "term": "delovna obremenitev"
+      },
+      {
+        "en": "developer",
+        "term": "razvijalec"
+      },
+      {
+        "en": "executor",
+        "term": "izvajalnik",
+        "avoid": [
+          "izvajalec"
+        ],
+        "note": "\"izvajalec\" is a person or a contractor.",
+        "uncertain": true
+      },
+      {
+        "en": "approval",
+        "term": "odobritev"
+      },
+      {
+        "en": "member",
+        "term": "član"
+      },
+      {
+        "en": "admin",
+        "term": "skrbnik"
+      },
+      {
+        "en": "account manager",
+        "term": "skrbnik stranke"
+      },
+      {
+        "en": "passkey",
+        "term": "ključ za dostop"
+      },
+      {
+        "en": "token",
+        "term": "žeton"
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "dvofaktorsko preverjanje pristnosti"
+      },
+      {
+        "en": "magic link, sign-in link",
+        "term": "povezava za prijavo"
+      },
+      {
+        "en": "vault",
+        "term": "trezor"
+      },
+      {
+        "en": "ransomware",
+        "term": "izsiljevalska programska oprema",
+        "note": "The attack is \"izsiljevalski napad\"."
+      },
+      {
+        "en": "data breach",
+        "term": "kršitev varnosti podatkov"
+      },
+      {
+        "en": "security advisory",
+        "term": "varnostno obvestilo"
+      },
+      {
+        "en": "downtime",
+        "term": "nedelovanje"
+      },
+      {
+        "en": "outage",
+        "term": "izpad"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "zaveza o razpoložljivosti"
+      },
+      {
+        "en": "audit log",
+        "term": "revizijski dnevnik"
+      },
+      {
+        "en": "audit trail",
+        "term": "revizijska sled"
+      },
+      {
+        "en": "machine over the limit",
+        "term": "presežni stroj"
+      },
+      {
+        "en": "AI",
+        "term": "UI",
+        "note": "In running text also \"umetna inteligenca\"."
+      },
+      {
+        "en": "AI credits",
+        "term": "krediti za UI",
+        "note": "As a product: \"krediti Rediacc AI\"."
+      },
+      {
+        "en": "tutorial",
+        "term": "vadnica"
+      },
+      {
+        "en": "guide",
+        "term": "vodnik"
+      },
+      {
+        "en": "on-premises",
+        "term": "na lastni infrastrukturi"
+      },
+      {
+        "en": "self-hosting",
+        "term": "lastno gostovanje"
+      },
+      {
+        "en": "private person (buyer)",
+        "term": "zasebna oseba",
+        "avoid": [
+          "zasebnik"
+        ]
+      },
+      {
+        "en": "certificate (partner exam)",
+        "term": "certifikat"
+      },
+      {
+        "en": "certificate (TLS, license)",
+        "term": "potrdilo"
+      },
+      {
+        "en": "delegation certificate",
+        "term": "potrdilo o prenosu pooblastil"
+      },
+      {
+        "en": "partner tier",
+        "term": "raven"
+      },
+      {
+        "en": "referral partner",
+        "term": "priporočitveni partner"
+      },
+      {
+        "en": "sales agent",
+        "term": "prodajni zastopnik"
+      },
+      {
+        "en": "introduction (of a customer)",
+        "term": "priporočilo"
+      },
+      {
+        "en": "Professional, free if you qualify",
+        "term": "Professional, brezplačno za upravičence",
+        "note": "In a sentence: \"brezplačni Professional za upravičence\"."
+      },
+      {
+        "en": "partner fee",
+        "term": "provizija",
+        "avoid": [
+          "nadomestilo",
+          "nagrada"
+        ]
+      },
+      {
+        "en": "daemon",
+        "term": "demon",
+        "avoid": [
+          "proces v ozadju"
+        ]
+      },
+      {
+        "en": "hook (Rediaccfile)",
+        "term": "kljuka",
+        "avoid": [
+          "kavelj"
+        ]
+      },
+      {
+        "en": "isolation, isolated",
+        "term": "izolacija, izoliran",
+        "avoid": [
+          "osamitev"
+        ]
+      },
+      {
+        "en": "grant (agent, support, device)",
+        "term": "dovoljenje",
+        "avoid": [
+          "pooblastitev"
+        ],
+        "right": [
+          "Ponovna pooblastitev"
+        ]
+      },
+      {
+        "en": "privilege grant (repo privilege)",
+        "term": "dodelitev"
+      },
+      {
+        "en": "directory (files), folder",
+        "term": "mapa",
+        "note": "The partner directory is \"imenik\".",
+        "avoid": [
+          "imenik"
+        ],
+        "notIn": [
+          "partner directory",
+          "public directory",
+          "Browse the directory",
+          "Directory listing"
+        ]
+      },
+      {
+        "en": "table",
+        "term": "tabela",
+        "avoid": [
+          "preglednica"
+        ]
+      },
+      {
+        "en": "delta transfer",
+        "term": "prenos razlik"
+      },
+      {
+        "en": "branching",
+        "term": "vejanje",
+        "avoid": [
+          "vejitev"
+        ]
+      },
+      {
+        "en": "commit",
+        "term": "commit",
+        "note": "Declined as a Slovenian noun (commita).",
+        "avoid": [
+          "potrditev"
+        ],
+        "uncertain": true
+      },
+      {
+        "en": "checkpoint",
+        "term": "kontrolna točka"
+      },
+      {
+        "en": "checkout (of a commit)",
+        "term": "prevzem",
+        "note": "Verb: prevzeti."
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "povišati",
+        "note": "Noun: povišanje forka.",
+        "avoid": [
+          "promocija"
+        ],
+        "uncertain": true
+      },
+      {
+        "en": "machine setup",
+        "term": "nastavitev stroja"
+      },
+      {
+        "en": "setups per month",
+        "term": "postavitve na mesec"
+      },
+      {
+        "en": "cold run, cold backup run",
+        "term": "hladno kopiranje"
+      },
+      {
+        "en": "notification (incident report stage)",
+        "term": "priglasitev",
+        "note": "The words of GDPR Art. 33 stay \"uradno obvestilo\"."
+      },
+      {
+        "en": "expired",
+        "term": "potekel",
+        "avoid": [
+          "pretečen"
+        ]
+      },
+      {
+        "en": "chunk, chunk store",
+        "term": "kos, shramba kosov",
+        "avoid": [
+          "delec",
+          "blok"
+        ]
+      },
+      {
+        "en": "cell (backup)",
+        "term": "celica"
+      },
+      {
+        "en": "pool",
+        "term": "bazen"
+      },
+      {
+        "en": "chat",
+        "term": "klepet",
+        "note": "A single exchange with a person or the AI may be \"pogovor\"."
+      },
+      {
+        "en": "lineage (of a repository)",
+        "term": "linija repozitorija",
+        "avoid": [
+          "rodovina",
+          "rodovnik"
+        ],
+        "uncertain": true
+      },
+      {
+        "en": "retention policy",
+        "term": "pravila hrambe",
+        "avoid": [
+          "pravilnik hrambe"
+        ]
+      },
+      {
+        "en": "restart policy",
+        "term": "pravilo ponovnega zagona",
+        "avoid": [
+          "pravilnik ponovnega zagona"
+        ]
+      },
+      {
+        "en": "policy (organization, team, agent)",
+        "term": "pravilnik"
+      },
+      {
+        "en": "operator (of a machine)",
+        "term": "operater",
+        "note": "\"upravljavec\" is kept for the data controller.",
+        "avoid": [
+          "upravljavec"
+        ]
+      },
+      {
+        "en": "digest, hash value",
+        "term": "izvleček; zgoščena vrednost",
+        "note": "\"izvleček\" is what secret get returns.",
+        "avoid": [
+          "povzetek"
+        ],
+        "notIn": [
+          "daily digest",
+          "advisory digest",
+          "This digest can"
+        ]
+      },
+      {
+        "en": "script",
+        "term": "skript",
+        "note": "Masculine.",
+        "avoid": [
+          "skripta"
+        ],
+        "right": [
+          "iz skripta"
+        ]
+      },
+      {
+        "en": "package manager",
+        "term": "upravljalnik paketov",
+        "avoid": [
+          "upravitelj paketov"
+        ]
+      },
+      {
+        "en": "reverse proxy",
+        "term": "povratni posredniški strežnik"
+      },
+      {
+        "en": "proxy (Proxy and executor)",
+        "term": "proxy",
+        "note": "Only for this feature; the web proxy of a machine is \"posredniški strežnik\"."
+      },
+      {
+        "en": "wildcard certificate",
+        "term": "nadomestno potrdilo (wildcard)",
+        "uncertain": true
+      },
+      {
+        "en": "recovery kit",
+        "term": "komplet za obnovitev"
+      },
+      {
+        "en": "unlock key / approval key",
+        "term": "ključ za odklepanje / ključ za odobritve"
+      },
+      {
+        "en": "machine pass",
+        "term": "prepustnica za stroj"
+      },
+      {
+        "en": "pairing code",
+        "term": "koda za seznanitev"
+      },
+      {
+        "en": "security contact",
+        "term": "varnostni stik"
+      },
+      {
+        "en": "security alert",
+        "term": "varnostno opozorilo",
+        "note": "A security advisory is \"varnostno obvestilo\"."
+      },
+      {
+        "en": "monitoring",
+        "term": "spremljanje",
+        "avoid": [
+          "nadzor"
+        ]
+      },
+      {
+        "en": "pruning",
+        "term": "čiščenje",
+        "avoid": [
+          "obrezovanje"
+        ]
+      },
+      {
+        "en": "flag (command line)",
+        "term": "zastavica"
+      },
+      {
+        "en": "scrub",
+        "term": "preverjanje celovitosti (scrub)"
+      },
+      {
+        "en": "heartbeat",
+        "term": "utrip"
+      },
+      {
+        "en": "Maintenance Policies",
+        "term": "Maintenance Policies",
+        "note": "Stays in English."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Prijava"
+      },
+      {
+        "en": "Sign out",
+        "term": "Odjava"
+      },
+      {
+        "en": "Sign up",
+        "term": "Registracija"
+      },
+      {
+        "en": "Save",
+        "term": "Shrani",
+        "source": {
+          "law": "Microsoft Localization Style Guide (software usage, not a law)",
+          "link": "https://aka.ms/slovenian-styleguide",
+          "day": "2026-12-24",
+          "place": "keyboard shortcut table"
+        }
+      },
+      {
+        "en": "Cancel",
+        "term": "Prekliči",
+        "source": {
+          "law": "Microsoft Localization Style Guide (software usage, not a law)",
+          "link": "https://aka.ms/slovenian-styleguide",
+          "day": "2026-12-24",
+          "place": "keyboard shortcut table"
+        }
+      },
+      {
+        "en": "Delete",
+        "term": "Izbriši",
+        "source": {
+          "law": "Microsoft Localization Style Guide (software usage, not a law)",
+          "link": "https://aka.ms/slovenian-styleguide",
+          "day": "2026-12-24",
+          "place": "keyboard shortcut table"
+        }
+      },
+      {
+        "en": "Edit",
+        "term": "Uredi"
+      },
+      {
+        "en": "Add",
+        "term": "Dodaj"
+      },
+      {
+        "en": "Remove",
+        "term": "Odstrani"
+      },
+      {
+        "en": "Create",
+        "term": "Ustvari"
+      },
+      {
+        "en": "Continue",
+        "term": "Nadaljuj"
+      },
+      {
+        "en": "Back",
+        "term": "Nazaj"
+      },
+      {
+        "en": "Next",
+        "term": "Naprej"
+      },
+      {
+        "en": "Close",
+        "term": "Zapri",
+        "source": {
+          "law": "Microsoft Localization Style Guide (software usage, not a law)",
+          "link": "https://aka.ms/slovenian-styleguide",
+          "day": "2026-12-24",
+          "place": "keyboard shortcut table"
+        }
+      },
+      {
+        "en": "Confirm",
+        "term": "Potrdi"
+      },
+      {
+        "en": "Submit",
+        "term": "Pošlji"
+      },
+      {
+        "en": "Search",
+        "term": "Iskanje"
+      },
+      {
+        "en": "Settings",
+        "term": "Nastavitve",
+        "avoid": [
+          "postavke"
+        ]
+      },
+      {
+        "en": "Download",
+        "term": "Prenesi"
+      },
+      {
+        "en": "Upload",
+        "term": "Naloži"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopiraj"
+      },
+      {
+        "en": "Home",
+        "term": "Domov"
+      },
+      {
+        "en": "Menu",
+        "term": "Meni"
+      },
+      {
+        "en": "Help",
+        "term": "Pomoč"
+      },
+      {
+        "en": "Pricing",
+        "term": "Cene"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Nadzorna plošča"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Geslo",
+        "avoid": [
+          "lozinka"
+        ]
+      },
+      {
+        "en": "Email address",
+        "term": "E-poštni naslov"
+      },
+      {
+        "en": "Privacy",
+        "term": "Zasebnost"
+      },
+      {
+        "en": "Learn more",
+        "term": "Več o tem"
+      },
+      {
+        "en": "Get started",
+        "term": "Začnite"
+      },
+      {
+        "en": "Contact us",
+        "term": "Stik z nami"
+      },
+      {
+        "en": "Error",
+        "term": "Napaka"
+      },
+      {
+        "en": "Loading",
+        "term": "Nalaganje"
+      },
+      {
+        "en": "Related (help pages)",
+        "term": "Povezane strani",
+        "avoid": [
+          "Sorodne strani"
+        ]
+      },
+      {
+        "en": "Step 1: (help pages)",
+        "term": "1. korak:",
+        "avoid": [
+          "Korak 1:"
+        ]
+      },
+      {
+        "en": "Vault (portal page)",
+        "term": "Trezor",
+        "note": "The feature is \"shramba konfiguracij\"."
+      },
+      {
+        "en": "Notices (portal page)",
+        "term": "Obvestila"
+      },
+      {
+        "en": "Notifications (portal page)",
+        "term": "Nastavitve obvestil",
+        "avoid": [
+          "Obvestila"
+        ],
+        "note": "Otherwise Notices and Notifications would have the same name in the menu."
+      },
+      {
+        "en": "Sales enablement",
+        "term": "Prodajno gradivo"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "cena"
+      },
+      {
+        "en": "total",
+        "term": "skupaj"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "znesek brez DDV"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "znesek z DDV"
+      },
+      {
+        "en": "VAT rate",
+        "term": "stopnja DDV"
+      },
+      {
+        "en": "tax base",
+        "term": "davčna osnova"
+      },
+      {
+        "en": "tax",
+        "term": "davek"
+      },
+      {
+        "en": "value added tax",
+        "term": "davek na dodano vrednost"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "identifikacijska številka za DDV"
+      },
+      {
+        "en": "company registration number",
+        "term": "matična številka",
+        "note": "Slovenian companies only. For a company from another country: \"številka vpisa v poslovni register\"."
+      },
+      {
+        "en": "payment",
+        "term": "plačilo"
+      },
+      {
+        "en": "bank transfer",
+        "term": "bančno nakazilo"
+      },
+      {
+        "en": "payment card",
+        "term": "plačilna kartica"
+      },
+      {
+        "en": "due date",
+        "term": "rok plačila"
+      },
+      {
+        "en": "paid",
+        "term": "plačano"
+      },
+      {
+        "en": "unpaid",
+        "term": "neplačano"
+      },
+      {
+        "en": "overdue",
+        "term": "zapadlo, neplačano",
+        "note": "\"zapadlo\" alone only says that the due day has come."
+      },
+      {
+        "en": "refund",
+        "term": "vračilo plačila"
+      },
+      {
+        "en": "discount",
+        "term": "popust"
+      },
+      {
+        "en": "currency",
+        "term": "valuta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "menjalni tečaj"
+      },
+      {
+        "en": "per month",
+        "term": "na mesec"
+      },
+      {
+        "en": "per year",
+        "term": "na leto"
+      },
+      {
+        "en": "monthly payment",
+        "term": "mesečno plačilo"
+      },
+      {
+        "en": "yearly payment",
+        "term": "letno plačilo"
+      },
+      {
+        "en": "billing details",
+        "term": "podatki za račun"
+      },
+      {
+        "en": "account statement",
+        "term": "obračun",
+        "uncertain": true,
+        "avoid": [
+          "izpisek računa"
+        ],
+        "note": "A statement of fees; \"izpisek\" comes from a bank."
+      },
+      {
+        "en": "balance",
+        "term": "stanje",
+        "uncertain": true
+      },
+      {
+        "en": "proforma invoice",
+        "term": "predračun"
+      },
+      {
+        "en": "payment reference (purpose line of a transfer)",
+        "term": "namen plačila",
+        "avoid": [
+          "sklic"
+        ],
+        "note": "The free text line. \"sklic\" is a separate field for a structured number."
+      },
+      {
+        "en": "service credit",
+        "term": "dobroimetje za storitve",
+        "avoid": [
+          "dobropis"
+        ],
+        "note": "\"dobropis\" is the credit note."
+      },
+      {
+        "en": "list price",
+        "term": "cena po ceniku",
+        "avoid": [
+          "cenikovna cena"
+        ]
+      },
+      {
+        "en": "cancelled invoice",
+        "term": "storniran račun"
+      },
+      {
+        "en": "grace period",
+        "term": "obdobje odloga"
+      },
+      {
+        "en": "currency in a price",
+        "term": "code after the amount in text (500.000 USD)",
+        "note": "Prices from the code are formatted by the program."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "naročilo z obveznostjo plačila",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "132. člen, tretji odstavek"
+        },
+        "note": "Exact words of the order button; do not shorten. Directive 2011/83, Art. 8(2), has the same words.",
+        "avoid": [
+          "Kupi",
+          "Naroči"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "kliknite tukaj za odstop od pogodbe",
+        "source": {
+          "law": "ZVPot-1A, Uradni list RS 1799/2026 (official gazette)",
+          "link": "https://pisrs.si/api/uradni-list/objava/u20261799.pdf",
+          "day": "2026-12-24",
+          "place": "25. člen (new 138.a člen, prvi odstavek)"
+        },
+        "note": "Directive (EU) 2023/2673 has the same words."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "pravica do odstopa od pogodbe",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "134. člen"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "odstopiti od pogodbe",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "134. člen"
+        }
+      },
+      {
+        "en": "withdrawal period",
+        "term": "odstopni rok",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "138.a člen, peti odstavek (odstopni rok)"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "obrazec za odstop od pogodbe",
+        "source": {
+          "law": "Pravilnik o obrazcih v zvezi z uveljavljanjem pravice do odstopa od pogodbe (copy of the ministry)",
+          "link": "https://www.gov.si/assets/ministrstva/MGTS/Dokumenti/DNT/varstvo-potrosnikov/Predpisi-na-podlagi-ZVPot-1/Pravilnik-o-obrazcih-v-zvezi-z-uveljavljanjem-pravice-do-odstopa-od-pogodbe-sklenjene-na-daljavo-ali-zunaj-poslovnih-prostorov.pdf",
+          "day": "2026-12-24",
+          "place": "3. člen"
+        },
+        "note": "Directive 2011/83 says \"vzorčni odstopni obrazec\"; the national words are used."
+      },
+      {
+        "en": "distance contract",
+        "term": "pogodba, sklenjena na daljavo",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "128. člen"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "trajni nosilec podatkov",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "4. člen, item 32"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "digitalna vsebina",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digitalna storitev",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "4. člen, item 4"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "podjetje",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "4. člen, item 16"
+        },
+        "note": "The national act says \"podjetje\", also for a sole trader; Directive 2011/83 says \"trgovec\"."
+      },
+      {
+        "en": "consumer",
+        "term": "potrošnik",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "tržna garancija",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        },
+        "note": "The national act says \"garancija\"."
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "skladnost s pogodbo",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 1"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "pogodbeni pogoji",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "20. člen"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Pogoji uporabe"
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "splošni pogoji",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "20. člen (splošni pogoji poslovanja)"
+        }
+      },
+      {
+        "en": "unfair terms",
+        "term": "nepošteni pogodbeni pogoji",
+        "source": {
+          "law": "ZVPot-1 with ZVPot-1A (consolidated text of the state register PISRS, for information)",
+          "link": "https://pisrs.si/api/datoteke/integracije/662423161",
+          "day": "2026-12-24",
+          "place": "23. and 24. člen"
+        },
+        "note": "The title of Directive 93/13 has \"nedovoljeni pogoji\"; the national act says \"nepošteni\"."
+      },
+      {
+        "en": "liability",
+        "term": "odgovornost",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Annex, point 1(a)"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "odpoved pogodbe"
+      },
+      {
+        "en": "notice period",
+        "term": "odpovedni rok"
+      },
+      {
+        "en": "VAT",
+        "term": "DDV"
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "Obrnjena davčna obveznost",
+        "source": {
+          "law": "ZDDV-1 (unofficial reprint)",
+          "link": "https://www.racunovodstvo.net/zakonodaja/zddv/82-clen",
+          "day": "2026-12-24",
+          "place": "82. člen"
+        },
+        "note": "The directive text says \"Reverse Charge\"; the national words are used."
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "Samofakturiranje",
+        "source": {
+          "law": "ZDDV-1 (unofficial reprint)",
+          "link": "https://www.racunovodstvo.net/zakonodaja/zddv/82-clen",
+          "day": "2026-12-24",
+          "place": "82. člen"
+        }
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "Posebna ureditev – Plačana realizacija",
+        "source": {
+          "law": "ZDDV-1 (unofficial reprint)",
+          "link": "https://www.racunovodstvo.net/zakonodaja/zddv/82-clen",
+          "day": "2026-12-24",
+          "place": "82. člen"
+        }
+      },
+      {
+        "en": "credit note",
+        "term": "dobropis"
+      },
+      {
+        "en": "taxable person",
+        "term": "davčni zavezanec"
+      },
+      {
+        "en": "privacy policy",
+        "term": "politika zasebnosti"
+      },
+      {
+        "en": "personal data",
+        "term": "osebni podatki",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "privolitev",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "potrdilo naročila"
+      },
+      {
+        "en": "binding language version",
+        "term": "zavezujoča jezikovna različica",
+        "uncertain": true
+      },
+      {
+        "en": "reverse charge (name of the procedure)",
+        "term": "obrnjena davčna obveznost",
+        "source": {
+          "law": "ZDDV-1 (unofficial reprint)",
+          "link": "https://www.racunovodstvo.net/zakonodaja/zddv/82-clen",
+          "day": "2026-12-24",
+          "place": "82. člen"
+        }
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "potrdi odstop od pogodbe",
+        "source": {
+          "law": "ZVPot-1A, Uradni list RS 1799/2026 (official gazette)",
+          "link": "https://pisrs.si/api/uradni-list/objava/u20261799.pdf",
+          "day": "2026-12-24",
+          "place": "25. člen (new 138.a člen, tretji odstavek)"
+        }
+      },
+      {
+        "en": "data controller",
+        "term": "upravljavec",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(7)"
+        }
+      },
+      {
+        "en": "data processor",
+        "term": "obdelovalec",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(8)"
+        }
+      },
+      {
+        "en": "data subject",
+        "term": "posameznik, na katerega se nanašajo osebni podatki",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/SL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise",
+    "Ceph",
+    "Rediaccfile",
+    "rdc",
+    "IBAN",
+    "BIC",
+    "SWIFT"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a case ending is never glued to a name or placeholder (add a noun that carries the case). Quotation marks »...«; numbers 1.234,56; date 24. 12. 2026.",
+  "sameInEnglish": [
+    "Acme Labs",
+    "Android debug APK",
+    "Berlin",
+    "Blog",
+    "Bonus",
+    "Filter",
+    "Fork",
+    "Free",
+    "Incident",
+    "Model: {{model}}",
+    "Partner",
+    "Pro",
+    "Program",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Register",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "Terminal",
+    "fork",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s",
+    "{{userId}} (agent)"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Vaša varnostna kopija je pripravljena. Repozitorij lahko obnovite na katerem koli stroju."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Izberite paket in pred plačilom preverite naročilo."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Imate pravico, da brez navedbe razlogov v 14 dneh odstopite od te pogodbe."
+    }
+  ]
+}
