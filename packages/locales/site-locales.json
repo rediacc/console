@@ -1,4 +1,337 @@
 {
-  "siteLocales": ["en", "de", "es", "fr", "ja", "ar", "ru", "tr", "zh", "et", "ko", "pt", "it"],
-  "defaultLocale": "en"
+  "siteLocales": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ar",
+    "ru",
+    "tr",
+    "zh",
+    "et",
+    "ko",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "sv",
+    "da",
+    "fi",
+    "cs",
+    "sk",
+    "sl",
+    "hr",
+    "hu",
+    "ro",
+    "bg",
+    "el",
+    "lv",
+    "lt",
+    "zh-Hant",
+    "id",
+    "th"
+  ],
+  "defaultLocale": "en",
+  "menuOrder": [
+    "id",
+    "cs",
+    "da",
+    "de",
+    "et",
+    "en",
+    "es",
+    "fr",
+    "hr",
+    "it",
+    "lv",
+    "lt",
+    "hu",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "fi",
+    "sv",
+    "tr",
+    "el",
+    "ar",
+    "bg",
+    "ru",
+    "th",
+    "zh",
+    "zh-Hant",
+    "ja",
+    "ko"
+  ],
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "flag": "🇬🇧",
+      "hreflang": "en",
+      "ogLocale": "en_US",
+      "stage": "open"
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "flag": "🇩🇪",
+      "hreflang": "de-DE",
+      "ogLocale": "de_DE",
+      "stage": "open"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "flag": "🇪🇸",
+      "hreflang": "es-ES",
+      "ogLocale": "es_ES",
+      "stage": "open"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "flag": "🇫🇷",
+      "hreflang": "fr-FR",
+      "ogLocale": "fr_FR",
+      "stage": "open"
+    },
+    {
+      "code": "ja",
+      "name": "日本語",
+      "flag": "🇯🇵",
+      "hreflang": "ja-JP",
+      "ogLocale": "ja_JP",
+      "stage": "open"
+    },
+    {
+      "code": "ar",
+      "name": "العربية",
+      "flag": "🇸🇦",
+      "hreflang": "ar",
+      "ogLocale": "ar_SA",
+      "stage": "open"
+    },
+    {
+      "code": "ru",
+      "name": "Русский",
+      "flag": "🇷🇺",
+      "hreflang": "ru-RU",
+      "ogLocale": "ru_RU",
+      "stage": "open"
+    },
+    {
+      "code": "tr",
+      "name": "Türkçe",
+      "flag": "🇹🇷",
+      "hreflang": "tr-TR",
+      "ogLocale": "tr_TR",
+      "stage": "open"
+    },
+    {
+      "code": "zh",
+      "name": "简体中文",
+      "flag": "🇨🇳",
+      "hreflang": "zh-CN",
+      "ogLocale": "zh_CN",
+      "stage": "open"
+    },
+    {
+      "code": "et",
+      "name": "Eesti",
+      "flag": "🇪🇪",
+      "hreflang": "et-EE",
+      "ogLocale": "et_EE",
+      "stage": "open"
+    },
+    {
+      "code": "ko",
+      "name": "한국어",
+      "flag": "🇰🇷",
+      "hreflang": "ko-KR",
+      "ogLocale": "ko_KR",
+      "stage": "open"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "flag": "🇵🇹",
+      "hreflang": "pt-PT",
+      "ogLocale": "pt_PT",
+      "stage": "open"
+    },
+    {
+      "code": "it",
+      "name": "Italiano",
+      "flag": "🇮🇹",
+      "hreflang": "it-IT",
+      "ogLocale": "it_IT",
+      "stage": "open"
+    },
+    {
+      "code": "nl",
+      "name": "Nederlands",
+      "flag": "🇳🇱",
+      "hreflang": "nl",
+      "ogLocale": "nl_NL",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "pl",
+      "name": "Polski",
+      "flag": "🇵🇱",
+      "hreflang": "pl",
+      "ogLocale": "pl_PL",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "sv",
+      "name": "Svenska",
+      "flag": "🇸🇪",
+      "hreflang": "sv",
+      "ogLocale": "sv_SE",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "da",
+      "name": "Dansk",
+      "flag": "🇩🇰",
+      "hreflang": "da",
+      "ogLocale": "da_DK",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "fi",
+      "name": "Suomi",
+      "flag": "🇫🇮",
+      "hreflang": "fi",
+      "ogLocale": "fi_FI",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "cs",
+      "name": "Čeština",
+      "flag": "🇨🇿",
+      "hreflang": "cs",
+      "ogLocale": "cs_CZ",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "sk",
+      "name": "Slovenčina",
+      "flag": "🇸🇰",
+      "hreflang": "sk",
+      "ogLocale": "sk_SK",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "sl",
+      "name": "Slovenščina",
+      "flag": "🇸🇮",
+      "hreflang": "sl",
+      "ogLocale": "sl_SI",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "hr",
+      "name": "Hrvatski",
+      "flag": "🇭🇷",
+      "hreflang": "hr",
+      "ogLocale": "hr_HR",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "hu",
+      "name": "Magyar",
+      "flag": "🇭🇺",
+      "hreflang": "hu",
+      "ogLocale": "hu_HU",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "ro",
+      "name": "Română",
+      "flag": "🇷🇴",
+      "hreflang": "ro",
+      "ogLocale": "ro_RO",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "bg",
+      "name": "Български",
+      "flag": "🇧🇬",
+      "hreflang": "bg",
+      "ogLocale": "bg_BG",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "el",
+      "name": "Ελληνικά",
+      "flag": "🇬🇷",
+      "hreflang": "el",
+      "ogLocale": "el_GR",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "lv",
+      "name": "Latviešu",
+      "flag": "🇱🇻",
+      "hreflang": "lv",
+      "ogLocale": "lv_LV",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "lt",
+      "name": "Lietuvių",
+      "flag": "🇱🇹",
+      "hreflang": "lt",
+      "ogLocale": "lt_LT",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "zh-Hant",
+      "name": "繁體中文",
+      "flag": "🇹🇼",
+      "hreflang": "zh-Hant",
+      "ogLocale": "zh_TW",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "id",
+      "name": "Bahasa Indonesia",
+      "flag": "🇮🇩",
+      "hreflang": "id",
+      "ogLocale": "id_ID",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    },
+    {
+      "code": "th",
+      "name": "ไทย",
+      "flag": "🇹🇭",
+      "hreflang": "th",
+      "ogLocale": "th_TH",
+      "stage": "open",
+      "englishForNow": ["blog", "media", "cli", "operator"]
+    }
+  ]
 }

@@ -62,18 +62,20 @@ if TYPE_CHECKING:
 
 __all__ = [
     "DEFAULT_LOCALE",
+    "KNOWN_LOCALES",
     "NON_ENGLISH_LOCALES",
     "SITE_LOCALES",
     "assert_covered_by_site",
     "assert_site_locale",
     "is_site_locale",
+    "locale_stage",
     "subset",
 ]
 
 _JSON_PATH = Path(__file__).resolve().parent / "site-locales.json"
 
 
-def _load() -> tuple[tuple[str, ...], str]:
+def _load() -> tuple[tuple[str, ...], str, dict[str, dict]]:
     with _JSON_PATH.open(encoding="utf-8") as fh:
         data = json.load(fh)
     locales = tuple(data["siteLocales"])
@@ -86,10 +88,21 @@ def _load() -> tuple[tuple[str, ...], str]:
         raise ValueError(f"{_JSON_PATH}: siteLocales contains duplicates: {locales}")
     if default not in locales:
         raise ValueError(f"{_JSON_PATH}: defaultLocale {default!r} is not in siteLocales")
-    return locales, default
+    entries = {entry["code"]: entry for entry in data["languages"]}
+    opened = tuple(code for code, entry in entries.items() if entry["stage"] == "open")
+    if opened != locales:
+        raise ValueError(
+            f"{_JSON_PATH}: siteLocales {locales} are not the open languages {opened}. "
+            "Run: npx tsx scripts/gen/gen-locale-list.ts"
+        )
+    return locales, default, entries
 
 
-SITE_LOCALES, DEFAULT_LOCALE = _load()
+#: The OPEN languages. A hidden one is in KNOWN_LOCALES only.
+SITE_LOCALES, DEFAULT_LOCALE, _ENTRIES = _load()
+
+#: Every language of the list, hidden ones included.
+KNOWN_LOCALES: tuple[str, ...] = tuple(_ENTRIES)
 
 #: Every site locale except the default. This is the set most pipelines want, because English
 #: is the source they translate FROM.
@@ -99,6 +112,14 @@ NON_ENGLISH_LOCALES: tuple[str, ...] = tuple(c for c in SITE_LOCALES if c != DEF
 def is_site_locale(code: str) -> bool:
     """Non-raising membership test, for validating untrusted input."""
     return code in SITE_LOCALES
+
+
+def locale_stage(code: str, surface: str) -> str:
+    """`hidden`, `open` or `english-for-now`, as `localeStage` in index.js. An unknown code is hidden."""
+    entry = _ENTRIES.get(code)
+    if entry is None or entry["stage"] == "hidden":
+        return "hidden"
+    return "english-for-now" if surface in entry.get("englishForNow", ()) else "open"
 
 
 def assert_site_locale(code: str, *, where: str = "") -> str:
@@ -162,6 +183,18 @@ def _selftest() -> int:
     chk("order is preserved from the JSON", SITE_LOCALES[0] == "en")
     chk("is_site_locale accepts a member", is_site_locale(SITE_LOCALES[-1]))
     chk("is_site_locale rejects a non-member (control)", not is_site_locale("pt-BR"))
+
+    hidden = [c for c in KNOWN_LOCALES if c not in SITE_LOCALES]
+    chk("a hidden language is no site locale", not any(is_site_locale(c) for c in hidden))
+    chk(
+        "a hidden language is hidden everywhere",
+        all(locale_stage(c, "site") == "hidden" for c in hidden),
+    )
+    chk(
+        "an open language is open on the site",
+        all(locale_stage(c, "site") == "open" for c in SITE_LOCALES),
+    )
+    chk("an unknown code is hidden (control)", locale_stage("xx", "site") == "hidden")
 
     # subset(): the whole reason it exists is that it FAILS where a literal would not.
     chk("subset returns the requested order", subset("t", ["de", "en"]) == ("de", "en"))
