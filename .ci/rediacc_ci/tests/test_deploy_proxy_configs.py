@@ -52,10 +52,12 @@ def plant(text: str, old: str, new: str) -> str:
 
 
 def copy_tree(dest: pathlib.Path) -> pathlib.Path:
+    """The configs of the tree, with Rediacc AI off in production whatever the tree says, so that a test turns it on itself."""
     shutil.copy2(ROOT / pc.REGIONS_REL, dest / pc.REGIONS_REL)
     switch = dest.joinpath(*pc.AI_SWITCH_REL)
     switch.parent.mkdir(parents=True)
-    shutil.copy2(ROOT.joinpath(*pc.AI_SWITCH_REL), switch)
+    doc = json.loads(ROOT.joinpath(*pc.AI_SWITCH_REL).read_text(encoding="utf-8"))
+    switch.write_text(json.dumps({**doc, "production": "off"}), encoding="utf-8")
     consent = dest.joinpath(*pc.AI_CONSENT_REL)
     consent.parent.mkdir(parents=True)
     consent.write_text("export const AI_CONSENT_VERSION = 2;\n", encoding="utf-8")
@@ -64,6 +66,10 @@ def copy_tree(dest: pathlib.Path) -> pathlib.Path:
         target.mkdir(parents=True)
         for path in ROOT.joinpath(*rel).glob(pc.CONFIG_GLOB):
             shutil.copy2(path, target / path.name)
+    for region in ("eu", "us", "asia"):
+        path = dest.joinpath(*pc.ACCOUNT_REL) / TARGETS[region].config
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace('REDIACC_AI = "on"', 'REDIACC_AI = "off"'), encoding="utf-8")
     return dest
 
 
@@ -738,7 +744,7 @@ def turn(tree: pathlib.Path, name: str, old: str, new: str) -> None:
     path.write_text(plant(path.read_text(encoding="utf-8"), old, new), encoding="utf-8")
 
 
-def test_rediacc_ai_is_off_in_production_and_on_on_every_bench() -> None:
+def test_rediacc_ai_is_what_the_switch_file_says_in_production_and_on_on_every_bench() -> None:
     for key in ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia"):
         text = (ROOT.joinpath(*pc.ACCOUNT_REL) / TARGETS[key].config).read_text(encoding="utf-8")
         want = "on" if key.startswith("bench") else pc.production_ai_switch(ROOT)
@@ -796,20 +802,10 @@ def test_production_waits_for_the_final_consent_text(tmp_path: pathlib.Path) -> 
     tree = copy_tree(tmp_path)
     set_switch(tree, "on", CONTRACTS)
     assert pc.production_ai_switch(tree) == "on"
-    real = ROOT.joinpath(*pc.AI_CONSENT_REL).read_text(encoding="utf-8")
-    assert "export const AI_CONSENT_PLACEHOLDER" in real
     consent = tree.joinpath(*pc.AI_CONSENT_REL)
-    for text in (
-        "  en: { title: `Rediacc AI ${AI_CONSENT_PLACEHOLDER}` },",
-        "  en: { title: AI_CONSENT_PLACEHOLDER },",
-    ):
-        consent.write_text(text, encoding="utf-8")
-        with pytest.raises(pc.ConfigError, match="still the placeholder"):
-            pc.production_ai_switch(tree)
-    # The constant alone, which the gate and the shared test need, is not a placeholder text.
-    version = "export const AI_CONSENT_VERSION = 2;\n"
-    consent.write_text(version + "export const AI_CONSENT_PLACEHOLDER = '[P]';", encoding="utf-8")
-    assert pc.production_ai_switch(tree) == "on"
+    consent.write_text("export const AI_CONSENT_VERSION = 3;\n", encoding="utf-8")
+    with pytest.raises(pc.ConfigError, match="does not say that version 3 of the text"):
+        pc.production_ai_switch(tree)
     consent.unlink()
     with pytest.raises(pc.ConfigError, match="cannot be read"):
         pc.production_ai_switch(tree)
@@ -829,7 +825,6 @@ def test_production_waits_for_the_final_consent_text(tmp_path: pathlib.Path) -> 
 def test_a_consent_text_nobody_called_final_keeps_production_off(
     tmp_path: pathlib.Path, texts: object
 ) -> None:
-    """A stand-in whose heading lost the marker is caught here."""
     tree = copy_tree(tmp_path)
     set_switch(tree, "on", CONTRACTS, texts)
     with pytest.raises(pc.ConfigError, match="does not say that version 2 of the text"):
@@ -844,8 +839,9 @@ def test_the_real_list_names_the_version_in_force() -> None:
     assert version[1] in doc["consent_texts"]
 
 
-def test_the_placeholder_holds_up_nothing_while_production_is_off(tmp_path: pathlib.Path) -> None:
+def test_a_text_nobody_called_final_holds_up_nothing_while_production_is_off(
+    tmp_path: pathlib.Path,
+) -> None:
     tree = copy_tree(tmp_path)
-    tree.joinpath(*pc.AI_CONSENT_REL).write_text("${AI_CONSENT_PLACEHOLDER}", encoding="utf-8")
-    set_switch(tree, "off", "")
+    set_switch(tree, "off", "", {})
     assert pc.production_ai_switch(tree) == "off"

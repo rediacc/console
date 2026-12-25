@@ -3,14 +3,22 @@
     "The switch of Rediacc AI (the AI that Rediacc provides and meters in credits) on every production server: the three shared account Workers and each Enterprise company's own. Benches and bench companies are always on.",
     "`production` is what their configs carry as the var REDIACC_AI, `off` or `on`; workers/account/wrangler.{eu,us,asia}.toml must say the same, and a company's config is generated with it. The credit ledger refuses every call while the var is anything but `on` (packages/shared/src/ai-credits/switch.ts).",
     "`contracts_in_place` must say, before `production` may be `on`, that the data contracts with the model companies are confirmed: the date, who confirmed it and which contracts, as `YYYY-MM-DD <who>: <which contracts>`. Empty means they are not. rediacc_ci.deploy.proxy_configs refuses the config otherwise, and also while the consent text is not the final one.",
-    "`consent_texts` lists each version of the consent text (AI_CONSENT_VERSION in packages/shared/src/ai-credits/consent.ts) with the sha256 of all its languages, which the test beside that file computes, and `final`: empty for a stand-in, else the date, who confirmed that this is the final text and what, as `YYYY-MM-DD <who>: <what>`. A changed text is a new version: add an entry, never edit one."
+    "`consent_texts` lists each version of the consent text (AI_CONSENT_VERSION in packages/shared/src/ai-credits/consent.ts) with the sha256 of all its languages, which the test beside that file computes, and `final`: empty until the operator has called it final, else the date, who confirmed that this is the final text and what, as `YYYY-MM-DD <who>: <what>`. A changed text is a new version: add an entry, never edit one."
   ],
   "production": "off",
-  "contracts_in_place": "",
+  "contracts_in_place": "2026-12-25 operator: Anthropic Commercial Terms section C with the DPA, Cloudflare Self-Serve Agreement 6.1 with the DPA, in force by their terms",
   "consent_texts": {
     "1": {
       "sha256": "7dc18525cbadaccfc21a1416529d78030ecf4503de615d0744da2522aae25dfc",
       "final": ""
+    },
+    "2": {
+      "sha256": "e8fc84cebd600f6cd4490141e6825a08eae74561ead1d7a0be4bf3a288bb2645",
+      "final": ""
+    },
+    "3": {
+      "sha256": "c1f85659f06547555fdfad09dcce6acad845e45ba6f42db8e4f7ba2c3aad4096",
+      "final": "2026-12-25 operator: consent text version 3 is the final text"
     }
   }
 }

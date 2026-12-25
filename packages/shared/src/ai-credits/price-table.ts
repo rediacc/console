@@ -76,7 +76,9 @@ export interface AiPriceRow {
 
 export const PRICE_TABLE: readonly AiPriceRow[] = [
   {
-    // Not for sale yet: only the benches and the bench companies serve it.
+    // Not for sale yet: only the benches and the bench companies serve it. BEFORE it is sold the text every organization
+    // accepts (consent.ts) needs a new version, since it runs at another provider than the models on sale. A test of the
+    // account server fails until then (private/account/tests/unit/ai-consent-texts.test.ts).
     // List prices of developers.cloudflare.com/workers-ai/platform/pricing, read 2026-12-24. The page names no
     // price for cached input, so it is charged as fresh input. Thinking is on and its tokens are output tokens.
     model: 'workers-ai/@cf/google/gemma-4-26b-a4b-it',

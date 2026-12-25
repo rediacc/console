@@ -74,9 +74,8 @@ FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
 AI_SWITCH_VAR = "REDIACC_AI"
 AI_SWITCH_REL = (".ci", "config", "rediacc-ai.json")
 AI_SWITCH_VALUES = ("off", "on")
-# The text an organization accepts before it uses Rediacc AI, and the marker of a stand-in for it (AI_CONSENT_PLACEHOLDER there).
+# The text an organization accepts before it uses Rediacc AI: the file that says which version is in force.
 AI_CONSENT_REL = ("packages", "shared", "src", "ai-credits", "consent.ts")
-AI_CONSENT_PLACEHOLDER_RE = re.compile(r"\$\{AI_CONSENT_PLACEHOLDER\}|: AI_CONSENT_PLACEHOLDER\b")
 AI_CONSENT_VERSION_RE = re.compile(r"^export const AI_CONSENT_VERSION = (\d+);$", re.MULTILINE)
 # The date, who confirmed it and what: the line under which production may switch Rediacc AI on, for the contracts and for the consent text.
 CONFIRMED_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
@@ -742,12 +741,6 @@ def production_ai_switch(root: pathlib.Path) -> str:
             text = root.joinpath(*AI_CONSENT_REL).read_text(encoding="utf-8")
         except OSError as exc:
             raise ConfigError("%s cannot be read: %s" % (consent, exc)) from None
-        if AI_CONSENT_PLACEHOLDER_RE.search(text):
-            raise ConfigError(
-                "%s switches Rediacc AI on in production, but the consent text in %s is still the placeholder"
-                % (rel, consent)
-            )
-        # The marker is only as good as the hand that wrote the text, so the final one is also named as such.
         version = AI_CONSENT_VERSION_RE.search(text)
         texts = doc.get("consent_texts")
         entry = texts.get(version[1]) if version and isinstance(texts, dict) else None

@@ -81,6 +81,25 @@ Order for a region: deploy ops-health first (it must know the new source), then 
 
 Deploy it before the first company config that binds it, because wrangler refuses a binding to a Worker that does not exist: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-ai-costs -- env PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_ai_costs --target <region>|bench-<region>`.
 
+### An organization withdraws its consent by email
+
+An organization may write to us instead of using the portal. On our servers a root user withdraws it on the organization's page in the admin area. For a company with a server of its own: `./run.sh enterprise ai-consent <company> --withdraw --asked-by <who> --reason <text> --by <who> --bao-path enterprise/<company>`. Both ask who wrote and why, and the ledger refuses every call from then on. The credits stay. Nobody of us can accept the text for an organization, and no email goes out about the withdrawal: whoever withdraws answers the person who asked.
+
+The text is in the account server alone, since this repository is public. It is taken from the file of the legal texts by `npx tsx private/account/scripts/import-ai-consent.ts <file>`. A changed word is a new version: raise `AI_CONSENT_VERSION` first. The version may go to production only once `.ci/config/rediacc-ai.json` names who called it final.
+
+### Old entries of the gateway logs
+
+Cloudflare keeps the logs of our AI gateways until somebody deletes them. An entry holds the organization, the reservation and the company of a call, but no user and no conversation. The `ai-costs` Workers delete what is older than 21 days, every night at 05:43 UTC (`workers/proxy/src/ai-log-cleanup.ts`). The check of the costs reads ten days back.
+
+- Each region cleans its own gateway. `ai-costs-bench-eu` cleans the one all benches share.
+- The Worker needs a second secret for it, `AI_LOG_CLEANUP_TOKEN`. The deploy uploads it when it is bound and otherwise leaves the one Cloudflare has. It never goes to GitHub.
+- Each reports to ops-health as `cron-<region>-ai-logs` (`cron-bench-eu-ai-logs`). A failure is red, and so are two days without a report. Before the first report ops-health expects nothing, so look for it after the first deploy.
+- `ai-costs-eu` also watches the account. It is red while the gateway `default` holds an entry: a call of ours named no gateway and went past our budgets. It is red too while a gateway exists that `.ci/config/ai-gateway.json` does not name.
+
+By hand, with the same code: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile ai-gateway-logs -- npx tsx scripts/ops/ai-gateway-logs.ts`. It counts and changes nothing. `--delete --gateway <id>` deletes.
+
+When `default` is red, find the caller first: the report names the time of the newest entry, and the entry in Cloudflare's dashboard names the model. Then clear it with `--gateway default --days 0 --delete`.
+
 ### When a provider refuses us or is down
 
 After each AI call the proxy tells the account server how the provider answered (`CreditLedgerGate.reportProvider`), in fixed words: no text, no id, no key. The account server keeps the state (`workers/account/src/provider-health.ts`) and posts a change to ops-health with the token it already has. The mail comes with the next run of ops-health, at most ten minutes later, as an emergency. A second mail says that it is over.

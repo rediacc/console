@@ -144,6 +144,7 @@
       "ACCOUNT_X25519_PUBLIC_KEY_DEV",
       "AI_GATEWAY_LOGS_TOKEN",
       "AI_GATEWAY_TOKEN",
+      "AI_LOG_CLEANUP_TOKEN",
       "ALERTS_FROM_EMAIL",
       "ALERTS_NOTIFY_EMAIL",
       "ANTHROPIC_API_KEY",
@@ -2202,7 +2203,9 @@
       ],
       ".ci/rediacc_ci/deploy/deploy_ai_costs.py": [
         "AI_GATEWAY_LOGS_TOKEN",
-        "CLOUDFLARE_API_TOKEN"
+        "AI_LOG_CLEANUP_TOKEN",
+        "CLOUDFLARE_API_TOKEN",
+        "OPS_HEALTH_INGEST_TOKEN"
       ],
       ".ci/rediacc_ci/deploy/deploy_mcp.py": [
         "CLOUDFLARE_API_TOKEN",

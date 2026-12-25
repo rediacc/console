@@ -26,7 +26,8 @@ export const REDIACC_TIERS = ['standard', 'premium'] as const;
 /**
  * The tiers a customer may call; the egress refuses any other before a reservation. Standard is held back
  * until bench has shown its chats through the portal and a refused question for a secret value. The eu bench
- * alone adds it, through its Worker var `AI_BENCH_TIERS`.
+ * alone adds it, through its Worker var `AI_BENCH_TIERS`. A tier of another provider also needs a new version of
+ * the consent text first (../ai-credits/consent.ts); a test of the account server fails until then.
  */
 export const REDIACC_OFFERED_TIERS = [
   'premium',

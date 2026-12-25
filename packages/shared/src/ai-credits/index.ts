@@ -1,11 +1,7 @@
 export {
   AI_CONSENT_KIND,
-  AI_CONSENT_PLACEHOLDER,
-  AI_CONSENT_TEXTS,
   AI_CONSENT_VERSION,
   type AiConsentText,
-  aiConsentNotice,
-  aiConsentText,
 } from './consent.js';
 export {
   COST_LOG_PAGE_SIZE,

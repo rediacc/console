@@ -10,7 +10,9 @@ BEFORE THE COMPANIES. A company's account config binds this Worker, and wrangler
 
 THE CONFIG. `workers/proxy/ai-costs.template.toml` is rendered into the gitignored `workers/proxy/.generated/`. A placeholder left over, an address of any kind (a route, a workers.dev host, a preview URL), a binding, an `[env.*]` table, another name or the token's name in the text refuses the run before anything is deployed (`refusals`).
 
-THE TOKEN. `AI_GATEWAY_LOGS_TOKEN` is read from the environment and uploaded with the version through a 0600 secrets file (`deploy_proxy.worker_secrets_file`), never argv. Without it nothing is deployed: the Worker could answer nobody.
+THE SECRETS are read from the environment and uploaded with the version through a 0600 secrets file (`deploy_proxy.worker_secrets_file`), never argv. Without `AI_GATEWAY_LOGS_TOKEN` nothing is deployed: the Worker could answer nobody. `AI_LOG_CLEANUP_TOKEN`, which deletes, is uploaded when it is bound; without it Cloudflare keeps the one it has (wrangler: "Existing secrets not included in the file are preserved from the previous version"), and a Worker that never had one reports red. No GitHub workflow runs this module, and that token may never go there (operator, 2026-12-25).
+
+THE NIGHTLY CLEAN-UP (`workers/proxy/src/ai-log-cleanup.ts`) is a cron of the Workers `cleans` names: each production region for its own gateway, and one bench for the gateway all benches share. WATCHER is the one that also looks at the rest of the account. They report to ops-health, so they need `OPS_HEALTH_INGEST_TOKEN`.
 
 THE PROOF is that wrangler's newest deployment names the version just printed, at 100 percent. The Worker has no address to smoke; what it answers is seen through a company's binding. A new Worker is registered in the cloud inventory first, so that no cleanup takes it for a leftover.
 """
@@ -35,6 +37,14 @@ TEMPLATE = "ai-costs.template.toml"
 MAIN = "../src/ai-costs.ts"
 ENTRYPOINT = "AiCosts"
 LOGS_ENV = "AI_GATEWAY_LOGS_TOKEN"
+CLEANUP_ENV = "AI_LOG_CLEANUP_TOKEN"
+INGEST_ENV = "OPS_HEALTH_INGEST_TOKEN"
+SECRET_NAMES = (LOGS_ENV, CLEANUP_ENV, INGEST_ENV)
+# 05:43 UTC: away from the account Workers' 03:00, whose check of the costs reads the same log, their minute 17 and their every fifth.
+CRON = "43 5 * * *"
+WATCHER = "eu"
+BENCH_CLEANER = "eu"
+GATEWAYS_REL = (".ci", "config", "ai-gateway.json")
 # The only top-level keys the config may carry: a binding would hold more than the log, and an address would let a caller in without props.
 ALLOWED_KEYS = frozenset(
     {
@@ -46,6 +56,7 @@ ALLOWED_KEYS = frozenset(
         "preview_urls",
         "vars",
         "observability",
+        "triggers",
     }
 )
 
@@ -80,8 +91,33 @@ def values(region: str, bench: bool, regions: list[dict]) -> dict[str, str]:
         "WORKER": worker_name(region, bench=bench),
         "OTLP_LOGS": destinations[0],
         "OTLP_TRACES": destinations[1],
-        **dict(proxy_configs.ai_variables(region, bench=bench)),
+        "CRONS": ", ".join('"%s"' % cron for cron in crons(region, bench)),
+        **variables(region, bench),
     }
+
+
+def cleans(region: str, bench: bool) -> bool:
+    """Whether this Worker deletes old log entries at night: every production region, and one bench."""
+    return not bench or region == BENCH_CLEANER
+
+
+def variables(region: str, bench: bool, root: pathlib.Path | None = None) -> dict[str, str]:
+    """The `[vars]` of the Worker."""
+    watches = region == WATCHER and not bench
+    config = (root or paths.repo_root()).joinpath(*GATEWAYS_REL)
+    known = sorted(json.loads(config.read_text(encoding="utf-8"))["gateways"]) if watches else []
+    return {
+        "AI_GATEWAY_ACCOUNT_ID": proxy_configs.AI_GATEWAY_ACCOUNT_ID,
+        "AI_GATEWAY_ID": proxy_configs.ai_gateway_id(region, bench=bench),
+        "AI_LOG_KNOWN_GATEWAYS": ",".join(known),
+        "REGION": region,
+        "ENVIRONMENT": "bench" if bench else "production",
+        "OPS_HEALTH_INGEST_URL": configs.OPS_HEALTH_INGEST_URL,
+    }
+
+
+def crons(region: str, bench: bool) -> list[str]:
+    return [CRON] if cleans(region, bench) else []
 
 
 def render(template: str, filled: dict[str, str]) -> str:
@@ -101,8 +137,9 @@ def refusals(text: str, region: str, bench: bool) -> list[str]:
         config = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
         return [*out, "does not parse as TOML: %s" % exc]
-    if LOGS_ENV in text:
-        out.append("the text names %s, which is a secret only" % LOGS_ENV)
+    out.extend(
+        "the text names %s, which is a secret only" % name for name in SECRET_NAMES if name in text
+    )
     out.extend(
         "%s is set; the Worker has no address, no binding and no second environment" % key
         for key in sorted(set(config) - ALLOWED_KEYS)
@@ -115,10 +152,9 @@ def refusals(text: str, region: str, bench: bool) -> list[str]:
     want = {
         "name": worker_name(region, bench=bench),
         "main": MAIN,
-        "vars": {
-            "AI_GATEWAY_ACCOUNT_ID": proxy_configs.AI_GATEWAY_ACCOUNT_ID,
-            "AI_GATEWAY_ID": proxy_configs.ai_gateway_id(region, bench=bench),
-        },
+        "vars": variables(region, bench),
+        # An empty list removes a cron; no list would leave it.
+        "triggers": {"crons": crons(region, bench)},
     }
     out.extend(
         "%s is %r, not %r" % (key, config.get(key), value)
@@ -150,6 +186,20 @@ def write_config(root: pathlib.Path, target: str) -> pathlib.Path:
     return path
 
 
+def cleanup_secrets(region: str, bench: bool) -> dict[str, str]:
+    """What the nightly clean-up needs, for a Worker that has it."""
+    if not cleans(region, bench):
+        return {}
+    ingest = (os.environ.get("OPS_HEALTH_INGEST_TOKEN") or "").strip()
+    if not ingest:
+        raise RefusedError("%s is not set: nobody would hear of the nightly clean-up" % INGEST_ENV)
+    deletes = (os.environ.get("AI_LOG_CLEANUP_TOKEN") or "").strip()
+    if not deletes:
+        log.warn("%s is not bound; the Worker keeps the one it has, or reports red" % CLEANUP_ENV)
+        return {INGEST_ENV: ingest}
+    return {INGEST_ENV: ingest, CLEANUP_ENV: deletes}
+
+
 def deploy(root: pathlib.Path, target: str, config: str, record: pathlib.Path | None) -> int:
     """Upload the version with its secret, and prove that it is the one live; the exit status."""
     token = (os.environ.get("AI_GATEWAY_LOGS_TOKEN") or "").strip()
@@ -162,6 +212,7 @@ def deploy(root: pathlib.Path, target: str, config: str, record: pathlib.Path | 
         raise RefusedError("CLOUDFLARE_API_TOKEN is not set; run under the profile deploy-ai-costs")
     region, bench = targets(proxy_configs.load_regions(root))[target]
     name = worker_name(region, bench=bench)
+    uploaded = {LOGS_ENV: token, **cleanup_secrets(region, bench)}
     cf_inventory.claim_for(
         "script",
         name,
@@ -170,7 +221,7 @@ def deploy(root: pathlib.Path, target: str, config: str, record: pathlib.Path | 
         ),
     )
     previous = deploy_proxy.deployed_version(config)
-    with deploy_proxy.worker_secrets_file({LOGS_ENV: token}) as secrets:
+    with deploy_proxy.worker_secrets_file(uploaded) as secrets:
         status, output = deploy_proxy._run_tee(
             deploy_proxy.deploy_argv(config, secrets_file=secrets), merge_stderr=True
         )

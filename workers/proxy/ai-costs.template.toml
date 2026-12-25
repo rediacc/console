@@ -2,7 +2,9 @@
 # Rendered by .ci/rediacc_ci/deploy/deploy_ai_costs.py into the gitignored .generated/ai-costs.<target>.toml. Never deployed from this file.
 #
 # NO ROUTE. There is no `routes` entry, no workers.dev host and no preview URL: the only way in is a service binding of a company's account Worker that names the AiCosts entrypoint, whose deploy-time props name the company. The deploy module refuses a config that grows an address.
-# The token that reads the gateway log arrives as a secret with the version, never in this file.
+# The token that reads the gateway log arrives as a secret with the version, never in this file. So does the one that deletes old entries of it, when the deploy holds it; a deploy without it leaves the one Cloudflare has.
+#
+# THE CRON deletes old entries of the log once a night (src/ai-log-cleanup.ts), at a minute nothing else in the fleet fires on: the account Workers run at 03:00, at minute 17 and every five minutes. The benches share one gateway, so one of them has the cron; the others get an empty list, which removes a cron, where no list would leave it.
 
 name = "@@WORKER@@"
 main = "../src/ai-costs.ts"
@@ -14,6 +16,15 @@ preview_urls = false
 [vars]
 AI_GATEWAY_ACCOUNT_ID = "@@AI_GATEWAY_ACCOUNT_ID@@"
 AI_GATEWAY_ID = "@@AI_GATEWAY_ID@@"
+# Every gateway of our config on the one Worker that also watches the rest of the account, empty on the others.
+AI_LOG_KNOWN_GATEWAYS = "@@AI_LOG_KNOWN_GATEWAYS@@"
+# What the report to ops-health is called and where it goes (private/account/src/services/cron-heartbeat.ts).
+REGION = "@@REGION@@"
+ENVIRONMENT = "@@ENVIRONMENT@@"
+OPS_HEALTH_INGEST_URL = "@@OPS_HEALTH_INGEST_URL@@"
+
+[triggers]
+crons = [@@CRONS@@]
 
 # Operator ruling 2026-10-23: Cloudflare keeps no copy (persist = false).
 [observability]

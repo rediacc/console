@@ -9,6 +9,8 @@
  *
  * THE FILTER IS CHECKED AGAIN. Cloudflare filters a metadata key and a metadata value each on its own, so an entry that holds the company's id under another key passes it. Every entry is therefore compared here once more, on `company_id` alone.
  *
+ * THE CRON. Once a night the Worker also deletes old entries of that log (ai-log-cleanup.ts), with a second token that nothing here knows.
+ *
  * NO PUBLIC ADDRESS. There is no route, no workers.dev host and no preview URL (`rediacc_ci.deploy.deploy_ai_costs` refuses a config with one), and the default export answers 404.
  */
 
@@ -22,6 +24,8 @@ import {
 } from '../../../packages/shared/src/ai-credits/index.js';
 import { WK_CF_API_BASE } from '../../../packages/shared/src/config/well-known.generated.js';
 import { isRecord } from './ai-egress-answer';
+import { type CleanUpEnv, cleanUp } from './ai-log-cleanup';
+import { DAY_MS, READ_BACK_DAYS } from './ai-log-days';
 
 interface AiCostsEnv {
   /** Secret: a Cloudflare token that reads AI Gateway logs. */
@@ -33,21 +37,18 @@ interface AiCostsEnv {
 
 /** A company's id, never `shared` or `bench` (enterprise/configs.py `COMPANY_ID_RE`). */
 const COMPANY_ID_RE = /^c[0-9a-f]{6,}$/;
-/** The nightly check takes the day before and, when it missed some, the seven before that. */
-const MAX_DAYS_BACK = 10;
 /** As many pages as the check reads of one day (ai-reconcile.service.ts `MAX_LOG_PAGES`). */
 const MAX_PAGE = 1000;
 /** Cloudflare refuses a token over its limit for up to five minutes. */
 const RATE_LIMIT_WAIT_S = 300;
-const DAY_MS = 86_400_000;
 
-/** Whether `day` is a UTC day that is over and at most `MAX_DAYS_BACK` days ago. */
+/** Whether `day` is a UTC day that is over and at most `READ_BACK_DAYS` days ago. */
 function isReadableDay(day: unknown, nowMs: number): day is string {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const start = Date.parse(`${day}T00:00:00.000Z`);
   if (Number.isNaN(start) || new Date(start).toISOString().slice(0, 10) !== day) return false;
   const today = Math.floor(nowMs / DAY_MS) * DAY_MS;
-  return start < today && start >= today - MAX_DAYS_BACK * DAY_MS;
+  return start < today && start >= today - READ_BACK_DAYS * DAY_MS;
 }
 
 function metadataOf(raw: unknown): Record<string, unknown> {
@@ -170,5 +171,8 @@ function pageOf(companyId: string, page: number, body: unknown): CostLogPage {
 export default {
   fetch(): Response {
     return new Response('Not Found', { status: 404 });
+  },
+  scheduled(_controller: ScheduledController, env: CleanUpEnv, ctx: ExecutionContext): void {
+    ctx.waitUntil(cleanUp(env));
   },
 };

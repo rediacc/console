@@ -516,7 +516,9 @@ def test_a_new_companys_server_has_rediacc_ai_off_and_a_bench_companys_on():
         assert tomllib.loads(account)["vars"][pc.AI_SWITCH_VAR] == want
 
 
-def test_a_companys_config_cannot_switch_rediacc_ai_on_by_itself():
+def test_a_companys_config_cannot_switch_rediacc_ai_on_by_itself(monkeypatch):
+    # Whatever the tree says for production today.
+    monkeypatch.setattr(pc, "production_ai_switch", lambda _root: "off")
     text = _gen().account
     assert 'REDIACC_AI = "off"' in text
     on = _refusals(text.replace('REDIACC_AI = "off"', 'REDIACC_AI = "on"'), False)
@@ -525,7 +527,9 @@ def test_a_companys_config_cannot_switch_rediacc_ai_on_by_itself():
     assert any("REDIACC_AI is 'yes', not off or on" in r for r in odd)
 
 
-def test_a_company_config_from_before_the_switch_may_still_be_released():
+def test_a_company_config_from_before_the_switch_may_still_be_released(monkeypatch):
+    # Whatever the tree says for production today.
+    monkeypatch.setattr(pc, "production_ai_switch", lambda _root: "off")
     assert _refusals(_gen().account.replace('REDIACC_AI = "off"\n', ""), False) == []
 
 
