@@ -16,15 +16,17 @@
  * in-frame toolbar only (agent/plans/PLAN-plyr-to-videojs.md, spike).
  */
 
+import { matchLanguage } from '@rediacc/shared/i18n/types';
 import { I18nProvider } from '@videojs/react/i18n';
 import { Video, VideoPlayer, VideoSkin } from '@videojs/react/video';
 import type { FC } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getLanguageName, SUPPORTED_LANGUAGES } from '../i18n/language-utils';
+import { DEFAULT_LANGUAGE, getLanguageName, SUPPORTED_LANGUAGES } from '../i18n/language-utils';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
 import type { PipMode } from '../utils/picture-in-picture';
 import LanguageMenu from './LanguageMenu';
+import type { CaptionKit, WordsDoc } from './tutorial-video/captions';
 import { bindPreferences, subtitlesTrack } from './tutorial-video/preferences';
 // The player's stylesheets are NOT imported here. A module-scope import puts them in this chunk's importedCss, and Astro then links them on every page carrying the hydrator -- 794 pages with no player. They load at runtime instead; see ../scripts/tutorial-video-styles.ts, and check:ci-player-css-scope guards it.
 
@@ -54,6 +56,8 @@ interface TutorialVideoPlayerProps {
   chaptersSrc?: string;
   /** Absent when there is no per-word timing sidecar, which disables the caption overlay. */
   wordsSrc?: string;
+  /** What paints the words (tutorial-video/captions.ts). Only the help pages have such videos, and only they load it. */
+  captions?: CaptionKit;
   /** The portrait cut, shown below 768px. Absent means the landscape one is used at every width. */
   verticalSrc?: string;
   title: string;
@@ -69,85 +73,6 @@ interface TutorialVideoPlayerProps {
    * utils/picture-in-picture.ts `dialogPipMode`). Absent means 'on': the inline players are untouched.
    */
   pictureInPicture?: PipMode;
-}
-
-// Shape mirrors the `.words.json` sidecar emitted by `packages/www/scripts/lib/vtt-emit.ts::emitWordTimingsJson`, so extending either side means updating the other.
-interface WordEntry {
-  start: number;
-  end: number;
-  char: [number, number];
-}
-
-interface CueEntry {
-  start: number;
-  end: number;
-  text: string;
-  words: WordEntry[];
-}
-
-interface WordsDoc {
-  version: number;
-  cues: CueEntry[];
-}
-
-// HTMLVideoElement.currentTime tracks the displayed-frame clock, which trails audio output by ~30-50 ms in most browsers, and our RAF tick adds one more vsync interval (~16 ms) of jitter on top. A small constant look-ahead keeps the active word aligned with what the viewer hears. Leading the audio is worse than trailing, so this stays at or below ~80 ms.
-const HIGHLIGHT_LEAD_SEC = 0.06;
-
-/**
- * Binary search the cue covering `t` in seconds. Returns -1 if t lies in a
- * gap between cues (e.g., during silent freezes between narrated steps).
- */
-function findActiveCueIndex(cues: CueEntry[], t: number): number {
-  let lo = 0;
-  let hi = cues.length - 1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >>> 1;
-    const c = cues[mid];
-    if (t < c.start) hi = mid - 1;
-    else if (t >= c.end) lo = mid + 1;
-    else return mid;
-  }
-  return -1;
-}
-
-function findActiveWordIndex(words: WordEntry[], t: number): number {
-  // Words inside a cue are typically <= 10 entries; linear is fastest.
-  for (let i = 0; i < words.length; i++) {
-    if (t >= words[i].start && t < words[i].end) return i;
-  }
-  // If we are past the last word's end but still inside the cue, keep the last word highlighted so the trailing punctuation doesn't visually "release" the highlight.
-  return words.length > 0 && t >= words[words.length - 1].end ? words.length - 1 : -1;
-}
-
-/**
- * Render a cue's text as one <span> per word, applying `is-active` to the
- * matching word. The non-word characters between words (spaces, punctuation
- * that appears outside any word's char range) are emitted as text nodes so
- * the line wraps naturally.
- */
-function renderCueIntoOverlay(el: HTMLDivElement, cue: CueEntry, activeWordIdx: number): void {
-  el.replaceChildren();
-  // Defensive fallback: a malformed sidecar (or a single-word phrase) lands here with one word entry covering the whole cue. Render as plain text so we don't paint the entire line in the active-word style.
-  if (cue.words.length <= 1) {
-    el.appendChild(document.createTextNode(cue.text));
-    return;
-  }
-  let cursor = 0;
-  for (let i = 0; i < cue.words.length; i++) {
-    const w = cue.words[i];
-    const [cs, ce] = w.char;
-    if (cs > cursor) {
-      el.appendChild(document.createTextNode(cue.text.substring(cursor, cs)));
-    }
-    const span = document.createElement('span');
-    span.className = i === activeWordIdx ? 'tvp-caption-word is-active' : 'tvp-caption-word';
-    span.textContent = cue.text.substring(cs, ce);
-    el.appendChild(span);
-    cursor = ce;
-  }
-  if (cursor < cue.text.length) {
-    el.appendChild(document.createTextNode(cue.text.substring(cursor)));
-  }
 }
 
 /**
@@ -284,27 +209,17 @@ function resolveActiveMedia(
   };
 }
 
-/** Fetch the words sidecar once; the returned cleanup drops a late answer. */
-function fetchWords(url: string, onDoc: (doc: WordsDoc) => void): () => void {
-  let cancelled = false;
-  fetch(url)
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    .then((doc: WordsDoc) => {
-      if (!cancelled) onDoc(doc);
-    })
-    .catch(() => undefined);
-  return () => {
-    cancelled = true;
-  };
+/** A film without narration in the language of the page starts in English, and the picker says so. */
+function firstLanguage(sources: Record<string, unknown> | undefined, lang: string): string {
+  return sources && !sources[lang] && sources.en ? 'en' : lang;
 }
 
 /** The site locale a media locale maps to, and the label shown for it in the picker. */
 function describeLanguage(activeLang: string): { base: Language; langLabel: string } {
-  const raw = activeLang.split('-')[0].toLowerCase();
-  const isSiteLocale = (SUPPORTED_LANGUAGES as readonly string[]).includes(raw);
-  const base = (isSiteLocale ? raw : 'en') as Language;
+  const known = matchLanguage(activeLang, SUPPORTED_LANGUAGES);
+  const base = known ?? DEFAULT_LANGUAGE;
   // getLanguageName, not a local table: the one this component used to carry had twelve entries and no `et`, so Estonian rendered as a raw "ET" next to twelve real names.
-  return { base, langLabel: isSiteLocale ? getLanguageName(base) : raw.toUpperCase() };
+  return { base, langLabel: known ? getLanguageName(known) : activeLang.toUpperCase() };
 }
 
 /**
@@ -336,99 +251,6 @@ function bindVideo(
   };
 }
 
-interface CaptionPaint {
-  cueIdx: number;
-  wordIdx: number;
-  /** The cue currently painted into the DOM, if any. */
-  domCue: CueEntry | null;
-}
-
-/** Bring the overlay in line with the active cue and word, repainting only what changed. */
-function paintCaption(
-  caption: HTMLDivElement,
-  last: CaptionPaint,
-  cue: CueEntry | null,
-  cueIdx: number,
-  wordIdx: number
-): void {
-  if (cueIdx !== last.cueIdx) {
-    if (cue) {
-      renderCueIntoOverlay(caption, cue, wordIdx);
-      caption.classList.add('is-visible');
-    } else {
-      caption.replaceChildren();
-      caption.classList.remove('is-visible');
-    }
-    last.domCue = cue;
-  } else if (cue && wordIdx !== last.wordIdx && last.domCue === cue) {
-    // Cue unchanged: only flip the is-active class on the relevant spans.
-    const spans = caption.querySelectorAll<HTMLSpanElement>('.tvp-caption-word');
-    spans.forEach((s, i) => {
-      s.classList.toggle('is-active', i === wordIdx);
-    });
-  }
-  last.cueIdx = cueIdx;
-  last.wordIdx = wordIdx;
-}
-
-/** Word-by-word caption overlay driven by RAF + media events. Returns the teardown. */
-function bindCaptionOverlay(
-  video: HTMLVideoElement,
-  caption: HTMLDivElement,
-  cues: CueEntry[]
-): () => void {
-  let raf = 0;
-  const last: CaptionPaint = { cueIdx: -2, wordIdx: -2, domCue: null };
-
-  const tick = () => {
-    const t = video.currentTime + HIGHLIGHT_LEAD_SEC;
-    const cueIdx = findActiveCueIndex(cues, t);
-    const cue = cueIdx >= 0 ? cues[cueIdx] : null;
-    const wordIdx = cue ? findActiveWordIndex(cue.words, t) : -1;
-    paintCaption(caption, last, cue, cueIdx, wordIdx);
-    raf = requestAnimationFrame(tick);
-  };
-
-  const start = () => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(tick);
-  };
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
-  };
-  // A single tick after scrubbing so the overlay reflects the new position even while paused.
-  const stepOnce = () => {
-    cancelAnimationFrame(raf);
-    tick();
-    if (video.paused) cancelAnimationFrame(raf);
-  };
-
-  video.addEventListener('play', start);
-  video.addEventListener('playing', start);
-  video.addEventListener('pause', stop);
-  video.addEventListener('ended', stop);
-  video.addEventListener('seeked', stepOnce);
-  video.addEventListener('loadedmetadata', stepOnce);
-
-  // Initial paint.
-  if (video.paused) {
-    stepOnce();
-  } else {
-    start();
-  }
-
-  return () => {
-    cancelAnimationFrame(raf);
-    video.removeEventListener('play', start);
-    video.removeEventListener('playing', start);
-    video.removeEventListener('pause', stop);
-    video.removeEventListener('ended', stop);
-    video.removeEventListener('seeked', stepOnce);
-    video.removeEventListener('loadedmetadata', stepOnce);
-  };
-}
-
 const LanguagePicker: FC<{
   base: Language;
   languages: Language[];
@@ -436,28 +258,10 @@ const LanguagePicker: FC<{
   ariaLabel: string;
 }> = ({ base, languages, onLanguageChange, ariaLabel }) => (
   <div className="tvp-toolbar">
-    <svg
-      className="tvp-toolbar-icon"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 3c-2.5 3-2.5 15 0 18M12 3c2.5 3 2.5 15 0 18" />
-      <path d="M3 12h18" />
-    </svg>
     <LanguageMenu
-      variant="flag-name"
       currentLang={base}
       languages={languages}
-      position="top"
-      navigationMode="button"
       onLanguageChange={onLanguageChange}
-      persistPreference={false}
       ariaLabel={ariaLabel}
     />
   </div>
@@ -474,6 +278,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   subtitlesSrc,
   chaptersSrc,
   wordsSrc,
+  captions,
   verticalSrc,
   title,
   lang,
@@ -485,7 +290,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   const restoreRef = useRef<PlaybackSnapshot | null>(null);
   // The fetched sidecar is stored WITH the URL it came from. Clearing it on a language change would mean calling setState from an effect body (react-hooks/set-state-in-effect, and a cascading render); carrying the source instead lets the consumer below simply ignore a document that does not belong to the video currently loaded, which also closes the window where the overlay painted the old language's words against the new clock.
   const [words, setWords] = useState<{ src: string; doc: WordsDoc } | null>(null);
-  const [activeLang, setActiveLang] = useState<string>(lang);
+  const [activeLang, setActiveLang] = useState<string>(() => firstLanguage(sources, lang));
   // Chrome around the video stays in the PAGE's language; only the media follows the picker.
   const { t } = useTranslation(lang as Language);
 
@@ -550,8 +355,8 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   // Fetch words.json once per source change.
   useEffect(() => {
     if (!activeWords) return;
-    return fetchWords(activeWords, (doc) => setWords({ src: activeWords, doc }));
-  }, [activeWords]);
+    return captions?.fetchWords(activeWords, (doc) => setWords({ src: activeWords, doc }));
+  }, [activeWords, captions]);
 
   // Null until the sidecar for the CURRENT video has landed.
   //
@@ -576,14 +381,13 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
     const caption = captionRef.current;
     if (!video || !caption || !wordsDoc) return;
 
-    return bindCaptionOverlay(video, caption, wordsDoc.cues);
+    return captions?.bindCaptionOverlay(video, caption, wordsDoc.cues);
     // `activeSrc`, `activeLang` and `usePortrait` build the root's `key`, so a change puts a NEW <video> behind videoRef; the listeners must be rebound to it even when `wordsDoc` is unchanged (the same cue file serves both cuts). They are not read inside.
-  }, [wordsDoc, activeSrc, activeLang, usePortrait]);
+  }, [wordsDoc, captions, activeSrc, activeLang, usePortrait]);
 
   const { base, langLabel } = describeLanguage(activeLang);
   const selectLabel = t('navigation.selectLanguage');
   // The skin's own labels follow the PAGE locale, like the rest of the chrome; Video.js ships a pack for every site locale and loads the one needed on demand.
-  const pageBase = lang.split('-')[0].toLowerCase();
 
   const toolbar =
     pickerLangs.length > 1 ? (
@@ -611,7 +415,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
         className={`tvp-root${usePortrait ? ' tvp-root--portrait' : ''}`}
       >
         <VideoPlayer poster={activePoster}>
-          <I18nProvider locale={pageBase}>
+          <I18nProvider locale={lang}>
             {/* The overlays are CHILDREN of the skin so they live inside its container,
                 which is the element the skin's fullscreen button fullscreens. Anything
                 outside it would vanish in fullscreen. */}

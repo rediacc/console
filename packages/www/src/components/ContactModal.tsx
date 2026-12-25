@@ -1,7 +1,6 @@
 import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
-import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
 import { sendContact } from '../utils/contact-submit';
@@ -31,27 +30,15 @@ const ciMode =
 const captchaEnabled = !!turnstileSiteKey && !ciMode;
 
 interface ContactModalProps {
-  /** Locale from BaseLayout; authoritative on the server. See the note above. */
-  lang?: Language;
+  lang: Language;
 }
 
-/**
- * `lang` is passed by BaseLayout and is AUTHORITATIVE on the server.
- *
- * `useLanguage()` reads `window.location.pathname`, and there is no `window` during SSR,
- * so it returns 'en' for every locale. That made this island server-render English on all
- * twelve non-English locales: crawlers and no-JS visitors saw an English nav, and everyone
- * else got a flash of English until hydration corrected it. Astro knows the locale, so it
- * hands it down; the hook stays as the fallback for any mount that does not.
- */
 const ContactModal: React.FC<ContactModalProps> = ({ lang }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [state, setState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('general');
-  const detectedLang = useLanguage();
-  const currentLang = lang ?? detectedLang;
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const firstFocusRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -112,7 +99,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ lang }) => {
         email,
         subject: selectedSubject,
         message,
-        lang: currentLang,
+        lang,
         honeypot: honeypotRef.current?.value,
         turnstileToken: captcha.token,
       },

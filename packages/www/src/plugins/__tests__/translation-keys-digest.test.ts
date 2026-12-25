@@ -60,6 +60,12 @@ describe('catalogDigest', () => {
     expect(catalogDigest(roots)).not.toBe(before);
   });
 
+  it('reads the catalog of a language with a script', () => {
+    const before = catalogDigest(roots);
+    writeFileSync(path.join(roots.site, 'zh-Hant.json'), '{"cliReference":{"t":"9"}}');
+    expect(catalogDigest(roots)).not.toBe(before);
+  });
+
   it('digests the same catalogs identically however they were created', () => {
     // Created in the opposite order, so only the sort makes the digests agree.
     expect(catalogDigest(make({ de: { t: '2' }, en: { t: '1' } }))).toBe(catalogDigest(roots));

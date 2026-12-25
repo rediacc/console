@@ -13,9 +13,9 @@
  * hint cookie and sets `data-auth="in"` on <html> before first paint; the CSS then shows the pre-rendered
  * Dashboard variant in the same reserved box. The hint authorises nothing: the portal still asks for a session.
  *
- * The two React islands left in the header are the language menu (shared with the footer) and the search modal.
+ * The two React islands left in the header are the menu "Location and language" (shared with the footer) and the search modal.
  */
-import LanguageMenu from '../LanguageMenu';
+import PlaceMenu from '../PlaceMenu';
 import SiteSearchMount from '../SiteSearchMount';
 import NavIcon from './NavIcon.astro';
 import {
@@ -26,7 +26,6 @@ import {
   type NavLink,
 } from '../../config/nav-menu';
 import { createTranslator } from '../../i18n/utils';
-import { SUPPORTED_LANGUAGES } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
 import '../../styles/site-nav.css';
 
@@ -276,15 +275,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
         </ul>
 
         <div class="nav-drawer-language">
-          <LanguageMenu
-            client:visible
-            variant="flag-name"
-            currentLang={lang}
-            languages={SUPPORTED_LANGUAGES}
-            position="top"
-            navigationMode="button"
-            ariaLabel={t('navigation.selectLanguage')}
-          />
+          <PlaceMenu client:visible variant="drawer" lang={lang} />
         </div>
       </div>
 
@@ -325,15 +316,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
 
     <div class="nav-right">
       <div class="nav-utility">
-        <LanguageMenu
-          client:idle
-          variant="icon-only"
-          currentLang={lang}
-          languages={SUPPORTED_LANGUAGES}
-          position="top"
-          navigationMode="button"
-          ariaLabel={t('navigation.selectLanguage')}
-        />
+        <PlaceMenu client:idle variant="bar" lang={lang} />
       </div>
       <button
         type="button"

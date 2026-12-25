@@ -71,7 +71,7 @@ const rows = pictures
                   <path d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" />
                 </svg>
                 <span class="hd-row__label">{t('beforeAfter.before.label')}</span>
-                <span>{row.before}</span>
+                <span class="hd-row__said">{row.before}</span>
               </p>
               <h3 class="hd-row__after">
                 <span class="hd-row__label hd-row__label--after">
@@ -150,6 +150,11 @@ const rows = pictures
     color: var(--color-text-secondary);
     font-size: var(--font-size-base);
     line-height: 1.5;
+  }
+
+  /* Always under its label, also where the sentence is short enough to stand beside it. */
+  .hd-row__said {
+    flex-basis: 100%;
   }
 
   .hd-row__label {

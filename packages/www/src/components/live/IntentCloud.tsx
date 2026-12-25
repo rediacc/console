@@ -131,7 +131,10 @@ export function IntentCloud({
     >
       <ThinkingFigure />
       <p className="lv-cloud">
-        <span className="lv-cloud__text">{text}</span>
+        {/* The chats are English on every locale: the full stop stays at the end on a right-to-left page. */}
+        <span className="lv-cloud__text" dir="auto">
+          {text}
+        </span>
       </p>
     </div>
   );

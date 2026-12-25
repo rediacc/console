@@ -7,6 +7,7 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0-36F, U+400-10FFFF; /* no Greek: Geist has four letters of it */
 }
 
 @font-face {
@@ -15,6 +16,14 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0-36F, U+400-10FFFF; /* no Greek: Geist has four letters of it */
+}
+
+/* Geist has no Greek letters. One face for the whole page reads better than Greek from the system beside Latin from
+   Geist, and saves the download. Chinese, Japanese, Korean, Arabic and Thai come from the system, picked by `lang`. */
+:root:lang(el) {
+  --font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, sans-serif;
 }
 
 /* Reset and Base Styles */
@@ -327,6 +336,8 @@
   --max-width: 1200px;
   --nav-height: 3.5rem;
   --announcement-bar-height: 0px;
+  /* The language question above the nav (components/LanguageSuggestion.astro), set before the first paint while it shows. */
+  --language-line-height: 0px;
   /* The fixed nav's own hairline, counted INTO --nav-top-offset rather than added on top
      of it. The offset is what mega-menu panels drop from and what sticky sidebars and
      scroll-padding measure against, so a border the offset did not know about would leave
@@ -335,7 +346,8 @@
   --nav-top-offset: calc(
     var(--nav-height) +
     var(--nav-border-width) +
-    var(--announcement-bar-height, 0px)
+    var(--announcement-bar-height, 0px) +
+    var(--language-line-height)
   );
   /* Height of the docs chrome strip. Was three independent literals: the header row's
      min-height, the tab link height, and the docs sidebar top offset. */
@@ -500,9 +512,7 @@
   --sp-text-muted-dark: var(--color-text-on-dark-muted);
   --sp-border-light: var(--color-border);
   /* --sp-border-dark was deleted here: its one consumer, .sp-benefit-card,
-     moved onto --sp-border-light when A7 flipped the benefits band.
-     --color-border-on-dark, which it aliased, still has a consumer at
-     ImageModal.astro:111. */
+     moved onto --sp-border-light when A7 flipped the benefits band. */
   --sp-font-sans: var(--font-family);
   --sp-font-mono: var(--font-family-mono);
   --sp-page-max: var(--max-width);
@@ -529,6 +539,23 @@
    so a hover arrow points the way the text runs in Arabic too. */
 [dir='rtl'] {
   --motion-nudge: translateX(-2px);
+}
+
+/* The arrow behind a link: a letter that no browser mirrors, so it pointed back at the words in Arabic. */
+[dir='rtl'] .link-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Commands, file names and settings run from left to right in every language. In a page that runs from right to left
+   `--keep-last <n>` was shown as `<keep-last <n--`, and a long line of a code block lost its beginning. */
+[dir='rtl'] :is(pre, code, kbd, samp) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] pre {
+  text-align: left;
 }
 
 /* ===== DARK THEME =====
@@ -728,6 +755,11 @@ p {
  * still applies, per inline-block. */
 .sentence {
   display: inline-block;
+}
+
+/* A line under a link does not reach into an inline-block: the link looked underlined in its spaces only. */
+a > .sentence {
+  text-decoration: inherit;
 }
 
 /* High Contrast Mode - Windows High Contrast, macOS Increase Contrast */
@@ -1042,7 +1074,7 @@ a[target='_blank']::after {
 /* ===== NAVIGATION ===== */
 .nav {
   position: fixed;
-  top: var(--announcement-bar-height, 0);
+  top: calc(var(--announcement-bar-height, 0px) + var(--language-line-height));
   inset-inline: 0;
   background-color: var(--color-bg-alt);
   /* The nav's lower edge, and it has to be DRAWN rather than inherited from contrast.
@@ -1260,8 +1292,7 @@ a[target='_blank']::after {
 /* Icon-only. Square, no label, no padding to compensate for. Nine chrome
    buttons used to each define this shape for themselves; five are left, the
    theme toggle having gone with the clock-based default. */
-.btn--icon,
-.language-trigger-icon {
+.btn--icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1286,21 +1317,18 @@ a[target='_blank']::after {
     transform var(--transition-duration-fast) var(--ease-standard);
 }
 
-.btn--icon:hover,
-.language-trigger-icon:hover {
+.btn--icon:hover {
   background-color: var(--color-interactive-hover);
   color: var(--color-text);
   opacity: 1;
 }
 
-.btn--icon:active,
-.language-trigger-icon:active {
+.btn--icon:active {
   background-color: var(--color-interactive-active);
   transform: var(--motion-press);
 }
 
-.btn--icon:focus-visible,
-.language-trigger-icon:focus-visible {
+.btn--icon:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
@@ -1755,7 +1783,7 @@ a.cf-guarantee-link:hover {
 }
 
 .announcement-bar-arrow {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
 }
 
 /* ===== CLOSING CTA SECTION ===== */
@@ -2565,6 +2593,23 @@ a.cf-guarantee-link:hover {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+
+/* Shown once the consent script runs: only then does the button do something. */
+.footer-consent {
+  display: none;
+}
+
+[data-consent-ready] .footer-consent {
+  display: list-item;
+}
+
+button.footer-link {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .footer-social-link:focus-visible {

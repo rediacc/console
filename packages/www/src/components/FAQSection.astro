@@ -1,6 +1,7 @@
 ---
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
+import { type ListSentence, sentenceData } from './pricing/list-sentence';
 
 interface Props {
   faqs?: Array<{
@@ -10,6 +11,8 @@ interface Props {
     id?: string;
     /** A link after the answer, to the page section that says more. */
     link?: { href: string; label: string };
+    /** The answer as a sentence of pricing/buyer-prices.ts: a template, and the dollar amounts that it names. */
+    usd?: ListSentence['usd'];
   }>;
   heading?: string;
   lang?: Language;
@@ -23,7 +26,7 @@ const faqData: NonNullable<Props['faqs']> = faqs || to('pages.pricing.faq.items'
 const faqHeading = heading || t('pages.pricing.faq.heading');
 ---
 
-<section class="faq-section section-light">
+<section class="faq-section section-light" data-list-prices data-lang={lang}>
   <div class="container">
     <h2>{faqHeading}</h2>
 
@@ -32,7 +35,11 @@ const faqHeading = heading || t('pages.pricing.faq.heading');
         <details class="faq-item" id={faq.id ? `faq-${faq.id}` : undefined}>
           <summary>{faq.question}</summary>
           <p>
-            {faq.answer}
+            {faq.usd ? (
+              <span {...sentenceData(faq.usd)}>{faq.answer}</span>
+            ) : (
+              faq.answer
+            )}
             {faq.link && <a class="faq-item-link" href={faq.link.href}>{faq.link.label}</a>}
           </p>
         </details>

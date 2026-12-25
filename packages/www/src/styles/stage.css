@@ -49,7 +49,7 @@
   gap: var(--space-3);
   width: var(--st-side-w);
   padding: var(--space-3) var(--space-2);
-  border-right: 1px solid var(--sidebar-border);
+  border-inline-end: 1px solid var(--sidebar-border);
   background: var(--sidebar);
   color: var(--sidebar-foreground);
   font-family: var(--font-family);
@@ -154,7 +154,7 @@
   color: inherit;
   font: inherit;
   line-height: 28px;
-  text-align: left;
+  text-align: start;
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -424,7 +424,7 @@
 }
 
 /*
- * The full-screen view (ProductStage.astro, stage/fullscreen.ts): a small button in the frame's top-right corner;
+ * The full-screen view (ProductStage.astro, stage/fullscreen.ts): a small button in the frame's top corner at the end of the line;
  * open, the stage fills the viewport (the browser's full screen, or a fixed overlay with the page's scroll
  * locked). The sidebar shows from 900px wide as on any screen; the step controls grow to 44px hit areas.
  */
@@ -435,7 +435,7 @@
 .st-stage__expand {
   position: absolute;
   top: var(--space-2);
-  right: var(--space-2);
+  inset-inline-end: var(--space-2);
   z-index: 3;
   display: inline-flex;
   align-items: center;

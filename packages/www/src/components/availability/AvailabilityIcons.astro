@@ -1,0 +1,26 @@
+---
+/** The marks of the availability page, drawn once and used by name: `#av-free` for a line, `#av-not-yet` for a state. */
+const MARKS: Record<string, string> = {
+  free: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  companies:
+    '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18ZM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+  private: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  partners:
+    '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/>',
+  open: '<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8 12.5 2.7 2.7L16 9.5" style="stroke:var(--color-bg)" stroke-width="2.2"/>',
+  'work-only':
+    '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  'order-request': '<path d="m22 2-7 20-4-9-9-4ZM22 2 11 13"/>',
+  check: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  offer: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"/>',
+  reseller:
+    '<path d="M3 9 5 3h14l2 6M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v9h14v-9M10 21v-5h4v5"/>',
+  'not-yet': '<circle cx="12" cy="12" r="9"/>',
+  closed: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+};
+---
+
+<svg class="av-drawings" aria-hidden="true">
+  {Object.entries(MARKS).map(([id, mark]) => <symbol id={`av-${id}`} viewBox="0 0 24 24" set:html={mark} />)}
+</svg>

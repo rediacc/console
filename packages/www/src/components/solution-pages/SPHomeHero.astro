@@ -66,7 +66,7 @@ const jobs = HOME_JOBS.map((job) => ({
 
 <section class="sp-home-hero">
   <div class="sp-home-hero-inner">
-    <h1>{t('hero.title')}{t('hero.titleHighlight')}</h1>
+    <h1>{t('hero.title')} <span class="sentence">{t('hero.titleHighlight').trim()}</span></h1>
     <p class="sp-home-hero-sub">{t('home.hero.line')}</p>
     <AccountLink
       label={t('getStarted.cta.primary')}

@@ -4,8 +4,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { localesOn, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
+import { helpStaysEnglish } from './lib/english-help.js';
 import { isEnglishOnly } from './lib/english-only.js';
 import {
   detectChangedFiles,
@@ -311,6 +312,12 @@ function findOrphanedTranslations(repoRoot, languages) {
 
 // ─── Main validation ────────────────────────────────────────────────
 
+/** A page that the language shows in English: a post, all help pages, or a generated one. */
+function isEnglishOnPurpose(enRel, lang) {
+  if (enRel.includes('/content/blog/')) return !localesOn('blog').includes(lang);
+  return helpStaysEnglish(path.basename(enRel), lang);
+}
+
 export function validateTranslationFreshness({
   repoRoot = ROOT_DIR,
   changedFiles,
@@ -344,6 +351,7 @@ export function validateTranslationFreshness({
     const latestEnCommit = getLatestCommitForFile(gitRepoRoot, enRel);
 
     for (const lang of languages) {
+      if (isEnglishOnPurpose(enRel, lang)) continue;
       const langRel = enRel.replace('/en/', `/${lang}/`);
       const langAbs = path.join(gitRepoRoot, langRel);
       const langChanged = changedSet.has(langRel);

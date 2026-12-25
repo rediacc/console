@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import type { Language } from '../i18n/types';
 import SearchModal from './SearchModal';
 
 interface DocsSearchMountProps {
+  lang: Language;
   /**
    * `category` values from the generated search index that this surface is
    * allowed to return. Passed straight through to SearchModal.
@@ -22,7 +24,7 @@ interface DocsSearchMountProps {
  * reliable than a shared coordinator: neither modal has to know whether the
  * other is mounted on this page.
  */
-const DocsSearchMount: React.FC<DocsSearchMountProps> = ({ categories, scope = 'docs' }) => {
+const DocsSearchMount: React.FC<DocsSearchMountProps> = ({ lang, categories, scope = 'docs' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => setIsOpen(false), []);
 
@@ -42,7 +44,15 @@ const DocsSearchMount: React.FC<DocsSearchMountProps> = ({ categories, scope = '
     return () => document.removeEventListener(globalEvent, closeForGlobal);
   }, []);
 
-  return <SearchModal isOpen={isOpen} onClose={close} categories={categories} scope={scope} />;
+  return (
+    <SearchModal
+      lang={lang}
+      isOpen={isOpen}
+      onClose={close}
+      categories={categories}
+      scope={scope}
+    />
+  );
 };
 
 export default DocsSearchMount;

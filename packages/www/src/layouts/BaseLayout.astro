@@ -1,14 +1,18 @@
 ---
 import SiteNav from '../components/nav/SiteNav.astro';
+import { careersRobots } from '../config/careers-switch';
+import { languageQuestionOn } from '../config/location-switches';
 import { SIGNED_IN_HINT_COOKIE } from '../config/nav-menu';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import { activeTools } from '../config/consent-tools';
+import LanguageSuggestion from '../components/LanguageSuggestion.astro';
 import AnnouncementBar from '../components/AnnouncementBar.astro';
 import ContactModal from '../components/ContactModal';
 import RegionPickerModal from '../components/RegionPickerModal';
 import Footer from '../components/Footer';
+import NewsletterSignup from '../components/NewsletterSignup';
+import PlaceMenu from '../components/PlaceMenu';
 import NewsletterReturnPopup from '../components/NewsletterReturnPopup';
-import LeadMagnetModal from '../components/LeadMagnetModal';
-import CliReferenceModal from '../components/docs/CliReferenceModal.astro';
-import ImageModal from '../components/ImageModal.astro';
 import StructuredData from '../components/StructuredData.astro';
 import { createTranslator } from '../i18n/utils';
 import { getLanguageFromPath, getPathWithoutLanguage, SUPPORTED_LANGUAGES, getLocale, getHreflang } from '../i18n/language-utils';
@@ -39,6 +43,8 @@ export interface Props {
   robots?: string;
   canonical?: string;
   lang?: Language;
+  /** The languages that have a text of their own for this page; all of them when left out. */
+  translatedInto?: readonly Language[];
 }
 
 const {
@@ -54,7 +60,8 @@ const {
   structuredData = {},
   robots = "index, follow",
   canonical,
-  lang
+  lang,
+  translatedInto = SUPPORTED_LANGUAGES
 } = Astro.props;
 
 // Detect language from URL or use provided lang prop
@@ -76,6 +83,9 @@ const isHomePage = Astro.url.pathname === '/' || Astro.url.pathname === `/${curr
 // Get path without language prefix for generating alternate language links
 const pathWithoutLang = getPathWithoutLanguage(Astro.url.pathname);
 
+// The tools that need the visitor's consent; none configured, nothing asked.
+const consentTools = activeTools();
+
 // Determine text direction based on language
 const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
 ---
@@ -88,7 +98,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <meta name="description" content={finalDescription}>
     <meta name="keywords" content={finalKeywords}>
     <meta name="author" content={t('layout.meta.author')}>
-    <meta name="robots" content={robots}>
+    <meta name="robots" content={careersRobots(Astro.url.pathname, robots)}>
     <!-- ONE theme-color, patched by the theme script below. The pair of
          media-scoped tags this replaces was resolved by the browser from the OS
          preference alone, so the moment the theme stopped being a function of
@@ -126,7 +136,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <link rel="alternate" type="application/rss+xml" title={`Rediacc Blog - ${currentLang.toUpperCase()}`} href={`/${currentLang}/rss.xml`} />
 
     <!-- Alternate Language Links (hreflang) -->
-    {SUPPORTED_LANGUAGES.map((lang) => {
+    {SUPPORTED_LANGUAGES.filter((lang) => translatedInto.includes(lang)).map((lang) => {
       const langPath = `/${lang}${pathWithoutLang}`;
       const fullUrl = new URL(langPath, baseURL).toString();
       return (
@@ -146,7 +156,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <title>{title}</title>
 
     <!-- Preload critical fonts (only the two most-used weights to avoid competing preloads) -->
-    <link rel="preload" href="/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    {currentLang !== 'el' && <link rel="preload" href="/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>}
 
     <!-- Preload critical resources -->
     <link rel="preload" href="/styles/main.css" as="style">
@@ -252,6 +262,9 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
 
         // Only redirect if cookie language differs from current URL language
         const cookieLang = getLanguageCookie();
+        // Back leads to the version that the reader came from, also after a Yes to the language question.
+        const [visit] = performance.getEntriesByType('navigation');
+        if (visit && visit.type === 'back_forward') return;
         if (cookieLang && cookieLang !== currentLang && SUPPORTED_LANGUAGES.includes(cookieLang)) {
           // Build new URL with cookie language
           const rawPath = cookieLang === 'en' ? pathWithoutLang : `/${cookieLang}${pathWithoutLang}`;
@@ -411,6 +424,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     </style>
 </head>
 <body>
+    {consentTools.length > 0 && <ConsentBanner lang={currentLang} tools={consentTools} />}
     <!-- Skip Navigation Links for Accessibility -->
     <div class="skip-nav">
       <a href="#main-content" class="skip-nav-link">{t('common.skipNavigation.skipToMainContent')}</a>
@@ -418,21 +432,28 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
       <a href="#footer" class="skip-nav-link">{t('common.skipNavigation.skipToFooter')}</a>
     </div>
 
+    {languageQuestionOn() && pathWithoutLang !== '/404' && (
+      <LanguageSuggestion lang={currentLang} available={translatedInto} path={pathWithoutLang} />
+    )}
     <AnnouncementBar lang={currentLang} />
     <SiteNav lang={currentLang} />
     <main id="main-content">
         <slot />
     </main>
-    <CliReferenceModal lang={currentLang} />
-    <ImageModal lang={currentLang} />
     <ContactModal lang={currentLang} client:load />
     <RegionPickerModal lang={currentLang} client:load />
-    <NewsletterReturnPopup lang={currentLang} client:load />
-    <LeadMagnetModal lang={currentLang} client:idle />
-    <Footer lang={currentLang} client:visible />
+    {currentLang === 'en' && <NewsletterReturnPopup lang={currentLang} client:load />}
+    <Footer
+      path={pathWithoutLang}
+      lang={currentLang}
+      cookieSettings={consentTools.length > 0 ? t('consent.settings') : undefined}
+    >
+      {/* Ready before they come into sight, so that the first press counts. */}
+      <NewsletterSignup slot="newsletter" client:visible={{ rootMargin: '600px' }} lang={currentLang} variant="footer" source="footer" />
+      <PlaceMenu slot="placeMenu" client:visible={{ rootMargin: '600px' }} lang={currentLang} variant="footer" />
+    </Footer>
     <script src="/scripts/main.js" is:inline></script>
     <script src="/scripts/contact-interceptor.js" is:inline></script>
-    <script src="/scripts/image-modal.js" is:inline></script>
     <script src="/scripts/search-hotkey.js" is:inline></script>
     <script src="/scripts/scroll-reveal.js" is:inline></script>
     <script src="/scripts/scroll-focus.js" is:inline></script>
@@ -440,39 +461,52 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     <script is:inline define:vars={{ marketingHosts }}>
       window.__rediaccMarketingHosts = marketingHosts;
     </script>
+    {/*
+      Single source of truth for the marketing-host rule. Mirrors
+      src/utils/marketing-host.ts so React components and inline scripts
+      (CfPricingCard's checkout, Navigation/Sidebar's Account button)
+      all agree on which hosts open the region picker vs navigate
+      directly. See utils/marketing-host.ts header for the full matrix.
+      PR previews (*.rediacc.workers.dev) are NOT marketing hosts: they
+      serve a working portal backed by a per-PR D1, so /account/* CTAs
+      navigate directly and the funnel is testable per PR.
+
+      Intercept every same-origin /account/* anchor click. On marketing
+      hosts (www, localhost dev) the marketing site does not serve
+      the portal, so we open the region picker with the anchor's path
+      as the target. On portal hosts (regional cloud, bench,
+      on-prem) we let the anchor navigate normally.
+
+      Covers the announcement bar and any plain /account/* link without
+      per-anchor decoration. Cross-origin links to
+      https://eu.rediacc.cloud/account/... are pass-through (already
+      explicit destinations).
+
+      "Already bound" is tracked in a WeakSet, NOT in a data attribute.
+      It used to write `data-account-link-bound="true"` on each anchor,
+      and this script runs on DOMContentLoaded while <Navigation> and
+      <Sidebar> hydrate on `client:idle`, so React arrived at an <a> in
+      its own tree carrying an attribute React had never rendered. That
+      is a hydration mismatch, which React reports as a console error and
+      explicitly "won't patch up". A WeakSet keys off the node itself, so
+      it is invisible to hydration and still idempotent: a node React
+      replaces is simply a new key and gets bound again.
+
+      Match /account, /account/, /account/login, /account/?...
+      Exclude /account-management or /account-foo by requiring
+      the path to be exactly "/account" or to start with "/account/".
+
+      An account link may name the picker's mode ("Create free account" signs up).
+
+      Re-bind after Astro view-transition page loads (the new page may
+      contain fresh anchors that weren't in the document at first load).
+    */}
     <script is:inline>
-      // Single source of truth for the marketing-host rule. Mirrors
-      // src/utils/marketing-host.ts so React components and inline scripts
-      // (CfPricingCard's checkout, Navigation/Sidebar's Account button)
-      // all agree on which hosts open the region picker vs navigate
-      // directly. See utils/marketing-host.ts header for the full matrix.
-      // PR previews (*.rediacc.workers.dev) are NOT marketing hosts: they
-      // serve a working portal backed by a per-PR D1, so /account/* CTAs
-      // navigate directly and the funnel is testable per PR.
       window.__rediaccIsMarketingHost = function (hostname) {
         return window.__rediaccMarketingHosts.includes(hostname);
       };
 
-      // Intercept every same-origin /account/* anchor click. On marketing
-      // hosts (www, localhost dev) the marketing site does not serve
-      // the portal, so we open the region picker with the anchor's path
-      // as the target. On portal hosts (regional cloud, bench,
-      // on-prem) we let the anchor navigate normally.
-      //
-      // Covers the announcement bar and any plain /account/* link without
-      // per-anchor decoration. Cross-origin links to
-      // https://eu.rediacc.cloud/account/... are pass-through (already
-      // explicit destinations).
       (function () {
-        // "Already bound" is tracked in a WeakSet, NOT in a data attribute.
-        // It used to write `data-account-link-bound="true"` on each anchor,
-        // and this script runs on DOMContentLoaded while <Navigation> and
-        // <Sidebar> hydrate on `client:idle`, so React arrived at an <a> in
-        // its own tree carrying an attribute React had never rendered. That
-        // is a hydration mismatch, which React reports as a console error and
-        // explicitly "won't patch up". A WeakSet keys off the node itself, so
-        // it is invisible to hydration and still idempotent: a node React
-        // replaces is simply a new key and gets bound again.
         var boundAccountLinks = new WeakSet();
         function bindAccountLinks() {
           var links = document.querySelectorAll('a[href^="/account"]');
@@ -490,9 +524,6 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
                 return;
               }
               if (url.origin !== window.location.origin) return;
-              // Match /account, /account/, /account/login, /account/?...
-              // Exclude /account-management or /account-foo by requiring
-              // the path to be exactly "/account" or to start with "/account/".
               if (url.pathname !== '/account' && url.pathname.indexOf('/account/') !== 0) return;
               if (!window.__rediaccIsMarketingHost(window.location.hostname)) return;
               e.preventDefault();
@@ -506,7 +537,6 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
                 });
               }
               if (window.openRegionPicker) {
-                // An account link may name the picker's mode ("Create free account" signs up).
                 window.openRegionPicker(target, this.dataset.accountMode === 'signup' ? 'signup' : undefined);
               }
             });
@@ -517,46 +547,7 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
         } else {
           bindAccountLinks();
         }
-        // Re-bind after Astro view-transition page loads (the new page may
-        // contain fresh anchors that weren't in the document at first load).
         document.addEventListener('astro:page-load', bindAccountLinks);
-      })();
-    </script>
-    <script is:inline>
-      (function() {
-        function hideEmbedChrome() {
-          try {
-            if (new URLSearchParams(window.location.search).get('embed') !== 'cli-ref') return;
-          } catch {
-            return;
-          }
-
-          document.documentElement.classList.add('cli-ref-embed');
-
-          const selectors = [
-            '.skip-nav',
-            '#navigation',
-            '.nav',
-            '#footer',
-            'footer',
-            '.overlay-backdrop'
-          ];
-
-          selectors.forEach((selector) => {
-            document.querySelectorAll(selector).forEach((node) => {
-              if (node instanceof HTMLElement) {
-                node.style.display = 'none';
-              }
-            });
-          });
-        }
-
-        document.addEventListener('astro:page-load', hideEmbedChrome);
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', hideEmbedChrome);
-        } else {
-          hideEmbedChrome();
-        }
       })();
     </script>
 </body>

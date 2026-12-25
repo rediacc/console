@@ -374,25 +374,6 @@
 .sp-problem-illustration picture {
   display: block;
 }
-/* Make the illustration a clickable trigger that opens the image modal */
-button.sp-illustration-trigger {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: zoom-in;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-button.sp-illustration-trigger:hover {
-  transform: scale(1.01);
-  box-shadow: var(--shadow);
-}
-button.sp-illustration-trigger:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 4px;
-}
 /* 900px, matching `.sp-hero-split` rather than inventing a breakpoint for this
    one section. The DOM order survives the collapse, so the title still leads and
    the drawing sits under the copy it illustrates. */

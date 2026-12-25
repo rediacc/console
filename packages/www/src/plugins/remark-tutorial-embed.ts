@@ -11,7 +11,7 @@
  */
 
 import path from 'node:path';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { LOCALE_FORM, localeFor, localesOn } from '@rediacc/locales';
 import { DEFAULTS_EXTENDED } from '@rediacc/shared/config/defaults';
 import type { Image, Paragraph, Root } from 'mdast';
 import type { Node, Parent } from 'unist';
@@ -35,11 +35,13 @@ function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function langFromFilePath(filePath: string | undefined): string {
-  if (!filePath) return 'en';
+const ENGLISH = 'en';
+const DOCS_PATH = new RegExp(`/content/docs/(${LOCALE_FORM})/`);
+
+export function langFromFilePath(filePath: string | undefined): string {
+  if (!filePath) return ENGLISH;
   // Astro content paths look like .../src/content/docs/<lang>/<slug>.md(x)
-  const m = /\/content\/docs\/([a-z]{2})(?:-[a-z]{2})?\//i.exec(filePath);
-  return m ? m[1].toLowerCase() : 'en';
+  return DOCS_PATH.exec(filePath)?.[1] ?? ENGLISH;
 }
 
 /**
@@ -55,7 +57,7 @@ function manifest(): ReturnType<typeof asSparse> {
 }
 
 /**
- * The locales this cast is actually published in, in SITE_LOCALES order.
+ * The locales this cast is actually published in, in the order of the list.
  *
  * Derived from the manifest rather than assumed, so a cast that is mid-publish offers only
  * the languages that exist. An empty manifest (a fresh checkout before the first publish)
@@ -63,9 +65,10 @@ function manifest(): ReturnType<typeof asSparse> {
  */
 function localesFor(castKey: string): string[] {
   const published = manifest().tutorials?.[castKey];
-  if (!published) return [...SITE_LOCALES];
-  const found = SITE_LOCALES.filter((l) => published[l]?.mp4?.path);
-  return found.length > 0 ? [...found] : [...SITE_LOCALES];
+  const narrated = localesOn('media');
+  if (!published) return [...narrated];
+  const found = narrated.filter((l) => published[l]?.mp4?.path);
+  return found.length > 0 ? [...found] : [...narrated];
 }
 
 function resolveUrl(castKey: string, lang: string, field: TutorialField): string {
@@ -115,7 +118,9 @@ function buildSources(castKey: string): Record<string, Record<string, string>> {
   return out;
 }
 
-function buildVideoContainerHtml(castUrl: string, lang: string, title: string): string {
+function buildVideoContainerHtml(castUrl: string, pageLang: string, title: string): string {
+  // A page of a language without narration plays the English film.
+  const lang = localeFor(pageLang, 'media');
   const castKey = path.basename(castUrl, '.cast');
   return [
     '<div class="tutorial-video-container"',
@@ -126,7 +131,7 @@ function buildVideoContainerHtml(castUrl: string, lang: string, title: string): 
     ` data-words-src="${escapeHtml(resolveUrl(castKey, lang, 'wordsJson'))}"`,
     ` data-sources="${escapeHtml(JSON.stringify(buildSources(castKey)))}"`,
     ` data-title="${escapeHtml(title)}"`,
-    ` data-lang="${escapeHtml(lang)}"`,
+    ` data-lang="${escapeHtml(pageLang)}"`,
     ' data-click-to-load="inline">',
     // The server-rendered poster and play control: the player (Video.js chunk plus skin, ~350 KB) is built on the first press, not on load. See scripts/tutorial-video-hydrate.ts.
     `<img class="tutorial-video-poster" src="${escapeHtml(resolveUrl(castKey, lang, 'poster'))}" alt="" loading="lazy" decoding="async">`,

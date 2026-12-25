@@ -13,9 +13,29 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy': CONSOLE_CSP,
 };
 
+/**
+ * The payment page of an invoice, which a mailed link opens without a sign-in: no address of it leaves in a referrer, no search engine or cache keeps it, and the browser itself refuses anything from another origin.
+ */
+export const PAY_PAGE_HEADERS: Record<string, string> = {
+  'Referrer-Policy': 'no-referrer',
+  'X-Robots-Tag': 'noindex, nofollow, noarchive',
+  'Cache-Control': 'no-store',
+  'Content-Security-Policy': CONSOLE_CSP.replace(/ https:\/\/[^\s;]+/g, ''),
+};
+
+/** What a page of the portal sends in the place of the headers above. */
+export const pageHeadersOf = (pathname: string): Record<string, string> =>
+  /^\/account\/pay(\/|$)/.test(pathname) ? PAY_PAGE_HEADERS : {};
+
 /** The response with every SECURITY_HEADERS entry it does not already carry. `pageHost` is the host a portal page is served at, whose policy also names that region's MCP host. */
-export function withSecurityHeaders(response: Response, pageHost?: string): Response {
+export function withSecurityHeaders(
+  response: Response,
+  pageHost?: string,
+  /** Replaced whatever the response has. */
+  own: Record<string, string> = {}
+): Response {
   const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(own)) headers.set(name, value);
   if (pageHost !== undefined && !headers.has('Content-Security-Policy')) {
     headers.set('Content-Security-Policy', consoleCspFor(pageHost));
   }

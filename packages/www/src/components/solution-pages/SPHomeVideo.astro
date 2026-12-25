@@ -37,7 +37,7 @@ const { t } = createTranslator(lang);
   {/* Reuses the install page's string (pages.install.hero.downloadsLink), so no new key. */}
   <p class="sp-home-video-note">
     <a class="sp-home-video-link" href={`/${lang}/downloads`}>
-      {t('pages.install.hero.downloadsLink')} &rarr;
+      {t('pages.install.hero.downloadsLink')} <span class="link-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </p>
 </section>

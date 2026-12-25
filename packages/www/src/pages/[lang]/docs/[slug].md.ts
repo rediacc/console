@@ -1,21 +1,13 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { SUPPORTED_LANGUAGES } from '../../../i18n/language-utils';
+import { helpAddresses } from '../../../utils/help-pages';
 import { resolveDocBody } from '../../../utils/resolve-doc-body';
-import { getBaseSlug } from '../../../utils/slug';
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const docs = await getCollection('docs');
-
-  return docs
-    .filter((doc) => SUPPORTED_LANGUAGES.includes(doc.data.language))
-    .map((doc) => ({
-      params: {
-        lang: doc.data.language,
-        slug: getBaseSlug(doc.id),
-      },
-      props: { doc },
-    }));
+  return helpAddresses(await getCollection('docs')).map(({ lang, slug, doc }) => ({
+    params: { lang, slug },
+    props: { doc },
+  }));
 };
 
 export const GET: APIRoute = ({ props }) => {

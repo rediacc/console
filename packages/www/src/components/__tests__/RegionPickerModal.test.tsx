@@ -17,6 +17,7 @@ import {
   regionForCountry,
   regionForTimeZone,
 } from '../RegionPickerModal';
+import { fetchGeoRegion } from '../region-picker/geo';
 import { REGION_META } from '../region-picker/regionStore';
 
 const regions: Region[] = BAKED_IN_REGIONS;
@@ -169,6 +170,20 @@ describe('preselectFromGeo', () => {
     preselectFromGeo(true, () => true, select);
     await settle();
     expect(select).not.toHaveBeenCalled();
+  });
+});
+
+describe('the location that the visitor chose', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('is the first proposal, before the country that the edge sees', async () => {
+    const fetchGeo = vi.fn(async () => ({ ok: true, json: async () => ({ country: 'DE' }) }));
+    vi.stubGlobal('fetch', fetchGeo);
+    expect((await fetchGeoRegion(regions, 'JP'))?.id).toBe('asia');
+    expect(fetchGeo).not.toHaveBeenCalled();
+    expect((await fetchGeoRegion(regions, null))?.id).toBe('eu');
   });
 });
 

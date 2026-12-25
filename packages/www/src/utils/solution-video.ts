@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 import { loadManifest } from '../../scripts/lib/update-video-manifest.ts';
 import {
   growthRoot,
@@ -15,7 +15,7 @@ import { SHARE_VIDEO_SIZE, type ShareVideo } from './share-meta.ts';
  *
  * Localized videos are published to Cloudflare R2 (`videos/solutions/<lang>/<slug>.mp4`
  * + `.vertical.mp4`, `.poster.jpg`) by the pipeline's `--publish-www` command, for the
- * all 13 site locales, each with its own native narrator. Bucket keys and hashes are
+ * languages with narration (`media` in packages/locales/site-locales.json), each with its own native narrator. Bucket keys and hashes are
  * tracked in `src/data/video-manifest.json`. Nothing falls back to English any more:
  * VoxCPM2 voices every locale including Estonian, which no other model in the stack
  * supports. Estonian's CAPTIONS remain estimated rather than force-aligned — that is a
@@ -35,7 +35,7 @@ import { SHARE_VIDEO_SIZE, type ShareVideo } from './share-meta.ts';
  * (`plugins/vite-growth-video.ts`), as REDIACC_WWW_VIDEO_SOURCE decides (`growth-video.ts`).
  * Tutorials keep their own public/-first rule (`media-url.ts`).
  */
-export const VIDEO_LANGS = SITE_LOCALES;
+export const VIDEO_LANGS = localesOn('media');
 
 type VideoLang = (typeof VIDEO_LANGS)[number];
 

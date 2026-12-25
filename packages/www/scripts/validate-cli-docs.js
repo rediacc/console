@@ -22,14 +22,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { CLI_LOCALES } from '@rediacc/locales';
 
 import { CATALOG_ROOTS, slotSource } from '../src/plugins/translation-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // All supported languages
-const LANGUAGES = SITE_LOCALES;
+const LANGUAGES = CLI_LOCALES;
 
 const DOC_FILENAME = 'cli-application.md';
 

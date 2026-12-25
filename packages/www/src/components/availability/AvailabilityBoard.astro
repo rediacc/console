@@ -1,0 +1,135 @@
+---
+/**
+ * The answer for one country at the top, and all countries folded by region below. The list is complete in the HTML;
+ * live.ts runs the choice and brings the answer of today.
+ */
+import { dateTag } from '@rediacc/shared/i18n/types';
+import { CAREERS_SEGMENT, careersOn } from '../../config/careers-switch';
+import { CONTACT_EMAIL } from '../../config/constants';
+import { resellerFormOn, resellerHref } from '../../config/reseller-switch';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { availabilityByRegion, LINES } from '../../utils/availability';
+import { AVAILABILITY } from '../../utils/availability-data';
+import AvailabilityIcons from './AvailabilityIcons.astro';
+import { answerOf, regionTree, toHtml, type Words } from './view';
+import './availability.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t, to } = createTranslator(lang);
+const ns = 'pages.availability';
+const texts = <T,>(key: string) => to(`${ns}.${key}`) as unknown as T;
+
+const regions = availabilityByRegion(
+  lang,
+  (area) => t(`${ns}.areas.${area}`),
+  AVAILABILITY.countries
+).map((region) => ({ ...region, name: t(`${ns}.regions.${region.id}`) }));
+
+const words: Words = {
+  lang,
+  lines: texts('lines'),
+  short: texts('short'),
+  states: texts('states'),
+  headlines: texts('headlines'),
+  notes: {
+    ...texts<Words['notes']>('notes'),
+    partnersNotYet: t(`${ns}.notes.partnersNotYet`, { count: '{count}' }),
+  },
+  actions: texts('actions'),
+  hrefs: {
+    free: `/${lang}/get-started`,
+    order: `/${lang}/pricing`,
+    request: `/${lang}/pricing`,
+    offer: `/${lang}/contact`,
+    partner: `/${lang}/${careersOn() ? CAREERS_SEGMENT : 'partners'}`,
+    reseller: resellerFormOn() ? resellerHref(lang, '{country}') : undefined,
+  },
+  invitation: texts('invitation'),
+  reasons: texts('reasons'),
+  empty: t(`${ns}.list.title`),
+  here: t(`${ns}.choice.label`),
+  count: t(`${ns}.list.count`, { count: '{count}', total: '{total}' }),
+  countAll: t(`${ns}.choice.count`, { count: '{count}', total: '{total}' }),
+  mail: CONTACT_EMAIL,
+  mailSubject: t(`${ns}.mailSubject`, { country: '{country}', line: '{line}' }),
+};
+const empty = answerOf(null, '', words, regions);
+const day = new Intl.DateTimeFormat(dateTag(lang), { dateStyle: 'long', timeZone: 'UTC' }).format(
+  new Date(`${AVAILABILITY.updatedOn}T00:00:00Z`)
+);
+---
+
+<div
+  data-availability
+  data-waiting
+  data-updated-on={AVAILABILITY.updatedOn}
+  data-words={JSON.stringify(words)}
+>
+  <AvailabilityIcons />
+  <section class="av-answer" aria-labelledby="av-title">
+    <div class="container">
+      <div class="av-live">
+        <div class="av-ask">
+          <label for="av-country">{t(`${ns}.choice.label`)}</label>
+          <span class="av-pick">
+            <select id="av-country" data-choice autocomplete="off">
+              <option value="">{t(`${ns}.choice.placeholder`)}</option>
+              {
+                regions.map((region) => (
+                  <optgroup label={region.name} data-options={region.id}>
+                    {region.countries.map(({ id, name }) => (
+                      <option value={id}>{name}</option>
+                    ))}
+                  </optgroup>
+                ))
+              }
+            </select>
+            <svg class="av-icon" aria-hidden="true"><use href="#av-down"></use></svg>
+          </span>
+        </div>
+        <p class="av-guessed" data-guessed hidden>{t(`${ns}.choice.guessed`)}</p>
+        <div class="av-said" aria-live="polite" aria-atomic="true">
+          <h2 id="av-headline" class="sr-only"><span class="sr-only" data-name></span><span data-headline>{empty.headline}</span></h2>
+          <p class="av-reason" data-reason hidden></p>
+        </div>
+        <ul class="av-cards" role="list" data-cards set:html={empty.cards.map(toHtml).join('')} />
+      </div>
+      <p class="av-legal">
+        <span data-day={t(`${ns}.asOf`, { date: '{date}' })}>{t(`${ns}.asOf`, { date: day })}</span>{' '}
+        {t(`${ns}.information`)}
+      </p>
+    </div>
+  </section>
+
+  <section class="av-all" aria-labelledby="av-all-title">
+    <div class="container">
+      <h2 id="av-all-title">{t(`${ns}.list.title`)}</h2>
+      <p class="av-hint">{t(`${ns}.list.hint`)}</p>
+      <div class="av-heads av-columns" aria-hidden="true">
+        {LINES.map((line) => <span>{words.short[line]}</span>)}
+      </div>
+      <div class="av-regions">
+        {
+          regions.map((region) => (
+            <details
+              class="av-region"
+              data-region={region.id}
+              set:html={regionTree(region, words, false).map(toHtml).join('')}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { initAvailability } from './live';
+
+  document.querySelectorAll<HTMLElement>('[data-availability]').forEach(initAvailability);
+</script>

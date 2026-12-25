@@ -2,8 +2,8 @@
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 
-interface Props { lang?: Language; }
-const { lang = 'en' } = Astro.props;
+interface Props { lang: Language; }
+const { lang } = Astro.props;
 const { t } = createTranslator(lang);
 ---
 <div class="cli-ref-modal" data-cli-ref-modal hidden>
@@ -150,6 +150,45 @@ const { t } = createTranslator(lang);
       } else {
         initializeCliReferenceModal();
       }
+    }
+  })();
+</script>
+
+<!-- The page inside the frame of this window shows its text only. -->
+<script is:inline>
+  (function() {
+    function hideEmbedChrome() {
+      try {
+        if (new URLSearchParams(window.location.search).get('embed') !== 'cli-ref') return;
+      } catch {
+        return;
+      }
+
+      document.documentElement.classList.add('cli-ref-embed');
+
+      const selectors = [
+        '.skip-nav',
+        '#navigation',
+        '.nav',
+        '#footer',
+        'footer',
+        '.overlay-backdrop'
+      ];
+
+      selectors.forEach((selector) => {
+        document.querySelectorAll(selector).forEach((node) => {
+          if (node instanceof HTMLElement) {
+            node.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    document.addEventListener('astro:page-load', hideEmbedChrome);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', hideEmbedChrome);
+    } else {
+      hideEmbedChrome();
     }
   })();
 </script>

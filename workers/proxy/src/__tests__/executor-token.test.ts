@@ -119,8 +119,8 @@ const REFUSED: [string, Request, string][] = [
   ['a nested config path', egress('/configs/cfg-1/members'), 'route-not-allowed'],
   ['an encoded slash in the config id', egress('/configs/cfg%2F1'), 'route-not-allowed'],
   [
-    'DELETE on telemetry config',
-    egress('/telemetry/config', { method: 'DELETE' }),
+    'DELETE on the telemetry login',
+    egress('/telemetry/login', { method: 'DELETE' }),
     'route-not-allowed',
   ],
   [
@@ -221,8 +221,8 @@ describe('container egress allowlist', () => {
 
   const OPEN: [string, Request][] = [
     [
-      'GET telemetry/config',
-      egress('/telemetry/config', {
+      'GET telemetry/login',
+      egress('/telemetry/login', {
         headers: { authorization: `Bearer ${CALLER}` },
       }),
     ],

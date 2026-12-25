@@ -336,11 +336,13 @@ describe('fetch handler — /account/api/* routing', () => {
   });
 
   // 2026-12-22: the partner form, the partner directory and the price calculator call their own origin and got a 410 on the live site.
+  // 2026-12-24: so did the prices with VAT and the price lists of the price page.
   test.each([
     '/account/api/v1/partner/apply',
     '/account/api/v1/partners/directory',
     '/account/api/v1/pricing/estimate',
     '/account/api/v1/pricing/quote',
+    '/account/api/v1/pricing/vat',
   ])('%s forwards to the ACCOUNT binding', async (path) => {
     const env = mkEnv(
       () => new Response('not found', { status: 404 }),
@@ -436,5 +438,45 @@ describe('fetch handler — /account/api/* routing', () => {
     expect(res.status).toBe(410);
     const body: { error: string } = await res.json();
     expect(body.error).toBe('gone');
+  });
+});
+
+describe('the country of the visitor on a page', () => {
+  const page = (cf: unknown, contentType = 'text/html; charset=utf-8') => {
+    const request = Object.assign(new Request(`https://${SITE_HOST}/en/pricing`), { cf });
+    const env = mkEnv(
+      () =>
+        new Response('<p>', {
+          headers: { 'content-type': contentType, 'server-timing': 'cache;desc="HIT"' },
+        })
+    );
+    return worker.fetch(request, env as unknown as Parameters<typeof worker.fetch>[1]);
+  };
+
+  test('is named beside the page, so the language question is settled before the first paint', async () => {
+    const response = await page({ country: 'DE' });
+    expect(response.headers.get('server-timing')).toBe('cache;desc="HIT", place;desc="DE"');
+    expect(await response.text()).toBe('<p>');
+  });
+
+  test('is left out where Cloudflare does not know it, and on anything that is no page', async () => {
+    for (const cf of [undefined, { country: 'XX' }, { country: 'T1' }, { country: 'de"' }])
+      expect((await page(cf)).headers.get('server-timing')).toBe('cache;desc="HIT"');
+    expect((await page({ country: 'DE' }, 'text/xml')).headers.get('server-timing')).toBe(
+      'cache;desc="HIT"'
+    );
+  });
+
+  test('comes with a page that the browser already has', async () => {
+    const request = Object.assign(new Request(`https://${SITE_HOST}/en/pricing`), {
+      cf: { country: 'DE' },
+    });
+    const env = mkEnv(() => new Response(null, { status: 304 }));
+    const response = await worker.fetch(
+      request,
+      env as unknown as Parameters<typeof worker.fetch>[1]
+    );
+    expect(response.status).toBe(304);
+    expect(response.headers.get('server-timing')).toBe('place;desc="DE"');
   });
 });

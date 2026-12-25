@@ -14,10 +14,7 @@
  * few lines for them.
  */
 
-/**
- * What counts as focusable for a focus trap. Deliberately broader than the
- * selector in `public/scripts/image-modal.js`, which omits inputs and selects.
- */
+/** What counts as focusable for a focus trap, inputs and selects included. */
 export const FOCUSABLE = [
   'a[href]',
   'button:not([disabled])',

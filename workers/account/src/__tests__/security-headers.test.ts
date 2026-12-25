@@ -4,8 +4,8 @@ import {
   WK_MCP_BENCH_HOST,
   WK_MEDIA_ORIGIN,
 } from '../../../../packages/shared/src/config/well-known.generated.js';
-import { CONSOLE_CSP } from '../../../../packages/shared/src/security/csp.js';
-import { SECURITY_HEADERS, withSecurityHeaders } from '../security-headers.js';
+import { CONSOLE_CSP, consoleCspFor } from '../../../../packages/shared/src/security/csp.js';
+import { pageHeadersOf, SECURITY_HEADERS, withSecurityHeaders } from '../security-headers.js';
 
 const BENCH_HOST = new URL(WK_BENCH_ORIGIN).host;
 
@@ -79,5 +79,36 @@ describe('account Worker security headers', () => {
     const bare = withSecurityHeaders(new Response('ok', { status: 201 }));
     expect(bare.status).toBe(201);
     expect(bare.headers.get('Content-Security-Policy')).toBe(CONSOLE_CSP);
+  });
+});
+
+describe('the payment page of an invoice', () => {
+  // With the host, as the Worker calls it: the policy of a portal page must not open the payment page to another origin.
+  const headersOf = (path: string) =>
+    withSecurityHeaders(
+      new Response('<!doctype html>', { headers: { 'Cache-Control': 'public, max-age=60' } }),
+      BENCH_HOST,
+      pageHeadersOf(path)
+    ).headers;
+
+  it('sends no referrer, stays out of search engines and caches, and loads from its own address only', () => {
+    for (const path of ['/account/pay', '/account/pay/', '/account/pay/0b7c']) {
+      const headers = headersOf(path);
+      expect(headers.get('Referrer-Policy'), path).toBe('no-referrer');
+      expect(headers.get('X-Robots-Tag'), path).toContain('noindex');
+      expect(headers.get('Cache-Control'), path).toBe('no-store');
+      expect(headers.get('Content-Security-Policy'), path).not.toContain('https:');
+      expect(headers.get('Content-Security-Policy'), path).toContain("connect-src 'self';");
+      expect(headers.get('X-Frame-Options'), path).toBe('DENY');
+    }
+  });
+
+  it('control: every other page keeps the headers of the portal', () => {
+    for (const path of ['/account/payments', '/account/invoices', '/account/']) {
+      const headers = headersOf(path);
+      expect(headers.get('Content-Security-Policy'), path).toBe(consoleCspFor(BENCH_HOST));
+      expect(headers.get('X-Robots-Tag'), path).toBeNull();
+      expect(headers.get('Cache-Control'), path).toBe('public, max-age=60');
+    }
   });
 });

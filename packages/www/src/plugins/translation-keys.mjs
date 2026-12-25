@@ -20,6 +20,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_FORM } from '@rediacc/locales';
 
 /** True when `dir` holds a readable package.json that declares `workspaces`. */
 function declaresWorkspaces(dir) {
@@ -118,6 +119,8 @@ function readCatalog(file) {
   }
 }
 
+const CATALOG_FILE = new RegExp(String.raw`^${LOCALE_FORM}\.json$`);
+
 /**
  * The languages with a website catalog in `dir`, sorted; none when the directory is missing.
  *
@@ -126,8 +129,8 @@ function readCatalog(file) {
  */
 function siteLanguages(dir) {
   if (!fs.existsSync(dir)) return [];
-  const files = fs.readdirSync(dir).filter((file) => /^[a-z]{2}\.json$/.test(file));
-  return files.map((file) => file.slice(0, 2)).sort();
+  const files = fs.readdirSync(dir).filter((file) => CATALOG_FILE.test(file));
+  return files.map((file) => file.slice(0, -'.json'.length)).sort();
 }
 
 /**
@@ -247,6 +250,8 @@ export function replaceTranslationKeys(text, lang, filePath, roots = CATALOG_ROO
   return filled;
 }
 
+const LANGUAGE_LINE = new RegExp(String.raw`^language:\s*['"]?(${LOCALE_FORM})['"]?\s*$`, 'm');
+
 /**
  * Pull `language:` out of a frontmatter block.
  *
@@ -256,6 +261,6 @@ export function replaceTranslationKeys(text, lang, filePath, roots = CATALOG_ROO
 export function extractLanguageFromContent(content) {
   const frontmatterMatch = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content);
   if (!frontmatterMatch) return DEFAULT_LANGUAGE;
-  const languageMatch = /^language:\s*['"]?([a-z]{2})['"]?\s*$/m.exec(frontmatterMatch[1]);
+  const languageMatch = LANGUAGE_LINE.exec(frontmatterMatch[1]);
   return languageMatch ? languageMatch[1] : DEFAULT_LANGUAGE;
 }

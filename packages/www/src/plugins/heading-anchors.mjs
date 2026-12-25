@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_FORM } from '@rediacc/locales';
 import Slugger from 'github-slugger';
 import { DEFAULT_LANGUAGE, replaceTranslationKeys } from './translation-keys.mjs';
 
@@ -108,15 +109,17 @@ export function englishAnchorsFor(collection, filename) {
   return anchors;
 }
 
+const CONTENT_FILE = new RegExp(
+  String.raw`[\\/]src[\\/]content[\\/](docs|blog)[\\/](${LOCALE_FORM})[\\/]([^\\/]+\.mdx?)$`
+);
+
 /**
  * Classify an absolute path as a content-collection document.
  * Returns `{ collection, locale, filename }` or null for anything else.
  */
 export function contentFileInfo(absPath) {
   if (!absPath) return null;
-  const match = /[\\/]src[\\/]content[\\/](docs|blog)[\\/]([a-z]{2})[\\/]([^\\/]+\.mdx?)$/.exec(
-    absPath
-  );
+  const match = CONTENT_FILE.exec(absPath);
   if (!match) return null;
   return { collection: match[1], locale: match[2], filename: match[3] };
 }

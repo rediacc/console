@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
-import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
+import type { Language } from '../i18n/types';
 import CaptchaField from './CaptchaField';
 import Overlay from './Overlay';
 import '../styles/lead-magnet-modal.css';
@@ -89,7 +89,7 @@ async function deliverLeadMagnet(
   });
 }
 
-const LeadMagnetModal: React.FC = () => {
+const LeadMagnetModal: React.FC<{ lang: Language }> = ({ lang }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [state, setState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -98,8 +98,7 @@ const LeadMagnetModal: React.FC = () => {
   // failing to mount needed its own state at all.
   const captcha = useCaptchaGuard();
 
-  const currentLang = useLanguage();
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const firstFocusRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -184,7 +183,7 @@ const LeadMagnetModal: React.FC = () => {
           email,
           magnetName: opts.magnetName,
           source: opts.source,
-          lang: currentLang,
+          lang,
           turnstileToken: captcha.token,
         },
         pdfWindow,

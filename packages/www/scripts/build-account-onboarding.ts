@@ -13,7 +13,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn, SITE_LOCALES } from '@rediacc/locales';
+import { isEntryPoint } from '../../../scripts/lib/entry-point.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -24,10 +25,12 @@ const STORYBOARD_DIR = path.join(ROOT, 'src', 'data', 'tutorial-storyboard');
 const TRANSCRIPT_DIR = path.join(ROOT, 'src', 'data', 'tutorial-transcripts');
 const OUTPUT_PATH = path.join(ACCOUNT_WEB_DIR, 'src', 'data', 'onboarding-content.json');
 
-// Keep in sync with private/account/web/src/i18n/language.ts
-const SUPPORTED_LANGUAGES = SITE_LOCALES;
+/** Every open language of the site: the portal has the same ones, and no step falls back to English there. */
+const LANGUAGES: readonly string[] = SITE_LOCALES;
+/** The languages with narration. Their prose comes from the transcripts, the prose of the others from the manifest. */
+const NARRATED: ReadonlySet<string> = new Set(localesOn('media'));
 
-interface ManifestStep {
+export interface ManifestStep {
   id: string;
   source?: 'manual' | 'storyboard';
   tutorial?: string;
@@ -35,6 +38,7 @@ interface ManifestStep {
   titleKey: string;
   docsPath: string;
   shortProse: string;
+  /** Prose of a manual step in every language, of a narrated step in the languages without narration. */
   prose?: Record<string, string>;
   command?: string;
   /** A widget step renders its own control in the portal and carries no command. */
@@ -89,6 +93,16 @@ function authored(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && !value.startsWith('TODO:');
 }
 
+/** The prose that the manifest holds in a language. It refuses for the same reason as `resolveProse`. */
+function manifestProse(step: ManifestStep, lang: string): string {
+  const prose = step.prose?.[lang];
+  if (authored(prose)) return prose;
+  throw new Error(
+    `Untranslated: ${lang} prose for step "${step.id}".\n` +
+      `  Fix: prose.${lang} of the step in packages/www/src/data/account-onboarding.json`
+  );
+}
+
 /**
  * Prose for one step in one language. REFUSES rather than falling back.
  *
@@ -103,10 +117,10 @@ function authored(value: unknown): value is string {
  * tutorial-backup-restore, and was found by a human reading the file rather
  * than by any gate. The fallback did not cause that gap, it CONCEALED it.
  *
- * The media pipeline now covers all thirteen languages, so a missing
- * translation is a defect rather than a condition to survive. Refusing turns a
- * silent English substitution into a build failure that names the language and
- * the exact file to fix.
+ * The media pipeline covers every language that comes here (`NARRATED`), so a
+ * missing translation is a defect rather than a condition to survive. Refusing
+ * turns a silent English substitution into a build failure that names the
+ * language and the exact file to fix.
  */
 function resolveProse(
   step: ManifestStep,
@@ -136,7 +150,7 @@ function resolveProse(
       `(step "${step.id}") ${why}.\n` +
       `  Fix: packages/www/src/data/tutorial-transcripts/${lang}/${tutorial}.json\n` +
       `  This used to fall back to English silently. It no longer does: the media ` +
-      `pipeline covers all ${SUPPORTED_LANGUAGES.length} languages, so a missing ` +
+      `pipeline covers these ${NARRATED.size} languages, so a missing ` +
       `translation is a defect, not a condition to survive.`
   );
 }
@@ -186,7 +200,11 @@ function buildStoryboardStep(step: ManifestStep) {
   }
 
   const prose: Record<string, string> = {};
-  for (const lang of SUPPORTED_LANGUAGES) {
+  for (const lang of LANGUAGES) {
+    if (!NARRATED.has(lang)) {
+      prose[lang] = manifestProse(step, lang);
+      continue;
+    }
     const isEnglish = lang === 'en';
     const transcript = isEnglish ? enTranscript : readTranscript(step.tutorial, lang);
     const event = transcript?.events?.find((e) => e.markerIndex === step.markerIndex);
@@ -214,8 +232,8 @@ function buildManualStep(step: ManifestStep) {
   }
 
   const prose: Record<string, string> = {};
-  for (const lang of SUPPORTED_LANGUAGES) {
-    prose[lang] = step.prose?.[lang] ?? step.shortProse;
+  for (const lang of LANGUAGES) {
+    prose[lang] = lang === 'en' ? step.shortProse : manifestProse(step, lang);
   }
 
   return {
@@ -228,7 +246,7 @@ function buildManualStep(step: ManifestStep) {
   };
 }
 
-function buildStep(step: ManifestStep) {
+export function buildStep(step: ManifestStep) {
   if (step.source === 'manual') {
     return buildManualStep(step);
   }
@@ -250,7 +268,7 @@ function run(): void {
 
   const output = {
     version: manifest.version,
-    locales: SUPPORTED_LANGUAGES as unknown as string[],
+    locales: LANGUAGES,
     steps,
   };
 
@@ -259,4 +277,4 @@ function run(): void {
   console.log(`Generated ${path.relative(ROOT, OUTPUT_PATH)} with ${steps.length} steps`);
 }
 
-run();
+if (isEntryPoint(import.meta.filename)) run();

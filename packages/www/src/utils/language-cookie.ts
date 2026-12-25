@@ -4,7 +4,9 @@
  * Shared cookie management for language selection across www.rediacc.com and console.rediacc.com
  */
 
-const LANGUAGE_COOKIE_NAME = 'rediacc_lang';
+export const LANGUAGE_COOKIE_NAME = 'rediacc_lang';
+/** The No to the language question (utils/language-question.ts); a Yes is kept as the chosen language. */
+export const LANGUAGE_ANSWER_COOKIE = 'rediacc_lang_answer';
 
 export interface LanguageCookieOptions {
   domain?: string;
@@ -60,4 +62,10 @@ export function setLanguageCookie(language: string, options: LanguageCookieOptio
   }
 
   document.cookie = cookieString;
+}
+
+/** Keeps the No for 12 months, on this website only. */
+export function keepLanguageAnswer(): void {
+  const secure = window.location.protocol === 'https:' ? '; secure' : '';
+  document.cookie = `${LANGUAGE_ANSWER_COOKIE}=no; path=/; max-age=31536000; samesite=Lax${secure}`;
 }

@@ -12,6 +12,7 @@
  * Nothing here reaches the browser: the header is server-rendered HTML, and its script (scripts/site-nav.ts)
  * reads the DOM, not this module.
  */
+import { CAREERS_SEGMENT, careersOn } from './careers-switch';
 import { ACCOUNT_PATH } from './constants';
 import { INDUSTRIES_SEGMENT, liveSectors } from './sectors';
 import { SOLUTION_PAGES, type SolutionCategory } from './solution-pages';
@@ -182,7 +183,7 @@ function builtForYouPanel(lang: string, dev: boolean): NavPanel {
   };
 }
 
-function resourcesPanel(lang: string): NavPanel {
+function resourcesPanel(lang: string, careers: boolean): NavPanel {
   return {
     id: 'resources',
     labelKey: 'navigation.resources',
@@ -244,6 +245,15 @@ function resourcesPanel(lang: string): NavPanel {
     seeAll: { id: 'docs', href: `/${lang}/docs`, labelKey: 'navigation.browseAllDocs' },
     footer: [
       { id: 'company', href: `/${lang}/company`, labelKey: 'footer.organizationLinks.company' },
+      ...(careers
+        ? [
+            {
+              id: CAREERS_SEGMENT,
+              href: `/${lang}/${CAREERS_SEGMENT}`,
+              labelKey: 'navigation.workWithUs',
+            },
+          ]
+        : []),
       {
         id: 'newsletter',
         href: `/${lang}/newsletter`,
@@ -255,11 +265,15 @@ function resourcesPanel(lang: string): NavPanel {
 }
 
 /** The header's top-level items, in bar order. */
-export function navMenu(lang: string, dev: boolean = import.meta.env.DEV): NavTopItem[] {
+export function navMenu(
+  lang: string,
+  dev: boolean = import.meta.env.DEV,
+  careers: boolean = careersOn()
+): NavTopItem[] {
   return [
     { kind: 'panel', panel: solutionsPanel(lang) },
     { kind: 'panel', panel: builtForYouPanel(lang, dev) },
-    { kind: 'panel', panel: resourcesPanel(lang) },
+    { kind: 'panel', panel: resourcesPanel(lang, careers) },
     {
       kind: 'link',
       link: { id: 'pricing', href: `/${lang}/pricing`, labelKey: 'navigation.pricing' },

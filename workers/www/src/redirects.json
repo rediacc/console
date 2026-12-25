@@ -60,6 +60,11 @@
       "status": 410,
       "rationale": "Deleted blog post. No live successor exists."
     },
+    "/blog/i-benchmarked-btrfs-fragmentation": {
+      "to": "/blog/fragmentation-score-and-read-speed",
+      "status": 301,
+      "rationale": "The post moved to an address that says what the reader learns (2026-12-25)."
+    },
     "/blog/infrastructure-for-agentic-ai": {
       "to": null,
       "status": 410,
@@ -559,6 +564,11 @@
       "to": "/docs/rdc-cheat-sheet",
       "status": 301,
       "rationale": "Self-map: adds /en/ prefix when accessed without a language. Lives at /[lang]/docs/rdc-cheat-sheet."
+    },
+    "/docs/rdc-vs-renet": {
+      "to": "/docs/cli-and-server-agent",
+      "status": 301,
+      "rationale": "The page about the CLI and the server agent moved to an address without an internal name (2026-12-25)."
     },
     "/docs/referencia-cli": {
       "to": null,

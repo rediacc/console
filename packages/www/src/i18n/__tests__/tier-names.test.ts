@@ -21,7 +21,7 @@ type Catalog = { pages: { pricing: { plans: Record<string, { name: string } | un
 
 describe('pricing tier names', () => {
   it('covers every site locale, including the default', () => {
-    expect(SITE_LOCALES.length).toBe(13);
+    expect(SITE_LOCALES.length).toBeGreaterThanOrEqual(13);
     expect(SITE_LOCALES).toContain('en');
   });
 

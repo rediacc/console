@@ -12,6 +12,7 @@
  * The language is extracted from the document's frontmatter `language` field.
  */
 
+import { LOCALE_FORM } from '@rediacc/locales';
 import type { Root, Strong, Text } from 'mdast';
 import { visit } from 'unist-util-visit';
 
@@ -21,6 +22,8 @@ import {
   hasTranslationKeys,
   replaceTranslationKeys,
 } from './translation-keys.mjs';
+
+const DOCS_PATH = new RegExp(`/docs/(${LOCALE_FORM})/`);
 
 interface RemarkFile {
   data: Record<string, unknown>;
@@ -68,7 +71,7 @@ export function remarkResolveTranslations(options: RemarkResolveTranslationsOpti
     }
     // Method 3: From file path (e.g., /docs/tr/architecture.md)
     else if (file.path) {
-      const pathMatch = /\/docs\/([a-z]{2})\//.exec(file.path);
+      const pathMatch = DOCS_PATH.exec(file.path);
       if (pathMatch) {
         language = pathMatch[1];
       }

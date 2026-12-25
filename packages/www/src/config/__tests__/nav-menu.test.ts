@@ -167,6 +167,35 @@ describe('the header menu', () => {
   });
 });
 
+describe('the careers entry', () => {
+  const careersHrefs = (careers?: boolean) =>
+    navMenu('de', true, careers)
+      .flatMap((item) =>
+        item.kind === 'panel'
+          ? [...item.panel.groups.flatMap((g) => g.items), ...item.panel.footer]
+          : [item.link]
+      )
+      .map((l) => l.href)
+      .filter((href) => href.includes('/work-with-us'));
+
+  it('is absent from the menu while the build switch is off, which is the default', () => {
+    expect(careersHrefs()).toEqual([]);
+    expect(careersHrefs(false)).toEqual([]);
+  });
+
+  it('sits after Company in the Resources footer while on', () => {
+    const resources = navMenu('de', false, true).find(
+      (item) => item.kind === 'panel' && item.panel.id === 'resources'
+    );
+    if (resources?.kind !== 'panel') throw new Error('no resources panel');
+    expect(resources.panel.footer.slice(0, 2)).toEqual([
+      { id: 'company', href: '/de/company', labelKey: 'footer.organizationLinks.company' },
+      { id: 'work-with-us', href: '/de/work-with-us', labelKey: 'navigation.workWithUs' },
+    ]);
+    expect(careersHrefs(true)).toEqual(['/de/work-with-us']);
+  });
+});
+
 describe('the Industries links', () => {
   it('lists the overview first, then every sector a build may show, in its language', () => {
     const links = industryLinks('ar', true);

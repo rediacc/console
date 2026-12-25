@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import DocsSidebar from '../components/DocsSidebar.astro';
 import DocsTopTabs from '../components/DocsTopTabs.astro';
+import CliReferenceModal from '../components/docs/CliReferenceModal.astro';
 import DocsSearchMount from '../components/DocsSearchMount';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import DocsPageActions from '../components/DocsPageActions.astro';
@@ -9,6 +10,7 @@ import LlmsInlineScript from '../components/LlmsInlineScript.astro';
 import StructuredData from '../components/StructuredData.astro';
 import type { Language } from '../i18n/types';
 import { createTranslator } from '../i18n/utils';
+import { helpLanguagesOf } from '../utils/help-pages';
 import { generateTOCFromHtml } from '../utils/sidebar-behavior';
 import '../styles/sidebar-shared.css';
 import '../styles/article-content.css';
@@ -49,6 +51,9 @@ const DOCS_SEARCH_CATEGORIES = ['Documentation'] as const;
 // Extract slug for markdown alternate link
 const slugMatch = url.match(/\/docs\/([^/]+)\/?$/);
 const docSlug = slugMatch ? slugMatch[1] : '';
+// An English page under another language says so to a screen reader, and reads from the left on an Arabic page.
+const textLang = showFallbackNotice ? 'en' : undefined;
+const textDir = showFallbackNotice ? 'ltr' : undefined;
 const mdUrl = docSlug ? `/${currentLang}/docs/${docSlug}.md` : '';
 
 // Generate breadcrumbs
@@ -104,6 +109,8 @@ for (const entry of toc as TocEntry[]) {
   title={`${frontmatter.title} | Rediacc`}
   description={frontmatter.description}
   lang={currentLang}
+  canonical={showFallbackNotice ? new URL(Astro.url.pathname.replace(/^\/[^/]+/, '/en'), Astro.site).href : undefined}
+  translatedInto={docSlug ? helpLanguagesOf(docSlug) : undefined}
 >
   {mdUrl && <link slot="head" rel="alternate" type="text/markdown" href={mdUrl} />}
   {/* `docs-shell-browse` is TOTAL -- it replaces the whole track list with one track --
@@ -232,7 +239,7 @@ for (const entry of toc as TocEntry[]) {
               <div class="fallback-notice-icon">ℹ️</div>
               <div class="fallback-notice-content">
                 <strong class="fallback-notice-title">{t('pages.docs.fallbackNotice.title')}</strong>
-                <p class="fallback-notice-message"><Sentences text={t('pages.docs.fallbackNotice.message')} lang={lang} /></p>
+                <p class="fallback-notice-message"><Sentences text={t('pages.docs.fallbackNotice.message')} lang={currentLang} /></p>
               </div>
             </div>
           )}
@@ -265,17 +272,17 @@ for (const entry of toc as TocEntry[]) {
                 />
               )}
               <div class="article-header-main">
-                <h1 class="article-title">{frontmatter.title}</h1>
+                <h1 class="article-title" lang={textLang} dir={textDir}>{frontmatter.title}</h1>
                 {mdUrl && <DocsPageActions currentLang={currentLang} mdUrl={mdUrl} />}
               </div>
 
               {frontmatter.description && (
-                <p class="article-description">{frontmatter.description}</p>
+                <p class="article-description" lang={textLang} dir={textDir}>{frontmatter.description}</p>
               )}
             </header>
           )}
 
-          <div class="article-content">
+          <div class="article-content" lang={textLang} dir={textDir}>
             <slot />
           </div>
         </article>
@@ -342,7 +349,8 @@ for (const entry of toc as TocEntry[]) {
   {/* Headless: it renders the modal and nothing else. Kept OUTSIDE .docs-shell
       so the island wrapper element is never a child of a layout container that
       might count it. */}
-  <DocsSearchMount client:idle categories={DOCS_SEARCH_CATEGORIES} scope="docs" />
+  <CliReferenceModal lang={currentLang} />
+  <DocsSearchMount client:idle lang={currentLang} categories={DOCS_SEARCH_CATEGORIES} scope="docs" />
 
   <div id="docs-i18n" hidden
     data-copied={t('documentation.copied')}
@@ -907,6 +915,7 @@ for (const entry of toc as TocEntry[]) {
   </script>
 
   <!-- Tutorial video hydration: mounts TutorialVideoPlayer for any .tutorial-video-container on the page. -->
+  <script src="../scripts/tutorial-video-captions.ts"></script>
   <script src="../scripts/tutorial-video-hydrate.ts"></script>
 
   <style>

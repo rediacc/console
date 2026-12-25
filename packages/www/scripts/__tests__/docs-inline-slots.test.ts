@@ -1,13 +1,14 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   emptySubject,
   slotProblems,
 } from '../../../../scripts/gates/check-docs-inline-translations.js';
 
+const HELP_LANGUAGES = localesOn('docs');
 const made: string[] = [];
 afterEach(() => {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -21,7 +22,7 @@ function roots(without?: string) {
   const cli = path.join(dir, 'cli.json');
   mkdirSync(site);
   writeFileSync(cli, '{"options":{"force":"Force"}}');
-  for (const lang of SITE_LOCALES) {
+  for (const lang of HELP_LANGUAGES) {
     const cliReference = lang === without ? {} : { flag: `Flag ${lang}` };
     writeFileSync(path.join(site, `${lang}.json`), JSON.stringify({ cliReference }));
   }
@@ -55,10 +56,11 @@ describe('check:ci-i18n-docs-inline: each slot against the catalog the page read
 });
 
 describe('check:ci-i18n-docs-inline: a run that read nothing is refused', () => {
-  const full = () => new Map(SITE_LOCALES.map((lang) => [lang as string, 2]));
+  const full = () => new Map(HELP_LANGUAGES.map((lang) => [lang as string, 2]));
 
   it('no slot at all, and one language without a slot, are named', () => {
-    expect(emptySubject(new Map())).toContain(SITE_LOCALES.join(', '));
+    // The page with the slots is the command reference; where that one is English, no slot is missed.
+    expect(emptySubject(new Map())).toContain(localesOn('cli').join(', '));
     const slots = full();
     slots.delete('de');
     expect(emptySubject(slots)).toMatch(/no slot.*: de$/);

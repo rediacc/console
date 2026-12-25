@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { localesOn, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import {
   FREE_ACCOUNT_MACHINES,
   FREE_PROFESSIONAL_MACHINES,
@@ -31,8 +32,13 @@ const sorted = (items: string[]): string[] => [...items].sort(byCodeUnit);
 const trialAnswers = (items: { answer: string }[]): string[] =>
   items.map((item) => item.answer).filter((answer) => numbers(answer).includes('14'));
 
+// What 14 days may stand for: the full machines of free Professional, the invoice before a new month, the withdrawal of a private customer.
+const FOURTEEN_DAYS = ['billing', 'cancel', 'programmes'] as const;
+const idsWith14 = (items: { id?: string; answer: string }[]): string[] =>
+  sorted(items.filter((item) => numbers(item.answer).includes('14')).map((item) => item.id ?? ''));
+
 const en = load('en.json').pages.pricing;
-const locales = readdirSync(dir).filter((f) => /^[a-z]{2}\.json$/.test(f) && f !== 'en.json');
+const locales = NON_ENGLISH_LOCALES.map((lang) => `${lang}.json`);
 
 const facts: [string, string][] = [];
 for (const [plan, values] of Object.entries(en.technicalSummary.values)) {
@@ -40,8 +46,8 @@ for (const [plan, values] of Object.entries(en.technicalSummary.values)) {
     facts.push([`technicalSummary.values.${plan}.${metric}`, value]);
   }
 }
-// Every paid column's yearly line ("or $550/yr (save 13%)"): a locale states the saving and the price through the same
-// placeholders, so its figure is annualSavingsPercent's, never a typed number (checked below).
+// Every paid column's yearly line ("or $550/yr (2 months free)"): a locale states the free months and the price
+// through the same placeholders, so its figure is FREE_MONTHS_A_YEAR, never a typed number (checked below).
 const YEARLY_LINE = 'ui.price.orYearlySave';
 facts.push([YEARLY_LINE, en.ui.price.orYearlySave]);
 
@@ -54,7 +60,7 @@ const at = (root: unknown, path: string): string | undefined =>
 
 describe('pricing numeric facts match English', () => {
   it('finds the tier values it guards', () => {
-    expect(locales).toHaveLength(12);
+    expect(locales.length).toBeGreaterThanOrEqual(12);
     expect(facts.length).toBeGreaterThan(20);
   });
 
@@ -68,25 +74,26 @@ describe('pricing numeric facts match English', () => {
     expect(drift).toEqual([]);
   });
 
-  it.each(locales)("%s keeps the yearly line's {{price}} and {{percent}} placeholders", (file) => {
-    const line = at(load(file).pages.pricing, YEARLY_LINE);
-    // A locale the lead has not translated yet falls back to English at render time.
-    if (line === undefined) return;
-    expect(line).toContain('{{price}}');
-    expect(line).toContain('{{percent}}');
-  });
+  it.each(locales)(
+    "%s keeps the yearly line's {{price}} and {{freeMonths}} placeholders",
+    (file) => {
+      const line = at(load(file).pages.pricing, YEARLY_LINE);
+      // A locale the lead has not translated yet falls back to English at render time.
+      if (line === undefined) return;
+      expect(line).toContain('{{price}}');
+      expect(line).toContain('{{freeMonths}}');
+    }
+  );
 
-  it('English states the yearly saving through placeholders only', () => {
-    expect(en.ui.price.orYearlySave).toContain('{{percent}}%');
+  it('English states the free months through placeholders only', () => {
+    expect(en.ui.price.orYearlySave).toContain('{{freeMonths}} months free');
     expect(numbers(en.ui.price.orYearlySave)).toEqual([]);
   });
 
-  // A FAQ answer naming 14 days: since the card trial ended with Stripe (2026-12-14) English names 14 only for the free Professional capacity reaching its full machines (pricing 2026-12-17), so a locale with more such answers still names the retired trial and one with fewer misses the capacity sentence.
+  // A FAQ answer naming 14 days: since the card trial ended with Stripe (2026-12-14) English names 14 only in the answers of FOURTEEN_DAYS, so a locale with another one still names the retired trial and one with fewer misses a term.
   // Items may be reordered, so answers are found by content, never by position.
-  it.each(locales)('%s names 14 days in as many FAQ answers as English', (file) => {
-    expect(trialAnswers(load(file).pages.pricing.faq.items)).toHaveLength(
-      trialAnswers(en.faq.items).length
-    );
+  it.each(locales)('%s names 14 days in the same FAQ answers as English', (file) => {
+    expect(idsWith14(load(file).pages.pricing.faq.items)).toEqual(FOURTEEN_DAYS);
   });
 
   it('the 14-day lookup ignores item order, finds nothing when no answer names 14, and English names no trial', () => {
@@ -98,7 +105,7 @@ describe('pricing numeric facts match English', () => {
     expect(sorted(trialAnswers([...items].reverse()))).toEqual(sorted(trialAnswers(items)));
     expect(trialAnswers([{ answer: 'no trial length here' }])).toEqual([]);
     expect(trialAnswers(items)).toHaveLength(2);
-    expect(trialAnswers(en.faq.items)).toHaveLength(1);
+    expect(idsWith14(en.faq.items)).toEqual(FOURTEEN_DAYS);
     expect(
       en.faq.items.filter((item: { answer: string }) => /\btrial\b/i.test(item.answer))
     ).toEqual([]);
@@ -110,7 +117,7 @@ describe('pricing numeric facts match English', () => {
  * whose values plan-table-labels.test.ts holds to the constants; the docs page types them, so they are compared here.
  */
 describe('the machine rule in every language', () => {
-  const languages = ['en.json', ...locales].map((file) => file.slice(0, 2));
+  const languages = localesOn('docs');
   const docsDir = fileURLToPath(new URL('../../content/docs/', import.meta.url));
   const page = (language: string) =>
     readFileSync(`${docsDir}${language}/subscription-licensing-slots.md`, 'utf8');
@@ -133,7 +140,7 @@ describe('the machine rule in every language', () => {
     expect(rows(text)).toContainEqual([FREE_ACCOUNT_MACHINES, FREE_ACCOUNT_MACHINES]);
     // Free Professional: "3 (1 until the approval is complete) | 3 (1)".
     const row = new RegExp(
-      `\\| ${FREE_PROFESSIONAL_MACHINES} ?\\(${FREE_PROFESSIONAL_PROVISIONAL_MACHINES}\\) \\|$`,
+      `\\| ${FREE_PROFESSIONAL_MACHINES} ?[(（]${FREE_PROFESSIONAL_PROVISIONAL_MACHINES}[)）] \\|$`,
       'm'
     );
     expect(text).toMatch(row);

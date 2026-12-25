@@ -325,7 +325,7 @@ function build(): HTMLElement {
   el.className = 'video-theater';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  // `hidden` rather than an opacity or visibility trick. display:none is what takes the close button and the skin's whole control bar out of the tab order while the theater is shut; ImageModal.astro carries a long comment about the site-wide axe `aria-hidden-focus` violation that the weaker spellings caused there.
+  // `hidden` rather than an opacity or visibility trick. display:none is what takes the close button and the skin's whole control bar out of the tab order while the theater is shut: the weaker spellings once left six invisible buttons in it on every page (axe `aria-hidden-focus`).
   el.hidden = true;
 
   const frame = document.createElement('div');

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useLanguage } from '../../hooks/useLanguage';
 import { useTranslation } from '../../i18n/react';
+import type { Language } from '../../i18n/types';
 
 interface Props {
+  lang: Language;
   /** Magnet slug from the backend registry (e.g. "ransomware-survival-cto"). */
   magnetName: string;
   /** Analytics source tag (e.g. "solution-immutable-backups-30scroll"). */
@@ -40,8 +41,13 @@ function storeDismissal(sessionKey: string): void {
   for (const listener of dismissListeners) listener();
 }
 
-const LeadMagnetButton: React.FC<Props> = ({ magnetName, source, label, scrollGate = false }) => {
-  const lang = useLanguage();
+const LeadMagnetButton: React.FC<Props> = ({
+  lang,
+  magnetName,
+  source,
+  label,
+  scrollGate = false,
+}) => {
   const { t } = useTranslation(lang);
 
   const sessionKey = `${DISMISS_KEY_PREFIX}${magnetName}`;

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { CLI_LOCALES } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
 import { resolveDocBody } from '../../src/utils/resolve-doc-body.js';
 import { generate, loadGeneratedCards } from '../generate-cli-docs.js';
@@ -85,7 +85,7 @@ describe('the stable card labels are translated per locale on the committed page
       fileURLToPath(new URL(`../../src/content/docs/${lang}/cli-application.md`, import.meta.url)),
       'utf-8'
     );
-  for (const lang of SITE_LOCALES) {
+  for (const lang of CLI_LOCALES) {
     it(`${lang}: placeholders resolve to the locale's label`, () => {
       const body = resolveDocBody(page(lang), lang, 'cli-application');
       const labels = JSON.parse(
@@ -110,7 +110,7 @@ describe('the not-for and use-instead labels render unconditionally, from a fixt
     [keys[0]]: { questions: ['q'], notFor: [{ use: keys[1], when: 'when the fixture says so' }] },
   };
   const doc = generate('en', en, { cards: fixture, rendered: new Set<string>() }) as string;
-  for (const lang of SITE_LOCALES) {
+  for (const lang of CLI_LOCALES) {
     it(`${lang}: the fixture's notFor and useInstead placeholders resolve to the locale's labels`, () => {
       const body = resolveDocBody(doc, lang, 'cli-application');
       const labels = JSON.parse(

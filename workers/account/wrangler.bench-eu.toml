@@ -177,6 +177,11 @@ class_name = "CreditLedger"
 name = "FREE_BUDGET"
 class_name = "FreeBudget"
 
+# The session keeper of the agent interview (workers/account/src/interview-session.ts, PLAN-partner-interview.md IV3): one object per interview.
+[[durable_objects.bindings]]
+name = "INTERVIEW_SESSION"
+class_name = "InterviewSession"
+
 # Each Worker script has its own Durable Object namespace, so this migration applies afresh to
 # every target.
 [[migrations]]
@@ -190,6 +195,10 @@ new_sqlite_classes = ["CreditLedger"]
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["FreeBudget"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["InterviewSession"]
 
 # Telemetry mirror (PLAN-d1-scaling Z3): EventLogService writes telemetry event types to this Analytics
 # Engine dataset as well as D1. The portal's reads use the SQL API with ACCOUNT_AE_READ_TOKEN.

@@ -173,8 +173,16 @@
   color: var(--color-text-muted);
 }
 
-.tvp-toolbar-icon {
+/* A globe. Drawn here and not in the script, which loads with every video. */
+.tvp-toolbar::before {
+  content: '';
   flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3c-2.5 3-2.5 15 0 18M12 3c2.5 3 2.5 15 0 18M3 12h18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 /* The language picker INSIDE the player frame, top-right, over the video.

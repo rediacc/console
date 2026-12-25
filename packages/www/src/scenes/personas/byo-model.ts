@@ -1,6 +1,6 @@
 /**
  * /ai page row `byoModel`: bring a model of one's own. Any provider (Anthropic or any OpenAI-compatible endpoint) plugs into
- * one socket on the console; the key stays in the customer's encrypted config and is never sent to Rediacc. Source:
+ * one socket on the console; the key is kept in the customer's encrypted config, and Rediacc stores no readable copy. Source:
  * BRIEF facts sheet, AI shipped (agent/plans/PLAN-console-ai-*.md). Moved faithfully from build-diagrams.mjs
  * (operator: "All is wonderful"): three providers, one socket, the key in a locked config, the way out closed;
  * colour-role fixes only (the closed way out is the kit's null outcome).
@@ -70,9 +70,9 @@ export const scene: Scene = {
   legend: [
     { role: 'neutral', text: 'Anthropic or any OpenAI-compatible endpoint' },
     { role: 'secret', mark: 'key', text: 'Key in your encrypted config' },
-    { role: 'neutral', empty: 'nothing', text: 'No key sent to Rediacc' },
+    { role: 'neutral', empty: 'nothing', text: 'No readable key stored' },
   ],
   timeline: [],
   description:
-    'Three model providers, Anthropic or any OpenAI-compatible endpoint, plug into one socket on the console, while the key stays in a locked config and the way out to Rediacc leads to nothing.',
+    'Three model providers, Anthropic or any OpenAI-compatible endpoint, plug into one socket on the console. The key is kept in a locked config, and Rediacc stores no readable copy.',
 };

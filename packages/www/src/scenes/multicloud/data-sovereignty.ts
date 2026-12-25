@@ -1,7 +1,7 @@
 /**
- * data-sovereignty, row `keys` (the page's mechanism picture): the repository key is made and kept on the customer's
- * side, and Rediacc's side holds nothing that opens the repositories (packages/www/src/content/docs/en/
- * data-regions.md: encryption keys never leave the client device).
+ * data-sovereignty, row `keys` (the page's mechanism picture): the repository key is kept in the customer's
+ * config, and Rediacc stores no readable key to the repositories (packages/www/src/content/docs/en/
+ * data-regions.md: the hosted command service receives only the keys of the parts it opens).
  * Rows review r4 (data-sovereignty r1, the only fail): "holds no key" drew no key. Now the key is drawn on the
  * customer's side, and Rediacc holds a no-access slot (a keyhole, not a bare minus). Angle against encryption r1
  * (the home of "the customer's key opens it, not Rediacc's"): this is the vendor-access outcome, top and bottom, many repositories
@@ -63,11 +63,11 @@ export const scene: Scene = {
   edges: [],
   labels: [],
   legend: [
-    { role: 'secret', mark: 'key', text: 'The key, made and kept on your side' },
+    { role: 'secret', mark: 'key', text: 'The key, kept in your config' },
     { role: 'live', text: 'Your repositories, on your machines' },
     { role: 'neutral', empty: 'no-access', text: 'Rediacc: nothing that opens them' },
   ],
   timeline: [],
   description:
-    "On the customer's side, one key beside their machines and repositories; above, Rediacc's side holds only a no-access slot: nothing that opens them.",
+    "On the customer's side, one key beside their machines and repositories; above, Rediacc's side has a no-access slot: it stores no readable key to them.",
 };

@@ -16,6 +16,7 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { TutorialSourceSet } from '../components/TutorialVideoPlayer';
+import type { CaptionKit } from '../components/tutorial-video/captions';
 import type { PipMode } from '../utils/picture-in-picture';
 import { ensurePlayerStyles } from './tutorial-video-styles';
 
@@ -68,6 +69,13 @@ function pipModeOf(raw: string | undefined): PipMode {
   return raw === 'off' ? 'off' : 'on';
 }
 
+let captions: CaptionKit | undefined;
+
+/** The help pages hand in what paints the words of their videos (tutorial-video-captions.ts). */
+export function holdCaptions(kit: CaptionKit): void {
+  captions = kit;
+}
+
 export async function mountPlayers(els: HTMLElement[]) {
   const containers = els;
   if (containers.length === 0) return;
@@ -109,6 +117,7 @@ function mountPlayer(
       subtitlesSrc,
       chaptersSrc,
       wordsSrc,
+      captions,
       verticalSrc,
       title,
       lang,

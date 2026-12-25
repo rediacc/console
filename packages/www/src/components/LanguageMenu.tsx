@@ -1,367 +1,89 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getLanguageFlag, getLanguageName, SUPPORTED_LANGUAGES } from '../i18n/language-utils';
+import { type FC, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { getLanguageFlag, getLanguageName } from '../i18n/language-utils';
 import type { Language } from '../i18n/types';
-import { setLanguageCookie } from '../utils/language-cookie';
 import '../styles/language-switcher.css';
 
-interface LanguageMenuProps {
-  // Visual variant
-  variant?: 'icon-only' | 'flag-name' | 'full-list';
-
-  // Current language
+/**
+ * The language of one video. It is no choice for the website: the menu "Location and language" (PlaceMenu) stores that.
+ * It loads with the video player and nothing else uses it, so it stays small (check:ci-client-bundle-budget); its two
+ * icons are drawn by the stylesheet.
+ */
+const LanguageMenu: FC<{
   currentLang: Language;
-
-  // Languages to show in dropdown
-  languages?: readonly Language[] | readonly { lang: Language; url: string }[];
-
-  // Dropdown position
-  position?: 'top' | 'bottom';
-
-  // Navigation mode: 'link' for <a> tags, 'button' for redirects
-  navigationMode?: 'link' | 'button';
-
-  // Custom handler for language selection
+  languages: readonly Language[];
   onLanguageChange?: (lang: Language) => void;
+  ariaLabel: string;
+}> = ({ currentLang, languages, onLanguageChange, ariaLabel }) => {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  /** The trigger, then the languages of the open menu. */
+  const buttons = () => [...(root.current?.querySelectorAll('button') ?? [])];
 
-  /**
-   * Whether picking an entry is a statement about the SITE's language.
-   *
-   * True (the default) for the nav, footer and docs sidebar: the choice writes the
-   * `rediacc_lang` cookie every route redirect reads, and reports a `language_change`
-   * conversion. False for an in-page picker that only swaps one widget's media -- a viewer
-   * sampling the Japanese narration of one tutorial has not asked for a Japanese site on
-   * their next visit, and counting it as a language change would inflate the metric with
-   * choices nobody made about the site.
-   */
-  persistPreference?: boolean;
+  useEffect(() => {
+    if (!open) return;
+    root.current?.querySelector<HTMLElement>('.active')?.focus();
+    const away = ({ target }: MouseEvent) => {
+      if (!root.current?.contains(target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
 
-  // CSS class name for custom styling
-  className?: string;
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!open) return;
+    const [trigger, ...items] = buttons();
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'Escape') {
+      setOpen(false);
+      trigger.focus();
+    }
+    const next = { ArrowDown: at + 1, ArrowUp: Math.max(at, 0) - 1, Home: 0, End: -1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    items.at(next % items.length)?.focus();
+  };
 
-  // Aria label for the button
-  ariaLabel?: string;
-
-  // Icon SVG for icon-only variant (optional, uses globe by default)
-  icon?: React.ReactNode;
-}
-
-interface LanguageOptionProps {
-  lang: Language;
-  /** Render an <a href> (link mode) instead of a <button>. */
-  asLink: boolean;
-  href: string;
-  isCurrent: boolean;
-  isActive: boolean;
-  itemRef: (el: HTMLButtonElement | HTMLAnchorElement | null) => void;
-  onSelect: (lang: Language) => void;
-}
-
-const CheckmarkIcon: React.FC = () => (
-  <svg
-    className="checkmark"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="3"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
-
-const LanguageOption: React.FC<LanguageOptionProps> = ({
-  lang,
-  asLink,
-  href,
-  isCurrent,
-  isActive,
-  itemRef,
-  onSelect,
-}) => {
-  const content = (
+  const labels = (lang: Language, name: string) => (
     <>
-      <span className="flag">{getLanguageFlag(lang)}</span>
-      <span className="name">{getLanguageName(lang)}</span>
-      {isCurrent && <CheckmarkIcon />}
+      <span className={`${name}flag`}>{getLanguageFlag(lang)}</span>
+      <span className={`${name}name`}>{getLanguageName(lang)}</span>
     </>
   );
-  const common = {
-    className: `language-option ${isCurrent ? 'active' : ''}`,
-    onClick: () => onSelect(lang),
-    role: 'menuitem',
-    tabIndex: isActive ? 0 : -1,
-    'aria-current': isCurrent ? ('true' as const) : undefined,
-  };
-
-  if (asLink) {
-    return (
-      <a
-        ref={itemRef}
-        href={href}
-        {...common}
-        data-track="cta_click"
-        data-track-label="language-option"
-      >
-        {content}
-      </a>
-    );
-  }
+  // The name holds the language the button shows, so a voice user can say what they see (WCAG 2.5.3).
   return (
-    <button
-      type="button"
-      ref={itemRef}
-      {...common}
-      data-track="cta_click"
-      data-track-label="language-option"
-    >
-      {content}
-    </button>
-  );
-};
-
-const LanguageMenu: React.FC<LanguageMenuProps> = ({
-  variant = 'flag-name',
-  currentLang,
-  languages = SUPPORTED_LANGUAGES,
-  position = 'top',
-  navigationMode = 'button',
-  onLanguageChange,
-  persistPreference = true,
-  className,
-  ariaLabel = 'Select language',
-  icon,
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuItemsRef = useRef<(HTMLButtonElement | HTMLAnchorElement | null)[]>([]);
-
-  // Normalize languages to Language[] format
-  const languageList: Language[] = languages.map((lang) =>
-    typeof lang === 'string' ? lang : lang.lang
-  );
-
-  // Get URL for a language if using link mode
-  const getLanguageUrl = (lang: Language): string => {
-    if (navigationMode === 'link') {
-      const langData = languages.find((l) =>
-        typeof l === 'string' ? l === lang : l.lang === lang
-      );
-      if (langData && typeof langData !== 'string' && 'url' in langData) {
-        return langData.url;
-      }
-    }
-    return '#';
-  };
-
-  // Close dropdown when clicking outside - memoized for performance
-  const handleClickOutside = useCallback((event: MouseEvent) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(event.target as Node) &&
-      !triggerRef.current?.contains(event.target as Node)
-    ) {
-      setIsOpen(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen, handleClickOutside]);
-
-  // Compute initial active index based on current language
-  const initialIndex = useMemo(
-    () => languageList.indexOf(currentLang),
-    [languageList, currentLang]
-  );
-
-  // Handle keyboard navigation - memoized for performance
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (!isOpen) return;
-
-      switch (event.key) {
-        case 'Escape':
-          setIsOpen(false);
-          setActiveIndex(-1);
-          triggerRef.current?.focus();
-          break;
-        case 'ArrowDown': {
-          event.preventDefault();
-          const nextIndex = activeIndex < languageList.length - 1 ? activeIndex + 1 : 0;
-          setActiveIndex(nextIndex);
-          menuItemsRef.current[nextIndex]?.focus();
-          break;
-        }
-        case 'ArrowUp': {
-          event.preventDefault();
-          const prevIndex = activeIndex > 0 ? activeIndex - 1 : languageList.length - 1;
-          setActiveIndex(prevIndex);
-          menuItemsRef.current[prevIndex]?.focus();
-          break;
-        }
-        case 'Home':
-          event.preventDefault();
-          setActiveIndex(0);
-          menuItemsRef.current[0]?.focus();
-          break;
-        case 'End':
-          event.preventDefault();
-          setActiveIndex(languageList.length - 1);
-          menuItemsRef.current[languageList.length - 1]?.focus();
-          break;
-      }
-    },
-    [isOpen, activeIndex, languageList.length]
-  );
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
-    }
-  }, [isOpen, handleKeyDown]);
-
-  // Focus the current language item when menu opens
-  useEffect(() => {
-    if (isOpen) {
-      const idx = initialIndex >= 0 ? initialIndex : 0;
-      // Defer state update to avoid cascading renders
-      requestAnimationFrame(() => {
-        setActiveIndex(idx);
-        menuItemsRef.current[idx]?.focus();
-      });
-    }
-  }, [isOpen, initialIndex]);
-
-  // Handle pending navigation
-  useEffect(() => {
-    if (pendingNavigation) {
-      window.location.href = pendingNavigation;
-    }
-  }, [pendingNavigation]);
-
-  // Handle language selection
-  const handleLanguageSelect = (lang: Language) => {
-    if (persistPreference) {
-      setLanguageCookie(lang);
-      window.plausible?.('language_change', { props: { from: currentLang, to: lang } });
-    }
-
-    if (onLanguageChange) {
-      onLanguageChange(lang);
-    } else if (navigationMode === 'button') {
-      // Handle button-based navigation
-      const currentPath = window.location.pathname;
-      const pathWithoutLang = currentPath.replace(/^\/[a-z]{2}\/?/, '/');
-      const newPath = `/${lang}${pathWithoutLang}`.replace(/\/$/, '') || `/${lang}`;
-      setPendingNavigation(newPath);
-    }
-
-    setIsOpen(false);
-  };
-
-  // Render trigger button based on variant
-  const renderTrigger = () => {
-    if (variant === 'icon-only') {
-      return (
-        <button
-          type="button"
-          ref={triggerRef}
-          className={`language-trigger-icon ${className ?? ''}`}
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={ariaLabel}
-          aria-expanded={isOpen}
-          aria-haspopup="menu"
-          data-track="cta_click"
-          data-track-label="language-trigger"
-        >
-          {icon ?? (
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3c-2.5 3-2.5 15 0 18M12 3c2.5 3 2.5 15 0 18" />
-              <path d="M3 12h18" />
-            </svg>
-          )}
-        </button>
-      );
-    }
-
-    // flag-name and full-list variants
-    // The name holds the language the button shows, so a voice user can say what they see (WCAG 2.5.3).
-    return (
+    <div className="language-selector" ref={root} onKeyDown={onKeyDown}>
       <button
         type="button"
-        ref={triggerRef}
-        className={`language-trigger ${className ?? ''}`}
-        onClick={() => setIsOpen(!isOpen)}
+        className="language-trigger"
+        onClick={() => setOpen(!open)}
         aria-label={`${ariaLabel}: ${getLanguageName(currentLang)}`}
-        aria-expanded={isOpen}
+        aria-expanded={open}
         aria-haspopup="menu"
         data-track="cta_click"
         data-track-label="language-trigger"
       >
-        {variant !== 'full-list' && (
-          <span className="language-flag">{getLanguageFlag(currentLang)}</span>
-        )}
-        <span className="language-name">{getLanguageName(currentLang)}</span>
-        <svg
-          className={`language-chevron ${isOpen ? 'open' : ''}`}
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        {labels(currentLang, 'language-')}
       </button>
-    );
-  };
-
-  // Render menu items
-  const renderMenuItems = () =>
-    languageList.map((lang, index) => (
-      <LanguageOption
-        key={lang}
-        lang={lang}
-        asLink={navigationMode === 'link'}
-        href={getLanguageUrl(lang)}
-        isCurrent={lang === currentLang}
-        isActive={index === activeIndex}
-        itemRef={(el) => {
-          menuItemsRef.current[index] = el;
-        }}
-        onSelect={handleLanguageSelect}
-      />
-    ));
-
-  return (
-    <div className={`language-selector ${className ?? ''}`} ref={dropdownRef}>
-      {renderTrigger()}
-
-      {isOpen && (
-        <div className={`language-menu ${position}`} role="menu" aria-label={ariaLabel}>
-          {renderMenuItems()}
+      {open && (
+        <div className="language-menu top" role="menu" aria-label={ariaLabel}>
+          {languages.map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              className={`language-option ${lang === currentLang ? 'active' : ''}`}
+              onClick={() => {
+                onLanguageChange?.(lang);
+                setOpen(false);
+              }}
+              role="menuitem"
+              tabIndex={-1}
+              aria-current={lang === currentLang || undefined}
+              data-track="cta_click"
+              data-track-label="language-option"
+            >
+              {labels(lang, '')}
+            </button>
+          ))}
         </div>
       )}
     </div>

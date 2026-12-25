@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { DEFAULT_LOCALE, localesOn } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
 import { ENGLISH_ONLY, isEnglishOnly } from '../lib/english-only.js';
 
@@ -16,7 +16,9 @@ function findFullyTranslated(entries: Entry[], content = CONTENT): Entry[] {
   return entries.filter(
     (e) =>
       !e.path.endsWith('/') &&
-      NON_ENGLISH_LOCALES.every((l) => existsSync(join(content, e.collection, l, e.path)))
+      localesOn(e.collection as 'docs' | 'blog')
+        .filter((l) => l !== DEFAULT_LOCALE)
+        .every((l) => existsSync(join(content, e.collection, l, e.path)))
   );
 }
 
@@ -24,7 +26,7 @@ describe('english-only declaration', () => {
   it('no entry names a pending state', () => {
     expect(findPendingReasons(ENGLISH_ONLY)).toEqual([]);
   });
-  it('no entry has all 12 locale copies', () => {
+  it('no entry has every locale copy', () => {
     expect(findFullyTranslated(ENGLISH_ONLY)).toEqual([]);
   });
   it('control: the checks fail on planted defects', () => {

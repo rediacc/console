@@ -22,13 +22,13 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { query } from '@anthropic-ai/claude-agent-sdk';
 
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { DEFAULT_LOCALE, localesOn } from '@rediacc/locales';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const wwwRoot = path.resolve(scriptDir, '..');
 const transcriptDir = path.join(wwwRoot, 'src', 'data', 'tutorial-transcripts');
 
-const TARGET_LANGS = NON_ENGLISH_LOCALES;
+const TARGET_LANGS = localesOn('media').filter((lang) => lang !== DEFAULT_LOCALE);
 
 const LANG_NAMES: Record<string, string> = {
   de: 'German',

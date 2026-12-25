@@ -1,11 +1,12 @@
 import { Turnstile } from '@marsidev/react-turnstile';
+import { withChoice } from '@rediacc/shared/locale/visitor-place';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { REGIONS, type Region } from '../config/regions';
 import { useCaptchaGuard } from '../hooks/useCaptchaGuard';
-import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
-import { buildPortalRedirectUrl } from '../utils/marketing-host';
+import { carryVisitOnLinks, portalHandoffUrl } from '../utils/partner-ref';
+import { carryChoiceOnLinks, choiceOnLinks, placeStore } from '../utils/place-store';
 import Overlay from './Overlay';
 import {
   createPickTracker,
@@ -62,9 +63,12 @@ function capturedUtm(): Record<string, string> {
   return window.__pa_get_utm?.() ?? {};
 }
 
-/** Cross-origin handoff to a portal host; captured utm_* params ride along. */
+/** Cross-origin handoff to a portal host; captured utm_* params, the partner code of the page's address and the chosen location ride along. */
 function forwardToHost(host: string, targetPath: string, email?: string): void {
-  window.location.href = buildPortalRedirectUrl(host, targetPath, capturedUtm(), email);
+  window.location.href = withChoice(
+    portalHandoffUrl(host, targetPath, window.location.search, capturedUtm(), email),
+    placeStore().state().choice
+  );
 }
 
 /** What the lookup form does with one input: the domain to look up, and the address only when the visitor typed one. */
@@ -288,8 +292,7 @@ const CountdownBar: React.FC<CountdownBarProps> = ({
 );
 
 interface RegionPickerModalProps {
-  /** Locale from BaseLayout; authoritative on the server. See the note above. */
-  lang?: Language;
+  lang: Language;
 }
 
 type Phase = 'resolving' | 'counting' | 'choosing';
@@ -304,14 +307,6 @@ export function openPhase(mode: PickerMode, hasStoredRegion: boolean, force: boo
 }
 
 /**
- * `lang` is passed by BaseLayout and is AUTHORITATIVE on the server.
- *
- * `useLanguage()` reads `window.location.pathname`, and there is no `window` during SSR,
- * so it returns 'en' for every locale. That made this island server-render English on all
- * twelve non-English locales: crawlers and no-JS visitors saw an English nav, and everyone
- * else got a flash of English until hydration corrected it. Astro knows the locale, so it
- * hands it down; the hook stays as the fallback for any mount that does not.
- *
  * Flow. Login: the region comes from a stored choice, else /api/geo, else the time zone,
  * and a visible 5-second countdown (Cancel, Change) runs before the forward. Sign-up:
  * the region is only preselected, because it decides where the account's data lives.
@@ -324,9 +319,7 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
   const [view, setView] = useState<'regions' | 'lookup'>('regions');
   const [selected, setSelected] = useState<string | null>(null);
   const [countdownRegion, setCountdownRegion] = useState<Region | null>(null);
-  const detectedLang = useLanguage();
-  const currentLang = lang ?? detectedLang;
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const firstCardRef = useRef<HTMLButtonElement>(null);
   // Bumped on every open, close and stop, so a late /api/geo answer cannot restart a countdown the visitor ended.
@@ -424,6 +417,15 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
     [targetPath]
   );
 
+  // This island is on every page, so the page's own portal links carry a partner code and the chosen location from here.
+  useEffect(() => {
+    const stops = [
+      carryVisitOnLinks(document, () => window.location.search),
+      carryChoiceOnLinks(document, choiceOnLinks),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }, []);
+
   // Expose global functions. the login countdown applies to login only, after the region resolves (a stored region at once, else /api/geo; a stored region forwards after it unless cancelled); sign-up and forceOpenRegionPicker only show the cards.
   useEffect(() => {
     window.openRegionPicker = (path?: string, mode?: PickerMode) => begin(path, false, mode);
@@ -450,18 +452,13 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
     >
       <div className="overlay-body region-picker">
         {view === 'lookup' ? (
-          <LookupForm
-            t={t}
-            lang={currentLang}
-            targetPath={targetPath}
-            onBack={() => setView('regions')}
-          />
+          <LookupForm t={t} lang={lang} targetPath={targetPath} onBack={() => setView('regions')} />
         ) : (
           <>
             {showCountdown ? (
               <CountdownBar
                 t={t}
-                lang={currentLang}
+                lang={lang}
                 region={countdownRegion}
                 remaining={remaining}
                 onCancel={close}
@@ -472,7 +469,9 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
                 {phase === 'resolving' ? t('regionPicker.resolving') : t('regionPicker.subtitle')}
               </p>
             )}
-            <p className="region-picker-reassurance">{t('regionPicker.reassurance')}</p>
+            <p className="region-picker-reassurance">
+              <Sentences text={t('regionPicker.reassurance')} lang={lang} />
+            </p>
 
             <div className="region-picker-cards">
               {REGIONS.map((region, index) => (

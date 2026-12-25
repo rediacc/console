@@ -30,6 +30,7 @@ export const LOCAL_GROUPS = [
   'ops',
   'serve',
   'completion',
+  'telemetry',
 ];
 
 // ---------- Renamed command paths ----------

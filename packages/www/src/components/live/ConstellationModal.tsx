@@ -261,7 +261,9 @@ export function ConstellationModal({
             data-track-dest={target.slug}
           >
             {labels.readFull}
-            <span aria-hidden="true">→</span>
+            <span className="link-arrow" aria-hidden="true">
+              →
+            </span>
           </a>
         </div>
       </div>

@@ -1,5 +1,5 @@
 /**
- * for-ceos mechanism: the round trip of a backup in business terms. The keys stay with the company, backups leave
+ * for-ceos mechanism: the round trip of a backup in business terms. The keys are kept in the company's config, backups leave
  * only locked, and after an attack the last clean snapshot comes back as a new copy, checked before it goes live.
  * Source: agent/plans/PLAN-backup-program.md live records (the store sees only ciphertext; restore as a new copy).
  * Rows review r3: six legend lines cut to three; the attack itself is the `cleanRestore` row's picture.
@@ -46,7 +46,7 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', mark: 'key', text: 'The keys stay with you' },
+    { role: 'secret', mark: 'key', text: 'The keys are kept in your config' },
     { role: 'flow', mark: 'arrow', text: 'Backups out locked, a clean one back' },
     { role: 'pass', mark: 'tick', text: 'Checked before it goes live' },
   ],

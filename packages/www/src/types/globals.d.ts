@@ -18,6 +18,8 @@
  *                   `(window as unknown as { __pa_get_utm?: … })` cast (ContactModal:139,
  *                   PartnerApplicationForm:202, NewsletterSignup:89) while a fourth read
  *                   it directly and errored. One declaration replaces all four.
+ *   `__pa_get_last_solution`
+ *                   the solution page that is open or led here, empty when there is none.
  *   `openRegionPicker` / `forceOpenRegionPicker`
  *                   RegionPickerModal.tsx assigns them (both open the picker) and DELETES
  *                   them on unmount, so both are optional; each takes an optional path and
@@ -37,5 +39,6 @@ declare global {
     openRegionPicker?: (path?: string, mode?: 'login' | 'signup') => void;
     forceOpenRegionPicker?: (path?: string) => void;
     __pa_get_utm?: () => Record<string, string>;
+    __pa_get_last_solution?: () => string;
   }
 }

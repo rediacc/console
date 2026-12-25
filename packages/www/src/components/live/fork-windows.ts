@@ -117,7 +117,7 @@ export const FORK_WINDOWS_TEXT = {
   copied: ['visual.forkWindows.copied', 'Copied in 64 ms'],
   upgraded: ['visual.forkWindows.upgraded', 'Upgrade applied'],
   testOrder: ['visual.forkWindows.testOrder', 'Test order placed'],
-  atFork: ['visual.forkWindows.atFork', '{{count}} at fork'],
+  atFork: ['visual.forkWindows.atFork', '{{count}} when copied'],
   plusTest: ['visual.forkWindows.plusTest', '+ 1 test'],
   stillTaking: ['visual.forkWindows.stillTaking', 'still taking orders'],
   unchanged: ['visual.forkWindows.unchanged', 'Live shop unchanged'],

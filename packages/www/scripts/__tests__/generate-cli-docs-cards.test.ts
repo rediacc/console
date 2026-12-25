@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { CLI_LOCALES } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
 import { generate } from '../generate-cli-docs.js';
 
@@ -48,7 +48,7 @@ describe('generate-cli-docs: command cards render on the one reference page', ()
   });
 
   it('every locale carries the four stable labels', () => {
-    for (const lang of SITE_LOCALES) {
+    for (const lang of CLI_LOCALES) {
       const json = JSON.parse(
         fs.readFileSync(
           fileURLToPath(new URL(`../../src/i18n/translations/${lang}.json`, import.meta.url)),

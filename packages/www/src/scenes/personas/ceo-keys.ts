@@ -1,6 +1,6 @@
 /**
- * for-ceos, row `keysStayHome`: the company controls who can open its data. The keys are made on the company's side
- * and kept in its config; Rediacc's servers do not store them, so no vendor is asked for access (encryption facts:
+ * for-ceos, row `keysStayHome`: the company controls who can open its data. The keys are kept
+ * in its config; Rediacc stores no readable copy, so no vendor is asked for access (encryption facts:
  * the key lives in the customer's config). Drawn as two ways to the data: the company's config, holding the key,
  * opens it; a vendor, holding no key, is refused before it.
  * Rows review r4: for-ceos r2 repeated encryption r1 (a machine holding the key and the volume, the cloud outside).
@@ -81,11 +81,11 @@ export const scene: Scene = {
   ],
   labels: [],
   legend: [
-    { role: 'secret', mark: 'key', text: "Keys made and kept in your company's config" },
-    { role: 'neutral', empty: 'no-access', text: 'A vendor holds no key' },
-    { role: 'danger', mark: 'stop', text: 'So the vendor cannot open it' },
+    { role: 'secret', mark: 'key', text: "Keys kept in your company's config" },
+    { role: 'neutral', empty: 'no-access', text: 'A vendor stores no readable key' },
+    { role: 'danger', mark: 'stop', text: 'Stored data stays closed to the vendor' },
   ],
   timeline: [],
   description:
-    "The company's config holds the key and reaches its locked data; a vendor below holds no key, and its way to the data is refused before it gets there.",
+    "The company's config holds the key and reaches its locked data; a vendor below stores no readable key, and its way to the data is refused before it gets there.",
 };

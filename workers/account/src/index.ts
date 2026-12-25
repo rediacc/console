@@ -6,12 +6,21 @@ import { BackupReplicator, replicatorStub } from './backup-replicator.js';
 import { CreditLedger, CreditLedgerGate } from './credit-ledger.js';
 import { fence, fencedEnv } from './d1-fence.js';
 import { FreeBudget, FreeBudgetGate } from './free-budget.js';
-import { withSecurityHeaders } from './security-headers.js';
+import { InterviewSession } from './interview-session.js';
+import { pageHeadersOf, withSecurityHeaders } from './security-headers.js';
 
 // The replicate-mode Durable Object class; wrangler.*.toml binds it as BACKUP_REPLICATOR.
 // The per-org AI credit ledger (Durable Object, wrangler.*.toml binds it as CREDIT_LEDGER) and the entrypoint the proxy's CREDITS service binding names.
+// The session keeper of the agent interview (Durable Object bound as INTERVIEW_SESSION).
 // The free daily budget (Durable Object bound as FREE_BUDGET) and the entrypoint the proxy's FREE_BUDGET service binding names (PLAN-sma-executor-cost.md Design 5).
-export { BackupReplicator, CreditLedger, CreditLedgerGate, FreeBudget, FreeBudgetGate };
+export {
+  BackupReplicator,
+  CreditLedger,
+  CreditLedgerGate,
+  FreeBudget,
+  FreeBudgetGate,
+  InterviewSession,
+};
 
 interface Env {
   ASSETS: Fetcher;
@@ -23,6 +32,7 @@ interface Env {
   BACKUP_REPLICATOR?: DurableObjectNamespace<BackupReplicator>;
   CREDIT_LEDGER?: DurableObjectNamespace<CreditLedger>;
   FREE_BUDGET?: DurableObjectNamespace<FreeBudget>;
+  INTERVIEW_SESSION?: DurableObjectNamespace<InterviewSession>;
   REGION?: string;
   /** A company's opt-in IP allowlist (comma-separated addresses or IPv4 ranges); unset means off. */
   ALLOW_IPS?: string;
@@ -143,7 +153,11 @@ export default {
 
     // Account SPA: serve portal assets
     if (url.pathname === '/account' || url.pathname.startsWith('/account/')) {
-      return withSecurityHeaders(await serveAccountPortal(request, url, env), url.host);
+      return withSecurityHeaders(
+        await serveAccountPortal(request, url, env),
+        url.host,
+        pageHeadersOf(url.pathname)
+      );
     }
 
     // Icon requests at the domain root (browsers' /favicon.ico probe, iOS /apple-touch-icon.png, password-manager icon services) answer with the portal's own icon assets.

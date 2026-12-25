@@ -14,7 +14,7 @@
   <text x="260.0" y="104.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#666666">Split secret</text>
   <rect x="370" y="60" width="150" height="60" rx="8" fill="#ffffff" stroke="#556b2f" stroke-width="3"/>
   <text x="445.0" y="87.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">Org executor</text>
-  <text x="445.0" y="104.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#666666">CEK in RAM only</text>
+  <text x="445.0" y="104.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#666666">Grant's keys only</text>
   <rect x="560" y="60" width="100" height="60" rx="8" fill="#ffffff" stroke="#556b2f" stroke-width="2"/>
   <text x="610.0" y="95.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">Machines</text>
   <line x1="150" y1="90" x2="188" y2="90" stroke="#556b2f" stroke-width="2" marker-end="url(#arrow)"/>

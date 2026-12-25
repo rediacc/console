@@ -13,7 +13,10 @@ import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
+import { LOCALE_HREFLANGS, SITE_LOCALES } from '@rediacc/locales';
 import { WK_ACCOUNT_DEV_PORT, WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
+import { careersEnabled, sitemapIncludes } from './src/config/careers-switch.ts';
+import consentCspIntegration from './src/integrations/consent-csp.ts';
 import jsonGeneratorIntegration from './src/integrations/json-generator.ts';
 import minifyPublicScriptsIntegration from './src/integrations/minify-public-scripts.ts';
 import routeManifestIntegration from './src/integrations/route-manifest-generator.ts';
@@ -26,6 +29,7 @@ import { remarkVideoEmbed } from './src/plugins/remark-video-embed.ts';
 import { catalogDigest } from './src/plugins/translation-keys.mjs';
 import { growthVideoPlugin } from './src/plugins/vite-growth-video.ts';
 import { stripTestIdsPlugin } from './src/plugins/vite-strip-test-ids.ts';
+import { isEnglishStandIn } from './src/utils/help-pages.ts';
 
 // Integration that writes a fresh search index into the BUILD OUTPUT, where it overwrites the committed packages/www/public copies Astro has just copied there; the site fetches /search-index-<lang>.json (src/components/SearchModal.tsx). Written on `astro:build:done` into `dir`, beside json-generator and route-manifest-generator, and never into public/: the old `astro:build:start`
 // hook rewrote 14 tracked files on every build. A failure fails the BUILD, since swallowing it would ship whatever index public/ happened to hold.
@@ -56,6 +60,9 @@ const readableComments = {
   },
 };
 
+/** The homepage of a language. */
+const HOMEPAGE = new RegExp(`/(${SITE_LOCALES.join('|')})/?$`);
+
 /** @param {string[]} folders */
 const siteFolders = (folders) => folders.map((f) => fileURLToPath(new URL(f, import.meta.url)));
 
@@ -71,24 +78,15 @@ export default defineConfig({
       priority: 0.7,
       lastmod: new Date(),
 
+      // The careers area is listed only while its build switch is on (src/config/careers-switch.ts).
+      filter: (page) =>
+        sitemapIncludes(page, careersEnabled(process.env.PUBLIC_CAREERS_ENABLED)) &&
+        !isEnglishStandIn(new URL(page).pathname),
+
       // Internationalization support
       i18n: {
         defaultLocale: 'en',
-        locales: {
-          en: 'en',
-          de: 'de-DE',
-          es: 'es-ES',
-          fr: 'fr-FR',
-          ja: 'ja-JP',
-          ar: 'ar',
-          ru: 'ru-RU',
-          tr: 'tr-TR',
-          zh: 'zh-CN',
-          et: 'et-EE',
-          ko: 'ko-KR',
-          pt: 'pt-PT',
-          it: 'it-IT',
-        },
+        locales: LOCALE_HREFLANGS,
       },
 
       // Optimize XML file size by excluding unused namespaces
@@ -104,7 +102,7 @@ export default defineConfig({
         const url = item.url;
 
         // Homepage - highest priority
-        if (url.match(/\/(en|de|es|fr|ja|ar|ru|tr|zh|et|ko|pt|it)\/?$/)) {
+        if (HOMEPAGE.test(url)) {
           item.priority = 1.0;
           item.changefreq = ChangeFreqEnum.WEEKLY;
         }
@@ -167,25 +165,13 @@ export default defineConfig({
     routeManifestIntegration(),
     // public/scripts/*.js are copied verbatim; this minifies the copies in dist (16.5 KB of every page's eager JavaScript, check:ci-client-bundle-budget).
     minifyPublicScriptsIntegration(),
+    // The hosts of the consent tools that are on (src/config/consent-tools.json), into dist/_headers only.
+    consentCspIntegration(),
   ],
   output: 'static',
   // Astro 7 defaults to 'jsx', which drops whitespace that spans a line break between inline elements: a 'jsx' build of this site rendered the skip links as "Skip to main contentSkip to navigation" and the docs breadcrumb as "Home/". true keeps the HTML-collapsing behavior the templates were written against.
   compressHTML: true,
-  redirects: {
-    '/en/team': '/en/company',
-    '/de/team': '/de/company',
-    '/es/team': '/es/company',
-    '/fr/team': '/fr/company',
-    '/ja/team': '/ja/company',
-    '/ar/team': '/ar/company',
-    '/ru/team': '/ru/company',
-    '/tr/team': '/tr/company',
-    '/zh/team': '/zh/company',
-    '/et/team': '/et/company',
-    '/ko/team': '/ko/company',
-    '/pt/team': '/pt/company',
-    '/it/team': '/it/company',
-  },
+  redirects: Object.fromEntries(SITE_LOCALES.map((lang) => [`/${lang}/team`, `/${lang}/company`])),
   build: {
     assets: 'assets',
   },

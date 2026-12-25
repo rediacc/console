@@ -10,13 +10,12 @@
 .video-theater {
   position: fixed;
   inset: 0;
-  /* --z-toast, not the similarly named --z-modal. Both .image-modal and .overlay-backdrop
-     sit at --z-toast, and a dialog that renders under the sticky nav is not a dialog. */
+  /* --z-toast, not the similarly named --z-modal. The .overlay-backdrop
+     sits at --z-toast too, and a dialog that renders under the sticky nav is not a dialog. */
   z-index: var(--z-toast);
   display: grid;
   place-items: center;
-  /* The darker end of the site's two backdrop precedents (ImageModal's 85%, Overlay's
-     40%): this one exists to make a video readable, and a lit page behind it competes. */
+  /* Darker than the 40% of the Overlay: this one exists to make a video readable, and a lit page behind it competes. */
   background: rgba(0, 0, 0, var(--opacity-85));
   padding: var(--space-4);
 }

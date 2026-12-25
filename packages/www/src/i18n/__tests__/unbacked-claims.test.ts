@@ -4,7 +4,7 @@
  * Enterprise. No text may say them again, in any language.
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -69,7 +69,7 @@ describe('claims the product does not back', () => {
     }
   });
 
-  it.each([...SITE_LOCALES])('%s: the recovery, company and services texts follow', (lang) => {
+  it.each([...localesOn('docs')])('%s: the recovery, company and services texts follow', (lang) => {
     const pages = catalog(lang);
     const { disasterRecovery: recovery, pricing } = pages;
     for (const { where, text } of stringsOf(recovery, 'disasterRecovery')) {

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { CLI_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { scanHeadings } from '../../src/plugins/heading-anchors.mjs';
@@ -20,7 +20,7 @@ const linksOf = (body: string) => body.match(/\]\([^)]+\)/g) ?? [];
 const tableHeadsOf = (body: string) =>
   new Set(body.split('\n').filter((_, i, all) => /^\|-+\|/.test(all[i + 1] ?? '')));
 
-describe('the command reference in 13 languages: a translated frame around English command texts', () => {
+describe('the command reference in every language: a translated frame around English command texts', () => {
   it('German: title, headings and table heads are German', () => {
     const { data, body } = page('de');
     expect(data.title).toBe('CLI-Anwendung');
@@ -41,18 +41,15 @@ describe('the command reference in 13 languages: a translated frame around Engli
     expect(body).toContain(`| ${cliTexts.errors.authRequired} | Sie müssen sich zuerst anmelden |`);
   });
 
-  it.each(SITE_LOCALES)(
-    '%s: no raw slot, and the anchors and links of the English page',
-    (lang) => {
-      const en = page('en');
-      const { data, body } = page(lang);
-      expect(`${data.title}${data.description}${body}`).not.toContain('{{t:');
-      expect(anchorsOf(body)).toEqual(anchorsOf(en.body));
-      expect(linksOf(body)).toEqual(linksOf(en.body));
-      const depths = (text: string) => scanHeadings(text).map((h) => h.depth);
-      expect(depths(body)).toEqual(depths(en.body));
-    }
-  );
+  it.each(CLI_LOCALES)('%s: no raw slot, and the anchors and links of the English page', (lang) => {
+    const en = page('en');
+    const { data, body } = page(lang);
+    expect(`${data.title}${data.description}${body}`).not.toContain('{{t:');
+    expect(anchorsOf(body)).toEqual(anchorsOf(en.body));
+    expect(linksOf(body)).toEqual(linksOf(en.body));
+    const depths = (text: string) => scanHeadings(text).map((h) => h.depth);
+    expect(depths(body)).toEqual(depths(en.body));
+  });
 
   it('no text of the page shows a reader a raw {{value}} that rdc would have filled', () => {
     const raw = page('en').body.match(/\{\{\s*\w+\s*\}\}/g) ?? [];

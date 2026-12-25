@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { Language } from '../i18n/types';
 import NewsletterSignup from './NewsletterSignup';
 
 interface Props {
+  lang: Language;
   source?: string;
 }
 
@@ -31,7 +33,7 @@ function dismiss(): void {
   for (const listener of dismissListeners) listener();
 }
 
-const BlogStickyBar: React.FC<Props> = ({ source = 'blog-sticky' }) => {
+const BlogStickyBar: React.FC<Props> = ({ lang, source = 'blog-sticky' }) => {
   const [visible, setVisible] = useState(false);
   const dismissed = useSyncExternalStore(
     subscribeDismissed,
@@ -83,7 +85,7 @@ const BlogStickyBar: React.FC<Props> = ({ source = 'blog-sticky' }) => {
           <path d="M4.646 4.646a.5.5 0 01.708 0L8 7.293l2.646-2.647a.5.5 0 01.708.708L8.707 8l2.647 2.646a.5.5 0 01-.708.708L8 8.707l-2.646 2.647a.5.5 0 01-.708-.708L7.293 8 4.646 5.354a.5.5 0 010-.708z" />
         </svg>
       </button>
-      <NewsletterSignup variant="sticky-bar" source={source} />
+      <NewsletterSignup lang={lang} variant="sticky-bar" source={source} />
     </div>
   );
 };

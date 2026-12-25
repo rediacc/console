@@ -133,6 +133,11 @@ class_name = "BackupReplicator"
 name = "CREDIT_LEDGER"
 class_name = "CreditLedger"
 
+# The session keeper of the agent interview (workers/account/src/interview-session.ts). Without the INTERVIEW_* secrets it is never called.
+[[durable_objects.bindings]]
+name = "INTERVIEW_SESSION"
+class_name = "InterviewSession"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["BackupReplicator"]
@@ -140,3 +145,7 @@ new_sqlite_classes = ["BackupReplicator"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["CreditLedger"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["InterviewSession"]

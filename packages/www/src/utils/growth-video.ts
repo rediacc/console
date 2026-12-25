@@ -42,7 +42,7 @@ export const SOLUTION_VIDEO_URL_PREFIX = '/assets/videos/solutions/';
 
 // The slug admits no dot, so `<slug>.vertical.mp4` and `<slug>.poster.jpg` can never be read as a slug with a suffix: the three alternatives are unambiguous. The language is checked against SITE_LOCALES separately, so the pattern stays one line.
 const URL_RE =
-  /^\/assets\/videos\/solutions\/([a-z]{2,3})\/([a-z0-9-]+)(\.vertical\.mp4|\.poster\.jpg|\.mp4)$/;
+  /^\/assets\/videos\/solutions\/([a-z]{2}(?:-[A-Z][a-z]{3})?)\/([a-z0-9-]+)(\.vertical\.mp4|\.poster\.jpg|\.mp4)$/;
 const SUFFIX_FIELD: Record<string, SolutionVideoField> = {
   '.mp4': 'mp4',
   '.vertical.mp4': 'vertical',

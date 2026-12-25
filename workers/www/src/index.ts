@@ -3,8 +3,10 @@ import { createApp } from '../../../private/account/src/app.js';
 import type { Database } from '../../../private/account/src/db/index.js';
 import * as schema from '../../../private/account/src/db/schema.js';
 import { envSchema } from '../../../private/account/src/types/env.js';
+import { refuseClosedDownload } from './closed-places';
+import { handleConsent } from './consent';
 import { handleEnterpriseLookup, type LookupEnv } from './enterprise-lookup';
-import { handleGeo } from './geo';
+import { handleGeo, withPlace } from './geo';
 import { applyRedirect } from './redirect-aliases';
 import { handleSessionHint, SESSION_HINT_PATH } from './session-hint';
 import { findSmartRedirect } from './smart-redirect';
@@ -121,18 +123,19 @@ const accountApp = createApp(
 // redirect-aliases.ts.
 
 // Relative, not a bare specifier: workers/www has its own package.json and is not a root workspace, so `@rediacc/locales` would not resolve. wrangler/esbuild inlines this the same way it already inlines ../../../private/account/src/app.js.
-import { SITE_LOCALES } from '../../../packages/locales/index.js';
+import { KNOWN_LOCALES, SITE_LOCALES } from '../../../packages/locales/index.js';
 import {
   WK_RELEASES_ORIGIN,
   WK_SITE_ORIGIN,
 } from '../../../packages/shared/src/config/well-known.generated.js';
+import { CONSENT_PATH } from '../../../packages/www/src/utils/consent.js';
 
 const SUPPORTED_LANGUAGES = SITE_LOCALES;
 const DEFAULT_LANG = 'en';
 
 /**
  * Normalize a URL pathname to the canonical form we emit in static builds:
- * no trailing slash, no .html/.md suffix, lowercase. Returns the normalized
+ * no trailing slash, no .html/.md suffix, lowercase but for the code of the language. Returns the normalized
  * path and a flag indicating whether anything changed (so the caller can 301
  * to the canonical URL).
  *
@@ -164,6 +167,12 @@ export function normalizePath(pathname: string): { path: string; changed: boolea
     (_, enc, plain) => (enc as string | undefined) ?? (plain as string).toLowerCase()
   );
 
+  // The pages of a language stand under the spelling of the list (`zh-Hant`), and assets are found by the exact name.
+  p = p.replace(/^\/(search-index-)?([a-z-]+)(?=$|\/|\.json$)/, (whole, index = '', code) => {
+    const lang = KNOWN_LOCALES.find((known) => known.toLowerCase() === code);
+    return lang ? `/${index}${lang}` : whole;
+  });
+
   return { path: p, changed: p !== pathname };
 }
 
@@ -172,7 +181,7 @@ export function normalizePath(pathname: string): { path: string; changed: boolea
  * If no language prefix, returns { lang: null, pathWithoutLang: path }.
  */
 export function detectLanguage(path: string): { lang: string | null; pathWithoutLang: string } {
-  const m = /^\/([a-z]{2})(\/.*|$)/.exec(path);
+  const m = /^\/([^/]+)(\/.*|$)/.exec(path);
   if (m && (SUPPORTED_LANGUAGES as readonly string[]).includes(m[1])) {
     return { lang: m[1], pathWithoutLang: m[2] || '/' };
   }
@@ -226,6 +235,7 @@ const PUBLIC_SITE_ENDPOINTS = new Set([
   '/account/api/v1/partners/directory',
   '/account/api/v1/pricing/estimate',
   '/account/api/v1/pricing/quote',
+  '/account/api/v1/pricing/vat',
 ]);
 
 /** A public quote's number and its PDF token, in the exact shape private/account/src/routes/pricing-public.ts issues. */
@@ -418,6 +428,7 @@ function routeSiteApi(request: Request, env: Env, url: URL): Promise<Response> |
     return Promise.resolve(handleGeo(request));
   }
   if (url.pathname === '/api/enterprise-lookup') return handleEnterpriseLookup(request, env);
+  if (url.pathname === CONSENT_PATH) return handleConsent(request);
   if (url.pathname === SESSION_HINT_PATH) return Promise.resolve(handleSessionHint(request));
   return null;
 }
@@ -427,6 +438,9 @@ export default {
     const url = new URL(request.url);
     const isPreview = url.hostname !== WWW_HOST;
     const channel = getChannel(url.hostname);
+
+    const refused = refuseClosedDownload(request, url.pathname);
+    if (refused !== null) return Promise.resolve(refused);
 
     if (url.pathname === '/robots.txt' && isPreview) {
       return Promise.resolve(buildDisallowRobots());
@@ -450,6 +464,8 @@ export default {
     const curated = resolveCuratedRedirect(url);
     if (curated) return Promise.resolve(curated);
 
-    return serveWithSmartRedirect(request, env, url, isPreview, channel);
+    return serveWithSmartRedirect(request, env, url, isPreview, channel).then((response) =>
+      withPlace(request, response)
+    );
   },
 };

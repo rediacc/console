@@ -46,7 +46,7 @@
  * learns to exempt Estonian, its findings for `et` are expected output, not defects.
  */
 import process from 'node:process';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 import type { SparseVideoManifest } from './lib/update-video-manifest.js';
 
 const manifestUrl = new URL('../src/data/video-manifest.json', import.meta.url);
@@ -56,7 +56,7 @@ const manifestUrl = new URL('../src/data/video-manifest.json', import.meta.url);
 // This gate fetches words.json from media.rediacc.com, so it only ever sees PUBLISHED state. That has one sharp consequence: right after a publish it will report failures
 // from the pre-publish copies Cloudflare is still serving. Run
 // `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache` and re-check BEFORE believing any en-masse finding — a stale cache has already produced one false 53-combo report here.
-const AUDIO_LANGUAGES = SITE_LOCALES;
+const AUDIO_LANGUAGES = localesOn('media');
 
 // 4, not 3: ASR timestamps sit on an 0.08s quantization grid, so a REAL 3-word cue quite often lands three identical durations (seen live in es/ru: [0.72,0.72,0.72]) -- a false positive. Estimate-fallback output
 // is uniform across every cue of the narration, so >= 4-word cues still

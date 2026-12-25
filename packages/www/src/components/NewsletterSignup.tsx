@@ -1,13 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
-import { useLanguage } from '../hooks/useLanguage';
 import { useTranslation } from '../i18n/react';
+import type { Language } from '../i18n/types';
 import CaptchaField from './CaptchaField';
 import '../styles/newsletter.css';
 
 type Variant = 'inline' | 'footer' | 'sticky-bar' | 'page' | 'modal';
 
 interface Props {
+  lang: Language;
   variant: Variant;
   source: string;
   title?: string;
@@ -73,6 +74,7 @@ const NewsletterHeader: React.FC<{
 };
 
 const NewsletterSignup: React.FC<Props> = ({
+  lang,
   variant,
   source,
   title,
@@ -86,8 +88,7 @@ const NewsletterSignup: React.FC<Props> = ({
   // Shared state machine; see useCaptchaGuard for the widget-never-mounted case.
   const captcha = useCaptchaGuard();
   const inputRef = useRef<HTMLInputElement>(null);
-  const currentLang = useLanguage();
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -112,7 +113,7 @@ const NewsletterSignup: React.FC<Props> = ({
 
     try {
       await postSubscribe(
-        { email, source, lang: currentLang, turnstileToken: captcha.token },
+        { email, source, lang, turnstileToken: captcha.token },
         t('newsletter.errorGeneric')
       );
 

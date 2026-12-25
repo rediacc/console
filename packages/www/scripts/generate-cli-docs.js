@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { CLI_LOCALES } from '@rediacc/locales';
 import { WK_SITE_ORIGIN } from '../../shared/src/config/well-known.generated.ts';
 import {
   DEFAULT_LANGUAGE,
@@ -35,7 +35,7 @@ import { computeSourceHash } from './validate-translation-freshness.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // All supported languages
-const LANGUAGES = SITE_LOCALES;
+const LANGUAGES = CLI_LOCALES;
 
 // Path helpers
 const CLI_JSON = 'packages/cli/src/i18n/locales/en/cli.json';

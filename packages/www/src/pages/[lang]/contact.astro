@@ -52,7 +52,7 @@ const interest = Astro.url.searchParams.get('interest') || '';
         </div>
 
         <div class="contact-form-section">
-          <ContactForm interest={interest} client:load />
+          <ContactForm lang={lang} interest={interest} client:load />
         </div>
       </div>
     </div>

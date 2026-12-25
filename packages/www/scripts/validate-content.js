@@ -14,8 +14,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn, SITE_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
+import { helpStaysEnglish } from './lib/english-help.js';
 import { isEnglishOnly } from './lib/english-only.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -120,7 +121,7 @@ function validateContent(_strict = false) {
     const englishSlugs = new Set(englishFiles.map((f) => f.relativePath));
 
     // Check each language
-    for (const lang of SUPPORTED_LANGUAGES) {
+    for (const lang of localesOn(collection)) {
       if (lang === SOURCE_LANGUAGE) continue;
 
       const langFiles = getFilesForLanguage(collection, lang);
@@ -128,7 +129,19 @@ function validateContent(_strict = false) {
 
       // Check for missing translations (content-parity)
       for (const englishFile of englishFiles) {
-        if (!langSlugs.has(englishFile.relativePath)) {
+        const isEnglish = collection === 'docs' && helpStaysEnglish(englishFile.relativePath, lang);
+        if (isEnglish && langSlugs.has(englishFile.relativePath)) {
+          errors.push({
+            rule: 'english-page-translated',
+            severity: 'error',
+            file: `${collection}/${lang}/${englishFile.relativePath}`,
+            message:
+              'The page is English in this language (scripts/lib/english-help.js), so nobody would update this file',
+            suggestion:
+              'Delete it, or open the surface it follows in packages/locales/site-locales.json',
+          });
+        }
+        if (!isEnglish && !langSlugs.has(englishFile.relativePath)) {
           errors.push({
             rule: 'content-parity',
             severity: 'error',
