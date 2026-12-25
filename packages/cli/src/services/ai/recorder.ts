@@ -352,6 +352,7 @@ export interface ReplyExtras {
   runs?: AiMessageBody['runs'];
   error?: AiMessageBody['error'];
   unverified?: true;
+  cutShort?: true;
   suggestions?: AiMessageBody['suggestions'];
   /** The question card the reply put to the user; the turn ended on it. */
   question?: AiMessageBody['question'];
@@ -436,7 +437,7 @@ function replyCards(extras: ReplyExtras): Partial<AiMessageBody> {
 
 /** The sealed body of an assistant reply: its text and model, and whichever extras it carries. */
 function replyBody(text: string, model: string | undefined, extras: ReplyExtras): AiMessageBody {
-  const { runs, error, unverified, steps } = extras;
+  const { runs, error, unverified, cutShort, steps } = extras;
   return {
     role: 'assistant',
     text,
@@ -444,6 +445,7 @@ function replyBody(text: string, model: string | undefined, extras: ReplyExtras)
     ...(runs && runs.length > 0 ? { runs } : {}),
     ...(error ? { error } : {}),
     ...(unverified ? { unverified: true as const } : {}),
+    ...(cutShort ? { cutShort: true as const } : {}),
     ...replyCards(extras),
     ...(steps && steps.length > 0 ? { steps } : {}),
   };

@@ -158,6 +158,8 @@ export const AiMessageBodySchema = z
     error: AiReplyErrorSchema.optional(),
     /** Set on a reply that stated resource facts while the conversation held no command result. */
     unverified: z.literal(true).optional(),
+    /** Set on a reply that stopped in the middle at its length limit (cut-off.ts). */
+    cutShort: z.literal(true).optional(),
     /** The next commands an assistant reply offered (its `suggest` event), so a reopened reply shows the same actions. */
     suggestions: AiSuggestionsSchema.optional(),
     /** Who wrote a user message; absent on a message recorded before authors were kept. */

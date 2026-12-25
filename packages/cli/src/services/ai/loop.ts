@@ -22,6 +22,7 @@
  * ({@link stopOnForm}).
  */
 
+import { CUT_OFF_TEXT } from '@rediacc/shared/ai/cut-off';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import {
   isStepCount,
@@ -46,7 +47,7 @@ import { docsPages } from './search/tool.js';
 import { SYSTEM_PROMPT } from './system-prompt.js';
 import { stopOnApproval } from './tools.js';
 import { clockLine } from './turn-clock.js';
-import { CUT_OFF, MAX_TOOL_STEPS, TurnFold } from './turn-fold.js';
+import { MAX_TOOL_STEPS, TurnFold } from './turn-fold.js';
 import type { AiTurnInput } from './turn-input.js';
 import { stopOnGuardQuestion, stopOnQuestion, uiTools } from './ui-tools.js';
 
@@ -154,14 +155,14 @@ const GO_ON_NOTE =
 const SECOND_TRY_NOTE =
   'Note from the executor, not from the user: the last reply reached its length limit before its first word. No tool can be called now. Do not think it through again: answer the user in a few plain sentences from the results above. If a search hit marked handoff does what is asked, give its rdc line, filled in.';
 
-/** One short call with no tools for a turn that thought until its length limit twice; what it says, or {@link CUT_OFF}. */
+/** One short call with no tools for a turn that thought until its length limit twice; what it says, or {@link CUT_OFF_TEXT}. */
 async function secondTry(
   input: AiTurnInput,
   fold: TurnFold,
   prompt: { messages: ModelMessage[]; system: string },
   answered: ModelMessage[]
 ): Promise<void> {
-  fold.speaks = (text) => withoutRawCalls(text) || CUT_OFF;
+  fold.speaks = (text) => withoutRawCalls(text) || CUT_OFF_TEXT;
   fold.shortTry = 'running';
   const result = streamText({
     model: input.model,

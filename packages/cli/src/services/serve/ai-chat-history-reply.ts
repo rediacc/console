@@ -3,6 +3,7 @@
  * seals, and the fold of a turn's events into that reply (see ai-chat-history.ts for the history in).
  */
 
+import { isCutShort } from '@rediacc/shared/ai/cut-off';
 import type { AiAskedForm } from '@rediacc/shared/ai/form';
 import { type AiAskedQuestions } from '@rediacc/shared/ai/question';
 import {
@@ -162,6 +163,8 @@ class ReplyFold {
   private error: ReplyExtras['error'];
   /** Holds `true` once the guard's card streamed (a set, so the linter reads it as mutable state). */
   private readonly unverified = new Set<true>();
+  /** Why the turn ended, once it did. */
+  private finishReason = '';
   private readonly runs = new Map<string, RunRef>();
   /** Holds `true` once a call was held for an approval; its resume turn records the reply. */
   private readonly held = new Set<true>();
@@ -182,6 +185,7 @@ class ReplyFold {
   take(event: AiEvent): void {
     this.steps = foldReplyStep(this.steps, event);
     if (event.type === 'text_delta') this.textSoFar += event.text;
+    else if (event.type === 'finish') this.finishReason = event.reason;
     else if (event.type === 'tool_call') {
       this.called(event.toolCallId, event.name, event.commandLine);
     } else if (event.type === 'tool_result')
@@ -261,6 +265,7 @@ class ReplyFold {
       ...(stepsCall(this.steps) && !heldBare ? { steps: maskedSteps(this.steps) } : {}),
       ...(this.error ? { error: this.error } : {}),
       ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
+      ...(isCutShort(this.finishReason, this.textSoFar) ? { cutShort: true as const } : {}),
       ...(this.offered.length > 0 ? { suggestions: [...this.offered] } : {}),
       ...(this.asked ? { question: this.asked } : {}),
       ...(this.form ? { form: this.form } : {}),

@@ -3,6 +3,7 @@
  * text, tool calls and results, cards, approvals, usage and the end of the turn.
  */
 
+import { CUT_OFF_TEXT } from '@rediacc/shared/ai/cut-off';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { APICallError, type LanguageModel, ToolChoiceViolationError } from 'ai';
 import type { DocsLinks } from './docs-links.js';
@@ -25,10 +26,6 @@ import type { AiModelCall } from './usage.js';
 /** D11: tool steps per turn. */
 export const MAX_TOOL_STEPS = 12;
 
-/** What the user reads when a reply hit its length limit before its first word (a model that thought until then). */
-export const CUT_OFF =
-  'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.';
-
 /** The `finish` reason of a turn that stopped on {@link MAX_TOOL_STEPS} with the model still calling tools. */
 export const STEP_LIMIT_REASON = 'step-limit';
 
@@ -40,9 +37,18 @@ const HELPER_READS: ReadonlySet<string> = new Set([RESULT_QUERY_TOOL, SEARCH_TOO
 
 type StreamPart = { type: string; [key: string]: unknown };
 
+/** Said when the provider began to answer and the answer could not be read to its end. */
+const BROKE_OFF = 'The connection to the AI provider broke off during the answer.';
+
+const isSuccess = (status: number | undefined): boolean =>
+  status !== undefined && status >= 200 && status < 300;
+
 function errorEvent(error: unknown): AiEvent {
   const refusal = rediaccErrorEvent(error);
   if (refusal) return refusal;
+  if (APICallError.isInstance(error) && isSuccess(error.statusCode)) {
+    return { type: 'error', message: BROKE_OFF, code: AI_PROVIDER_ERROR };
+  }
   if (APICallError.isInstance(error)) {
     return {
       type: 'error',
@@ -92,6 +98,8 @@ export class TurnFold {
   lastStepReason = '';
   aborted = false;
   failed = false;
+  /** Whether the provider reported an error inside the step in flight. */
+  private stepFailed = false;
   /** Failed model calls told to `onModelCall` so far. */
   private failedCalls = 0;
   /** When the model call in flight started: the turn's start, then each step's. */
@@ -144,6 +152,7 @@ export class TurnFold {
       case 'start-step':
         this.callStartedAt = Date.now();
         this.stepSpoke = false;
+        this.stepFailed = false;
         break;
       case 'text-start':
         this.textStart();
@@ -225,6 +234,7 @@ export class TurnFold {
       return;
     }
     this.modelCall('error');
+    this.stepFailed = true;
     if (this.goingOn && this.cutOff) {
       this.goingOn = 'failed';
       return;
@@ -247,12 +257,14 @@ export class TurnFold {
   endCutOff(): void {
     if (this.shortTry === 'ended') return;
     this.speaks = null;
-    if (this.stepSpoke !== true) this.say(CUT_OFF);
+    if (this.stepSpoke !== true) this.say(CUT_OFF_TEXT);
     this.input.emit({ type: 'finish', reason: 'length' });
   }
 
   private finishStep(part: StreamPart): void {
     this.release();
+    // The SDK ends a step that failed in its stream as well: its call was told already, and it finished nothing.
+    if (this.stepFailed) return;
     this.cutOff = String(part.finishReason) === 'length' && this.stepSpoke !== true;
     this.steps += 1;
     this.lastStepReason = String((part.finishReason as unknown) ?? '');
@@ -428,6 +440,8 @@ export class TurnFold {
     // The turn goes on with one short try (secondTry), which ends it.
     if (this.cutOff !== true) this.guardFacts();
     this.usage(part);
+    // The error the provider sent ends the turn: a `finish` after it made half an answer look whole.
+    if (this.failed) return;
     if (this.cutOff === true || this.shortTry === 'failed') return;
     if (this.shortTry !== undefined) this.shortTry = 'ended';
     const capped =
