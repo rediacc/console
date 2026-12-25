@@ -296,7 +296,7 @@ describe('the account pass routes', () => {
       .catch((e: unknown) => e);
     expect(none).toBeInstanceOf(SshPassUnavailableError);
     expect((none as SshPassUnavailableError).code).toBe(SSH_PASS_NONE);
-    expect((none as Error).message).toMatch(/org admin must sign in to the portal/);
+    expect((none as Error).message).toMatch(/not available in this version/);
 
     fetchMock.mockRejectedValueOnce(Object.assign(new Error('not a member'), { status: 403 }));
     await expect(accountPassServer().fetchPass('pk-1')).rejects.toThrow(

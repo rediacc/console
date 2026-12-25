@@ -3,7 +3,7 @@
  * the trust line installed through renet, the host key recorded, the password forgotten.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ENROL_NOT_ALLOWED,
   type EnrolDeps,
@@ -11,6 +11,19 @@ import {
   enrolMachine,
   renetTrustInstallCommand,
 } from '../enrol.js';
+
+/** The feature as it works while it is offered; what stays when it is not is in its own cases. */
+const offered = vi.hoisted(() => ({ now: true }));
+vi.mock('@rediacc/shared/ssh-ca', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@rediacc/shared/ssh-ca')>();
+  return {
+    ...actual,
+    memberPassesOffered: () => offered.now,
+    requireMemberPasses: () => {
+      if (!offered.now) throw new actual.MemberPassesUnavailableError();
+    },
+  };
+});
 
 const PASSWORD = 'hunter2-first-contact';
 
@@ -64,6 +77,10 @@ const input: EnrolInput = {
 };
 
 describe('enrolMachine', () => {
+  afterEach(() => {
+    offered.now = true;
+  });
+
   it('installs the trust line through renet, records the host key, and logs no password', async () => {
     const h = harness();
     const result = await enrolMachine(h.deps, input);
@@ -123,5 +140,19 @@ describe('enrolMachine', () => {
     });
     await expect(enrolMachine(h.deps, input)).rejects.toThrow(/not root/);
     expect(h.calls.recorded).toHaveLength(0);
+  });
+
+  it('installs nothing while passes are not offered: no password taken, no login, no approval', async () => {
+    offered.now = false;
+    for (const role of ['owner', 'admin', 'member'] as const) {
+      const takePassword = vi.fn(() => ({ ok: true as const, value: 'pw' }));
+      const { deps, calls } = harness({ takePassword });
+      await expect(enrolMachine(deps, { ...input, role })).rejects.toThrow(
+        'not available in this version'
+      );
+      expect(takePassword).not.toHaveBeenCalled();
+      expect(calls.exec).toEqual([]);
+      expect(calls.raised).toBe(0);
+    }
   });
 });

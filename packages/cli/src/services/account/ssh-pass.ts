@@ -24,7 +24,12 @@ import { readFile } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { getConfigDir } from '@rediacc/shared/paths';
-import { parseCertificate, parsePublicKeyLine } from '@rediacc/shared/ssh-ca';
+import {
+  MEMBER_PASSES_UNAVAILABLE_TEXT,
+  memberPassesOffered,
+  parseCertificate,
+  parsePublicKeyLine,
+} from '@rediacc/shared/ssh-ca';
 import { rememberPassCertificate } from '../../remote/utils/sshPassCertificates.js';
 import { generateSSHKeyPair } from '../../utils/ssh-keygen.js';
 import { accountServerFetch } from './account-client.js';
@@ -201,16 +206,19 @@ interface AccountErrorShape {
   message?: string;
 }
 
+/** Why no pass is there: nobody signs one while they are not offered, so no admin is named as the way out. */
+function noPassText(): string {
+  return memberPassesOffered()
+    ? 'No SSH pass is issued for the current window: an org admin must sign in to the portal to issue passes'
+    : MEMBER_PASSES_UNAVAILABLE_TEXT;
+}
+
 /** The pass routes over the CLI's api token (accountServerFetch), with the server's refusals named. */
 export function accountPassServer(): PassServer {
   const explain = (error: unknown): never => {
     const e = (error ?? {}) as AccountErrorShape;
     if (e.status === 404 && e.code === SSH_PASS_NONE) {
-      throw new SshPassUnavailableError(
-        'No SSH pass is issued for the current window: an org admin must sign in to the portal to issue passes',
-        SSH_PASS_NONE,
-        { cause: error }
-      );
+      throw new SshPassUnavailableError(noPassText(), SSH_PASS_NONE, { cause: error });
     }
     if (e.status === 403) {
       throw new SshPassUnavailableError(

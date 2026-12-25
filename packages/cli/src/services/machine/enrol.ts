@@ -12,6 +12,8 @@
  * Every effect is a dependency, so the flow is testable without a machine.
  */
 
+import { requireMemberPasses } from '@rediacc/shared/ssh-ca';
+
 /** Roles that may enrol directly. */
 const DIRECT_ROLES: ReadonlySet<string> = new Set(['owner', 'admin']);
 
@@ -96,6 +98,8 @@ async function install(
 
 /** Enrol one machine; see the file header. */
 export async function enrolMachine(deps: EnrolDeps, input: EnrolInput): Promise<EnrolResult> {
+  // Before the password is asked for and before an approval is raised: there is no trust line to install.
+  requireMemberPasses();
   if (APPROVAL_ROLES.has(input.role)) {
     const { requestId } = await deps.raiseApproval(input);
     deps.log(`enrolling ${input.machine} needs an approval; request ${requestId} is pending`);

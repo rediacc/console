@@ -4,6 +4,7 @@
  * seal to admins, and the signed authority notice machines apply.
  */
 
+export * from './availability.js';
 export * from './certificate.js';
 export * from './keys.js';
 export * from './notice.js';
