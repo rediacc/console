@@ -811,7 +811,7 @@ function viewUntrackedInputsAsStaged(
   )
     .split('\0')
     .filter((f) => f !== '');
-  const staged = couldAffect(root, others)
+  let staged = couldAffect(root, others)
     .filter((h) => h.why === 'input')
     .map((h) => h.path);
   if (staged.length === 0) return { staged, restore: () => undefined };
@@ -833,9 +833,24 @@ function viewUntrackedInputsAsStaged(
       }
     ).trim();
     copy(real, index);
-    execFileSync('git', ['-C', root, 'add', '--', ...staged.map((f) => `:(literal)${f}`)], {
-      env: { ...process.env, GIT_INDEX_FILE: index },
-    });
+    // An untracked file belongs to somebody else and can go between the listing and here; `git add` refuses the whole set for one missing path. So what is gone is left out, and a refusal is repeated only when another one went meanwhile.
+    for (;;) {
+      const here = staged.filter((f) => fs.existsSync(path.join(root, f)));
+      if (here.length === 0) {
+        restore();
+        return { staged: [], restore: () => undefined };
+      }
+      try {
+        execFileSync('git', ['-C', root, 'add', '--', ...here.map((f) => `:(literal)${f}`)], {
+          env: { ...process.env, GIT_INDEX_FILE: index },
+          stdio: ['ignore', 'ignore', 'pipe'],
+        });
+        staged = here;
+        break;
+      } catch (err) {
+        if (here.every((f) => fs.existsSync(path.join(root, f)))) throw err;
+      }
+    }
     process.env.GIT_INDEX_FILE = index;
   } catch (err) {
     restore();
@@ -1683,6 +1698,32 @@ function selftest(): number {
       'CONTROL: the untracked-input view stages the planted file, not just some other untracked input',
       view.staged.includes('.claude/rediacc_hooks/tests/guard_cases/zz_selftest_plant_probe.py'),
       view.staged
+    );
+    // 2026-12-25: a test's probe file went between the listing and the `git add`, and the full check was red. The copy seam runs in between, so it can take a second planted file away.
+    const gone = path.join(
+      ROOT,
+      '.claude/rediacc_hooks/tests/guard_cases/zz_selftest_gone_probe.py'
+    );
+    fs.writeFileSync(gone, '# planted by the gen-docs selftest, gone before it is staged\n');
+    let without: { staged: string[]; restore: () => void } | undefined;
+    let refusal = '';
+    try {
+      without = viewUntrackedInputsAsStaged(ROOT, (from, to) => {
+        fs.copyFileSync(from, to);
+        fs.rmSync(gone, { force: true });
+      });
+    } catch (err) {
+      refusal = (err as Error).message;
+    } finally {
+      fs.rmSync(gone, { force: true });
+      without?.restore();
+    }
+    ck(
+      'an untracked input that vanishes before it is staged is left out, and the others still count',
+      without !== undefined &&
+        !without.staged.some((f) => f.endsWith('zz_selftest_gone_probe.py')) &&
+        without.staged.some((f) => f.endsWith('zz_selftest_plant_probe.py')),
+      refusal === '' ? without?.staged : refusal
     );
     // Review 002e779c.1 / 4c5449ca.1: `--write` judges the committed tree too. Had it judged the plant, its rows would differ from the ones `--check` just accepted and it would print `wrote`.
     // Only over a tree `--check` accepted: on a drifted one `--write` would legitimately write, and a selftest must not rewrite documents to find that out.
