@@ -414,15 +414,7 @@
     "rdc repo fork",
     "rdc machine status"
   ],
-  "exceptions": [
-    {
-      "path": "packages/www/src/content/docs/en/config-storage-keys.md",
-      "term": "keyslot",
-      "count": 1,
-      "reason": "\"Key slots\" is the title of the portal page the reader opens at this step; it says nothing about how keys are laid out",
-      "reviewed": "2026-12-25"
-    }
-  ],
+  "exceptions": [],
   "file_baseline": {
     "packages/www/src/content/blog/ar/i-benchmarked-btrfs-fragmentation.mdx": {
       "btrfs": 1

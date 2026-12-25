@@ -50,7 +50,7 @@ The server refuses to delete an unlock key, remove a member or accept a member l
 Manage members on **Config Storage → Members**.
 
 1. **Add.** The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it.
-2. **Verify.** Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. Both codes are on the Key slots page.
+2. **Verify.** Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. The portal shows both codes on the page with your unlock methods.
 3. **Remove.** The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.
 
 ## Change the organization key

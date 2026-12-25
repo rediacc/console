@@ -9017,7 +9017,7 @@
   {
     "id": "search-6949",
     "content": "Members",
-    "body": "Manage members on Config Storage → Members. Add. The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it. Verify. Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. Both codes are on the Key slots page. Remove. The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.",
+    "body": "Manage members on Config Storage → Members. Add. The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it. Verify. Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. The portal shows both codes on the page with your unlock methods. Remove. The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.",
     "excerpt": "Manage members on Config Storage → Members. Add. The new member creates a key pair in the browser, and an admin's unlocked browser seals the organizat...",
     "category": "Documentation",
     "page": "/en/docs/config-storage-keys",

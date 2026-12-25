@@ -135,7 +135,7 @@
         "at": "2026-12-25",
         "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "798e0c935112b3d336de57f8c0e6b1855ca08c64cfd7bbe1ed8d6639f91a6fa6"
+      "sourcesHash": "2b83a3dba8b1176fd0758a043a018369e0f2e61ecc95c0376480d6f8bd766386"
     },
     "backup check": {
       "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
@@ -378,7 +378,7 @@
         "at": "2026-12-25",
         "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "abbca21ecdae310a14b840d26a308d056746eb4a770b7785375403cbd34776e0"
+      "sourcesHash": "6a8595dac183a1a884f18567808dc2d1a5c26b66631de6ed3d1b433afd350747"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
@@ -405,7 +405,7 @@
         "at": "2026-12-25",
         "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "eb21add95716dd5dfe71a9ce7d2ac32fa845c40e6087984b233daeafaac07061"
+      "sourcesHash": "6f54f7dc1aa9067f3b8b8c4fa73d8553546c162d12d88fe00db953562a67c9e9"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -459,7 +459,7 @@
         "at": "2026-12-25",
         "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "2b0b2f1d727e5d0e967f24ba74dda2861312cb681a5d78ee1bd16d7fa4e5499a"
+      "sourcesHash": "85757aedc5af6cba537671fe10801d676f863758d92c6a32313aa7c866d8b613"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
@@ -2025,7 +2025,7 @@
         "at": "2026-12-24",
         "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
       },
-      "sourcesHash": "fd63374b81b5d0f2347b63b013b1dd2747d46a410947769ab336f82f699f17f9"
+      "sourcesHash": "abf5a7e65cce9534a85636b9f37b2ccef9ff727e199a10f04d1b17187e85aad3"
     },
     "machine converge": {
       "purpose": "Moves stale repository daemons onto the current runtime layout.",
@@ -2052,7 +2052,7 @@
         "at": "2026-12-07",
         "sourceHash": "3bc55213b0ef01eb396d3c2413ece3d0cbfe0765bfd119a692b315e217e18b37"
       },
-      "sourcesHash": "fcd1a5e5d131ccccd6355adb96c10184c4296473d8ab94b3c42c5818f71d2f49"
+      "sourcesHash": "aeefbde519a68016cc96727595ab9ecf612e0edc0367995c16bf51c38ebb26fa"
     },
     "machine deprovision": {
       "purpose": "Destroys a cloud provisioned machine and removes it from the config.",
@@ -2322,7 +2322,7 @@
         "at": "2026-12-24",
         "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
       },
-      "sourcesHash": "74b2976836d69b43cd006c924002168dad1c1dfc19014ee8df4767666f8e19ea"
+      "sourcesHash": "c5b3166cbc637abbe02481f0434fbcdcb359c935a3c70fc8083ff0fa4e3e4463"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2408,7 +2408,7 @@
         "at": "2026-12-24",
         "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
       },
-      "sourcesHash": "433821d8cda8f8c3e22dc03addfb1311cefe2745fa44469650a5d799433f5198"
+      "sourcesHash": "61e7674e6c27d808b00bfc3ef72ff5f147611bd5c705fb5e7ae10ace3372a41e"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2494,7 +2494,7 @@
         "at": "2026-12-24",
         "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
       },
-      "sourcesHash": "e26d7ab4fb4dab60359cb816c69f9c35ebbd9395d3ee2ccd5d7a8cee20b9c154"
+      "sourcesHash": "aaf39d70d92fc6ced54bb6b57cb69c94ef06631b1815a84cdcef1445f243c4d2"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2521,7 +2521,7 @@
         "at": "2026-12-24",
         "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
       },
-      "sourcesHash": "105cac6b954996114ea58fa9c9605fb4d4f346efb63ece2e44545c14d8570e14"
+      "sourcesHash": "e98f9c5cd3f48a579c7dce4f5d784a69844d77b4a1b77340e8ab4d1cfc1e226d"
     },
     "machine status": {
       "purpose": "Shows the status of a machine.",
@@ -2791,7 +2791,7 @@
         "at": "2026-12-22",
         "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
       },
-      "sourcesHash": "20a8f254d3303219a8e775c4cf11889324d52663a0273e2b282c4750417a4a54"
+      "sourcesHash": "5c6445748c152341868840d7b8a095063cd4d483cf6d988e075b8eb4854d5824"
     },
     "repo admin ownership": {
       "purpose": "Changes the ownership UID of a repository directory.",
@@ -3331,7 +3331,7 @@
         "at": "2026-12-22",
         "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
       },
-      "sourcesHash": "234f7b1abe5457de0e71cdc0f12e37428c992c69644946c0d5339bc335b49a6b"
+      "sourcesHash": "7566d94d3f8107a32b98c22dfe01f2c29372c9137d2bba83f13ffec2a951d7c6"
     },
     "repo gpu grant": {
       "purpose": "Grants a CDI device to a repository.",
@@ -3736,7 +3736,7 @@
         "at": "2026-12-07",
         "sourceHash": "e07f28ec4cb6a587570bfd9fc0a47e9473191e3e0a059745b50ad031c28169d8"
       },
-      "sourcesHash": "d2f9374fcbfa2ffc0cc7882afeb93bc8356523d764397f7b863191745716bc70"
+      "sourcesHash": "0c24ff08d5b1f3ed4eed7fc033f842bec9fcb97c88a985011e8f106ce3bbf50c"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",
