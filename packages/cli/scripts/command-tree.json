@@ -659,11 +659,11 @@
         },
         {
           "name": "deprovision",
-          "descriptionKey": "commands.machine.deprovision.descriptionShort",
+          "descriptionKey": "commands.machine.deprovision.description",
           "options": [
             {
               "flags": "--force",
-              "descriptionKey": "options.yes",
+              "descriptionKey": "commands.machine.deprovision.optionForce",
               "mandatory": false,
               "defaultValue": null
             },
@@ -1393,6 +1393,18 @@
                 {
                   "flags": "--exclude <repos>",
                   "descriptionKey": "commands.backup.strategy.set.optionExclude",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--include-forks",
+                  "descriptionKey": "commands.backup.strategy.set.optionIncludeForks",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--no-include-forks",
+                  "descriptionKey": "commands.backup.strategy.set.optionNoIncludeForks",
                   "mandatory": false,
                   "defaultValue": null
                 },
