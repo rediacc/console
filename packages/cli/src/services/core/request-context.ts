@@ -114,6 +114,12 @@ export interface CommandRequestContext {
    * the executor: which caller the account server hears of is decided elsewhere (withCallerPrincipal).
    */
   agent?: boolean;
+  /**
+   * The request's secret values reached the executor sealed: the whole request came over the sealed channel, or the
+   * dispatch carries them on its secret channel (PreparedCommand.secrets), as the AI's form card does. A command that
+   * takes a password from a request takes it only then (`machine add --password`).
+   */
+  sealed?: boolean;
   /** The question of the prompt that refused this request, because its caller had not confirmed. */
   confirmQuestion?: string;
   /**

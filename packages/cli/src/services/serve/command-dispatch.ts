@@ -144,6 +144,8 @@ export interface DispatchArgs {
   callerRoutes?: boolean;
   /** The caller is an AI agent (CommandRequest.agent, or a call over MCP). */
   agent?: boolean;
+  /** The request came over the sealed channel (sealed-channel.ts), so no hop read its values. */
+  sealed?: boolean;
   /**
    * Awaited before each machine call that is not a probe (PLAN-config-unlock-security Design E4):
    * a run on a config slice hands its pending config change to the client here and waits until the
@@ -635,6 +637,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
     ...(args.agent ? { agent: true } : {}),
+    ...(args.sealed || args.prepared.secrets?.size ? { sealed: true } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
     ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),
   };

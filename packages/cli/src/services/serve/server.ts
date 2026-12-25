@@ -71,7 +71,11 @@ import { openingSteps, requestTimingOf } from './request-timing.js';
 import { telemetryOrgOf } from './route-span.js';
 import { runConfig } from './run-config.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
-import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
+import {
+  refuseUnboundSealedRun,
+  sealedChannelMiddleware,
+  sealedContextOf,
+} from './sealed-channel.js';
 import { auditOutcome, checkAuditCapability } from './server-audit.js';
 import { registerSessionRoutes } from './session-routes.js';
 import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
@@ -362,6 +366,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           ...(request.requestId ? { requestId: request.requestId } : {}),
           ...(request.background ? { background: true } : {}),
           ...(request.agent ? { agent: true } : {}),
+          ...(sealedContextOf(c.req.raw) ? { sealed: true } : {}),
           // Announce the job the instant it starts, before any event, so a dropped request can be followed by polling it.
           onJobStarted: (jobId, machine, overlaps) => {
             run?.job(jobId, machine);
