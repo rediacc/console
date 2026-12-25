@@ -1,0 +1,21 @@
+{
+  "title": "Välj en server",
+  "explain": "Välj den Rediacc-server där kontot finns. Exempel: ett företag som driver Rediacc självt anger https://rediacc.example.com.",
+  "cloudHeading": "Rediaccs moln",
+  "savedHeading": "Sparade servrar",
+  "customHeading": "Annan server",
+  "customLabel": "Serveradress",
+  "connect": "Anslut",
+  "checking": "Kontrollerar servern…",
+  "remove": "Ta bort",
+  "errEmpty": "Ange serverns adress.",
+  "errInvalid": "Det här är ingen giltig webbadress.",
+  "errInsecure": "Servern måste använda https.",
+  "errUnreachable": "Det gick inte att nå servern. Kontrollera adressen och nätverket.",
+  "errNotRediacc": "Ingen Rediacc-server svarade på den här adressen.",
+  "errApiVersion": "Servern kör en version som appen inte stöder. Uppdatera appen eller servern.",
+  "offlineTitle": "Ingen anslutning",
+  "offlineBody": "Det gick inte att läsa in servern. Kontrollera nätverket och försök igen.",
+  "retry": "Försök igen",
+  "changeServer": "Välj en annan server"
+}

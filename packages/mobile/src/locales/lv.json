@@ -1,0 +1,21 @@
+{
+  "title": "Izvēlieties serveri",
+  "explain": "Izvēlieties Rediacc serveri, kurā atrodas šis konts. Piemērs: uzņēmums, kas pats uztur Rediacc, ievada https://rediacc.example.com.",
+  "cloudHeading": "Rediacc mākonis",
+  "savedHeading": "Saglabātie serveri",
+  "customHeading": "Cits serveris",
+  "customLabel": "Servera adrese",
+  "connect": "Savienot",
+  "checking": "Notiek servera pārbaude…",
+  "remove": "Noņemt",
+  "errEmpty": "Ievadiet servera adresi.",
+  "errInvalid": "Šī nav derīga tīmekļa adrese.",
+  "errInsecure": "Serverim ir jāizmanto https.",
+  "errUnreachable": "Serveris nav sasniedzams. Pārbaudiet adresi un tīklu.",
+  "errNotRediacc": "Šajā adresē neatbildēja neviens Rediacc serveris.",
+  "errApiVersion": "Šajā serverī darbojas versija, ko lietotne neatbalsta. Atjauniniet lietotni vai serveri.",
+  "offlineTitle": "Nav savienojuma",
+  "offlineBody": "Serveri neizdevās ielādēt. Pārbaudiet tīklu un mēģiniet vēlreiz.",
+  "retry": "Mēģināt vēlreiz",
+  "changeServer": "Izvēlēties citu serveri"
+}

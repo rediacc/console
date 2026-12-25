@@ -1,0 +1,21 @@
+{
+  "title": "Wybierz serwer",
+  "explain": "Wybierz serwer Rediacc, na którym jest to konto. Przykład: firma, która sama prowadzi Rediacc, wpisuje https://rediacc.example.com.",
+  "cloudHeading": "Chmura Rediacc",
+  "savedHeading": "Zapisane serwery",
+  "customHeading": "Inny serwer",
+  "customLabel": "Adres serwera",
+  "connect": "Połącz",
+  "checking": "Sprawdzanie serwera…",
+  "remove": "Usuń",
+  "errEmpty": "Wpisz adres serwera.",
+  "errInvalid": "To nie jest prawidłowy adres internetowy.",
+  "errInsecure": "Serwer musi używać https.",
+  "errUnreachable": "Nie można połączyć się z serwerem. Sprawdź adres i sieć.",
+  "errNotRediacc": "Pod tym adresem nie odpowiada żaden serwer Rediacc.",
+  "errApiVersion": "Ten serwer działa w wersji, której aplikacja nie obsługuje. Zaktualizuj aplikację lub serwer.",
+  "offlineTitle": "Brak połączenia",
+  "offlineBody": "Nie udało się wczytać serwera. Sprawdź sieć i spróbuj ponownie.",
+  "retry": "Spróbuj ponownie",
+  "changeServer": "Wybierz inny serwer"
+}

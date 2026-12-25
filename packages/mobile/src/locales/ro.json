@@ -1,0 +1,21 @@
+{
+  "title": "Alegeți un server",
+  "explain": "Alegeți serverul Rediacc pe care se află acest cont. Exemplu: o firmă care administrează singură Rediacc introduce https://rediacc.example.com.",
+  "cloudHeading": "Cloudul Rediacc",
+  "savedHeading": "Servere salvate",
+  "customHeading": "Alt server",
+  "customLabel": "Adresa serverului",
+  "connect": "Conectare",
+  "checking": "Se verifică serverul…",
+  "remove": "Eliminare",
+  "errEmpty": "Introduceți adresa serverului.",
+  "errInvalid": "Aceasta nu este o adresă web validă.",
+  "errInsecure": "Serverul trebuie să folosească https.",
+  "errUnreachable": "Nu s-a putut contacta serverul. Verificați adresa și rețeaua.",
+  "errNotRediacc": "Niciun server Rediacc nu a răspuns la această adresă.",
+  "errApiVersion": "Pe acest server rulează o versiune pe care aplicația nu o acceptă. Actualizați aplicația sau serverul.",
+  "offlineTitle": "Fără conexiune",
+  "offlineBody": "Serverul nu a putut fi încărcat. Verificați rețeaua și încercați din nou.",
+  "retry": "Reîncercare",
+  "changeServer": "Alegeți alt server"
+}

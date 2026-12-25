@@ -1,0 +1,21 @@
+{
+  "title": "Izberite strežnik",
+  "explain": "Izberite strežnik Rediacc, na katerem je ta račun. Primer: podjetje, ki Rediacc upravlja samo, vnese https://rediacc.example.com.",
+  "cloudHeading": "Oblak Rediacc",
+  "savedHeading": "Shranjeni strežniki",
+  "customHeading": "Drug strežnik",
+  "customLabel": "Naslov strežnika",
+  "connect": "Poveži",
+  "checking": "Preverjanje strežnika…",
+  "remove": "Odstrani",
+  "errEmpty": "Vnesite naslov strežnika.",
+  "errInvalid": "To ni veljaven spletni naslov.",
+  "errInsecure": "Strežnik mora uporabljati https.",
+  "errUnreachable": "Strežnik ni dosegljiv. Preverite naslov in omrežje.",
+  "errNotRediacc": "Na tem naslovu se ni odzval noben strežnik Rediacc.",
+  "errApiVersion": "Na tem strežniku teče različica, ki je aplikacija ne podpira. Posodobite aplikacijo ali strežnik.",
+  "offlineTitle": "Ni povezave",
+  "offlineBody": "Strežnika ni bilo mogoče naložiti. Preverite omrežje in poskusite znova.",
+  "retry": "Poskusi znova",
+  "changeServer": "Izberi drug strežnik"
+}

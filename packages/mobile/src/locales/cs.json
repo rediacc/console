@@ -1,0 +1,21 @@
+{
+  "title": "Vyberte server",
+  "explain": "Vyberte server Rediacc, na kterém je tento účet. Příklad: firma, která provozuje Rediacc sama, zadá https://rediacc.example.com.",
+  "cloudHeading": "Cloud Rediacc",
+  "savedHeading": "Uložené servery",
+  "customHeading": "Jiný server",
+  "customLabel": "Adresa serveru",
+  "connect": "Připojit",
+  "checking": "Ověřování serveru…",
+  "remove": "Odebrat",
+  "errEmpty": "Zadejte adresu serveru.",
+  "errInvalid": "Toto není platná webová adresa.",
+  "errInsecure": "Server musí používat https.",
+  "errUnreachable": "Server není dostupný. Zkontrolujte adresu a síť.",
+  "errNotRediacc": "Na této adrese neodpověděl žádný server Rediacc.",
+  "errApiVersion": "Na tomto serveru běží verze, kterou aplikace nepodporuje. Aktualizujte aplikaci nebo server.",
+  "offlineTitle": "Žádné připojení",
+  "offlineBody": "Server se nepodařilo načíst. Zkontrolujte síť a zkuste to znovu.",
+  "retry": "Zkusit znovu",
+  "changeServer": "Vybrat jiný server"
+}

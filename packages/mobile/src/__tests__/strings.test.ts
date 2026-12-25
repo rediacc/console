@@ -25,5 +25,14 @@ describe('bundled strings', () => {
     expect(pickLocale(['de-AT', 'en'])).toBe('de');
     expect(pickLocale(['pt-BR'])).toBe('pt');
     expect(pickLocale(['xx'])).toBe('en');
+    expect(pickLocale(['constructor'])).toBe('en');
+  });
+  it('never answers Traditional Chinese with the simplified text', () => {
+    const first = Object.keys(STRINGS).filter((code) => code !== 'zh-Hant');
+    expect(pickLocale(['zh-Hant-TW', 'zh'], first)).toBe('en');
+    expect(pickLocale(['zh-CN'])).toBe('zh');
+    const later = [...first, 'zh-Hant'];
+    for (const tag of ['zh-Hant-TW', 'zh-TW'])
+      expect(pickLocale([tag, 'zh'], later)).toBe('zh-Hant');
   });
 });
