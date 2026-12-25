@@ -105,10 +105,13 @@ describe('where others cost less', () => {
     for (const { amount } of backupShares) expect(amount).toBe(20);
     const plan = buildPlans().find(({ id }) => id === 'professional');
     const license = { monthly: plan?.monthly ?? 0, annual: plan?.annual ?? 0 };
-    const text = providerCheaperWords(license, 'en', t, fmt);
+    const { text, usd } = providerCheaperWords(license, 'en', t, fmt);
     expect(text).toContain('20%');
-    expect(text).toContain('$265');
+    expect(text).toContain(`$${license.monthly * 5}`);
     expect(text).toContain('$229');
+    // What the script says in another price list: the price of a license there, times the same factor.
+    expect(usd?.amounts).toEqual([license.monthly, license.annual]);
+    expect(usd?.times?.[0]).toBe(5);
     expect(text).not.toMatch(/\{\{|NaN|Infinity/);
     expect(read('../PricingWithoutRediacc.astro')).toContain('cheaper: providerCheaperWords(');
   });

@@ -2,8 +2,10 @@
  * The plan table's words and marks: turns the language-free facts of plan-table.ts into what the
  * pricing page draws (a mark, or translated words).
  */
+import { dateTag } from '@rediacc/shared/i18n/types';
 import { LARGE_MACHINE_PASS } from '@rediacc/shared/subscription/constants';
 import { moneyFormatter } from '../../utils/money';
+import type { ListSentence } from './list-sentence';
 import {
   type ColumnId,
   creditsPerUsd,
@@ -31,7 +33,7 @@ export interface Formatters {
 export function formattersFor(lang: string): Formatters {
   const locale = lang === 'en' ? 'en-US' : lang;
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const day = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+  const day = new Intl.DateTimeFormat(dateTag(locale), { dateStyle: 'long', timeZone: 'UTC' });
   return {
     number: (n) => num.format(n),
     money: moneyFormatter(lang),
@@ -200,6 +202,8 @@ export interface CellLine {
   text: string;
   parts?: string[];
   muted?: boolean;
+  /** The sentence with `{0}` and `{1}` for its US dollar amounts without VAT, so the page can show a private buyer the totals. */
+  usd?: ListSentence['usd'];
 }
 
 /**
@@ -220,6 +224,15 @@ function lineOf(fact: Fact, t: Translate, f: Formatters): CellLine {
       return { text, muted: true };
     case 'retention':
       return { text, parts: retentionParts(fact, t, f) };
+    case 'passPrice':
+      return {
+        text,
+        usd: {
+          template: t(`${V}.passPrice`, { monthly: '{0}', annual: '{1}' }),
+          templateYearly: t(`${V}.passPriceYearly`, { annual: '{1}' }),
+          amounts: [fact.monthlyUsd, fact.annualUsd],
+        },
+      };
     default:
       return { text };
   }
@@ -252,6 +265,8 @@ export interface RowText {
   example?: string;
   /** The caption of the hint's picture (rows that have one: see repository-picture.ts). */
   caption?: string;
+  /** The hint as a sentence of buyer-prices.ts, where it names the price of a service. */
+  tipUsd?: { template: string; amounts: number[] };
 }
 
 export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
@@ -318,15 +333,21 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
       label: t(`${R}.agents.label`),
       tip: t(`${R}.agents.tip`),
     }),
-    ai: () => ({
-      label: t(`${R}.ai.label`),
+    ai: () => {
       // Whole credits per dollar ("1,000 credits = 1 USD"): one credit is a fraction of a cent, which a number formatter rounds to 0.
-      tip: t(`${R}.ai.tip`, {
-        credits: f.number(creditsPerUsd()),
-        usd: f.number(1),
-        months: f.number(SERVICE_TERMS.aiCreditLotMonths),
-      }),
-    }),
+      const tip = (usd: string, currency: string) =>
+        t(`${R}.ai.tip`, {
+          credits: f.number(creditsPerUsd()),
+          usd,
+          currency,
+          months: f.number(SERVICE_TERMS.aiCreditLotMonths),
+        });
+      return {
+        label: t(`${R}.ai.label`),
+        tipUsd: { template: tip('{0}', '{currency}'), amounts: [1] },
+        tip: tip(f.number(1), 'USD'),
+      };
+    },
     orgSso: () => ({
       label: t(`${R}.orgSso.label`),
       tip: t(`${R}.orgSso.tip`),

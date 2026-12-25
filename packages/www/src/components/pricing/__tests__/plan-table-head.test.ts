@@ -18,6 +18,11 @@ describe('the pinned plan header', () => {
     expect(fitsPinned(57, 334, 768)).toBe(false);
   });
 
+  it('counts what stands above the site header: the language question was left out (2026-12-25)', () => {
+    for (const file of ['../plan-table-head.ts', '../PricingSizeIt.astro'])
+      expect(read(file)).toMatch(/navigation[\s\S]{0,120}getBoundingClientRect\(\)\.bottom/);
+  });
+
   it('changes what is pinned, never a size, so nothing jumps', () => {
     const css = read('../../../styles/pricing-page.css');
     const rules = [...css.matchAll(/\.pt(?::not\()?\[data-head='full'\]\)?[^{]*\{([^}]*)\}/g)];

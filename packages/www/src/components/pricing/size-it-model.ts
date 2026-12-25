@@ -3,12 +3,9 @@
  * account, Professional and Business hold per license, their prices, the slider stops and each audience's opening
  * counts. No limit or price is typed here; the round figures between the plan boundaries are the only literals.
  */
-import {
-  getPerLicenceDimensions,
-  getPlanBaseLimits,
-  PLAN_PRICING,
-} from '@rediacc/shared/subscription/constants';
+import { getPerLicenceDimensions, getPlanBaseLimits } from '@rediacc/shared/subscription/constants';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
+import { planPriceCents } from '../pricing-plans';
 import { COLUMN_DEFS, freeProfessionalFacts, MACHINE_RULE } from './plan-table';
 import {
   ceilingOf,
@@ -79,13 +76,17 @@ function stopsFor(field: SizeItField, offers: readonly SizeItOffer[]): number[] 
 export function sizeItModel(): SizeItModel {
   const offers = [offerOf('community'), offerOf('professional'), offerOf('business')];
   const price = (plan: 'professional' | 'business') => {
-    const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[COLUMN_DEFS[plan].code];
-    return { monthlyCents: monthlyPriceCents, annualCents: annualPriceCents };
+    const { code } = COLUMN_DEFS[plan];
+    return {
+      monthlyCents: planPriceCents(code, 'monthly'),
+      annualCents: planPriceCents(code, 'annual'),
+    };
   };
   const freePro = freeProfessionalFacts();
   return {
     offers,
     prices: { professional: price('professional'), business: price('business') },
+    enterpriseCents: planPriceCents('ENTERPRISE', 'annual'),
     defaults: { you: { ...SIZE_IT_DEFAULTS.you }, teams: { ...SIZE_IT_DEFAULTS.teams } },
     stops: {
       machines: stopsFor('machines', offers),

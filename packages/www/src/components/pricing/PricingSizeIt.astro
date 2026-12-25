@@ -6,13 +6,13 @@
  * with "or $0 if you qualify" beside it when the size fits free Professional ("for education and open source" where only
  * their user limit holds it; a link to the eligibility question), what the licenses cover, then the monthly total with the yearly saving, what the same price still covers in one
  * line ("Same price up to 5 machines, 25 people, 100 GB per app and 100 apps.", size-it-included.ts), the price math
- * ("Business × 3 licenses × $700 per license = $2,100 a year, plus VAT where applicable") in a tip beside the license
+ * ("Business × 3 licenses × $690 per license = $2,070 a year, plus VAT where applicable") in a tip beside the license
  * line, and its action. Its right part is a panel with four rows, one per slider: the machines
  * run, the people who use Rediacc, the largest app and the number of apps. A row is a label at the start, the track and
  * the value in bold at the end, in a column as wide as its widest value, so no track moves while a value grows. The
  * stops grow faster and faster, and an open band on each track runs from the thumb to the furthest stop at the same
- * price with the other sliders where they are. Under the rows sit the license helper
- * and the VAT toggle. Under both parts, centred on the block, the switch: a segmented control "Individuals" | "Teams
+ * price with the other sliders where they are. Under the rows sits the license helper.
+ * Every price is what the chosen buyer pays (PricingBuyerChoice.astro, buyer.ts). Under both parts, centred on the block, the switch: a segmented control "Individuals" | "Teams
  * and companies" | "All plans" (a tablist whose panel is the table). The matched column of the table is lit
  * (`size-it:match`, PricingPlanTable.astro).
  *
@@ -21,7 +21,7 @@
  * the first paint and hands the table its columns, and any other opening (a link with a size, #teams, remembered
  * values) keeps its place unseen (`data-pending`) until the script writes it. The result is as tall as its tallest state
  * from the first paint: unseen copies of the longest states share its cell. The script then measures every state in the
- * real width, on load and again on a resize or a VAT change, so moving a slider never moves the table.
+ * real width, on load and again on a resize or when the buyer changes, so moving a slider never moves the table.
  *
  * Every figure comes from the constants: what each plan holds, the stops and the prices are size-it-model.ts
  * sizeItModel, handed to the script as JSON; the arithmetic is size-it.ts, the calculator's rules. The license count is
@@ -40,13 +40,11 @@
  * team's figures and says so on the panel's edge, also under All plans (size-it.ts isExample). Without script the block and the switch stay hidden and the table
  * shows all five plans.
  */
-import { PLAN_PRICING } from '@rediacc/shared/subscription/constants';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
 import InfoTip from '../InfoTip.astro';
-import PricingVatToggle from './PricingVatToggle.astro';
 import { MACHINE_RULE } from './plan-table';
 import { formattersFor } from './plan-table-render';
 import { planUpgradeHref } from './plan-upgrade';
@@ -77,8 +75,8 @@ const names: Record<SizeItPlan, string> = {
 
 /** Free Professional beside the paid price: in the table's words, or for whom alone it is open at the size. */
 const freeFor = {
-  everyone: t(`${S}.result.free`, { price: fmt.money(0) }),
-  special: t(`${S}.result.freeSpecial`, { price: fmt.money(0) }),
+  everyone: t(`${S}.result.free`, { price: '{{price}}' }),
+  special: t(`${S}.result.freeSpecial`, { price: '{{price}}' }),
 };
 /** "or $0 if you qualify", split around the linked words. */
 const [freeBefore = '', freeAfter = ''] = t(`${S}.result.orFree`).split('{{free}}');
@@ -105,15 +103,13 @@ const text: SizeItText = {
     free: t(`${S}.licenses.free`),
   },
   monthly: t(`${S}.result.monthly`),
-  quoted: t('pages.pricing.calculator.result.enterprise.rate', {
-    price: fmt.money(PLAN_PRICING.ENTERPRISE.annualPriceCents / 100),
-  }),
+  quoted: t('pages.pricing.calculator.result.enterprise.rate', { price: '{{price}}' }),
   quotedNet: t('pages.pricing.calculator.result.enterprise.net'),
   dockPaid: t(`${S}.dock.paid`),
   dockPaidOrFree: t(`${S}.dock.paidOrFree`),
   math: t(`${S}.result.math`),
   vatPlus: t(`${S}.result.vatPlus`),
-  vatIncluded: t(`${S}.result.vatIncluded`),
+  vatGross: t('pages.pricing.ui.buyer.priceGross'),
   licenseOne: t(`${S}.licenseOne`),
   licenseMany: t(`${S}.licenseMany`),
   switched: { you: t(`${S}.switched.you`), teams: t(`${S}.switched.teams`) },
@@ -277,18 +273,13 @@ const upgrade = (plan: SizeItPlan) =>
           </div>
         ))}
         <div class="si-foot">
-          <!-- First, so its own place is the helper's: from 64rem the foot is no box for it (the VAT box needs the panel's). -->
+          <!-- First, so its own place is the helper's. -->
           <p class="si-elsewhere" data-si-elsewhere hidden><span data-si-elsewhere-text></span> <button type="button" class="si-elsewhere-show" data-si-elsewhere-show></button></p>
           <!-- The license count is the minimum, one machine at a time; the machines section says how they are counted. While
                the shown view lacks the size's plan, the note that says so takes this line's place. -->
           <p class="si-helper" id="si-machines-help">{t(`${S}.machines.helper`, { newDays: fmt.number(MACHINE_RULE.newDays) })}</p>
           <div class="si-foot-row">
             <a class="si-helper-link" href="#machines-at-work" data-track="cta_click" data-track-label="pricing-size-it" data-track-dest="machines-at-work">{t(`${S}.machines.helperLink`)}</a>
-            <!-- Shown to EU visitors once their country is known: beside the switch (from 64rem) or the link, where it
-                 takes room nothing else uses, so its arrival moves nothing. -->
-            <div class="si-vat">
-              <PricingVatToggle lang={lang} />
-            </div>
           </div>
         </div>
       </div>
@@ -327,6 +318,7 @@ const upgrade = (plan: SizeItPlan) =>
 </div>
 
 <script>
+  import { buyerStore } from './buyer';
   import { keepFocusRoom } from './focus-room';
   import { planUpgradeHref } from './plan-upgrade';
   import {
@@ -393,7 +385,8 @@ const upgrade = (plan: SizeItPlan) =>
 
     const counts: SizeItCounts = { ...model.defaults.you };
     let view: AudienceView = 'you';
-    let vatRate = 0;
+    // Who buys, chosen above the table (PricingBuyerChoice.astro): every price here is what that buyer pays.
+    const buyer = buyerStore();
     let matched: SizeItPlan = 'community';
     // Whether the size is the visitor's: a slider moved, or it came from a link or an earlier visit. Until then a button
     // sets its own defaults; after, it only changes which plans the table shows.
@@ -458,7 +451,7 @@ const upgrade = (plan: SizeItPlan) =>
 
     /** The result for a size: words only, no event and no switch (the height probe paints with it too). */
     function paint(size: SizeItCounts): SizeItResult {
-      const state = words.result(size, vatRate);
+      const state = words.result(size, buyer.view());
       planEl.textContent = state.name;
       coversEl.textContent = state.covers;
       coversLine.hidden = state.covers === '';
@@ -599,17 +592,17 @@ const upgrade = (plan: SizeItPlan) =>
       });
     });
 
-    // The VAT toggle (PricingVatToggle.astro) reports its rate: zero while prices are shown without VAT.
-    document.addEventListener('pricing:vat', (event) => {
-      vatRate = (event as CustomEvent<{ rate: number }>).detail.rate;
+    // Another buyer pays another price: the words are measured again.
+    buyer.subscribe(() => {
       reserve();
       render();
     });
 
     /** How much of the price line must show for the bar to stay away: half a line cannot be read. */
     const PRICE_SEEN = 0.75;
-    const navHeight = () =>
-      (document.getElementById('navigation') ?? document.querySelector('.nav'))?.getBoundingClientRect().height ?? 80;
+    /** Where the site header ends: the language question or a notice may stand above it. */
+    const navBottom = () =>
+      (document.getElementById('navigation') ?? document.querySelector('.nav'))?.getBoundingClientRect().bottom ?? 80;
     if (dock && 'IntersectionObserver' in window) {
       new IntersectionObserver(
         (entries) => {
@@ -617,13 +610,13 @@ const upgrade = (plan: SizeItPlan) =>
           showDock();
         },
         // Under the site header is off the screen too.
-        { rootMargin: `-${Math.round(navHeight())}px 0px 0px`, threshold: PRICE_SEEN }
+        { rootMargin: `-${Math.round(navBottom())}px 0px 0px`, threshold: PRICE_SEEN }
       ).observe(q('.si-price'));
     }
     keepFocusRoom(dock, document.querySelector<HTMLElement>('[data-pt]'));
 
     function scrollHere(): void {
-      const top = root!.getBoundingClientRect().top + window.scrollY - navHeight() - 16;
+      const top = root!.getBoundingClientRect().top + window.scrollY - navBottom() - 16;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
     }

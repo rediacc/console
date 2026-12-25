@@ -6,26 +6,26 @@ import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
 import { EXTERNAL_LINKS } from '../../config/constants';
+import { publishedLists } from '../../config/location-switches';
 import LlmsInlineScript from '../../components/LlmsInlineScript.astro';
 import StructuredData from '../../components/StructuredData.astro';
 import PricingTrustSection from '../../components/PricingTrustSection.astro';
 import PricingCalculator from '../../components/pricing/PricingCalculator.astro';
+import PricingBuyerChoice from '../../components/pricing/PricingBuyerChoice.astro';
+import { fillAmounts } from '../../components/pricing/buyer';
+import type { BuyerTexts } from '../../components/pricing/buyer-prices';
+import PricingListTable from '../../components/pricing/PricingListTable.astro';
 import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
 import PricingSizeIt from '../../components/pricing/PricingSizeIt.astro';
 import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
 import PricingWithoutRediacc from '../../components/pricing/PricingWithoutRediacc.astro';
 import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
-import {
-  MACHINE_ID_GRACE_PERIOD_DAYS,
-} from '@rediacc/shared/subscription/constants';
-import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
-import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import LicenseContactNote from '../../components/pricing/LicenseContactNote.astro';
-import { MACHINE_RULE, machineRuleParams } from '../../components/pricing/plan-table';
+import { faqAnswers } from '../../components/pricing/pricing-faq';
 import { formattersFor } from '../../components/pricing/plan-table-render';
 import { planUpgradeHref } from '../../components/pricing/plan-upgrade';
 import { isComparisonShown } from '../../data/market/restrictions';
-import { annualSavingsPercent, buildPlans, listedPlans, pricedPlans } from '../../components/pricing-plans';
+import { buildPlans, listedPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
 export const getStaticPaths = getLanguagePaths;
@@ -35,49 +35,72 @@ const { t, to } = createTranslator(lang);
 
 const ns = 'pages.pricing';
 
+/** For a company in a country where it cannot buy from us (not-sold.ts). */
+const notSoldTexts = {
+  reseller: t(`${ns}.notSold.reseller`),
+  not_yet: t(`${ns}.notSold.not_yet`),
+  closed: t(`${ns}.notSold.closed`),
+  button: t(`${ns}.notSold.button`),
+  areas: to('pages.availability.areas'),
+};
+
 const allPlans = buildPlans();
+const areListsPublished = Object.keys(publishedLists()).length > 0;
 const fmt = formattersFor(lang);
+// What the script needs to show each price as the chosen buyer pays it (buyer-prices.ts).
+const buyerTexts: BuyerTexts = {
+  priceNet: t(`${ns}.ui.buyer.priceNet`),
+  priceGross: t(`${ns}.ui.buyer.priceGross`),
+  noteBusiness: t(`${ns}.ui.taxDisclaimer`),
+  noteBusinessMore: t(`${ns}.ui.buyer.noteBusinessMore`),
+  noteBusinessIn: t(`${ns}.ui.buyer.noteBusinessIn`),
+  noteConsumer: t(`${ns}.ui.buyer.noteConsumer`),
+  noteChoose: t(`${ns}.ui.buyer.noteChoose`),
+  notOutside: t(`${ns}.ui.buyer.notOutside`),
+  notNow: t(`${ns}.ui.buyer.notNow`),
+  failed: t(`${ns}.ui.buyer.failed`),
+  termMonthly: t(`${ns}.ui.buyer.termMonthly`),
+  termAnnual: t(`${ns}.ui.buyer.termAnnual`),
+  businessOnly: t(`${ns}.ui.buyer.businessOnly`),
+  perMonth: t(`${ns}.ui.price.perMonth`),
+  perYear: t(`${ns}.ui.price.perYear`),
+  noteYearly: t(`${ns}.ui.buyer.noteYearly`),
+  noteYearlyEuros: t(`${ns}.ui.buyer.noteYearlyEuros`),
+  about: t(`${ns}.ui.buyer.about`),
+  aboutNote: t(`${ns}.ui.buyer.aboutNote`),
+  aboutLine: t(`${ns}.ui.buyer.aboutLine`),
+};
 // The intro, one paragraph: the three free ways to start, then the "from" price: the lowest published monthly price per
-// license, excluding VAT (PLAN_PRICING). What a license covers is the "Size it" helper's and the machines section's to
+// license, for businesses and so without VAT (PLAN_PRICING). What a license covers is the "Size it" helper's and the machines section's to
 // say, and the words machine, app and server are explained by the tips beside them.
 const fromMonthly = Math.min(...pricedPlans(allPlans).map((p) => p.monthly));
-const heroSubtitle = t(`${ns}.hero.subtitle`, {
-  price: fmt.money(fromMonthly),
-});
+const fromYearly = Math.min(...pricedPlans(allPlans).map((p) => p.annual));
+const subtitleTemplate = t(`${ns}.hero.subtitle`, { price: '{0}' });
+const heroSubtitle = fillAmounts(subtitleTemplate, [
+  `${fmt.money(fromMonthly)} (${buyerTexts.priceNet})`,
+]);
 const heroStart = t(`${ns}.hero.start`);
 
-// FAQ items, read through t() so an answer can carry a figure from the constants: {{percent}} is the annual saving (PLAN_PRICING).
+// FAQ items; pricing-faq.ts writes the answers with their figures.
 // An item's `id` anchors it (#faq-machines, linked from the machines band); `linkLabel` adds a link to the section that says more.
 const faqRaw = to(`${ns}.faq.items`) as
   | Array<{ id?: string; question: string; answer: string; linkLabel?: string }>
   | undefined;
-// The figures the answers name, from the constants: the machine rule, the machine-id grace of a moved machine (renet's,
-// by way of LICENSE_RULE_VALUES: 40 days, 72 hours on a never-paid free plan), Professional's prices and Enterprise's
-// first license count. The machine answer's example: 12 machines and the licenses that cover them.
-const EXAMPLE_MACHINES = 12;
-const professional = allPlans.find((p) => p.id === 'professional');
-const enterprisePrice = fmt.money(allPlans.find((p) => p.id === 'enterprise')?.annual ?? 0);
-const faqParams = {
-  enterprisePrice,
-  percent: annualSavingsPercent(allPlans),
-  ...machineRuleParams(fmt.number),
-  graceDays: fmt.number(MACHINE_ID_GRACE_PERIOD_DAYS),
-  freeGraceHours: fmt.number(LICENSE_RULE_VALUES.freeMachineIdGraceHours),
-  exampleMachines: fmt.number(EXAMPLE_MACHINES),
-  exampleLicenses: fmt.number(Math.ceil(EXAMPLE_MACHINES / MACHINE_RULE.perLicense)),
-  zero: fmt.money(0),
-  proMonthly: fmt.money(professional?.monthly ?? 0),
-  proAnnual: fmt.money(professional?.annual ?? 0),
-  enterpriseFrom: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min),
-  enterpriseMachines: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.machines?.min ?? 0),
+const enterprise = allPlans.find((p) => p.id === 'enterprise');
+const enterprisePrice = fmt.money(enterprise?.annual ?? 0);
+const answers = faqAnswers(t, fmt);
+const FAQ_LINKS: Record<string, string> = {
+  cancel: '#stop-paying',
+  machines: '#machines-at-work',
+  countries: `/${lang}/availability`,
 };
-const FAQ_LINKS: Record<string, string> = { cancel: '#stop-paying', machines: '#machines-at-work' };
 const faqItems = faqRaw?.map((item, i) => {
   const href = item.id ? FAQ_LINKS[item.id] : undefined;
   return {
+    usd: answers[i]?.usd,
     id: item.id,
     question: t(`${ns}.faq.items.${i}.question`),
-    answer: t(`${ns}.faq.items.${i}.answer`, faqParams),
+    answer: answers[i]?.text ?? '',
     link: href && item.linkLabel ? { href, label: item.linkLabel } : undefined,
   };
 });
@@ -119,8 +142,9 @@ const faqSchema = faqItems ? {
       // Every plan with a list price per license, Enterprise included; it is sold by the year.
       plans: listedPlans(allPlans).map((p) => ({
         name: t(`${ns}.plans.${p.id}.name`),
-        price: p.contactOnly ? p.annual : p.monthly,
-        billingDuration: p.contactOnly ? 'P1Y' : 'P1M',
+        ...(p.contactOnly
+          ? { price: p.annual, billingDuration: 'P1Y' }
+          : { price: p.monthly, billingDuration: 'P1M', yearlyPrice: p.annual }),
         description: t(`${ns}.plans.${p.id}.description`),
       })),
     }}
@@ -130,11 +154,18 @@ const faqSchema = faqItems ? {
     <!-- Plans. There is no hero: a 900px dark band carrying two lines of text
          pushed the first price to y=1226, so the page opened on everything
          except the thing it sells. The title is a label above the table. -->
-    <section id="plans" class="pricing-content pricing-plans-section section-light" data-pricing-scope>
+    <section
+      id="plans"
+      class="pricing-content pricing-plans-section section-light"
+      data-pricing-scope
+      data-lang={lang}
+      data-buyer-texts={JSON.stringify(buyerTexts)}
+      data-lists-published={areListsPublished ? '' : undefined}
+    >
       <div class="cf-pricing-container">
         <div class="pricing-intro">
           <h1>{t(`${ns}.hero.title`)}</h1>
-          <p>{heroStart} {heroSubtitle}</p>
+          <p>{heroStart} <span data-usd-template={subtitleTemplate} data-usd-amounts={fromMonthly} data-usd-template-yearly={t(`${ns}.hero.subtitleYearly`, { price: '{0}' })} data-usd-amounts-yearly={fromYearly} data-usd-label>{heroSubtitle}</span></p>
         </div>
 
         <!-- "Size it" (the result beside the sliders), then the
@@ -142,12 +173,29 @@ const faqSchema = faqItems ? {
              script, where the table below shows all five plans. -->
         <PricingSizeIt lang={lang} />
 
+        <!-- Who buys: every price of the block above and of the table below is what that buyer pays. -->
+        <div class="pricing-toggles">
+          <PricingBuyerChoice lang={lang} id="plans" />
+        </div>
+        <!-- What the prices include, or why there are none for this buyer. -->
+        {areListsPublished ? (
+          // The longest of the texts for a business keeps its room, so the prices stay where they are when the answer comes.
+          <div class="pricing-note-room" data-text={buyerTexts.noteBusinessMore}>
+            <p class="pricing-tax-note" role="status">{buyerTexts.noteBusinessMore}</p>
+          </div>
+        ) : (
+          <p class="pricing-tax-note" role="status">{buyerTexts.noteBusiness}</p>
+        )}
+
+        <p class="pricing-not-sold" data-not-sold-note data-texts={JSON.stringify(notSoldTexts)} role="status" hidden></p>
+
+        {areListsPublished && <PricingListTable lang={lang} />}
+
         <!-- One table: the Free group (no account, free account) and the Paid group, the trust
              line, and the "Compare every limit and feature" fold directly under it. -->
         <PricingPlanTable lang={lang} />
 
         <p class="all-plans-strip">{t(`${ns}.table.allPlansInclude`)}</p>
-        <p class="pricing-tax-note">{t(`${ns}.ui.taxDisclaimer`)}</p>
         <LicenseContactNote lang={lang} />
       </div>
     </section>
@@ -168,7 +216,7 @@ const faqSchema = faqItems ? {
 
     <!-- "Check the details or get a quote" (R9): prefilled from Size it; eligibility, the details, the offer
          first and buying direct second -->
-    <PricingCalculator lang={lang} />
+    <PricingCalculator lang={lang} buyerTexts={buyerTexts} />
 
     <!-- FAQ Section -->
     <FAQSection lang={lang} faqs={faqItems} />
@@ -220,3 +268,18 @@ const faqSchema = faqItems ? {
   </article>
   <LlmsInlineScript page="pricing" />
 </BaseLayout>
+
+<script>
+  import { buyerStore } from '../../components/pricing/buyer';
+  import { wireListPrices, wirePlanPrices } from '../../components/pricing/buyer-prices';
+  import { wireNotSold } from '../../components/pricing/not-sold';
+
+  document.querySelectorAll<HTMLElement>('.pricing-page').forEach(wireNotSold);
+
+  document
+    .querySelectorAll<HTMLElement>('[data-buyer-texts]')
+    .forEach((scope) => wirePlanPrices(scope, buyerStore()));
+  document
+    .querySelectorAll<HTMLElement>('[data-list-prices]')
+    .forEach((scope) => wireListPrices(scope, buyerStore()));
+</script>

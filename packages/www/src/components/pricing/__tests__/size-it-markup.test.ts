@@ -38,9 +38,9 @@ describe('the markup', () => {
     expect(result).toBeLessThan(right);
     expect(right).toBeLessThan(panel);
     expect(panel).toBeLessThan(sw);
-    // The helper and the VAT toggle sit in the panel, under the tracks; the panel has no foot.
-    expect(block.indexOf('<PricingVatToggle')).toBeGreaterThan(panel);
-    expect(block.indexOf('<PricingVatToggle')).toBeLessThan(sw);
+    // The block follows the choice of the buyer, which stands under it (pricing.astro).
+    expect(block).toContain('const state = words.result(size, buyer.view());');
+    expect(block).toContain('buyer.subscribe(');
     expect(block).not.toContain('si-panel-foot');
   });
 
@@ -174,22 +174,14 @@ describe('the markup', () => {
     expect(css).toMatch(/\.si-foot\[data-elsewhere\][^{]*\{\s*visibility: hidden;/);
   });
 
-  // 2026-12-22 on bench: "Show prices with VAT" stood across the panel's bottom border.
-  it('from 64rem the VAT box is placed from the whole panel, and on a phone it never takes a second row', () => {
+  it('the foot of the panel holds the helper and its link alone: who buys is chosen under the block', () => {
     const css = source('../../../styles/pricing-page.css');
-    const wide = css.slice(css.indexOf('/* The VAT box below is placed from the whole panel'));
-    // No positioned box between the VAT box and .si-right.
-    expect(wide).toMatch(/^[^}]*\.si-foot \{\s*position: static;\s*\}/);
-    expect(wide).toMatch(/\.si-elsewhere \{\s*inset: auto;/);
-    expect(wide).toMatch(
-      /\.si-vat \{\s*position: absolute;\s*top: calc\(100% \+ var\(--space-4\)\);/
-    );
-    // The note then stands where the foot starts, so it comes before the helper.
+    expect(css).not.toMatch(/\.si-vat|pricing-vat-toggle/);
+    // The note that takes the helper's place comes before it.
     expect(block.indexOf('class="si-elsewhere"')).toBeLessThan(block.indexOf('class="si-helper"'));
     const row = /\.si-foot-row \{\s*display: flex;[^}]*\}/.exec(css)?.[0] ?? '';
     expect(row).toContain('min-height: 2.75rem;');
     expect(row).not.toContain('flex-wrap');
-    expect(css).toMatch(/\.si-foot-row \.si-helper-link \{\s*max-width: calc\(100% - 9\.5rem/);
   });
 
   it("a typical team's figures say so beside the sliders, out of the flow, and once aloud", () => {
@@ -216,9 +208,8 @@ describe('the markup', () => {
     // The block and the phone bar.
     expect(buttons.map((m) => m[1])).toEqual(['"#quote"', '"#quote"']);
     expect(block).toMatch(/partners\/find`\} class="si-free"/);
-    expect(block).toMatch(
-      /quoted: t\('[\w.]+\.enterprise\.rate', \{\s*price: fmt\.money\(PLAN_PRICING\.ENTERPRISE/
-    );
+    // The script fills in the price of the visitor's list.
+    expect(block).toMatch(/quoted: t\('[\w.]+\.enterprise\.rate', \{ price: '\{\{price\}\}' \}\)/);
   });
 
   it('without script the table shows all five plans: no audience in the HTML, every column rendered', () => {
@@ -254,7 +245,7 @@ describe('the markup', () => {
     );
     expect(block.match(/#pc-eligibility/g)).toHaveLength(1);
     expect(block).toContain("orFree.hidden = state.free === '';");
-    expect(block).toMatch(/t\(`\$\{S\}\.result\.free`, \{ price: fmt\.money\(0\) \}\)/);
+    expect(block).toMatch(/t\(`\$\{S\}\.result\.free`, \{ price: '\{\{price\}\}' \}\)/);
     expect(table).toContain("t('pages.pricing.sizeIt.result.free', { price: zero })");
     const { result, dock } = en.pages.pricing.sizeIt;
     expect(result.free).toBe('{{price}} if you qualify');
@@ -297,7 +288,10 @@ describe('the markup', () => {
     expect(table).toContain('pages.pricing.sizeIt.result.free');
     expect(hero.subtitle).toBe('Start free, paid plans from {{price}} per license a month.');
     expect(hero).not.toHaveProperty('glossary');
-    expect(page).toContain('<p>{heroStart} {heroSubtitle}</p>');
+    // The price of the second sentence follows the choice of the buyer.
+    expect(page).toMatch(
+      /<p>\{heroStart\} <span data-usd-template=[^>]*>\{heroSubtitle\}<\/span><\/p>/
+    );
     expect(page.match(/<div class="pricing-intro">[\s\S]*?<\/div>/)?.[0].match(/<p/g)).toHaveLength(
       1
     );

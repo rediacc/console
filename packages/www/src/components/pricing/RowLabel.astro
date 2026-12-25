@@ -10,6 +10,7 @@
  * the hint into a small card: the drawing is aria-hidden, the words carry the meaning.
  */
 import InfoTip from '../InfoTip.astro';
+import type { RowText } from './plan-table-render';
 
 interface Props {
   label: string;
@@ -19,9 +20,11 @@ interface Props {
   example?: string;
   picture?: string;
   caption?: string;
+  /** The template and the dollar amounts of a hint that names the price of a service (buyer-prices.ts). */
+  tipUsd?: RowText['tipUsd'];
 }
 
-const { label, tip, id, example, picture, caption } = Astro.props;
+const { label, tip, id, example, picture, caption, tipUsd } = Astro.props;
 ---
 
 <span class="pt-row-label">
@@ -31,6 +34,10 @@ const { label, tip, id, example, picture, caption } = Astro.props;
         <span class="pt-pop-picture rdui" aria-hidden="true" set:html={picture} />
         {caption && <span class="pt-pop-caption">{caption}</span>}
         <span class="pt-pop-text">{tip}</span>
+      </InfoTip>
+    ) : tip && tipUsd ? (
+      <InfoTip label={label} id={id}>
+        <span data-usd-template={tipUsd.template} data-usd-amounts={tipUsd.amounts.join(',')} data-usd-service data-usd-plain>{tip}</span>
       </InfoTip>
     ) : tip ? (
       <InfoTip label={label} id={id} text={tip} />

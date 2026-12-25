@@ -1,4 +1,24 @@
 import { PLAN_ORDER, PLAN_PRICING, type PlanCode } from '@rediacc/shared/subscription';
+import {
+  type ListCurrency,
+  priceInList,
+  priceListOn,
+} from '@rediacc/shared/subscription/price-lists';
+
+/** What one license of a plan costs a business in a list, in cents without VAT. The page itself is written in dollars. */
+export function planPriceCents(
+  code: PlanCode,
+  term: 'monthly' | 'annual',
+  currency: ListCurrency = 'usd'
+): number {
+  const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[code];
+  const usdCents = term === 'annual' ? annualPriceCents : monthlyPriceCents;
+  return priceInList(usdCents, priceListOn(currency, new Date().toISOString()));
+}
+
+/** A dollar price of the page in a list, in whole units of its currency. */
+export const usdInList = (usd: number, currency: ListCurrency): number =>
+  priceInList(Math.round(usd * 100), priceListOn(currency, new Date().toISOString())) / 100;
 
 export interface PricingPlan {
   id: string;
@@ -31,8 +51,7 @@ const GRID_PLANS: ReadonlySet<PlanCode> = new Set([
  * on the page (PLAN-pricing-public-calculator.md PC5). `monthly` and `annual` are USD per
  * floating licence per billing period.
  *
- * Annual prices come from the shared constants (monthly is the annual rate x 1.15 / 12),
- * never a 10x-monthly shortcut.
+ * Both come from the shared constants: a year costs ten months (YEAR_COSTS_MONTHS).
  *
  * No column is badged or outlined as the popular one. "Most popular" was a claim
  * about other customers, and there are none to count yet.
@@ -42,8 +61,8 @@ export function buildPlans(): PricingPlan[] {
     const id = code.toLowerCase();
     return {
       id,
-      monthly: PLAN_PRICING[code].monthlyPriceCents / 100,
-      annual: PLAN_PRICING[code].annualPriceCents / 100,
+      monthly: planPriceCents(code, 'monthly') / 100,
+      annual: planPriceCents(code, 'annual') / 100,
       contactOnly: id === 'enterprise',
       free: PLAN_PRICING[code].monthlyPriceCents === 0,
     };
@@ -61,16 +80,4 @@ export function listedPlans(plans: PricingPlan[]): PricingPlan[] {
 /** The plans the page sells by itself: a price a month and a price a year. */
 export function pricedPlans(plans: PricingPlan[]): PricingPlan[] {
   return plans.filter((plan) => !plan.contactOnly && !plan.free);
-}
-
-/**
- * The one savings figure the page states for annual against monthly billing ("Save 13%", "Annual saves 13%"): the
- * smallest whole-percent saving of twelve monthly payments among the priced plans, read from PLAN_PRICING. Monthly is
- * rounded to whole dollars per plan, so the plans differ by a fraction of a percent; the page states
- * the smallest, rounded, so every plan saves at least that to within half a percent.
- */
-export function annualSavingsPercent(plans: PricingPlan[] = buildPlans()): number {
-  return Math.min(
-    ...pricedPlans(plans).map((plan) => Math.round((1 - plan.annual / (plan.monthly * 12)) * 100))
-  );
 }

@@ -9,6 +9,7 @@ import { CREDIT_USD } from '@rediacc/shared/ai-credits';
 import { planDisplayName } from '@rediacc/shared/subscription';
 import {
   FREE_ACCOUNT_MACHINES,
+  FREE_MONTHS_A_YEAR,
   FREE_PROFESSIONAL_LIMITS,
   FREE_PROFESSIONAL_MACHINES,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
@@ -21,7 +22,7 @@ import {
 } from '@rediacc/shared/subscription/constants';
 import { describe, expect, it } from 'vitest';
 import enCatalog from '../../../i18n/translations/en.json';
-import { annualSavingsPercent, buildPlans, pricedPlans } from '../../pricing-plans';
+import { buildPlans, pricedPlans } from '../../pricing-plans';
 import {
   COLUMN_DEFS,
   creditsPerUsd,
@@ -260,23 +261,20 @@ describe('the AI models tip (operator decision 2026-12-17)', () => {
   });
 });
 
-describe('the annual saving (operator decision 2026-12-17)', () => {
-  it('is one whole percent from PLAN_PRICING: the smallest saving among the priced plans', () => {
-    const savings = pricedPlans(buildPlans()).map((p) => (1 - p.annual / (p.monthly * 12)) * 100);
-    expect(savings.length).toBeGreaterThan(1);
-    expect(annualSavingsPercent()).toBe(Math.round(Math.min(...savings)));
-    expect(annualSavingsPercent()).toBe(13);
+describe('the free months of a year (operator ruling 2026-12-24)', () => {
+  it('are what every sold plan gives', () => {
+    const plans = pricedPlans(buildPlans());
+    expect(plans.length).toBeGreaterThan(1);
+    for (const { monthly, annual } of plans) {
+      expect(12 - annual / monthly).toBe(FREE_MONTHS_A_YEAR);
+    }
   });
 
-  it("every paid column's yearly line and the billing FAQ read it, and no one recomputes it from the markup", () => {
+  it("every paid column's yearly line and the billing FAQ read them", () => {
     const read = (rel: string) =>
       readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-    const cards = read('../PricingPlanTable.astro');
-    expect(cards).toContain('annualSavingsPercent(plans)');
-    expect(cards).not.toContain('MONTHLY_BILLING_MARKUP');
-    expect(read('../../../pages/[lang]/pricing.astro')).toContain(
-      'percent: annualSavingsPercent(allPlans)'
-    );
+    expect(read('../PricingPlanTable.astro')).toContain('freeMonths: FREE_MONTHS_A_YEAR');
+    expect(read('../pricing-faq.ts')).toContain('freeMonths: fmt.number(FREE_MONTHS_A_YEAR)');
   });
 });
 

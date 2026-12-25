@@ -10,6 +10,7 @@
  * Every plan has its cell, with its own value. Where neighbouring plans say the same, `span` makes the first one's cell
  * cover the others (plan-table-spans.ts); on a phone each shows its own again.
  */
+import { sentenceData } from './list-sentence';
 import InfoTip from '../InfoTip.astro';
 import type { Cell } from './plan-table-render';
 
@@ -51,7 +52,9 @@ const { cell, col, tipId, class: className, span } = Astro.props;
                     <span class="pt-part">{part}{i < line.parts!.length - 1 && ','}</span>{i < line.parts!.length - 1 && ' '}
                   </>
                 ))
-              : line.text}
+              : line.usd
+                ? <span {...sentenceData(line.usd)}>{line.text}</span>
+                : line.text}
             {n === 0 && cell.tip && (
               <InfoTip label={line.parts?.join(', ') ?? line.text} id={tipId} text={cell.tip} />
             )}

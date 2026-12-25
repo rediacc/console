@@ -17,9 +17,10 @@ const { t, ta, to } = createTranslator(lang);
 
 const ns = 'pages.disasterRecovery';
 
-// The yearly price of an engagement is 15% off twelve monthly payments. Each card shows
-// both prices (the monthly one, then "or $X/yr"), so there is no billing toggle.
-const annualFrom = (monthly: number) => Math.round(monthly * 12 * 0.85);
+// The yearly price of an engagement is 15% off twelve monthly payments. It is not the year of a plan, which
+// costs ten months (YEAR_COSTS_MONTHS): a ruling for the plans changes nothing here. Each card shows both prices (the monthly one, then "or $X/yr"), so there is no billing toggle.
+const SERVICE_YEAR_SHARE = 0.85;
+const annualFrom = (monthly: number) => Math.round(monthly * 12 * SERVICE_YEAR_SHARE);
 
 // These are human-delivered recovery engagements, not software subscriptions,
 // so the tiers are named for the engagement. They used to reuse Professional /
@@ -75,7 +76,7 @@ const buildMetrics = (planId: string) =>
     </section>
 
     <!-- Engagement cards: both prices on each -->
-    <section id="plans" class="pricing-content section-light" data-pricing-scope>
+    <section id="plans" class="pricing-content section-light" data-pricing-scope data-list-prices data-lang={lang}>
       <div class="cf-pricing-container">
         <div class="pricing-overview">
           <div class="pricing-overview-copy">
@@ -94,6 +95,8 @@ const buildMetrics = (planId: string) =>
             <CfPricingCard plan={plan} metrics={buildMetrics(plan.id)} lang={lang} />
           ))}
         </div>
+
+        <p class="pricing-tax-note" data-usd-template={t(`${ns}.ui.businessNote`, { currency: '{currency}' })}>{t(`${ns}.ui.businessNote`, { currency: 'USD' })}</p>
 
         <!-- Trust Section -->
         <div class="trust-section">
@@ -200,3 +203,12 @@ const buildMetrics = (planId: string) =>
     </section>
   </article>
 </BaseLayout>
+
+<script>
+  import { buyerStore } from '../../components/pricing/buyer';
+  import { wireListPrices } from '../../components/pricing/buyer-prices';
+
+  document
+    .querySelectorAll<HTMLElement>('[data-list-prices]')
+    .forEach((scope) => wireListPrices(scope, buyerStore()));
+</script>

@@ -38,8 +38,13 @@ const formatPrice = moneyFormatter(lang);
 // Both prices on the card: the monthly one, then "or $X/yr" (the pricing page's shared price keys).
 const perMonth = t('pages.pricing.ui.price.perMonth');
 const orYearly = t('pages.pricing.ui.price.orYearly', { price: formatPrice(plan.annual) });
-// The VAT toggle (PricingVatToggle) re-prices both lines from these bases and fills this template's {{price}}.
-const orYearlyTemplate = t('pages.pricing.ui.price.orYearly', { price: '{{price}}' });
+/** What the script needs to show both prices in the price list of the location. */
+const inLists = (template: string, times?: number) => ({
+  ...{ 'data-usd-template': template, 'data-usd-amounts': plan.monthly },
+  ...{ 'data-usd-times': times, 'data-usd-service': '' },
+});
+/** A year in months. Both prices are rounded dollars, and in forint that rounding would show. */
+const yearInMonths = Math.round((plan.annual / plan.monthly) * 10) / 10;
 ---
 
 <!-- A contact-only card carries no price attribute: the attribute is what scrapers and the structured data read, and a placeholder number is never a published price. -->
@@ -58,10 +63,15 @@ const orYearlyTemplate = t('pages.pricing.ui.price.orYearly', { price: '{{price}
     ) : (
       <>
         <div class="cf-price-line">
-          <span class="cf-price" data-base-monthly={plan.monthly}>{formatPrice(plan.monthly)}</span>
+          <span class="cf-price" {...inLists('{0}')}>{formatPrice(plan.monthly)}</span>
           <span class="cf-price-period">{perMonth}</span>
         </div>
-        <div class="cf-price-subtitle cf-annual-note" data-base-annual={plan.annual} data-template={orYearlyTemplate}>{orYearly}</div>
+        <div
+          class="cf-price-subtitle cf-annual-note"
+          {...inLists(t('pages.pricing.ui.price.orYearly', { price: '{0}' }), yearInMonths)}
+        >
+          {orYearly}
+        </div>
       </>
     )}
   </div>

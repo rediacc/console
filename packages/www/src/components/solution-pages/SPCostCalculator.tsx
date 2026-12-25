@@ -25,9 +25,8 @@ interface Props {
   /**
    * Passed in rather than looked up here, deliberately.
    *
-   * This is an island. Reading the locale inside one means `useLanguage`, which returns
-   * 'en' on the server and corrects itself after hydration, so the server HTML ships
-   * English on every locale (inherited decision I17). The caller already has a
+   * This is an island. Reading the locale from the address inside one gives English on the
+   * server, so the server HTML ships English on every locale (inherited decision I17). The caller already has a
    * locale-correct translator; it hands the one string down.
    */
   closeLabel: string;

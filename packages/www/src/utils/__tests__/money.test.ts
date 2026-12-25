@@ -16,7 +16,7 @@ const intl = (lang: string) =>
 describe('moneyFormatter', () => {
   it('leaves every left-to-right language exactly as Intl writes it', () => {
     const languages = SITE_LOCALES.filter((lang) => lang !== 'ar');
-    expect(languages.length).toBe(12);
+    expect(languages.length).toBe(SITE_LOCALES.length - 1);
     for (const lang of languages) {
       expect(moneyFormatter(lang)(5300), lang).toBe(intl(lang).format(5300));
     }

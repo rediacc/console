@@ -18,7 +18,7 @@ import { renderCell } from '../plan-table-render';
 import { applySpans, spanAttributes } from '../plan-table-spans';
 import { en, type Row, t } from '../plan-table-test-kit';
 import { AUDIENCE_COLUMNS, AUDIENCE_FOLD_COLUMNS } from '../size-it';
-import { bootScript } from '../size-it-boot';
+import { sharedBoot } from '../size-it-boot';
 
 const VIEWS = ['all', 'you', 'teams'] as const;
 type View = (typeof VIEWS)[number];
@@ -198,9 +198,11 @@ describe('drawing a view', () => {
     const runs = rowRuns('users', MAIN_COLUMNS) as RowRuns;
     const { root, element, state } = page('users', MAIN_COLUMNS, runs);
     root.dataset.audience = 'teams';
-    const script = bootScript(applySpans);
-    expect(script).not.toContain('</');
-    new Function('document', 'matchMedia', script)(
+    const { define, call } = sharedBoot('spans', applySpans);
+    expect(define).not.toContain('</');
+    // A row finds the function by its name on the window, where the table's first script put it.
+    new Function('window', 'document', 'matchMedia', `${define};const { spans } = window;${call}`)(
+      {},
       { currentScript: { parentElement: element } },
       () => ({ matches: false })
     );
@@ -213,7 +215,10 @@ describe('the page', () => {
   const table = read('../PricingPlanTable.astro');
 
   it('applies the view inside each merged row of the table, at the end of the fold and after a switch', () => {
-    const script = '<script is:inline set:html={bootScript(applySpans)} />';
+    const script = '<script is:inline set:html={SPANS.call} />';
+    // Written once, in the script at the top of the table.
+    expect(table.match(/SPANS\.define/g)).toHaveLength(1);
+    expect(table.indexOf('SPANS.define')).toBeLessThan(table.indexOf(script));
     expect(table).toContain(`{runs && ${script}}\n          </tr>`);
     expect(table).toContain(`${script}\n      </table>`);
     expect(table).toMatch(/relink\(match\);\s*merge\(\);/);

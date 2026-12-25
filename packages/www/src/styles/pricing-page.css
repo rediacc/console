@@ -977,6 +977,162 @@
 
 /* Cells: marks and words. The check is the success role, the dash the muted-text role; both
    paint with currentColor, so forced colors repaint them as text. */
+/* Who buys, between the "Size it" block and the table: the choice sets the prices of both. The line under it says what
+   they include, or why there are none. */
+.pricing-toggles {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-2);
+}
+
+.pricing-toggles ~ .pricing-tax-note {
+  margin: 0 auto var(--space-6);
+  padding-inline: var(--space-3);
+}
+
+/* Where a company cannot buy from us, each button gives its place to one link (components/pricing/not-sold.ts). */
+.pricing-not-sold {
+  width: min(48rem, 100% - 2 * var(--space-3));
+  margin: 0 auto var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  text-align: center;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pricing-not-sold-more {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pricing-page[data-not-sold]
+  :is(a[href*='upgrade='], a.btn[href='#quote'], [data-pc-cta-offer], [data-pc-offer]),
+.pricing-page [hidden] + .not-sold-link {
+  display: none;
+}
+
+/* The line under a button speaks of the order that is not possible there. */
+.pricing-page[data-not-sold]
+  .pt-notes-row
+  :is([data-col='professional'], [data-col='business'], [data-col='enterprise'])
+  .pt-cta-note {
+  visibility: hidden;
+}
+
+/* Once lists are published, the note changes with the answer of the server. Its longest text stands unseen in the same cell. */
+.pricing-note-room {
+  display: grid;
+  max-width: 48rem;
+  margin: 0 auto var(--space-6);
+  padding-inline: var(--space-3);
+}
+
+.pricing-note-room > .pricing-tax-note {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.pricing-note-room::before {
+  grid-area: 1 / 1;
+  content: attr(data-text);
+  visibility: hidden;
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+[data-waiting] [data-usd-label] {
+  visibility: hidden;
+}
+
+.pricing-yearly-note {
+  max-width: 48rem;
+  margin: 0 auto var(--space-2);
+  padding-inline: var(--space-3);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+/* The help in local money: smaller than the price it stands under, and one line under the table that explains it. */
+.pricing-about-note {
+  max-width: 48rem;
+  margin: 0 auto var(--space-2);
+  padding-inline: var(--space-3);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pt .pt-about {
+  font-size: var(--font-size-xs);
+}
+
+/* Without script nobody knows the location, so the page shows every price list and no single price. */
+.price-lists {
+  max-width: 56rem;
+  margin: 0 auto var(--space-6);
+}
+
+.price-lists table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-lists caption {
+  padding-bottom: var(--space-3);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.price-lists :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.price-lists-where {
+  display: block;
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+}
+
+.price-lists-where a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* On a phone each list is a block of its own, with the name of the price in front of it. */
+@media (max-width: 47.9375rem) {
+  .price-lists thead {
+    display: none;
+  }
+
+  .price-lists :is(tr, th, td) {
+    display: block;
+    border: 0;
+  }
+
+  .price-lists tbody tr {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .price-lists :is(tbody th, td) {
+    padding-block: var(--space-1);
+  }
+
+  .price-lists td::before {
+    content: attr(data-name) ': ';
+    color: var(--color-text-secondary);
+  }
+}
+
 /* Ways to pay less: three equal cards (free Professional, startups, pay yearly). From 900px up
    the cards share their rows through a subgrid, so the headings, the points and the actions line
    up across the three; below 900px they stack in the same order. */
@@ -1548,6 +1704,11 @@
   }
 
   /* The two shown share their rows, so neither keeps room for a plan that is not there. */
+  /* A long amount, as in forint, fills its column: "/mo" takes the next line and is not cut. */
+  .pt .pt-price .cf-price-line {
+    flex-wrap: wrap;
+  }
+
   .pt-price-ghost {
     display: none;
   }
@@ -1575,6 +1736,13 @@
 
   .pt-fold-body {
     padding: 0 0 var(--space-2);
+  }
+}
+
+/* Below the common phones even a long amount alone, as in forint, would leave its column. */
+@media (max-width: 22.4375rem) {
+  .pt .pt-price .cf-price[data-long] {
+    font-size: var(--font-size-base);
   }
 }
 
@@ -2045,15 +2213,6 @@
   cursor: pointer;
 }
 
-.si-vat {
-  float: inline-end;
-  font-size: var(--font-size-sm);
-}
-
-.si-vat .pricing-vat-toggle {
-  margin: 0;
-}
-
 /* A touch screen: a 44 px hit area round the 4 px track, and a larger thumb. */
 @media (pointer: coarse) {
   .si-track {
@@ -2090,17 +2249,15 @@
     display: block;
   }
 
-  /* One row, never two: a long VAT label breaks inside the row's 44 px, so its arrival moves nothing below. */
+  /* A row of its own, 44 px tall for a finger. */
   .si-foot-row {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
-    justify-content: space-between;
-    column-gap: var(--space-3);
     padding-bottom: var(--space-1);
   }
 
-  /* The words on the helper's lines, the button on the link's: 44 px tall, and clear of the VAT box when it is there. */
+  /* The words on the helper's lines, the button on the link's: 44 px tall. */
   .si-elsewhere {
     display: flex;
     flex-direction: column;
@@ -2111,24 +2268,6 @@
   .si-elsewhere-show {
     align-self: flex-start;
     min-height: 2.75rem;
-  }
-
-  .si-foot:has(.pricing-vat-toggle:not([hidden])) .si-elsewhere-show {
-    max-width: calc(100% - 10.5rem);
-  }
-
-  /* Small enough to share the link's line on a 375 px phone. */
-  .si-vat {
-    flex: none;
-    max-width: 9.5rem;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
-
-  /* The link leaves the VAT box its room before it is there, so its words never break anew. The box waits for the
-     visitor's country, so the room is kept where it never comes too: two lines fit the row's 44 px either way. */
-  .si-foot-row .si-helper-link {
-    max-width: calc(100% - 9.5rem - var(--space-3));
   }
 }
 
@@ -2247,27 +2386,6 @@
   .si-right {
     position: relative;
     align-self: stretch;
-  }
-
-  /* The VAT box below is placed from the whole panel (.si-right), so nothing between them may be a positioned box; the
-     note then stands where the foot starts, out of the flow, as wide as the foot. */
-  .si-foot {
-    position: static;
-  }
-
-  .si-elsewhere {
-    inset: auto;
-    max-width: calc(100% - 2 * (1px + var(--space-5)));
-  }
-
-  /* The VAT box stands at the end of the switch's row, which nothing else uses. */
-  .si-vat {
-    position: absolute;
-    top: calc(100% + var(--space-4));
-    inset-inline-end: 0;
-    display: flex;
-    align-items: center;
-    height: 2.75rem;
   }
 
   .si-panel {
@@ -2416,16 +2534,17 @@
   }
 
   .si-tabs {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
     justify-self: stretch;
     width: 100%;
   }
 
-  /* A long middle name ("Teams und Unternehmen") takes two lines rather than leave its button. */
+  /* A long name ("Teams und Unternehmen") takes two lines rather than leave its button, and none is narrower than its
+     longest word. */
   .si-tab {
+    flex: 1 1 auto;
     min-height: 2.75rem;
-    padding: 0 0.75rem;
+    padding: var(--space-1) var(--space-2);
     font-size: 0.8125rem;
     white-space: normal;
     text-wrap: balance;
@@ -2693,8 +2812,9 @@
 
 .pricing-tax-note {
   text-align: center;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  max-width: 48rem;
   margin: var(--space-2) auto 0;
 }
 
@@ -2930,6 +3050,7 @@
 /* Under the plan table it follows the centred lines above it. */
 .pricing-plans-section .license-contact-note {
   margin-inline: auto;
+  padding-inline: var(--space-3);
   text-align: center;
 }
 

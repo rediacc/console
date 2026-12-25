@@ -97,7 +97,7 @@ describe('old billing links and anchors (behaviour)', () => {
     for (const file of [
       'PricingPlanTable.astro',
       'PricingSizeIt.astro',
-      'PricingVatToggle.astro',
+      'PricingBuyerChoice.astro',
     ]) {
       expect(source(file), file).not.toContain('billing=');
     }

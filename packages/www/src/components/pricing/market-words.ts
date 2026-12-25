@@ -1,8 +1,11 @@
 /** The shared list in words: a fact, a price or a source as one page draws it. No answer or amount is typed here. */
+import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import { PRICES } from '../../data/market/prices';
 import type { PriceLine } from '../../data/market/table';
 import type { Fact, FactValue, Price, PriceUnit, Source } from '../../data/market/types';
 import { moneyFormatter } from '../../utils/money';
+import { type ListSentence, withPart } from './list-sentence';
+import { MACHINE_RULE } from './plan-table';
 import type { Formatters, Translate } from './plan-table-render';
 
 const ANSWERS: Readonly<Record<Exclude<FactValue, 'worded'>, string>> = {
@@ -86,15 +89,54 @@ export function providerCheaperWords(
   lang: string,
   t: Translate,
   fmt: Formatters
-): string {
+): ListSentence {
   const share = PRICES['hetzner-backup'];
-  const servers = (licenseMonth: number) =>
-    fmt.money(Math.round((licenseMonth * 100) / share.amount));
-  return t('pages.pricing.without.provider.cheaper', {
-    percent: amountText(share, lang),
-    limit: servers(license.monthly),
-    limitAnnual: servers(license.annual / 12),
-  });
+  // Each sum is the price of a license times a factor, which holds in every price list.
+  const times = [100 / share.amount, 100 / share.amount / 12];
+  const say = (limit: string, limitAnnual: string) =>
+    t('pages.pricing.without.provider.cheaper', {
+      percent: amountText(share, lang),
+      limit,
+      limitAnnual,
+    });
+  const template = say('{0}', '{1}');
+  const sums = { limit: '{0}', limitAnnual: '{1}' };
+  const templateYearly = withPart(
+    template,
+    t('pages.pricing.byPlace.serverLimit.usual', sums),
+    t('pages.pricing.byPlace.serverLimit.yearly', sums)
+  );
+  const sum = (price: number, at: number) => fmt.money(Math.round(price * times[at]));
+  return {
+    text: say(sum(license.monthly, 0), sum(license.annual, 1)),
+    usd: { template, templateYearly, amounts: [license.monthly, license.annual], times },
+  };
+}
+
+/** What Rediacc costs, in the row of prices of the comparison. */
+export function rediaccPriceWords(
+  license: { monthly: number; annual: number },
+  t: Translate,
+  fmt: Formatters
+): ListSentence {
+  const say = (monthly: string, annual: string) =>
+    t('pages.pricing.without.price.rediacc', {
+      ...{ monthly, annual },
+      perLicense: fmt.number(MACHINE_RULE.perLicense),
+      proSize: fmt.number(PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb),
+      freeSize: fmt.number(PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb),
+    });
+  const template = say('{0}', '{1}');
+  const prices = { monthly: '{0}', annual: '{1}' };
+  const templateYearly = withPart(
+    template,
+    t('pages.pricing.byPlace.compare.usual', prices),
+    t('pages.pricing.byPlace.compare.yearly', prices)
+  );
+  return {
+    text: say(fmt.money(license.monthly), fmt.money(license.annual)),
+    usd: { template, templateYearly, amounts: [license.monthly, license.annual] },
+  };
 }
 
 /** Rediacc's own pages live under the language root; a vendor's address is used as it is. */

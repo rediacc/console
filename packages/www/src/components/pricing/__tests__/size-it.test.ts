@@ -85,6 +85,7 @@ describe('the slider stops (from the constants)', () => {
     expect(Object.keys(model)).toEqual([
       'offers',
       'prices',
+      'enterpriseCents',
       'defaults',
       'stops',
       'freePro',

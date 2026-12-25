@@ -1,9 +1,9 @@
 import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EXTERNAL_LINKS } from '../../config/constants';
+import { EXTERNAL_LINKS } from '../../config/links';
 import { captchaMessage, useCaptchaGuard } from '../../hooks/useCaptchaGuard';
-import { useLanguage } from '../../hooks/useLanguage';
 import { useTranslation } from '../../i18n/react';
+import type { Language } from '../../i18n/types';
 import {
   ADVANCED_SLIDERS,
   type CompanySize,
@@ -68,6 +68,7 @@ interface RoiCalculatorContent {
 }
 
 interface Props {
+  lang: Language;
   content: RoiCalculatorContent;
 }
 
@@ -96,7 +97,7 @@ async function requestRoiReport(email: string, turnstileToken: string | null): P
 
 function trackRoiEmailSubmit(): void {
   const utm = window.__pa_get_utm?.() ?? {};
-  const lastSolution = sessionStorage.getItem('__pa_last_solution') ?? undefined;
+  const lastSolution = window.__pa_get_last_solution?.();
   window.plausible?.('calculator_email_submit', {
     props: {
       source: 'roi-calculator',
@@ -129,7 +130,7 @@ export const RoiContactSales: React.FC<{ label: string; visible?: boolean }> = (
     </p>
   ) : null;
 
-const SPRoiCalculator: React.FC<Props> = ({ content }) => {
+const SPRoiCalculator: React.FC<Props> = ({ lang, content }) => {
   const [activeSize, setActiveSize] = useState<CompanySize | null>('mid');
   const [values, setValues] = useState<RoiInputs>({ ...ROI_DEFAULTS.mid });
   const [detailsUnlocked, setDetailsUnlocked] = useState(false);
@@ -140,8 +141,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
   const captcha = useCaptchaGuard();
   const gateInputRef = useRef<HTMLInputElement>(null);
   const gateViewedRef = useRef(false);
-  const currentLang = useLanguage();
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const handleSizeSelect = useCallback((size: CompanySize) => {
     setActiveSize(size);

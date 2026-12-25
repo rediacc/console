@@ -1,9 +1,17 @@
 /**
  * The words of the "Size it" result: what the block shows, and says aloud, for a size (PricingSizeIt.astro). Pure and
  * shared: the page renders the opening state on the server with it, and the script paints every later state with the
- * same function, so the first paint and the script's never differ and nothing moves when the script arrives.
+ * same function, so the first paint and the script's never differ and nothing moves when the script arrives. A business
+ * reads the price list of its location without VAT, a private buyer in the EU the total in euros with VAT (buyer.ts).
  */
-import { moneyFormatter } from '../../utils/money';
+import { type CurrencyPriceList, priceInList } from '@rediacc/shared/subscription/price-lists';
+import {
+  moneyFormatter as buyerMoney,
+  dollarView,
+  NO_FIGURE,
+  privatePrice,
+  type VatView,
+} from './buyer';
 import {
   type Audience,
   type FreeFor,
@@ -32,20 +40,21 @@ export interface SizeItText {
   free: string;
   freeNote: string;
   yearly: string;
-  /** The free option by whom it is open to, and the same aloud. */
+  /** The free option by whom it is open to ({{price}} is the zero of the buyer's currency), and the same aloud. */
   freeFor: Record<FreeFor, string>;
   spokenFree: Record<FreeFor, string>;
   /** What the licenses cover: machines, all at the same time. */
   licenses: { one: string; many: string; free: string };
   monthly: string;
-  /** Enterprise: the list price per license a year, and whom that price is for. */
+  /** Enterprise: the list price per license a year ({{price}}), and whom that price is for. */
   quoted: string;
   quotedNet: string;
   dockPaid: string;
   dockPaidOrFree: string;
   math: string;
   vatPlus: string;
-  vatIncluded: string;
+  /** Beside a private buyer's price: "incl. {{rate}}% VAT". */
+  vatGross: string;
   licenseOne: string;
   licenseMany: string;
   switched: Record<Audience, string>;
@@ -88,8 +97,21 @@ const fill = (template: string, values: Record<string, string>) =>
 
 export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) {
   const locale = lang === 'en' ? 'en-US' : lang;
-  // Whole dollars, as the table and the calculator show them.
-  const money = moneyFormatter(lang);
+  // Whole units without VAT, or euros with it, as the table and the calculator show them.
+  const paidMoney = buyerMoney(lang);
+  const { zero } = paidMoney;
+  /** The unit prices in another list, before anything is multiplied. */
+  const pricesIn = (list: CurrencyPriceList) => ({
+    prices: Object.fromEntries(
+      Object.entries(model.prices).map(([plan, { monthlyCents, annualCents }]) => [
+        plan,
+        {
+          monthlyCents: priceInList(monthlyCents, list),
+          annualCents: priceInList(annualCents, list),
+        },
+      ])
+    ),
+  });
   const count = new Intl.NumberFormat(locale);
   // "5 machines, 25 people and 100 apps", joined as the language joins a list.
   const list = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { type: 'conjunction' });
@@ -141,18 +163,23 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
     covers: '',
   };
 
-  function quotedLines(name: string): Lines {
+  const freeText = (free: FreeFor, view: VatView) =>
+    fill(text.freeFor[free], { price: zero(view) });
+
+  function quotedLines(name: string, { list }: VatView): Lines {
+    const price = paidMoney(model.enterpriseCents, { state: 'net', list });
+    const quoted = fill(text.quoted, { price });
     return {
       ...EMPTY,
-      quoted: text.quoted,
+      quoted,
       sub: text.quotedNet,
-      dock: text.quoted,
-      spoken: `${name}: ${text.quoted}, ${text.quotedNet}.`,
+      dock: quoted,
+      spoken: `${name}: ${quoted}, ${text.quotedNet}.`,
     };
   }
 
-  function freeLines(name: string): Lines {
-    const amount = money(0);
+  function freeLines(name: string, view: VatView): Lines {
+    const amount = zero(view);
     const dock = fill(text.free, { price: amount });
     const [account] = model.offers;
     const covers = fill(text.licenses.free, {
@@ -178,25 +205,56 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
     });
   }
 
+  /** What the buyer pays for the plan: the totals of its list, a private person's euro totals with VAT, or null without a figure. */
+  function totalsFor(plan: SizeItPlan, net: SizeItTotals, view: VatView): SizeItTotals | null {
+    if (view.state === 'net') return sizeItTotals(pricesIn(view.list), plan, net.licenses);
+    if (view.state !== 'gross') return null;
+    const of = (billing: 'monthly' | 'annual') =>
+      privatePrice(plan.toUpperCase(), net.licenses, billing, view);
+    const monthly = of('monthly');
+    const yearly = of('annual');
+    if (!monthly || !yearly) return null;
+    const { pricePerPeriodCents: cents, monthlyPerYearCents = cents } = yearly;
+    return {
+      licenses: net.licenses,
+      monthly: monthly.pricePerPeriodCents / 100,
+      yearly: cents / 100,
+      saved: (monthlyPerYearCents - cents) / 100,
+    };
+  }
+
+  /** Where only a year is possible, no line names a month, and the line above the table says why. */
+  const termWords = ({ yearly }: VatView, values: Record<string, string>) =>
+    yearly
+      ? { sub: '', dock: fill(text.yearly, values) }
+      : { sub: fill(text.monthly, values), dock: fill(text.dockPaid, values) };
+
   function paidLines(
     plan: SizeItPlan,
-    totals: SizeItTotals,
-    vatRate: number,
+    net: SizeItTotals,
+    view: VatView,
     free: FreeFor | null
   ): Lines {
     const name = text.names[plan];
-    const covers = coversLine(plan, totals.licenses);
+    const covers = coversLine(plan, net.licenses);
     const licenses =
-      totals.licenses === 1
+      net.licenses === 1
         ? text.licenseOne
-        : fill(text.licenseMany, { n: count.format(totals.licenses) });
+        : fill(text.licenseMany, { n: count.format(net.licenses) });
+    const totals = totalsFor(plan, net, view);
+    // No figure and no sentence about one; the line under the buyer choice says why.
+    if (!totals) {
+      const spoken = `${name}, ${licenses}.`;
+      return { ...EMPTY, licenses, amount: NO_FIGURE, covers, dock: NO_FIGURE, spoken };
+    }
+    const show = (amount: number) => paidMoney.paid(Math.round(amount * 100), view);
     const values = {
-      monthly: money(totals.monthly),
-      yearly: money(totals.yearly),
-      saved: money(totals.saved),
+      monthly: show(totals.monthly),
+      yearly: show(totals.yearly),
+      saved: show(totals.saved),
     };
     const [before = '', after = ''] = text.yearly.split('{{yearly}}').map((words) => words.trim());
-    const sub = fill(text.monthly, values);
+    const { sub, dock } = termWords(view, values);
     return {
       ...EMPTY,
       licenses,
@@ -208,38 +266,37 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
       math: fill(text.math, {
         plan: name,
         licenses,
-        price: money(totals.yearly / totals.licenses),
+        price: show(totals.yearly / totals.licenses),
         yearly: values.yearly,
-        vat: vatRate > 0 ? text.vatIncluded : text.vatPlus,
+        vat:
+          view.state === 'gross' ? fill(text.vatGross, { rate: String(view.pct) }) : text.vatPlus,
       }),
-      dock: free
-        ? fill(text.dockPaidOrFree, { ...values, free: text.freeFor[free] })
-        : fill(text.dockPaid, values),
+      dock: free ? fill(text.dockPaidOrFree, { ...values, free: freeText(free, view) }) : dock,
       // Aloud, a plan that may be free is one sentence, not two prices against each other.
       spoken: free
         ? fill(text.spokenFree[free], { plan: name, licenses, yearly: values.yearly })
-        : `${name}, ${licenses}: ${fill(text.yearly, values)}. ${sub}`,
+        : `${name}, ${licenses}: ${fill(text.yearly, values)}. ${sub}`.trim(),
     };
   }
 
   function priceLines(
     plan: SizeItPlan,
     totals: SizeItTotals | null,
-    vatRate: number,
+    view: VatView,
     free: FreeFor | null
   ): Lines {
-    if (!totals) return quotedLines(text.names[plan]);
-    if (totals.licenses === 0) return freeLines(text.names[plan]);
-    return paidLines(plan, totals, vatRate, free);
+    if (!totals) return quotedLines(text.names[plan], view);
+    if (totals.licenses === 0) return freeLines(text.names[plan], view);
+    return paidLines(plan, totals, view, free);
   }
 
-  /** The result for a size, net or with VAT at `vatRate` percent. */
-  function result(counts: SizeItCounts, vatRate = 0): SizeItResult {
+  /** The result for a size as the buyer pays it: without a view, a business. */
+  function result(counts: SizeItCounts, view: VatView = dollarView()): SizeItResult {
     const { plan, licenses } = sizeItFit(model, counts);
     const name = text.names[plan];
     const free = mayBeFree(model, plan, counts);
-    const totals = sizeItTotals(model, plan, licenses, vatRate);
-    const lines = priceLines(plan, totals, vatRate, free);
+    const totals = sizeItTotals(model, plan, licenses);
+    const lines = priceLines(plan, totals, view, free);
     const line = includedLine(model, counts, includedWords);
     const quoted = quotedForSize(model, counts) ? text.included.largeApp : text.included.enterprise;
     const included = line || quoted;
@@ -247,7 +304,7 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
       ...lines,
       plan,
       name,
-      free: free ? text.freeFor[free] : '',
+      free: free ? freeText(free, view) : '',
       included,
       marked: line !== '' && line !== text.included.full,
       spoken: `${lines.spoken} ${included}`,

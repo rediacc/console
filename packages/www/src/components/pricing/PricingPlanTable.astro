@@ -6,9 +6,9 @@
  * and the Startup programme strip. Every value comes from plan-table.ts, which reads the
  * shared plan constants; nothing here is a typed number.
  *
- * Every paid column shows both prices: "$53/mo per license", then "or $550/yr (save 13%)" with the one saving
- * annualSavingsPercent states; there is no Monthly/Annual toggle. The VAT toggle rewrites both from
- * `data-base-monthly` and `data-base-annual` with the line's translated template.
+ * Every paid column shows both prices: "$55/mo per license", then "or $550/yr (2 months free)", which every price
+ * list keeps (FREE_MONTHS_A_YEAR); there is no Monthly/Annual toggle. The choice of the buyer rewrites both from
+ * `data-base-monthly` and `data-base-annual` with the line's translated template (buyer-prices.ts).
  *
  * One column is lit: Business with "Best for growing teams" without script, else the plan the "Size it" block above
  * the table names (PricingSizeIt.astro, the `size-it:match` event) with "Your size". On a phone the picker then
@@ -32,15 +32,18 @@
  * Client script: the audience filter, the phone picker (two selects that name the two visible columns) and the lit
  * column; the tooltips are InfoTip.astro.
  */
+import { FREE_MONTHS_A_YEAR } from '@rediacc/shared/subscription/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
+import { publishedLists } from '../../config/location-switches';
+import { NO_FIGURE } from './buyer';
 import { freeProfessionalApplyHref } from './free-professional-apply';
 import { planUpgradeHref } from './plan-upgrade';
 import { AUDIENCE_COLUMNS, type Audience } from './size-it';
 import { sizeItModel } from './size-it-model';
-import { bootScript, groupBoot, tableBoot } from './size-it-boot';
-import { annualSavingsPercent, buildPlans } from '../pricing-plans';
+import { bootScript, groupBoot, sharedBoot, tableBoot } from './size-it-boot';
+import { buildPlans } from '../pricing-plans';
 import PlanCell from './PlanCell.astro';
 import RowLabel from './RowLabel.astro';
 import '@rediacc/account-ui/tokens.generated.css';
@@ -81,7 +84,6 @@ const fmt = formattersFor(lang);
 
 const plans = buildPlans();
 const prices = Object.fromEntries(plans.map((p) => [p.id, p]));
-const percent = annualSavingsPercent(plans);
 
 /** Column names. A literal t() per column, so the key-usage gates see each key. */
 const names: Record<ColumnId, string> = {
@@ -118,10 +120,15 @@ const priceNote: Partial<Record<ColumnId, string>> = {
 };
 
 const perLicense = t('pages.pricing.ui.perLicense');
+/** Who the prices are for: a business until the visitor chooses (buyer-prices.ts rewrites it with the prices). */
+const withoutVat = t('pages.pricing.ui.buyer.priceNet');
 const perMonth = t('pages.pricing.ui.price.perMonth');
-/** "or $550/yr (save 13%)": the template keeps {{price}} for the VAT toggle, which fills it with the gross price. */
-const yearlyLine = (price: string) => t('pages.pricing.ui.price.orYearlySave', { price, percent });
-const yearlyTemplate = yearlyLine('{{price}}');
+/** Where lists are published, the dollars may be another country's price, so the script writes the first one. */
+const firstPrice = (usd: number) =>
+  Object.keys(publishedLists()).length > 0 ? NO_FIGURE : fmt.money(usd);
+/** "or $550/yr (2 months free)": the template keeps {{price}} for the script, which fills in the list of the buyer. */
+const yearlyLine = (price: string) => t('pages.pricing.ui.price.orYearlySave', { price, freeMonths: FREE_MONTHS_A_YEAR });
+const yearlyTemplate = t('pages.pricing.ui.price.orYearlySave', { price: '{{price}}', freeMonths: FREE_MONTHS_A_YEAR });
 /** The lit column: Business until the "Size it" bar names a size. */
 const DEFAULT_LIT: ColumnId = 'business';
 const yourSize = t('pages.pricing.sizeIt.yourSize');
@@ -133,9 +140,11 @@ const cellClass = (id: ColumnId) =>
     .join(' ');
 // Enterprise has no total here, but its list price per license, for businesses and so without VAT.
 const enterpriseRate = t('pages.pricing.calculator.result.enterprise.rate', { price: fmt.money(prices.enterprise.annual) });
+const enterpriseTemplate = t('pages.pricing.calculator.result.enterprise.rate', { price: '{0}' });
 const enterpriseNet = t('pages.pricing.calculator.result.enterprise.net');
 const zero = fmt.money(0);
 const qualifyText = t('pages.pricing.sizeIt.result.free', { price: zero });
+const qualifyTemplate = t('pages.pricing.sizeIt.result.free', { price: '{0}' });
 
 const groupFree = t(`${T}.groups.free`);
 const groupPaid = t(`${T}.groups.paid`);
@@ -213,13 +222,15 @@ const noteData: NoteData = {
 };
 const notes = planNotes(sizeModel, noteData, lang);
 /** How many plans of a group an audience shows. */
+/** Several rows merge their cells while the page is parsed. */
+const SPANS = sharedBoot('ptSpans', applySpans);
 const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
   group.filter((id) => AUDIENCE_COLUMNS[audience].includes(id)).length;
 ---
 
 <div class="pt" id="plan-table" data-pt data-a={DEFAULT_A} data-b={DEFAULT_B} data-notes={JSON.stringify(noteData)} data-lit={DEFAULT_LIT} data-lit-default>
   <!-- Before anything of the table is painted: the columns the "Size it" block opens with (size-it-boot.ts). -->
-  <script is:inline set:html={bootScript(tableBoot)} />
+  <script is:inline set:html={`${bootScript(tableBoot)};${SPANS.define}`} />
   <!-- Phones: compare two plans. Two selects name the two visible columns; without script the default pair shows. -->
   <div class="pt-picker" data-pt-picker>
     <p class="pt-picker-title" id="pt-picker-title">{t(`${T}.picker.title`)}</p>
@@ -277,26 +288,27 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
                 <div>
                 {id === 'enterprise' ? (
                   <>
-                    <div class="pt-price-quoted">{enterpriseRate}</div>
+                    <div class="pt-price-quoted" data-usd-template={enterpriseTemplate} data-usd-amounts={prices.enterprise.annual} data-usd-net>{enterpriseRate}</div>
                     <div class="cf-price-subtitle">{enterpriseNet}</div>
                   </>
                 ) : priced ? (
                   <>
                     <div class="cf-price-line">
-                      <span class="cf-price" data-base-monthly={plan.monthly}>{fmt.money(plan.monthly)}</span>
-                      <span class="cf-price-period">{perMonth}</span>
+                      <span class="cf-price" data-base-monthly={plan.monthly} data-yearly={plan.annual}>{firstPrice(plan.monthly)}</span>
+                      <span class="cf-price-period" data-price-period>{perMonth}</span>
                     </div>
-                    <div class="cf-price-subtitle">{perLicense}</div>
+                    <div class="cf-price-subtitle pt-about" data-about data-base-monthly={plan.monthly} data-yearly={plan.annual} hidden></div>
+                    <div class="cf-price-subtitle">{perLicense}<span data-vat-label>, {withoutVat}</span></div>
                     <div class="cf-price-subtitle cf-annual-note" data-base-annual={plan.annual} data-template={yearlyTemplate}>
-                      {yearlyLine(fmt.money(plan.annual))}
+                      {yearlyLine(firstPrice(plan.annual))}
                     </div>
                     {id === 'professional' && (
-                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less">{qualifyText}</a>
+                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less" data-usd-template={qualifyTemplate} data-usd-amounts="0">{qualifyText}</a>
                     )}
                   </>
                 ) : (
                   <>
-                    <div class="cf-price-line"><span class="cf-price">{zero}</span></div>
+                    <div class="cf-price-line"><span class="cf-price" data-base-monthly="0">{zero}</span></div>
                     <div class="cf-price-subtitle">{priceNote[id]}</div>
                   </>
                 )}
@@ -307,8 +319,9 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
                       <span class="cf-price" data-text={fmt.money(prices.professional.monthly)} />
                       <span class="cf-price-period" data-text={perMonth} />
                     </div>
-                    <div class="cf-price-subtitle" data-text={perLicense} />
-                    <div class="cf-price-subtitle cf-annual-note" data-text={yearlyLine(fmt.money(prices.professional.annual))} />
+                    <div class="cf-price-subtitle pt-about" data-about data-base-monthly={prices.professional.monthly} data-yearly={prices.professional.annual} data-text="" hidden />
+                    <div class="cf-price-subtitle" data-text={`${perLicense}, ${withoutVat}`} />
+                    <div class="cf-price-subtitle cf-annual-note" data-monthly-room data-text={yearlyLine(fmt.money(prices.professional.annual))} />
                     <div class="cf-price-subtitle pt-qualify-link" data-text={qualifyText} />
                   </div>
                 )}
@@ -372,23 +385,28 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
         {TABLE_COLUMNS.map((id) => <td data-col={id} data-v={bestFor[id]} class={cellClass(id)}>{bestFor[id]}</td>)}
       </tr>
       {MAIN_ROWS.map((row) => {
-        const { label: text, tip, example, caption } = label(row);
+        const { label: text, tip, tipUsd, example, caption } = label(row);
         const runs = rowRuns(row, MAIN_COLUMNS);
         const ids = mainIds(row);
         return (
           <tr data-row data-merge={runs && JSON.stringify(runs)}>
             <th scope="row" id={ids.row}>
-              <RowLabel label={text} tip={tip} id={`pt-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
+              <RowLabel label={text} tip={tip} tipUsd={tipUsd} id={`pt-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
             </th>
             {TABLE_COLUMNS.map((id) => (
               <PlanCell cell={cell(row, id)} col={id} tipId={`pt-tip-${row}-${id}`} class={cellClass(id)} span={runs ? spanAttributes(runs, id, ids, DEFAULT_LIT) : undefined} />
             ))}
-            {runs && <script is:inline set:html={bootScript(applySpans)} />}
+            {runs && <script is:inline set:html={SPANS.call} />}
           </tr>
         );
       })}
     </tbody>
   </table>
+
+  <!-- Both come with the answer of the server, so they stand below the prices and move none of them: why there is no price
+       for a month, and what "about" beside a price means. -->
+  <p class="pricing-yearly-note" data-yearly-note role="status" hidden></p>
+  <p class="pricing-about-note" data-about-note data-base-monthly={prices.professional.monthly} hidden></p>
 
   <!-- One short line under the table: what a license adds, and what Rediacc-hosted means. Fair use and the free
        organization rule sit under the full comparison, beside the free plans they concern. -->
@@ -398,7 +416,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
        happens if you stop paying. -->
   <ul class="pt-trust">
     <li><a href="#machines-at-work">{t(`${T}.trustLine.noLicense`, { perLicense: fmt.number(MACHINE_RULE.perLicense) })}</a></li>
-    <li><a href="#stop-paying">{t(`${T}.trustLine.cancel`)}</a></li>
+    <li data-monthly-only><a href="#stop-paying">{t(`${T}.trustLine.cancel`)}</a></li>
     <li><a href="#stop-paying">{t(`${T}.trustLine.keepRunning`)}</a></li>
   </ul>
   <p class="pt-byo-line">{t(`${T}.byoLine`)}</p>
@@ -435,13 +453,13 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
               </th>
             </tr>
             {FOLD_SECTIONS[section].map((row) => {
-              const { label: text, tip, example, caption } = label(row);
+              const { label: text, tip, tipUsd, example, caption } = label(row);
               const runs = rowRuns(row, FOLD_COLUMNS);
               const ids = foldIds(row);
               return (
                 <tr data-row data-merge={runs && JSON.stringify(runs)} class:list={[isMarkRow(row) && 'pt-row-mark']}>
                   <th scope="row" id={ids.row}>
-                    <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
+                    <RowLabel label={text} tip={tip} tipUsd={tipUsd} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
                   </th>
                   {FOLD_COLUMNS.map((id) => (
                     <PlanCell cell={cell(row, id)} col={id} tipId={`pt-fold-tip-${row}-${id}`} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} span={runs ? spanAttributes(runs, id, ids) : undefined} />
@@ -451,7 +469,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
             })}
           </tbody>
         ))}
-        <script is:inline set:html={bootScript(applySpans)} />
+        <script is:inline set:html={SPANS.call} />
       </table>
       <div class="pt-fold-notes">
         <p>

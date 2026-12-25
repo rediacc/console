@@ -31,6 +31,7 @@ const TEMPLATES: Record<string, string> = {
   notNeeded: 'Not needed',
   pass: '+{{cpus}} CPUs per pass',
   passPrice: '{{monthly}}/mo or {{annual}}/yr',
+  passPriceYearly: '{{annual}}/yr',
   days: '{{days}} days',
   defaultDays: '{{days}} days by default',
   hours: '{{n}} hours',

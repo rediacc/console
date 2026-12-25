@@ -16,6 +16,8 @@ export function createCalculatorEstimator<R>(options: {
   priceEl: TextTarget;
   errorEl: ErrorTarget;
   render: (resolution: R) => void;
+  /** The figures below the price are those of another question: from the next request on, until an answer is shown. */
+  setStale: (on: boolean) => void;
   fetchImpl?: typeof fetch;
 }): () => Promise<void> {
   const { labels, priceEl, errorEl } = options;
@@ -26,6 +28,7 @@ export function createCalculatorEstimator<R>(options: {
     fetchImpl: options.fetchImpl,
     view: {
       showLoading: () => {
+        options.setStale(true);
         priceEl.textContent = labels.loading;
       },
       // A failed estimate drops the "loading" label so the price area is not stuck beside the error.
@@ -34,7 +37,10 @@ export function createCalculatorEstimator<R>(options: {
         errorEl.textContent = message;
         errorEl.hidden = false;
       },
-      render: options.render,
+      render: (resolution) => {
+        options.setStale(false);
+        options.render(resolution);
+      },
     },
   });
 }

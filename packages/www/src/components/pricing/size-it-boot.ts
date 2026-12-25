@@ -160,5 +160,19 @@ export function bootScript(run: (element: HTMLElement) => void): string;
 export function bootScript<C>(run: (element: HTMLElement, config: C) => void, config: C): string;
 export function bootScript<C>(run: (element: HTMLElement, config: C) => void, config?: C): string {
   const handed = config === undefined ? '' : `,${JSON.stringify(config)}`;
-  return `(${run.toString()})(document.currentScript.parentElement${handed})`;
+  return `(${printed(run)})(document.currentScript.parentElement${handed})`;
+}
+
+/** The source of a function without its indents, which every visitor would download. No template string here spans lines. */
+const printed = (run: { toString: () => string }) => run.toString().replace(/\n\s+/g, '\n');
+
+/** A function above that several places of the page run: written once, before the first of them, and called by name there. */
+export function sharedBoot(
+  name: string,
+  run: (element: HTMLElement) => void
+): { define: string; call: string } {
+  return {
+    define: `window.${name}=${printed(run)}`,
+    call: `${name}(document.currentScript.parentElement)`,
+  };
 }

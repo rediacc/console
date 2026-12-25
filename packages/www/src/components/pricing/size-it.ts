@@ -9,8 +9,8 @@
  * The licenses are a minimum: one license covers MACHINES_PER_LICENSE machines at the same time.
  * The plan, the licenses and the totals follow the calculator's rules (private/account plan-resolver.ts resolvePlan
  * and selfServePrice): a self-serve plan costs its per-license price times the licenses, monthly or yearly, and the
- * yearly saving is twelve monthly payments less the yearly price. With VAT shown, every figure is the net one times
- * (1 + rate), as the VAT toggle does for the table's prices.
+ * yearly saving is twelve monthly payments less the yearly price. What a private buyer pays, in euros with VAT, is another
+ * list (buyer.ts privatePrice), which size-it-words.ts reads.
  */
 
 /** The plans the block can name, smallest first. */
@@ -59,8 +59,10 @@ export interface SizeItOffer {
 export interface SizeItModel {
   /** The free account and the self-serve plans, smallest first; a size none of them holds is Enterprise. */
   offers: SizeItOffer[];
-  /** Per-license prices in cents (PLAN_PRICING) of the plans the block prices. */
+  /** Per-license prices in dollar cents of the plans the block prices; size-it-words.ts puts them into the buyer's list. */
   prices: Partial<Record<SizeItPlan, { monthlyCents: number; annualCents: number }>>;
+  /** Enterprise's list price per license a year, in cents. It has no total, so it stands apart from the prices above. */
+  enterpriseCents: number;
   /** The counts each audience opens with. */
   defaults: Record<Audience, SizeItCounts>;
   /**
@@ -222,33 +224,31 @@ export function pairFor(plan: string, visible: readonly string[]): [string, stri
 export interface SizeItTotals {
   /** Licenses billed. */
   licenses: number;
-  /** Dollars a month, a year, and the yearly saving against twelve monthly payments. */
+  /** A month, a year, and the yearly saving against twelve monthly payments, in whole units of the buyer's currency. */
   monthly: number;
   yearly: number;
   saved: number;
 }
 
 /**
- * The totals for a plan and its licenses, net or with VAT at `vatRate` percent; null for a plan the page never
- * prices (Enterprise has a list price per license and no total). A free plan is zero.
+ * The totals for a plan and its licenses without VAT, in the currency of the model's prices; null for a plan the page never prices (Enterprise has a
+ * list price per license and no total). A free plan is zero.
  */
 export function sizeItTotals(
-  model: SizeItModel,
+  model: Pick<SizeItModel, 'prices'>,
   plan: SizeItPlan,
-  licenses: number,
-  vatRate = 0
+  licenses: number
 ): SizeItTotals | null {
   if (plan === 'enterprise') return null;
   const price = model.prices[plan];
   if (!price) return { licenses: 0, monthly: 0, yearly: 0, saved: 0 };
   const monthlyCents = price.monthlyCents * licenses;
   const yearlyCents = price.annualCents * licenses;
-  const factor = 1 + vatRate / 100;
   return {
     licenses,
-    monthly: (monthlyCents * factor) / 100,
-    yearly: (yearlyCents * factor) / 100,
-    saved: ((monthlyCents * 12 - yearlyCents) * factor) / 100,
+    monthly: monthlyCents / 100,
+    yearly: yearlyCents / 100,
+    saved: (monthlyCents * 12 - yearlyCents) / 100,
   };
 }
 

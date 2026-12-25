@@ -296,7 +296,7 @@ function slaFact({ code, isFreePro }: FactContext): Fact {
 function graceFact({ code, isFree, isFreePro }: FactContext): Fact {
   // The Free plan is the floor itself, and the Free license has no subscription.
   if (isFree || code === SUBSCRIPTION_CONFIG.degradedPlan) return { kind: 'notApplicable' };
-  // Enterprise is bought through a partner, whose contract sets the terms.
+  // Enterprise is sold on an Order Form or by a partner, and that contract sets the terms.
   if (code === 'ENTERPRISE') return { kind: 'quoted' };
   const restore: Fact = {
     kind: 'restoreDays',

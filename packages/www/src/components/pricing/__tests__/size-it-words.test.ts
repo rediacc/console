@@ -3,8 +3,10 @@
  * the lines each kind of plan has, the price split at its own template, the last stop short on screen and in words
  * aloud, and one sentence with one price where the plan may be free.
  */
+import { priceListOn } from '@rediacc/shared/subscription/price-lists';
 import { describe, expect, it } from 'vitest';
 import en from '../../../i18n/translations/en.json';
+import type { VatView } from '../buyer';
 import type { SizeItCounts } from '../size-it';
 import { SIZE_IT_DEFAULTS, sizeItModel } from '../size-it-model';
 import { type SizeItText, sizeItWords } from '../size-it-words';
@@ -18,6 +20,7 @@ const forms = (field: { valueOne: string; valueMany: string; valueMore: string }
 });
 const text: SizeItText = {
   ...result,
+  vatGross: en.pages.pricing.ui.buyer.priceGross,
   example: sizeIt.example,
   over: sizeIt.over,
   overShort: sizeIt.overShort,
@@ -27,7 +30,7 @@ const text: SizeItText = {
   switched: sizeIt.switched,
   gb: table.values.gb,
   free: dock.free,
-  quoted: '$900 per license a year',
+  quoted: '{{price}} per license a year',
   quotedNet: 'for businesses, without VAT',
   dockPaid: dock.paid,
   dockPaidOrFree: dock.paidOrFree,
@@ -44,8 +47,8 @@ const text: SizeItText = {
     enterprise: plans.enterprise.name,
   },
   freeFor: {
-    everyone: result.free.replace('{{price}}', '$0'),
-    special: result.freeSpecial.replace('{{price}}', '$0'),
+    everyone: result.free,
+    special: result.freeSpecial,
   },
   spokenFree: { everyone: result.spokenFree, special: result.spokenFreeSpecial },
   licenses: sizeIt.licenses,
@@ -61,8 +64,10 @@ const text: SizeItText = {
   },
 };
 const words = sizeItWords(sizeItModel(), text, 'en');
-const at = (counts: Partial<SizeItCounts>, vat = 0) =>
-  words.result({ ...SIZE_IT_DEFAULTS.you, ...counts }, vat);
+const at = (counts: Partial<SizeItCounts>, view?: VatView) =>
+  words.result({ ...SIZE_IT_DEFAULTS.you, ...counts }, view);
+const list = priceListOn('eur', new Date().toISOString());
+const PRIVATE: VatView = { state: 'gross', pct: 20, eur: list, list };
 
 describe('the lines of the result', () => {
   it('the free account: $0, no license count, no math', () => {
@@ -89,17 +94,39 @@ describe('the lines of the result', () => {
       after: 'a year',
       free: '$0 if you qualify',
       covers: '1 license covers up to 5 machines.',
-      sub: '$53 a month if paid monthly. Yearly saves $86.',
+      sub: '$55 a month if paid monthly. Yearly saves $110.',
       dock: '$550/yr or $0 if you qualify',
     });
     expect(state.spoken.match(/\$/g)).toHaveLength(1);
   });
 
-  it('a paid plan past free Professional says both prices, with VAT when it is shown', () => {
-    const state = at({ machines: 50 }, 19);
-    expect(state).toMatchObject({ licenses: '10 licenses', amount: '$8,330', free: '' });
-    expect(state.math).toContain(result.vatIncluded);
-    expect(state.spoken).toContain('$8,330 a year. $797 a month if paid monthly.');
+  it('a paid plan past free Professional says both prices', () => {
+    const state = at({ machines: 50 });
+    expect(state).toMatchObject({ licenses: '10 licenses', amount: '$6,900', free: '' });
+    expect(state.math).toContain(result.vatPlus);
+    expect(state.spoken).toContain('$6,900 a year. $690 a month if paid monthly.');
+  });
+
+  it('a private buyer reads the euro list with the VAT of the country, never a converted dollar price', () => {
+    const state = at({ machines: 50 }, PRIVATE);
+    // 10 licenses of Business: 650 and 65 euros, and 20% VAT.
+    expect(state).toMatchObject({
+      licenses: '10 licenses',
+      amount: '€7,800.00',
+      sub: '€780.00 a month if paid monthly. Yearly saves €1,560.00.',
+    });
+    expect(state.math).toContain('€780.00 per license = €7,800.00 a year, incl. 20% VAT');
+    expect(JSON.stringify(state)).not.toContain('$');
+    expect(at({ machines: 3, people: 2 }, PRIVATE).free).toBe('€0 if you qualify');
+    expect(at({}, PRIVATE).amount).toBe('€0');
+  });
+
+  it('without a price for the buyer it names none, on the page and aloud', () => {
+    for (const state of ['choose', 'outside', 'refused', 'loading', 'failed'] as const) {
+      const shown = at({ machines: 50 }, { state, list });
+      expect(shown).toMatchObject({ amount: '…', sub: '', math: '', licenses: '10 licenses' });
+      expect(JSON.stringify(shown)).not.toMatch(/[$€]\d/);
+    }
   });
 
   it('Enterprise shows its list price per license, and no total', () => {

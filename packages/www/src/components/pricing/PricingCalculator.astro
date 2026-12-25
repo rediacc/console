@@ -37,35 +37,47 @@
  * are worded here from translated templates.
  *
  * The one consent box sends `sharePartner` and `shareContact` together; its wording is the
- * server's PARTNER_CONTACT_CONSENT text, held equal to `${ns}.quote.consentShare` by the account
+ * server's OFFER_CONSENT text, held equal to `${ns}.quote.consentShare` by the account
  * integration test.
+ *
+ * Who buys (buyer.ts) decides what the result shows: a business the price without VAT and the offer by mail, a private
+ * person in the EU the total in euros with VAT, and the order in the account. A business reads the price list of its location,
+ * which goes with the request; the currency shown is the one of the server's answer (`price.currency`).
+ *
+ * A partner code in the page's address (`?ref=`) goes with the quote (utils/partner-ref.ts); such
+ * a request goes to Rediacc itself, and the form says so.
  */
 import {
   FREE_PROFESSIONAL_LIMITS,
   freeProfessionalUserCap,
   PLAN_LIMITS,
-  PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
-import { ACCOUNT_PATH } from '../../config/constants';
+import { ACCOUNT_PATH } from '../../config/links';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import type { ExtraTexts } from './enterprise-extras';
+import type { BuyerTexts } from './buyer-prices';
 import type { EnterpriseTexts } from './enterprise-price';
 import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
+import type { IncludedTexts } from './included-at-no-charge';
 import LicenseContactNote from './LicenseContactNote.astro';
+import PricingBuyerChoice from './PricingBuyerChoice.astro';
 import { MACHINE_RULE, machineRuleParams, type RowId, SELF_SERVE_MACHINES } from './plan-table';
 import { formattersFor, renderCell } from './plan-table-render';
+import { planPriceCents } from '../pricing-plans';
 import { planUpgradeHref } from './plan-upgrade';
 
 interface Props {
   lang: Language;
+  /** The strings of the buyer choice, shared with the plan table. */
+  buyerTexts: BuyerTexts;
 }
 
-const { lang } = Astro.props;
+const { lang, buyerTexts } = Astro.props;
 const { t } = createTranslator(lang);
 const ns = 'pages.pricing.calculator';
 /** Enterprise's list price per license a year. It stands wherever a total does not. */
-const enterpriseListPrice = formattersFor(lang).money(PLAN_PRICING.ENTERPRISE.annualPriceCents / 100);
+const enterpriseListCents = planPriceCents('ENTERPRISE', 'annual');
+const enterpriseListPrice = formattersFor(lang).money(enterpriseListCents / 100);
 
 /**
  * Typical figures per organization size. They are assumptions shown to the visitor, never
@@ -148,19 +160,22 @@ const FREE_PRO_USERS = {
 };
 
 const labels = {
+  buyer: buyerTexts,
   bands: BANDS,
   freeProFit: FREE_PRO_FIT,
   freeProUsers: FREE_PRO_USERS,
   machinesPerLicense: MACHINE_RULE.perLicense,
-  // The per-license monthly prices (PLAN_PRICING), for a reply that carries no monthly total (an older account worker).
+  // The per-license monthly prices in dollars, for a reply that carries no monthly total (an older account worker).
   monthlyCents: {
-    PROFESSIONAL: PLAN_PRICING.PROFESSIONAL.monthlyPriceCents,
-    BUSINESS: PLAN_PRICING.BUSINESS.monthlyPriceCents,
+    PROFESSIONAL: planPriceCents('PROFESSIONAL', 'monthly'),
+    BUSINESS: planPriceCents('BUSINESS', 'monthly'),
   } as Record<string, number>,
   math: t(`${ns}.result.math`),
+  yearly: t('pages.pricing.sizeIt.result.yearly'),
   vatPlus: t('pages.pricing.sizeIt.result.vatPlus'),
   // One large app and a large Enterprise have no total (quote-reasons.ts pricedOnRequest), but the list price per license.
-  quoted: t(`${ns}.result.enterprise.rate`, { price: enterpriseListPrice }),
+  // The page's own dollar price stands in `enterprise.listPrice`; the script needs the cents for another list.
+  enterpriseListCents,
   sizes: SIZES,
   kindSizes: KIND_SIZES,
   loading: t(`${ns}.result.loading`),
@@ -187,7 +202,7 @@ const labels = {
     seats: t(`${ns}.result.enterprise.free.seats`),
     drills: t(`${ns}.result.enterprise.free.drills`),
     support: t(`${ns}.result.enterprise.free.support`),
-  } satisfies ExtraTexts,
+  } satisfies IncludedTexts,
   // What the price holds beside the limits, as the price list has it (private/account catalog.default.ts).
   enterpriseIncludes: [
     t(`${ns}.result.enterprise.support`),
@@ -268,19 +283,26 @@ const labels = {
   licenseOne: t(`${ns}.offer.licenseOne`),
   licenseMany: t(`${ns}.offer.licenseMany`),
   quoteNumber: t(`${ns}.quote.number`),
-  // One large app: the quote shows no price, so the form promises no price hold (public-quote-pdf.ts).
-  // The price is filled here: the submit handler fills only the number.
-  quoteNumberQuoted: t(`${ns}.quote.numberQuoted`, { price: enterpriseListPrice }),
+  // One large app, or from 100 licenses: the quote shows no total, so the form promises no price hold (public-quote-pdf.ts).
+  quoteNumberQuoted: t(`${ns}.quote.numberQuoted`),
   micro: t(`${ns}.offer.micro`),
   microQuoted: t(`${ns}.offer.microQuoted`),
+  microRediacc: t(`${ns}.offer.microRediacc`),
+  microRediaccQuoted: t(`${ns}.offer.microRediaccQuoted`),
   quoteWorking: t(`${ns}.quote.working`),
   quoteError: t(`${ns}.quote.error`),
+  quoteCountryClosed: t(`${ns}.quote.countryClosed`),
+  quoteCountryNotYet: t(`${ns}.quote.countryNotYet`),
+  quoteByReseller: t(`${ns}.quote.byReseller`),
+  quoteYearlyOnly: t(`${ns}.quote.yearlyOnly`),
+  quoteTextChanged: t(`${ns}.quote.textChanged`),
+  quoteSeeCountry: t('pages.pricing.notSold.button'),
   quoteCaptcha: t(`${ns}.quote.captcha`),
-  nextPartner: t(`${ns}.offer.done.nextPartner`),
-  nextNoPartner: t(`${ns}.offer.done.nextNoPartner`),
-  nextDirect: t(`${ns}.offer.done.nextDirect`),
-  // Enterprise is not bought in the account: without a partner, Rediacc sells it.
-  nextRediacc: t(`${ns}.offer.done.nextRediacc`),
+  next: {
+    partner: t(`${ns}.offer.done.nextPartner`),
+    rediacc: t(`${ns}.offer.done.nextRediacc`),
+    none: t(`${ns}.offer.done.nextDirect`),
+  },
 };
 
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
@@ -378,10 +400,13 @@ const captchaKey = ciMode ? '' : siteKey;
             </div>
             <p class="pc-tip" id="pc-revenue-note">{t(`${ns}.eligibility.review`)}</p>
           </div>
+          <PricingBuyerChoice lang={lang} id="calculator" />
           <div class="pc-price-row">
             <p class="pc-price" data-pc-price></p>
             <p class="pc-sub" data-pc-vat hidden></p>
           </div>
+          <p class="pc-sub" data-pc-about hidden></p>
+          <p class="pc-sub" data-pc-buyer-note role="status"></p>
           <p class="pc-sub" data-pc-breakdown hidden></p>
           <p class="pc-sub" data-pc-year hidden></p>
 
@@ -391,7 +416,7 @@ const captchaKey = ciMode ? '' : siteKey;
             <!-- Enterprise's services, as the price list has them (private/account catalog.default.ts): one included, the rest optional. -->
             <p class="pc-sub" data-pc-optional hidden>{t(`${ns}.result.enterprise.optional`)}</p>
           </div>
-          <!-- What an order of this size includes at no charge (enterprise-extras.ts), never with a threshold or a total. -->
+          <!-- What an order of this size includes at no charge (included-at-no-charge.ts), never with a threshold or a total. -->
           <div class="pc-block" data-pc-free hidden>
             <ul class="pc-limits" data-pc-free-list></ul>
             <p class="pc-sub" data-pc-free-more>{t(`${ns}.result.enterprise.free.more`)}</p>
@@ -443,7 +468,9 @@ const captchaKey = ciMode ? '' : siteKey;
               <div data-pc-captcha></div>
               <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.offer.submit`)}</button>
               <LicenseContactNote lang={lang} />
-              <p class="pc-note" data-pc-micro>{t(`${ns}.offer.micro`)}</p>
+              <p class="pc-note" data-pc-micro="partner">{t(`${ns}.offer.micro`)}</p>
+              <p class="pc-note" data-pc-micro="rediacc" hidden>{t(`${ns}.offer.microRediacc`)}</p>
+              <p class="pc-note" data-pc-partner-paid hidden>{t(`${ns}.offer.partnerPaid`)}</p>
               <p class="pc-note">{t(`${ns}.offer.privacy`)} <a href={`/${lang}/privacy-policy`}>{t(`${ns}.offer.privacyLink`)}</a></p>
               <p class="pc-status" data-pc-status role="status"></p>
             </form>
@@ -461,26 +488,34 @@ const captchaKey = ciMode ? '' : siteKey;
 </section>
 
 <script>
+  import { LIST_CURRENCIES, type ListCurrency, priceInList } from '@rediacc/shared/subscription/price-lists';
+  import { buyerStore, listToday, moneyFormatter as buyerMoneyFormatter, NO_FIGURE, privatePrice } from './buyer';
+  import { aboutText, type BuyerTexts, buyerNote, vatLabel, yearlyNote } from './buyer-prices';
   import { createCalculatorEstimator } from './calculator-estimator';
   import { freeProfessionalApplyHref } from './free-professional-apply';
-  import { planUpgradeHref } from './plan-upgrade';
   import { moneyFormatter } from '../../utils/money';
-  import { extraLine, extrasFor, type ExtraTexts } from './enterprise-extras';
+  import { partnerCodeFromSearch } from '../../utils/partner-ref';
   import { enterprisePrice, type EnterpriseTexts } from './enterprise-price';
+  import { type IncludedService, type IncludedTexts, includedLines } from './included-at-no-charge';
+  import { planUpgradeHref } from './plan-upgrade';
   import { canStartOnBusiness, pricedOnRequest, quotedForAppSize } from './quote-reasons';
+  import type { QuoteForm } from './quote-form';
   import { askedSizeGb, askedSizeWords } from './quote-size';
 
   type Dict = Record<string, string>;
   type Figures = { users: number; repositories: number; machines: number; cpus: number };
   interface Labels {
+    buyer: BuyerTexts;
     bands: Record<string, Figures>;
     freeProFit: Figures & { sizeGb: number };
     freeProUsers: { general: number; education: number };
     machinesPerLicense: number;
     monthlyCents: Record<string, number>;
     math: string;
+    /** The year alone, where no monthly price is possible. */
+    yearly: string;
     vatPlus: string;
-    quoted: string;
+    enterpriseListCents: number;
     sizes: Record<string, number>;
     kindSizes: Record<string, number>;
     loading: string;
@@ -492,7 +527,7 @@ const captchaKey = ciMode ? '' : siteKey;
     enterpriseLimits: Dict;
     enterprise: EnterpriseTexts;
     enterpriseIncludes: string[];
-    freeExtras: ExtraTexts;
+    freeExtras: IncludedTexts;
     estimate: string;
     headlineFree: string;
     price: Dict;
@@ -532,16 +567,23 @@ const captchaKey = ciMode ? '' : siteKey;
     quoteNumberQuoted: string;
     micro: string;
     microQuoted: string;
+    microRediacc: string;
+    microRediaccQuoted: string;
     quoteWorking: string;
     quoteError: string;
+    quoteCountryClosed: string;
+    quoteCountryNotYet: string;
+    quoteByReseller: string;
+    quoteSeeCountry: string;
+    quoteYearlyOnly: string;
+    quoteTextChanged: string;
     quoteCaptcha: string;
-    nextPartner: string;
-    nextNoPartner: string;
-    nextDirect: string;
-    nextRediacc: string;
+    next: { partner: string; rediacc: string; none: string };
   }
   interface Price {
     state: 'free' | 'startup' | 'list' | 'custom';
+    /** The price list of the visitor's country; an older account worker sends none and means dollars. */
+    currency?: ListCurrency;
     billing: 'monthly' | 'annual';
     perLicenceCents: number;
     listPerPeriodCents: number;
@@ -569,26 +611,11 @@ const captchaKey = ciMode ? '' : siteKey;
     fairUse?: { newLicences: number; windowHours: number };
     termSavingsPct?: Record<string, number>;
     reasons: Reason[];
-    estimate?: {
-      recurringAnnual: number;
-      tcv: number;
-      capacity: { machines: { pricePerUnit: number } };
-    };
+    /** From 100 licenses it carries no total (private/account visitor-resolution.ts); pricedOnRequest never reads one there. */
+    estimate?: { recurringAnnual: number };
+    /** The services an order of this size has at no charge. */
+    included?: IncludedService[];
   }
-  interface TurnstileApi {
-    render: (
-      el: HTMLElement,
-      options: {
-        sitekey: string;
-        action: string;
-        callback: (token: string) => void;
-        'expired-callback': () => void;
-        'error-callback': () => void;
-      }
-    ) => string;
-    reset: (id?: string) => void;
-  }
-
   const ACCOUNT_API = `${window.location.origin}/account/api/v1`;
   const LIMIT_CODES = new Set([
     'licence-range',
@@ -620,7 +647,6 @@ const captchaKey = ciMode ? '' : siteKey;
   function init(root: HTMLElement): void {
     const labels = JSON.parse(root.dataset.labels ?? '{}') as Labels;
     const lang = root.dataset.lang ?? 'en';
-    const captchaKey = root.dataset.captchaKey ?? '';
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const form = $<HTMLFormElement>('[data-pc-form]');
     const kindBox = $('[data-pc-kind]');
@@ -631,8 +657,10 @@ const captchaKey = ciMode ? '' : siteKey;
     const tierEl = $('[data-pc-tier]');
     const revenueBox = $('[data-pc-revenue]');
     const priceEl = $('[data-pc-price]');
+    const buyerNoteEl = $('[data-pc-buyer-note]');
     const breakdownEl = $('[data-pc-breakdown]');
     const netEl = $('[data-pc-vat]');
+    const aboutEl = $('[data-pc-about]');
     const yearEl = $('[data-pc-year]');
     const optionalEl = $('[data-pc-optional]');
     const freeEl = $('[data-pc-free]');
@@ -656,21 +684,26 @@ const captchaKey = ciMode ? '' : siteKey;
     const offer = $('[data-pc-offer]');
     const quoteForm = $<HTMLFormElement>('[data-pc-quote]');
     const recapEl = $('[data-pc-recap]');
-    const microEl = $('[data-pc-micro]');
+    const microEl = $('[data-pc-micro="partner"]');
+    const microRediaccEl = $('[data-pc-micro="rediacc"]');
     const emailInput = $<HTMLInputElement>('[data-pc-email]');
-    const companyInput = $<HTMLInputElement>('[data-pc-company]');
-    const shareBox = $<HTMLInputElement>('[data-pc-share]');
-    const captchaEl = $('[data-pc-captcha]');
     const statusEl = $('[data-pc-status]');
-    const submit = $<HTMLButtonElement>('[data-pc-submit]');
-    const done = $('[data-pc-done]');
+    const submitButton = $<HTMLButtonElement>('[data-pc-submit]');
 
     const locale = lang === 'en' ? 'en-US' : lang;
-    const money = moneyFormatter(lang);
     const count = new Intl.NumberFormat(locale);
     const fill = (tpl: string, values: Record<string, string>) =>
       tpl.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => values[k] ?? '');
-    const usd = (cents: number) => money(cents / 100);
+    /** What a business pays, in the currency of the server's answer: without VAT and in whole units. */
+    const listMoney = Object.fromEntries(
+      LIST_CURRENCIES.map((currency) => [currency, moneyFormatter(lang, { currency: currency.toUpperCase() })])
+    ) as Record<ListCurrency, (amount: number) => string>;
+    /** Enterprise's list price per license a year in the same list. */
+    const enterpriseListPrice = (currency: ListCurrency): string =>
+      listMoney[currency](priceInList(labels.enterpriseListCents, listToday(currency)) / 100);
+    const store = buyerStore();
+    const buyerMoney = buyerMoneyFormatter(lang);
+    const isPrivate = () => store.choice().buyer === 'consumer';
     const nameKey = (tier: string, basis?: string) =>
       tier === 'PROFESSIONAL' && basis === 'free-eligible' ? 'PROFESSIONAL_FREE' : tier;
     const planName = (key: string) => labels.names[key] ?? key;
@@ -765,40 +798,67 @@ const captchaKey = ciMode ? '' : siteKey;
       breakdownEl.hidden = true;
       yearEl.hidden = true;
       netEl.hidden = true;
+      aboutEl.hidden = true;
       priceEl.classList.toggle('pc-price-totals', price.state === 'list' || price.state === 'startup');
       if (price.state === 'free') {
-        const zero = money(0);
+        const zero = buyerMoney.zero(store.view());
         if (resolution.tier === 'FREE') return fill(p.freeLicense, { price: zero });
         if (resolution.tier === 'COMMUNITY') return fill(p.freeAccount, { price: zero });
         breakdownEl.textContent = p.freeProfessionalNote;
         breakdownEl.hidden = false;
         return fill(p.freeProfessional, { price: zero });
       }
+      // Enterprise is not offered to private buyers; the line below the price says so.
+      if (price.state === 'custom' && isPrivate()) return '';
       if (price.state === 'custom') return renderEnterprise(resolution);
       const licences = Math.max(1, resolution.floatingLicences);
-      const perLicence = price.pricePerPeriodCents / licences;
+      const view = store.view();
+      const net = vatLabel(view, labels.buyer);
+      netEl.textContent = net;
+      netEl.hidden = net === '';
+      // A private person pays the euro list with VAT, which is no conversion of the dollar price.
+      const paid = view.state === 'gross' ? privatePrice(resolution.tier, licences, 'annual', view) : null;
+      // No figure, no sentence about one.
+      if (view.state !== 'net' && !paid) return NO_FIGURE;
+      const inList = listMoney[price.currency ?? 'usd'];
+      const show = (cents: number) =>
+        view.state === 'net' ? inList(cents / 100) : buyerMoney.paid(cents, view);
+      const yearly = paid?.pricePerPeriodCents ?? price.pricePerPeriodCents;
       breakdownEl.hidden = false;
       // The price math, as Size it shows it: plan × licenses × price per license = the yearly total.
       breakdownEl.textContent = fill(labels.math, {
         licenses: licences === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(licences) }),
-        price: usd(perLicence),
-        yearly: usd(price.pricePerPeriodCents),
-        vat: labels.vatPlus,
+        price: show(yearly / licences),
+        yearly: show(yearly),
+        vat: view.state === 'net' ? labels.vatPlus : net,
       });
+      // An older account worker sends no monthly total, and no currency either: its prices are dollars.
       const perMonth = labels.monthlyCents[resolution.tier];
       const monthlyYear =
-        price.monthlyPerYearCents ?? (perMonth ? perMonth * licences * 12 : price.pricePerPeriodCents);
+        (paid ?? price).monthlyPerYearCents ?? (perMonth ? perMonth * licences * 12 : yearly);
+      showAbout(yearly);
+      // Without a monthly price there is nothing to save against.
+      if (view.yearly) return fill(labels.yearly, { yearly: show(yearly) });
       return fill(p.totals, {
-        yearly: usd(price.pricePerPeriodCents),
-        monthly: usd(monthlyYear / 12),
-        saved: usd(Math.max(0, monthlyYear - price.pricePerPeriodCents)),
+        yearly: show(yearly),
+        monthly: show(monthlyYear / 12),
+        saved: show(Math.max(0, monthlyYear - yearly)),
       });
+    }
+
+    /** The year in local money, for a price that stands above it. */
+    function showAbout(yearlyCents: number): void {
+      const hint = store.hint(yearlyCents);
+      aboutEl.hidden = hint === null;
+      aboutEl.textContent = hint ? aboutText(labels.buyer.aboutLine, hint, store.view(), lang) : '';
     }
 
     /** Enterprise: the price per license, what it covers, and the year's total below 100 licenses (enterprise-price.ts). */
     function renderEnterprise(resolution: Resolution): string {
-      const price = enterprisePrice(resolution, labels.enterprise, labels.machinesPerLicense, {
-        money,
+      const currency = resolution.price.currency ?? 'usd';
+      const texts = { ...labels.enterprise, listPrice: enterpriseListPrice(currency) };
+      const price = enterprisePrice(resolution, texts, labels.machinesPerLicense, {
+        money: listMoney[currency],
         count: (n) => count.format(n),
       });
       for (const [el, text] of [
@@ -814,18 +874,21 @@ const captchaKey = ciMode ? '' : siteKey;
 
     /** The services this order includes at no charge. One large app has no order value yet, so it names none. */
     function renderExtras(resolution: Resolution): void {
-      const { tier, reasons, estimate } = resolution;
-      freeEl.hidden = tier !== 'ENTERPRISE';
-      const value = estimate && !quotedForAppSize(tier, reasons) ? estimate.tcv : 0;
-      const { included, more } = extrasFor(value);
+      const { tier, reasons, included, price } = resolution;
+      freeEl.hidden = tier !== 'ENTERPRISE' || isPrivate();
+      const { lines, more } = includedLines(
+        quotedForAppSize(tier, reasons) ? [] : (included ?? []),
+        labels.freeExtras,
+        listMoney[price.currency ?? 'usd']
+      );
       freeList.replaceChildren(
-        ...included.map((extra) => {
+        ...lines.map((line) => {
           const li = document.createElement('li');
-          li.textContent = extraLine(extra, labels.freeExtras, money);
+          li.textContent = line;
           return li;
         })
       );
-      freeList.hidden = included.length === 0;
+      freeList.hidden = lines.length === 0;
       freeMore.hidden = !more;
     }
 
@@ -995,7 +1058,10 @@ const captchaKey = ciMode ? '' : siteKey;
     function recap(resolution: Resolution): string {
       const n = resolution.floatingLicences;
       const plan = planName(nameKey(resolution.tier, resolution.pricingBasis));
-      if (pricedOnRequest(resolution)) return `${plan}: ${labels.quoted}`;
+      if (pricedOnRequest(resolution)) {
+        const price = enterpriseListPrice(resolution.price.currency ?? 'usd');
+        return `${plan}: ${fill(labels.enterprise.rate, { price })}`;
+      }
       return fill(labels.recap, {
         plan,
         licenses: n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
@@ -1006,22 +1072,40 @@ const captchaKey = ciMode ? '' : siteKey;
     function renderCta(resolution: Resolution): void {
       const paid = resolution.price.state === 'list' || resolution.price.state === 'custom';
       const free = resolution.price.state === 'free';
-      offerButton.hidden = !paid;
+      // The offer by mail is for businesses; a private buyer orders in the account.
+      offerButton.hidden = !paid || isPrivate();
       ctaDirect.hidden = resolution.price.state !== 'list';
-      // Buying directly opens the portal's upgrade with this plan and its licenses, yearly.
+      // Buying directly opens the portal's upgrade with this plan and its licenses, yearly. A private buyer has only this way.
       const tier = resolution.tier === 'BUSINESS' ? 'business' : 'professional';
       ctaDirect.href = planUpgradeHref(tier, resolution.floatingLicences);
+      ctaDirect.classList.toggle('btn', isPrivate());
+      ctaDirect.classList.toggle('btn-primary', isPrivate());
+      ctaDirect.classList.toggle('pc-secondary-link', !isPrivate());
       ctaCli.hidden = !(free && resolution.tier === 'FREE');
       // Free Professional applies in the portal: the deep link carries the kind the answers name.
       const freePro = free && resolution.pricingBasis === 'free-eligible';
       ctaAccount.hidden = !(free && resolution.tier !== 'FREE') || freePro;
       ctaApply.hidden = !freePro;
       if (freePro) ctaApply.href = freeProfessionalApplyHref(String(eligibility().kind ?? ''));
-      startupEl.hidden = resolution.price.state !== 'list';
+      startupEl.hidden = resolution.price.state !== 'list' || isPrivate();
       offerLabel.textContent = resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
-      if (!paid) setOffer(false);
+      if (offerButton.hidden) setOffer(false);
       recapEl.textContent = recap(resolution);
-      microEl.textContent = pricedOnRequest(resolution) ? labels.microQuoted : labels.micro;
+      const onRequest = pricedOnRequest(resolution);
+      microEl.textContent = onRequest ? labels.microQuoted : labels.micro;
+      microRediaccEl.textContent = onRequest ? labels.microRediaccQuoted : labels.microRediacc;
+    }
+
+    /** Below the price, for a private buyer: what it includes and when each plan ends, or why there is no figure. */
+    function renderBuyer({ price }: Resolution): void {
+      const view = store.view();
+      let note = '';
+      if (price.state === 'custom') note = isPrivate() ? labels.buyer.businessOnly : '';
+      else if (price.state !== 'free' && view.state !== 'net') {
+        note = buyerNote(view, store.choice().country, labels.buyer, lang);
+      } else if (price.state !== 'free' && view.yearly) note = yearlyNote(view, labels.buyer);
+      buyerNoteEl.textContent = note;
+      buyerNoteEl.hidden = note === '';
     }
 
     function flash(): void {
@@ -1098,6 +1182,7 @@ const captchaKey = ciMode ? '' : siteKey;
       renderRevenue(resolution);
       const before = priceEl.dataset.value;
       priceEl.textContent = renderPrice(resolution);
+      renderBuyer(resolution);
       priceEl.dataset.value = priceEl.textContent;
       if (before !== undefined && before !== priceEl.textContent) flash();
       limitsEl.replaceChildren(
@@ -1133,13 +1218,24 @@ const captchaKey = ciMode ? '' : siteKey;
     }
 
     let timer: number | undefined;
+    let asked = store.wanted();
     const estimate = createCalculatorEstimator<Resolution>({
       url: `${ACCOUNT_API}/pricing/estimate`,
       labels,
-      readInput,
+      readInput: () => {
+        asked = store.wanted();
+        return { ...readInput(), ...asked };
+      },
       priceEl,
       errorEl,
-      render,
+      // They keep their room, so the card does not jump.
+      setStale: (on) => body.classList.toggle('pc-stale', on),
+      render: (resolution) => {
+        // Before the figures, so that the whole page has one currency.
+        current = resolution;
+        store.answered(asked, resolution.price.currency ?? 'usd');
+        render(resolution);
+      },
     });
 
     function schedule(): void {
@@ -1158,6 +1254,7 @@ const captchaKey = ciMode ? '' : siteKey;
     let bandChosen = false;
     root.addEventListener('change', (event) => {
       if (quoteForm.contains(event.target as Node)) return;
+      if ((event.target as Element).closest('[data-buyer-choice]')) return;
       if ((event.target as HTMLInputElement).name === 'band') {
         revenue = null;
         bandChosen = true;
@@ -1266,114 +1363,79 @@ const captchaKey = ciMode ? '' : siteKey;
     );
     if (window.location.hash === '#pc-eligibility') toEligibility();
 
-    // The offer form, expanded inline. Turnstile loads on the first expand only.
-    let captchaToken: string | null = null;
-    let widgetId: string | undefined;
-    let captchaLoaded = false;
-    const turnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
-    function loadCaptcha(): void {
-      if (!captchaKey || captchaLoaded) return;
-      captchaLoaded = true;
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.onload = () => {
-        const api = turnstile();
-        if (!api) return;
-        widgetId = api.render(captchaEl, {
-          sitekey: captchaKey,
-          action: 'pricing_quote',
-          callback: (token) => (captchaToken = token),
-          'expired-callback': () => (captchaToken = null),
-          'error-callback': () => (captchaToken = null),
+    // The offer form, expanded inline. What it does (quote-form.ts) is fetched when somebody reaches for its button.
+    let loading: Promise<QuoteForm> | undefined;
+    let wired = false;
+    const loadOffer = (): Promise<QuoteForm> =>
+      (loading ??= import('./quote-form').then(({ quoteForm: wire }) => {
+        const form = wire({
+          root,
+          api: ACCOUNT_API,
+          lang,
+          labels,
+          partnerCode,
+          answers: () => ({ input: readInput(), ...store.wanted() }),
+          shown: () => current,
+          enterpriseListPrice,
         });
+        wired = true;
+        return form;
+      }));
+    const forgetOffer = () => (loading = undefined);
+    const reachForOffer = () => void loadOffer().catch(forgetOffer);
+    offerButton.addEventListener('pointerenter', reachForOffer);
+    offerButton.addEventListener('focus', reachForOffer);
+    // The browser must never send the form itself: it would put the email into the address. A press before the script is
+    // there waits for it, says so, and is sent then.
+    quoteForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (wired) return;
+      const say = (text: string, busy: boolean) => {
+        statusEl.textContent = text;
+        submitButton.disabled = busy;
       };
-      document.head.appendChild(script);
-    }
+      say(labels.quoteWorking, true);
+      loadOffer().then(
+        (form) => {
+          form.opened();
+          say('', false);
+          quoteForm.requestSubmit();
+        },
+        () => {
+          forgetOffer();
+          say(labels.quoteError, false);
+        }
+      );
+    });
     function setOffer(open: boolean): void {
       offer.hidden = !open;
       offerButton.setAttribute('aria-expanded', String(open));
       if (!open) return;
       if (current) recapEl.textContent = recap(current);
-      loadCaptcha();
       if (!quoteForm.hidden) emailInput.focus();
+      loadOffer().then(
+        (form) => form.opened(),
+        () => {
+          forgetOffer();
+          statusEl.textContent = labels.quoteError;
+        }
+      );
     }
     offerButton.addEventListener('click', () => setOffer(Boolean(offer.hidden)));
 
-    // The partner share needs a company (the server refuses the share without one).
-    shareBox.addEventListener('change', () => {
-      companyInput.required = shareBox.checked;
-    });
+    // A request with a partner's code goes to Rediacc itself, and that partner is paid when the
+    // customer buys: the form says both (rulings D14 and D27).
+    const partnerCode = partnerCodeFromSearch(window.location.search);
+    $('[data-pc-partner-paid]').hidden = !partnerCode;
+    $('[data-pc-micro="partner"]').hidden = Boolean(partnerCode);
+    $('[data-pc-micro="rediacc"]').hidden = !partnerCode;
 
-    quoteForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (!quoteForm.reportValidity()) return;
-      if (captchaKey && !captchaToken) {
-        statusEl.textContent = labels.quoteCaptcha;
-        return;
-      }
-      const share = shareBox.checked;
-      const text = (el: HTMLInputElement) => el.value.trim() || undefined;
-      statusEl.textContent = labels.quoteWorking;
-      submit.disabled = true;
-      try {
-        const res = await fetch(`${ACCOUNT_API}/pricing/quote`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            input: readInput(),
-            lang,
-            email: text(emailInput),
-            company: text(companyInput),
-            // "Send my offer and PDF" asks for the PDF by email; the one box gives the partner
-            // share and the contact details together (the server records its versioned text).
-            consents: { emailQuote: true, sharePartner: share, shareContact: share },
-            turnstileToken: captchaToken ?? undefined,
-          }),
-        });
-        const reply = (await res.json().catch(() => null)) as {
-          quoteNumber?: string;
-          validUntil?: string;
-          pdfUrl?: string;
-          partner?: { name: string } | null;
-          resolution?: Resolution;
-          error?: string;
-        } | null;
-        // The translated message only: the server's own error text never reaches the page.
-        if (!res.ok || !reply?.pdfUrl || !reply.quoteNumber) {
-          statusEl.textContent = labels.quoteError;
-          return;
-        }
-        const validUntil = new Date(reply.validUntil ?? Date.now()).toLocaleDateString(lang);
-        // The quote's own plan, which a figure changed since the last estimate may move.
-        const quoted = reply.resolution ?? current;
-        const onRequest = quoted !== null && quotedForAppSize(quoted.tier, quoted.reasons);
-        const numberText = onRequest ? labels.quoteNumberQuoted : labels.quoteNumber;
-        $('[data-pc-done-number]').textContent = fill(numberText, {
-          number: reply.quoteNumber,
-          date: validUntil,
-        });
-        $<HTMLAnchorElement>('[data-pc-pdf]').href = reply.pdfUrl;
-        $('[data-pc-done-next]').textContent = reply.partner?.name
-          ? fill(labels.nextPartner, { partner: reply.partner.name })
-          : quoted?.tier === 'ENTERPRISE'
-            ? labels.nextRediacc
-            : share
-              ? labels.nextNoPartner
-              : labels.nextDirect;
-        statusEl.textContent = '';
-        quoteForm.hidden = true;
-        done.hidden = false;
-        done.focus();
-      } catch {
-        statusEl.textContent = labels.quoteError;
-      } finally {
-        submit.disabled = false;
-        captchaToken = null;
-        if (widgetId) turnstile()?.reset(widgetId);
-      }
+    store.subscribe(() => {
+      if (!current) return;
+      render(current);
+      // The answer is in the list of the location it was asked for.
+      if ((current.price.currency ?? 'usd') !== store.list().currency) schedule();
     });
-
     schedule();
   }
 
@@ -1595,6 +1657,11 @@ const captchaKey = ciMode ? '' : siteKey;
     font-size: 1.125rem;
     font-weight: 600;
   }
+  /* Amounts of an older question: they go, their room stays. */
+  .pc-stale :is([data-pc-buyer-note], [data-pc-vat], [data-pc-breakdown], [data-pc-year], [data-pc-free], [data-pc-before]) {
+    visibility: hidden;
+  }
+
   .pc-sub,
   .pc-why,
   .pc-assumes,
@@ -1625,7 +1692,7 @@ const captchaKey = ciMode ? '' : siteKey;
   }
   .pc-limits {
     margin: 0;
-    padding-left: 1.25rem;
+    padding-inline-start: 1.25rem;
   }
   .pc-link-button {
     background: none;

@@ -7,7 +7,7 @@
  * A visitor who is not signed in signs in or signs up first and lands back on the same link.
  * The kinds mirror FREE_PROFESSIONAL_ELIGIBILITY_KINDS in packages/shared/src/subscription/constants.ts.
  */
-import { ACCOUNT_PATH } from '../../config/constants';
+import { ACCOUNT_PATH } from '../../config/links';
 
 export const FREE_PROFESSIONAL_APPLY_KINDS = [
   'individual',

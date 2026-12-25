@@ -22,10 +22,9 @@ import { PRICES } from '../../data/market/prices';
 import { SOURCES } from '../../data/market/sources';
 import { comparisonTable } from '../../data/market/table';
 import type { Source, SourceId } from '../../data/market/types';
-import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import { buildPlans } from '../pricing-plans';
-import { factWords, priceWords, providerCheaperWords, sourceHref, sourceLabel } from './market-words';
-import { MACHINE_RULE } from './plan-table';
+import { type ListSentence, sentenceData } from './list-sentence';
+import { factWords, priceWords, providerCheaperWords, rediaccPriceWords, sourceHref, sourceLabel } from './market-words';
 import { formattersFor } from './plan-table-render';
 
 interface Props {
@@ -35,6 +34,8 @@ interface Props {
 interface Line {
   answer?: string;
   text?: string;
+  /** For a line with Rediacc's prices. */
+  usd?: ListSentence['usd'];
   limit?: string;
   /** "We found no statement" is no answer, so it is drawn quietly. */
   muted?: boolean;
@@ -50,27 +51,28 @@ const now = new Date();
 const newTab = t('common.aria.opensInNewTab');
 const professional = buildPlans().find((p) => p.id === 'professional');
 const monthly = professional?.monthly ?? 0;
-const tabs: Array<{ id: string; comparison: ComparisonId; label: string; intro: string; cheaper: string }> = [
+const annual = professional?.annual ?? 0;
+const tabs: Array<{ id: string; comparison: ComparisonId; label: string; intro: string; cheaper: ListSentence }> = [
   {
     id: 'provider',
     comparison: 'pricing-provider',
     label: t(`${W}.provider.tab`),
     intro: t(`${W}.provider.intro`),
-    cheaper: providerCheaperWords({ monthly, annual: professional?.annual ?? 0 }, lang, t, fmt),
+    cheaper: providerCheaperWords({ monthly, annual }, lang, t, fmt),
   },
   {
     id: 'backup',
     comparison: 'pricing-backup',
     label: t(`${W}.backup.tab`),
     intro: t(`${W}.backup.intro`),
-    cheaper: t(`${W}.backup.cheaper`, { count: fmt.number(PRICES['veeam-community'].count) }),
+    cheaper: { text: t(`${W}.backup.cheaper`, { count: fmt.number(PRICES['veeam-community'].count) }) },
   },
   {
     id: 'panel',
     comparison: 'pricing-panel',
     label: t(`${W}.panel.tab`),
     intro: t(`${W}.panel.intro`),
-    cheaper: t(`${W}.panel.cheaper`),
+    cheaper: { text: t(`${W}.panel.cheaper`) },
   },
 ];
 
@@ -94,13 +96,7 @@ const panels = tabs.map((tab) => {
     cells: [
       [
         {
-          text: t(`${W}.price.rediacc`, {
-            monthly: fmt.money(monthly),
-            annual: fmt.money(professional?.annual ?? 0),
-            perLicense: fmt.number(MACHINE_RULE.perLicense),
-            proSize: fmt.number(PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb),
-            freeSize: fmt.number(PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb),
-          }),
+          ...rediaccPriceWords({ monthly, annual }, t, fmt),
           sources: [],
         },
       ],
@@ -134,7 +130,7 @@ const markLabel = (source: Source) => {
 const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) => (a < b ? a : b));
 ---
 
-<section class="wr section-light" id="without-rediacc" data-wr>
+<section class="wr section-light" id="without-rediacc" data-wr data-list-prices data-lang={lang}>
   <div class="wr-inner">
     <h2>{t(`${W}.heading`)}</h2>
     <p class="wr-lead">{t(`${W}.lead`)}</p>
@@ -186,7 +182,7 @@ const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) =>
                 <th scope="row" role="rowheader">{row.label}</th>
                 {row.cells.map((lines, n) => (
                   <td role="cell" class:list={{ 'wr-ours': n === 0 }} data-col={n === 0 ? undefined : n}>
-                    {lines.map(({ answer, muted, text, limit, sources: cited }) => {
+                    {lines.map(({ answer, muted, text, usd, limit, sources: cited }) => {
                       // Beside a limit, the first page backs the answer and any further one the limit.
                       const split = limit && cited.length > 1 ? 1 : 0;
                       const marks = (list: Source[]) => list.length > 0 && (
@@ -203,7 +199,7 @@ const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) =>
                       );
                       return (
                         <p class:list={['wr-line', { 'wr-quiet': muted }]}>
-                          {answer && (muted ? answer : <strong>{text ? `${answer}.` : answer}</strong>)}{answer && text && ' '}{text}
+                          {answer && (muted ? answer : <strong>{text ? `${answer}.` : answer}</strong>)}{answer && text && ' '}{usd ? <span {...sentenceData(usd)}>{text}</span> : text}
                           {marks(limit ? cited.slice(0, split) : cited)}
                           {limit && <span class="wr-limit wr-quiet">{limit} {marks(cited.slice(split))}</span>}
                         </p>
@@ -215,7 +211,10 @@ const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) =>
             ))}
           </tbody>
         </table>
-        <p class="wr-cheaper">{panel.cheaper}</p>
+        <p
+          class="wr-cheaper"
+          {...sentenceData(panel.cheaper.usd)}
+        >{panel.cheaper.text}</p>
       </div>
     ))}
     </div>
@@ -572,7 +571,7 @@ const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) =>
 
     .wr-tab {
       flex: 1 1 auto;
-      padding-inline: var(--space-2);
+      padding: var(--space-2);
       text-wrap: balance;
     }
 

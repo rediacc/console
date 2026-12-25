@@ -10,7 +10,7 @@
  * own parser. Like the apply links (free-professional-apply.ts) it is a query, never a hash, so it survives the
  * portal's sign-in round trip.
  */
-import { ACCOUNT_PATH } from '../../config/constants';
+import { ACCOUNT_PATH } from '../../config/links';
 
 /** The self-serve paid plans a link can name. */
 export type UpgradePlan = 'professional' | 'business';

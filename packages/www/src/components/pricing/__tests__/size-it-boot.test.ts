@@ -209,7 +209,7 @@ describe('the page', () => {
       /<section class="si"[^>]* hidden>\s*<script is:inline set:html=\{bootScript\(sizeItBoot, BOOT_CONFIG\)\} \/>/
     );
     expect(planTable).toMatch(
-      /data-lit-default>\s*(<!--[^>]*-->\s*)?<script is:inline set:html=\{bootScript\(tableBoot\)\} \/>/
+      /data-lit-default>\s*(<!--[^>]*-->\s*)?<script is:inline set:html=\{`\$\{bootScript\(tableBoot\)\};\$\{SPANS\.define\}`\} \/>/
     );
     expect(planTable).toMatch(
       /\{groupPaid\}<\/th>\s*<script is:inline set:html=\{bootScript\(groupBoot\)\} \/>\s*<\/tr>/

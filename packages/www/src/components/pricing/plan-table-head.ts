@@ -19,7 +19,8 @@ export function keepHead(root: HTMLElement): void {
   if (!names || !prices) return;
   const heightOf = (element: Element | null) => element?.getBoundingClientRect().height ?? 0;
   const measure = () => {
-    const header = heightOf(document.querySelector('#navigation, .nav'));
+    // Where it ends, not how tall it is: the language question or a notice may stand above it.
+    const header = document.querySelector('#navigation, .nav')?.getBoundingClientRect().bottom ?? 0;
     const own = heightOf(names);
     root.style.setProperty('--pt-names', `${own}px`);
     const isFull = fitsPinned(header, own + heightOf(prices), window.innerHeight);

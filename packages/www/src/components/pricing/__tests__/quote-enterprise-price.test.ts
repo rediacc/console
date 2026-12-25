@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { eurPriceOf, eurPricesOn } from '@rediacc/shared/subscription/eur-prices';
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../../../../../../private/account/src/pricing/catalog.default';
 import {
@@ -113,8 +114,16 @@ describe('the Enterprise price in the quote section', () => {
 
   it('asks the shared rule wherever a price could stand', () => {
     expect(form).toContain("if (price.state === 'custom') return renderEnterprise(resolution);");
-    // The recap in the form, the small print and the block beside the price. The submit handler is the partners'.
+    // The recap in the form, the small print and the block beside the price; the line after the quote.
     expect(form.match(/pricedOnRequest\(/g)).toHaveLength(3);
+    expect(source('../quote-form.ts').match(/pricedOnRequest\(/g)).toHaveLength(1);
+  });
+
+  it('reads the currency of the answer, for the list price too', () => {
+    expect(form).toContain('money: listMoney[currency],');
+    expect(form).toContain('listPrice: enterpriseListPrice(currency)');
+    // The list price in Europe that every page and paper names.
+    expect(eurPriceOf(90_000, eurPricesOn('2026-12-23').usdPerEur)).toBe(84_200);
   });
 
   it('"You can start smaller" stands only where machines alone lead to Enterprise', () => {
