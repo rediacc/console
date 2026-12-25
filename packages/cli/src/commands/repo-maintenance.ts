@@ -2,6 +2,7 @@ import type { RepositoryConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { isPrePromote } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
@@ -38,10 +39,14 @@ function familyOf(name: string): string {
  * (`recordRepoCommit`, services/jobs/steps-conversions-repo.ts): its family name
  * IS its GUID. Every other record, an immutable `repo fork --immutable` tag such
  * as `nextcloud:pre-cve-20261120` included, is a repository the operator named
- * and `repo list` shows, so gc never collects it.
+ * and `repo list` shows, so gc never collects it. A commit that was promoted keeps
+ * its family name and can keep its mark, but it holds what production held before:
+ * only its tag says so.
  */
 function isCommitObject({ name, config }: RepoEntry): boolean {
-  return config.immutable === true && familyOf(name) === config.repositoryGuid;
+  return (
+    config.immutable === true && familyOf(name) === config.repositoryGuid && !isPrePromote(name)
+  );
 }
 
 /** Every GUID gc starts from: each named repository, plus each branch tip, HEAD and headCommit. */
@@ -230,6 +235,17 @@ function assertListSafePath(path: string): void {
   }
 }
 
+/** Name what promotes have left on the machine. gc keeps it, and it takes space until a person deletes it. */
+function sayPrePromotes(repos: RepoEntry[], present: Map<string, { mounted: boolean }>): void {
+  const names = repos
+    .filter(({ name, config }) => isPrePromote(name) && present.has(config.repositoryGuid))
+    .map(({ name }) => name);
+  if (names.length === 0) return;
+  outputService.info(
+    `Kept, since a promote saved what production held before in them: ${names.join(', ')}. To delete one that is not needed any more: rdc repo delete <name>`
+  );
+}
+
 /** repo gc -m <machine> [--apply], delete unreachable immutable commits. */
 async function handleGc(options: {
   machine: string;
@@ -248,6 +264,7 @@ async function handleGc(options: {
       );
     }
 
+    sayPrePromotes(repos, present);
     if (candidates.length === 0) {
       outputService.success(t('commands.repo.gc.nothing', { machine: options.machine }));
       return;

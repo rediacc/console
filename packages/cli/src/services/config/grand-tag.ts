@@ -10,6 +10,12 @@ import { DEFAULTS } from '@rediacc/shared/config';
 
 const RESERVED_GRAND_TAG = DEFAULTS.REPOSITORY.TAG;
 
+/** What the tag starts with under which `repo promote` keeps the data that it has replaced. A date follows. */
+export const PRE_PROMOTE_TAG = 'pre-promote-';
+
+/** Whether a flat `name:tag` key is that of data which a promote has replaced, whatever its family is named after. */
+export const isPrePromote = (key: string): boolean => key.includes(`:${PRE_PROMOTE_TAG}`);
+
 /** The fields of a stored or flat repository record the grand rule reads. */
 interface GrandRuleRecord {
   repositoryGuid: string;

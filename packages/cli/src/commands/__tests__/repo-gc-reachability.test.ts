@@ -214,6 +214,70 @@ describe('repo gc never lists a named repository as unreachable', () => {
   });
 });
 
+/**
+ * A promoted commit keeps its GUID as family name and its immutable mark, and holds what production held before. Its new
+ * tag is all that tells it from a commit.
+ */
+describe('what a promote has replaced is no commit', () => {
+  const OLD_DATA = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  const NAME = `${OLD_DATA}:pre-promote-20261120`;
+  const promoted = (): Entry => ({
+    name: NAME,
+    config: {
+      repositoryGuid: OLD_DATA,
+      immutable: true,
+      parentGuid: FAMILIES[0][1],
+      grandGuid: FAMILIES[0][1],
+      commitParent: KEPT_PARENT,
+    },
+  });
+  beforeEach(() => {
+    repos = [...hostingerShape(), promoted(), commitObject(KEPT_PARENT), commitObject(ORPHAN)];
+  });
+
+  it('gc collects neither it nor the commit it comes from', async () => {
+    await run(['gc', '-m', 'hostinger', '--apply']);
+    expect(gcCandidatesSent()).toEqual([ORPHAN]);
+  });
+
+  it('fsck does not call it an orphan', async () => {
+    const guids = JSON.stringify(repos.map((r) => r.config.repositoryGuid));
+    const stdout = `{"fsck_present":{"guids":${guids}}}\n`;
+    mockExecute.mockResolvedValue({ success: true, stdout });
+    await run(['admin', 'fsck', '-m', 'hostinger']);
+    expect(dryRunLines()).toContain(ORPHAN.slice(0, 12));
+    expect(dryRunLines()).not.toContain(OLD_DATA.slice(0, 12));
+  });
+
+  it.each([
+    ['a dry run', []],
+    ['a delete', ['--apply']],
+  ])(
+    '%s names it with the command that deletes one, also when there is nothing to collect',
+    async (_n, args) => {
+      const named = {
+        name: 'shop:pre-promote-20261201',
+        config: { repositoryGuid: 'guid-shop-old' },
+      };
+      repos = [...hostingerShape(), promoted(), named];
+      await run(['gc', '-m', 'hostinger', ...args]);
+      const lines = mockInfo.mock.calls
+        .map(([line]) => String(line))
+        .filter((l) => l.includes(NAME));
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain(named.name);
+      expect(lines[0]).toContain('rdc repo delete <name>');
+    }
+  );
+
+  it('says nothing where there is none on this machine', async () => {
+    const list = JSON.stringify([{ name: ORPHAN, mounted: false }]);
+    mockExecute.mockResolvedValue({ success: true, stdout: list });
+    await run(['gc', '-m', 'hostinger']);
+    expect(dryRunLines()).not.toContain('pre-promote-');
+  });
+});
+
 describe('gc fails closed when its view and the repository list disagree', () => {
   it('names every listed repository a candidate set would delete', async () => {
     const { gcViewDisagreement } = await import('../repo-maintenance.js');

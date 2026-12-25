@@ -3,6 +3,7 @@ import { findUnreachable, RemoteWriteFailedClosedError } from '../adapters/remot
 import { t } from '../i18n/index.js';
 import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
 import { configService } from '../services/config/config-resources.js';
+import { PRE_PROMOTE_TAG } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
@@ -132,7 +133,7 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
 
     const { parseRepoRef } = await import('../utils/config-schema.js');
     const dateSuffix = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-    const backupName = `${parseRepoRef(forkRef).name}:pre-promote-${dateSuffix}`;
+    const backupName = `${parseRepoRef(forkRef).name}:${PRE_PROMOTE_TAG}${dateSuffix}`;
     // One job; renaming the fork to the backup entry and re-rendering the schedules is its success step, so a ticket handed back early records no swap that has not happened.
     const outcome = await runCommandJob(
       'repo promote',
