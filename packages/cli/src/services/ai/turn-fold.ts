@@ -16,6 +16,7 @@ import {
   CONTEXT_FULL_TEXT,
   ContextFullError,
   isContextFull,
+  windowIn,
 } from './context-budget.js';
 import type { DocsLinks } from './docs-links.js';
 import {
@@ -145,6 +146,10 @@ export class TurnFold {
   shortTry: 'running' | 'failed' | 'ended' | undefined;
   /** Where the step taken again after a cut-off stands; `failed`: the provider refused it before it began. */
   goingOn: 'running' | 'failed' | undefined;
+  /** The window the provider named when it refused a step for its size; that step is taken once more. */
+  window: number | undefined;
+  /** Whether the refused step still waits for that. */
+  tooLong: boolean | undefined;
   /** Whether the last step hit its length limit before its first word. */
   cutOff: boolean | undefined;
   /** Whether the step in flight wrote any text. */
@@ -217,7 +222,8 @@ export class TurnFold {
         this.finishStep(part);
         break;
       case 'finish':
-        this.finish(part);
+        // A step refused for its size is taken once more, and that run ends the turn.
+        if (this.tooLong !== true) this.finish(part);
         break;
       case 'abort':
         this.aborted = true;
@@ -269,6 +275,7 @@ export class TurnFold {
     // A request that was too long to be sent is no call.
     if (!(error instanceof ContextFullError)) this.modelCall('error', part);
     this.stepFailed = true;
+    if (this.learnsWindow(error)) return;
     if (this.goingOn && this.cutOff) {
       this.goingOn = 'failed';
       return;
@@ -280,6 +287,14 @@ export class TurnFold {
     }
     this.failed = true;
     this.input.emit(errorEvent(error));
+  }
+
+  /** Whether `error` tells a window nobody knew yet: then the step is not lost (loop.ts `withinWindow`). */
+  private learnsWindow(error: unknown): boolean {
+    if (this.input.contextTokens !== undefined || this.window !== undefined) return false;
+    this.window = windowIn(error);
+    this.tooLong = this.window !== undefined;
+    return this.tooLong;
   }
 
   /** Whether the provider refused the step taken again before it began. */

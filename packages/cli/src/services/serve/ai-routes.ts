@@ -85,6 +85,7 @@ import { streamText } from 'hono/streaming';
 import { z } from 'zod';
 import { dontAskNameOf, runsUnasked } from '../ai/approval-card.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
+import { LearnedWindows } from '../ai/context-budget.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { deferredFor } from '../ai/defer-tools.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
@@ -394,6 +395,9 @@ export function registerAiRoutes(
     return busy.chatTurn(() => turnOf(turn, io));
   }
 
+  /** The windows of models nobody entered one for, as their providers named them in a refusal. */
+  const windows = new LearnedWindows();
+
   /** One turn of a chat or a task: recorded, gated and run, its events handed to `emit`. */
   async function turnOf(turn: RecordedTurn, io: TurnIo): Promise<void> {
     const { built, session, body, record } = turn;
@@ -484,7 +488,8 @@ export function registerAiRoutes(
       utcOffsetMinutes: body.utcOffsetMinutes,
       cacheKey: promptCacheKeyOf(body.conversationId),
       deferred: deferredFor(profile),
-      contextTokens: profile.contextTokens,
+      contextTokens: windows.of(body.conversationId, profile.contextTokens),
+      onWindow: (window) => windows.set(body.conversationId, window),
       factGuard: {
         priorEvidence: stored.length > 0 || historyRanCommands(body),
         names: resourceNamesOf(session.handle.config),

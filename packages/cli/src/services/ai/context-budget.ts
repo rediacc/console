@@ -15,7 +15,8 @@
  *
  * All this happens only for a window that is known: from the profile, which the provider's own list fills in, or from a
  * Rediacc tier. A guess would take tools from a model that has room for them, and an assistant with fewer tools answers
- * worse. Where nobody knows it, the provider refuses, and that is told in the same words.
+ * worse. Where nobody knows it, the provider's first refusal for size tells it: the step is taken once more within that
+ * window, and the conversation keeps it. A refusal that names none is told in the same words as a full context.
  *
  * On an Anthropic model steps 3 and 4 are left out, since a changed tool list ends the prompt cache and can be refused
  * beside signed thinking, and nothing changes before a thought the provider signed in this turn.
@@ -45,6 +46,9 @@ const MESSAGE_TOKENS = 8;
 const CORRECTION = { min: 0.5, max: 3 } as const;
 const CUT_VIEW_CHARS = 1200;
 
+/** The most conversations whose window is remembered. */
+const LEARNED_MAX = 1000;
+
 const DECORATION: readonly string[] = [PLAN_TOOL, PRESENT_TOOL, SUGGEST_TOOL];
 const CUT_NOTE = '[the rest was cut to save space; query the handle for it]';
 const REPLY_LEFT_OUT = '[An earlier reply was left out here to save space.]';
@@ -66,6 +70,35 @@ export function isContextFull(error: unknown): boolean {
   if (error instanceof ContextFullError) return true;
   if (!APICallError.isInstance(error)) return false;
   return OVERFLOW.test(`${error.message}\n${error.responseBody ?? ''}`);
+}
+
+/** How a refusal names the window: llama.cpp as a field, Anthropic as the maximum, OpenAI as the maximum context length. */
+const NAMED_WINDOW =
+  /"n_ctx"\s*:\s*(\d+)|tokens? > (\d+) maximum|maximum context length is (\d+)|context size \((\d+) tokens\)/i;
+
+/** The window a refusal for size names, or undefined for any other error and for one that names none. */
+export function windowIn(error: unknown): number | undefined {
+  if (!isContextFull(error) || !APICallError.isInstance(error)) return undefined;
+  const found = NAMED_WINDOW.exec(`${error.responseBody ?? ''}\n${error.message}`);
+  const window = Number(found?.slice(1).find((group) => group !== undefined));
+  return Number.isSafeInteger(window) && window > 0 ? window : undefined;
+}
+
+/** The windows that providers named in a refusal, by conversation; the oldest is forgotten first. */
+export class LearnedWindows {
+  private readonly known = new Map<string, number>();
+
+  /** The window of a conversation's model: the one its profile names, else the one a refusal told. */
+  of(conversation: string, named?: number): number | undefined {
+    return named ?? this.known.get(conversation);
+  }
+
+  set(conversation: string, window: number): void {
+    this.known.delete(conversation);
+    this.known.set(conversation, window);
+    const [oldest] = this.known.keys();
+    if (this.known.size > LEARNED_MAX && oldest !== undefined) this.known.delete(oldest);
+  }
 }
 
 /** The output cap of a turn in `window`: the named one, never more than its share of the window. */

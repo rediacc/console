@@ -15,7 +15,13 @@ import {
 } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
-import { AI_CONTEXT_FULL, isContextFull, outputCapOf } from '../context-budget.js';
+import {
+  AI_CONTEXT_FULL,
+  isContextFull,
+  LearnedWindows,
+  outputCapOf,
+  windowIn,
+} from '../context-budget.js';
 import { type AiTurnInput, runAiTurn } from '../loop.js';
 
 type Call = MockLanguageModelV4['doStreamCalls'][number];
@@ -41,6 +47,15 @@ function chatTools(output: (name: string) => string): ToolSet {
   ]) as ToolSet;
 }
 
+const failure = (responseBody: string, message = 'Bad Request') =>
+  new APICallError({
+    message,
+    url: 'http://x',
+    requestBodyValues: {},
+    statusCode: 400,
+    responseBody,
+  });
+
 interface Scene {
   window?: number;
   calls?: string[];
@@ -51,6 +66,8 @@ interface Scene {
   maxOutputTokens?: number;
   provider?: string;
   fails?: Error;
+  /** A provider that takes at most so many characters of a request, and names its window when it refuses. */
+  refusesOver?: { chars: number; body: string };
 }
 
 async function turn(scene: Scene) {
@@ -58,10 +75,15 @@ async function turn(scene: Scene) {
   let made = 0;
   const events: Event[] = [];
   const told: string[] = [];
+  const windows: number[] = [];
   const model = new MockLanguageModelV4({
     provider: scene.provider ?? 'mock',
-    doStream: () => {
+    doStream: (options) => {
       if (fails) return Promise.reject(fails);
+      const { refusesOver } = scene;
+      const asked = JSON.stringify([options.prompt, options.tools]).length;
+      if (refusesOver && asked > refusesOver.chars)
+        return Promise.reject(failure(refusesOver.body));
       const name = calls[made];
       made += 1;
       const input = { total: counted, noCache: counted, cacheRead: 0, cacheWrite: 0 };
@@ -98,10 +120,11 @@ async function turn(scene: Scene) {
     emit: (event) => events.push(event as Event),
     issueApproval: () => 'tok',
     onModelCall: ({ outcome }) => told.push(outcome),
+    onWindow: (window) => windows.push(window),
     ...(scene.window === undefined ? {} : { contextTokens: scene.window }),
     ...(scene.maxOutputTokens ? { maxOutputTokens: scene.maxOutputTokens } : {}),
   } satisfies AiTurnInput);
-  return { sent: model.doStreamCalls, events, told };
+  return { sent: model.doStreamCalls, events, told, windows };
 }
 
 const namesOf = ({ tools = [] }: Call) => tools.map(({ name }) => name);
@@ -218,6 +241,73 @@ describe('a small window with the whole tool list', () => {
   });
 });
 
+describe('a window nobody knows', () => {
+  const LLAMA = '{"error":{"code":400,"type":"exceed_context_size_error","n_ctx":24000}}';
+
+  it('is learned from the refusal: the step is taken once more within it, and the turn goes on', async () => {
+    const refusesOver = { chars: 70_000, body: LLAMA };
+    const { sent, events, told, windows } = await turn({ refusesOver });
+    expect(sent).toHaveLength(2);
+    expect(namesOf(sent[0])).toContain('repo_push');
+    expect(namesOf(sent[1])).not.toContain('repo_push');
+    expect(windows).toEqual([24_000]);
+    expect(told).toEqual(['error', 'ok']);
+    expect(errorOf(events)).toBeUndefined();
+    expect(events.filter(({ type }) => type === 'finish')).toHaveLength(1);
+  });
+
+  it('keeps the steps before a refusal in the middle of a turn: no command runs twice', async () => {
+    const ran: string[] = [];
+    const output = (name: string) => {
+      ran.push(name);
+      return LONG.repeat(12);
+    };
+    const free = await turn({ calls: ['repo_list'], output });
+    const first = JSON.stringify([free.sent[0].prompt, free.sent[0].tools]).length;
+    ran.length = 0;
+    const { sent, events } = await turn({
+      calls: ['repo_list'],
+      output,
+      refusesOver: { chars: first + 5_000, body: LLAMA },
+    });
+    expect(sent).toHaveLength(3);
+    expect(ran).toEqual(['repo_list']);
+    expect(textOf(sent[2])).toContain('the rest was cut to save space');
+    expect(errorOf(events)).toBeUndefined();
+  });
+
+  it('is asked for once only: a second refusal, and one that names no window, are told', async () => {
+    const twice = await turn({ refusesOver: { chars: 1, body: LLAMA } });
+    expect(twice.sent).toHaveLength(2);
+    expect(errorOf(twice.events)?.code).toBe(AI_CONTEXT_FULL);
+    const body = '{"error":{"code":"context_length_exceeded"}}';
+    const nameless = await turn({ refusesOver: { chars: 1, body } });
+    expect(nameless.sent).toHaveLength(1);
+    expect(errorOf(nameless.events)?.code).toBe(AI_CONTEXT_FULL);
+  });
+
+  it('a window that is known is not asked for again', async () => {
+    const { sent } = await turn({ window: 200_000, refusesOver: { chars: 1, body: LLAMA } });
+    expect(sent).toHaveLength(1);
+  });
+
+  it.each([
+    [LLAMA, 24_000],
+    ['{"error":{"message":"prompt is too long: 210000 tokens > 200000 maximum"}}', 200_000],
+    [
+      '{"error":{"code":"context_length_exceeded","message":"This model\'s maximum context length is 128000 tokens."}}',
+      128_000,
+    ],
+    ['{"error":{"message":"n_ctx is wrong","n_ctx":24000}}', undefined],
+  ])('reads %s', (body, window) => expect(windowIn(failure(body))).toBe(window));
+
+  it('is kept for a conversation, the oldest forgotten first', () => {
+    const windows = new LearnedWindows();
+    for (let at = 0; at <= 1000; at += 1) windows.set(`c${at}`, at + 1);
+    expect([windows.of('c0'), windows.of('c1'), windows.of('c1000')]).toEqual([undefined, 2, 1001]);
+  });
+});
+
 it('learns from what the provider counted', async () => {
   const calls = ['repo_list'];
   const honest = await turn({ window: 60_000, calls });
@@ -233,15 +323,6 @@ it('leaves the tool list of an Anthropic model as it is', async () => {
 });
 
 describe('a provider that says the request is too long', () => {
-  const failure = (responseBody: string, message = 'Bad Request') =>
-    new APICallError({
-      message,
-      url: 'http://x',
-      requestBodyValues: {},
-      statusCode: 400,
-      responseBody,
-    });
-
   it.each([
     ['llama.cpp', failure('{"error":{"code":400,"type":"exceed_context_size_error"}}')],
     [
@@ -250,7 +331,7 @@ describe('a provider that says the request is too long', () => {
     ],
     ['OpenAI', failure('{"error":{"code":"context_length_exceeded"}}')],
   ])('%s: is told as a full context', async (_name, fails) => {
-    const { events, told } = await turn({ fails });
+    const { events, told } = await turn({ fails, window: 200_000 });
     expect(errorOf(events)).toMatchObject({ code: AI_CONTEXT_FULL });
     expect(told).toEqual(['error']);
   });

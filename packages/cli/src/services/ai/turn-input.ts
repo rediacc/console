@@ -69,6 +69,8 @@ export interface AiTurnInput {
    * a request that is too long is refused by the provider.
    */
   contextTokens?: number;
+  /** Told the window a provider named when it refused a request for its size; the next turn passes it as `contextTokens`. */
+  onWindow?: (window: number) => void;
   /**
    * The tools a Claude model loads only when a search names them (defer-tools.ts). The same for a whole conversation:
    * a changed tool list ends its prompt cache. Absent, or on any other model, every tool is loaded.

@@ -194,7 +194,7 @@ async function secondTry(
     toolChoice: 'none',
     // The first reply was lost to thinking: a model that always thinks is asked for less of it.
     ...turnOptionsOf(thinksByDefault(input.model) ? { ...input, effort: 'low' } : input),
-    maxOutputTokens: Math.min(outputCap(input), SECOND_TRY_TOKENS),
+    maxOutputTokens: Math.min(outputCap(input, input.contextTokens), SECOND_TRY_TOKENS),
     maxRetries: 0,
     abortSignal: input.abortSignal,
   });
@@ -213,7 +213,7 @@ function isThoughtOnly({ content }: ModelMessage): boolean {
 type Step = StepResult<ToolSet>;
 
 /** The output cap of a turn; a model with a small window gets a small one. */
-function outputCap({ contextTokens, maxOutputTokens }: AiTurnInput): number {
+function outputCap({ maxOutputTokens }: AiTurnInput, contextTokens: number | undefined): number {
   return contextTokens === undefined
     ? (maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS)
     : outputCapOf(contextTokens, maxOutputTokens, DEFAULT_MAX_OUTPUT_TOKENS);
@@ -222,14 +222,15 @@ function outputCap({ contextTokens, maxOutputTokens }: AiTurnInput): number {
 /** The budget of a turn whose window is known, or undefined. */
 async function budgetOf(
   input: AiTurnInput,
+  window: number | undefined,
   system: string,
   tools: ToolSet,
   deferral: Deferral | undefined
 ): Promise<ContextBudget | undefined> {
-  if (input.contextTokens === undefined) return undefined;
+  if (window === undefined) return undefined;
   return await ContextBudget.of({
-    window: input.contextTokens,
-    maxOutputTokens: outputCap(input),
+    window,
+    maxOutputTokens: outputCap(input, window),
     system,
     tools,
     ...(deferral ? { deferred: deferral.tools } : {}),
@@ -252,7 +253,10 @@ async function turnRuns(
     formToolsOf(input),
     deferral?.tools
   );
-  const budget = await budgetOf(input, prompt.system, tools, deferral);
+  let window = input.contextTokens;
+  let budget = await budgetOf(input, window, prompt.system, tools, deferral);
+  /** The last step as it was asked for, before anything was shrunk. */
+  let asked: { messages: ModelMessage[]; steps: Step[] } = { messages: prompt.messages, steps: [] };
   /** The messages of a step as they are sent: read results cleared, the size fitted, found tools referenced. */
   const readyFor = (sent: ModelMessage[], steps: Step[]): Fitted => {
     let activeTools: string[] | undefined;
@@ -288,6 +292,7 @@ async function turnRuns(
         const state = repeatStateOf(steps, MAX_TOOL_STEPS);
         const due = state === 'speak' || state === 'last';
         fold.speaks = due ? (text) => spokenOf(text, steps) : null;
+        asked = { messages: sent, steps };
         const ready = readyFor(sent, steps);
         return { ...afterRepeats(state, ready.messages), ...offeredOf(steps, ready.activeTools) };
       },
@@ -300,7 +305,7 @@ async function turnRuns(
         stopOnForm,
         ({ steps }) => repeatStateOf([...before, ...steps], MAX_TOOL_STEPS) === 'end',
       ],
-      maxOutputTokens: outputCap(input),
+      maxOutputTokens: outputCap(input, window),
       ...turnOptionsOf({ ...input, ...effort }),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.
       maxRetries: 0,
@@ -316,10 +321,32 @@ async function turnRuns(
       (m) => m.role !== 'assistant' || !isThoughtOnly(m)
     );
   };
-  return { run, leftBy, deferral };
+  /** Takes the last step once more within the window its refusal named. */
+  const withinWindow = async (named: number) => {
+    window = named;
+    budget = await budgetOf(input, window, prompt.system, tools, deferral);
+    return await run(asked.messages, asked.steps);
+  };
+  return { run, leftBy, withinWindow, deferral };
 }
 
 type Runs = Awaited<ReturnType<typeof turnRuns>>;
+
+/** The turn's steps; one that the provider refused for its size, naming its window, is taken once more within it. */
+async function firstRun(
+  input: AiTurnInput,
+  fold: TurnFold,
+  prompt: { messages: ModelMessage[]; system: string },
+  { run, withinWindow }: Runs
+): Promise<{ result: Awaited<ReturnType<Runs['run']>>; again: boolean }> {
+  const result = await run(prompt.messages, []);
+  if (fold.tooLong !== true || fold.window === undefined || input.abortSignal?.aborted) {
+    return { result, again: false };
+  }
+  fold.tooLong = false;
+  input.onWindow?.(fold.window);
+  return { result: await withinWindow(fold.window), again: true };
+}
 
 /**
  * A turn whose last step reached its length limit before a word or a call: the step is taken once more with
@@ -365,7 +392,10 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
     const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
     const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
     const runs = await turnRuns(input, fold, prompt);
-    await recover(input, fold, prompt, runs, await runs.run(prompt.messages, []));
+    const first = await firstRun(input, fold, prompt, runs);
+    // The steps before a refusal belong to the run that was refused, so a cut-off after it is told as one.
+    if (!first.again) await recover(input, fold, prompt, runs, first.result);
+    else if (fold.cutOff === true) fold.endCutOff();
     // A disconnected client does not wait for the offers: the turn ends with the stream.
     if (!input.abortSignal?.aborted) await fold.settled();
   } catch (error) {
