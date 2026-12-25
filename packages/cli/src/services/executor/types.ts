@@ -298,7 +298,7 @@ export interface ExecuteResult {
   /** Step timing from renet (parsed from JSON output) */
   steps?: { name: string; duration_ms: number; detail?: string }[];
   /** CLI-side step timing (config, SSH connect, provision, verify, license) */
-  cliSteps?: { name: string; duration_ms: number; startedAtMs?: number }[];
+  cliSteps?: { name: string; duration_ms: number; detail?: string; startedAtMs?: number }[];
   /** All steps combined (CLI overhead + renet execution) */
   allSteps?: { name: string; duration_ms: number; detail?: string }[];
 }

@@ -16,7 +16,7 @@
 import { randomUUID } from 'node:crypto';
 import * as net from 'node:net';
 import { debugEnabled } from '../../../utils/debug.js';
-import { formatStepDuration, getDoneLabel } from '../../../utils/timeline.js';
+import { formatStepDuration, getDoneLine } from '../../../utils/timeline.js';
 import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
 import { renderJobEvent, renderJobEventDebug } from '../job-remote.js';
@@ -145,7 +145,7 @@ interface ResolvedDeps {
  * renet events, the direct path draws them from its own spinners (timedStep),
  * which in the daemon write to a /dev/null stdout. They survive in
  * result.cliSteps, so each entry is printed with the same label the direct path
- * draws (getDoneLabel), "✔ Config loaded (2ms)", on the same channel: stderr. Warm
+ * draws (getDoneLine), "✔ Config loaded (2ms)", on the same channel: stderr. Warm
  * daemon runs make these near-zero, which is true.
  *
  * Gated exactly like the direct path's spinners: only when the caller drew no
@@ -156,7 +156,9 @@ function renderCliSteps(options: ExecuteOptions, result: ExecuteResult): void {
   if (options.onEvent || options.quietSpinners) return;
   // STDERR, LIKE THE DIRECT PATH, never stdout. renderJobEvent writes a step_done line to stdout, so every `-o json` command the daemon served began with "✔ Config loaded (5ms)" ahead of the JSON, and a caller parsing it read nothing: vm:check's repo list came back empty after a create (2026-10-15, #74f261a9). outputService.info is the direct path's non-TTY channel and also honours --quiet.
   for (const step of result.cliSteps ?? []) {
-    outputService.info(`${getDoneLabel(step.name)} (${formatStepDuration(step.duration_ms)})`);
+    outputService.info(
+      `${getDoneLine(step.name, step.detail)} (${formatStepDuration(step.duration_ms)})`
+    );
   }
 }
 

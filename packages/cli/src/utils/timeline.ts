@@ -152,6 +152,8 @@ export function getDoneLabel(name: string): string {
  */
 export function getDoneText(name: string, detail?: string): string {
   if (detail === STEP_FAILED_DETAIL) return getFailedLabel(name);
+  const outcome = detail ? outcomeLabels[name]?.[detail] : undefined;
+  if (outcome) return outcome;
   const label = getDoneLabel(name);
   return detail && detail !== PARALLEL_STEP_DETAIL ? `${label}: ${detail}` : label;
 }
@@ -163,6 +165,14 @@ export function getDoneText(name: string, detail?: string): string {
  */
 export const STEP_FAILED_DETAIL = 'failed';
 
+/** The detail of a `renet_provision` step that uploaded nothing: a hold (REDIACC_NO_PROVISION=1) kept the machine's renet, or it already ran this build. */
+export const RENET_UNCHANGED_DETAIL = 'unchanged';
+
+/** Done labels that replace the step's own when its detail names an outcome. */
+const outcomeLabels: Record<string, Record<string, string>> = {
+  renet_provision: { [RENET_UNCHANGED_DETAIL]: 'Renet left unchanged' },
+};
+
 /** Labels shown when a step ended in failure. */
 const failedLabels: Record<string, string> = {
   compose_up: 'Service start failed',
@@ -173,9 +183,10 @@ function getFailedLabel(name: string): string {
   return failedLabels[name] ?? `${getActiveLabel(name)} failed`;
 }
 
-/** A step's label in the end-of-command summary: the failed label for a failed step. */
+/** A step's label in the end-of-command summary: the failed or outcome label where its detail names one. */
 function stepSummaryLabel(step: { name: string; detail?: string }): string {
-  return step.detail === STEP_FAILED_DETAIL ? getFailedLabel(step.name) : getDoneLabel(step.name);
+  if (step.detail === STEP_FAILED_DETAIL) return getFailedLabel(step.name);
+  return outcomeLabels[step.name]?.[step.detail ?? ''] ?? getDoneLabel(step.name);
 }
 
 /** The live line for a finished step: a check mark, or a cross for a failed one. */

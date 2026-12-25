@@ -6,6 +6,7 @@
  */
 
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { RENET_UNCHANGED_DETAIL } from '../../utils/timeline.js';
 import { acquireRemoteRenet, type RenetAccess } from '../renet/renet-execution.js';
 import { runJobExecution } from './detached-execution.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
@@ -70,7 +71,7 @@ export async function runCommandKindSession(
   const { startTime, cliSteps } = timing;
   const kind = options.commandKind?.name ?? options.functionName;
   const provisionStart = Date.now();
-  const { remotePath } = await acquireRemoteRenet(
+  const { remotePath, uploaded } = await acquireRemoteRenet(
     commandKindAccess(kind),
     config,
     machine,
@@ -87,6 +88,7 @@ export async function runCommandKindSession(
     name: 'renet_provision',
     duration_ms: Date.now() - provisionStart,
     startedAtMs: provisionStart,
+    ...(!uploaded && { detail: RENET_UNCHANGED_DETAIL }),
   });
   // No vault: the kind's argv comes from `--args`. A payload kind sends its blob where a vault goes, and renet reads nothing else from stdin but the secret prefix.
   const runStart = Date.now();

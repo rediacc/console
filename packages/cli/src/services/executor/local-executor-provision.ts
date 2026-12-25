@@ -1,5 +1,6 @@
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { RENET_UNCHANGED_DETAIL } from '../../utils/timeline.js';
 import { assertBackupStoreUniverse } from '../backup/backup-store-universe.js';
 import type { configService } from '../config/config-resources.js';
 import { acquireRemoteRenet, verifyMachineSetup } from '../renet/renet-execution.js';
@@ -32,7 +33,7 @@ export async function provisionAndVerify(
   sshPrivateKey: string,
   options: ExecuteOptions,
   sftp: SFTPClient,
-  cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[],
+  cliSteps: { name: string; duration_ms: number; detail?: string; startedAtMs?: number }[],
   quiet: boolean
 ): Promise<{ remoteRenetPath: string; renetUploaded: boolean; routerRefreshDue: boolean }> {
   const provStart = Date.now();
@@ -64,6 +65,7 @@ export async function provisionAndVerify(
     name: 'renet_provision',
     duration_ms: Date.now() - provStart,
     startedAtMs: provStart,
+    ...(!renetUploaded && { detail: RENET_UNCHANGED_DETAIL }),
   });
 
   const verifyFn = () =>
