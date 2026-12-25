@@ -202,17 +202,52 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
     expect(answer.result?.isError).toBe(false);
   });
 
-  it('repo delete of an original repo keeps today confirmation answer, and its refusal without an opt-in', async () => {
-    const world = await boot([
-      opted('g_grand'),
-      { grantId: 'g_none', configId: 'cfg-none', machine: MACHINE },
-    ]);
-    const confirm = await call(world, 'g_grand', 'repo_delete', { ref: 'demo' });
-    expect(confirm.result?.structuredContent?.code).toBe('NEEDS_CONFIRMATION');
-    expect(confirm.result?.structuredContent?.decisionCode).toBe('CONFIRMATION_REQUIRED');
+  it('an original the grant names is not changed either: the person gets the line, and nobody is asked to confirm', async () => {
+    const world = await boot([opted('g_grand')]);
+    for (const [tool, args, line] of [
+      ['repo_delete', { ref: 'demo' }, 'rdc repo delete demo'],
+      ['repo_down', { ref: 'demo' }, 'rdc repo down demo'],
+      ['repo_up', { ref: 'demo' }, 'rdc repo up demo'],
+      ['repo_exec', { ref: 'demo', cmd: 'ls -l; id' }, "rdc repo exec demo 'ls -l; id'"],
+    ] as const) {
+      const answer = (await call(world, 'g_grand', tool, args)).result;
+      // Not NEEDS_CONFIRMATION: the server in front would ask the person for a yes that is never granted here.
+      expect(answer?.structuredContent, tool).toMatchObject({
+        code: 'POLICY_DENIED',
+        decisionCode: 'CONFIRMATION_REQUIRED',
+        next: { run: line },
+      });
+      const text = answer?.structuredContent?.message;
+      expect(text).toContain('the original repository demo');
+      expect(text).toContain(`Only the person can run it, in their own terminal: \`${line}\``);
+      expect(text).not.toMatch(/confirm/i);
+      // What an AI fills in for the person changes nothing.
+      const again = (await call(world, 'g_grand', tool, { ...args, confirm: 'demo' })).result;
+      expect(again?.structuredContent, tool).toEqual(answer?.structuredContent);
+    }
+    expect(world.executed).toEqual([]);
+  });
+
+  it('says that a shell command was written by an AI, and what a command can lose', async () => {
+    const world = await boot([opted('g_words')]);
+    const said = async (tool: string, args: Record<string, unknown>) =>
+      (await call(world, 'g_words', tool, args)).result?.structuredContent?.message;
+    expect(await said('repo_exec', { ref: 'demo', cmd: 'ls' })).toContain('written by an AI');
+    expect(await said('repo_delete', { ref: 'demo' })).toContain('only a backup brings back');
+    // Control: stopping loses nothing.
+    expect(await said('repo_down', { ref: 'demo' })).not.toMatch(/undone|backup/);
+  });
+
+  it('without a right for the original, the answer names it and points to a fork', async () => {
+    const world = await boot([{ grantId: 'g_none', configId: 'cfg-none', machine: MACHINE }]);
     const refused = await call(world, 'g_none', 'repo_delete', { ref: 'demo' });
     // No policy document: the executor fails closed on a grand repo (the parity table's executor deviation).
-    expect(refused.result?.structuredContent?.decisionCode).toBe('GRAND_REPO_DENIED');
+    expect(refused.result?.structuredContent).toMatchObject({
+      code: 'POLICY_DENIED',
+      decisionCode: 'GRAND_REPO_DENIED',
+      // The policy's own way out: try it on a copy.
+      next: { run: 'rdc repo fork demo --tag <tag>' },
+    });
     expect(world.executed).toEqual([]);
   });
 

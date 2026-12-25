@@ -394,7 +394,7 @@ async function runChatTool(
     request,
     currentRunConfig(handle.config)
   );
-  if (outside) return { status: 'refused', code: 'POLICY_DENIED', reason: outside };
+  if (outside) return { status: 'refused', code: 'POLICY_DENIED', reason: outside.reason };
   const jobs = new ToolCallJobs(call.abortSignal, host.cancelJob);
   const dispatch = dispatcher(
     {

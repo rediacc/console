@@ -33,14 +33,14 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/server';
-import { getCommand } from '@rediacc/shared/cli-contract';
+import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { MAX_RUN_ID_CHARS, PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import { MCP_GATE } from '../ai/guards/pipeline.js';
-import { type AiToolResult, requestOf, runAiTool } from '../ai/tools.js';
+import { requestOf, runAiTool } from '../ai/tools.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
 import {
@@ -64,6 +64,7 @@ import {
   toolError,
 } from './mcp-call-result.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
+import { refusedCall } from './mcp-refusal.js';
 import { pageOf } from './result-page.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
@@ -112,22 +113,6 @@ type Answer = { result: CallToolResult } | { job: { jobId: string; machine?: str
 /** A finished dispatch, or the answer that ends the call before or without one. */
 type Ran = { outcome: DispatchOutcome; command: string } | Answer;
 
-const withDecision = (answer: Extract<AiToolResult, { code: string }>) => ({
-  decisionCode: answer.code,
-  ...(answer.next ? { next: answer.next } : {}),
-});
-
-/** The answer for a call `runAiTool` did not run: `decide` refused it, `prepareCommand` rejected it, or it needs confirmation. */
-function heldAnswer(
-  answer: Extract<AiToolResult, { status: 'refused' | 'approval_required' }>
-): Answer {
-  if (answer.status === 'approval_required') {
-    return { result: toolError('NEEDS_CONFIRMATION', answer.reason, withDecision(answer)) };
-  }
-  const code = answer.code === 'COMMAND_REJECTED' ? 'INVALID_REQUEST' : 'POLICY_DENIED';
-  return { result: toolError(code, answer.reason, withDecision(answer)) };
-}
-
 /** The answer for what the dispatch threw: the window, an unrecordable change, or (rethrown) a fault. */
 function thrownAnswer(error: unknown, call: CallContext): Answer {
   if (error instanceof HandedBack) {
@@ -156,6 +141,7 @@ function thrownAnswer(error: unknown, call: CallContext): Answer {
 /** Steps 4 and 5 for one call: `runAiTool` decides and, when allowed, runs the dispatch. */
 async function guarded(
   call: CallContext,
+  command: ContractCommand,
   request: ReturnType<typeof requestOf>,
   toolArgs: Record<string, unknown>
 ): Promise<Ran> {
@@ -192,7 +178,8 @@ async function guarded(
       { toolCallId: call.requestId }
     );
     if (answer.status === 'refused' || answer.status === 'approval_required') {
-      return heldAnswer(answer);
+      const { params, positionals } = request;
+      return { result: refusedCall(answer, { entry: command, request: { params, positionals } }) };
     }
     return captured ? { outcome: captured, command: entry.command } : { result: GRANT_ENDED };
   } catch (error) {
@@ -207,11 +194,14 @@ async function runTool(call: CallContext, args: Record<string, unknown>): Promis
   if (!command) {
     return { result: toolError('INVALID_REQUEST', `There is no tool named ${entry.name}.`) };
   }
-  const toolArgs = omitKey(args, 'page');
+  // A `confirm` an AI fills in is nobody's word (mcp-refusal.ts): the call is judged without it.
+  const toolArgs = omitKey(omitKey(args, 'page'), 'confirm');
   const request = requestOf(entry, command, toolArgs);
   const refusal = await globRefusal(handle.scope, command, request, handle.config);
-  if (refusal) return { result: toolError('POLICY_DENIED', refusal) };
-  return await guarded(call, request, toolArgs);
+  if (refusal) {
+    return { result: toolError('POLICY_DENIED', refusal.reason, { missing: refusal.missing }) };
+  }
+  return await guarded(call, command, request, toolArgs);
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

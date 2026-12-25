@@ -57,25 +57,49 @@ async function machineOfRepo(config: RdcConfig, name: string): Promise<string | 
   return config.state?.datastores?.[placement.datastore]?.attachedTo;
 }
 
-function repoRefusal(scope: AgentGrantScopeAnswer, target: DecisionTarget): string | undefined {
+/** Why a limit of the grant refuses a call, and which right a person would have to widen. */
+export interface LimitRefusal {
+  missing: 'machine' | 'repository';
+  reason: string;
+}
+
+const limited = (missing: LimitRefusal['missing'], reason: string): LimitRefusal => ({
+  missing,
+  reason: `${reason} Nothing was changed.`,
+});
+
+function repoRefusal(
+  scope: AgentGrantScopeAnswer,
+  target: DecisionTarget
+): LimitRefusal | undefined {
   if (scope.repos === undefined) return undefined;
   const name = target.repo?.name;
-  if (!name) return 'This grant is limited to named repositories, and this call names none.';
+  if (!name) {
+    return limited(
+      'repository',
+      'This connection covers named repositories only, and this call names none of them.'
+    );
+  }
   if (scope.repos.some((glob) => matchesGlob(glob, name))) return undefined;
-  return `The repository ${name} is outside this grant's repositories.`;
+  return limited('repository', `This connection does not cover the repository ${name}.`);
 }
 
 async function machineRefusal(
   scope: AgentGrantScopeAnswer,
   target: DecisionTarget,
   config: RdcConfig
-): Promise<string | undefined> {
+): Promise<LimitRefusal | undefined> {
   if (scope.machines === undefined) return undefined;
   const repoName = target.repo?.name;
   const machine = target.machine ?? (repoName ? await machineOfRepo(config, repoName) : undefined);
-  if (!machine) return 'This grant is limited to named machines, and this call resolves to none.';
+  if (!machine) {
+    return limited(
+      'machine',
+      'This connection covers named machines only, and this call names none of them.'
+    );
+  }
   if (scope.machines.some((glob) => matchesGlob(glob, machine))) return undefined;
-  return `The machine ${machine} is outside this grant's machines.`;
+  return limited('machine', `This connection does not cover the machine ${machine}.`);
 }
 
 /**
@@ -87,7 +111,7 @@ export async function globRefusal(
   entry: ContractCommand,
   request: ReturnType<typeof requestOf>,
   config: RdcConfig
-): Promise<string | undefined> {
+): Promise<LimitRefusal | undefined> {
   if (scope.machines === undefined && scope.repos === undefined) return undefined;
   const { params, positionals } = request;
   const target = await resolveExecutorTarget(
