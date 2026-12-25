@@ -33,6 +33,7 @@ import {
   streamText,
   type ToolSet,
 } from 'ai';
+import { ContextBudget, type Fitted, outputCapOf } from './context-budget.js';
 import { clearConsumedToolResults } from './context-trim.js';
 import { type Deferral, deferralOf, MORE_TOOLS_NOTE, withReferences } from './defer-tools.js';
 import { DocsLinks } from './docs-links.js';
@@ -193,10 +194,7 @@ async function secondTry(
     toolChoice: 'none',
     // The first reply was lost to thinking: a model that always thinks is asked for less of it.
     ...turnOptionsOf(thinksByDefault(input.model) ? { ...input, effort: 'low' } : input),
-    maxOutputTokens: Math.min(
-      input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
-      SECOND_TRY_TOKENS
-    ),
+    maxOutputTokens: Math.min(outputCap(input), SECOND_TRY_TOKENS),
     maxRetries: 0,
     abortSignal: input.abortSignal,
   });
@@ -214,8 +212,33 @@ function isThoughtOnly({ content }: ModelMessage): boolean {
 
 type Step = StepResult<ToolSet>;
 
+/** The output cap of a turn; a model with a small window gets a small one. */
+function outputCap({ contextTokens, maxOutputTokens }: AiTurnInput): number {
+  return contextTokens === undefined
+    ? (maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS)
+    : outputCapOf(contextTokens, maxOutputTokens, DEFAULT_MAX_OUTPUT_TOKENS);
+}
+
+/** The budget of a turn whose window is known, or undefined. */
+async function budgetOf(
+  input: AiTurnInput,
+  system: string,
+  tools: ToolSet,
+  deferral: Deferral | undefined
+): Promise<ContextBudget | undefined> {
+  if (input.contextTokens === undefined) return undefined;
+  return await ContextBudget.of({
+    window: input.contextTokens,
+    maxOutputTokens: outputCap(input),
+    system,
+    tools,
+    ...(deferral ? { deferred: deferral.tools } : {}),
+    fixedTools: isAnthropicMessagesModel(input.model),
+  });
+}
+
 /** The runs of one turn: the first, and the one that takes a lost step again. */
-function turnRuns(
+async function turnRuns(
   input: AiTurnInput,
   fold: TurnFold,
   prompt: { messages: ModelMessage[]; system: string }
@@ -229,6 +252,29 @@ function turnRuns(
     formToolsOf(input),
     deferral?.tools
   );
+  const budget = await budgetOf(input, prompt.system, tools, deferral);
+  /** The messages of a step as they are sent: read results cleared, the size fitted, found tools referenced. */
+  const readyFor = (sent: ModelMessage[], steps: Step[]): Fitted => {
+    let activeTools: string[] | undefined;
+    const messages = withReferences(sent, deferral, (plain) => {
+      const clear = clearConsumedToolResults(plain, cleared);
+      if (!budget) return clear;
+      const fitted = budget.fit(clear, steps);
+      activeTools = fitted.activeTools;
+      // The marks are places in the list; what they marked is a stub already in what the SDK keeps.
+      if (fitted.messages.length !== clear.length) cleared.clear();
+      return fitted.messages;
+    });
+    return { messages, ...(activeTools ? { activeTools } : {}) };
+  };
+  /** The tools a step offers when some are held back, by the budget or by the host; nothing when all are offered. */
+  const offeredOf = (steps: Step[], fitting?: string[]): { activeTools?: string[] } => {
+    const withheld = input.withheld?.(steps);
+    if (!withheld) return fitting ? { activeTools: fitting } : {};
+    return {
+      activeTools: (fitting ?? Object.keys(tools)).filter((name) => !withheld.has(name)),
+    };
+  };
   /** Run steps on `messages`, after the steps `before` that the turn has made already. */
   const run = async (messages: ModelMessage[], before: Step[], effort?: { effort: 'low' }) => {
     const result = streamText({
@@ -242,13 +288,8 @@ function turnRuns(
         const state = repeatStateOf(steps, MAX_TOOL_STEPS);
         const due = state === 'speak' || state === 'last';
         fold.speaks = due ? (text) => spokenOf(text, steps) : null;
-        const ready = withReferences(sent, deferral, (plain) =>
-          clearConsumedToolResults(plain, cleared)
-        );
-        const next = afterRepeats(state, ready);
-        const withheld = input.withheld?.(steps);
-        if (!withheld) return next;
-        return { ...next, activeTools: Object.keys(tools).filter((name) => !withheld.has(name)) };
+        const ready = readyFor(sent, steps);
+        return { ...afterRepeats(state, ready.messages), ...offeredOf(steps, ready.activeTools) };
       },
       tools,
       stopWhen: [
@@ -259,7 +300,7 @@ function turnRuns(
         stopOnForm,
         ({ steps }) => repeatStateOf([...before, ...steps], MAX_TOOL_STEPS) === 'end',
       ],
-      maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+      maxOutputTokens: outputCap(input),
       ...turnOptionsOf({ ...input, ...effort }),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.
       maxRetries: 0,
@@ -278,6 +319,8 @@ function turnRuns(
   return { run, leftBy, deferral };
 }
 
+type Runs = Awaited<ReturnType<typeof turnRuns>>;
+
 /**
  * A turn whose last step reached its length limit before a word or a call: the step is taken once more with
  * its tools, since it was often a call, and a turn lost again gets one short try to answer without them. A
@@ -287,8 +330,8 @@ async function recover(
   input: AiTurnInput,
   fold: TurnFold,
   prompt: { messages: ModelMessage[]; system: string },
-  { run, leftBy, deferral }: ReturnType<typeof turnRuns>,
-  first: Awaited<ReturnType<ReturnType<typeof turnRuns>['run']>>
+  { run, leftBy, deferral }: Runs,
+  first: Awaited<ReturnType<Runs['run']>>
 ): Promise<void> {
   const isLost = () => fold.cutOff === true && !input.abortSignal?.aborted;
   if (!isLost()) return;
@@ -321,7 +364,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
     if (pages) fold.links = new DocsLinks(pages);
     const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
     const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
-    const runs = turnRuns(input, fold, prompt);
+    const runs = await turnRuns(input, fold, prompt);
     await recover(input, fold, prompt, runs, await runs.run(prompt.messages, []));
     // A disconnected client does not wait for the offers: the turn ends with the stream.
     if (!input.abortSignal?.aborted) await fold.settled();

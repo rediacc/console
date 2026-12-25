@@ -65,6 +65,11 @@ export interface AiTurnInput {
    */
   askedByExecutor?: (toolCallId: string) => boolean;
   /**
+   * The context window of the model in tokens (context-budget.ts). Absent, since nobody knows it, nothing is shrunk for size and
+   * a request that is too long is refused by the provider.
+   */
+  contextTokens?: number;
+  /**
    * The tools a Claude model loads only when a search names them (defer-tools.ts). The same for a whole conversation:
    * a changed tool list ends its prompt cache. Absent, or on any other model, every tool is loaded.
    */

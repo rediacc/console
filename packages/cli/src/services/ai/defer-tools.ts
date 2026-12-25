@@ -45,6 +45,10 @@ export const deferredFor = (profile: Profile): ReadonlySet<string> | undefined =
 /** A hit of search/answer.ts that a tool runs. Read by pattern: an earlier reply keeps only the head of the answer. */
 const RUN_HIT = /"how":"run","tool":"(\w+)"/g;
 
+/** The tools the text of a search names as the way to run a command. */
+export const toolsNamedBy = (text: string): string[] =>
+  [...text.matchAll(RUN_HIT)].map(([, name]) => name);
+
 type Output = ToolResultPart['output'];
 
 /** The text of a result, whether this turn's or one rebuilt from an earlier reply. */
@@ -96,9 +100,7 @@ function noteReferences(messages: readonly ModelMessage[], { tools, references }
   for (const part of messages.flatMap(resultsOf)) {
     if (references.has(part.toolCallId)) continue;
     const found =
-      part.toolName === SEARCH_TOOL
-        ? [...textOf(part.output).matchAll(RUN_HIT)].map(([, name]) => name)
-        : [part.toolName];
+      part.toolName === SEARCH_TOOL ? toolsNamedBy(textOf(part.output)) : [part.toolName];
     const names = [...new Set(found)].filter((name) => tools.has(name) && !placed.has(name));
     for (const name of names) placed.add(name);
     references.set(part.toolCallId, names);
@@ -146,5 +148,11 @@ export function withReferences(
   if (!deferral) return clear(messages);
   const plain = plainOf(messages, deferral);
   noteReferences(plain, deferral);
-  return clear(plain).flatMap((message) => referencing(message, deferral));
+  const kept = clear(plain);
+  // A reply that was left out took its references with it; the next result that names the tool places one anew.
+  const present = new Set(kept.flatMap(resultsOf).map(({ toolCallId }) => toolCallId));
+  for (const id of deferral.references.keys()) {
+    if (!present.has(id)) deferral.references.delete(id);
+  }
+  return kept.flatMap((message) => referencing(message, deferral));
 }

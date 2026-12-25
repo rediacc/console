@@ -484,6 +484,7 @@ export function registerAiRoutes(
       utcOffsetMinutes: body.utcOffsetMinutes,
       cacheKey: promptCacheKeyOf(body.conversationId),
       deferred: deferredFor(profile),
+      contextTokens: profile.contextTokens,
       factGuard: {
         priorEvidence: stored.length > 0 || historyRanCommands(body),
         names: resourceNamesOf(session.handle.config),

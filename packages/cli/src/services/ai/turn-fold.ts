@@ -11,6 +11,12 @@ import {
   NoOutputGeneratedError,
   ToolChoiceViolationError,
 } from 'ai';
+import {
+  AI_CONTEXT_FULL,
+  CONTEXT_FULL_TEXT,
+  ContextFullError,
+  isContextFull,
+} from './context-budget.js';
 import type { DocsLinks } from './docs-links.js';
 import {
   UNVERIFIED_CARD_ID,
@@ -62,6 +68,9 @@ function brokeOff(error: unknown): boolean {
 function errorEvent(error: unknown): AiEvent {
   const refusal = rediaccErrorEvent(error);
   if (refusal) return refusal;
+  if (isContextFull(error)) {
+    return { type: 'error', message: CONTEXT_FULL_TEXT, code: AI_CONTEXT_FULL };
+  }
   if (brokeOff(error)) {
     return { type: 'error', message: BROKE_OFF, code: AI_PROVIDER_ERROR };
   }
@@ -246,7 +255,7 @@ export class TurnFold {
   /** A turn that threw: the call in flight failed, unless a stream error already told it. */
   thrown(error: unknown): void {
     this.show(this.links?.flush() ?? '');
-    if (this.failedCalls === 0) this.modelCall('error');
+    if (this.failedCalls === 0 && !(error instanceof ContextFullError)) this.modelCall('error');
     this.input.emit(errorEvent(error));
   }
 
@@ -257,7 +266,8 @@ export class TurnFold {
       this.calledAnyway.add(error.name);
       return;
     }
-    this.modelCall('error', part);
+    // A request that was too long to be sent is no call.
+    if (!(error instanceof ContextFullError)) this.modelCall('error', part);
     this.stepFailed = true;
     if (this.goingOn && this.cutOff) {
       this.goingOn = 'failed';
