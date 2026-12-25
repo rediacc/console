@@ -60,6 +60,26 @@ describe('a bare name whose app is gone', () => {
     expect((await configService.getRepository('shop:test'))?.repositoryGuid).toBe(FORK);
   });
 
+  it('an app under another tag comes back the same way, and an archived fork is not taken for it', async () => {
+    const at = new Date().toISOString();
+    const main = { ...app, name: 'shop', tag: 'main', deletedAt: at };
+    const old = {
+      ...fork,
+      repositoryGuid: '33333333-3333-4333-8333-333333333333',
+      name: 'shop',
+      tag: 'old',
+      deletedAt: at,
+    };
+    config({ test: fork }, [old, main], 'test');
+    const text = await refusal('shop');
+    expect(text).toContain(`rdc repo admin archive restore ${APP}`);
+    expect(text).not.toContain(old.repositoryGuid);
+    await configService.restoreArchivedRepository(APP);
+    configService.resetResourceView();
+    expect(await refusal('shop')).toBeUndefined();
+    expect(await configService.getRepository('shop')).toMatchObject(app);
+  });
+
   it('with its machine it is the same bare name', async () => {
     expect(await refusal('shop@web')).toContain('is not in this config any more');
   });

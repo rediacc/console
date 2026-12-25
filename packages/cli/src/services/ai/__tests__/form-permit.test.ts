@@ -23,11 +23,16 @@ const CONFIG = {
   version: 1,
   resources: {
     machines: {
-      'server-1': { ip: '10.1.1.1', user: 'root', port: 22 },
-      'prod-1': { ip: '10.1.1.2', user: 'root', port: 22 },
+      'server-1': {
+        ...{ ip: '10.1.1.1', user: 'root', port: 22 },
+        backupStrategies: ['nightly', 'weekly'],
+      },
+      'prod-1': { ip: '10.1.1.2', user: 'root', port: 22, backupStrategies: ['nightly'] },
+      'spare-1': { ip: '10.1.1.3', user: 'root', port: 22 },
     },
     backupStrategies: {
       nightly: { schedule: '0 3 * * *', destinations: [{ name: 'hosted' }] },
+      weekly: { schedule: '0 3 * * 0', destinations: [{ name: 'hosted' }] },
     },
   },
   encryption: { mode: 'plaintext' },
@@ -141,6 +146,28 @@ describe('a permitted command', () => {
     ];
     const problems = await checkAskForm(contextOf(), { title: 'x', commands: elsewhere });
     expect(problems.join(' ')).toMatch(/add "backup schedule" .*server-1/);
+  });
+
+  it('takes no last schedule off a machine: nobody would read that its backups stop', async () => {
+    const unbind = (strategy: string) => ({
+      ...{ pathKey: 'backup strategy unbind', values: { strategy, machine: 'server-1' } },
+    });
+    const deploy = (machine = 'server-1') => ({ pathKey: 'backup schedule', values: { machine } });
+    const ask = async (...commands: object[]) =>
+      (await checkAskForm(contextOf(), { title: 'x', commands })).join(' ');
+    const refused =
+      /stops every backup of server-1.*person.*terminal.*rdc backup schedule -m server-1/;
+    expect(await ask(unbind('nightly'), deploy())).toBe('');
+    expect(await ask(unbind('nightly'), unbind('weekly'), deploy())).toMatch(refused);
+    const off = { pathKey: 'backup strategy set', values: { strategy: 'weekly', disable: true } };
+    expect(await ask(unbind('nightly'), off, deploy())).toMatch(refused);
+    const bind = {
+      pathKey: 'backup strategy bind',
+      values: { strategy: 'nightly', machine: 'server-1' },
+    };
+    expect(await ask(unbind('nightly'), unbind('weekly'), bind, deploy())).toBe('');
+    // Nothing is bound there: what an earlier unbind has left running would go.
+    expect(await ask(deploy('spare-1'))).toMatch(/stops every backup of spare-1/);
   });
 
   it('takes no --retention: that decides which backups are deleted', async () => {

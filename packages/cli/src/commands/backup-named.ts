@@ -8,6 +8,7 @@
  */
 
 import { DEFAULTS } from '@rediacc/shared/config';
+import type { ArchivedRepository } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
 import { FOR_THE_PERSON } from '../services/backup/backup-line-list.js';
@@ -45,10 +46,14 @@ export async function assertNamesTheApp(
   );
 }
 
-/** The commands that put a deleted record back. */
-async function fromTheArchive(name: string, tag: string = APP_TAG): Promise<string | undefined> {
+/** The commands that put a deleted record back. A bare name means the app, whatever tag that had. */
+async function fromTheArchive(name: string, tag?: string): Promise<string | undefined> {
+  const isMeant = (record: ArchivedRepository) =>
+    tag === undefined
+      ? (record.tag ?? APP_TAG) === APP_TAG || !isForkConfig(record)
+      : (record.tag ?? APP_TAG) === tag;
   const archived = (await configService.listArchivedRepositories()).filter(
-    (record) => record.name === name && (record.tag ?? APP_TAG) === tag
+    (record) => record.name === name && isMeant(record)
   );
   if (archived.length === 0) return undefined;
   const back = archived.map((r) => `rdc repo admin archive restore ${r.repositoryGuid}`);

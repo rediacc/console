@@ -231,6 +231,33 @@ describe('summarizeStatus', () => {
     ).toEqual({ home: expect.objectContaining({ newestSnapshotAt: null, none: ['shop'] }) });
   });
 
+  it('the app has moved to another store: the line it left behind is overdue for ever, and is no alarm', () => {
+    const units = ['daily', 'nightly'].map((name) => ({
+      ...UNIT,
+      unitName: name,
+      strategyName: name,
+    }));
+    const show = `${SHOW}\n\n${SHOW.replaceAll('nightly', 'daily')}`;
+    const targets = {
+      byStrategy: { daily: ['office'], nightly: ['home'] },
+      stores: { home: known(), office: known({ stopped: ['shop'] }) },
+      units: { daily: { office: known() }, nightly: { home: known() } },
+    };
+    const run = (of: object) => {
+      mockWarn.mockClear();
+      renderBackupScheduleStatus('m1', units, show, of as typeof targets);
+      const code = process.exitCode ?? 0;
+      process.exitCode = 0;
+      return { code, text: mockWarn.mock.calls.flat().join() };
+    };
+    expect(run(targets)).toEqual({ code: 0, text: '' });
+    // Control: its own schedule writes nothing any more.
+    const stopped = { ...targets.units, nightly: { home: known({ stopped: ['shop'] }) } };
+    expect(run({ ...targets, units: stopped })).toEqual({
+      ...{ code: 1, text: expect.stringContaining('backup of "shop" (home) has stopped') },
+    });
+  });
+
   it('a stopped one is said in words, and the exit code is 1', () => {
     const targets = {
       byStrategy: { nightly: ['home'] },

@@ -73,18 +73,14 @@ describe('reconcileBackupSchedules (G4 hook)', () => {
 
   it('a machine whose units record this config pushes its schedule (the push resolves the bound strategies)', async () => {
     mockGetLocalConfig.mockResolvedValue(BOUND);
-    mockGetBackupStrategy.mockResolvedValue({
-      schedule: '0 3 * * *',
-      destinations: [],
-      enabled: false,
-    });
+    mockGetBackupStrategy.mockResolvedValue({ schedule: '0 3 * * *', destinations: [] });
     await reconcileBackupSchedules('m1');
     expect(mockExec).toHaveBeenCalledOnce();
     expect(String(mockExec.mock.calls[0][0])).toContain('--expect-account-server');
     expect(mockRelease).toHaveBeenCalledOnce();
     // Hook read + the push's own read; the push then reached strategy loading for 's'.
     expect(mockGetLocalConfig).toHaveBeenCalledTimes(2);
-    expect(mockGetBackupStrategy).toHaveBeenCalledExactlyOnceWith('s');
+    expect(mockGetBackupStrategy).toHaveBeenCalledWith('s');
   });
 
   it('a schedule another config owns is not re-rendered: no push, and the warning names both servers', async () => {

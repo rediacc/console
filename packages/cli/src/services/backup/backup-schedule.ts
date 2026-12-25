@@ -312,6 +312,8 @@ export async function reconcileSchedulesAfterRepoChange(
       );
       return false;
     }
+    // A repository that comes or goes changes what is backed up. It never ends the schedule, which is a decision of its own.
+    if (await isAllDisabled(machine.backupStrategies)) return false;
     await pushBackupSchedule(machineName, { debug: options.debug });
     return true;
   } catch (error) {
@@ -329,6 +331,11 @@ export async function reconcileSchedulesAfterRepoChange(
     );
     return false;
   }
+}
+
+async function isAllDisabled(names: string[]): Promise<boolean> {
+  const strategies = await Promise.all(names.map((name) => configService.getBackupStrategy(name)));
+  return strategies.every((strategy) => strategy?.enabled === false);
 }
 
 /** A hosted run whose config slice lacks entries the machine's units are rendered from. */

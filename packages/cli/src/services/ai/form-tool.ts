@@ -36,6 +36,7 @@ import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { permitRows } from '../../config/command-reversibility.js';
+import { isOpsVmAddress } from '../../utils/ops-vm.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
 import { deletesWhole } from './approval-card.js';
 import { unknownRefProblem } from './config-refs.js';
@@ -279,6 +280,47 @@ function undeployedProblem(input: AskFormInput, index: number): string | null {
   return `command ${index + 1} (${pathKey}) changes only the config: add "${DEPLOY}"${where} after it, or nothing changes on the machine`;
 }
 
+/** What one command of a form changes about the schedule of a machine. */
+function changeSchedule(
+  { bound, isOff }: { bound: Set<string>; isOff: Map<string, boolean> },
+  machine: string,
+  pathKey: string,
+  values: Record<string, unknown>
+): void {
+  const name = String(values.strategy ?? '');
+  const isSwitched = values.disable === true || values.enable === true;
+  // With a destination the switch is that of the destination.
+  if (pathKey === 'backup strategy set' && isSwitched && !values.destination) {
+    isOff.set(name, values.disable === true);
+  }
+  if (values.machine !== machine) return;
+  if (pathKey === 'backup strategy bind') bound.add(name);
+  if (pathKey === 'backup strategy unbind') bound.delete(name);
+}
+
+/**
+ * Why a deploy is refused that leaves a machine without a schedule: `backup schedule` takes the timers off then, and the form shows
+ * only that a schedule is deployed. The bindings are those of the config with what the form changes before it.
+ */
+function lastScheduleProblem(
+  ctx: AiFormToolContext,
+  input: AskFormInput,
+  index: number
+): string | null {
+  const { pathKey, values = {} } = input.commands[index] ?? {};
+  const machine = String(values.machine ?? '');
+  const record = ctx.config?.resources?.machines?.[machine];
+  if (pathKey !== DEPLOY || !record || isOpsVmAddress(record.ip)) return null;
+  const strategies = ctx.config?.resources?.backupStrategies ?? {};
+  const isOn = (name: string) => strategies[name]?.enabled !== false;
+  const schedule = { bound: new Set(record.backupStrategies), isOff: new Map<string, boolean>() };
+  for (const { pathKey: before, values: given = {} } of input.commands.slice(0, index)) {
+    changeSchedule(schedule, machine, before, given);
+  }
+  if ([...schedule.bound].some((name) => !(schedule.isOff.get(name) ?? !isOn(name)))) return null;
+  return `command ${index + 1} (${DEPLOY}) stops every backup of ${machine}: no enabled strategy would be bound to it. That is for a person to decide, at a terminal: rdc backup schedule -m ${machine}. To back it up, bind a strategy first`;
+}
+
 /**
  * The targets of permitted commands that the person did not name: the model may be wrong about them, so
  * the form shows them empty and the person fills them in.
@@ -346,6 +388,7 @@ export async function checkAskForm(
       withheldOptionProblem(input, index),
       idleStrategyProblem(ctx, input, index),
       undeployedProblem(input, index),
+      lastScheduleProblem(ctx, input, index),
     ];
     problems.push(...own.filter((problem) => problem !== null));
     problems.push(...(await sessionProblems(ctx, input, index)));

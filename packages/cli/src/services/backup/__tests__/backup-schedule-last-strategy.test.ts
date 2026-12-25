@@ -8,7 +8,7 @@ import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_BENCH_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const w = vi.hoisted(() => ({
   bound: [] as string[] | undefined,
@@ -17,6 +17,7 @@ const w = vi.hoisted(() => ({
   units: [] as string[],
   origin: undefined as string | undefined,
   running: '',
+  ip: '10.0.0.1',
   said: [] as string[],
   jobs: [] as { remove: { name: string; timer: boolean }[]; files: unknown[]; enable: string[] }[],
   steps: [] as unknown[],
@@ -37,6 +38,28 @@ function machine(cmd: string): string {
   }
   return '';
 }
+/** Who runs it, and what a person answers. */
+const who = vi.hoisted(() => ({
+  agent: false,
+  served: false,
+  answer: true,
+  asked: [] as string[],
+}));
+vi.mock('../../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => who.agent,
+}));
+vi.mock('../../core/request-context.js', async (original) => ({
+  ...(await original<object>()),
+  currentRequestContext: () => (who.served ? {} : undefined),
+}));
+vi.mock('../../../utils/prompt.js', async (original) => ({
+  ...(await original<object>()),
+  askConfirm: (question: string) => {
+    who.asked.push(question);
+    return Promise.resolve(who.answer);
+  },
+}));
 vi.mock('../../machine/machine-connection.js', () => ({
   machineConnections: {
     acquireFor: () =>
@@ -74,17 +97,17 @@ vi.mock('../../config/config-resources.js', () => ({
   configService: {
     getBackupStrategy: (name: string) => Promise.resolve(w.strategies[name]),
     listBackupStrategies: () => Promise.resolve(w.strategies),
-    getCurrent: () => Promise.resolve({ resources: { machines: { m1: {} } } }),
+    getCurrent: () => Promise.resolve({ resources: { machines: { m1: { ip: w.ip } } } }),
     getLocalConfig: () =>
       Promise.resolve({
         ...{ sshPrivateKey: 'KEY', ssh: { privateKeyPath: 'k' } },
-        machines: { m1: { ip: '10.0.0.1', user: 'u', backupStrategies: w.bound } },
+        machines: { m1: { ip: w.ip, user: 'u', backupStrategies: w.bound } },
       }),
   },
 }));
 vi.mock('../../core/output.js', () => {
   const say = (line: string) => void w.said.push(line);
-  return { outputService: { info: say, warn: say, success: say } };
+  return { outputService: { info: say, warn: say, success: say, isQuiet: () => false } };
 });
 vi.mock('../backup-store-universe.js', async (original) => ({
   ...(await original<object>()),
@@ -97,7 +120,14 @@ const { pushBackupSchedule, reconcileSchedulesAfterRepoChange } = await import(
 const NIGHTLY = { schedule: '0 3 * * *', destinations: [] };
 const removed = () => w.jobs.flatMap((job) => job.remove.map(({ name }) => name));
 
+const terminal = { in: process.stdin.isTTY, out: process.stdout.isTTY };
+const atTerminal = (is: boolean) => void (process.stdin.isTTY = process.stdout.isTTY = is);
+afterEach(() => void ([process.stdin.isTTY, process.stdout.isTTY] = [terminal.in, terminal.out]));
+
 beforeEach(() => {
+  Object.assign(who, { agent: false, served: false, answer: true, asked: [] });
+  atTerminal(true);
+  w.ip = '10.0.0.1';
   Object.assign(w, {
     ...{
       bound: [],
@@ -120,7 +150,6 @@ describe('nothing is bound to the machine any more', () => {
     ['unbound', [], { nightly: NIGHTLY }],
     ['never had a list', undefined, { nightly: NIGHTLY }],
     ['disabled', ['nightly'], { nightly: { ...NIGHTLY, enabled: false } }],
-    ['removed from the config', [], {}],
   ])(
     '%s: every timer goes, and it is said that no backup runs there',
     async (_name, bound, strategies) => {
@@ -168,20 +197,78 @@ describe('the timers may be those of another config', () => {
     expect(w.jobs).toEqual([]);
   });
 
-  it('they name no account server: only those of a strategy that this config has go', async () => {
-    w.origin = undefined;
-    await expect(pushBackupSchedule('m1')).resolves.toBe('removed');
-    expect(removed()).toHaveLength(3);
-    w.jobs = [];
-    w.units = ['nightly', 'nightly-of-somebody'];
-    const error = await pushBackupSchedule('m1').catch((e: Error) => e.message);
-    expect(error).toContain('nightly-of-somebody');
-    expect(error).toContain('still run');
+  // Every config of one account names the same server, so that says nothing about whose they are.
+  it.each([WK_BENCH_ORIGIN, undefined])(
+    'of another config of the same account, or that name none (%s): only with --adopt-origin',
+    async (origin) => {
+      w.origin = origin;
+      w.units = ['nightly', 'nightly-of-somebody'];
+      const error = await pushBackupSchedule('m1').catch((e: Error) => e.message);
+      expect(error).toMatch(/still run: nightly-of-somebody\./);
+      expect([w.jobs, who.asked]).toEqual([[], []]);
+      expect(error).toContain('rdc backup schedule -m m1 --adopt-origin');
+      await expect(pushBackupSchedule('m1', { adoptOrigin: true })).resolves.toBe('removed');
+      expect(new Set(removed())).toEqual(new Set(w.units));
+    }
+  );
+
+  it('of the same name: nobody can tell, so a person is asked, with every timer that goes', async () => {
+    for (const answer of [false, true]) {
+      Object.assign(who, { answer, asked: [] });
+      const pushed = pushBackupSchedule('m1');
+      if (answer) await expect(pushed).resolves.toBe('removed');
+      else await expect(pushed).rejects.toThrow('Nothing was changed');
+      expect(who.asked).toEqual([
+        expect.stringMatching(/"m1".*nightly, .*another config.*same name/s),
+      ]);
+      for (const unit of w.units) expect(who.asked[0]).toContain(unit);
+    }
+    expect(w.jobs).toHaveLength(1);
+  });
+});
+
+describe('who may stop every backup of a machine', () => {
+  const COMMAND = 'rdc backup schedule -m m1';
+
+  it.each([{}, { adoptOrigin: true, force: true }])(
+    'an agent may not, whatever it adds (%j)',
+    async (options) => {
+      who.agent = true;
+      const error = await pushBackupSchedule('m1', options).catch((e: Error) => e.message);
+      expect(error).toMatch(/for a person/);
+      expect(error).toContain(options.adoptOrigin ? `${COMMAND} --adopt-origin --force` : COMMAND);
+      expect(w.jobs).toEqual([]);
+    }
+  );
+
+  it('a request that is served may not: nobody there has read what stops', async () => {
+    who.served = true;
+    for (const options of [{}, { adoptOrigin: true }]) {
+      await expect(pushBackupSchedule('m1', options)).rejects.toThrow(/at a terminal/);
+    }
     expect(w.jobs).toEqual([]);
-    const [, again] = /(rdc backup schedule -m m1 --adopt-origin)/.exec(String(error)) ?? [];
-    expect(again).toBeDefined();
+  });
+
+  it('a script says it with --adopt-origin', async () => {
+    atTerminal(false);
+    await expect(pushBackupSchedule('m1')).rejects.toThrow('--adopt-origin');
+    expect(w.jobs).toEqual([]);
     await expect(pushBackupSchedule('m1', { adoptOrigin: true })).resolves.toBe('removed');
-    expect(new Set(removed())).toEqual(new Set(w.units));
+  });
+
+  it('on a development VM nobody is asked, and those of another config still stay', async () => {
+    w.ip = '192.168.111.11';
+    who.agent = true;
+    await expect(pushBackupSchedule('m1')).resolves.toBe('removed');
+    w.units = ['somebody'];
+    await expect(pushBackupSchedule('m1')).rejects.toThrow('--adopt-origin');
+    expect(w.jobs).toHaveLength(1);
+  });
+
+  it('everybody may look with --dry-run', async () => {
+    who.agent = true;
+    await expect(pushBackupSchedule('m1', { dryRun: true })).resolves.toBe('dry-run');
+    expect([w.jobs, who.asked]).toEqual([[], []]);
   });
 });
 
@@ -198,5 +285,12 @@ describe('a repository is deleted on a machine whose strategy is still bound', (
     await expect(reconcileSchedulesAfterRepoChange('m1')).resolves.toBe(false);
     expect(w.said.join()).toContain('record no account server');
     expect(w.jobs).toEqual([]);
+  });
+
+  it('its strategies are all disabled: a repository that comes or goes stops nothing', async () => {
+    w.origin = WK_BENCH_ORIGIN;
+    w.strategies = { nightly: { ...NIGHTLY, enabled: false } };
+    await expect(reconcileSchedulesAfterRepoChange('m1')).resolves.toBe(false);
+    expect([w.said, w.jobs, who.asked]).toEqual([[], [], []]);
   });
 });

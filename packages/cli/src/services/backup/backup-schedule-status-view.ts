@@ -43,7 +43,7 @@ export function renderBackupScheduleStatus(
     return rows;
   }
   // Set before the rows print, so a JSON envelope carrying them says success:false.
-  const stopped = namedIn(rows, targets, 'stopped');
+  const stopped = stoppedIn(rows, targets);
   const code = scheduleStatusExitCode(rows) || (stopped.length > 0 ? 1 : 0);
   if (code !== 0) setExitCode(code);
   // One row per destination store of each unit's strategy: the store, its newest snapshot, last verify and clean-up state ride beside the unit's own columns.
@@ -64,10 +64,10 @@ export function renderBackupScheduleStatus(
   );
   if (stopped.length > 0) {
     outputService.warn(
-      `The backup of ${stopped.join(', ')} has stopped, whatever the newest snapshot in the table is: that is of any repository on ${machineName}`
+      `The backup of ${stopped.join(', ')} has stopped, whatever the newest snapshot in the table is: that is of any repository its schedule covers on ${machineName}`
     );
   }
-  sayWhatIsMissing(machineName, namedIn(rows, targets, 'none'), targets?.doubt);
+  sayWhatIsMissing(machineName, withoutBackup(rows, targets), targets?.doubt);
   const unread = rows.filter((r) => r.unread);
   if (unread.length > 0) {
     outputService.error(
@@ -100,17 +100,26 @@ function sayWhatIsMissing(
   }
 }
 
-/** The repositories named in one of the two lists, for the stores these units write to. */
-function namedIn(
-  rows: ScheduleStatusRow[],
-  targets: StatusTargets | undefined,
-  list: 'stopped' | 'none'
-): string[] {
-  const stores = new Set(rows.flatMap((r) => targets?.byStrategy[r.strategy] ?? []));
-  const names = [...stores].flatMap((store) =>
-    (targets?.stores[store]?.[list] ?? []).map((name) => `"${name}" (${store})`)
-  );
+const quoted = (names: string[] | undefined, store: string): string[] =>
+  (names ?? []).map((name) => `"${name}" (${store})`);
+
+/**
+ * What has stopped in the stores a unit writes to, of the repositories it covers. A repository that was given to another store is overdue
+ * for ever in the one it left, and nothing is wrong. A ticket of an older rdc does not say what a unit covers: then it is any of the machine.
+ */
+function stoppedIn(rows: ScheduleStatusRow[], targets: StatusTargets | undefined): string[] {
+  const names = rows.flatMap((row) => {
+    const here = targets?.units?.[row.unit] ?? targets?.stores;
+    const stores = targets?.byStrategy[row.strategy] ?? [];
+    return stores.flatMap((store) => quoted(here?.[store]?.stopped, store));
+  });
   return [...new Set(names)];
+}
+
+/** What has no backup at all in one of the stores: of any repository of the machine, for one that no unit covers is the worst case. */
+function withoutBackup(rows: ScheduleStatusRow[], targets: StatusTargets | undefined): string[] {
+  const stores = new Set(rows.flatMap((r) => targets?.byStrategy[r.strategy] ?? []));
+  return [...stores].flatMap((store) => quoted(targets?.stores[store]?.none, store));
 }
 
 function statusLabel(r: ScheduleStatusRow): string {
