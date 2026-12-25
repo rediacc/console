@@ -4,7 +4,7 @@
  */
 
 import { rmSync } from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClusterConfig } from '../../../types/index.js';
 
 const h = vi.hoisted(() => ({
@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   ups: [] as { env: Record<string, string>; args: string[] }[],
   /** What renet writes to stderr; empty for a run that succeeds. */
   upError: '',
+  /** What `renet ops status` lists on the backends other than libvirt. */
+  reported: [] as { id: number; status: string }[],
 }));
 
 vi.mock('@rediacc/shared/paths', async (original) => {
@@ -52,6 +54,10 @@ vi.mock('@rediacc/provisioning', async (original) => ({
   OpsManager: class {
     constructor(private readonly config: { groupEnv: Record<string, string> }) {}
     runOpsCommand = (subcommands: string[], args: string[]) => {
+      if (subcommands[0] === 'status') {
+        const stdout = JSON.stringify({ success: true, vms: h.reported });
+        return Promise.resolve({ code: 0, stdout, stderr: '' });
+      }
       h.ups.push({ env: this.config.groupEnv, args: [...subcommands, ...args] });
       return Promise.resolve({ code: h.upError ? 1 : 0, stdout: '', stderr: h.upError });
     };
@@ -71,11 +77,16 @@ vi.mock('../../config/config-cluster-logic.js', () => ({
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
     getCurrent: () => Promise.resolve({ id: h.id }),
+    listMachines: () => Promise.resolve([]),
     getEffectiveConfigName: () => 'c',
   },
 }));
 vi.mock('../../core/output.js', () => ({ outputService: { info: vi.fn() } }));
+vi.mock('../../repo/orphan-repos.js', () => ({
+  assertImagesNamed: () => Promise.resolve({ attached: [], detached: [] }),
+}));
 
+import { assertDestroysOwnCluster } from '../cluster-destroy-guard.js';
 import { neverRecorded } from '../kvm-group.js';
 import { provisionKvmCluster } from '../kvm-provisioner.js';
 import { resolveKvmTopology } from '../kvm-topology.js';
@@ -96,7 +107,7 @@ const booted = () => h.ups.map(({ env }) => [env.VM_WORKERS, env.VM_CEPH_NODES])
 
 beforeEach(() => {
   rmSync(`${h.root}/kvm`, { recursive: true, force: true });
-  Object.assign(h, { ids: {}, id: 'mine', domains: {}, ups: [], upError: '' });
+  Object.assign(h, { ids: {}, id: 'mine', domains: {}, ups: [], upError: '', reported: [] });
 });
 
 describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () => {
@@ -162,6 +173,26 @@ describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () =>
     await expect(unrecorded('mine')).resolves.toBe(false);
   });
 
+  it('destroys unrecorded VMs only on the note of their own unfinished create', async () => {
+    const destroy = () => assertDestroysOwnCluster('prod', cluster(1), { folder: '' });
+    h.upError = 'killed';
+    await expect(provisionKvmCluster('prod', cluster(1))).rejects.toThrow(/killed/);
+    h.domains = running(1, 11);
+    await expect(destroy()).resolves.toMatchObject({ teardown: true, servers: ['prod-w-1'] });
+    // The same cluster from an rdc before the note, whose machines were taken out of the config: they may hold anything.
+    rmSync(`${h.root}/kvm/prod/unfinished`);
+    await expect(destroy()).rejects.toMatchObject({
+      exitCode: 12,
+      message: expect.stringMatching(/"prod-w-1"\) of cluster "prod" is not in this config/),
+    });
+    // Creating it again over VMs that exist writes no such note.
+    h.upError = '';
+    await provisionKvmCluster('prod', cluster(1));
+    h.upError = 'killed';
+    await expect(provisionKvmCluster('prod', cluster(1))).rejects.toThrow(/killed/);
+    await expect(destroy()).rejects.toThrow(/not in this config/);
+  });
+
   it('is refused by a renet too old to promise that it keeps what exists', async () => {
     h.upError = 'Error: unknown flag: --keep-existing';
     await expect(provisionKvmCluster('prod', cluster(1))).rejects.toMatchObject({
@@ -197,5 +228,40 @@ describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () =>
     await refused(/none of the VMs/, cluster(3), { pool: 'w', above: 2 });
     h.domains = undefined;
     await refused(/failed to connect/);
+  });
+});
+
+// Every platform takes this path with another backend than libvirt, where a silent hypervisor reads as one without VMs.
+describe('a KVM cluster on a backend that proves nothing', () => {
+  beforeEach(() => {
+    vi.stubEnv('REDIACC_INFRA', 'hyperv');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['none is listed', []],
+    ['they are listed as not found', [21, 22].map((id) => ({ id, status: 'not found' }))],
+  ])('sets up no Ceph when %s', async (_what, reported) => {
+    h.reported = reported;
+    await expect(provisionKvmCluster('prod', cluster(1, 2))).rejects.toMatchObject({
+      exitCode: 12,
+      message: expect.stringMatching(/cannot prove.*would wipe them/),
+    });
+    expect(h.ups).toEqual([]);
+  });
+
+  it('control: goes on without Ceph, or with one that exists, and takes a create for unfinished in no case', async () => {
+    h.upError = 'killed';
+    await expect(provisionKvmCluster('prod', cluster(1))).rejects.toThrow(/killed/);
+    expect(booted()).toEqual([['11', '']]);
+    const topology = resolveKvmTopology('prod', cluster(1), h.ids);
+    await expect(neverRecorded(topology, 'mine')).resolves.toBe(false);
+    h.upError = '';
+    h.ids = { w: [11], s: [21] };
+    h.reported = [1, 11, 21].map((id) => ({ id, status: 'running' }));
+    await provisionKvmCluster('prod', cluster(1, 1));
+    expect(booted().at(-1)).toEqual(['', '']);
   });
 });

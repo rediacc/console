@@ -61,6 +61,7 @@
         "foreignVms": "Refused: the VM(s) {{names}} carry the name of cluster \"{{cluster}}\", but this config did not create them. Nothing was changed. Use another cluster name, or run the command with the config that has them (--config <name>). If nobody needs them, delete each one with 'sudo virsh destroy <vm>' and 'sudo virsh undefine <vm> --remove-all-storage --nvram', then run the command again.",
         "vmsStopped": "Refused: the VM(s) {{names}} of cluster \"{{cluster}}\" exist but do not run. Nothing was changed. Start each one with 'sudo virsh start <vm>', then run the command again.",
         "cephPartial": "Refused: cluster \"{{cluster}}\" has some of its Ceph VMs, but {{names}} do not exist, and setting up Ceph again would wipe the others. Nothing was changed. 'rdc cluster destroy {{cluster}}' removes the cluster, so that it can be created again.",
+        "cephUnproven": "Refused: the hypervisor of this computer cannot prove that the Ceph VMs of cluster \"{{cluster}}\" do not exist, and setting up Ceph would wipe them. Nothing was changed. Create a cluster with Ceph on Linux with KVM, or leave out its Ceph pool.",
         "renetTooOld": "Refused: the renet on this computer is too old to promise that it makes no VM of cluster \"{{cluster}}\" anew. Nothing was changed. Update rdc with 'rdc update', which brings its renet along, or update the renet the config's renetPath names, then run the command again."
       },
       "status": {

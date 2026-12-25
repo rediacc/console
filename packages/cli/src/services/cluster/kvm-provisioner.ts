@@ -119,6 +119,9 @@ function newVms(
   }
   const ceph = cephIds.filter((id) => wanted.includes(id));
   const missing = ceph.filter((id) => !group.vms.has(id));
+  if (missing.length > 0 && !group.proven) {
+    throw stateMismatch(t('commands.cluster.create.cephUnproven', { cluster: clusterName }));
+  }
   if (missing.length > 0 && missing.length < ceph.length) {
     const names = missing.map((id) => kvmDomain(topology, id)).join(', ');
     throw stateMismatch(t('commands.cluster.create.cephPartial', { cluster: clusterName, names }));
@@ -183,7 +186,7 @@ export async function provisionKvmCluster(
   const ops = await opsManagerFor(fresh, clusterCephPool(config));
 
   // Both before the first VM exists: a run that stops halfway leaves VMs only these two records can place.
-  await markKvmGroup(topology, current.id);
+  await markKvmGroup(topology, current.id, group.proven && group.vms.size === 0);
   // The id ledger lives in state.clusters[*].memberIds (Carry-in 5) so `ops down` and later scale-ups address the SAME VMs.
   await setClusterMemberIdsInStore(
     configService.getEffectiveConfigName(),

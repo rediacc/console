@@ -12,7 +12,7 @@ const FOREIGN = '33333333-3333-4333-8333-333333333333';
 
 const m = vi.hoisted(() => ({
   listing: undefined as unknown,
-  mounted: true,
+  mounted: true as boolean | undefined,
   mounts: [] as string[],
   direct: [] as string[],
   forgotten: [] as string[],
@@ -131,6 +131,12 @@ describe('datastore delete is refused', () => {
     m.mounted = false;
     await refused(/not mounted or cannot be read/);
   });
+});
+
+it('datastore delete is refused by a renet too old to say whether the datastore is mounted', async () => {
+  m.listing = listing([]);
+  m.mounted = undefined;
+  await refused(/too old.*rdc machine setup m1/);
 });
 
 describe('control: datastore delete goes through', () => {

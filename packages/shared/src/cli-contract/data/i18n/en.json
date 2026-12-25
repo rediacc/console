@@ -570,6 +570,7 @@
   "commands.cluster.cleanup.stillRunning": "the uninstall is still running there (job {{job}})",
   "commands.cluster.create.baseDomainOption": "Base domain for cluster public DNS (else inherited from a sibling machine)",
   "commands.cluster.create.cephPartial": "Refused: cluster \"{{cluster}}\" has some of its Ceph VMs, but {{names}} do not exist, and setting up Ceph again would wipe the others. Nothing was changed. 'rdc cluster destroy {{cluster}}' removes the cluster, so that it can be created again.",
+  "commands.cluster.create.cephUnproven": "Refused: the hypervisor of this computer cannot prove that the Ceph VMs of cluster \"{{cluster}}\" do not exist, and setting up Ceph would wipe them. Nothing was changed. Create a cluster with Ceph on Linux with KVM, or leave out its Ceph pool.",
   "commands.cluster.create.cidrOption": "Private network CIDR (e.g. 10.0.0.0/24)",
   "commands.cluster.create.controlDsBackendOption": "Anchor control datastore backend: local | ceph (default: ceph if the cluster has ceph, else local)",
   "commands.cluster.create.controlDsPoolOption": "Ceph rbd pool for the anchor control datastore (ceph backend)",

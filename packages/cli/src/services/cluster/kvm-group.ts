@@ -5,7 +5,7 @@
 
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { buildGroupEnv, OpsManager } from '@rediacc/provisioning';
@@ -18,7 +18,7 @@ interface GroupVm {
   running: boolean;
   /** The libvirt network it is on; undefined when the hypervisor did not say. */
   network?: string;
-  /** Its libvirt snapshots, which are destroyed with it. */
+  /** Its libvirt snapshots, which are destroyed with it. renet knows none of the other backends either. */
   snapshots?: string[];
 }
 
@@ -93,7 +93,11 @@ async function reportedGroup(topology: KvmTopology): Promise<KvmGroup> {
   };
 }
 
-/** The VMs of the cluster that exist on this computer. Throws when the hypervisor does not answer. */
+/**
+ * The VMs of the cluster that exist on this computer. libvirt is asked itself, and one that does not answer throws. For
+ * the other backends the answer is renet's and `proven` is false: a hypervisor that does not answer looks like one
+ * without VMs, so nothing may be destroyed or set up on the strength of a missing VM.
+ */
 export function kvmGroup(topology: KvmTopology): Promise<KvmGroup> {
   const libvirt = process.platform === 'linux' && (process.env.REDIACC_INFRA || 'kvm') === 'kvm';
   return libvirt && topology.network.group
@@ -108,26 +112,39 @@ export const kvmDomain = (topology: KvmTopology, id: number): string =>
 const markFolder = (topology: KvmTopology): string =>
   join(getConfigDir(), 'kvm', topology.network.group ?? '');
 
-/** Note on this computer which config creates the VMs. Written before the first one. */
-export function markKvmGroup(topology: KvmTopology, configId: string): Promise<void> {
-  return recordStateOwner(markFolder(topology), configId);
-}
+/** In the mark folder from before the first VM until all of them were up, right before the machines enter the config. */
+const UNFINISHED = 'unfinished';
 
-/** In the mark folder once every VM of the first create was up, right before the machines enter the config. */
-const FINISHED = 'finished';
+/**
+ * Note on this computer which config creates the VMs. Written before the first one. `first` says that no VM of the
+ * cluster exists yet; with no mark either, the create that starts now is the first one.
+ */
+export async function markKvmGroup(
+  topology: KvmTopology,
+  configId: string,
+  first: boolean
+): Promise<void> {
+  const folder = markFolder(topology);
+  if (first && (await stateOwner(folder)) === undefined) {
+    await mkdir(folder, { recursive: true, mode: 0o700 });
+    await writeFile(join(folder, UNFINISHED), '');
+  }
+  await recordStateOwner(folder, configId);
+}
 
 /** Note that the VMs are about to be recorded as machines, so that repositories may be placed on them. */
 export async function noteKvmFinished(topology: KvmTopology): Promise<void> {
-  await writeFile(join(markFolder(topology), FINISHED), '');
+  await rm(join(markFolder(topology), UNFINISHED), { force: true });
 }
 
 /**
  * Whether this config made the VMs and its create never got as far as recording them: no repository was ever placed on
- * one. A machine that was recorded and then taken out of the config does not count.
+ * one. Only the note of that very create says so. A mark without it, as every one from an earlier rdc is, belongs to
+ * machines that were recorded, also when they were taken out of the config since.
  */
 export async function neverRecorded(topology: KvmTopology, configId: string): Promise<boolean> {
   const folder = markFolder(topology);
-  return (await stateOwner(folder)) === configId && !existsSync(join(folder, FINISHED));
+  return (await stateOwner(folder)) === configId && existsSync(join(folder, UNFINISHED));
 }
 
 export async function unmarkKvmGroup(topology: KvmTopology): Promise<void> {
