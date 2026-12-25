@@ -46,6 +46,7 @@ import {
   buildConfigPushPayload,
   envelopeConfigKeyWrap,
   type RdcConfig,
+  storedLeavesOf,
   toFullConfig,
 } from '@rediacc/shared/config-schema';
 import type { PolicyDocument } from '@rediacc/shared/policy';
@@ -318,7 +319,13 @@ describe('container-tier config loading', () => {
       configId: CONFIG_ID,
       teamId: null,
       pull: () =>
-        Promise.resolve({ config: structuredClone(config), version: 4, wrap, cekGeneration: 1 }),
+        Promise.resolve({
+          config: structuredClone(config),
+          version: 4,
+          leaves: storedLeavesOf(toFullConfig(config, { version: 4, sdkEpoch: 1 })),
+          wrap,
+          cekGeneration: 1,
+        }),
       orgConfigId: () => Promise.resolve(undefined),
       push: () =>
         Promise.resolve({ ok: false, conflict: 'other', message: 'this test saves no change' }),

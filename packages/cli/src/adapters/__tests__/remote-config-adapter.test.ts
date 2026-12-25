@@ -48,6 +48,7 @@ vi.mock('@rediacc/shared/config-crypto', () => ({
   cekUnwrap: mockCekUnwrap,
   importAesKey: mockImportAesKey,
   fromBase64: mockFromBase64,
+  splitLeaves: () => [],
 }));
 
 import type { RemoteConfig } from '../../types/index.js';

@@ -20,6 +20,7 @@ import {
   buildConfigPushPayload,
   ConfigPolicyFieldError,
   type PushPrior,
+  storedLeavesOf,
 } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
 import { deviceHalfSlotValue, isDeviceHalfSlot } from '../services/approval/device-half-store.js';
@@ -388,6 +389,7 @@ export class RemoteConfigAdapter {
       config: fullConfigToRdcConfig(decrypted),
       version: envelope.version,
       sdkEpoch: envelope.sdkEpoch,
+      leaves: storedLeavesOf(decrypted),
     };
   }
 

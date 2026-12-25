@@ -28,6 +28,7 @@ import {
   generateConfigKey,
   selectiveDecrypt,
   selectiveEncrypt,
+  splitLeaves,
   unwrapConfigKey,
 } from '../config-crypto/index.js';
 import { type RdcConfig, RdcConfigSchema } from './schemas.js';
@@ -128,6 +129,57 @@ export function syncedDocument(config: RdcConfig): Record<string, unknown> {
   return doc;
 }
 
+/**
+ * The two stored forms of the AI provider profiles. In the document they stand at `/ai/providers` in both. The
+ * older form seals them all in the one leaf `/ai/providers`. The newer one has a section with one leaf per
+ * provider, so a reader can be given one provider's key without the others. Both are read.
+ */
+const AI_PROVIDERS_SECTION = 'aiProviders';
+const AI_PROVIDERS_LEAF = '/ai/providers';
+const isOwnProviderLeaf = (pointer: string): boolean =>
+  pointer.startsWith(`/${AI_PROVIDERS_SECTION}/`);
+
+/** The document's `ai` root from either stored form. */
+function decodeAi(ai: unknown, providers: unknown): Record<string, unknown> {
+  if (!isPlainObject(providers)) return ai === undefined ? {} : { ai };
+  const root = isPlainObject(ai) ? ai : {};
+  const together = isPlainObject(root.providers) ? root.providers : {};
+  return { ai: { ...root, providers: { ...providers, ...together } } };
+}
+
+/** The leaves a stored blob holds, from its decrypted sections: what is there, not what the document implies. */
+export function storedLeavesOf(decrypted: FullConfig): string[] {
+  const sections = Object.entries(decrypted).filter(([key]) => !ENVELOPE_KEYS.has(key));
+  return splitLeaves(Object.fromEntries(sections)).map(({ pointer }) => pointer);
+}
+
+/** A leaf the opened document implies and the stored blob does not hold in any form this build knows. */
+export class UnknownStoredFormError extends Error {
+  constructor(readonly pointer: string) {
+    super(
+      `The config stores "${pointer}" in a form this version does not know. Update rdc, or reload the page, and try again.`
+    );
+    this.name = 'UnknownStoredFormError';
+  }
+}
+
+/**
+ * The leaves to cut keys for: `wanted`, named by this build's own form, as the blob really holds them (`stored`,
+ * {@link storedLeavesOf}). Only the AI providers have two forms; any other leaf that is not there is refused.
+ */
+export function leavesAsStored(wanted: readonly string[], stored: readonly string[]): string[] {
+  const held = new Set(stored);
+  const found = wanted.flatMap((pointer) => {
+    if (held.has(pointer)) return [pointer];
+    if (pointer === AI_PROVIDERS_LEAF && stored.some(isOwnProviderLeaf)) {
+      return stored.filter(isOwnProviderLeaf);
+    }
+    if (isOwnProviderLeaf(pointer) && held.has(AI_PROVIDERS_LEAF)) return [AI_PROVIDERS_LEAF];
+    throw new UnknownStoredFormError(pointer);
+  });
+  return [...new Set(found)];
+}
+
 /** The blob half of the wire encoding: the synced document, hoisted roots flattened one level. */
 function encodeBlobSections(synced: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -192,7 +244,9 @@ export function fromFullConfig(decrypted: FullConfig): RdcConfig {
     id: decrypted.id,
     version: decrypted.version,
   };
-  for (const [key, value] of Object.entries(decrypted)) {
+  const { ai, [AI_PROVIDERS_SECTION]: aiProviders, ...others } = decrypted;
+  const sections = { ...others, ...decodeAi(ai, aiProviders) };
+  for (const [key, value] of Object.entries(sections)) {
     if (ENVELOPE_KEYS.has(key) || value === undefined) continue;
     if (HOISTED_CHILDREN.resources.has(key)) resources[key] = value;
     else if (HOISTED_CHILDREN.credentials.has(key)) credentials[key] = value;
@@ -264,6 +318,8 @@ export interface PushPrior {
   base?: RdcConfig;
   /** The stored envelope's content-key wrap; required. */
   configKey?: StoredConfigKeyWrap;
+  /** The leaves the stored blob holds ({@link storedLeavesOf}): what a slice of it is cut by. No part of a push. */
+  leaves?: readonly string[];
 }
 
 /**

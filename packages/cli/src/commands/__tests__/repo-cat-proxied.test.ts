@@ -16,7 +16,7 @@ import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { generateConfigKey, wrapConfigKey } from '@rediacc/shared/config-crypto';
-import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { type RdcConfig, storedLeavesOf, toFullConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The executor never runs under an AI agent, and the agent path exits early with the renet code, which hid
@@ -107,7 +107,13 @@ async function slicerOver(cek: CryptoKey): Promise<ProxySlicer> {
   return createProxySlicer({
     ...binding,
     pull: () =>
-      Promise.resolve({ config: structuredClone(CONFIG), version: 1, wrap, cekGeneration: 1 }),
+      Promise.resolve({
+        config: structuredClone(CONFIG),
+        version: 1,
+        leaves: storedLeavesOf(toFullConfig(CONFIG, { version: 1, sdkEpoch: 1 })),
+        wrap,
+        cekGeneration: 1,
+      }),
     orgConfigId: () => Promise.resolve(undefined),
     push: () =>
       Promise.resolve({ ok: false, conflict: 'other', message: 'this test saves no change' }),

@@ -70,6 +70,7 @@ export async function activeSliceStore(): Promise<SliceStore> {
       return {
         config: pulled.config,
         version: pulled.version,
+        leaves: pulled.leaves ?? [],
         wrap: seen?.configKey,
         cekGeneration: seen?.cekGeneration,
       };

@@ -61,7 +61,7 @@ export interface WriteIntents {
 export class WriteIntentRefusedError extends Error {
   constructor(readonly pointer: string) {
     super(
-      `The executor returned a config change for "${pointer}", a leaf outside the slice of its run. The change was refused and nothing was saved.`
+      `The run tried to change "${pointer}", a part of the config that is not visible to it. The change was refused and nothing was saved.`
     );
     this.name = 'WriteIntentRefusedError';
   }
@@ -217,9 +217,34 @@ export function checkWriteIntents(
     const admitted =
       intent.op === 'archive'
         ? slice.has(intent.pointer) && segmentsOf(intent.pointer)[0] === REPOSITORIES_SECTION
-        : slice.has(intent.pointer) || !present.has(intent.pointer) || isStructural(intent, cut);
+        : !isOtherAiForm(intent, intents, cut) &&
+          (slice.has(intent.pointer) || !present.has(intent.pointer) || isStructural(intent, cut));
     if (!admitted) throw new WriteIntentRefusedError(intent.pointer);
   }
+}
+
+const holdsEntries = (value: unknown): boolean => isPlainObject(value) && !isEmptyObject(value);
+
+/**
+ * Whether an intent names the AI providers by the other of their two stored forms (config-schema/payload.ts):
+ * an executor of another build wrote it. The leaf it names is not in `cut` although its providers are, so it
+ * would pass as an addition and could replace a provider the run never saw. Leaving no provider is no such case.
+ */
+function isOtherAiForm(
+  intent: Exclude<WriteIntent, ArchiveIntent>,
+  intents: readonly WriteIntent[],
+  cut: Record<string, unknown>
+): boolean {
+  const [section, child] = segmentsOf(intent.pointer);
+  if (section === 'aiProviders') return holdsEntries(valueAt(cut, '/ai/providers'));
+  if (section !== 'ai' || child !== 'providers' || !isPlainObject(cut.aiProviders)) return false;
+  const removed = new Set(
+    intents.flatMap((other) => (other.op === 'delete' ? [other.pointer] : []))
+  );
+  const allRemoved = Object.keys(cut.aiProviders).every((name) =>
+    removed.has(leafPointer('aiProviders', name))
+  );
+  return !(allRemoved && intent.op === 'set' && isEmptyObject(intent.value));
 }
 
 /** Whether an intent only replaces, or removes, an empty section (see the header). */

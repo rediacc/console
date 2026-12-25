@@ -33,7 +33,11 @@ import {
   runTailScopeOf,
   unwrapConfigKey,
 } from '@rediacc/shared/config-crypto';
-import type { RdcConfig, StoredConfigKeyWrap } from '@rediacc/shared/config-schema';
+import {
+  leavesAsStored,
+  type RdcConfig,
+  type StoredConfigKeyWrap,
+} from '@rediacc/shared/config-schema';
 import {
   applyWriteIntents,
   checkWriteIntents,
@@ -61,6 +65,8 @@ export interface SliceTarget {
 export interface PulledSliceConfig {
   config: RdcConfig;
   version: number;
+  /** The leaves the stored blob holds (shared `storedLeavesOf`). */
+  leaves: readonly string[];
   /** The content-key wrap of the pulled envelope; absent for an envelope that carries none. */
   wrap: StoredConfigKeyWrap | undefined;
   /** The store's CEK generation this device's CEK belongs to, when known. */
@@ -206,7 +212,7 @@ export function createProxySlicer(
       const slice = await cutSliceKeys(
         contentKey,
         { ...target, configKeyVersion: wrap.configKeyVersion },
-        leaves
+        leavesAsStored(leaves, pulled.leaves)
       );
       const generation = pulled.cekGeneration ?? wrap.cekGeneration;
       const policy = await policyKeys(cek, generation);

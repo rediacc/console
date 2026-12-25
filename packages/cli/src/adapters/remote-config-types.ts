@@ -15,6 +15,8 @@ export interface PullResult {
   version: number;
   /** SDK epoch used for encryption */
   sdkEpoch: number;
+  /** The leaves the stored blob holds (shared `storedLeavesOf`), which a slice of it is cut by; absent for a copy read from this device. */
+  leaves?: readonly string[];
   /**
    * The config's own policy record as the pull carried it (null: none saved), still sealed; absent
    * when the server answered without the field. services/config/policy-record.ts opens it.

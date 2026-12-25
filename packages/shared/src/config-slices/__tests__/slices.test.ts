@@ -229,6 +229,45 @@ describe('write intents', () => {
     }
   });
 
+  it('refuses to add into, change or remove any part the slice does not carry, and says it is not visible', () => {
+    const hidden = leafPointersOf(sections).filter((pointer) => !slice.has(pointer));
+    expect(hidden.length).toBeGreaterThan(3);
+    for (const pointer of hidden) {
+      for (const intent of [
+        // A run that does not see a part takes it for absent, so its addition arrives as a plain set.
+        { op: 'set' as const, pointer, value: { added: true } },
+        { op: 'delete' as const, pointer },
+      ]) {
+        expect(() => checkWriteIntents([intent], slice, sections), pointer).toThrow(
+          `"${pointer}", a part of the config that is not visible to it`
+        );
+      }
+    }
+  });
+
+  it('refuses AI providers named by the other stored form, which could replace one the run never saw', () => {
+    const own = { model: 'm' };
+    const together = { ai: { providers: { own } } };
+    const each = { aiProviders: { own } };
+    const all = { op: 'set' as const, pointer: '/ai/providers', value: { own: { model: 'x' } } };
+    const one = { op: 'set' as const, pointer: '/aiProviders/own', value: { model: 'x' } };
+    const none = new Set<string>();
+    expect(() => checkWriteIntents([all], none, each)).toThrow(WriteIntentRefusedError);
+    expect(() => checkWriteIntents([one], none, together)).toThrow(WriteIntentRefusedError);
+    // Controls: the same form with the leaf in the slice, the first provider, and the last one removed.
+    checkWriteIntents([all], new Set(['/ai/providers']), together);
+    checkWriteIntents([one], new Set(['/aiProviders/own']), each);
+    checkWriteIntents([one], none, { ai: { providers: {} } });
+    checkWriteIntents(
+      [
+        { op: 'delete', pointer: '/aiProviders/own' },
+        { ...all, value: {} },
+      ],
+      new Set(['/aiProviders/own']),
+      each
+    );
+  });
+
   it('admits replacing an empty section with its first child', () => {
     const empty = { ...sections, clusters: {} };
     const after = { ...empty, clusters: { c1: { provider: 'x' } } };

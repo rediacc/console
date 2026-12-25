@@ -4,7 +4,12 @@
  */
 
 import { wrapConfigKey } from '@rediacc/shared/config-crypto';
-import type { RdcConfig, StoredConfigKeyWrap } from '@rediacc/shared/config-schema';
+import {
+  type RdcConfig,
+  type StoredConfigKeyWrap,
+  storedLeavesOf,
+  toFullConfig,
+} from '@rediacc/shared/config-schema';
 import type { SlicePushResult, SliceStore } from '../proxy-slice.js';
 
 export const STORE = 'store-p';
@@ -63,6 +68,7 @@ export async function fakeStore(
       return Promise.resolve({
         config: structuredClone(store.doc),
         version: store.version,
+        leaves: storedLeavesOf(toFullConfig(store.doc, { version: store.version, sdkEpoch: 1 })),
         wrap,
         cekGeneration: GENERATION,
       });
