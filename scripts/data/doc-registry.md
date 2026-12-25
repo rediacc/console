@@ -117,7 +117,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-dead-translation-keys | quality-i18n / Dead translation keys | yes | no |
 | check:ci-decision-ids | quality-branch / Decision ids | yes | no |
 | check:ci-deploy-inventory | local-only | yes | yes |
-| check:ci-deploy-inventory-static | quality-security / Deploy inventory (static half) | yes | yes |
+| check:ci-deploy-inventory-static | quality-security / Deploy inventory (static half) | yes | no |
 | check:ci-design-tree | quality-code / Design tree | yes | no |
 | check:ci-destructive-migrations | quality-account / Destructive account migrations declare a prerequisite or a reason | yes | no |
 | check:ci-detect-wasm | quality-go / Check the detector WASM rebuilds from the renet gitlink | yes | no |
@@ -335,10 +335,10 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-retired-terms | quality-code / Retired terms | yes | no |
 | check:ci-review-resolutions | quality-branch / Review resolutions | yes | no |
 | check:ci-rubric-calibration | quality-code / Rubric calibration | yes | no |
-| check:ci-rule-registry | quality-content / Licensing rules agree in every language | yes | no |
+| check:ci-rule-registry | quality-content / Licensing rules agree in every language | yes | yes |
 | check:ci-run-animation-coverage | quality-code / Check run animation overlays against the contract, renet and the console keys | yes | no |
 | check:ci-runner-advice | quality-static / Runner sizing advice | yes | no |
-| check:ci-runner-selftest | quality-code / CI runner selftest | yes | no |
+| check:ci-runner-selftest | quality-code / CI runner selftest | yes | yes |
 | check:ci-runtime-imports-are-deps | quality-code / Runtime imports are dependencies | yes | no |
 | check:ci-scans-tracked-paths | quality-static / CI executes only tracked paths | yes | no |
 | check:ci-scenario-replay-coverage | quality-packages / Scenario replay covers every chat message field | yes | no |
@@ -435,7 +435,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:deps | quality-content / External dependency freshness | yes | yes |
 | check:format | quality-code / Format | yes | no |
 | check:i18n:key-usage | quality-i18n / Translation key usage | yes | yes |
-| check:lint | quality-code / Lint | yes | no |
+| check:lint | quality-code / Lint | yes | yes |
 | check:test-cli | quality-packages / Run CLI unit tests | yes | yes |
 | check:test-e2e-unit | quality-packages / Run e2e-tests unit suite | yes | no |
 | check:test-provisioning | quality-packages / Run provisioning unit tests | yes | no |

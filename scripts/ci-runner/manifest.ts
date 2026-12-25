@@ -138,6 +138,8 @@ export const GATES: readonly GateSpec[] = [
     // One biome process over the whole tree: `biome lint . --error-on-warnings` measured 3-4 s wall (PLAN-biome-only-lint, 2026-10-14), against 244.9 s for the four eslint shards it replaces, so there is nothing left to shard and the gate is a plain fast gate. The per-file overrides, the GritQL plugins and the file allowlist all live in biome.json, whose scope .ci/scripts/quality/check_lint_scope_coverage.py holds in place.
     id: 'check:lint',
     run: 'npm run check:lint',
+    slow: true, // 24.8s p90 as its CI step (2026-12-25); it declares no paths, so any change selects it
+    budgetS: 120,
     gate: true,
     leaves: ['biome'],
     ci: {
@@ -8726,6 +8728,8 @@ export const GATES: readonly GateSpec[] = [
     // one diff entry, not a file list), and that --list reflects the SELECTION rather than every spec -- each with its converse.
     id: 'check:ci-runner-selftest',
     run: 'npm run check:ci-runner-selftest',
+    slow: true, // 65.4s p90 as its CI step (2026-12-25), 59.2s in a local full run
+    budgetS: 240,
     gate: true,
     // The leaf must be inside the paths, or editing the runner does not select the gate that checks the runner (check:ci-gate-manifest asserts this). gate-costs.json: the selftest holds every declared `heavy` to the measured peak RSS there (lanes.ts measuredHeavyFindings, PLAN-ciquick-cpu W14).
     paths: ['scripts/ci-runner/**', '.ci/config/gate-costs.json'],
@@ -10909,8 +10913,6 @@ export const GATES: readonly GateSpec[] = [
     // `--static` leaves the held company rows unjudged and never hydrates credentials; it still writes the gitignored cache.
     id: 'check:ci-deploy-inventory-static',
     run: 'npm run check:ci-deploy-inventory-static',
-    slow: true,
-    budgetS: 30,
     gate: true,
     // check:ci-gate-tree-writes: every run writes the gitignored cache the Stop hook's wl_deployinv reads.
     mutex: ['tree:repo'],
@@ -26796,6 +26798,8 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-rule-registry',
     run: 'npm run check:ci-rule-registry',
+    slow: true, // 24.9s p90 as its CI step (2026-12-25)
+    budgetS: 120,
     gate: true,
     paths: [
       '.npmrc',

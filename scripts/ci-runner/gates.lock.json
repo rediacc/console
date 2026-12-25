@@ -95,6 +95,8 @@
   {
     "id": "check:lint",
     "run": "npm run check:lint",
+    "slow": true,
+    "budgetS": 120,
     "gate": true,
     "leaves": [
       "biome"
@@ -8980,6 +8982,8 @@
   {
     "id": "check:ci-runner-selftest",
     "run": "npm run check:ci-runner-selftest",
+    "slow": true,
+    "budgetS": 240,
     "gate": true,
     "paths": [
       "scripts/ci-runner/**",
@@ -11233,8 +11237,6 @@
   {
     "id": "check:ci-deploy-inventory-static",
     "run": "npm run check:ci-deploy-inventory-static",
-    "slow": true,
-    "budgetS": 30,
     "gate": true,
     "mutex": [
       "tree:repo"
@@ -27868,6 +27870,8 @@
   {
     "id": "check:ci-rule-registry",
     "run": "npm run check:ci-rule-registry",
+    "slow": true,
+    "budgetS": 120,
     "gate": true,
     "paths": [
       ".npmrc",
