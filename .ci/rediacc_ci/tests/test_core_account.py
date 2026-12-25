@@ -645,6 +645,7 @@ def test_stop_real_run_kills_a_real_tracked_pid_and_a_real_port_occupant(
             ],
             stdout=subprocess.PIPE,
             text=True,
+            cwd=work,
         )
         assert listener.stdout is not None, "stdout=subprocess.PIPE above, so this is always a pipe"
         port = int(listener.stdout.readline().strip())
@@ -1969,6 +1970,7 @@ def test_stop_with_a_foreign_state_kills_only_the_gateway_occupant(monkeypatch, 
         single_kills: list[str] = []
         monkeypatch.setattr(account, "_lsof_port_pids", lambda port: ["70%s" % port[-1]])
         monkeypatch.setattr(account, "_lsof_port_pid", lambda _port: "7000")
+        monkeypatch.setattr(account.dev_ports, "belongs_to", lambda _pid, _root: True)
         monkeypatch.setattr(
             account, "_kill_tree", lambda pid, _sig, _members=None: tree_kills.append(pid)
         )

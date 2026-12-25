@@ -55,7 +55,7 @@ import sys
 import threading
 
 from rediacc_ci import log
-from rediacc_ci.core import account, env, local_common, ports, prepare_lock
+from rediacc_ci.core import account, dev_ports, env, local_common, ports, prepare_lock
 from rediacc_ci.well_known import DEV_USER_EMAIL as WK_DEV_USER_EMAIL
 
 # `ACCOUNT_PIDS`, `.ci/lib/account.sh:39`: every background process `account_dev` starts, killed by `account_cleanup`.
@@ -618,8 +618,14 @@ def _stop_previous(state: str) -> None:
         base = _arith(old_gateway)
         for offset in (0, 1, 2):
             _, port_pids = _capture(["lsof", "-ti:%d" % (base + offset)], quiet_err=True)
-            if port_pids:
-                _run(["kill", "-9", *port_pids.split()], quiet_err=True)
+            # Another worktree may have taken the ports over since this state was written.
+            own = [
+                pid
+                for pid in port_pids.split()
+                if dev_ports.belongs_to(int(pid), account.console_root())
+            ]
+            if own:
+                _run(["kill", "-9", *own], quiet_err=True)
     _sleep(2)
     with contextlib.suppress(FileNotFoundError):
         os.remove(state)

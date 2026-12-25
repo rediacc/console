@@ -1,6 +1,6 @@
 /** The failure hint, driven through the real entry point (tsx) with stdout and stderr read separately. */
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -24,12 +24,42 @@ function restoreEnv(key: string, saved: string | undefined): void {
   else process.env[key] = saved;
 }
 
+const LIMIT_MS = 60_000;
+
+/** What /proc says about a file, or why it says nothing. */
+function seen(read: () => string): string {
+  try {
+    return read().trim();
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code ?? 'unreadable';
+  }
+}
+
+/** Every process below `pid` with its state, where it waits in the kernel and what it has open. */
+function whatRuns(pid: number, depth = 0): string[] {
+  const at = `/proc/${pid}`;
+  const text = (name: string) => seen(() => readFileSync(`${at}/${name}`, 'utf8'));
+  const open = seen(() =>
+    readdirSync(`${at}/fd`)
+      .map((fd) => `${fd}=${seen(() => readlinkSync(`${at}/fd/${fd}`))}`)
+      .join(' ')
+  );
+  const line =
+    `${'  '.repeat(depth)}${pid} ${text('cmdline').replaceAll('\0', ' ').slice(0, 160)} | ` +
+    `${/^State:.*$/m.exec(text('status'))?.[0]} | waits in ${text('wchan')} | open: ${open}`;
+  const children = text(`task/${pid}/children`).split(' ').map(Number).filter(Boolean);
+  return [line, ...children.flatMap((child) => whatRuns(child, depth + 1))];
+}
+
+/** Run rdc and answer its output. One that never ends fails here and says what it was doing: a run hung once, idle. */
 function run(args: string[], env: Record<string, string> = {}) {
   const base: Record<string, string | undefined> = { ...process.env };
   delete base.REDIACC_FEEDBACK_HINT;
-  const r = spawnSync('npx', ['tsx', 'src/index.ts', ...args], {
+  const child = spawn('npx', ['tsx', 'src/index.ts', ...args], {
     cwd: cliRoot,
-    encoding: 'utf8',
+    // A group of its own, so that the limit ends the whole tree.
+    detached: true,
+    stdio: ['pipe', 'pipe', 'pipe'],
     env: {
       ...base,
       XDG_STATE_HOME: path.join(home, 'state'),
@@ -37,41 +67,66 @@ function run(args: string[], env: Record<string, string> = {}) {
       ...env,
     } as NodeJS.ProcessEnv,
   });
-  return { code: r.status, stdout: r.stdout, stderr: r.stderr };
+  child.stdin.end();
+  const out = { stdout: '', stderr: '' };
+  child.stdout.on('data', (chunk) => (out.stdout += chunk));
+  child.stderr.on('data', (chunk) => (out.stderr += chunk));
+  return new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+    const limit = setTimeout(() => {
+      const state = child.pid === undefined ? [] : whatRuns(child.pid);
+      reject(
+        new Error(
+          [`rdc ${args.join(' ')} did not end in ${LIMIT_MS / 1000} s`, ...state, out.stderr].join(
+            '\n'
+          )
+        )
+      );
+      if (child.pid !== undefined) process.kill(-child.pid, 'SIGKILL');
+    }, LIMIT_MS);
+    child.on('error', reject);
+    child.on('close', (code) => {
+      clearTimeout(limit);
+      resolve({ code, ...out });
+    });
+  });
 }
 
-describe('failure hint through the real entry point', () => {
-  it('text mode: hint on stderr after the error, nothing on stdout', () => {
-    const r = run(['repo', 'status', 'nosuch', '-o', 'table']);
+describe('failure hint through the real entry point', { timeout: 3 * LIMIT_MS }, () => {
+  it('text mode: hint on stderr after the error, nothing on stdout', async () => {
+    const r = await run(['repo', 'status', 'nosuch', '-o', 'table']);
     expect(r.code).toBe(5);
     expect(r.stdout).not.toContain('feedback');
     expect(r.stderr.trimEnd().endsWith(HINT)).toBe(true);
     expect(r.stderr.indexOf('Error:')).toBeLessThan(r.stderr.indexOf(HINT));
   });
 
-  it('JSON mode: next option in errors[0], stdout is one document, stderr has no hint', () => {
-    const r = run(['repo', 'status', 'nosuch', '-o', 'json']);
+  it('JSON mode: next option in errors[0], stdout is one document, stderr has no hint', async () => {
+    const r = await run(['repo', 'status', 'nosuch', '-o', 'json']);
     const doc = JSON.parse(r.stdout);
     const runs = doc.errors[0].next.options.map((o: { run: string }) => o.run);
     expect(runs).toContain('rdc feedback report --last');
     expect(r.stderr).not.toContain(HINT);
   });
 
-  it('REDIACC_FEEDBACK_HINT=0 removes both (control for the two tests above)', () => {
-    const text = run(['repo', 'status', 'nosuch', '-o', 'table'], { REDIACC_FEEDBACK_HINT: '0' });
+  it('REDIACC_FEEDBACK_HINT=0 removes both (control for the two tests above)', async () => {
+    const text = await run(['repo', 'status', 'nosuch', '-o', 'table'], {
+      REDIACC_FEEDBACK_HINT: '0',
+    });
     expect(text.stderr).not.toContain('feedback report');
-    const json = run(['repo', 'status', 'nosuch', '-o', 'json'], { REDIACC_FEEDBACK_HINT: '0' });
+    const json = await run(['repo', 'status', 'nosuch', '-o', 'json'], {
+      REDIACC_FEEDBACK_HINT: '0',
+    });
     expect(JSON.parse(json.stdout).errors[0].next).toBeUndefined();
   });
 
-  it('a usage error prints no hint', () => {
-    const r = run(['repo', 'status', 'nosuch', '--output', 'bogus']);
+  it('a usage error prints no hint', async () => {
+    const r = await run(['repo', 'status', 'nosuch', '--output', 'bogus']);
     expect(r.code).toBe(2);
     expect(r.stderr).not.toContain('feedback report');
   });
 
-  it('a failing `rdc feedback` prints no hint', () => {
-    const r = run(['feedback', 'nosuchverb', '-o', 'table']);
+  it('a failing `rdc feedback` prints no hint', async () => {
+    const r = await run(['feedback', 'nosuchverb', '-o', 'table']);
     expect(r.code).not.toBe(0);
     expect(r.stderr).not.toContain(HINT);
   });

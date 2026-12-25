@@ -59,7 +59,7 @@ import sys
 import time
 
 from rediacc_ci import log, paths, proc
-from rediacc_ci.core import local_common, ports
+from rediacc_ci.core import dev_ports, local_common, ports
 from rediacc_ci.well_known import ACCOUNT_DEV_PORT, DEV_USER_EMAIL
 
 # `.ci/config/constants.sh:117-120` and `:135,145`. Plain readonly assignments derived from CONSOLE_ROOT_DIR, so they are derived here the same way rather than read from the environment: constants.sh overwrites any inherited value, and a port that honoured an override would answer a question the twin cannot be asked.
@@ -161,6 +161,26 @@ def devbox_state_get(key: str, env: dict[str, str] | None = None) -> str | None:
 # --------------------------------------------------------------------------- ports ---------------------------------------------------------------------------
 
 
+def _claim_free_ports() -> int | None:
+    """The first three consecutive ports that nobody listens on and nobody has claimed, claimed for this process. Says once who has the preferred ones."""
+    said = False
+    start = ACCOUNT_DEV_PORT_PREFERRED
+    while True:
+        base = ports.find_consecutive_free_ports(3, start, ACCOUNT_DEV_PORT_RANGE_END)
+        if base is None:
+            return None
+        locked = dev_ports.claim(base, 3)
+        if not said and (locked is not None or base != start):
+            taken = locked
+            if taken is None:
+                taken = next((p for p in range(start, base) if ports.is_port_in_use(p)), start)
+            log.info("Taking the next ports: %s" % dev_ports.describe(taken))
+            said = True
+        if locked is None:
+            return base
+        start = locked + 1
+
+
 def allocate_ports(env: dict[str, str] | None = None) -> tuple[int, int, int]:
     """`account_allocate_ports`, `.ci/lib/account.sh:82-129`.
 
@@ -183,11 +203,13 @@ def allocate_ports(env: dict[str, str] | None = None) -> tuple[int, int, int]:
                     "Leftovers: pkill -f 'astro dev'; pkill -f 'vite --port'; pkill -f dev-gateway.ts"
                 )
                 raise AccountError("pinned port %d busy" % (base + offset), code=1)
+        locked = dev_ports.claim(base, 3)
+        if locked is not None:
+            log.error("REDIACC_DEV_PORT_BASE pins the ports, and %s" % dev_ports.describe(locked))
+            raise AccountError("pinned port %d claimed" % locked, code=1)
         return base, base + 1, base + 2
 
-    found = ports.find_consecutive_free_ports(
-        3, ACCOUNT_DEV_PORT_PREFERRED, ACCOUNT_DEV_PORT_RANGE_END
-    )
+    found = _claim_free_ports()
     if found is None:
         log.error(
             "Cannot find 3 consecutive free ports in range %d-%d"
@@ -603,6 +625,12 @@ def _lsof_port_pids(port: str) -> list[str]:
     return [line for line in proc.stdout.split("\n") if line]
 
 
+def _own(pids: list[str], env: dict[str, str] | None) -> list[str]:
+    """The pids that run in this worktree. The ports of a state file may belong to somebody else by now."""
+    root = console_root(env)
+    return [pid for pid in pids if pid.isdigit() and dev_ports.belongs_to(int(pid), root)]
+
+
 def _lsof_port_pid(port: str) -> str:
     """`lsof -ti:"$old_gateway" 2>/dev/null | head -1`. Empty on a closed port, a missing `lsof`, or no match."""
     try:
@@ -647,11 +675,10 @@ def stop(env: dict[str, str] | None = None) -> int:
             # The gateway, Vite and Astro hold consecutive ports from the gateway's. Only a state file this worktree wrote licenses killing the whole tree under each; one another writer stamped (or no writer) gets the old behaviour, the gateway occupant alone.
             if old_gateway.isdigit() and state_owned(text, path):
                 for offset in (0, 1, 2):
-                    for port_pid in _lsof_port_pids(str(int(old_gateway) + offset)):
+                    for port_pid in _own(_lsof_port_pids(str(int(old_gateway) + offset)), env):
                         _kill_tree(port_pid, signal.SIGKILL)
             else:
-                port_pid = _lsof_port_pid(old_gateway)
-                if port_pid:
+                for port_pid in _own([_lsof_port_pid(old_gateway)], env):
                     _kill_quiet(port_pid, signal.SIGKILL)
 
     # `(cd "$ACCOUNT_DIR" && docker compose down --remove-orphans) 2>/dev/null || true` and the container stop/rm loop below both run unconditionally in the twin, relying on `2>/dev/null || true` to swallow even a missing `docker` binary.
