@@ -9017,7 +9017,7 @@
   {
     "id": "search-13198",
     "content": "Membres",
-    "body": "Gérez les membres dans Stockage de configuration → Membres. Ajouter. Le nouveau membre crée une paire de clés dans le navigateur, et le navigateur déverrouillé d'un administrateur scelle la clé d'organisation pour lui. Vérifier. La page des membres affiche un court code de vérification par membre, et le membre voit le même code sur sa propre page de clés. Une correspondance confirme que la clé est bien celle du membre. Retirer. Les clés et les tokens du membre sont supprimés aussitôt. L'authentification à deux facteurs et une nouvelle authentification sont exigées.",
+    "body": "Gérez les membres dans Stockage de configuration → Membres. Ajouter. Le nouveau membre crée une paire de clés dans le navigateur, et le navigateur déverrouillé d'un administrateur scelle la clé d'organisation pour lui. Vérifier. Avant le partage de la clé, le membre lit le code affiché sur son propre écran, par téléphone ou en personne, et l'administrateur le saisit. L'administrateur lit ensuite le code du coffre, et le membre le saisit avant d'ouvrir la clé. Les deux codes figurent sur la page Emplacements de clés. Retirer. Les clés et les tokens du membre sont supprimés aussitôt. L'authentification à deux facteurs et une nouvelle authentification sont exigées.",
     "excerpt": "Gérez les membres dans Stockage de configuration → Membres. Ajouter. Le nouveau membre crée une paire de clés dans le navigateur, et le navigateur dév...",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-13199",
     "content": "Changer la clé d'organisation",
-    "body": "Utilisez la page Stockage de configuration ou exécutez : rdc vault rotate-key La nouvelle clé est scellée pour chaque membre actuel, qui conserve ses clés de déverrouillage et son code de récupération. Chaque configuration, son historique et sa politique sont rechiffrés. Les membres retirés ne reçoivent rien. Les secrets de machine et les autorisations d'agent prennent fin et doivent être émis de nouveau. Une organisation peut choisir à la place réinviter après un changement de clé : la nouvelle clé n'est remise qu'à l'administrateur, et chaque autre membre rejoint de nouveau par une invitation.",
-    "excerpt": "Utilisez la page Stockage de configuration ou exécutez : rdc vault rotate-key La nouvelle clé est scellée pour chaque membre actuel, qui conserve ses...",
+    "body": "Utilisez la page Stockage de configuration ou exécutez : rdc vault rotate-key La nouvelle clé va à chaque membre dont l'administrateur a saisi le code. Chacun d'eux saisit, au prochain déverrouillage, le code du coffre lu par l'administrateur. Les autres sont invités à nouveau. Un administrateur qui déverrouille avec une clé d'accès enregistre d'abord un nouveau kit de récupération. L'ancien reste valable jusqu'à la fin du changement. Chaque configuration, son historique et sa politique sont rechiffrés. Les membres retirés ne reçoivent rien. Les secrets de machine et les autorisations d'agent prennent fin et doivent être émis de nouveau. Une organisation peut choisir à la place réinviter après un changement de clé : la nouvelle clé n'est remise qu'à l'administrateur, et chaque autre membre rejoint de nouveau par une invitation.",
+    "excerpt": "Utilisez la page Stockage de configuration ou exécutez : rdc vault rotate-key La nouvelle clé va à chaque membre dont l'administrateur a saisi le code...",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-14159",
     "content": "Changement de clé",
-    "body": "Changer la clé de l'organisation a quatre effets : Chaque membre actuel reçoit automatiquement la nouvelle clé. Chaque configuration et son historique sont rechiffrés. Le secret propre du serveur est remplacé. Les membres retirés ne reçoivent rien. Les administrateurs comparent un court code de vérification avec chaque membre pour confirmer que le serveur a remis la vraie clé. Une organisation peut choisir à la place de réinviter chaque membre après un changement de clé.",
-    "excerpt": "Changer la clé de l'organisation a quatre effets : Chaque membre actuel reçoit automatiquement la nouvelle clé. Chaque configuration et son historique...",
+    "body": "Changer la clé de l'organisation a quatre effets : Chaque membre actuel dont l'administrateur a comparé le code reçoit la nouvelle clé. Chaque configuration et son historique sont rechiffrés. Le secret propre du serveur est remplacé. Les membres retirés ne reçoivent rien. Deux codes sont comparés par téléphone ou en personne : l'administrateur saisit le code de chaque membre, et chaque membre saisit le code du coffre avant l'utilisation de la nouvelle clé. Le serveur n'affiche aucun de ces codes. Une organisation peut aussi réinviter tous les membres après un changement de clé.",
+    "excerpt": "Changer la clé de l'organisation a quatre effets : Chaque membre actuel dont l'administrateur a comparé le code reçoit la nouvelle clé. Chaque configu...",
     "category": "Documentation",
     "page": "/fr/docs/security-model-approvals",
     "fragment": "key-change",

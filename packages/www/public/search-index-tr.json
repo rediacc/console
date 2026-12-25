@@ -9017,7 +9017,7 @@
   {
     "id": "search-25696",
     "content": "Üyeler",
-    "body": "Üyeleri Config Storage → Members sayfasında yönetin. Ekleme. Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı organizasyon anahtarını ona mühürler. Doğrulama. Üyeler sayfası üye başına kısa bir doğrulama kodu gösterir ve üye aynı kodu kendi anahtar sayfasında görür. Eşleşme, anahtarın üyenin kendisine ait olduğunu doğrular. Kaldırma. Üyenin anahtarları ve token'ları hemen silinir. İki aşamalı doğrulama ve yeniden kimlik doğrulama gerekir.",
+    "body": "Üyeleri Config Storage → Members sayfasında yönetin. Ekleme. Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı organizasyon anahtarını ona mühürler. Doğrulama. Anahtar paylaşılmadan önce üye, kendi ekranındaki kodu telefonda ya da yüz yüze okur ve yönetici onu yazar. Ardından yönetici kasa kodunu okur ve üye, anahtarı açmadan önce bu kodu yazar. Her iki kod da Anahtar yuvaları sayfasındadır. Kaldırma. Üyenin anahtarları ve token'ları hemen silinir. İki aşamalı doğrulama ve yeniden kimlik doğrulama gerekir.",
     "excerpt": "Üyeleri Config Storage → Members sayfasında yönetin. Ekleme. Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı...",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-25697",
     "content": "Organizasyon anahtarını değiştirme",
-    "body": "Yapılandırma Depolama sayfasını kullanın veya şunu çalıştırın: rdc vault rotate-key Yeni anahtar, kilit açma anahtarlarını ve kurtarma kodunu koruyan her mevcut üyeye mühürlenir. Her yapılandırma, geçmişi ve politikası yeniden şifrelenir. Kaldırılan üyeler hiçbir şey almaz. Makine gizli değerleri ve ajan grant'leri sona erer ve yeniden verilmelidir. Bir organizasyon bunun yerine anahtar değişikliğinden sonra yeniden davet seçeneğini seçebilir: yeni anahtar yalnızca yöneticiye gider ve diğer her üye bir davetle yeniden katılır.",
-    "excerpt": "Yapılandırma Depolama sayfasını kullanın veya şunu çalıştırın: rdc vault rotate-key Yeni anahtar, kilit açma anahtarlarını ve kurtarma kodunu koruyan...",
+    "body": "Yapılandırma Depolama sayfasını kullanın veya şunu çalıştırın: rdc vault rotate-key Yeni anahtar, kodunu yöneticinin yazdığı her üyeye gider. Bu üyelerin her biri bir sonraki kilit açmada yöneticinin okuduğu kasa kodunu yazar. Diğer herkes yeniden davet edilir. Geçiş anahtarıyla kilit açan yönetici önce yeni bir kurtarma kiti kaydeder. Eskisi, değişiklik bitene kadar geçerlidir. Her yapılandırma, geçmişi ve politikası yeniden şifrelenir. Kaldırılan üyeler hiçbir şey almaz. Makine gizli değerleri ve ajan grant'leri sona erer ve yeniden verilmelidir. Bir organizasyon bunun yerine anahtar değişikliğinden sonra yeniden davet seçeneğini seçebilir: yeni anahtar yalnızca yöneticiye gider ve diğer her üye bir davetle yeniden katılır.",
+    "excerpt": "Yapılandırma Depolama sayfasını kullanın veya şunu çalıştırın: rdc vault rotate-key Yeni anahtar, kodunu yöneticinin yazdığı her üyeye gider. Bu üyele...",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-26657",
     "content": "Anahtar değişikliği",
-    "body": "Organizasyon anahtarını değiştirmenin dört etkisi vardır: Her mevcut üye yeni anahtarı otomatik olarak alır. Her yapılandırma ve geçmişi yeniden anahtarlanır. Sunucunun kendi gizli değeri değiştirilir. Kaldırılan üyeler hiçbir şey almaz. Yöneticiler, sunucunun gerçek anahtarı verdiğini doğrulamak için her üyeyle kısa bir doğrulama kodunu karşılaştırır. Bir organizasyon bunun yerine, bir anahtar değişikliğinden sonra her üyeyi yeniden davet edebilir.",
-    "excerpt": "Organizasyon anahtarını değiştirmenin dört etkisi vardır: Her mevcut üye yeni anahtarı otomatik olarak alır. Her yapılandırma ve geçmişi yeniden anaht...",
+    "body": "Organizasyon anahtarını değiştirmenin dört etkisi vardır: Kodunu yöneticinin karşılaştırdığı her mevcut üye yeni anahtarı alır. Her yapılandırma ve geçmişi yeniden anahtarlanır. Sunucunun kendi gizli değeri değiştirilir. Kaldırılan üyeler hiçbir şey almaz. İki kod telefonda ya da yüz yüze karşılaştırılır: yönetici her üyenin kodunu yazar ve her üye, yeni anahtar kullanılmadan önce kasa kodunu yazar. Sunucu bu kodların hiçbirini göstermez. Bir organizasyon bunun yerine anahtar değişikliğinden sonra tüm üyeleri yeniden davet edebilir.",
+    "excerpt": "Organizasyon anahtarını değiştirmenin dört etkisi vardır: Kodunu yöneticinin karşılaştırdığı her mevcut üye yeni anahtarı alır. Her yapılandırma ve ge...",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",
     "fragment": "key-change",

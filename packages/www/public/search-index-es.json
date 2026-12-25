@@ -9017,7 +9017,7 @@
   {
     "id": "search-9032",
     "content": "Miembros",
-    "body": "Gestiona los miembros en Config Storage → Members. Add. El nuevo miembro crea un par de claves en el navegador, y el navegador desbloqueado de un administrador sella la clave de la organización para él. Verify. La página de miembros muestra un código de verificación corto por miembro, y el miembro ve el mismo código en su propia página de claves. Si coinciden, se confirma que la clave es la del miembro. Remove. Las claves y los tokens del miembro se eliminan al instante. Se exigen la verificación en dos pasos y volver a autenticarse.",
+    "body": "Gestiona los miembros en Config Storage → Members. Add. El nuevo miembro crea un par de claves en el navegador, y el navegador desbloqueado de un administrador sella la clave de la organización para él. Verify. Antes de compartir la clave, el miembro lee el código de su propia pantalla, por teléfono o en persona, y el administrador lo escribe. Después el administrador lee el código de la bóveda y el miembro lo escribe antes de abrir la clave. Ambos códigos están en la página Ranuras de clave. Remove. Las claves y los tokens del miembro se eliminan al instante. Se exigen la verificación en dos pasos y volver a autenticarse.",
     "excerpt": "Gestiona los miembros en Config Storage → Members. Add. El nuevo miembro crea un par de claves en el navegador, y el navegador desbloqueado de un admi...",
     "category": "Documentation",
     "page": "/es/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-9033",
     "content": "Cambiar la clave de la organización",
-    "body": "Usa la página Config Storage o ejecuta: rdc vault rotate-key La nueva clave se sella para todos los miembros actuales, que conservan sus claves de desbloqueo y su código de recuperación. Todas las configuraciones, su historial y su política se vuelven a cifrar. Los miembros eliminados no reciben nada. Los secretos de máquina y las concesiones de agentes terminan y hay que emitirlos de nuevo. Una organización puede elegir en su lugar re-invite after a key change: la nueva clave va solo al administrador, y todos los demás miembros se incorporan de nuevo mediante una invitación.",
-    "excerpt": "Usa la página Config Storage o ejecuta: rdc vault rotate-key La nueva clave se sella para todos los miembros actuales, que conservan sus claves de des...",
+    "body": "Usa la página Config Storage o ejecuta: rdc vault rotate-key La nueva clave llega a cada miembro cuyo código escribió el administrador. Cada uno escribe en su próximo desbloqueo el código de la bóveda que le lee el administrador. A los demás se los vuelve a invitar. Un administrador que desbloquea con una passkey guarda primero un kit de recuperación nuevo. El anterior vale hasta que termina el cambio. Todas las configuraciones, su historial y su política se vuelven a cifrar. Los miembros eliminados no reciben nada. Los secretos de máquina y las concesiones de agentes terminan y hay que emitirlos de nuevo. Una organización puede elegir en su lugar re-invite after a key change: la nueva clave va solo al administrador, y todos los demás miembros se incorporan de nuevo mediante una invitación.",
+    "excerpt": "Usa la página Config Storage o ejecuta: rdc vault rotate-key La nueva clave llega a cada miembro cuyo código escribió el administrador. Cada uno escri...",
     "category": "Documentation",
     "page": "/es/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-9993",
     "content": "Cambio de clave",
-    "body": "Cambiar la clave de la organización tiene cuatro efectos: Todos los miembros actuales reciben la clave nueva automáticamente. Todas las configuraciones y su historial se vuelven a cifrar con la clave nueva. Se sustituye el secreto propio del servidor. Los miembros eliminados no reciben nada. Los administradores comparan un código de verificación corto con cada miembro para confirmar que el servidor entregó la clave real. Una organización puede optar en su lugar por volver a invitar a todos los miembros tras un cambio de clave.",
-    "excerpt": "Cambiar la clave de la organización tiene cuatro efectos: Todos los miembros actuales reciben la clave nueva automáticamente. Todas las configuracione...",
+    "body": "Cambiar la clave de la organización tiene cuatro efectos: Cada miembro actual cuyo código comparó el administrador recibe la nueva clave. Todas las configuraciones y su historial se vuelven a cifrar con la clave nueva. Se sustituye el secreto propio del servidor. Los miembros eliminados no reciben nada. Se comparan dos códigos por teléfono o en persona: el administrador escribe el código de cada miembro, y cada miembro escribe el código de la bóveda antes de que se use la nueva clave. El servidor no muestra ninguno de los dos. Una organización puede, en su lugar, volver a invitar a todos los miembros tras un cambio de clave.",
+    "excerpt": "Cambiar la clave de la organización tiene cuatro efectos: Cada miembro actual cuyo código comparó el administrador recibe la nueva clave. Todas las co...",
     "category": "Documentation",
     "page": "/es/docs/security-model-approvals",
     "fragment": "key-change",

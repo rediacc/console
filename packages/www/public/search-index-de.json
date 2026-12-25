@@ -9017,7 +9017,7 @@
   {
     "id": "search-4866",
     "content": "Mitglieder",
-    "body": "Verwalten Sie Mitglieder unter Config Storage → Members. Add. Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines Admins versiegelt den Organisationsschlüssel für dieses Mitglied. Verify. Die Mitgliederseite zeigt pro Mitglied einen kurzen Verifizierungscode, und das Mitglied sieht denselben Code auf seiner eigenen Schlüsselseite. Eine Übereinstimmung bestätigt, dass der Schlüssel dem Mitglied selbst gehört. Remove. Die Schlüssel und Token des Mitglieds werden sofort gelöscht. Zwei-Faktor-Authentifizierung und erneute Authentifizierung sind erforderlich.",
+    "body": "Verwalten Sie Mitglieder unter Config Storage → Members. Add. Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines Admins versiegelt den Organisationsschlüssel für dieses Mitglied. Verify. Bevor der Schlüssel geteilt wird, liest das Mitglied den Code von seinem eigenen Bildschirm am Telefon oder persönlich vor, und der Admin gibt ihn ein. Danach liest der Admin den Tresorcode vor, und das Mitglied gibt ihn ein, bevor es den Schlüssel öffnet. Beide Codes stehen auf der Seite „Schlüssel-Slots“. Remove. Die Schlüssel und Token des Mitglieds werden sofort gelöscht. Zwei-Faktor-Authentifizierung und erneute Authentifizierung sind erforderlich.",
     "excerpt": "Verwalten Sie Mitglieder unter Config Storage → Members. Add. Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines...",
     "category": "Documentation",
     "page": "/de/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-4867",
     "content": "Den Organisationsschlüssel wechseln",
-    "body": "Nutzen Sie die Seite Config Storage oder führen Sie aus: rdc vault rotate-key Der neue Schlüssel wird für jedes aktuelle Mitglied versiegelt, die ihre Entsperrschlüssel und ihren Recovery-Code behalten. Jede Config, ihr Verlauf und ihre Richtlinie werden neu verschlüsselt. Entfernte Mitglieder erhalten nichts. Maschinen-Secrets und Agenten-Grants enden und müssen neu ausgestellt werden. Eine Organisation kann stattdessen re-invite after a key change wählen: Der neue Schlüssel geht nur an den Admin, und jedes andere Mitglied tritt über eine Einladung erneut bei.",
-    "excerpt": "Nutzen Sie die Seite Config Storage oder führen Sie aus: rdc vault rotate-key Der neue Schlüssel wird für jedes aktuelle Mitglied versiegelt, die ihre...",
+    "body": "Nutzen Sie die Seite Config Storage oder führen Sie aus: rdc vault rotate-key Der neue Schlüssel geht an jedes Mitglied, dessen Code der Admin eingegeben hat. Jedes davon gibt beim nächsten Entsperren den Tresorcode ein, den der Admin vorliest. Alle anderen werden erneut eingeladen. Ein Admin, der mit einem Passkey entsperrt, speichert zuerst ein neues Wiederherstellungskit. Das alte gilt, bis die Änderung abgeschlossen ist. Jede Config, ihr Verlauf und ihre Richtlinie werden neu verschlüsselt. Entfernte Mitglieder erhalten nichts. Maschinen-Secrets und Agenten-Grants enden und müssen neu ausgestellt werden. Eine Organisation kann stattdessen re-invite after a key change wählen: Der neue Schlüssel geht nur an den Admin, und jedes andere Mitglied tritt über eine Einladung erneut bei.",
+    "excerpt": "Nutzen Sie die Seite Config Storage oder führen Sie aus: rdc vault rotate-key Der neue Schlüssel geht an jedes Mitglied, dessen Code der Admin eingege...",
     "category": "Documentation",
     "page": "/de/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-5827",
     "content": "Schlüsselwechsel",
-    "body": "Der Wechsel des Organisationsschlüssels hat vier Wirkungen: Jedes aktuelle Mitglied erhält den neuen Schlüssel automatisch. Jede Config und ihr Verlauf werden neu verschlüsselt. Das eigene Secret des Servers wird ersetzt. Entfernte Mitglieder erhalten nichts. Admins vergleichen mit jedem Mitglied einen kurzen Verifizierungscode, um zu bestätigen, dass der Server den echten Schlüssel ausgegeben hat. Eine Organisation kann stattdessen nach einem Schlüsselwechsel jedes Mitglied neu einladen.",
-    "excerpt": "Der Wechsel des Organisationsschlüssels hat vier Wirkungen: Jedes aktuelle Mitglied erhält den neuen Schlüssel automatisch. Jede Config und ihr Verlau...",
+    "body": "Der Wechsel des Organisationsschlüssels hat vier Wirkungen: Jedes aktuelle Mitglied, dessen Code der Admin verglichen hat, erhält den neuen Schlüssel. Jede Config und ihr Verlauf werden neu verschlüsselt. Das eigene Secret des Servers wird ersetzt. Entfernte Mitglieder erhalten nichts. Zwei Codes werden am Telefon oder persönlich verglichen: Der Admin gibt den Code jedes Mitglieds ein, und jedes Mitglied gibt den Tresorcode ein, bevor der neue Schlüssel verwendet wird. Der Server zeigt keinen der beiden Codes an. Eine Organisation kann stattdessen nach einer Schlüsseländerung alle Mitglieder erneut einladen.",
+    "excerpt": "Der Wechsel des Organisationsschlüssels hat vier Wirkungen: Jedes aktuelle Mitglied, dessen Code der Admin verglichen hat, erhält den neuen Schlüssel....",
     "category": "Documentation",
     "page": "/de/docs/security-model-approvals",
     "fragment": "key-change",

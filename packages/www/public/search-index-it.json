@@ -9017,7 +9017,7 @@
   {
     "id": "search-15281",
     "content": "Membri",
-    "body": "Gestisci i membri in Config Storage → Members. Add. Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla per lui la chiave dell'organizzazione. Verify. La pagina dei membri mostra un breve codice di verifica per ogni membro, e il membro vede lo stesso codice nella propria pagina delle chiavi. Se coincidono, la chiave è davvero del membro. Remove. Le chiavi e i token del membro vengono eliminati subito. Richiede l'autenticazione a due fattori e una nuova autenticazione.",
+    "body": "Gestisci i membri in Config Storage → Members. Add. Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla per lui la chiave dell'organizzazione. Verify. Prima che la chiave venga condivisa, il membro legge il codice dal proprio schermo, per telefono o di persona, e l'admin lo scrive. Poi l'admin legge il codice della cassaforte e il membro lo scrive prima di aprire la chiave. Entrambi i codici sono nella pagina Slot delle chiavi. Remove. Le chiavi e i token del membro vengono eliminati subito. Richiede l'autenticazione a due fattori e una nuova autenticazione.",
     "excerpt": "Gestisci i membri in Config Storage → Members. Add. Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla...",
     "category": "Documentation",
     "page": "/it/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-15282",
     "content": "Cambiare la chiave dell'organizzazione",
-    "body": "Usa la pagina Config Storage oppure esegui: rdc vault rotate-key La nuova chiave viene sigillata per ogni membro attuale, che mantiene le proprie chiavi di sblocco e il codice di ripristino. Ogni configurazione, la sua cronologia e la sua policy vengono ricifrate. Ai membri rimossi non arriva nulla. Terminano anche i segreti delle macchine e le concessioni degli agenti, da emettere di nuovo. Un'organizzazione può scegliere invece re-invite after a key change: la nuova chiave va solo all'admin, e ogni altro membro si unisce di nuovo tramite un invito.",
-    "excerpt": "Usa la pagina Config Storage oppure esegui: rdc vault rotate-key La nuova chiave viene sigillata per ogni membro attuale, che mantiene le proprie chia...",
+    "body": "Usa la pagina Config Storage oppure esegui: rdc vault rotate-key La nuova chiave va a ogni membro di cui l'admin ha scritto il codice. Ciascuno scrive al prossimo sblocco il codice della cassaforte letto dall'admin. Gli altri vengono invitati di nuovo. Un admin che sblocca con una passkey salva prima un nuovo kit di recupero. Quello vecchio vale fino al termine della modifica. Ogni configurazione, la sua cronologia e la sua policy vengono ricifrate. Ai membri rimossi non arriva nulla. Terminano anche i segreti delle macchine e le concessioni degli agenti, da emettere di nuovo. Un'organizzazione può scegliere invece re-invite after a key change: la nuova chiave va solo all'admin, e ogni altro membro si unisce di nuovo tramite un invito.",
+    "excerpt": "Usa la pagina Config Storage oppure esegui: rdc vault rotate-key La nuova chiave va a ogni membro di cui l'admin ha scritto il codice. Ciascuno scrive...",
     "category": "Documentation",
     "page": "/it/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-16242",
     "content": "Cambio della chiave",
-    "body": "Cambiare la chiave dell'organizzazione ha quattro effetti: Ogni membro attuale riceve automaticamente la nuova chiave. Ogni configurazione e la sua cronologia vengono ricifrate con la nuova chiave. Il segreto proprio del server viene sostituito. Ai membri rimossi non arriva nulla. Gli admin confrontano un breve codice di verifica con ogni membro per confermare che il server abbia consegnato la chiave vera. Un'organizzazione può invece reinvitare ogni membro dopo un cambio di chiave.",
-    "excerpt": "Cambiare la chiave dell'organizzazione ha quattro effetti: Ogni membro attuale riceve automaticamente la nuova chiave. Ogni configurazione e la sua cr...",
+    "body": "Cambiare la chiave dell'organizzazione ha quattro effetti: Ogni membro attuale di cui l'admin ha confrontato il codice riceve la nuova chiave. Ogni configurazione e la sua cronologia vengono ricifrate con la nuova chiave. Il segreto proprio del server viene sostituito. Ai membri rimossi non arriva nulla. Si confrontano due codici per telefono o di persona: l'admin scrive il codice di ogni membro, e ogni membro scrive il codice della cassaforte prima che la nuova chiave venga usata. Il server non mostra nessuno dei due. In alternativa, un'organizzazione può invitare di nuovo tutti i membri dopo un cambio di chiave.",
+    "excerpt": "Cambiare la chiave dell'organizzazione ha quattro effetti: Ogni membro attuale di cui l'admin ha confrontato il codice riceve la nuova chiave. Ogni co...",
     "category": "Documentation",
     "page": "/it/docs/security-model-approvals",
     "fragment": "key-change",

@@ -6156,13 +6156,19 @@
       "title": "Config Storage Keys and Recovery",
       "heading": "Safeguard against lockout",
       "url": "/en/docs/config-storage-keys#safeguard-against-lockout",
-      "text": "The server refuses to delete an unlock key, remove a member or accept a member leaving when that would leave fewer than two key holders and no recovery code. Machine secrets and agent grants do not count as key holders. If the last key holder loses every unlock key and the kit, the store cannot be recovered.\n\nMembers: Manage members on **Config Storage → Members**.\n\n1. **Add.** The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it.\n2. **Verify.** The members page shows a short verification code per member, and the member sees the same code on their own key page. A match confirms the key is the member's own.\n3. **Remove.** The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required."
+      "text": "The server refuses to delete an unlock key, remove a member or accept a member leaving when that would leave fewer than two key holders and no recovery code. Machine secrets and agent grants do not count as key holders. If the last key holder loses every unlock key and the kit, the store cannot be recovered.\n\nMembers: Manage members on **Config Storage → Members**.\n\n1. **Add.** The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it.\n2. **Verify.** Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. Both codes are on the Key slots page.\n3. **Remove.** The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required."
     },
     {
       "title": "Config Storage Keys and Recovery",
       "heading": "Change the organization key",
       "url": "/en/docs/config-storage-keys#change-the-organization-key",
-      "text": "Use the Config Storage page or run:\n\n```bash\nrdc vault rotate-key\n```\n\n- The new key is sealed to every current member, who keep their unlock keys and recovery code.\n- Every config, its history and its policy are re-encrypted.\n- Removed members receive nothing.\n- Machine secrets and agent grants end and must be issued again.\n\nAn organization can choose **re-invite after a key change** instead: the new key goes to the admin only, and every other member joins again through an invitation.\n\nRelated: - [Config Storage](/en/docs/config-storage)\n- [Security](/en/docs/config-storage-security)\n- [Security Model](/en/docs/security-model)"
+      "text": "Use the Config Storage page or run:\n\n```bash\nrdc vault rotate-key\n```\n\n- The new key goes to every member whose code the admin typed. Each of them types the vault code, read out by the admin, at the next unlock. Everyone else is invited again.\n- An admin who unlocks with a passkey saves a new recovery kit first. The old one works until the change is done.\n- Every config, its history and its policy are re-encrypted.\n- Removed members receive nothing.\n- Machine secrets and agent grants end and must be issued again.\n\nAn organization can choose **re-invite after a key change** instead: the new key goes to the admin only, and every other member joins again through an invitation."
+    },
+    {
+      "title": "Config Storage Keys and Recovery",
+      "heading": "Related",
+      "url": "/en/docs/config-storage-keys#related",
+      "text": "- [Config Storage](/en/docs/config-storage)\n- [Security](/en/docs/config-storage-security)\n- [Security Model](/en/docs/security-model)"
     },
     {
       "title": "Config Storage Security",
@@ -8916,7 +8922,13 @@
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Key change",
       "url": "/en/docs/security-model-approvals#key-change",
-      "text": "Changing the organization key has four effects:\n\n1. Every current member receives the new key automatically.\n2. Every config and its history are re-keyed.\n3. The server's own secret is replaced.\n4. Removed members receive nothing.\n\nAdmins compare a short verification code with each member to confirm the server handed out the real key. An organization can instead re-invite every member after a key change.\n\nWhat is recoverable: ![Unlock and recovery paths](/img/security-unlock-recovery.svg)\n\n| Situation | Recovery |\n|---|---|\n| Lost device | Unlock with the second unlock key, then add a replacement |\n| Lost unlock keys | Unlock with the recovery kit, then enroll a new passkey |\n| Lost kit | Regenerate it from a working unlock key; the old printout stops working |\n| Everything lost | An owner or admin re-adds the member |\n| Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for |\n| Member removed | Their keys and tokens go at once |\n\nThe server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code."
+      "text": "Changing the organization key has four effects:\n\n1. Every current member whose code the admin compared receives the new key.\n2. Every config and its history are re-keyed.\n3. The server's own secret is replaced.\n4. Removed members receive nothing.\n\nPeople compare two codes over a call or in person: the admin types the code of each member, and each member types the vault code before the new key is used. The server lists neither code. An organization can instead re-invite every member after a key change."
+    },
+    {
+      "title": "Security Model: Approvals, Key Change and Recovery",
+      "heading": "What is recoverable",
+      "url": "/en/docs/security-model-approvals#what-is-recoverable",
+      "text": "![Unlock and recovery paths](/img/security-unlock-recovery.svg)\n\n| Situation | Recovery |\n|---|---|\n| Lost device | Unlock with the second unlock key, then add a replacement |\n| Lost unlock keys | Unlock with the recovery kit, then enroll a new passkey |\n| Lost kit | Regenerate it from a working unlock key; the old printout stops working |\n| Everything lost | An owner or admin re-adds the member |\n| Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for |\n| Member removed | Their keys and tokens go at once |\n\nThe server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",

@@ -9017,7 +9017,7 @@
   {
     "id": "search-21530",
     "content": "Membros",
-    "body": "Gira os membros em Config Storage → Members. Add. O novo membro cria um par de chaves no navegador, e o navegador desbloqueado de um administrador sela a chave da organização para ele. Verify. A página de membros mostra um código de verificação curto por membro, e o membro vê o mesmo código na sua própria página de chaves. Uma correspondência confirma que a chave é do próprio membro. Remove. As chaves e os tokens do membro são eliminados de imediato. São exigidas autenticação de dois fatores e nova autenticação.",
+    "body": "Gira os membros em Config Storage → Members. Add. O novo membro cria um par de chaves no navegador, e o navegador desbloqueado de um administrador sela a chave da organização para ele. Verify. Antes de a chave ser partilhada, o membro lê o código do próprio ecrã, por telefone ou pessoalmente, e o administrador escreve-o. Depois o administrador lê o código do cofre, e o membro escreve-o antes de abrir a chave. Ambos os códigos estão na página Slots de chave. Remove. As chaves e os tokens do membro são eliminados de imediato. São exigidas autenticação de dois fatores e nova autenticação.",
     "excerpt": "Gira os membros em Config Storage → Members. Add. O novo membro cria um par de chaves no navegador, e o navegador desbloqueado de um administrador sel...",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-21531",
     "content": "Mudar a chave da organização",
-    "body": "Use a página Config Storage ou execute: rdc vault rotate-key A nova chave é selada para todos os membros atuais, que mantêm as suas chaves de desbloqueio e o código de recuperação. Todas as configurações, o seu histórico e a sua política são reencriptados. Os membros removidos não recebem nada. Os segredos de máquina e as concessões de agentes terminam e têm de ser emitidos de novo. Uma organização pode escolher antes re-invite after a key change: a nova chave vai apenas para o administrador, e todos os outros membros voltam a entrar através de um convite.",
-    "excerpt": "Use a página Config Storage ou execute: rdc vault rotate-key A nova chave é selada para todos os membros atuais, que mantêm as suas chaves de desbloqu...",
+    "body": "Use a página Config Storage ou execute: rdc vault rotate-key A nova chave vai para cada membro cujo código o administrador escreveu. Cada um deles escreve, no próximo desbloqueio, o código do cofre lido pelo administrador. Os restantes são convidados de novo. Um administrador que desbloqueia com uma passkey guarda primeiro um novo kit de recuperação. O antigo vale até a mudança terminar. Todas as configurações, o seu histórico e a sua política são reencriptados. Os membros removidos não recebem nada. Os segredos de máquina e as concessões de agentes terminam e têm de ser emitidos de novo. Uma organização pode escolher antes re-invite after a key change: a nova chave vai apenas para o administrador, e todos os outros membros voltam a entrar através de um convite.",
+    "excerpt": "Use a página Config Storage ou execute: rdc vault rotate-key A nova chave vai para cada membro cujo código o administrador escreveu. Cada um deles esc...",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-22491",
     "content": "Mudança de chave",
-    "body": "Mudar a chave da organização tem quatro efeitos: Todos os membros atuais recebem a nova chave automaticamente. Todas as configurações e o seu histórico recebem chaves novas. O segredo do próprio servidor é substituído. Os membros removidos não recebem nada. Os administradores comparam um código de verificação curto com cada membro para confirmar que o servidor entregou a chave verdadeira. Uma organização pode, em alternativa, convidar de novo todos os membros depois de uma mudança de chave.",
-    "excerpt": "Mudar a chave da organização tem quatro efeitos: Todos os membros atuais recebem a nova chave automaticamente. Todas as configurações e o seu históric...",
+    "body": "Mudar a chave da organização tem quatro efeitos: Cada membro atual cujo código o administrador comparou recebe a nova chave. Todas as configurações e o seu histórico recebem chaves novas. O segredo do próprio servidor é substituído. Os membros removidos não recebem nada. Dois códigos são comparados por telefone ou pessoalmente: o administrador escreve o código de cada membro, e cada membro escreve o código do cofre antes de a nova chave ser usada. O servidor não mostra nenhum dos dois. Em alternativa, uma organização pode voltar a convidar todos os membros após uma mudança de chave.",
+    "excerpt": "Mudar a chave da organização tem quatro efeitos: Cada membro atual cujo código o administrador comparou recebe a nova chave. Todas as configurações e...",
     "category": "Documentation",
     "page": "/pt/docs/security-model-approvals",
     "fragment": "key-change",

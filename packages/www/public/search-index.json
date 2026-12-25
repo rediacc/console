@@ -9017,7 +9017,7 @@
   {
     "id": "search-6949",
     "content": "Members",
-    "body": "Manage members on Config Storage → Members. Add. The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it. Verify. The members page shows a short verification code per member, and the member sees the same code on their own key page. A match confirms the key is the member's own. Remove. The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.",
+    "body": "Manage members on Config Storage → Members. Add. The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it. Verify. Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. Both codes are on the Key slots page. Remove. The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.",
     "excerpt": "Manage members on Config Storage → Members. Add. The new member creates a key pair in the browser, and an admin's unlocked browser seals the organizat...",
     "category": "Documentation",
     "page": "/en/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-6950",
     "content": "Change the organization key",
-    "body": "Use the Config Storage page or run: rdc vault rotate-key The new key is sealed to every current member, who keep their unlock keys and recovery code. Every config, its history and its policy are re-encrypted. Removed members receive nothing. Machine secrets and agent grants end and must be issued again. An organization can choose re-invite after a key change instead: the new key goes to the admin only, and every other member joins again through an invitation.",
-    "excerpt": "Use the Config Storage page or run: rdc vault rotate-key The new key is sealed to every current member, who keep their unlock keys and recovery code....",
+    "body": "Use the Config Storage page or run: rdc vault rotate-key The new key goes to every member whose code the admin typed. Each of them types the vault code, read out by the admin, at the next unlock. Everyone else is invited again. An admin who unlocks with a passkey saves a new recovery kit first. The old one works until the change is done. Every config, its history and its policy are re-encrypted. Removed members receive nothing. Machine secrets and agent grants end and must be issued again. An organization can choose re-invite after a key change instead: the new key goes to the admin only, and every other member joins again through an invitation.",
+    "excerpt": "Use the Config Storage page or run: rdc vault rotate-key The new key goes to every member whose code the admin typed. Each of them types the vault cod...",
     "category": "Documentation",
     "page": "/en/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-7910",
     "content": "Key change",
-    "body": "Changing the organization key has four effects: Every current member receives the new key automatically. Every config and its history are re-keyed. The server's own secret is replaced. Removed members receive nothing. Admins compare a short verification code with each member to confirm the server handed out the real key. An organization can instead re-invite every member after a key change.",
-    "excerpt": "Changing the organization key has four effects: Every current member receives the new key automatically. Every config and its history are re-keyed. Th...",
+    "body": "Changing the organization key has four effects: Every current member whose code the admin compared receives the new key. Every config and its history are re-keyed. The server's own secret is replaced. Removed members receive nothing. People compare two codes over a call or in person: the admin types the code of each member, and each member types the vault code before the new key is used. The server lists neither code. An organization can instead re-invite every member after a key change.",
+    "excerpt": "Changing the organization key has four effects: Every current member whose code the admin compared receives the new key. Every config and its history...",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",
     "fragment": "key-change",

@@ -9017,7 +9017,7 @@
   {
     "id": "search-11115",
     "content": "Liikmed",
-    "body": "Halda liikmeid lehel Konfiguratsioonisalv → Liikmed. Lisa. Uus liige loob brauseris võtmepaari ja administraatori avatud brauser pitseerib organisatsiooni võtme selle jaoks. Kontrolli. Liikmete leht näitab iga liikme lühikest kontrollkoodi ja liige näeb sama koodi oma võtmelehel. Kokkulangevus kinnitab, et võti on liikme enda oma. Eemalda. Liikme võtmed ja tokenid kustutatakse kohe. Vaja on kaheastmelist autentimist ja uuesti autentimist.",
+    "body": "Halda liikmeid lehel Konfiguratsioonisalv → Liikmed. Lisa. Uus liige loob brauseris võtmepaari ja administraatori avatud brauser pitseerib organisatsiooni võtme selle jaoks. Kontrolli. Enne võtme jagamist loeb liige koodi oma ekraanilt ette telefonis või silmast silma ja administraator sisestab selle. Seejärel loeb administraator ette seifi koodi ja liige sisestab selle enne võtme avamist. Mõlemad koodid on lehel „Võtmepesad“. Eemalda. Liikme võtmed ja tokenid kustutatakse kohe. Vaja on kaheastmelist autentimist ja uuesti autentimist.",
     "excerpt": "Halda liikmeid lehel Konfiguratsioonisalv → Liikmed. Lisa. Uus liige loob brauseris võtmepaari ja administraatori avatud brauser pitseerib organisatsi...",
     "category": "Documentation",
     "page": "/et/docs/config-storage-keys",
@@ -9029,8 +9029,8 @@
   {
     "id": "search-11116",
     "content": "Organisatsiooni võtme vahetamine",
-    "body": "Kasuta konfiguratsioonisalve lehte või käivita: rdc vault rotate-key Uus võti pitseeritakse igale praegusele liikmele, kes säilitavad oma avamisvõtmed ja taastekoodi. Iga konfiguratsioon, selle ajalugu ja poliitika krüptitakse uuesti. Eemaldatud liikmed ei saa midagi. Masinasaladused ja agendiload lõpevad ning need tuleb uuesti välja anda. Organisatsioon saab valida selle asemel kutsu uuesti pärast võtme vahetust: uus võti läheb ainult administraatorile ja kõik teised liikmed liituvad uuesti kutsega.",
-    "excerpt": "Kasuta konfiguratsioonisalve lehte või käivita: rdc vault rotate-key Uus võti pitseeritakse igale praegusele liikmele, kes säilitavad oma avamisvõtmed...",
+    "body": "Kasuta konfiguratsioonisalve lehte või käivita: rdc vault rotate-key Uue võtme saab iga liige, kelle koodi administraator sisestas. Igaüks neist sisestab järgmisel avamisel seifi koodi, mille administraator ette loeb. Kõik teised kutsutakse uuesti. Administraator, kes avab hoidla pääsuvõtmega, salvestab esmalt uue taastekomplekti. Vana kehtib, kuni vahetus on lõpetatud. Iga konfiguratsioon, selle ajalugu ja poliitika krüptitakse uuesti. Eemaldatud liikmed ei saa midagi. Masinasaladused ja agendiload lõpevad ning need tuleb uuesti välja anda. Organisatsioon saab valida selle asemel kutsu uuesti pärast võtme vahetust: uus võti läheb ainult administraatorile ja kõik teised liikmed liituvad uuesti kutsega.",
+    "excerpt": "Kasuta konfiguratsioonisalve lehte või käivita: rdc vault rotate-key Uue võtme saab iga liige, kelle koodi administraator sisestas. Igaüks neist sises...",
     "category": "Documentation",
     "page": "/et/docs/config-storage-keys",
     "fragment": "change-the-organization-key",
@@ -19775,8 +19775,8 @@
   {
     "id": "search-12076",
     "content": "Võtmevahetus",
-    "body": "Organisatsiooni võtme muutmisel on neli mõju: Iga praegune liige saab uue võtme automaatselt. Iga konfiguratsioon ja selle ajalugu krüptitakse uue võtmega. Serveri enda saladus asendatakse. Eemaldatud liikmed ei saa midagi. Administraatorid võrdlevad iga liikmega lühikest kontrollkoodi, et kinnitada, et server andis välja tõelise võtme. Organisatsioon saab selle asemel kutsuda iga liikme pärast võtmevahetust uuesti.",
-    "excerpt": "Organisatsiooni võtme muutmisel on neli mõju: Iga praegune liige saab uue võtme automaatselt. Iga konfiguratsioon ja selle ajalugu krüptitakse uue võt...",
+    "body": "Organisatsiooni võtme muutmisel on neli mõju: Uue võtme saab iga praegune liige, kelle koodi administraator võrdles. Iga konfiguratsioon ja selle ajalugu krüptitakse uue võtmega. Serveri enda saladus asendatakse. Eemaldatud liikmed ei saa midagi. Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab iga liikme koodi ja iga liige sisestab seifi koodi enne uue võtme kasutamist. Server ei näita kumbagi koodi. Selle asemel võib organisatsioon pärast võtmevahetust kõik liikmed uuesti kutsuda.",
+    "excerpt": "Organisatsiooni võtme muutmisel on neli mõju: Uue võtme saab iga praegune liige, kelle koodi administraator võrdles. Iga konfiguratsioon ja selle ajal...",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",
     "fragment": "key-change",
