@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ja
-sourceHash: "bf15fbda115a7bb0"
-sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
+sourceHash: "aa3dcbd956800867"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # バックアップのダウンロード
@@ -50,6 +50,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 
 - **トークン。** `REDIACC_TOKEN`には、`backup:read`と`backup:restore`のスコープが必要です。CLIのログインには`backup:restore`が含まれないため、組織のオーナーまたは管理者として、ポータルのAPI Tokensページでチームを指定してトークンを作成します。
 - **スナップショット。** 指定したリポジトリの最新のものが取得されます。フォークは独自のスナップショットを持つため、`name:tag`の形で指定します。`--at <time|snapshot>`で別のものを選べ、`--from <storeId>`で指定した[ストア](/ja/docs/backup-destinations)から読み取ります。
+- **スクリプト。** リポジトリのバックアップが2台のマシンから来ていて、`rdc`がどちらを指すのか判断できない場合、スクリプトは拒否されます。`mail@<machine>`の形で一度マシンを指定すれば、同じコマンドが毎晩動作します。configにないマシンの場合は、拒否のメッセージに、名前の代わりに使うコードが表示されます。
 - **再開。** 中断された取得は途中までのコピーを保持し、同じコマンドで続きから再開します。
 
 イメージは`<dir>/<name>.<tag>.<snapshot>.img`に書き込まれます。`<snapshot>`はスナップショットのUTC時刻と短いIDです。スナップショットごとに別のファイルが残り、ダウンロードが他のファイルを変更することはありません。Linux以外では暗号化されたままで、ローカルでは開けないため、`rdc backup upload`でLinuxマシンに送ります。

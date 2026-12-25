@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: it
-sourceHash: "672edd36514524eb"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d4e39079269c26f9"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Retention e storage dei backup
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Una strategia può portare la policy per i propri repository: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, e `--retention none` la rimuove. Anche gli snapshot che superano i controlli sono protetti, vedi [Verifica e riparazione](/it/docs/backup-restore-verify).
 
-Un singolo snapshot si elimina con `rdc backup snapshots delete my-app <snapshot-id>`, e i dati che usava solo quello vengono liberati dalla successiva garbage collection.
+Un singolo snapshot si elimina con `rdc backup snapshots delete my-app <snapshot-id>`, e i dati che usava solo quello vengono liberati dalla successiva garbage collection. Uno snapshot di un fork viene rifiutato sotto il nome della sua applicazione, quindi indica il fork, come `my-app:test`.
 
 ## Eliminazione ritardata
 

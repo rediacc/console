@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "bf15fbda115a7bb0"
-sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
+sourceHash: "aa3dcbd956800867"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # 备份下载
@@ -50,6 +50,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 
 - **令牌。** `REDIACC_TOKEN` 需要 `backup:read` 和 `backup:restore` 范围。CLI 登录从不带有 `backup:restore`，所以请以组织所有者或管理员的身份，在门户的 API Tokens 页面为某个团队创建令牌。
 - **快照。** 默认获取所指定仓库的最新快照。分叉有自己的快照，请用 `name:tag` 指定。`--at <time|snapshot>` 选择其他快照，`--from <storeId>` 读取指定的[存储](/zh/docs/backup-destinations)。
+- **脚本。** 当仓库的备份来自两台机器，而 `rdc` 无法判断指的是哪一台时，脚本会被拒绝。用 `mail@<machine>` 指定一次机器，同一条命令每晚都能正常运行。对于不在配置中的机器，拒绝信息会打印一个代号，用来代替它的名称。
 - **续传。** 被中断的获取会保留部分副本，同一条命令会继续。
 
 镜像写入 `<dir>/<name>.<tag>.<snapshot>.img`。`<snapshot>` 是快照的 UTC 时间和短 ID，因此每个快照都保留自己的文件，一次下载绝不会更改另一次下载。在非 Linux 系统上它仍是加密的，无法在本地打开，所以请用 `rdc backup upload` 把它发送到 Linux 机器。

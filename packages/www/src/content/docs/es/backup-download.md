@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "bf15fbda115a7bb0"
-sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
+sourceHash: "aa3dcbd956800867"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Descarga de copias de seguridad
@@ -50,6 +50,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 
 - **Token.** `REDIACC_TOKEN` necesita los ámbitos `backup:read` y `backup:restore`. Un inicio de sesión de la CLI nunca incluye `backup:restore`, así que crea el token en la página API Tokens del portal, en un equipo, como propietario o administrador de la organización.
 - **Instantánea.** Se obtiene la más reciente del repositorio indicado. Un fork tiene sus propias instantáneas, así que indícalo como `name:tag`. `--at <time|snapshot>` elige otra, y `--from <storeId>` lee un [almacén](/es/docs/backup-destinations) concreto.
+- **Script.** Cuando las copias de seguridad del repositorio proceden de dos máquinas y `rdc` no puede saber a cuál se refiere la orden, se rechaza el script. Indica la máquina una vez, como `mail@<machine>`, y el mismo comando funciona cada noche. Para una máquina que no está en la configuración, el rechazo muestra un código que se usa en lugar de su nombre.
 - **Reanudación.** Una obtención interrumpida conserva la copia parcial, y el mismo comando continúa.
 
 La imagen se escribe en `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` es la hora UTC y el id corto de la instantánea, así que cada instantánea conserva su propio archivo y una descarga nunca modifica otra. Fuera de Linux permanece cifrada y no se puede abrir en local, así que envíala a una máquina Linux con `rdc backup upload`.

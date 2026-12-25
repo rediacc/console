@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: es
-sourceHash: "672edd36514524eb"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d4e39079269c26f9"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Retención y almacenamiento de copias de seguridad
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Una estrategia puede llevar la política de sus repositorios: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, y `--retention none` la elimina. Las instantáneas que superan sus comprobaciones también están protegidas, consulta [Verificar y reparar](/es/docs/backup-restore-verify).
 
-Una sola instantánea se elimina con `rdc backup snapshots delete my-app <snapshot-id>`, y los datos que solo ella usaba se liberan en la siguiente recolección de basura.
+Una sola instantánea se elimina con `rdc backup snapshots delete my-app <snapshot-id>`, y los datos que solo ella usaba se liberan en la siguiente recolección de basura. Una instantánea de un fork se rechaza bajo el nombre de su aplicación, así que indica el fork, como `my-app:test`.
 
 ## Destrucción diferida
 

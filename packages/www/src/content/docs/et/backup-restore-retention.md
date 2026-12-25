@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: et
-sourceHash: "672edd36514524eb"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d4e39079269c26f9"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Varukoopiate säilitus ja salvestus
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Strateegia saab kanda oma hoidlate poliitikat: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6` ja `--retention none` eemaldab selle. Kontrollid läbivaid hetktõmmiseid kaitstakse samuti, vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify).
 
-Üksik hetktõmmis kustutatakse käsuga `rdc backup snapshots delete my-app <snapshot-id>` ja andmed, mida kasutas ainult see, vabastab järgmine prügikoristus.
+Üksik hetktõmmis kustutatakse käsuga `rdc backup snapshots delete my-app <snapshot-id>` ja andmed, mida kasutas ainult see, vabastab järgmine prügikoristus. Hargnemise hetktõmmisest keeldutakse selle rakenduse nime all, seega nimeta hargnemine, näiteks `my-app:test`.
 
 ## Viivitatud hävitamine
 

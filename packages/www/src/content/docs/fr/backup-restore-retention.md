@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fr
-sourceHash: "672edd36514524eb"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d4e39079269c26f9"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Rétention et stockage des sauvegardes
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Une stratégie peut porter la politique de ses dépôts : `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, et `--retention none` la retire. Les instantanés qui réussissent leurs vérifications sont aussi protégés, voir [Vérification et réparation](/fr/docs/backup-restore-verify).
 
-Un seul instantané se supprime avec `rdc backup snapshots delete my-app <snapshot-id>`, et les données qu'il était seul à utiliser sont libérées par la prochaine collecte des déchets.
+Un seul instantané se supprime avec `rdc backup snapshots delete my-app <snapshot-id>`, et les données qu'il était seul à utiliser sont libérées par la prochaine collecte des déchets. Un instantané d'un fork est refusé sous le nom de son application : nommez donc le fork, sous la forme `my-app:test`.
 
 ## Destruction différée
 

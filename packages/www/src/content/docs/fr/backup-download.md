@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "bf15fbda115a7bb0"
-sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
+sourceHash: "aa3dcbd956800867"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Téléchargement de sauvegarde
@@ -50,6 +50,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 
 - **Token.** `REDIACC_TOKEN` exige les portées `backup:read` et `backup:restore`. Une connexion de la CLI ne porte jamais `backup:restore` : créez le token sur la page API Tokens du portail, dans une équipe, en tant que propriétaire ou administrateur de l'organisation.
 - **Instantané.** Le plus récent du dépôt nommé est récupéré. Un fork a ses propres instantanés, désignez-le donc par `name:tag`. `--at <time|snapshot>` en choisit un autre, et `--from <storeId>` lit un [magasin](/fr/docs/backup-destinations) précis.
+- **Script.** Quand des sauvegardes du dépôt proviennent de deux machines et que `rdc` ne peut pas savoir laquelle est visée, un script est refusé. Nommez la machine une fois, sous la forme `mail@<machine>`, et la même commande fonctionne chaque nuit. Pour une machine absente de la configuration, le refus affiche un code à utiliser à la place de son nom.
 - **Reprise.** Une récupération interrompue conserve la copie partielle, et la même commande continue.
 
 L'image est écrite dans `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` est l'heure UTC et l'identifiant court de l'instantané : chaque instantané garde donc son propre fichier, et un téléchargement n'en modifie jamais un autre. Hors de Linux, elle reste chiffrée et ne peut pas être ouverte localement : envoyez-la vers une machine Linux avec `rdc backup upload`.

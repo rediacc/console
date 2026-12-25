@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "bf15fbda115a7bb0"
-sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
+sourceHash: "aa3dcbd956800867"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # Varukoopia allalaadimine
@@ -50,6 +50,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 
 - **Token.** `REDIACC_TOKEN` vajab ulatusi `backup:read` ja `backup:restore`. CLI sisselogimine ei kanna kunagi `backup:restore`, seega loo token portaali lehel API Tokens, meeskonnas, organisatsiooni omaniku või administraatorina.
 - **Hetktõmmis.** Tuuakse nimetatud hoidla uusim. Hargnemisel on oma hetktõmmised, seega nimeta see kujul `name:tag`. `--at <time|snapshot>` valib teise ja `--from <storeId>` loeb ühte nimetatud [varukoopiahoidlat](/et/docs/backup-destinations).
+- **Skript.** Kui hoidla varukoopiad pärinevad kahest masinast ja `rdc` ei saa aru, kumba mõeldakse, keeldutakse skriptist. Nimeta masin üks kord kujul `mail@<machine>` ja sama käsk töötab igal ööl. Masina puhul, mida konfiguratsioonis pole, väljastab keeldumine koodi, mida kasutada selle nime asemel.
 - **Jätkamine.** Katkenud toomine säilitab osalise koopia ja sama käsk jätkab.
 
 Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` on hetktõmmise UTC-aeg ja lühike ID, seega jääb igal hetktõmmisel oma fail alles ja üks allalaadimine ei muuda kunagi teist. Väljaspool Linuxit jääb see krüptituks ega ole kohalikult avatav, seega saada see Linuxi masinasse käsuga `rdc backup upload`.

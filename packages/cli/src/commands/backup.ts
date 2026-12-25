@@ -284,7 +284,7 @@ function registerBackupRestore(backup: Command): void {
             attempt: async (store, snapshotId, deferIf) => {
               // Registered only once the store resolved a snapshot; a later attempt follows the previous one's rollback.
               await registerTarget(snapshotId);
-              const upload = await announceFirstBackup(targetName, lineage, snapshotId, store);
+              const upload = await announceFirstBackup(targetName, readFrom, snapshotId, store);
               return runChunkRestore({
                 targetName,
                 targetMachine,

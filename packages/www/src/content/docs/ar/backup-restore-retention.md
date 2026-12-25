@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ar
-sourceHash: "672edd36514524eb"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "d4e39079269c26f9"
+sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
 ---
 
 # الاحتفاظ بالنسخ الاحتياطية والتخزين
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 تستطيع الاستراتيجية حمل السياسة لمستودعاتها: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`، ويزيلها `--retention none`. وتُحمى أيضاً اللقطات التي تجتاز فحوصها، راجع [التحقق والإصلاح](/ar/docs/backup-restore-verify).
 
-تُحذف لقطة واحدة بالأمر `rdc backup snapshots delete my-app <snapshot-id>`، وتُحرَّر البيانات التي لا يستخدمها غيرها في جمع المهملات التالي.
+تُحذف لقطة واحدة بالأمر `rdc backup snapshots delete my-app <snapshot-id>`، وتُحرَّر البيانات التي لا يستخدمها غيرها في جمع المهملات التالي. وتُرفض لقطة نسخة متفرعة تحت اسم تطبيقها، لذا سمِّ النسخة المتفرعة، بصيغة `my-app:test`.
 
 ## التدمير المؤجَّل
 

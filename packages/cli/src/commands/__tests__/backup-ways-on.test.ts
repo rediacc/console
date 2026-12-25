@@ -195,6 +195,10 @@ function account({ pathname, searchParams }: URL) {
     return Promise.resolve({ streams: w.streams.map(statusOf) });
   }
   if (pathname.endsWith('/resolve')) return resolved(searchParams);
+  if (pathname.endsWith('/usage')) {
+    const lineages = [APP, APP2].map((lineageGuid) => ({ lineageGuid, liveBytes: 7 * 1024 ** 3 }));
+    return Promise.resolve({ quotaBytes: 100 * 1024 ** 3, usedBytes: 0, lineages });
+  }
   return Promise.resolve({
     verificationState: 'proven',
     stores: w.ranked.map((storeId) => ({ storeId, newestSnapshotId: 'x', lastVerifyOk: true })),
@@ -549,6 +553,15 @@ describe('a restored app, and the state from before its licence was its own', ()
       }
     }
     expect(w.asked).toEqual([]);
+  });
+
+  it('what its first backup will upload is asked where the snapshot lies', async () => {
+    for (const at of [` --at ${THEN}`, '']) {
+      const said = await rdc(`rdc backup restore shop2@web -m fresh --as back${at}`);
+      expect(idsRead()).toEqual([at ? EARLY.id : OWN.id]);
+      expect(said).toMatch(/back becomes an app of its own.*up to 7G/);
+      expect(said).not.toContain('could not be read');
+    }
   });
 
   it('without a time it is the newest of its own', async () => {
