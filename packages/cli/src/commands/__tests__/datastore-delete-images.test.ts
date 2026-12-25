@@ -12,6 +12,7 @@ const FOREIGN = '33333333-3333-4333-8333-333333333333';
 
 const m = vi.hoisted(() => ({
   listing: undefined as unknown,
+  mounted: true,
   mounts: [] as string[],
   direct: [] as string[],
   forgotten: [] as string[],
@@ -42,6 +43,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
+      if (call.functionName === 'datastore_list') {
+        const record = { name: 'pg:t1', mountPath: '/mnt/rediacc-ds/pg-t1', mounted: m.mounted };
+        return Promise.resolve({ success: true, stdout: JSON.stringify([record]) });
+      }
       if (call.functionName !== 'list-all') {
         m.direct.push(call.functionName);
         return Promise.resolve({ success: true, stdout: '' });
@@ -68,10 +73,7 @@ vi.mock('../../utils/errors.js', async (original) => ({
 
 import { registerDatastoreCommands } from '../datastore.js';
 
-const listing = (guids: string[], datastore = { total: '20G', available: '19G' }) => ({
-  repositories: guids.map((name) => ({ name })),
-  system: { datastore, disk: { total: '100G', available: '80G' } },
-});
+const listing = (guids: string[]) => ({ repositories: guids.map((name) => ({ name })) });
 
 let jobs: string[];
 let restore: () => void;
@@ -79,6 +81,7 @@ let restore: () => void;
 beforeEach(() => {
   jobs = [];
   m.listing = listing([OWN]);
+  m.mounted = true;
   m.mounts = [];
   m.direct = [];
   m.forgotten = [];
@@ -124,7 +127,8 @@ describe('datastore delete is refused', () => {
   it('when the listing fails, or read a path nothing is mounted on', async () => {
     m.listing = undefined;
     await refused(/no route to host/);
-    m.listing = listing([], { total: '100G', available: '80G' });
+    m.listing = listing([]);
+    m.mounted = false;
     await refused(/not mounted or cannot be read/);
   });
 });

@@ -15,6 +15,9 @@ const h = vi.hoisted(() => ({
   /** Mount -> the listing renet answers for it; a missing mount fails the listing. */
   listings: {} as Record<string, unknown>,
   datastores: [] as unknown[],
+  /** What renet says about the default datastore, and about the one at a path of its own. */
+  standard: {} as Record<string, unknown>,
+  status: undefined as unknown,
   destroyed: 0,
   removed: [] as string[],
   cleaned: 0,
@@ -45,10 +48,21 @@ vi.mock('../../executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
       if (call.functionName === 'datastore_list') {
-        const all = [{ name: 'default', implicit: true, state: 'detached' }, ...h.datastores];
+        const all = [
+          { name: 'default', implicit: true, state: 'detached', mountPath: '/mnt/rediacc' },
+          ...h.datastores,
+        ];
+        Object.assign(all[0], h.standard);
         return Promise.resolve({
           success: true,
           stdout: `[datastore_list] ${JSON.stringify(all)}`,
+        });
+      }
+      if (call.functionName === 'datastore_status') {
+        return Promise.resolve({
+          success: h.status !== undefined,
+          error: 'datastore not initialized',
+          stdout: `[datastore_status] ${JSON.stringify(h.status)}`,
         });
       }
       const listing = h.listings[call.commandKind?.args.datastore ?? ''];
@@ -80,9 +94,10 @@ vi.mock('../executor.js', () => ({
 import { createOutputState, runInRequestContext } from '../../core/request-context.js';
 import { destroyCloudMachine } from '../provision.js';
 
-const listing = (guids: string[], datastore: unknown = { total: '95G', available: '90G' }) => ({
+const listing = (guids: string[]) => ({
   repositories: guids.map((name) => ({ name, repo_name: name === FOREIGN ? 'shop' : undefined })),
-  system: { datastore, disk: DISK },
+  // The sizes of the disk below, as for a datastore on a partition of its own: they prove nothing.
+  system: { datastore: DISK, disk: DISK },
 });
 
 beforeEach(() => {
@@ -90,6 +105,8 @@ beforeEach(() => {
   h.outputs = () => Promise.resolve({ ipv4: { value: '1.2.3.4' } });
   h.listings = { '/mnt/rediacc': listing([OWN]) };
   h.datastores = [];
+  h.standard = { mounted: true };
+  h.status = undefined;
   h.destroyed = 0;
   h.removed = [];
   h.cleaned = 0;
@@ -109,6 +126,7 @@ const pool = (state: string, backend = 'local') => ({
   name: 'pg',
   backend,
   state,
+  mounted: state === 'attached',
   mountPath: '/mnt/rediacc-ds/pg',
 });
 
@@ -130,11 +148,44 @@ describe('machine deprovision is refused', () => {
   });
 
   it.each([
-    ['unmounted: it reads as the disk below', DISK],
-    ['missing', { total: 'unknown', available: 'unknown' }],
-  ])('when its datastore is %s, since an empty list then proves nothing', async (_what, disk) => {
-    h.listings = { '/mnt/rediacc': listing([], disk) };
-    await refused(/not mounted or cannot be read/);
+    ['is not mounted', { mounted: false }, /\/mnt\/rediacc is not mounted/],
+    ['cannot be read', { mounted: true, repositoriesError: 'EIO' }, /cannot be read: EIO/],
+    ['is not known to a renet from before the field', {}, /too old.*rdc machine setup box/],
+  ])('when its datastore %s, since an empty list then proves nothing', async (_what, state, why) => {
+    h.listings = { '/mnt/rediacc': listing([]) };
+    h.standard = state;
+    await refused(why);
+  });
+
+  describe('with a datastore at a path of its own', () => {
+    beforeEach(() => {
+      h.machines = { box: { ip: '1.2.3.4', user: 'u', datastore: '/data/' } };
+      h.listings['/data'] = listing([OWN]);
+      h.status = { path: '/data', mounted: true };
+    });
+
+    it('for a foreign image in the default one beside it', async () => {
+      h.listings['/mnt/rediacc'] = listing([FOREIGN]);
+      await refused(new RegExp(FOREIGN));
+    });
+
+    it('for one in it, or when it is not mounted or unknown to renet', async () => {
+      h.listings['/data'] = listing([FOREIGN]);
+      await refused(new RegExp(FOREIGN));
+      h.listings['/data'] = listing([]);
+      h.status = { path: '/data', mounted: false };
+      await refused(/\/data is not mounted/);
+      h.status = undefined;
+      await refused(/not initialized/);
+    });
+
+    it('control: goes through, with the default one mounted or not', async () => {
+      await destroyCloudMachine('box');
+      h.standard = { mounted: false };
+      h.listings = { '/data': listing([OWN]) };
+      await destroyCloudMachine('box');
+      expect(h.destroyed).toBe(2);
+    });
   });
 
   it('when the listing carries no repositories section', async () => {

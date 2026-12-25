@@ -4905,7 +4905,9 @@
     },
     "destroyGuard": {
       "notMounted": "the datastore at {{path}} is not mounted or cannot be read",
-      "detached": "detached datastore(s) {{names}} cannot be read; attach or delete them first"
+      "detached": "detached datastore(s) {{names}} cannot be read; attach or delete them first",
+      "renetTooOld": "renet on {{machine}} is too old to say whether its datastores are mounted; update it with 'rdc machine setup {{machine}}'",
+      "unreadable": "the repositories in the datastore at {{path}} cannot be read: {{error}}"
     }
   },
   "stack": {

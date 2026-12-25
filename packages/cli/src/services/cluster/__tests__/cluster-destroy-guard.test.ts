@@ -83,7 +83,10 @@ vi.mock('../../executor/executor-factory.js', () => ({
       if (functionName === 'datastore_list') {
         return Promise.resolve({
           success: true,
-          stdout: JSON.stringify(h.datastores[machineName] ?? []),
+          stdout: JSON.stringify([
+            { name: 'default', implicit: true, mountPath: '/mnt/rediacc', mounted: true },
+            ...(h.datastores[machineName] ?? []),
+          ]),
         });
       }
       h.listed.push(machineName);
@@ -94,10 +97,6 @@ vi.mock('../../executor/executor-factory.js', () => ({
         success: true,
         stdout: JSON.stringify({
           repositories: h.images[machineName].map((name) => ({ name })),
-          system: {
-            datastore: { total: '95G', available: '90G' },
-            disk: { total: '100G', available: '80G' },
-          },
         }),
       });
     },
@@ -107,7 +106,13 @@ vi.mock('../../executor/executor-factory.js', () => ({
 import { destroyCluster } from '../cluster-provision.js';
 
 const member = (ip: string) => ({ ip, cluster: { cluster: 'prod', pool: 'w' } });
-const ceph = (state: string) => ({ name: 'pg', backend: 'ceph', state, mountPath: '/mnt/pg' });
+const ceph = (state: string) => ({
+  name: 'pg',
+  backend: 'ceph',
+  state,
+  mounted: state === 'attached',
+  mountPath: '/mnt/pg',
+});
 
 beforeEach(() => {
   Object.assign(h, {

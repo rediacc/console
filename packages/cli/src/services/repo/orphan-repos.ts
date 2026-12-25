@@ -11,11 +11,11 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { composeRef } from '@rediacc/shared/ref';
 import {
   getRepositories,
   type RepositoryInfo,
-  type SystemInfo,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { t } from '../../i18n/index.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
@@ -192,24 +192,14 @@ export async function deleteJudgedImage(
     : { skipped };
 }
 
-/** Whether a listing read a mounted datastore. renet lists nothing, without an error, for one it cannot read, and the space of an unmounted one is that of the disk below it. */
-function readMounted(system: SystemInfo | undefined): boolean {
-  if (!system) return false;
-  const { datastore, disk } = system;
-  return (
-    datastore.total !== 'unknown' &&
-    !(datastore.total === disk.total && datastore.available === disk.available)
-  );
-}
-
-/** The repository images in one datastore of a machine, its own one without `mount`. Throws unless the listing is complete. */
+/** The repository images in the datastore of a machine at `mount`. Throws unless the listing has them. */
 async function listImages(
   machineName: string,
-  mount: string | undefined,
+  mount: string,
   debug: boolean | undefined
 ): Promise<RepositoryInfo[]> {
   const job = await machineStatusJob(machineName, { sections: ['repositories', 'system'], debug });
-  const args = { ...job.commandKind?.args, ...(mount !== undefined && { datastore: mount }) };
+  const args = { ...job.commandKind?.args, datastore: mount };
   const result = await getExecutor().execute({
     ...job,
     commandKind: { name: 'list-all', args },
@@ -219,8 +209,8 @@ async function listImages(
     throw new Error(result.error ?? result.stderr ?? `exit ${result.exitCode}`);
   }
   const status = parseMachineStatus(result.stdout);
-  if (!Array.isArray(status.repositories) || !readMounted(status.system)) {
-    throw new Error(t('services.destroyGuard.notMounted', { path: String(args.datastore) }));
+  if (!Array.isArray(status.repositories)) {
+    throw new Error(t('services.destroyGuard.notMounted', { path: mount }));
   }
   return status.repositories;
 }
@@ -231,20 +221,26 @@ export interface CephDatastores {
   detached: string[];
 }
 
-interface NamedDatastores {
-  mounts: string[];
-  ceph: CephDatastores;
+/** What renet says about a datastore. renet lists nothing, without an error, for one it cannot read. */
+interface DatastoreRecord {
+  name: string;
+  backend: string;
+  state: string;
+  mountPath: string;
+  implicit?: boolean;
+  /** Missing from a renet that is too old to say. */
+  mounted?: boolean;
+  repositoriesError?: string;
 }
 
-const NO_NAMED: NamedDatastores = { mounts: [], ceph: { attached: [], detached: [] } };
-
-/** The named datastores of a machine and where they are mounted. Throws for a detached local one: nobody can list it. */
-async function namedDatastores(
+/** Run a renet function that only reads and answers JSON. */
+async function readJson<T>(
+  functionName: string,
   machineName: string,
   debug: boolean | undefined
-): Promise<NamedDatastores> {
+): Promise<T> {
   const result = await getExecutor().execute({
-    functionName: 'datastore_list',
+    functionName,
     machineName,
     params: {},
     debug,
@@ -252,19 +248,47 @@ async function namedDatastores(
     probe: true,
   });
   if (!result.success) throw new Error(result.error ?? `exit ${result.exitCode}`);
-  const records = parseCapturedJson<
-    { name: string; backend: string; state: string; mountPath: string; implicit?: boolean }[]
-  >(result.stdout).filter((record) => !record.implicit);
-  const attached = records.filter((r) => r.state === 'attached');
-  const ceph = records.filter((r) => r.backend === 'ceph');
-  const detached = records.filter((r) => !attached.includes(r) && !ceph.includes(r));
+  return parseCapturedJson<T>(result.stdout);
+}
+
+/** Refuse a datastore whose empty listing would prove nothing. */
+function assertReadable(
+  path: string,
+  state: Pick<DatastoreRecord, 'mounted' | 'repositoriesError'> | undefined
+): void {
+  if (state?.repositoriesError) {
+    throw new Error(
+      t('services.destroyGuard.unreadable', { path, error: state.repositoriesError })
+    );
+  }
+  if (!state?.mounted) throw new Error(t('services.destroyGuard.notMounted', { path }));
+}
+
+/** The datastores whose images a destroy of the whole machine takes. Throws for a detached local one: nobody can list it. */
+async function machineMounts(
+  machineName: string,
+  records: DatastoreRecord[],
+  debug: boolean | undefined
+): Promise<{ mounts: string[]; ceph: CephDatastores }> {
+  const named = records.filter((r) => !r.implicit);
+  const attached = named.filter((r) => r.state === 'attached');
+  const ceph = named.filter((r) => r.backend === 'ceph');
+  const detached = named.filter((r) => !attached.includes(r) && !ceph.includes(r));
   if (detached.length > 0) {
     throw new Error(
       t('services.destroyGuard.detached', { names: detached.map((r) => r.name).join(', ') })
     );
   }
+  const machine = (await configService.getLocalConfig()).machines[machineName];
+  const own = (machine?.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH).replace(/(?<=.)\/+$/, '');
+  // A datastore at a path of its own is in no record: renet's status answers for the one path the config names.
+  if (!records.some((r) => r.mountPath === own)) {
+    assertReadable(own, await readJson('datastore_status', machineName, debug));
+  }
+  // The default datastore can hold images beside one at a path of its own.
+  const beside = records.filter((r) => r.implicit && r.mounted);
   return {
-    mounts: attached.map((r) => r.mountPath),
+    mounts: [...new Set([own, ...[...beside, ...attached].map((r) => r.mountPath)])],
     ceph: {
       attached: ceph.filter((r) => attached.includes(r)).map((r) => r.name),
       detached: ceph.filter((r) => !attached.includes(r)).map((r) => r.name),
@@ -293,10 +317,17 @@ export async function assertImagesNamed(
 ): Promise<CephDatastores> {
   const { mount, debug } = options;
   const images: RepositoryInfo[] = [];
-  let datastores = NO_NAMED;
+  let ceph: CephDatastores = { attached: [], detached: [] };
   try {
-    if (mount === undefined) datastores = await namedDatastores(machineName, debug);
-    for (const path of [mount, ...datastores.mounts]) {
+    const records = await readJson<DatastoreRecord[]>('datastore_list', machineName, debug);
+    if (records.some((r) => typeof r.mounted !== 'boolean')) {
+      throw new Error(t('services.destroyGuard.renetTooOld', { machine: machineName }));
+    }
+    let mounts = [mount ?? ''];
+    if (mount === undefined) ({ mounts, ceph } = await machineMounts(machineName, records, debug));
+    for (const path of mounts) {
+      const record = records.find((r) => r.mountPath === path);
+      if (record || path === mount) assertReadable(path, record);
       images.push(...(await listImages(machineName, path, debug)));
     }
   } catch (error) {
@@ -306,7 +337,7 @@ export async function assertImagesNamed(
     (await configService.listRepositories()).map((r) => r.config.repositoryGuid.toLowerCase())
   );
   const unnamed = images.filter((image) => !named.has(image.name.toLowerCase()));
-  if (unnamed.length === 0) return datastores.ceph;
+  if (unnamed.length === 0) return ceph;
   const lines = unnamed.map((image) =>
     image.repo_name ? `${image.name} (${image.repo_name})` : image.name
   );
