@@ -325,7 +325,11 @@ const TOP_LEVEL = new Set(ROOT_CMD.subcommands.keys());
 /** The path and flags of every `rdc` command a text names; `?word` for an `rdc word` that names no command. */
 function invocationShapes(value: string): string[] {
   const shapes: string[] = [];
-  for (const { raw } of extractInvocations(value, true)) {
+  // One sentence can say `rdc` twice ("Do you use rdc on a computer? Run rdc vault enable"): each mention is read by itself, or the first one hides the command.
+  const mentions = value
+    .split(/(?=(?<![\w-])rdc\s)/)
+    .flatMap((part) => extractInvocations(part, true));
+  for (const { raw } of mentions) {
     const tokens = raw.split(/\s+/).slice(1);
     const flags: string[] = [];
     const parts: string[] = [];
@@ -774,6 +778,18 @@ function selftest(): boolean {
       false,
     ],
     ['fewer commands', 'rdc repo up, then rdc repo down', 'rdc repo up', false],
+    [
+      'the same command behind a first mention of rdc',
+      'Do you use rdc on a computer? Run rdc vault enable there',
+      'Kasutad rdc-d? Käivita rdc vault enable: valmis',
+      false,
+    ],
+    [
+      'another command behind a first mention of rdc',
+      'Do you use rdc on a computer? Run rdc vault enable there',
+      'Sie nutzen rdc schon? Dann rdc repo up ausführen',
+      true,
+    ],
     ['translated prose after rdc', 'with an intact rdc installation', 'rdc neu einrichten', false],
   ];
   for (const [name, english, translated, fires] of parity) {
