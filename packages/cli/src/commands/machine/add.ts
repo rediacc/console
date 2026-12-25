@@ -22,6 +22,7 @@ import {
   type ConfigKey,
   configKeyOf,
 } from '../../services/machine/add-with-password.js';
+import type { FirstLoginErrorCode } from '../../types/errors.js';
 import type { OutputFormat } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { rules } from '../../utils/command-rules.js';
@@ -48,14 +49,30 @@ interface AddOptions {
 
 const FINGERPRINT = /^SHA256:[A-Za-z0-9+/]{43}$/;
 
-const refusal = (key: string, params?: Record<string, string>): ValidationError =>
-  new ValidationError(t(`commands.machine.add.refused.${key}`, params));
+const refusal = (message: string): ValidationError => new ValidationError(message);
+
+/** The sentence of each failure of the login (AddWithPasswordDeps.message). */
+const FAILURES: Record<
+  FirstLoginErrorCode | 'NOT_SAVED',
+  (params: Record<string, string>) => string
+> = {
+  HOST_KEY_CHANGED: (params) => t('commands.machine.add.refused.HOST_KEY_CHANGED', params),
+  PASSWORD_REFUSED: (params) => t('commands.machine.add.refused.PASSWORD_REFUSED', params),
+  PASSWORD_LOGIN_OFF: (params) => t('commands.machine.add.refused.PASSWORD_LOGIN_OFF', params),
+  SECOND_FACTOR: (params) => t('commands.machine.add.refused.SECOND_FACTOR', params),
+  PASSWORD_EXPIRED: (params) => t('commands.machine.add.refused.PASSWORD_EXPIRED', params),
+  KEY_NOT_ACCEPTED: (params) => t('commands.machine.add.refused.KEY_NOT_ACCEPTED', params),
+  UNREACHABLE: (params) => t('commands.machine.add.refused.UNREACHABLE', params),
+  NOT_SAVED: (params) => t('commands.machine.add.refused.NOT_SAVED', params),
+};
 
 /** The parser of `--password`. The refusal never quotes the value. */
 function sealedOnly(value: string): string {
   const request = currentRequestContext();
-  if (request === undefined) handleError(refusal('passwordOnCommandLine'));
-  if (request.sealed !== true) handleError(refusal('passwordNotSealed'));
+  if (request === undefined)
+    handleError(refusal(t('commands.machine.add.refused.passwordOnCommandLine')));
+  if (request.sealed !== true)
+    handleError(refusal(t('commands.machine.add.refused.passwordNotSealed')));
   return value;
 }
 
@@ -63,9 +80,11 @@ function sealedOnly(value: string): string {
 function wantsPassword(options: AddOptions): boolean {
   const inTerminal = options.askPassword === true || options.passwordEnv !== undefined;
   // An executor must never read ITS environment for a caller, and has nobody to ask.
-  if (inTerminal && currentRequestContext()) throw refusal('terminalOnly');
+  if (inTerminal && currentRequestContext())
+    throw refusal(t('commands.machine.add.refused.terminalOnly'));
   if (inTerminal || options.password !== undefined) return true;
-  if (options.hostKey !== undefined) throw refusal('hostKeyWithoutPassword');
+  if (options.hostKey !== undefined)
+    throw refusal(t('commands.machine.add.refused.hostKeyWithoutPassword'));
   return false;
 }
 
@@ -74,14 +93,14 @@ async function confirmedHostKey(options: AddOptions, port: number): Promise<stri
   const { ip } = options;
   if (options.hostKey !== undefined) {
     const given = options.hostKey.trim().replace(/=$/, '');
-    if (!FINGERPRINT.test(given)) throw refusal('hostKeyFormat');
+    if (!FINGERPRINT.test(given)) throw refusal(t('commands.machine.add.refused.hostKeyFormat'));
     return given;
   }
   if (currentRequestContext() || process.stdin.isTTY !== true) {
-    throw refusal('hostKeyNeeded', { ip });
+    throw refusal(t('commands.machine.add.refused.hostKeyNeeded', { ip }));
   }
   const scanned = await scanHostKeys(ip, port).catch((error: unknown) => {
-    throw new CliExitError('UNREACHABLE', refusal('UNREACHABLE', { ip }).message, {
+    throw new CliExitError('UNREACHABLE', FAILURES.UNREACHABLE({ ip }), {
       retryable: false,
       details: [error instanceof Error ? error.message : String(error)],
     });
@@ -115,7 +134,7 @@ async function configKey(): Promise<ConfigKey> {
       key = configKeyOf(identity.privateKey, identity.publicKey);
     }
   }
-  if (!key) throw refusal('noConfigKey');
+  if (!key) throw refusal(t('commands.machine.add.refused.noConfigKey'));
   return key;
 }
 
@@ -127,12 +146,13 @@ function passwordSource(options: AddOptions): () => Promise<string> {
     const { passwordEnv } = options;
     if (passwordEnv !== undefined) {
       const value = process.env[passwordEnv];
-      if (!value) throw refusal('passwordEnvEmpty', { name: passwordEnv });
+      if (!value)
+        throw refusal(t('commands.machine.add.refused.passwordEnvEmpty', { name: passwordEnv }));
       return value;
     }
     const value = sealed ?? (await askPassword(t('commands.machine.add.passwordPrompt')));
     sealed = undefined;
-    if (!value) throw refusal('passwordEmpty');
+    if (!value) throw refusal(t('commands.machine.add.refused.passwordEmpty'));
     return value;
   };
 }
@@ -164,7 +184,7 @@ async function addWithPassword(
       key,
       takePassword,
       save: (machineName, record) => configService.addMachine(machineName, record),
-      message: (code, params) => t(`commands.machine.add.refused.${code}`, params),
+      message: (code, params) => FAILURES[code](params),
     }
   );
   if (format !== 'table') {
@@ -175,7 +195,9 @@ async function addWithPassword(
     t('commands.machine.add.success', { name, user: answer.user, ip: answer.ip })
   );
   outputService.info(
-    t(`commands.machine.add.${answer.alreadyHadKey ? 'keyAlreadyThere' : 'keyInstalled'}`)
+    answer.alreadyHadKey
+      ? t('commands.machine.add.keyAlreadyThere')
+      : t('commands.machine.add.keyInstalled')
   );
   if (answer.sudo === 'needs-password') {
     outputService.warn(t('commands.machine.add.sudoNeedsPassword', { user: answer.user, name }));

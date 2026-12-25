@@ -263,6 +263,12 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     message: 'Pass at most one of --certs-only, --archives-only, --refs-only.',
   },
   {
+    path: 'machine add',
+    rule: 0,
+    argv: ['m', '--ip', '203.0.113.10', '--user', 'root', '--password-env', 'P', '--ask-password'],
+    message: 'Pass at most one of --password, --password-env, --ask-password.',
+  },
+  {
     path: 'machine restart-services',
     rule: 0,
     argv: ['m', '--repo', 'shop'],

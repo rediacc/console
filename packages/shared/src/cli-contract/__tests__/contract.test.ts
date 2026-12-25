@@ -125,9 +125,9 @@ describe('CLI contract', () => {
     for (const cmd of CLI_CONTRACT.commands) {
       if (cmd.proxyCapable) expect(cmd.interactive, cmd.pathKey).toBe(false);
     }
-    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only. 48 -> 49: `repo canary status` (PLAN-canary-on-clusters C7), served read-only like `repo replicate status`.
+    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only. 48 -> 49: `repo canary status` (PLAN-canary-on-clusters C7), served read-only like `repo replicate status`. 49 -> 50: `machine fingerprint`, which reads the host keys of the address in the request and nothing of the config.
     const offMachine = CLI_CONTRACT.commands.filter((c) => c.proxyCapable && c.plane !== 'machine');
-    expect(offMachine).toHaveLength(49);
+    expect(offMachine).toHaveLength(50);
     expect(offMachine.map((c) => c.pathKey).sort(byCodePoint)).toEqual(
       [...EXECUTOR_SERVED_COMMANDS].sort(byCodePoint)
     );
@@ -178,7 +178,8 @@ describe('CLI contract', () => {
     // 155 -> 159: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset` (PLAN-ai-security-fixes-mobile RV1-RV4) run repository_freeze, repository_thaw, repository_route_switch and repository_route_reset on the machine that holds the repository, non-interactive, so proxy-capable.
     // 159 -> 160: `stack propose` (PLAN-ai-security-fixes-mobile SL2) reads the repository's containers on its machine, non-interactive, so proxy-capable.
     // 160 -> 161: `repo canary status` (PLAN-canary-on-clusters C7) joins EXECUTOR_SERVED, read-only against the session config.
-    expect(proxyCapableCommands().length).toBe(161);
+    // 161 -> 162: `machine fingerprint` joins EXECUTOR_SERVED, a read of one address.
+    expect(proxyCapableCommands().length).toBe(162);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {

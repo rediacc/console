@@ -146,16 +146,18 @@ describe.skipIf(process.platform !== 'linux')('machine add with a password, Open
     expect(taken).toBe(1);
   });
 
-  it.each([
-    ['plain', 'password'],
-    ['keyboardOnly', 'question'],
-  ] as const)('a wrong password on %s: one attempt in the log of the server', async (server) => {
-    const error = await failure(add(server, 'root', { password: 'not-the-password' }));
-    expect(error).toMatchObject({ code: 'PASSWORD_REFUSED', retryable: false });
-    expect(passwordFailures(server)).toBe(1);
-    expect(saved).toEqual([]);
-    expect(JSON.stringify([error, error.message, error.details])).not.toContain('not-the-password');
-  });
+  it.each(['plain', 'keyboardOnly'] as const)(
+    'a wrong password on %s: one attempt in the log of the server',
+    async (server) => {
+      const error = await failure(add(server, 'root', { password: 'not-the-password' }));
+      expect(error).toMatchObject({ code: 'PASSWORD_REFUSED', retryable: false });
+      expect(passwordFailures(server)).toBe(1);
+      expect(saved).toEqual([]);
+      expect(JSON.stringify([error, error.message, error.details])).not.toContain(
+        'not-the-password'
+      );
+    }
+  );
 
   it('password login off: the public key is in the answer', async () => {
     const error = await failure(add('keysOnly', 'root'));
