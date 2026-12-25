@@ -120,7 +120,7 @@ Each member holds one X25519 key pair per store. The public half is stored in th
 
 A member replaces their own key from an elevated session (`POST /configs/keys/me/replace`). The replacement must re-wrap the private key under every slot method the member holds. It then bumps the key's generation and drops the old wraps and every seal made to the old key, in one batch.
 
-The verification code is `XXXX-XXXX`: the first 40 bits of `SHA-256("rediacc-member-code-v1" ‖ public key ‖ user id ‖ 0x00 ‖ store id)`, in the pairing alphabet. It is shown on the admin's member page and on the member's own key page. Matching codes prove the server did not hand the admin a substituted key. An owner or admin marks a code verified (`PUT /configs/keys/verifications/:userId`) or clears the mark. The mark names the public key it covers, so a replaced key reads unverified again. An admin cannot mark their own key.
+Two codes are compared before a vault key changes hands (`packages/shared/src/config-crypto/compared-key.ts`). Both are 80 bits of PBKDF2-SHA-256 with 600,000 rounds, shown as `XXXX-XXXX-XXXX-XXXX` in the pairing alphabet. The **member code** covers a member's public key, the user id and the store id. The member's own browser makes it from their private key, on the invite page and on the unlock methods page, and the person who shares the key types it. The **vault code** covers the vault key, the store id and the key's generation, so everybody who holds the vault sees the same one. A member types it before a sealed key is used: at the invite and at the first unlock after a key change. The server sends neither code. A vault key is sealed only to a `ComparedMemberKey`, which comes from a typed code or from the caller's own private key.
 
 ### Adding a member
 

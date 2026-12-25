@@ -83,18 +83,25 @@ const MADE_HERE = Symbol('compared-member-key');
 export class ComparedMemberKey {
   readonly userId: string;
   readonly spki: string;
+  /** Set by the constructor only, so a copy or an object made on the prototype is told apart. */
+  readonly #made: boolean;
 
   constructor(made: typeof MADE_HERE, userId: string, spki: string) {
     if (made !== MADE_HERE) throw new TypeError('A member key is compared before it is used');
     this.userId = userId;
     this.spki = spki;
+    this.#made = true;
     Object.freeze(this);
+  }
+
+  static isOne(value: unknown): value is ComparedMemberKey {
+    return typeof value === 'object' && value !== null && #made in value && value.#made;
   }
 }
 
 /** The public key to seal to for `userId`; throws for anything that was not made here, or was made for somebody else. */
 export function comparedSpki(key: ComparedMemberKey, userId: string): string {
-  if (!(key instanceof ComparedMemberKey) || key.userId !== userId) {
+  if (!ComparedMemberKey.isOne(key) || key.userId !== userId) {
     throw new TypeError('A vault key is sealed only to a compared key of the member it is for');
   }
   return key.spki;

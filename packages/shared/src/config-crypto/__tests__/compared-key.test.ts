@@ -90,6 +90,13 @@ describe('what a vault key is sealed to', () => {
     const pair = await generateMemberKeyPair();
     const forged = { userId: ALICE, spki: pair.spki } as unknown as ComparedMemberKey;
     await expect(sealCekToMember(randomBytes(32), forged, ctx)).rejects.toThrow('compared key');
+    const onPrototype = Object.assign(Object.create(ComparedMemberKey.prototype), {
+      userId: ALICE,
+      spki: pair.spki,
+    }) as ComparedMemberKey;
+    await expect(sealCekToMember(randomBytes(32), onPrototype, ctx)).rejects.toThrow(
+      'compared key'
+    );
     const bob = await ownMemberKey(pair.privateKey, 'user-bob');
     await expect(sealCekToMember(randomBytes(32), bob, ctx)).rejects.toThrow('compared key');
     expect(() => new ComparedMemberKey(Symbol('x') as never, ALICE, pair.spki)).toThrow(TypeError);

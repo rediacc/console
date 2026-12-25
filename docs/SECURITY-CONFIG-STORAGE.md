@@ -55,11 +55,11 @@ A dangerous command is one that changes or deletes data on a machine or reposito
 
 Each member has a personal key pair, unlocked by their own unlock keys. When an admin changes the organization key:
 
-1. The admin's browser creates a new CEK and seals it to the public key of every current member. Removed members receive nothing.
+1. The admin's browser creates a new CEK and seals it to every current member whose code the admin typed. Everyone else is invited again, and removed members receive nothing.
 2. Every per-config content key, policy key and archived version is re-keyed under the new CEK, and the server secret is replaced. Machine secrets and agent grants end and are issued again.
-3. Members open the new key with their existing unlock keys, with no new invitation.
+3. Members open the new key with their existing unlock keys and type the vault code the admin reads out. An admin who did not type their recovery code saves a new recovery kit before anything is changed.
 
-An admin can compare a short verification code with each member, derived from that member's public key, to confirm that the key the server handed out is the member's own. An organization can choose **re-invite after a key change** instead, in which case every member joins again through an invitation.
+The member's code is made in the member's own browser from their private key and is read out over a call or in person; the vault code is the same for everybody who holds the vault. The server sends neither. An organization can choose **re-invite after a key change** instead, in which case every member joins again through an invitation.
 
 ## The command service
 
