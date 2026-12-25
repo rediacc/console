@@ -64,5 +64,7 @@ export {
   type ResolvedProfile,
   type ResolveFailure,
   resolveProfile,
+  type UsedProvider,
+  usedProvider,
 } from './resolve.js';
 export * from './scripted/index.js';

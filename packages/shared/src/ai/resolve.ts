@@ -96,3 +96,35 @@ function resolveDefault(configs: AiConfigs): ResolvedProfile {
 export function resolveProfile(configs: AiConfigs, requested?: string): ResolvedProfile {
   return requested === undefined ? resolveDefault(configs) : resolveNamed(configs, requested);
 }
+
+/** The provider profile a request uses, and the config that holds or names it. */
+export interface UsedProvider {
+  source: (typeof SOURCES)[number];
+  /** Its name in that config; absent for a built-in Rediacc tier, which needs no key of any config. */
+  name?: string;
+  /** Whether that config's `default` picked it. */
+  byDefault: boolean;
+}
+
+/**
+ * The one provider {@link resolveProfile} would read for a request, so that a caller sends no other: undefined
+ * when it needs none of either config (a named Rediacc tier, a name neither config has, `null` for a request
+ * that calls no model).
+ */
+export function usedProvider(
+  configs: AiConfigs,
+  requested: string | null | undefined
+): UsedProvider | undefined {
+  if (requested === null) return undefined;
+  if (requested !== undefined) {
+    if (builtIn(requested)) return undefined;
+    const holder = SOURCES.find((source) =>
+      Object.hasOwn(configs[source]?.providers ?? {}, requested)
+    );
+    return holder && { source: holder, name: requested, byDefault: false };
+  }
+  const source = SOURCES.find((each) => configs[each]?.default !== undefined);
+  const name = source && configs[source]?.default;
+  if (source === undefined || name === undefined) return undefined;
+  return { source, byDefault: true, ...(builtIn(name) ? {} : { name }) };
+}

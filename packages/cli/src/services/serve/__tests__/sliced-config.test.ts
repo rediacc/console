@@ -8,6 +8,7 @@
  * Real crypto; the config chain is a fake that answers the pull and records every request.
  */
 
+import { type AiConfig, type Profile, resolveProfile } from '@rediacc/shared/ai';
 import {
   cutSliceKeys,
   derivePolicyKey,
@@ -49,10 +50,10 @@ const doc: RdcConfig = {
 } as unknown as RdcConfig;
 
 /** A sealed store copy of `doc`, a chain that serves it, and the keys the browser would cut a slice with. */
-async function world(withPolicy = false) {
+async function world(withPolicy = false, ai?: AiConfig) {
   const cek = await generateCek();
   const sdkDerived = await sdkDerive(generateSdkMaster(), 7);
-  const payload = await buildConfigPushPayload(doc, {
+  const payload = await buildConfigPushPayload(ai ? { ...doc, ai } : doc, {
     version: 3,
     sdkEpoch: 7,
     sdkDerived,
@@ -169,6 +170,18 @@ describe('a run on a config slice (E12)', () => {
       ],
     });
     expect(w.requests.every((request) => request.method === 'GET')).toBe(true);
+  });
+
+  it('opens a config whose AI providers were left out, with the name of a Rediacc tier as its default', async () => {
+    const own = { format: 'anthropic', key: 'own-key', model: 'm' } as unknown as Profile;
+    const w = await world(false, { providers: { own }, default: 'rediacc:standard' });
+    const tier = await w.open(await w.cut(['/machines/prod', '/ai/default']));
+    expect(JSON.stringify(tier.config)).not.toContain('own-key');
+    expect(resolveProfile({ team: tier.config.ai })).toMatchObject({ ok: true, source: 'rediacc' });
+    // A shared slice of no leaves is still a slice: the config names no provider.
+    const none = await w.open(await w.cut([]));
+    expect(none.config.ai).toBeUndefined();
+    expect(resolveProfile({ team: none.config.ai }, 'own')).toMatchObject({ ok: false });
   });
 
   it('a run that writes nothing answers no intents', async () => {

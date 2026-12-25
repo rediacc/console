@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WK_ACCOUNT_EGRESS_HOST, WK_OPENAI_API_BASE } from '../../config/well-known.generated.js';
 import { omitKey } from '../../utils/omit-key.js';
 import type { AiConfig, Profile } from '../profile.js';
-import { resolveProfile } from '../resolve.js';
+import { type AiConfigs, resolveProfile, usedProvider } from '../resolve.js';
 
 function profile(model: string, overrides: Partial<Profile> = {}): Profile {
   return {
@@ -121,5 +121,48 @@ describe('resolveProfile', () => {
     const noKey = omitKey(profile('m'), 'key');
     const cfg = { providers: { main: noKey as Profile }, default: 'main' };
     expect(resolveProfile({ shared: cfg })).toMatchObject({ ok: false, reason: 'invalid-profile' });
+  });
+});
+
+describe('usedProvider', () => {
+  const tierByDefault: AiConfig = { ...team, default: 'rediacc:standard' };
+  const noDefault: AiConfig = { providers: team.providers };
+  const CONFIGS: AiConfigs[] = [
+    { team, shared },
+    { team: noDefault, shared },
+    { team: tierByDefault, shared },
+    { team: noDefault, shared: tierByDefault },
+    { team },
+    { shared },
+    {},
+  ];
+
+  it.each([undefined, 'fast', 'big', 'shared', 'nobody', 'rediacc:premium'])(
+    'names the one provider resolveProfile reads for %s',
+    (requested) => {
+      for (const configs of CONFIGS) {
+        const used = usedProvider(configs, requested);
+        const full = resolveProfile(configs, requested);
+        // What is left when every other provider is taken out answers the same.
+        const only = (source: 'team' | 'shared'): AiConfig | undefined => {
+          const config = configs[source];
+          if (!config || used?.source !== source) return undefined;
+          const providers = Object.fromEntries(
+            Object.entries(config.providers).filter(([name]) => name === used.name)
+          );
+          return { providers, ...(config.default ? { default: config.default } : {}) };
+        };
+        expect(resolveProfile({ team: only('team'), shared: only('shared') }, requested)).toEqual(
+          full
+        );
+        if (full.ok && full.source !== 'rediacc') {
+          expect(used).toMatchObject({ source: full.source, name: full.name });
+        } else expect(used?.name).toBeUndefined();
+      }
+    }
+  );
+
+  it('is none for a request that calls no model', () => {
+    expect(usedProvider({ team, shared }, null)).toBeUndefined();
   });
 });
