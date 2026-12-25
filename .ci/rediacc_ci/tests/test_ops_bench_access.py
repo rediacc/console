@@ -686,7 +686,15 @@ def test_main_preflight_returns_zero_without_credentials(monkeypatch):
     assert ba.main(["preflight"]) == 0
 
 
-def _blocked(expr: str, *, method: str, path: str, ip: str, host: str = BENCH_HOST) -> bool:
+def _blocked(
+    expr: str,
+    *,
+    method: str,
+    path: str,
+    ip: str,
+    host: str = BENCH_HOST,
+    at: datetime.datetime | None = None,
+) -> bool:
     """Evaluate the rule expression for one request by its own clauses: the rule is `(host) and (not ip) and (not (...exempt...))`, and a request is blocked when every clause holds."""
     clauses = expr[1:-1].split(") and (")
     for clause in clauses:
@@ -694,6 +702,9 @@ def _blocked(expr: str, *, method: str, path: str, ip: str, host: str = BENCH_HO
             holds = '"%s"' % host in clause
         elif clause.startswith("not ip.src in"):
             holds = ip not in clause[clause.index("{") + 1 : clause.index("}")].split()
+        elif clause.startswith("not (http.host eq"):
+            assert at is not None, "a rule with a door is judged at a time"
+            holds = not _through_the_door("(%s)" % clause, host=host, ip=ip, at=at)
         elif clause.startswith("not ("):
             exempt = False
             for alt in clause[len("not (") : -1].split(" or "):
@@ -1010,11 +1021,15 @@ def test_the_door_lets_one_client_reach_one_host_for_a_time(door_api, capsys):
     inside, outside = "160.79.104.9", "203.0.113.9"
     soon = START + datetime.timedelta(minutes=ba.DOOR_MINUTES - 1)
     late = START + datetime.timedelta(minutes=ba.DOOR_MINUTES)
-    assert _through_the_door(expr, host=MCP, ip=inside, at=soon)
-    assert not _through_the_door(expr, host=MCP, ip=inside, at=late), "it shuts itself"
-    assert not _through_the_door(expr, host=MCP, ip=outside, at=soon)
-    assert not _through_the_door(expr, host=BENCH_HOST, ip=inside, at=soon)
-    assert ba.ips_of(expr) == [PIN4, PIN6, "198.51.100.7"] or ba.ips_of(expr) == ["198.51.100.7"]
+    call = {"method": "POST", "path": "/g/abc"}
+    assert not _blocked(expr, host=MCP, ip=inside, at=soon, **call)
+    assert _blocked(expr, host=MCP, ip=inside, at=late, **call), "it shuts itself"
+    assert _blocked(expr, host=MCP, ip=outside, at=soon, **call)
+    assert _blocked(expr, host=BENCH_HOST, ip=inside, at=soon, **call)
+    assert not _blocked(expr, host=BENCH_HOST, ip="198.51.100.7", at=soon, **call)
+    assert ba.ips_of(expr) == [ip for ip, _ in ba.current_entries(door_api) or []]
+    assert ba.ips_of(expr)[-1] == "198.51.100.7"
+    assert ba.ips_of(expr)[:-1] == ba.load_pinned()
     assert "until 2026-12-25T09:00:00Z" in capsys.readouterr().out
 
 
