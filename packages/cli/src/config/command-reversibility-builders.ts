@@ -37,6 +37,11 @@ export const PUSH: PermitKind = {
   ...CLICK_ON_GRAND,
   when: { condition: 'overwrites-grand', tier: 'tap' },
 };
+/** `machine add`: a click, a tap when it logs in with a password to put the config's key on the machine. */
+export const FIRST_LOGIN: PermitKind = {
+  ...CLICK,
+  when: { condition: 'first-login', tier: 'tap' },
+};
 /** `config prune`: a click, nothing when it runs as a preview. */
 export const PRUNE: PermitKind = { ...CLICK, when: { condition: 'preview', tier: 'none' } };
 

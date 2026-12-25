@@ -131,6 +131,7 @@ export const ContractOptionSchema = z.object({
   format: FormatHintSchema.optional(),
   tier: OptionTierSchema,
   sensitive: z.boolean().optional(),
+  proxyCapable: z.literal(false).optional(),
   /** The approve-page display class (AP17): `readable` opts a row in; absent is hashed unless bound or closed. */
   display: z.literal('readable').optional(),
   descriptionKey: z.string().nullable(),

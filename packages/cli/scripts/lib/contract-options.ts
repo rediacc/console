@@ -8,6 +8,7 @@ import {
   resolveOptionFormat,
   resolveOptionKinds,
   resolveOptionSensitive,
+  resolveOptionTerminalOnly,
   resolveOptionTier,
 } from './option-classification.js';
 
@@ -65,6 +66,7 @@ export function toContractOption(
     ...(format ? { format } : {}),
     tier,
     ...(sensitive ? { sensitive: true } : {}),
+    ...(resolveOptionTerminalOnly(pathKey, long) ? { proxyCapable: false as const } : {}),
     descriptionKey: resolver.findDescriptionKey(opt.description),
     label: opt.description,
   };

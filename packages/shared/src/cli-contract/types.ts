@@ -168,6 +168,8 @@ export type CommandTouches = 'target' | 'source-only' | 'machine' | 'local';
 export type ApprovalCondition =
   /** The command would overwrite an existing grand repo at its destination (`repo push`). */
   | 'overwrites-grand'
+  /** The command logs in with a password to put the config's public key on a new machine (`machine add` with a password). */
+  | 'first-login'
   /** The command runs as a preview, which changes nothing (`config prune` without `--apply`). */
   | 'preview';
 
@@ -331,6 +333,12 @@ export interface ContractOption {
    * history and masks the input. Absent means an ordinary value.
    */
   sensitive?: boolean;
+  /**
+   * False for an option that only works in the caller's own terminal (it prompts, or it reads the
+   * caller's environment), on a command that is itself proxyCapable. A console leaves it out of its
+   * form, and the command refuses it in a served request. Absent means the option can be served.
+   */
+  proxyCapable?: false;
   /**
    * The value travels readable on an action request so the approve page can draw it
    * (`slotDisplay` in advisory/step-display.ts). Absent means the option's shape decides; a
