@@ -37,6 +37,7 @@ import {
 } from '../ai/tools.js';
 import { fenceUntrusted } from '../ai/untrusted.js';
 import type { ForensicsTicket } from '../forensics/client.js';
+import { secretSpellings } from '../redact/spellings.js';
 import {
   type AgentGrantHandle,
   AgentSessionRefused,
@@ -285,6 +286,10 @@ export function judgeArgvOf(command: AiApprovalCommand): string[] {
 
 type RegistryTool = ReturnType<typeof listProxyTools>[number];
 
+/** The secret values of the session's config in every spelling a command line may hold them in. */
+const sessionValues = (config: RdcConfig | undefined): string[] =>
+  config ? secretsOfConfig(config).flatMap(({ value }) => secretSpellings(value)) : [];
+
 /** A command as the gate and its grants read it: every secret field masked (shared form.ts). */
 function maskedCommand(command: AiApprovalCommand): AiApprovalCommand {
   return { pathKey: command.pathKey, ...maskedFormCommand(getCommand(command.pathKey), command) };
@@ -294,19 +299,27 @@ function maskedCommand(command: AiApprovalCommand): AiApprovalCommand {
  * The gate of a form command's run: the grant the submit left is bound to the MASKED command, and
  * the hold (with the Auto-mode judge, a model) reads the masked command, so a secret never reaches
  * the judge or a grant key.
+ *
+ * `secrets` are the session's own values, masked inside a free text as well, for whatever reads the command. The grant
+ * is not looked up by that text: two commands that differ only in such a value would share one yes.
  */
-function maskedGate(gate: AiToolGate): AiToolGate {
+export function maskedGate(gate: AiToolGate, secrets: readonly string[] = []): AiToolGate {
+  const shown = (command: AiApprovalCommand): AiApprovalCommand => {
+    const { pathKey, params, positionals } = maskedCommand(command);
+    const entry = getCommand(pathKey);
+    return {
+      pathKey,
+      params: maskParams(entry, params, secrets),
+      positionals: maskParams(entry, positionals, secrets),
+    };
+  };
   const fixHold = gate.fixHold?.bind(gate);
   const unasked = gate.unasked?.bind(gate);
   return {
     takeGrant: (command) => gate.takeGrant(maskedCommand(command)),
-    hold: (call) => gate.hold({ ...call, command: maskedCommand(call.command) }),
-    ...(fixHold
-      ? { fixHold: (call) => fixHold({ ...call, command: maskedCommand(call.command) }) }
-      : {}),
-    ...(unasked
-      ? { unasked: (call) => unasked({ ...call, command: maskedCommand(call.command) }) }
-      : {}),
+    hold: (call) => gate.hold({ ...call, command: shown(call.command) }),
+    ...(fixHold ? { fixHold: (call) => fixHold({ ...call, command: shown(call.command) }) } : {}),
+    ...(unasked ? { unasked: (call) => unasked({ ...call, command: shown(call.command) }) } : {}),
     ...(gate.facts ? { facts: gate.facts } : {}),
   };
 }
@@ -341,7 +354,7 @@ export function runFormCommand(
 ): Promise<AiToolResult> {
   const formHost: ChatToolHost = {
     ...host,
-    gate: maskedGate(host.gate),
+    gate: maskedGate(host.gate, sessionValues(host.session.handle.config)),
     forward: (line) => host.forward(options.scrub(line)),
     ...(options.store ? {} : { storeResults: false as const }),
   };
