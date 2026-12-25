@@ -96,13 +96,13 @@
       "packages/cli/src/commands/machine/register.ts:428",
       "packages/cli/src/commands/machine/register.ts:437",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:25",
-      "packages/cli/src/services/executor/local-executor.ts:352",
-      "packages/cli/src/services/executor/local-executor.ts:471",
+      "packages/cli/src/services/executor/local-executor.ts:354",
+      "packages/cli/src/services/executor/local-executor.ts:473",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/jobs/run-job.ts:204",
-      "private/renet/cmd/renet/setup_command.go:271",
-      "private/renet/cmd/renet/setup_command.go:315",
+      "private/renet/cmd/renet/setup_command.go:273",
+      "private/renet/cmd/renet/setup_command.go:317",
       "private/renet/cmd/renet/setup_phase.go:191"
     ]
   }

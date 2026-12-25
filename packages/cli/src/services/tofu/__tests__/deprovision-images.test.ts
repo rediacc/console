@@ -3,6 +3,7 @@
  * the current config does not name, or when nobody can tell.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const OWN = '11111111-1111-4111-8111-111111111111';
@@ -49,7 +50,7 @@ vi.mock('../../executor/executor-factory.js', () => ({
     execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
       if (call.functionName === 'datastore_list') {
         const all = [
-          { name: 'default', implicit: true, state: 'detached', mountPath: '/mnt/rediacc' },
+          { name: 'default', implicit: true, state: 'detached', mountPath: WK_DATASTORE_PATH },
           ...h.datastores,
         ];
         Object.assign(all[0], h.standard);
@@ -103,7 +104,7 @@ const listing = (guids: string[]) => ({
 beforeEach(() => {
   h.machines = { box: { ip: '1.2.3.4', user: 'u' } };
   h.outputs = () => Promise.resolve({ ipv4: { value: '1.2.3.4' } });
-  h.listings = { '/mnt/rediacc': listing([OWN]) };
+  h.listings = { [WK_DATASTORE_PATH]: listing([OWN]) };
   h.datastores = [];
   h.standard = { mounted: true };
   h.status = undefined;
@@ -132,7 +133,7 @@ const pool = (state: string, backend = 'local') => ({
 
 describe('machine deprovision is refused', () => {
   it('for an image this config does not name, with its name, GUID and what to do', async () => {
-    h.listings = { '/mnt/rediacc': listing([OWN, FOREIGN]) };
+    h.listings = { [WK_DATASTORE_PATH]: listing([OWN, FOREIGN]) };
     await refused(
       new RegExp(
         `1 repository image.*${FOREIGN} \\(shop\\).*orphan delete.*machine prune box --orphaned-repos --force`
@@ -159,7 +160,7 @@ describe('machine deprovision is refused', () => {
   ])(
     'when its datastore %s, since an empty list then proves nothing',
     async (_what, state, why) => {
-      h.listings = { '/mnt/rediacc': listing([]) };
+      h.listings = { [WK_DATASTORE_PATH]: listing([]) };
       h.standard = state;
       await refused(why);
     }
@@ -173,7 +174,7 @@ describe('machine deprovision is refused', () => {
     });
 
     it('for a foreign image in the default one beside it', async () => {
-      h.listings['/mnt/rediacc'] = listing([FOREIGN]);
+      h.listings[WK_DATASTORE_PATH] = listing([FOREIGN]);
       await refused(new RegExp(FOREIGN));
     });
 
@@ -197,7 +198,7 @@ describe('machine deprovision is refused', () => {
   });
 
   it('when the listing carries no repositories section', async () => {
-    h.listings = { '/mnt/rediacc': { system: listing([]).system } };
+    h.listings = { [WK_DATASTORE_PATH]: { system: listing([]).system } };
     await refused(/could not be listed/);
   });
 
@@ -219,7 +220,7 @@ describe('machine deprovision is refused', () => {
   });
 
   it('inside the hosted service too', async () => {
-    h.listings = { '/mnt/rediacc': listing([FOREIGN]) };
+    h.listings = { [WK_DATASTORE_PATH]: listing([FOREIGN]) };
     const context = { output: createOutputState(), stdout: [], stderr: [] };
     await runInRequestContext(context, () => refused(new RegExp(FOREIGN)));
   });
@@ -227,7 +228,7 @@ describe('machine deprovision is refused', () => {
 
 describe('control: machine deprovision goes through', () => {
   it.each([
-    ['an empty machine', () => (h.listings = { '/mnt/rediacc': listing([]) })],
+    ['an empty machine', () => (h.listings = { [WK_DATASTORE_PATH]: listing([]) })],
     ['only repositories of this config', () => undefined],
     [
       'the same in a named datastore',

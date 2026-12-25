@@ -48,9 +48,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/access.ts:33",
-      "packages/cli/src/commands/machine/access.ts:137",
-      "packages/cli/src/commands/machine/access.ts:142",
+      "packages/cli/src/commands/machine/access.ts:34",
+      "packages/cli/src/commands/machine/access.ts:138",
+      "packages/cli/src/commands/machine/access.ts:145",
       "packages/cli/src/services/config/config-access.ts:64"
     ]
   }

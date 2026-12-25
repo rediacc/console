@@ -48,9 +48,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/config-prune-cmd.ts:181",
-      "packages/cli/src/commands/config-prune-cmd.ts:206",
-      "packages/cli/src/services/config/config-prune.ts:527"
+      "packages/cli/src/commands/config-prune-cmd.ts:186",
+      "packages/cli/src/commands/config-prune-cmd.ts:228",
+      "packages/cli/src/services/config/config-prune.ts:576"
     ]
   }
 }

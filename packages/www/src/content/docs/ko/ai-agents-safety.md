@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ko
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -18,7 +18,7 @@ Claude Code, Cursor, Gemini CLI, Copilot CLI 같은 어시스턴트가 `rdc`를 
 
 - **허용:** 시크릿이 마스킹된 구성 읽기(`config show`, `config field get`)와, 공개 필드만 바뀌거나 올바른 `--current`가 함께 주어지는 `config field set`.
 - **거부되며 사람을 위한 대안이 있음:** 모든 `--reveal`(`--digest` 사용), 리포지터리 없는 `term connect <machine>`(리포지터리를 포크하고 포크에 연결).
-- **거부되며 재정의 없음:** 모든 형태의 `config edit`, `config field rotate`, 구성 백업의 복원, `vault disable`. 구성에 있는 정책, 계정 서버, 구성 저장소 연결, AI 제공업체의 주소, 클라우드 제공업체 모듈의 소스, renet 경로를 바꾸는 것도 마찬가지입니다. 이런 작업은 사람이 터미널에서 합니다.
+- **거부되며 재정의 없음:** 모든 형태의 `config edit`, `config field rotate`, 구성 백업의 복원, `vault disable`. 구성에 있는 정책, 계정 서버, 구성 저장소 연결, AI 제공업체의 주소, 클라우드 제공업체 모듈의 소스, rdc가 머신에 설치하는 프로그램의 경로를 바꾸는 것도 마찬가지입니다. 이런 작업은 사람이 터미널에서 합니다.
 - **옵트인 없이는 거부됨:** 그랜드(프로덕션) 리포지터리 변경, 머신에 로그인할 수 있는 사람 변경(`config access`, `machine access`), 클러스터와 데이터스토어 수명 주기 작업.
 
 모든 거부는 [감사 로그](/ko/docs/ai-agents-safety-audit)에 기록됩니다. 구성에는 모든 리포지터리의 암호화 자격 증명이 들어 있으므로 구성 문서 전체를 편집하는 작업에는 에이전트 경로가 없습니다.

@@ -1341,7 +1341,7 @@
   },
   {
     "name": "machine_deprovision",
-    "description": "Destroy a cloud-provisioned machine and remove from config",
+    "description": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1352,7 +1352,7 @@
         },
         "force": {
           "type": "boolean",
-          "description": "Skip confirmation prompt"
+          "description": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs"
         },
         "archive_repos": {
           "type": "boolean",
@@ -1534,7 +1534,7 @@
   },
   {
     "name": "machine_prune",
-    "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+    "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1545,15 +1545,15 @@
         },
         "dry_run": {
           "type": "boolean",
-          "description": "Show what would be removed without making changes"
+          "description": "Show what would be removed. Nothing is deleted, on the machine or in the config"
         },
         "orphaned_repos": {
           "type": "boolean",
-          "description": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
+          "description": "Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
         },
         "prune_unknown": {
           "type": "boolean",
-          "description": "Delete only repos the machine cannot classify (not in local config AND not recorded as a fork on the machine). Strictly narrower than --orphaned-repos: forks without a config entry are kept when the machine records them as forks. Legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
+          "description": "Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read."
         },
         "force_delete_mounted": {
           "type": "boolean",
@@ -1561,7 +1561,7 @@
         },
         "force": {
           "type": "boolean",
-          "description": "Skip confirmation prompts"
+          "description": "End the grace period of archived repository images now. A repository a config names is still kept"
         },
         "background": {
           "description": "Start the job and return its job id at once instead of waiting for it.",

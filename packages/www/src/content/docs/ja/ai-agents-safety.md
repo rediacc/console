@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ja
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -18,7 +18,7 @@ Claude Code、Cursor、Gemini CLI、Copilot CLIなどのアシスタントが`rd
 
 - **許可：** シークレットをマスキングした設定の読み取り（`config show`、`config field get`）と、公開フィールドだけが変わる場合、または正しい`--current`を指定した場合の`config field set`。
 - **拒否（人向けの代替手段あり）：** すべての`--reveal`（代わりに`--digest`を使用）と、リポジトリを指定しない`term connect <machine>`（リポジトリをフォークして、そのフォークに接続します）。
-- **拒否（上書き不可）：** あらゆる形の`config edit`、`config field rotate`、設定のバックアップのリストア、`vault disable`。設定内のポリシー、アカウントサーバー、設定ストアへの接続、AIプロバイダーのアドレス、クラウドプロバイダーモジュールの取得元、renetのパスの変更も同様です。これらは人がターミナルで行います。
+- **拒否（上書き不可）：** あらゆる形の`config edit`、`config field rotate`、設定のバックアップのリストア、`vault disable`。設定内のポリシー、アカウントサーバー、設定ストアへの接続、AIプロバイダーのアドレス、クラウドプロバイダーモジュールの取得元、rdcがマシンにインストールするプログラムのパスの変更も同様です。これらは人がターミナルで行います。
 - **オプトインなしでは拒否：** grand（本番）リポジトリの変更、マシンにログインできるユーザーの変更（`config access`、`machine access`）、クラスターまたはデータストアのライフサイクル操作。
 
 すべての拒否は[監査ログ](/ja/docs/ai-agents-safety-audit)に書き込まれます。設定にはすべてのリポジトリの暗号化の認証情報が含まれるため、設定ドキュメント全体を編集する手段は、エージェントには用意されていません。

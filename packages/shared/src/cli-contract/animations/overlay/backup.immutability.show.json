@@ -44,6 +44,6 @@
     "A free or non-hosted account is refused by assertHostedBackupAccount before the request, with no error_code."
   ],
   "source": {
-    "files": ["packages/cli/src/commands/backup-immutability.ts:67"]
+    "files": ["packages/cli/src/commands/backup-immutability.ts:69"]
   }
 }

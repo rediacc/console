@@ -209,16 +209,15 @@ export async function warnOfForksLeftOut(
   const keep = (from.length > 0 ? from : strategies)
     .map(({ name }) => `rdc backup strategy set ${name} --include-forks`)
     .join(', ');
-  const say = (
-    key: 'forksLeave' | 'forksExcludedFirst',
-    repos: { ref: string; guid: string }[]
-  ) => {
-    if (repos.length === 0) return;
-    const named = repos.map(({ ref, guid }) => `${ref} (${guid})`).join(', ');
-    outputService.warn(
-      t(`commands.backup.schedule.${key}`, { machine: machineName, repos: named, keep })
-    );
-  };
-  say('forksLeave', leaving);
-  say('forksExcludedFirst', first);
+  const named = (repos: { ref: string; guid: string }[]) => ({
+    machine: machineName,
+    repos: repos.map(({ ref, guid }) => `${ref} (${guid})`).join(', '),
+    keep,
+  });
+  if (leaving.length > 0) {
+    outputService.warn(t('commands.backup.schedule.forksLeave', named(leaving)));
+  }
+  if (first.length > 0) {
+    outputService.warn(t('commands.backup.schedule.forksExcludedFirst', named(first)));
+  }
 }

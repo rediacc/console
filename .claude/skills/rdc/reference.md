@@ -989,6 +989,8 @@ Provision VM cluster locally
 - `--backend <backend>`: Virtualization backend (kvm|qemu|hyperv, auto-detected)
 - `--os <name>`: VM operating system (e.g., ubuntu-24.04, debian-13)
 - `--windows <ids>`: Windows client VM ids to provision (comma-separated, reserved range 31-39; sets VM_WINDOWS)
+- `--discard-snapshots <vms>`: VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them
+- `--discard-disks <vms>`: VMs, such as rediacc11,rediacc12, that no longer exist and whose disks may be written over
 - `--debug`: Enable debug output
 
 ### rdc ops down
@@ -998,6 +1000,7 @@ Destroy VM cluster
 **Options:**
 
 - `--backend <backend>`: Virtualization backend (kvm|qemu|hyperv, auto-detected)
+- `--discard-snapshots <vms>`: VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them
 - `--debug`: Enable debug output
 
 ### rdc ops status

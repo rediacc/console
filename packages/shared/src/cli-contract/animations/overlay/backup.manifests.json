@@ -60,6 +60,6 @@
     "Paging is by the nextBefore cursor, one call per page; no progress events."
   ],
   "source": {
-    "files": ["packages/cli/src/commands/backup-storage.ts:228"]
+    "files": ["packages/cli/src/commands/backup-storage.ts:241"]
   }
 }

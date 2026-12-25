@@ -3,6 +3,7 @@
  * one is touched, and an image this config does not name, or a machine nobody can list, stops the run.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const OWN = '11111111-1111-4111-8111-111111111111';
@@ -122,7 +123,7 @@ vi.mock('../../executor/executor-factory.js', () => ({
         return Promise.resolve({
           success: true,
           stdout: JSON.stringify([
-            { name: 'default', implicit: true, mountPath: '/mnt/rediacc', mounted: true },
+            { name: 'default', implicit: true, mountPath: WK_DATASTORE_PATH, mounted: true },
             ...(h.datastores[machineName] ?? []),
           ]),
         });

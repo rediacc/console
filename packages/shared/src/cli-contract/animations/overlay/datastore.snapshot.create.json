@@ -48,10 +48,10 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/datastore.ts:741",
-      "packages/cli/src/commands/datastore.ts:753",
+      "packages/cli/src/commands/datastore.ts:743",
       "packages/cli/src/commands/datastore.ts:755",
-      "packages/cli/src/services/executor/local-executor.ts:471",
+      "packages/cli/src/commands/datastore.ts:757",
+      "packages/cli/src/services/executor/local-executor.ts:473",
       "packages/cli/src/services/executor/command-kind-session.ts:46"
     ]
   }

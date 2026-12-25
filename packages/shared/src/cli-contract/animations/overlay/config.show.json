@@ -41,9 +41,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/config.ts:391",
-      "packages/cli/src/commands/config.ts:401",
-      "packages/cli/src/commands/config.ts:418"
+      "packages/cli/src/commands/config.ts:400",
+      "packages/cli/src/commands/config.ts:410",
+      "packages/cli/src/commands/config.ts:427"
     ]
   }
 }

@@ -64,8 +64,8 @@
       "packages/cli/src/commands/repo-batch-utils.ts:463",
       "packages/cli/src/commands/repo-batch-utils.ts:438",
       "private/renet/pkg/functions/commands/repository.go:727",
-      "packages/cli/src/services/executor/local-executor.ts:352",
-      "packages/cli/src/services/executor/local-executor.ts:471",
+      "packages/cli/src/services/executor/local-executor.ts:354",
+      "packages/cli/src/services/executor/local-executor.ts:473",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/command-kind-session.ts:46"

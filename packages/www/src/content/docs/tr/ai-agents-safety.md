@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -22,7 +22,7 @@ Claude Code, Cursor, Gemini CLI, Copilot CLI veya benzer bir asistan `rdc`'yi ku
 
 - **İzin verilen:** gizli değerleri maskelenmiş olarak yapılandırmayı okumak (`config show`, `config field get`) ve yalnızca herkese açık alanlar değiştiğinde ya da doğru `--current` ile birlikte verildiğinde `config field set`.
 - **Reddedilen, insan için bir alternatifle:** her `--reveal` (bunun yerine `--digest` kullanın) ve depo vermeden `term connect <machine>` (bir deponun fork'unu alın ve fork'a bağlanın).
-- **Reddedilen, geçersiz kılma yok:** her biçimiyle `config edit`, `config field rotate`, bir yapılandırmanın yedeğini geri yüklemek ve `vault disable`. Yapılandırmadaki politikayı, hesap sunucusunu, yapılandırma deposuna bağlantıyı, bir yapay zeka sağlayıcısının adresini, bir bulut sağlayıcı modülünün kaynağını veya renet yolunu değiştirmek de böyledir. Bunları insan bir terminalde yapar.
+- **Reddedilen, geçersiz kılma yok:** her biçimiyle `config edit`, `config field rotate`, bir yapılandırmanın yedeğini geri yüklemek ve `vault disable`. Yapılandırmadaki politikayı, hesap sunucusunu, yapılandırma deposuna bağlantıyı, bir yapay zeka sağlayıcısının adresini, bir bulut sağlayıcı modülünün kaynağını veya rdc'nin makinelere kurduğu programın yolunu değiştirmek de böyledir. Bunları insan bir terminalde yapar.
 - **İzin olmadan reddedilen:** grand (üretim) bir depoyu değiştirmek, bir makinede kimin oturum açabileceğini değiştirmek (`config access`, `machine access`) ve küme veya veri deposu yaşam döngüsü işlemleri.
 
 Her ret [denetim günlüğüne](/tr/docs/ai-agents-safety-audit) yazılır. Yapılandırmanın tamamını düzenlemenin ajan için bir yolu yoktur; çünkü yapılandırma her deponun şifreleme kimlik bilgisini taşır.

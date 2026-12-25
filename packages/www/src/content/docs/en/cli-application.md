@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "52a12878a8f80277"
+sourceHash: "7507efebf32a3cdb"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -175,15 +175,15 @@ rdc config set <key> <value>
 **{{t:cliReference.cardLabels.questions}}**
 
 - set a default
-- change the default team
-- set the default region
-- choose a default bridge
+- change the default datastore size
+- set the default language
+- set the prune grace days
 - configure a default value
 
 **{{t:cliReference.cardLabels.for}}**
 
 - set a default
-- change the default team
+- change the default datastore size
 
 
 <a id="cli-local-config-clear"></a>
@@ -200,7 +200,7 @@ rdc config clear [key]
 
 - reset the defaults
 - clear a default value
-- forget the default team
+- forget the default language
 - remove all config defaults
 - unset a default
 
@@ -1106,7 +1106,7 @@ rdc machine deprovision <name> [options]
 
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
-| `--force` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
+| `--force` | {{t:cli.commands.machine.deprovision.optionForce}} | {{t:cliReference.optionLabels.no}} | - |
 | `--archive-repos` | {{t:cli.commands.machine.deprovision.optionArchiveRepos}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
@@ -4934,6 +4934,8 @@ rdc backup strategy set <strategy> [options]
 | `--cpu-limit <percent>` | {{t:cli.commands.backup.strategy.set.optionCpuLimit}} | {{t:cliReference.optionLabels.no}} | - |
 | `--include <repos>` | {{t:cli.commands.backup.strategy.set.optionInclude}} | {{t:cliReference.optionLabels.no}} | - |
 | `--exclude <repos>` | {{t:cli.commands.backup.strategy.set.optionExclude}} | {{t:cliReference.optionLabels.no}} | - |
+| `--include-forks` | {{t:cli.commands.backup.strategy.set.optionIncludeForks}} | {{t:cliReference.optionLabels.no}} | - |
+| `--no-include-forks` | {{t:cli.commands.backup.strategy.set.optionNoIncludeForks}} | {{t:cliReference.optionLabels.no}} | - |
 | `--retention <spec>` | {{t:cli.commands.backup.strategy.set.optionRetention}} | {{t:cliReference.optionLabels.no}} | - |
 | `--rpo <duration>` | {{t:cli.commands.backup.strategy.set.optionRpo}} | {{t:cliReference.optionLabels.no}} | - |
 | `--repo-rpo <ref=duration>` | {{t:cli.commands.backup.strategy.set.optionRepoRpo}} | {{t:cliReference.optionLabels.no}} | - |
@@ -6730,6 +6732,8 @@ rdc ops up [options]
 | `--backend <backend>` | {{t:cli.options.opsBackend}} | {{t:cliReference.optionLabels.no}} | - |
 | `--os <name>` | {{t:cli.options.opsOS}} | {{t:cliReference.optionLabels.no}} | - |
 | `--windows <ids>` | {{t:cli.options.opsWindows}} | {{t:cliReference.optionLabels.no}} | - |
+| `--discard-snapshots <vms>` | {{t:cli.options.opsDiscardSnapshots}} | {{t:cliReference.optionLabels.no}} | - |
+| `--discard-disks <vms>` | {{t:cli.options.opsDiscardDisks}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 
@@ -6745,6 +6749,7 @@ rdc ops down [options]
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--backend <backend>` | {{t:cli.options.opsBackend}} | {{t:cliReference.optionLabels.no}} | - |
+| `--discard-snapshots <vms>` | {{t:cli.options.opsDiscardSnapshots}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 

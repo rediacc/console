@@ -70,10 +70,10 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/health.ts:279",
-      "packages/cli/src/commands/machine/health.ts:372",
-      "packages/cli/src/commands/machine/health.ts:392",
-      "packages/cli/src/commands/machine/health.ts:408",
+      "packages/cli/src/commands/machine/health.ts:280",
+      "packages/cli/src/commands/machine/health.ts:377",
+      "packages/cli/src/commands/machine/health.ts:397",
+      "packages/cli/src/commands/machine/health.ts:413",
       "packages/cli/src/services/machine/machine-status.ts:69",
       "packages/cli/src/services/executor/command-kind-session.ts:60",
       "packages/cli/src/services/executor/command-kind-session.ts:88"

@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: es
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -22,7 +22,7 @@ Cuando Claude Code, Cursor, Gemini CLI, Copilot CLI o un asistente similar manej
 
 - **Permitido:** leer la configuración con los secretos ocultos (`config show`, `config field get`), y `config field set` cuando solo cambian campos públicos, o cuando va acompañado del `--current` correcto.
 - **Rechazado, con una alternativa para la persona:** cualquier `--reveal` (usa `--digest`), y `term connect <machine>` sin repositorio (haz un fork de un repositorio y conéctate al fork).
-- **Rechazado, sin posibilidad de anularlo:** `config edit` en cualquier forma, `config field rotate`, restaurar la copia de seguridad de una configuración y `vault disable`. También cambiar la política, el servidor de cuentas, la vinculación con el almacén de configuración, la dirección de un proveedor de IA, el origen de un módulo de proveedor de nube o la ruta de renet en la configuración. Estas cosas las hace una persona en una terminal.
+- **Rechazado, sin posibilidad de anularlo:** `config edit` en cualquier forma, `config field rotate`, restaurar la copia de seguridad de una configuración y `vault disable`. También cambiar la política, el servidor de cuentas, la vinculación con el almacén de configuración, la dirección de un proveedor de IA, el origen de un módulo de proveedor de nube o la ruta del programa que rdc instala en las máquinas. Estas cosas las hace una persona en una terminal.
 - **Rechazado sin autorización:** modificar un repositorio grand (de producción), cambiar quién puede iniciar sesión en una máquina (`config access`, `machine access`) y las operaciones del ciclo de vida de clústeres o datastores.
 
 Todo rechazo se escribe en el [registro de auditoría](/es/docs/ai-agents-safety-audit). Las ediciones de la configuración completa no tienen ruta para agentes, porque la configuración contiene la credencial de cifrado de todos los repositorios.

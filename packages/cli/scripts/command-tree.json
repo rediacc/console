@@ -7527,6 +7527,18 @@
               "defaultValue": null
             },
             {
+              "flags": "--discard-snapshots <vms>",
+              "descriptionKey": "options.opsDiscardSnapshots",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--discard-disks <vms>",
+              "descriptionKey": "options.opsDiscardDisks",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,
@@ -7543,6 +7555,12 @@
             {
               "flags": "--backend <backend>",
               "descriptionKey": "options.opsBackend",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--discard-snapshots <vms>",
+              "descriptionKey": "options.opsDiscardSnapshots",
               "mandatory": false,
               "defaultValue": null
             },

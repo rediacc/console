@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -18,7 +18,7 @@ sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 
 - **允许：** 读取已脱敏密钥的配置（`config show`、`config field get`），以及在仅更改公开字段、或同时提供正确 `--current` 的情况下使用 `config field set`。
 - **拒绝，并给出人工替代办法：** 任何 `--reveal`（请使用 `--digest`），以及不带仓库的 `term connect <machine>`（请先分叉一个仓库，再连接到该分叉）。
-- **拒绝，无法覆盖：** 任何形式的 `config edit`、`config field rotate`、恢复某个配置的备份，以及 `vault disable`。更改配置中的策略、账户服务器、与配置存储的关联、AI 提供商的地址、云提供商模块的来源或 renet 路径，同样如此。这些操作由人工在终端中完成。
+- **拒绝，无法覆盖：** 任何形式的 `config edit`、`config field rotate`、恢复某个配置的备份，以及 `vault disable`。更改配置中的策略、账户服务器、与配置存储的关联、AI 提供商的地址、云提供商模块的来源或 rdc 在机器上安装的程序的路径，同样如此。这些操作由人工在终端中完成。
 - **未开启则拒绝：** 更改 grand（生产）仓库、更改谁可以登录某台机器（`config access`、`machine access`），以及集群或数据存储的生命周期操作。
 
 每一次拒绝都会写入[审计日志](/zh/docs/ai-agents-safety-audit)。整份配置文档的编辑没有代理路径，因为配置中包含每个仓库的加密凭证。

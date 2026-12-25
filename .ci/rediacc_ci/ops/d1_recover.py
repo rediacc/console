@@ -393,11 +393,13 @@ def cmd_fetch(args: argparse.Namespace, transport: backup_d1.Transport | None = 
     )
     if not all(pair):
         raise RecoverError("the read key pair is not set; run under the profile d1-recover")
-    extra = {"transport": transport} if transport else {}
+    send = transport or backup_d1._send
     try:
         bucket, _ = backup_d1.export_bucket(args.region)
         if not args.key:
-            answer = backup_d1.s3_request("GET", bucket, "?list-type=2", pair, **extra).decode()
+            answer = backup_d1.s3_request(
+                "GET", bucket, "?list-type=2", pair, transport=send
+            ).decode()
             keys = re.findall(r"<Key>([^<]+)</Key>", answer)
             for key in keys:
                 say(key)
@@ -406,7 +408,7 @@ def cmd_fetch(args: argparse.Namespace, transport: backup_d1.Transport | None = 
             return 0
         if not EXPORT_KEY.fullmatch(args.key):
             raise RecoverError("--key is not the name of a sealed export")
-        body = backup_d1.s3_request("GET", bucket, args.key, pair, **extra)
+        body = backup_d1.s3_request("GET", bucket, args.key, pair, transport=send)
     except backup_d1.ExportError as exc:
         raise RecoverError(str(exc)) from None
     out = pathlib.Path(args.out)

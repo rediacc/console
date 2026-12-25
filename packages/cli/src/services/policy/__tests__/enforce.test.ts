@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { WK_ACCOUNT_DEV_PORT, WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import {
   type Decision,
   type DecisionContext,
@@ -194,7 +194,7 @@ describe('resolveTarget', () => {
     ['an unknown address', 'https://vault.example.com', false],
     ['no server', undefined, false],
     ['bench', WK_BENCH_ORIGIN, true],
-    ['a server on this computer', 'http://127.0.0.1:4800', false],
+    ['a server on this computer', `http://127.0.0.1:${WK_ACCOUNT_DEV_PORT}`, false],
   ])(
     'a command on the account is exempt on an ops VM only at bench: %s',
     async (_what, origin, exempt) => {

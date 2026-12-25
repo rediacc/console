@@ -41,8 +41,8 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/config-access.ts:270",
-      "packages/cli/src/commands/config-access.ts:275"
+      "packages/cli/src/commands/config-access.ts:295",
+      "packages/cli/src/commands/config-access.ts:300"
     ]
   }
 }

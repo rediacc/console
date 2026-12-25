@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pt
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -22,7 +22,7 @@ Quando o Claude Code, o Cursor, a Gemini CLI, a Copilot CLI ou um assistente sem
 
 - **Permitido:** ler a configuração com os segredos ocultados (`config show`, `config field get`) e usar `config field set` quando só mudam campos públicos, ou quando é acompanhado do `--current` correto.
 - **Recusado, com uma alternativa humana:** qualquer `--reveal` (use `--digest`) e `term connect <machine>` sem repositório (faça fork de um repositório e ligue-se ao fork).
-- **Recusado, sem exceção:** `config edit` em qualquer forma, `config field rotate`, restaurar o backup de uma configuração e `vault disable`. O mesmo se aplica a alterar a política, o servidor de contas, a associação ao armazenamento de configuração, o endereço de um fornecedor de IA, a origem de um módulo de fornecedor de cloud ou o caminho do renet na configuração. É uma pessoa que faz isto num terminal.
+- **Recusado, sem exceção:** `config edit` em qualquer forma, `config field rotate`, restaurar o backup de uma configuração e `vault disable`. O mesmo se aplica a alterar a política, o servidor de contas, a associação ao armazenamento de configuração, o endereço de um fornecedor de IA, a origem de um módulo de fornecedor de cloud ou o caminho do programa que o rdc instala nas máquinas. É uma pessoa que faz isto num terminal.
 - **Recusado sem autorização explícita:** alterar um repositório grand (de produção), alterar quem pode iniciar sessão numa máquina (`config access`, `machine access`) e as operações de ciclo de vida de clusters ou datastores.
 
 Cada recusa fica escrita no [registo de auditoria](/pt/docs/ai-agents-safety-audit). As edições da configuração inteira não têm caminho para agentes, porque a configuração contém a credencial de encriptação de todos os repositórios.

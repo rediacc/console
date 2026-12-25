@@ -85,12 +85,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/backup-check.ts:113",
-      "packages/cli/src/commands/backup-check.ts:168",
-      "packages/cli/src/commands/backup-check.ts:210",
-      "packages/cli/src/commands/backup-check.ts:229",
-      "packages/cli/src/commands/backup-check.ts:239",
-      "packages/cli/src/services/executor/local-executor.ts:471"
+      "packages/cli/src/commands/backup-check.ts:124",
+      "packages/cli/src/commands/backup-check.ts:187",
+      "packages/cli/src/commands/backup-check.ts:231",
+      "packages/cli/src/commands/backup-check.ts:252",
+      "packages/cli/src/commands/backup-check.ts:262",
+      "packages/cli/src/services/executor/local-executor.ts:473"
     ]
   }
 }

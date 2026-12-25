@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { WK_ACCOUNT_DEV_PORT, WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { DEFAULT_REGION } from '@rediacc/shared/regions';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -181,8 +181,8 @@ describe('vault disable', () => {
     it.each([
       ['bench', WK_BENCH_ORIGIN],
       ['the retired bench address', retired],
-      ['localhost', 'http://localhost:4800'],
-      ['the loopback address', 'http://127.0.0.1:4800'],
+      ['localhost', `http://localhost:${WK_ACCOUNT_DEV_PORT}`],
+      ['the loopback address', `http://127.0.0.1:${WK_ACCOUNT_DEV_PORT}`],
     ])('is open to an agent on %s, but not where a policy governs it', async (_what, server) => {
       await unlink(server, local);
       await expect(unlink(server, local, governed)).rejects.toThrow('vaultDisable');
@@ -192,8 +192,12 @@ describe('vault disable', () => {
   it('a device that recorded nothing may unlink bench, and no server of this computer', async () => {
     await unlink(WK_BENCH_ORIGIN, true, null);
     await unlink(retired, true, null);
-    await expect(unlink('http://localhost:4800', true, null)).rejects.toThrow('vaultDisable');
-    await expect(unlink('http://127.0.0.1:4800', true, null)).rejects.toThrow('vaultDisable');
+    await expect(unlink(`http://localhost:${WK_ACCOUNT_DEV_PORT}`, true, null)).rejects.toThrow(
+      'vaultDisable'
+    );
+    await expect(unlink(`http://127.0.0.1:${WK_ACCOUNT_DEV_PORT}`, true, null)).rejects.toThrow(
+      'vaultDisable'
+    );
   });
 
   it('--local reads what this device recorded, and the other form asks the server', async () => {
@@ -235,7 +239,7 @@ describe('config import-machine out of a config that a policy limits', () => {
   it('is open on a test server, where no policy governs the config', async () => {
     const remote = { apiUrl: WK_BENCH_ORIGIN };
     await from({ remote });
-    await from({ remote: { apiUrl: 'http://localhost:4800' } });
+    await from({ remote: { apiUrl: `http://localhost:${WK_ACCOUNT_DEV_PORT}` } });
     // Nothing recorded, as right after `vault enable`, does not say that there is no policy.
     await expect(from({ remote }, null)).rejects.toThrow('importLimited');
     await expect(from({ remote }, { policy: { org: { version: 1 } } })).rejects.toThrow(

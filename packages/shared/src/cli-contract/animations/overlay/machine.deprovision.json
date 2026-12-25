@@ -95,12 +95,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/tofu/provision.ts:315",
-      "packages/cli/src/services/tofu/provision.ts:322",
-      "packages/cli/src/services/tofu/provision.ts:325",
-      "packages/cli/src/services/tofu/provision.ts:337",
-      "packages/cli/src/services/tofu/provision.ts:340",
-      "packages/cli/src/services/tofu/provision.ts:287",
+      "packages/cli/src/services/tofu/provision.ts:380",
+      "packages/cli/src/services/tofu/provision.ts:388",
+      "packages/cli/src/services/tofu/provision.ts:391",
+      "packages/cli/src/services/tofu/provision.ts:403",
+      "packages/cli/src/services/tofu/provision.ts:406",
+      "packages/cli/src/services/tofu/provision.ts:313",
       "packages/cli/src/services/account/licensed-machines.ts:206",
       "private/account/src/routes/machine-actions.ts:133",
       "packages/cli/src/commands/machine/provision.ts:93",

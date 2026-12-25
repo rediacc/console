@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -18,7 +18,7 @@ Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o un assistente simile pilot
 
 - **Consentito:** leggere la configurazione con i segreti oscurati (`config show`, `config field get`) ed eseguire `config field set` quando cambiano solo campi pubblici, oppure quando è accompagnato dal `--current` corretto.
 - **Rifiutato, con un'alternativa per la persona:** qualsiasi `--reveal` (usa `--digest`) e `term connect <machine>` senza un repository (fai il fork di un repository e connettiti al fork).
-- **Rifiutato, senza deroghe:** `config edit` in qualsiasi forma, `config field rotate`, il ripristino del backup di una configurazione e `vault disable`. Lo stesso vale per la modifica della policy, del server account, del collegamento all'archivio di configurazione, dell'indirizzo di un provider di IA, della sorgente di un modulo di provider cloud o del percorso di renet nella configurazione. Queste operazioni le esegue una persona da un terminale.
+- **Rifiutato, senza deroghe:** `config edit` in qualsiasi forma, `config field rotate`, il ripristino del backup di una configurazione e `vault disable`. Lo stesso vale per la modifica della policy, del server account, del collegamento all'archivio di configurazione, dell'indirizzo di un provider di IA, della sorgente di un modulo di provider cloud o del percorso del programma che rdc installa sulle macchine. Queste operazioni le esegue una persona da un terminale.
 - **Rifiutato senza un'abilitazione esplicita:** modificare un repository grand (di produzione), modificare chi può accedere a una macchina (`config access`, `machine access`) e le operazioni sul ciclo di vita di cluster o datastore.
 
 Ogni rifiuto viene scritto nel [registro di audit](/it/docs/ai-agents-safety-audit). Le modifiche alla configurazione dell'intero documento non hanno alcun percorso per gli agenti, perché la configurazione contiene la credenziale di cifratura di ogni repository.

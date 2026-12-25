@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -18,7 +18,7 @@ Lorsque Claude Code, Cursor, Gemini CLI, Copilot CLI ou un assistant similaire p
 
 - **Autorisé :** lire la configuration avec les secrets masqués (`config show`, `config field get`), et `config field set` lorsque seuls des champs publics changent, ou lorsque le bon `--current` l'accompagne.
 - **Refusé, avec une alternative humaine :** tout `--reveal` (utilisez `--digest`), et `term connect <machine>` sans dépôt (forkez un dépôt et connectez-vous au fork).
-- **Refusé, sans dérogation :** `config edit` sous toutes ses formes, `config field rotate`, la restauration de la sauvegarde d'une configuration et `vault disable`. Il en va de même pour la modification de la politique, du serveur de compte, du rattachement au stockage de configuration, de l'adresse d'un fournisseur d'IA, de la source d'un module de fournisseur cloud ou du chemin de renet dans la configuration. C'est un humain qui le fait dans un terminal.
+- **Refusé, sans dérogation :** `config edit` sous toutes ses formes, `config field rotate`, la restauration de la sauvegarde d'une configuration et `vault disable`. Il en va de même pour la modification de la politique, du serveur de compte, du rattachement au stockage de configuration, de l'adresse d'un fournisseur d'IA, de la source d'un module de fournisseur cloud ou du chemin du programme que rdc installe sur les machines. C'est un humain qui le fait dans un terminal.
 - **Refusé sans accord explicite :** modifier un dépôt grand (de production), modifier qui peut se connecter à une machine (`config access`, `machine access`), et les opérations de cycle de vie des clusters ou des datastores.
 
 Chaque refus est écrit dans le [journal d'audit](/fr/docs/ai-agents-safety-audit). Les modifications de la configuration entière n'ont aucun chemin pour les agents, car la configuration contient l'identifiant de chiffrement de chaque dépôt.

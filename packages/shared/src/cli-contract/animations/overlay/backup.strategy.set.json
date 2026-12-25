@@ -78,12 +78,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/backup-strategy.ts:83",
-      "packages/cli/src/commands/backup-strategy.ts:157",
+      "packages/cli/src/commands/backup-strategy.ts:85",
       "packages/cli/src/commands/backup-strategy.ts:161",
-      "packages/cli/src/commands/backup-strategy.ts:174",
-      "packages/cli/src/commands/backup-strategy.ts:299",
-      "packages/cli/src/commands/backup-strategy.ts:375"
+      "packages/cli/src/commands/backup-strategy.ts:165",
+      "packages/cli/src/commands/backup-strategy.ts:178",
+      "packages/cli/src/commands/backup-strategy.ts:316",
+      "packages/cli/src/commands/backup-strategy.ts:394"
     ]
   }
 }

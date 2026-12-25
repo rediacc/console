@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '7f2bc1a6792922df';
+export const CLI_CONTRACT_VERSION = 'a0f1e546cbd4fe5e';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "7f2bc1a6792922df",
+  "version": "a0f1e546cbd4fe5e",
   "languages": [
     "en"
   ],
@@ -12086,6 +12086,17 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Virtualization backend (kvm|qemu|hyperv, auto-detected)"
         },
         {
+          "flags": "--discard-snapshots <vms>",
+          "long": "discard-snapshots",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsDiscardSnapshots",
+          "label": "VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them"
+        },
+        {
           "flags": "--debug",
           "long": "debug",
           "valueTaking": false,
@@ -12418,6 +12429,28 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.opsWindows",
           "label": "Windows client VM ids to provision (comma-separated, reserved range 31-39; sets VM_WINDOWS)"
+        },
+        {
+          "flags": "--discard-snapshots <vms>",
+          "long": "discard-snapshots",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsDiscardSnapshots",
+          "label": "VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them"
+        },
+        {
+          "flags": "--discard-disks <vms>",
+          "long": "discard-disks",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsDiscardDisks",
+          "label": "VMs, such as rediacc11,rediacc12, that no longer exist and whose disks may be written over"
         },
         {
           "flags": "--debug",

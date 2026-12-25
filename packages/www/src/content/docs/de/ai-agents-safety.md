@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "2785faa0c49f636b"
+sourceHash: "e5add4fdb5e633df"
 sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
@@ -22,7 +22,7 @@ Wenn Claude Code, Cursor, Gemini CLI, Copilot CLI oder ein ähnlicher Assistent 
 
 - **Erlaubt:** Config mit geschwärzten Secrets lesen (`config show`, `config field get`) sowie `config field set`, wenn sich nur öffentliche Felder ändern oder das richtige `--current` mitgegeben wird.
 - **Abgelehnt, mit Alternative für den Menschen:** jedes `--reveal` (stattdessen `--digest`) und `term connect <machine>` ohne Repository (ein Repository forken und sich mit dem Fork verbinden).
-- **Abgelehnt, ohne Ausnahme:** `config edit` in jeder Form, `config field rotate`, das Wiederherstellen des Backups einer Config und `vault disable`. Ebenso das Ändern der Richtlinie, des Account-Servers, der Verknüpfung mit dem Config-Store, der Adresse eines KI-Anbieters, der Quelle eines Cloud-Provider-Moduls oder des renet-Pfads in der Config. Das erledigt ein Mensch an einem Terminal.
+- **Abgelehnt, ohne Ausnahme:** `config edit` in jeder Form, `config field rotate`, das Wiederherstellen des Backups einer Config und `vault disable`. Ebenso das Ändern der Richtlinie, des Account-Servers, der Verknüpfung mit dem Config-Store, der Adresse eines KI-Anbieters, der Quelle eines Cloud-Provider-Moduls oder des Pfads zu dem Programm, das rdc auf Maschinen installiert. Das erledigt ein Mensch an einem Terminal.
 - **Ohne Zustimmung abgelehnt:** die Änderung eines Grand-Repositorys (Produktion), jede Änderung daran, wer sich an einer Maschine anmelden darf (`config access`, `machine access`), sowie Lifecycle-Operationen für Cluster oder Datastores.
 
 Jede Ablehnung wird ins [Audit-Log](/de/docs/ai-agents-safety-audit) geschrieben. Für das Bearbeiten der ganzen Config gibt es keinen Weg für Agenten, weil die Config die Verschlüsselungszugangsdaten jedes Repositorys enthält.
