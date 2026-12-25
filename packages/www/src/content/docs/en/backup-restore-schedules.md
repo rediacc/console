@@ -61,9 +61,11 @@ A strategy backs up originals. A fork is a copy to work on, so its backup is opt
 
 `--include` limits a strategy to the names it lists. To add one fork to a strategy that covers everything, give the fork a target with `--repo-rpo shop:test=24h`, or a second strategy. `--exclude shop` leaves out the original, and `--exclude 'shop:*'` its forks too.
 
-Creating, deleting or promoting a fork updates the deployed schedule. After a promote the original keeps its backups, now with the promoted data.
+Creating, deleting or promoting a fork with rdc on a computer updates the deployed schedule. It stays as it is after a command that ran through the hosted service, while a backup is running, and when the timers name no account server. rdc then says so, and `rdc backup schedule -m server-1` updates it. After a promote the original keeps its backups, now with the promoted data.
 
-A schedule deployed with rdc 4.0.1 also backs up forks. Run `rdc backup schedule -m server-1` once after the update, from the config that deployed it. The run first prints the originals that stay and the forks that are left out, and `--dry-run` prints the same without a change. Until then, the next created or deleted repository updates the schedule too, and names the forks that leave it. Snapshots already stored are not deleted.
+When the original is deleted or a fork is renamed in the config, the fork can become an original that the timers still leave out. `rdc backup status` names such an app and exits with 1.
+
+A schedule deployed with rdc 4.0.1 also backs up forks. Run `rdc backup schedule -m server-1` once after the update, from the config that deployed it. The run first prints the originals that stay and the forks that are left out, and `--dry-run` prints the same without a change. Forks that were backed up until then are named in a warning, with their ids, because another config can have one of them as an original. Snapshots already stored are not deleted.
 
 Update rdc on every computer that shares the config before using `--include-forks`: rdc 4.0.1 drops that setting when it saves the config.
 

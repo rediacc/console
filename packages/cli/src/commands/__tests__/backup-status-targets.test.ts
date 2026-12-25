@@ -391,6 +391,35 @@ describe('a fork that no schedule covers', () => {
   });
 });
 
+describe('a timer that leaves out an app which this config schedules', () => {
+  const show = (more: object) => {
+    mockWarn.mockClear();
+    process.exitCode = 0;
+    renderBackupScheduleStatus('m1', [UNIT], SHOW, { byStrategy: {}, stores: {}, ...more });
+    const code = process.exitCode;
+    process.exitCode = 0;
+    return { code, said: mockWarn.mock.calls.flat().join('\n') };
+  };
+
+  it('is an error with the app, the strategy and the command, said before the table', () => {
+    const { code, said } = show({ leftOut: [{ name: 'shop', strategy: 'nightly' }] });
+    expect(code).toBe(1);
+    expect(said).toMatch(/NOT BACKED UP.*"shop" \(nightly\).*rdc backup schedule -m m1/);
+    expect(mockWarn.mock.invocationCallOrder[0]).toBeLessThan(
+      mockPrint.mock.invocationCallOrder.at(-1) as number
+    );
+  });
+
+  it('timers that nobody could read are no good news', () => {
+    expect(show({ timersUnread: 'lost' })).toEqual({
+      code: 2,
+      said: expect.stringMatching(/could not be read.*lost/),
+    });
+    expect(show({ unseen: [UNIT.unitName] }).code).toBe(2);
+    expect(show({}).code).toBe(0);
+  });
+});
+
 describe('what the table cannot show is said in words, each time', () => {
   const said = (targets: object) => {
     mockWarn.mockClear();

@@ -265,21 +265,30 @@ async function cancelBackup(
   }
 }
 
-/** Forks that the timers on the machine back up and the config does not: a schedule that rdc 4.0.1 made. Status never fails on this read. */
-async function stillBackedUp(
+/** Where the timers on the machine and the config differ. Status never fails on this read, and says when it could not be made. */
+async function compareTimers(
   machineName: string,
   config: RdcConfig,
-  units: { repoGuids?: string[] }[]
-): Promise<string[]> {
+  units: { repoGuids?: string[] }[],
+  expected: ExpectedScheduleUnit[]
+): Promise<Pick<StatusTargets, 'olderSchedule' | 'leftOut' | 'unseen' | 'timersUnread'>> {
   try {
-    const { leavingForks, readDeployedSnapshots } = await import(
+    const { leavingForks, leftOutOfTimers, readDeployedSnapshots } = await import(
       '../services/backup/backup-schedule-deployed.js'
     );
-    const covered = new Set(units.flatMap(({ repoGuids = [] }) => repoGuids));
     const snapshots = await readDeployedSnapshots(machineName);
-    return leavingForks(snapshots, covered, config, machineName).map(({ ref }) => ref);
-  } catch {
-    return [];
+    const covered = new Set(units.flatMap(({ repoGuids = [] }) => repoGuids));
+    const olderSchedule = units.some(({ repoGuids }) => repoGuids === undefined)
+      ? []
+      : leavingForks(snapshots, covered, config, machineName).map(({ ref }) => ref);
+    const { leftOut, unseen } = leftOutOfTimers(snapshots, expected, config);
+    return {
+      ...(olderSchedule.length > 0 && { olderSchedule }),
+      ...(leftOut.length > 0 && { leftOut }),
+      ...(unseen.length > 0 && { unseen }),
+    };
+  } catch (error) {
+    return { timersUnread: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -326,9 +335,10 @@ async function readStatusTargets(
   const { expectedScheduleUnits } = await import('../services/backup/backup-schedule.js');
   const units = await expectedScheduleUnits(machineName).catch(() => [{}]);
   const split = splitOptional(here, units, config ? knownForks(config) : new Set());
-  const olderSchedule =
-    config && split.optional.length > 0 ? await stillBackedUp(machineName, config, units) : [];
-  const optional = split.optional.filter((name) => !olderSchedule.includes(name));
+  const timers = config?.resources?.machines?.[machineName]
+    ? await compareTimers(machineName, config, units, expected)
+    : {};
+  const optional = split.optional.filter((name) => !timers.olderSchedule?.includes(name));
   const repositories: OwnRepository[] = split.counted.map(({ name, config }) => ({
     ...{ name, guid: config.repositoryGuid },
   }));
@@ -336,7 +346,7 @@ async function readStatusTargets(
   const targets = {
     ...{ byStrategy, replicas, ...(read ?? { stores: {} }) },
     ...(optional.length > 0 && { optional }),
-    ...(olderSchedule.length > 0 && { olderSchedule }),
+    ...timers,
   };
   if (read === undefined) return { ...targets, doubt: 'unreadable' };
   return codes.length > 0 ? targets : { ...targets, doubt: 'machine-unknown' };

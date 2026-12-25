@@ -44,7 +44,8 @@ export function renderBackupScheduleStatus(
   }
   // Set before the rows print, so a JSON envelope carrying them says success:false.
   const stopped = stoppedIn(rows, targets);
-  const code = scheduleStatusExitCode(rows) || (stopped.length > 0 ? 1 : 0);
+  const timers = sayWhatTimersLeaveOut(machineName, rows, targets);
+  const code = Math.max(scheduleStatusExitCode(rows), timers, stopped.length > 0 ? 1 : 0);
   if (code !== 0) setExitCode(code);
   // One row per destination store of each unit's strategy: the store, its newest snapshot, last verify and clean-up state ride beside the unit's own columns.
   outputService.print(
@@ -76,6 +77,36 @@ export function renderBackupScheduleStatus(
     );
   }
   return rows;
+}
+
+/**
+ * Apps that the config schedules and the timers do not back up, said before the table so that a JSON answer has it in
+ * `warnings`. Answers the exit code: 1 for such an app, 2 when nobody can tell.
+ */
+function sayWhatTimersLeaveOut(
+  machineName: string,
+  rows: ScheduleStatusRow[],
+  targets: StatusTargets | undefined
+): number {
+  const { leftOut = [], timersUnread } = targets ?? {};
+  // A unit without a timer has its own row that says so.
+  const unseen = rows.filter((r) => r.scheduled && targets?.unseen?.includes(r.unit));
+  if (leftOut.length > 0) {
+    const names = leftOut.map(({ name, strategy }) => `"${name}" (${strategy})`).join(', ');
+    outputService.warn(
+      `NOT BACKED UP: ${names}. This config schedules it, and the timers on ${machineName} leave it out. That happens when a fork became an original. Run: rdc backup schedule -m ${machineName}`
+    );
+  }
+  const unknown =
+    timersUnread ??
+    (unseen.length > 0 ? `no command of ${unseen.map((r) => r.unit).join(', ')}` : undefined);
+  if (unknown !== undefined) {
+    outputService.warn(
+      `What the backup timers on ${machineName} cover could not be read: ${unknown}. An app that they leave out would not be shown here`
+    );
+    return 2;
+  }
+  return leftOut.length > 0 ? 1 : 0;
 }
 
 /** Forks that no schedule covers, which is no finding, and those that the timers of an older schedule still back up. */

@@ -41,7 +41,9 @@ const config = vi.hoisted(() => ({
   resources: undefined as object | undefined,
 }));
 /** The snapshot commands of the units that are on m1, or a failed read. */
-const deployed = vi.hoisted(() => ({ read: vi.fn() }));
+const deployed = vi.hoisted(() => ({
+  read: vi.fn((): Promise<string> => Promise.resolve('')),
+}));
 vi.mock('../../services/backup/backup-schedule-deployed.js', async (original) => ({
   ...(await original<object>()),
   readDeployedSnapshots: deployed.read,
@@ -622,9 +624,84 @@ describe('backup status', () => {
       expect(told.stores.home.none).toEqual(['mail']);
     });
 
-    it('units that cannot be read never fail the status', async () => {
+    it('timers that cannot be read are said to be so, beside everything else', async () => {
       deployed.read.mockRejectedValue(new Error('lost'));
-      expect((await targets()).optional).toEqual(['gitlab:test']);
+      const told = await targets();
+      expect(told.optional).toEqual(['gitlab:test']);
+      expect(told.timersUnread).toBe('lost');
+    });
+  });
+
+  describe('an original that the timers exclude', () => {
+    const placement = { machine: 'm1' };
+    const LEFT = { repositoryGuid: 'F1', grandGuid: 'G1', parentGuid: 'G1' };
+    const timer = (flags: string, unit = 'nightly') =>
+      `/etc/systemd/system/rediacc-backup-${unit}.service:ExecStart=/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} ${flags} --parallelism 2\n`;
+    const status = async (repositories: object, covers: string[] | undefined) => {
+      answer = { ...FINISHED, stdout: SHOW };
+      schedule.covers = covers;
+      schedule.expectedStatusUnits.mockResolvedValue([
+        {
+          ...{ unitName: 'nightly', strategyName: 'nightly', schedule: '0 3 * * *' },
+          ...(covers && { repoGuids: covers }),
+        },
+      ]);
+      config.resources = {
+        machines: { m1: { ip: '10.0.0.1', user: 'root', datastore: WK_DATASTORE_PATH } },
+        repositories,
+      };
+      await rdcBackup('status', '-m', 'm1');
+      return schedule.renderBackupScheduleStatus.mock.calls[0][3];
+    };
+    afterEach(() => {
+      config.resources = undefined;
+      schedule.covers = undefined;
+      deployed.read.mockReset().mockResolvedValue('');
+    });
+
+    it.each([
+      [
+        'its app was deleted through the hosted service',
+        'shop',
+        { shop: { placement, grand: 'test', tags: { test: LEFT } } },
+      ],
+      [
+        'it was given a name of its own by hand',
+        'shop2',
+        { shop2: { placement, grand: 'latest', tags: { latest: LEFT } } },
+      ],
+    ])('is named with the strategy (%s)', async (_how, name, repositories) => {
+      deployed.read.mockResolvedValue(timer('--exclude-repo F1'));
+      expect((await status(repositories, ['F1'])).leftOut).toEqual([{ name, strategy: 'nightly' }]);
+    });
+
+    it('is named too when the strategy cannot be resolved any more', async () => {
+      deployed.read.mockResolvedValue(timer('--exclude-repo F1'));
+      const shop = { placement, grand: 'test', tags: { test: LEFT } };
+      expect((await status({ shop }, undefined)).leftOut).toEqual([
+        { name: 'shop', strategy: 'nightly' },
+      ]);
+    });
+
+    it('one that a list of the timer lacks is named, and one that all timers have is not', async () => {
+      const app = (repositoryGuid: string) => ({
+        ...{ placement, grand: 'latest', tags: { latest: { repositoryGuid } } },
+      });
+      deployed.read.mockResolvedValue(timer('--repo A1'));
+      const told = await status({ a: app('A1'), b: app('B1') }, ['A1', 'B1']);
+      expect(told.leftOut).toEqual([{ name: 'b', strategy: 'nightly' }]);
+    });
+
+    it('one that the config leaves out on purpose is not named', async () => {
+      const shop = { placement, grand: 'latest', tags: { latest: { repositoryGuid: 'S1' } } };
+      deployed.read.mockResolvedValue(timer('--exclude-repo S1'));
+      expect(await status({ shop }, [])).not.toHaveProperty('leftOut');
+    });
+
+    it('a unit whose command is not in the answer is not taken for a good one', async () => {
+      const shop = { placement, grand: 'latest', tags: { latest: { repositoryGuid: 'S1' } } };
+      deployed.read.mockResolvedValue(timer('', 'other'));
+      expect((await status({ shop }, ['S1'])).unseen).toEqual(['nightly']);
     });
   });
 

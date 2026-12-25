@@ -158,9 +158,12 @@ function machineHolds(
       if (cmd.includes('grep -ho')) answer(`--expect-account-server ${origin}\n`);
       if (cmd.includes('grep -H'))
         answer(
-          units
-            .map((u) => `/etc/systemd/system/rediacc-backup-${u}.service:ExecStart=${deployed}\n`)
-            .join('')
+          [
+            ...units.map(
+              (u) => `/etc/systemd/system/rediacc-backup-${u}.service:ExecStart=${deployed}`
+            ),
+            'read-to-the-end\n',
+          ].join('\n')
         );
       if (cmd.includes('find /etc/systemd/system'))
         answer(units.map((u) => `/etc/systemd/system/rediacc-backup-${u}.service\n`).join(''));
@@ -291,6 +294,15 @@ describe('a schedule for every original, through the hosted executor', () => {
     expect(warned()).toContain('/repositories/gitlab');
   });
 
+  it('a fork that became the original of its app is still excluded there, so the command is named', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    // `shop` was deleted through the hosted service, and `shop:test` is what is left.
+    const left = { repositoryGuid: MAIL_FORK, grandGuid: MAIL, parentGuid: MAIL };
+    const shop = { ...family({}), grand: 'test', tags: { test: left } };
+    await expect(afterChange(sliceDocument({ shop }))).resolves.toBe(false);
+    expect(warned()).toContain('rdc backup schedule -m hostinger');
+  });
+
   it('a new original is covered by the unit that is there, so nothing is said', async () => {
     machineHolds(WK_BENCH_ORIGIN);
     await expect(afterChange(sliceDocument({ drill: family({ latest: DRILL }) }))).resolves.toBe(
@@ -328,7 +340,7 @@ describe('the first automatic re-render of a schedule that rdc 4.0.1 made', () =
   const lines = () =>
     warned()
       .split('\n')
-      .filter((line) => line.includes('now leaves out'));
+      .filter((line) => line.includes('backed up until now'));
 
   it('says in one line which forks leave the backup, and the command that keeps them', async () => {
     machineHolds(WK_BENCH_ORIGIN);
@@ -368,7 +380,7 @@ describe('the first automatic re-render of a schedule that rdc 4.0.1 made', () =
     expect(await repoChangeMovesSchedule('hostinger', NEW)).toBe(true);
     await onLaptop({}, { mail });
     // The older fork had one, so it is named.
-    expect(lines()).toEqual([expect.stringMatching(/until now: mail:trial\./)]);
+    expect(lines()).toEqual([expect.stringMatching(/until now: mail:trial \([^,)]+\)\./)]);
   });
 
   it('does not write when the units cannot be read, and says so', async () => {
@@ -380,6 +392,54 @@ describe('the first automatic re-render of a schedule that rdc 4.0.1 made', () =
     await expect(onLaptop()).resolves.toBe(false);
     expect(applied()).toBeUndefined();
     expect(warned()).toContain('was not re-rendered');
+  });
+});
+
+describe('an explicit backup schedule', () => {
+  const deploy = (
+    deployed: string,
+    units = ['nightly'],
+    strategy: Record<string, unknown> = {}
+  ) => {
+    machineHolds(WK_BENCH_ORIGIN, units, deployed);
+    mocks.config.current = sliceDocument({ mail: mailWithFork }, strategy);
+    return pushBackupSchedule('hostinger');
+  };
+
+  it('warns of the forks that were backed up until now, by name and GUID, before it writes', async () => {
+    mocks.runCommandJob.mockImplementation(() => {
+      expect(warned()).toContain(`mail:trial (${MAIL_FORK})`);
+      return Promise.resolve({ kind: 'finished', result: { success: true } });
+    });
+    await expect(deploy(OLD_WIDE)).resolves.toBe('applied');
+    expect(warned()).toContain('backed up until now');
+    expect(warned()).toContain('another config');
+  });
+
+  it('warns of the first exclusion on a machine that had no timer, and not of the next one', async () => {
+    await deploy('', []);
+    expect(warned()).toContain(`mail:trial (${MAIL_FORK})`);
+    expect(warned()).toContain('another config');
+    expect(warned()).not.toContain('backed up until now');
+    mocks.warn.mockClear();
+    await deploy(`${OLD_WIDE} --exclude-repo ${MAIL_FORK}`);
+    expect(warned()).not.toContain('another config');
+  });
+
+  it('a list excludes nobody, so nothing is said', async () => {
+    await deploy('', [], { include: ['mail'] });
+    expect(warned()).not.toContain('another config');
+  });
+
+  it('a read that breaks off is no machine without timers: nothing is written', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    const answer = mocks.exec.getMockImplementation() as (...args: unknown[]) => Promise<number>;
+    mocks.exec.mockImplementation((cmd: string, ...rest: unknown[]) =>
+      cmd.includes('grep -H') ? Promise.resolve(1) : answer(cmd, ...rest)
+    );
+    mocks.config.current = sliceDocument({ mail: mailWithFork });
+    await expect(pushBackupSchedule('hostinger')).rejects.toThrow(/timers on hostinger/);
+    expect(applied()).toBeUndefined();
   });
 });
 

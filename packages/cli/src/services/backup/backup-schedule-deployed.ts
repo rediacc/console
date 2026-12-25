@@ -1,7 +1,10 @@
 /**
- * What the backup units on a machine really cover, read from their own commands, for the forks they still back up
- * though the config leaves them out: units made by rdc 4.0.1, or before `--include-forks` was taken off a strategy.
- * The next render takes those forks out, so they are named before it, and in `backup status` while the units stand.
+ * What the backup units on a machine really cover, read from their own commands, where that differs from the config:
+ *
+ * - an app that the config schedules and the timers exclude, because it was a fork when they were made;
+ * - a fork that the timers still back up: units made by rdc 4.0.1, or before `--include-forks` was taken off.
+ *
+ * `backup status` says both while the units stand, and a deploy names the forks that it is about to leave out.
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -11,17 +14,21 @@ import { outputService } from '../core/output.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { readSSHKey } from '../renet/renet-execution.js';
 import { parseStrategyFromPath } from './backup-schedule-reconcile.js';
-import { enabledStrategiesOf, isMadeByThisRun } from './backup-schedule-repo-change.js';
+import { isMadeByThisRun } from './backup-schedule-repo-change.js';
+import type { ExpectedScheduleUnit } from './backup-schedule-status.js';
 import {
   coverageByGuid,
+  knownForks,
   knownForksByDatastore,
-  machineUnitSpecs,
   repoRefs,
+  type ScheduleUnitSpec,
 } from './backup-schedule-targets.js';
 
 const SNAPSHOT = ' backup snapshot ';
+/** The last line of a complete answer. Without it no timers and a read that failed would look the same. */
+const COMPLETE = 'read-to-the-end';
 
-/** The snapshot commands of the machine's backup units, one `<unit file>:<line>` per line. */
+/** The snapshot commands of the machine's backup units, one `<unit file>:<line>` per line. Throws unless all were read. */
 export async function readDeployedSnapshots(machineName: string): Promise<string> {
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
@@ -30,8 +37,8 @@ export async function readDeployedSnapshots(machineName: string): Promise<string
   const lease = await machineConnections.acquireFor(machine, key);
   try {
     let out = '';
-    await lease.sftp.execStreaming(
-      `sudo sh -c "grep -H -- '${SNAPSHOT}' /etc/systemd/system/rediacc-backup-*.service 2>/dev/null; true"`,
+    const exitCode = await lease.sftp.execStreaming(
+      `sudo sh -c "grep -H -- '${SNAPSHOT}' /etc/systemd/system/rediacc-backup-*.service 2>/dev/null; echo ${COMPLETE}"`,
       {
         onStdout: (data) => {
           out += data.toString();
@@ -39,7 +46,13 @@ export async function readDeployedSnapshots(machineName: string): Promise<string
         onStderr: () => {},
       }
     );
-    return out;
+    const end = out.lastIndexOf(COMPLETE);
+    if (exitCode !== 0 || end === -1) {
+      throw new Error(
+        `The backup timers on ${machineName} could not be read (exit ${exitCode}), so nobody can tell what they back up`
+      );
+    }
+    return out.slice(0, end);
   } finally {
     lease.release();
   }
@@ -104,41 +117,108 @@ export function leavingForks(
   );
 }
 
+/** An app that the config schedules and a deployed timer leaves out. */
+export interface LeftOutApp {
+  name: string;
+  strategy: string;
+}
+
+/** The originals that a unit excludes although its strategy, which cannot be resolved any more, does not name them for that. */
+function excludedOriginals(
+  excluded: Set<string>,
+  strategyName: string,
+  config: RdcConfig
+): string[] {
+  const named = config.resources?.backupStrategies?.[strategyName]?.exclude ?? [];
+  const onPurpose = new Set(named.map((ref) => ref.split(':')[0]));
+  const forks = knownForks(config);
+  return repoRefs(config)
+    .filter(
+      ({ ref, guid }) => excluded.has(guid) && !forks.has(guid) && !onPurpose.has(ref.split(':')[0])
+    )
+    .map(({ guid }) => guid);
+}
+
 /**
- * Before a repository change re-renders a schedule: one line with the forks that leave it and the commands that keep
- * them. A fork that this run has made had no backup to lose. A machine that cannot be read throws, so that the
- * schedule is not re-rendered in silence.
+ * What the timers on the machine do not cover of what the config schedules, unit by unit. A fork that became the
+ * original of its app stays excluded until the next deploy, and nothing else shows that. `unseen` are the units whose
+ * command is not in the answer, about which nothing is known.
  */
-export async function sayWhichForksLeave(machineName: string): Promise<void> {
+export function leftOutOfTimers(
+  snapshots: string,
+  expected: ExpectedScheduleUnit[],
+  config: RdcConfig
+): { leftOut: LeftOutApp[]; unseen: string[] } {
+  const deployed = parseSnapshots(snapshots);
+  const refs = new Map(repoRefs(config).map(({ ref, guid }) => [guid, ref]));
+  const leftOut = new Map<string, LeftOutApp>();
+  const unseen: string[] = [];
+  for (const { unitName, strategyName, repoGuids } of expected) {
+    const commands = deployed.filter(({ unit }) => unit === unitName);
+    if (commands.length === 0) unseen.push(unitName);
+    const lacks = (guid: string): boolean =>
+      commands.some(({ include, exclude }) =>
+        include.size > 0 ? !include.has(guid) : exclude.has(guid)
+      );
+    const excluded = new Set(commands.flatMap(({ exclude }) => [...exclude]));
+    const missing = repoGuids?.filter(lacks) ?? excludedOriginals(excluded, strategyName, config);
+    for (const guid of missing) {
+      const app = { name: refs.get(guid) ?? guid, strategy: strategyName };
+      leftOut.set(`${app.name}\n${strategyName}`, app);
+    }
+  }
+  return { leftOut: [...leftOut.values()], unseen };
+}
+
+/**
+ * Before a deploy: the forks that were backed up until now and no longer are, and the others that a timer excludes for
+ * the first time. Another config can have such a repository as an original, and this one cannot know it, so each is
+ * named with its GUID. A fork that this run has made is no news to anybody. Timers that cannot be read throw, so that
+ * nothing is written in silence. Warnings, so that a JSON answer has them in `warnings`.
+ */
+export async function warnOfForksLeftOut(
+  machineName: string,
+  strategies: { name: string }[],
+  specs: ScheduleUnitSpec[]
+): Promise<void> {
   const config = await configService.getCurrent();
-  const strategies = await enabledStrategiesOf(machineName);
-  if (!config || strategies.length === 0) return;
-  const specs = machineUnitSpecs(strategies, config, machineName);
+  if (!config) return;
   const covered = new Set(coverageByGuid(specs, config, machineName).keys());
-  const atRisk = knownForksByDatastore(config, machineName)
-    .flatMap(({ guids }) => guids)
-    .filter((guid) => !covered.has(guid) && !isMadeByThisRun(guid));
-  if (atRisk.length === 0) return;
-  const forks = leavingForks(
-    await readDeployedSnapshots(machineName),
-    covered,
-    config,
-    machineName
-  ).filter(({ guid }) => atRisk.includes(guid));
-  if (forks.length === 0) return;
-  const units = forks.flatMap((fork) => fork.units);
+  const forks = new Set(
+    knownForksByDatastore(config, machineName)
+      .flatMap(({ guids }) => guids)
+      .filter((guid) => !covered.has(guid) && !isMadeByThisRun(guid))
+  );
+  if (forks.size === 0) return;
+  const snapshots = await readDeployedSnapshots(machineName);
+  const leaving = leavingForks(snapshots, covered, config, machineName).filter(({ guid }) =>
+    forks.has(guid)
+  );
+  const already = new Set([
+    ...leaving.map(({ guid }) => guid),
+    ...parseSnapshots(snapshots).flatMap(({ exclude }) => [...exclude]),
+  ]);
+  const excluded = new Set(specs.flatMap(({ scope }) => scope.exclude));
+  const first = repoRefs(config).filter(
+    ({ guid }) => forks.has(guid) && excluded.has(guid) && !already.has(guid)
+  );
+  const units = leaving.flatMap((fork) => fork.units);
   const from = strategies.filter(({ name }) =>
     units.some((unit) => unit === name || unit.startsWith(`${name}.`))
   );
   const keep = (from.length > 0 ? from : strategies)
     .map(({ name }) => `rdc backup strategy set ${name} --include-forks`)
     .join(', ');
-  // A warning, so that it is also in the `warnings` of a JSON answer.
-  outputService.warn(
-    t('commands.backup.schedule.forksLeave', {
-      machine: machineName,
-      repos: forks.map(({ ref }) => ref).join(', '),
-      keep,
-    })
-  );
+  const say = (
+    key: 'forksLeave' | 'forksExcludedFirst',
+    repos: { ref: string; guid: string }[]
+  ) => {
+    if (repos.length === 0) return;
+    const named = repos.map(({ ref, guid }) => `${ref} (${guid})`).join(', ');
+    outputService.warn(
+      t(`commands.backup.schedule.${key}`, { machine: machineName, repos: named, keep })
+    );
+  };
+  say('forksLeave', leaving);
+  say('forksExcludedFirst', first);
 }

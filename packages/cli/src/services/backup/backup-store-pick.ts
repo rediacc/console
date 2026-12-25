@@ -329,6 +329,12 @@ export interface StatusTargets {
   optional?: string[];
   /** Forks that the timers on the machine still back up, though the config leaves them out: a schedule from before. */
   olderSchedule?: string[];
+  /** Apps that the config schedules and the timers on the machine leave out. The worst case: nothing else shows it. */
+  leftOut?: { name: string; strategy: string }[];
+  /** Units whose command was not in what the machine answered. */
+  unseen?: string[];
+  /** Why the timers could not be read at all. */
+  timersUnread?: string;
   /** What the columns `stopped` and `noBackup` cannot say; absent when they can be believed. */
   doubt?: 'machine-unknown' | 'unreadable';
 }

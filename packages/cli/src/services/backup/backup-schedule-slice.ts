@@ -8,9 +8,11 @@
  * is missing instead, before the machine is touched. A run on a whole config is never checked.
  */
 
+import { DEFAULTS } from '@rediacc/shared/config';
 import { leafPointer } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { isForkConfig } from '../config/grand-tag.js';
 import { currentRequestConfig } from '../core/request-context.js';
 import { listRemoteUnitPaths, parseStrategyFromPath } from './backup-schedule-reconcile.js';
 import { knownForks, type ScheduledStrategy } from './backup-schedule-targets.js';
@@ -53,7 +55,7 @@ function strategyGaps(
   bound: string[],
   strategies: Record<string, ScheduledStrategy> | undefined,
   carries: (section: Section, name: string) => boolean,
-  carriesFork: boolean
+  hasFork: boolean
 ): { missing: string[]; mayMove: boolean } {
   const lost = bound.filter((name) => !carries('backupStrategies', name));
   const enabled = bound
@@ -74,8 +76,21 @@ function strategyGaps(
     mayMove:
       lost.length > 0 ||
       families.some((family) => carries('repositories', family)) ||
-      (leavesForksOut && carriesFork),
+      (leavesForksOut && hasFork),
   };
+}
+
+/**
+ * Whether a carried repository is a fork, or was one: what is left when its original is deleted counts as the original,
+ * and the timers still exclude it. A restored app looks the same and was never excluded, and is under `latest`.
+ */
+function carriesFork(config: RdcConfig): boolean {
+  if (knownForks(config).size > 0) return true;
+  return Object.values(config.resources?.repositories ?? {}).some(({ tags }) =>
+    Object.entries(tags).some(
+      ([tag, record]) => tag !== DEFAULTS.REPOSITORY.TAG && isForkConfig(record)
+    )
+  );
 }
 
 /** The slice this run renders `machineName`'s schedule from, or undefined for a run that holds its whole config. */
@@ -97,7 +112,7 @@ export async function scheduleSliceOf(machineName: string): Promise<ScheduleSlic
     bound,
     resources.backupStrategies,
     carries,
-    knownForks(config).size > 0
+    carriesFork(config)
   );
   // `backup schedule` names a machine only, so its slice may hold no repository at all, and the licence refresh before the push knows none of those it finds on the machine.
   const anyRepository =
