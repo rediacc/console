@@ -3,8 +3,10 @@
  * providers show from there until the next pull; one that was deleted elsewhere is gone with it.
  */
 import { createEmptyRdcConfig, normalizeV3Document } from '@rediacc/shared/config-schema';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import type { PullResult, RemoteConfigAdapter } from '../../../adapters/remote-config-adapter.js';
 import type { RdcConfig } from '../../../types/index.js';
+import { reconcileLocalEdits } from '../local-edit-guard.js';
 import { mergeRemoteIntoCache } from '../remote-cache.js';
 
 const provider = {
@@ -33,4 +35,32 @@ it('a provider deleted elsewhere does not come back from the cached file of an o
   const bare = mergeRemoteIntoCache(local, createEmptyRdcConfig(), 3);
   expect(bare).not.toHaveProperty('ai');
   expect(bare).not.toHaveProperty('aiProviders');
+});
+
+it('nor does the next pull push it as an edit by hand, though that build stamped the file with the newest version', async () => {
+  const remote = { storeId: 's', configId: 'c', apiUrl: 'https://x.example.com', cachedVersion: 7 };
+  // The web deleted the last provider in version 7; the older build pulled 7 and carried the section along.
+  const file = {
+    ...createEmptyRdcConfig(),
+    remote,
+    ai: { providers: {} },
+    aiProviders: { gone: provider },
+  } as unknown as RdcConfig;
+  const pulled = {
+    config: { ...createEmptyRdcConfig(), ai: { providers: {} } },
+    version: 7,
+    sdkEpoch: 1,
+  } as unknown as PullResult;
+  const push = vi.fn(() => Promise.resolve({ version: 8 }));
+  const adapter = { push } as unknown as RemoteConfigAdapter;
+
+  const local = normalizeV3Document(file);
+  expect(await reconcileLocalEdits(adapter, 'cfg', local, pulled)).toBe(pulled);
+  expect(push).not.toHaveBeenCalled();
+  expect(local.remote).toMatchObject({ storeId: 's', configId: 'c' });
+
+  // Control: with its stamp, the same file counts as an edit by hand and is pushed.
+  const stamped = { ...local, remote } as unknown as RdcConfig;
+  await reconcileLocalEdits(adapter, 'cfg', stamped, pulled);
+  expect(push).toHaveBeenCalledTimes(1);
 });
