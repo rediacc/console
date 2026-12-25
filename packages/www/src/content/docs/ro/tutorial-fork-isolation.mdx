@@ -1,0 +1,52 @@
+---
+title: "Izolarea forkurilor în acțiune"
+description: "Creați un fork al unei aplicații PostgreSQL + pgAdmin în funcțiune și modificați-l alături de original: dovada vizibilă că forkurile sunt independente."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: ro
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: izolarea forkurilor în acțiune](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Izolarea forkurilor în acțiune
+
+[Tutorialul despre forkuri](/ro/docs/tutorial-forking) a arătat comenzile. Acesta arată ce înseamnă ele: o aplicație cu bază de date în funcțiune, copiată în câteva secunde și modificată liber în browser, fără ca originalul să observe ceva.
+
+## Situația de pornire
+
+![O bază de date în funcțiune și geamăna ei](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Un PostgreSQL real cu interfața pgAdmin, în funcțiune pe server. Un fork este un geamăn instantaneu al întregului ansamblu: aceleași date la naștere, vieți complet separate după aceea.
+
+## Pasul 1: aplicația în funcțiune
+
+<TutorialStep number={1} />
+
+## Pasul 2: creați forkul
+
+<TutorialStep number={2} />
+
+Videoclipul deschide ambele instanțe pgAdmin în browser. Originalul cere conectare, pentru că producția rămâne protejată. Forkul se deschide direct în spațiul de lucru: forkurile sunt sandboxuri de unică folosință, așa că nu se mai cere conectarea (depozitul decide singur acest lucru, după cum este sau nu un fork).
+
+## Pasul 3: două lumi, un singur server
+
+<TutorialStep number={3} />
+
+Modificați, ștergeți sau stricați orice în fork. Originalul continuă să funcționeze. Aceleași tabele în momentul creării forkului, independente pentru totdeauna după aceea.
+
+## Pasul 4: ștergeți forkul
+
+<TutorialStep number={4} />
+
+Se creează în câteva secunde și se șterge în câteva secunde. De aceea „clonați producția, nu stricați nimic” devine un obicei zilnic, nu un eveniment special.
+
+---
+
+Mai departe: [Gestionarea secretelor](/ro/docs/tutorial-managing-secrets).

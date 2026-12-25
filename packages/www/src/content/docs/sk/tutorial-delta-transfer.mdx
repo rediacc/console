@@ -1,0 +1,54 @@
+---
+title: "Rozdielový prenos"
+description: "Prvé odoslanie na iný stroj skopíruje všetko, každé ďalšie prenesie iba zmenené bloky, a to automaticky."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: sk
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Rozdielový prenos](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Rozdielový prenos
+
+Odošlite repozitár na iný stroj dvakrát. Prvé odoslanie prenesie všetko. Druhé prenesie iba to, čo sa zmenilo: rovnaký príkaz, žiadne prepínače, žiadna evidencia. A nemusíte tomu len veriť, pretože výstup odoslania presne vypíše, koľko sa prenieslo.
+
+## Bloky, nie bajty
+
+![Bloky, nie bajty](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Po prvom odoslaní uchová CLI na oboch strojoch identický nemenný základný obraz. Ďalšie odoslanie porovná bloky s týmto základom a pošle iba rozdiel.
+
+## Krok 1: Východiskové odoslanie
+
+<TutorialStep number={1} />
+
+Výstup to povie jasne: `2.0 GB transferred in 44.4s (full)`. Preniesol sa celý obraz a na oboch stranách zostal identický základ pre rozdiely.
+
+## Krok 2: Malá zmena
+
+<TutorialStep number={2} />
+
+## Krok 3: Odoslanie rozdielu
+
+<TutorialStep number={3} />
+
+Rovnaký príkaz, úplne iný riadok: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Zmenilo sa päťdesiat megabajtov, takže z dvojgigabajtového obrazu sa prenieslo približne päťdesiat megabajtov.
+
+## Krok 4: Zosynchronizované za pár sekúnd
+
+<TutorialStep number={4} />
+
+Oba stroje majú ten istý repozitár, aktualizovaný za cenu zmeny, nie veľkosti. Hodinové zálohy medzi strojmi prestávajú byť drahé.
+
+> Potrebujete mať porovnanie pod kontrolou? `--delta-base <guid>` určí porovnávací základ a `--strategy` vyberie algoritmus blokových rozdielov. Predvolene sa oboje určí za vás.
+
+---
+
+Ďalej: [Správa úložiska](/sk/docs/tutorial-storage-management).

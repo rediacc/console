@@ -1,0 +1,64 @@
+---
+title: "監控"
+description: "用 rdc machine 指令，從您的筆電即時查看伺服器健康狀態與儲存庫狀態。"
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: zh-Hant
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：監控](/assets/tutorials/tutorial-monitoring.cast)
+
+# 監控
+
+您的應用程式已經部署並備份好了。接下來要讓它保持健康，這就是 `rdc` 的工作。`rdc` 讓您從筆電掌握任何一台伺服器的全貌（健康狀態、容器、儲存庫）。
+
+## 您可以檢查的三件事
+
+![健康狀態、容器、儲存庫](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## 健康狀態：系統資訊
+
+<TutorialStep number={1} />
+
+您會看到系統運作時間、磁碟用量與儲存空間狀態。有任何異常一眼就能看出。
+
+## 容器
+
+<TutorialStep number={2} />
+
+您會看到每個容器的名稱、狀態、健康狀態、CPU 與記憶體，以及它屬於哪個儲存庫。
+
+## 儲存庫
+
+<TutorialStep number={3} />
+
+您會看到每個儲存庫的大小、掛載狀態、Docker 狀態與磁碟用量。
+
+## 一次看全部
+
+<TutorialStep number={4} />
+
+不帶任何旗標的 `rdc machine status` 會呈現全貌：系統資訊、儲存庫與容器。加上 `--system`、`--containers`、`--repositories`、`--services`、`--network` 或 `--block-devices`，可只顯示該部分。
+
+## 本機健全性檢查
+
+`rdc doctor` 檢查您的本機環境（Node、SSH 金鑰、Rediacc 代理程式、Docker），與任何特定伺服器無關：
+
+<TutorialStep number={5} />
+
+## 基礎部分完成
+
+您現在會安裝、設定、部署、分叉、上線、自動啟動、備份與監控：全部從您的終端機操作，全部在您自己的伺服器上。
+
+接下來是進階系列：像管理程式碼一樣為儲存庫做版本控管。
+
+---
+
+下一篇：[分支：提交與回復](/zh-Hant/docs/tutorial-branching)。

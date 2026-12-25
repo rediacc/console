@@ -1,0 +1,62 @@
+---
+title: "Livemigrering"
+description: "Flytta ett repository som körs, med containrar, databas och processminne, till en annan maskin med ett enda kommando och minimalt driftstopp."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: sv
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: livemigrering](/assets/tutorials/tutorial-live-migration.cast)
+
+# Livemigrering
+
+Servrar byts ut: hårdvara åldras, leverantörer byts, driften flyttas till andra regioner. `rdc repo migrate` flyttar ett repository som körs till en annan maskin med ett enda kommando, och med `--checkpoint` följer även processminnet med. Demoappen `pulse` har en räknare i RAM. Efter flytten räknar den vidare i stället för att börja om.
+
+## Så går flytten till
+
+![Två faser, minimalt driftstopp](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Fas ett kopierar huvuddelen medan appen fortsätter att köras. Fas två tar en kontrollpunkt av de körande processerna (CRIU, för containrar med etiketten `rediacc.checkpoint=true`), för över det sista deltat och processtillståndet och återupptar allt på den nya maskinen. Driftstoppet beror på deltat, inte på datamängden.
+
+## Steg 1: Beviset, en räknare i RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` och stigande, ett slag var femte sekund. Räknaren finns bara i processminnet. Om processen startades om skulle den börja på ett igen.
+
+## Steg 2: Migrera den under drift
+
+<TutorialStep number={2} />
+
+Utdata berättar om flytten: fas ett överför huvuddelen på 2 GB medan källan är online, sedan skriver omkopplingsraden ut den faktiska `DOWNTIME`. Här var den ungefär 4 sekunder, och under den tiden kopierades ungefär 23 MB, för ett repository på två gigabyte.
+
+## Steg 3: Verifiera det nya hemmet
+
+<TutorialStep number={3} />
+
+På målet är `pulse` monterat, Docker är igång och containrarna körs.
+
+## Steg 4: Källan är stoppad
+
+<TutorialStep number={4} />
+
+Källan listar fortfarande repositoryt, men visar som det är: inte monterat, ingen Docker, noll containrar. Ingenting körs där längre. Avbildningen behålls med avsikt som bas för nästa [deltaöverföring](/sv/docs/tutorial-delta-transfer), så att en framtida push tillbaka blir billig.
+
+## Steg 5: Räknaren fortsatte att räkna
+
+<TutorialStep number={5} />
+
+`memory counter=17`, sedan 18, 19, 20... Den tog vid exakt där kontrollpunkten frös den i stället för att börja om på ett. Det visar att processminnet har följt med. Appen märkte aldrig att den bytte maskin.
+
+> Utan `--checkpoint` flyttar migrate fortfarande disk och containrar. De startar om från början på målet i stället för att fortsätta mitt i arbetet.
+
+---
+
+Nästa: [Deltaöverföring](/sv/docs/tutorial-delta-transfer).

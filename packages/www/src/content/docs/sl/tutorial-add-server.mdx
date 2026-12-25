@@ -1,0 +1,57 @@
+---
+title: "Dodajanje prvega strežnika"
+description: "Registrirajte svoj prvi strežnik z rdc, ga pripravite in spoznajte, kako rdc sodeluje z agentom Rediacc na strežniku."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: sl
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: dodajanje prvega strežnika](/assets/tutorials/tutorial-add-server.cast)
+
+# Dodajanje prvega strežnika
+
+Dve orodji: `rdc` na vašem prenosniku, agent Rediacc na strežniku. To je vsa arhitektura Rediacc. Preden dodate strežnik, si poglejte, kako se povežeta.
+
+## Zakaj dve orodji?
+
+![rdc na prenosniku, agent Rediacc na strežniku, med njima SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** je CLI na vašem prenosniku. Tu vnašate ukaze.
+- **Agent Rediacc** teče na strežniku. Skrbi za šifriranje, Docker in izolacijo.
+
+Ko ukaz zaženete lokalno, se `rdc` poveže prek SSH in na strežniku izvede ustrezno operacijo. Na strežnike se vam nikoli ni treba ročno prijavljati prek SSH. To namesto vas naredi `rdc`.
+
+## 1. korak: registrirajte strežnik
+
+<TutorialStep number={1} />
+
+`rdc config init` ni potreben. Konfiguracijska datoteka se samodejno ustvari ob prvi uporabi, `rdc` pa uporabi vaš običajni ključ iz `~/.ssh`. Izbira ključa je namenoma minimalna: če potrebujete posredovanje agenta SSH ali vmesni strežnik, ju kot običajno nastavite v `~/.ssh/config`; `rdc` ju bo upošteval.
+
+## 2. korak: pripravite ga
+
+<TutorialStep number={2} />
+
+Strežnik je pripravljen za gostovanje repozitorijev.
+
+## Kje je konfiguracija
+
+CLI vse shrani v `~/.config/rediacc/rediacc.json`, eno samo navadno datoteko JSON:
+
+<TutorialStep number={3} />
+
+Ta ena datoteka vsebuje vaše stroje, ključ SSH in poverilnice za šifriranje. Prekopirajte jo na drug prenosnik in od tam lahko upravljate iste strežnike.
+
+## Več konfiguracij
+
+Imate lahko več konfiguracij, po eno za vsako okolje (produkcija, testno okolje, razvoj), in med njimi preklapljate z zastavico `--config` pri katerem koli ukazu. Glejte [nastavitev več konfiguracij](/sl/docs/setup#multiple-configs).
+
+---
+
+Naprej: [Ustvarjanje prvega repozitorija](/sl/docs/tutorial-create-repo).

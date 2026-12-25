@@ -1,0 +1,62 @@
+---
+title: "Migrácia za behu"
+description: "Presuňte bežiaci repozitár vrátane kontajnerov, databázy a pamäte procesov na iný stroj jedným príkazom a s minimálnym výpadkom."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: sk
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Migrácia za behu](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migrácia za behu
+
+Servery sa vymieňajú: hardvér starne, poskytovatelia sa menia, regióny sa presúvajú. `rdc repo migrate` presunie bežiaci repozitár na iný stroj jedným príkazom a s `--checkpoint` sa prenesie aj pamäť procesov. Ukážková aplikácia `pulse` drží počítadlo v RAM. Po presune počíta ďalej, namiesto aby začala odznova.
+
+## Ako presun prebieha
+
+![Dve fázy, minimálny výpadok](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Prvá fáza skopíruje väčšinu údajov, kým aplikácia ďalej beží. Druhá fáza vytvorí kontrolný bod bežiacich procesov (CRIU, pre kontajnery so štítkom `rediacc.checkpoint=true`), prenesie posledný rozdiel spolu so stavom procesov a všetko obnoví na novom stroji. Výpadok zodpovedá rozdielu, nie objemu údajov.
+
+## Krok 1: Dôkaz, počítadlo v RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` a rastie, jeden úder každých päť sekúnd. Počítadlo existuje iba v pamäti procesu. Keby sa proces reštartoval, začalo by od jednotky.
+
+## Krok 2: Migrácia za behu
+
+<TutorialStep number={2} />
+
+Výstup opisuje presun: prvá fáza prenesie 2 GB hlavnej časti údajov, kým je zdroj stále online, a potom riadok o prepnutí vypíše skutočný `DOWNTIME`. Tu to boli približne 4 sekundy, počas ktorých sa skopírovalo asi 23 MB, a to pri dvojgigabajtovom repozitári.
+
+## Krok 3: Overenie nového miesta
+
+<TutorialStep number={3} />
+
+Na cieli je `pulse` pripojený, Docker beží a kontajnery bežia.
+
+## Krok 4: Zdroj je zastavený
+
+<TutorialStep number={4} />
+
+Zdroj repozitár stále uvádza, ale s pravdivým stavom: nepripojený, Docker nebeží, nula kontajnerov. Nič tam už nebeží. Obraz sa zámerne ponecháva ako základ pre ďalší [rozdielový prenos](/sk/docs/tutorial-delta-transfer), takže budúce odoslanie späť bude lacné.
+
+## Krok 5: Počítadlo počítalo ďalej
+
+<TutorialStep number={5} />
+
+`memory counter=17`, potom 18, 19, 20... Pokračuje presne tam, kde ho kontrolný bod zmrazil, namiesto aby sa vrátilo na jednotku. To je prenesená pamäť procesov; aplikácia si ani nevšimla, že zmenila stroj.
+
+> Bez `--checkpoint` migrate stále presunie disk a kontajnery, ale na cieli sa spustia odznova, namiesto aby pokračovali tam, kde boli.
+
+---
+
+Ďalej: [Rozdielový prenos](/sk/docs/tutorial-delta-transfer).

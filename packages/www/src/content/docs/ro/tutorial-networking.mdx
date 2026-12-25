@@ -1,0 +1,69 @@
+---
+title: "Rețea și domenii"
+description: "Faceți aplicația accesibilă pe internet cu un domeniu, TLS automat și un reverse proxy Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: ro
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: rețea și domenii](/assets/tutorials/tutorial-networking.cast)
+
+# Rețea și domenii
+
+Aplicația rulează, dar nimeni nu poate încă ajunge la ea. Acest tutorial vă dă un domeniu real, TLS automat prin Let's Encrypt și un proxy Traefik care descoperă singur containerele. Aveți nevoie de un domeniu în Cloudflare și de un token API.
+
+## Patru pași
+
+![Token, configurare, trimitere, implementare](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Obțineți** tokenul API de la Cloudflare.
+2. **Configurați** infrastructura în `rdc`.
+3. **Trimiteți** configurația pe server.
+4. **Implementați** proxy-ul.
+
+## Pasul 1: tokenul API Cloudflare
+
+În tabloul de bord Cloudflare, mergeți la **My Profile → API Tokens** și creați un token cu permisiunea **Zone DNS Edit**. Copiați valoarea tokenului. O veți vedea o singură dată.
+
+## Pasul 2: configurați infrastructura
+
+Comunicați-i lui `rdc` IP-ul public, domeniul de bază, adresa de e-mail pentru certificate și tokenul. `--cert-email` și `--cf-dns-token` sunt comune tuturor sistemelor, așa că le stabiliți o singură dată.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Pasul 3: trimiteți pe server
+
+<TutorialStep number={3} />
+
+Astfel se creează automat înregistrările DNS în Cloudflare și se pregătește configurația proxy-ului pe server.
+
+## Pasul 4: implementați proxy-ul
+
+Proxyul în sine nu rulează încă. Implementați-l din șablonul integrat `proxy`, într-un depozit mic numit `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Atât. Traefik rulează acum. Aplicația este accesibilă la:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik descoperă containerele la fiecare 5 secunde. Certificatele TLS vin automat de la Let's Encrypt. Nu este nevoie de nicio configurare manuală a proxy-ului.
+
+---
+
+Mai departe: [Modul de producție](/ro/docs/tutorial-production-mode).

@@ -1,0 +1,52 @@
+---
+title: "Izolácia forkov v praxi"
+description: "Vytvorte fork bežiacej aplikácie PostgreSQL + pgAdmin a upravujte ho popri origináli: viditeľný dôkaz, že forky sú nezávislé."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: sk
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Izolácia forkov v praxi](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Izolácia forkov v praxi
+
+[Tutoriál o forkoch](/sk/docs/tutorial-forking) ukázal príkazy. Tento ukazuje, čo znamenajú: ostrá databázová aplikácia, skopírovaná za pár sekúnd a voľne upravovaná v prehliadači, pričom originál si nič nevšimne.
+
+## Východisko
+
+![Ostrá databáza a jej dvojča](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Skutočný PostgreSQL s rozhraním pgAdmin, bežiaci na serveri. Fork je okamžité dvojča toho všetkého: na začiatku rovnaké údaje, potom úplne oddelené životy.
+
+## Krok 1: Ostrá aplikácia
+
+<TutorialStep number={1} />
+
+## Krok 2: Vytvorenie forku
+
+<TutorialStep number={2} />
+
+Video otvorí v prehliadači obe rozhrania pgAdmin. Originál žiada prihlásenie, pretože produkcia zostáva strážená. Fork sa otvorí rovno v pracovnom prostredí: forky sú jednorazové sandboxy, preto brána ustúpi (rozhoduje o tom sám repozitár podľa toho, či ide o fork).
+
+## Krok 3: Dva svety, jeden server
+
+<TutorialStep number={3} />
+
+Vo forku upravujte, odstraňujte a rozbíjajte čokoľvek. Originál beží ďalej. V okamihu vytvorenia forku rovnaké tabuľky, potom navždy nezávislé.
+
+## Krok 4: Zahodenie forku
+
+<TutorialStep number={4} />
+
+Vytvorenie za pár sekúnd, zahodenie za pár sekúnd. Práve preto je „naklonovať produkciu a nič nerozbiť“ každodenným zvykom, nie výnimočnou udalosťou.
+
+---
+
+Ďalej: [Správa tajomstiev](/sk/docs/tutorial-managing-secrets).

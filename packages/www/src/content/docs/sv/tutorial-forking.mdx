@@ -1,0 +1,116 @@
+---
+title: "Forka ett repository"
+description: "Klona ett helt repository (app, databas, filer) på några sekunder. Valfri storlek. Ingen extra disk."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: sv
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: forka ett repository](/assets/tutorials/tutorial-forking.cast)
+
+# Forka ett repository
+
+Forka en hel produktionsmiljö (appen, databasen, konfigurationsfilerna) på några sekunder. Valfri storlek. Ingen extra disk. Forka så många gånger du vill.
+
+Kort sagt: **klona produktionen, förstör ingenting.**
+
+## Skapa något att förlora
+
+Ge först appen som körs en fil, så att du kan bevisa att forken är isolerad. Öppna repositoryt i VS Code och skapa sedan en markörfil inne i det:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Forka det sedan.
+
+## Forka
+
+<TutorialStep number={1} />
+
+![Originalet förgrenar sig i oberoende kloner](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Ett kommando. Det klonade allt (appen, databasen, konfigurationsfilerna) och det tog några sekunder. Kör det igen så får du en till oberoende klon.
+
+## Varför går det så fort?
+
+![Att dela en länk till en mapp går lika fort oavsett mappens storlek](/img/tutorials/tutorial-forking/slide-2.svg)
+
+En fork delar oförändrade data med originalet i stället för att kopiera dem, så originalets storlek påverkar aldrig hur lång tid forken tar. Forken tar extra disk först när den ändras.
+
+![1 GB, 100 GB, 1 TB. Samma tid, varje gång.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Det är som att dela en länk till en mapp: storleken spelar ingen roll. 1 GB, 100 GB, 1 TB. Samma tid, varje gång.
+
+## Vad delas och vad är ditt
+
+![Många speglar, en sol: delad grund, dina ändringar är dina](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Se originalet som en fast källa. Din fork börjar som en identisk bild av det. Skriv till forken så stannar ändringarna i forken. Originalet ändras inte, oavsett hur många forkar som pekar på det.
+
+> Du kan inte hålla solen, men du kan hålla den i en spegel.
+
+## Vad händer om originalet ändras senare?
+
+![En fork är ett fruset fotografi, originalet flyter vidare som en flod](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Tänk nu ögonblicksbild. När du forkar fryser du originalet i just det ögonblicket. Originalet fortsätter att ändras. Din fork gör det inte.
+
+Om originalet ändras senare stannar din fork där den var.
+
+> Du kan inte hålla en flod, men du kan hålla den i ett foto.
+
+## Diskanvändningen håller sig jämn
+
+![Fem forkar av ett repository på 100 GB, fortfarande cirka 100 GB totalt](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Därför sväller inte disken. Fem forkar av ett repository på 100 GB? Fortfarande cirka 100 GB totalt. Du betalar bara disk för det du ändrar i varje fork.
+
+> Forka fem gånger om du vill. Disken märker det knappt.
+
+## Vad forkar *inte* ärver: hemligheter per repository
+
+En fork är en kopia av originalets disk, så allt som produktionen har på disken finns också i forken: en `.env`-fil, en nyckel i en konfigurationsfil, ett lösenord i en databasvolym. Det forken inte ärver är [hemligheter per repository](/sv/docs/repositories-secrets) (`rdc repo secret`): de lagras skilt från disken, så en fork börjar med en tom uppsättning hemligheter. Produktionens inloggningsuppgifter som förvaras där stannar hos produktionen, och en ny forks utgående trafik börjar med [policyn](/sv/docs/repositories-limits#fork-egress) `registry`. Handledningen [Hantera hemligheter](/sv/docs/tutorial-managing-secrets) flyttar inloggningsuppgifterna bort från disken.
+
+## Verifiera isoleringen
+
+Lista båda repositoryn sida vid sida:
+
+<TutorialStep number={2} />
+
+Du ser att `my-app` och `my-app:experiment` körs samtidigt. I originalet ligger markörfilen exakt där du lämnade den:
+
+<TutorialStep number={3} />
+
+Gör nu en destruktiv ändring, men bara inne i forken:
+
+<TutorialStep number={4} />
+
+Gå tillbaka till originalet och kontrollera:
+
+<TutorialStep number={5} />
+
+Markörfilen finns kvar, orörd. Forkens ändringar stannade i forken. Samma avbildningar, separata Docker-daemoner, separata filsystem.
+
+## Städa upp
+
+När du är klar tar du bara bort forken:
+
+<TutorialStep number={6} />
+
+Originalet är precis som det var. **Forka, experimentera, förstör saker, ta bort.** Ingen risk.
+
+---
+
+Nästa: [Isolerade forkar i praktiken](/sv/docs/tutorial-fork-isolation).

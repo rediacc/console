@@ -1,0 +1,64 @@
+---
+title: "Spremljanje"
+description: "Stanje svojih strežnikov in repozitorijev spremljajte v živo s prenosnika z ukazi rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: sl
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: spremljanje](/assets/tutorials/tutorial-monitoring.cast)
+
+# Spremljanje
+
+Vaša aplikacija je torej uvedena in varnostno kopirana. Zdaj poskrbite, da ostane zdrava. Temu je namenjen rdc. `rdc` vam s prenosnika pokaže celotno sliko katerega koli strežnika (stanje, vsebniki, repozitoriji).
+
+## Tri stvari, ki jih lahko preverite
+
+![Stanje, vsebniki, repozitoriji](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Stanje: podatki o sistemu
+
+<TutorialStep number={1} />
+
+Vidite čas delovanja sistema, porabo diska in stanje shrambe. Če je kaj narobe, boste to opazili.
+
+## Vsebniki
+
+<TutorialStep number={2} />
+
+Za vsak vsebnik dobite ime, stanje, zdravje, porabo procesorja in pomnilnika ter repozitorij, ki mu pripada.
+
+## Repozitoriji
+
+<TutorialStep number={3} />
+
+Vidite vsak repozitorij: velikost, stanje priklopa, stanje demona Docker in porabo diska.
+
+## Vse naenkrat
+
+<TutorialStep number={4} />
+
+`rdc machine status` brez zastavic vam da celotno sliko: podatke o sistemu, repozitorije in vsebnike. Dodajte `--system`, `--containers`, `--repositories`, `--services`, `--network` ali `--block-devices`, da prikaz zožite samo na ta razdelek.
+
+## Hitro lokalno preverjanje
+
+`rdc doctor` preveri vašo lokalno nastavitev (Node, ključ SSH, agenta Rediacc, Docker), neodvisno od posameznega strežnika:
+
+<TutorialStep number={5} />
+
+## Osnove so za vami
+
+Zdaj znate namestiti, konfigurirati, uvesti, forkati, objaviti aplikacijo, nastaviti samodejni zagon, varnostno kopirati in spremljati: vse iz svojega terminala in vse na svojih strežnikih.
+
+Sledi napredni del: svoje repozitorije urejajte z različicami, tako kot kodo.
+
+---
+
+Naprej: [Vejanje: commit in vrnitev](/sl/docs/tutorial-branching).

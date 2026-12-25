@@ -1,0 +1,98 @@
+---
+title: "備份與還原"
+description: "將運作中的儲存庫複製到第二台機器，讓第一台離線，再把資料取回來。"
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: zh-Hant
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：備份與還原](/assets/tutorials/tutorial-backup-restore.cast)
+
+# 備份與還原
+
+您的應用程式已在正式環境上線。請備份它。`rdc` 會將整個儲存庫（應用程式、資料庫、檔案與設定）複製到第二台機器，並在第一台機器無法使用時將它還原。
+
+本教學不只是描述，而是在兩台真實機器上實際操作，最後再把資料讀出來。
+
+## 三個步驟
+
+![複製、還原、驗證](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. 將儲存庫**複製**到您掌控的機器。
+2. 將該副本**還原**成獨立的儲存庫。
+3. 讀出您的資料以**驗證**。
+
+## 步驟 1：必須保住的資料
+
+<TutorialStep number={1} />
+
+以下的一切都以這一行來判斷。步驟 7 會再次看到它。
+
+## 步驟 2：將儲存庫複製到第二台機器
+
+<TutorialStep number={2} />
+
+[差異傳輸教學](/zh-Hant/docs/tutorial-delta-transfer)實際展示了增量的部分。
+
+備份成品並不是執行中的儲存庫，這正是步驟 5 存在的原因。
+
+## 步驟 3：備份機器已取得它
+
+<TutorialStep number={3} />
+
+## 步驟 4：災難
+
+<TutorialStep number={4} />
+
+## 步驟 5：將備份成品轉成儲存庫
+
+<TutorialStep number={5} />
+
+請在真正需要之前，在每台機器上先做一次。從未完整走過一次備份與還原的機器，不論推送看起來多正常，都不算已備份；而在正在提供服務的機器上以新名稱還原是安全的。
+
+## 步驟 6：掛載它
+
+<TutorialStep number={6} />
+
+## 步驟 7：資料保住了
+
+<TutorialStep number={7} />
+
+將兩者並排比較。步驟 1，來自主要機器上原本的儲存庫：
+
+```text
+order-1042 paid 2026-08-16
+```
+
+步驟 7，來自兩個指令之前還不存在、位於不同硬體上的儲存庫：
+
+```text
+order-1042 paid 2026-08-16
+```
+
+這就是本教學。不是一份說備份成功的報告，而是從另一台機器上讀回的那一行本身。
+
+## 步驟 8：可以回溯的備份
+
+<TutorialStep number={8} />
+
+在您自己的安裝環境中，且擁有帳戶時，完整流程如下：
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[備份與還原指南](/zh-Hant/docs/backup-restore)完整說明快照、保留期限與驗證。
+
+---
+
+下一篇：[網路與網域](/zh-Hant/docs/tutorial-networking)。

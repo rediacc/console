@@ -1,0 +1,61 @@
+---
+title: "VS Code v prehliadači"
+description: "Otvorte plnohodnotný VS Code nad ľubovoľným repozitárom z ľubovoľného prehliadača bez lokálnej inštalácie a pozrite sa, ako ho sandbox jadra udrží vnútri repozitára."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: sk
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: VS Code v prehliadači](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code v prehliadači
+
+Máte radšej editor než terminál? Jeden príkaz spustí plnohodnotný VS Code zvnútra sandboxu vášho repozitára, dostupný z ľubovoľného prehliadača: Linux, macOS, Windows, dokonca aj tablet. Lokálne netreba nič inštalovať.
+
+## Ako to funguje
+
+![Editor beží v sandboxe](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Editor nebeží na vašom notebooku. Beží **vnútri sandboxu repozitára** na serveri a váš prehliadač sa k nemu dostane cez tunel SSH. Strom súborov, integrovaný terminál aj všetko, čo z neho spustíte, vidí presne to, čo vidí repozitár, a nič iné.
+
+## Krok 1: Pripojenie
+
+<TutorialStep number={1} />
+
+Pri prvom pripojení sa na stroj nainštaluje open source server editora (s overeným kontrolným súčtom, zdieľaný iba na čítanie). Potom sa pri opätovnom pripojení použije už bežiaci server.
+
+Spravovať ho môžete kedykoľvek:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Krok 2: Práca v prehliadači
+
+Vytvárajte priečinky a súbory, upravujte a ukladajte. Všetko sa zapisuje priamo do repozitára. Funguje aj integrovaný terminál a platí preň rovnaký sandbox ako pre `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Krok 3: Steny sú skutočné
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Zamietnutia pochádzajú z jadra, nie z konfigurácie. Čokoľvek beží vnútri sandboxu (editory, terminály, nástroje na zostavenie, AI agenti), končí na stenách repozitára.
+
+> **Lokálny VS Code?** `rdc vscode connect my-app` (bez `--browser`) otvorí ten istý repozitár v nainštalovanom VS Code cez Remote-SSH.
+
+---
+
+Ďalej: [Vytvorenie forku repozitára](/sk/docs/tutorial-forking).

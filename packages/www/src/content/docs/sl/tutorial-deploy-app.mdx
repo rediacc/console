@@ -1,0 +1,58 @@
+---
+title: "Uvedba prve aplikacije"
+description: "Zaženite aplikacijo v vsebnikih iz vgrajene predloge z ukazom `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: sl
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: uvedba prve aplikacije](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Uvedba prve aplikacije
+
+Imate prazen repozitorij. `rdc` ima vgrajene predloge, zato lahko zaženete prave aplikacije, ne da bi datoteko `docker-compose` pisali iz nič. Izberite predlogo, jo uporabite in zaženite.
+
+## Izberite, uporabite, zaženite
+
+![Izberite predlogo, jo uporabite in zaženite](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## 1. korak: izberite
+
+<TutorialStep number={1} />
+
+Na voljo so pripravljene postavitve za pogoste aplikacije: Postgres, Redis, spletne strežnike in druge.
+
+## 2. korak: uporabite
+
+<TutorialStep number={2} />
+
+Končano. To v repozitorij kopira datoteke predloge.
+
+## 3. korak: poglejte, kaj je prispelo
+
+<TutorialStep number={3} />
+
+Dve datoteki: `docker-compose.yml`, ki opisuje vsebnike, in `Rediaccfile`, ki določa, kaj se zgodi ob zagonu in ustavitvi aplikacije (njeni kljuki življenjskega cikla `up` in `down`). `2>/dev/null` skrije dnevnike povezave, zato se prikaže samo seznam datotek.
+
+## 4. korak: zaženite
+
+<TutorialStep number={4} />
+
+CLI zažene vsebnike, priklopi šifriran nosilec in za ta repozitorij pripravi izoliran demon Docker. (Ste že v peskovniku repozitorija prek VS Code? `renet dev up` je enakovredna možnost znotraj peskovnika.)
+
+## 5. korak: preverite
+
+<TutorialStep number={5} />
+
+`docker ps` tukaj izpiše samo vsebnike tega repozitorija. Drugi repozitoriji na istem strežniku poganjajo ločene demone Docker: njihovi vsebniki so od tu popolnoma nevidni. Bistvo je ravno v tej izolaciji: preizkušajte svobodno, ne da bi se dotaknili sosednjih storitev.
+
+---
+
+Naprej: [Delo z repozitorijem](/sl/docs/tutorial-work-with-repo).

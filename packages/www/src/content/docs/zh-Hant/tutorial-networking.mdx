@@ -1,0 +1,69 @@
+---
+title: "網路與網域"
+description: "用網域、自動 TLS 與 Traefik 反向代理，讓您的應用程式可從網際網路存取。"
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: zh-Hant
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：網路與網域](/assets/tutorials/tutorial-networking.cast)
+
+# 網路與網域
+
+您的應用程式正在執行，但還沒有人能連到它。本教學讓您取得真正的網域、透過 Let's Encrypt 的自動 TLS，以及能自動探索容器的 Traefik 代理伺服器。您需要一個在 Cloudflare 上的網域與一個 API 權杖。
+
+## 四個步驟
+
+![權杖、設定、推送、部署](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **取得**您的 Cloudflare API 權杖。
+2. 在 `rdc` 上**設定**基礎架構。
+3. 將它**推送**到您的伺服器。
+4. **部署**代理伺服器。
+
+## 步驟 1：Cloudflare API 權杖
+
+在 Cloudflare 儀表板中，前往 **My Profile → API Tokens**，建立一個具有 **Zone DNS Edit** 權限的權杖。複製權杖值。它只會顯示一次。
+
+## 步驟 2：設定基礎架構
+
+告訴 `rdc` 您的公開 IP、基礎網域、憑證電子郵件與權杖。`--cert-email` 與 `--cf-dns-token` 由您所有機器共用，因此只需設定一次。
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## 步驟 3：推送到伺服器
+
+<TutorialStep number={3} />
+
+這會自動在 Cloudflare 上建立 DNS 紀錄，並在您的伺服器上準備代理伺服器設定。
+
+## 步驟 4：部署代理伺服器
+
+代理伺服器本身尚未執行。請在名為 `infra` 的小型儲存庫中，用內建的 `proxy` 範本部署它：
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+完成了。Traefik 現在正在執行。您的應用程式可從以下位址存取：
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik 每 5 秒探索一次您的容器。TLS 憑證由 Let's Encrypt 自動提供。不需手動設定代理伺服器。
+
+---
+
+下一篇：[正式環境模式](/zh-Hant/docs/tutorial-production-mode)。

@@ -1,0 +1,62 @@
+---
+title: "Migrare live"
+description: "Mutați pe alt sistem un depozit pornit, cu containere, bază de date și memoria proceselor, printr-o singură comandă și cu indisponibilitate minimă."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: ro
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: migrare live](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migrare live
+
+Serverele se înlocuiesc: hardware-ul îmbătrânește, furnizorii se schimbă, regiunile se mută. `rdc repo migrate` mută un depozit pornit pe alt sistem printr-o singură comandă, iar cu `--checkpoint` se mută și memoria proceselor. Aplicația demonstrativă, `pulse`, ține un contor în RAM; după mutare numără mai departe, în loc să o ia de la început.
+
+## Cum are loc mutarea
+
+![Două faze, indisponibilitate minimă](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Faza întâi copiază grosul datelor cât timp aplicația rulează în continuare. Faza a doua face un punct de control al proceselor active (CRIU, pentru containerele cu eticheta `rediacc.checkpoint=true`), transferă ultima diferență împreună cu starea proceselor și reia totul pe noul sistem. Indisponibilitatea depinde de diferență, nu de volumul datelor.
+
+## Pasul 1: dovada, un contor în RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` și crește, câte o unitate la fiecare cinci secunde. Contorul există numai în memoria procesului. Dacă procesul ar reporni, ar începe de la unu.
+
+## Pasul 2: migrarea live
+
+<TutorialStep number={2} />
+
+Textul afișat descrie mutarea pas cu pas: faza întâi transferă cei 2 GB de date principale cât timp sursa rămâne online, apoi linia de comutare afișează indisponibilitatea reală (`DOWNTIME`). Aici a fost de aproximativ 4 secunde, în care s-au copiat aproximativ 23 MB, pentru un depozit de doi gigaocteți.
+
+## Pasul 3: verificați noua gazdă
+
+<TutorialStep number={3} />
+
+Pe sistemul țintă, `pulse` este montat, Docker este pornit, containerele rulează.
+
+## Pasul 4: sursa este oprită
+
+<TutorialStep number={4} />
+
+Sursa listează în continuare depozitul, cu starea lui reală: nemontat, fără Docker, zero containere. Acolo nu mai rulează nimic. Imaginea este păstrată intenționat ca bază pentru următorul [transfer delta](/ro/docs/tutorial-delta-transfer), așa că un push înapoi, mai târziu, costă puțin.
+
+## Pasul 5: contorul a numărat mai departe
+
+<TutorialStep number={5} />
+
+`memory counter=17`, apoi 18, 19, 20... A continuat exact de unde l-a înghețat punctul de control, în loc să revină la unu. Memoria procesului s-a mutat odată cu el; aplicația nu a observat că a schimbat sistemul.
+
+> Fără `--checkpoint`, comanda mută totuși discul și containerele; ele pornesc de la zero pe sistemul țintă, în loc să reia din mers.
+
+---
+
+Mai departe: [Transfer delta](/ro/docs/tutorial-delta-transfer).

@@ -1,0 +1,60 @@
+---
+title: "Lucrul cu depozitul"
+description: "Creați un tunel de la un port către browser, rulați comenzi în sandbox și sincronizați fișiere între laptop și depozit."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: ro
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: lucrul cu depozitul](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Lucrul cu depozitul
+
+Aplicația rulează, dar până acum ați văzut-o doar prin `docker ps`. Trei comenzi acoperă lucrul de zi cu zi: **tunnel** pentru a vedea aplicația în browser, **term** pentru a rula comenzi în sandbox, **sync** pentru a muta fișiere între laptop și depozit.
+
+## Cele trei comenzi zilnice
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: deschideți aplicația în browser.
+2. **Term**: rulați o comandă în sandbox.
+3. **Sync**: mutați fișiere în ambele sensuri.
+
+## Tunnel: vedeți aplicația în browser
+
+Aplicația rulează pe server, nu pe laptop. Redirecționați un port al containerului prin SSH:
+
+<TutorialStep number={1} />
+
+Deschideți în browser adresa afișată de comandă, de exemplu `localhost:3000`. Aplicația dumneavoastră este acolo. Apăsați `Ctrl+C` când ați terminat.
+
+## Term: rulați comenzi în depozit
+
+Lăsați VS Code deoparte când aveți nevoie doar de un shell. Intrați în sandboxul depozitului și rulați orice comandă pe daemonul lui Docker:
+
+<TutorialStep number={2} />
+
+Vedeți numai containerele `my-app`, exact ce ați vedea și în VS Code.
+
+## Sync: mutați fișiere între laptop și depozit
+
+Dacă nu sunteți sigur, previzualizați mai întâi. `--dry-run` arată ce s-ar schimba, fără să copieze efectiv:
+
+<TutorialStep number={3} />
+
+Când previzualizarea este corectă, rulați încărcarea propriu-zisă:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Trei comenzi acoperă ciclul zilnic.
+
+---
+
+Mai departe: [VS Code în browser](/ro/docs/tutorial-vscode-browser).

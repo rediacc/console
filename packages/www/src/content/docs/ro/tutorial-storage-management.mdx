@@ -1,0 +1,58 @@
+---
+title: "Gestionarea stocării"
+description: "Măriți depozitele online, fără indisponibilitate, recuperați spațiul șters cu trim și lăsați ambele sarcini unei politici automate."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: ro
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: gestionarea stocării](/assets/tutorials/tutorial-storage-management.cast)
+
+# Gestionarea stocării
+
+Nu mai rămâneți fără spațiu pe disc. Măriți un depozit plin în timp ce containerele lui continuă să ruleze, returnați în pool blocurile șterse, apoi învățați sistemul să le facă pe amândouă automat.
+
+## Un singur pool, depozite care cresc
+
+![Un singur pool, depozite care cresc](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Fiecare depozit este un fișier într-un pool de datastore partajat. Depozitele cresc online; ștergerea datelor dintr-un depozit nu eliberează nimic de la sine. **Trim** este comanda care returnează blocurile în pool.
+
+## Mărire online, fără indisponibilitate
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Recuperarea cu trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Puneți totul pe pilot automat
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Acum sistemul mărește depozitul când trece de prag (până la plafonul pe care l-ați stabilit explicit) și rulează trim conform programului, aplicat de temporizatorul storage-maintain. Fără un cron al dumneavoastră.
+
+## Vederea de ansamblu a stării
+
+<TutorialStep number={8} />
+
+Utilizarea fiecărui depozit, starea poolului și cât spațiu economisiți prin datele partajate între forkuri, într-o singură comandă.
+
+## Ați terminat
+
+Optsprezece tutoriale: instalare, conectare, implementare, editare de oriunde, forkuri fără teamă, secrete în siguranță, backupuri adevărate, lansare, supraveghere, versionare, mutare, sincronizare și niciodată fără spațiu. Serverele sunt din nou ale dumneavoastră.

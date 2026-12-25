@@ -1,0 +1,51 @@
+---
+title: "Konfigurácia kľúča SSH"
+description: "Nastavte si kľúč SSH, aby sa rdc mohol pripájať k vašim serverom bez hesiel."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: sk
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Konfigurácia kľúča SSH](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Konfigurácia kľúča SSH
+
+Vďaka kľúčom SSH sa dostanete na svoje servery bez hesiel. Ide o obyčajné SSH, nezávislé od `rdc`: na notebooku vytvoríte jeden kľúč a potom ho autorizujete na každom serveri.
+
+## Ako to funguje
+
+![Vytvorte kľúč a potom ho autorizujte na každom serveri](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Vytvorte** kľúč SSH na notebooku. Stačí to raz a navždy.
+2. **Autorizujte** ho na každom serveri pomocou `ssh-copy-id`. Zopakujte to pre každý server.
+
+## Krok 1: Vytvorenie kľúča
+
+Ak už kľúč, ktorý chcete použiť, máte, tento krok preskočte. Inak:
+
+<TutorialStep number={1} />
+
+`ed25519` je moderná predvolená voľba: malý, rýchly a dobre podporovaný.
+
+## Krok 2: Autorizácia prvého servera
+
+<TutorialStep number={2} />
+
+`<user>` a `<server-ip>` nahraďte používateľom SSH a IP adresou svojho servera. Naposledy sa zobrazí výzva na heslo k serveru. Potom už overovanie heslom nie je potrebné.
+
+## Krok 3: Autorizácia ďalších serverov
+
+<TutorialStep number={3} />
+
+Zopakujte `ssh-copy-id` pre každý stroj, ktorý spravujete. To je všetko, čo SSH potrebuje. V ďalšom tutoriáli `rdc` tento kľúč použije automaticky.
+
+---
+
+Ďalej: [Pridanie prvého servera](/sk/docs/tutorial-add-server).

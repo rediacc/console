@@ -1,0 +1,62 @@
+---
+title: AI în portalul web
+description: Chatul asistentului din consolă, lista furnizorilor AI și pagina de utilizare și credite AI din portalul web Rediacc.
+category: Guides
+tags:
+  - account
+  - ai-agents
+subcategory: account
+order: 17
+language: ro
+sourceHash: "99be1229ad320713"
+---
+
+Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).
+
+## Chatul asistentului
+
+Chatul de la **/account/console/ai** este o conversație cu un model care poate citi și opera infrastructura organizației prin aceleași comenzi ca [consola web](/ro/docs/web-console). Răspunde la întrebări precum ce depozite rulează, când a rulat ultima dată fiecare backup sau dacă este ceva în neregulă și acționează pe baza răspunsului.
+
+1. Deschideți chatul și tastați o întrebare sau o instrucțiune. Oprire încheie un răspuns care încă se afișează.
+2. Ca să nu trebuiască să numiți o resursă, deschideți chatul din pagina unui sistem sau a unui depozit, care o atașează drept context.
+3. Opțional, alegeți modelul și efortul. Ambele sunt preluate implicit din profilul furnizorului și se aplică mesajului următor.
+4. Verificați fiecare comandă pe care chatul o reține pentru aprobare. Chatul arată comanda completă, iar o aprobare rulează comanda o singură dată. Unele aprobări necesită o confirmare cu cheia de acces. Permitere riscantă nu se aplică comenzilor propuse de AI ([Aprobări](/ro/docs/config-storage#approvals)).
+
+AI-ul poate greși. Întreabă înaintea unor pași, iar alți pași pot rula fără întrebare: citește jurnale și fișiere, face instantanee de backup, creează forkuri și face într-un fork modificări care pot fi anulate. O comandă shell permisă într-un fork poate șterge fișiere acolo. Înainte de a începe, aveți un backup testat.
+
+Un mesaj editat își păstrează versiunea anterioară, iar săgețile de versiune trec de la o ramură la alta. Conversațiile sunt listate în ordinea ultimei folosiri și pot fi fixate, redeschise și șterse. Pentru a deschide o conversație salvată, configurația trebuie să fie deblocată. Contoarele de tokenuri de lângă un răspuns arată tokenurile de intrare și de ieșire, iar o etichetă de credite arată soldul când furnizorul este Rediacc AI.
+
+## Furnizori AI
+
+Lista de la **/account/console/ai-providers** stabilește ce modele poate folosi asistentul. Un furnizor este un profil: o presetare (de exemplu Anthropic sau un endpoint propriu), un URL de bază, un model, o dimensiune maximă a răspunsului și, opțional, un efort implicit. Cheile se scriu în configurația criptată, iar serverul de conturi le stochează numai în formă criptată. Pentru chat, serviciul de comenzi găzduit deschide în memoria sa de lucru numai cheia furnizorului în uz ([ce deschide și pentru cât timp](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). Cu un serviciu de comenzi găzduit de dumneavoastră, Rediacc nu le poate deschide.
+
+1. Selectați **Adăugare furnizor**, completați profilul și salvați. Editare modifică un profil existent, iar un câmp de cheie lăsat gol păstrează cheia salvată.
+2. Selectați **Testare**. Un apel real trebuie să folosească un instrument de test și să răspundă. Rezultatul arată reușită sau eșec, cu motivul, starea HTTP, latența și capacitățile observate (streaming, instrumente).
+3. Selectați **Setare ca implicit** pentru a stabili profilul cu care pornește asistentul. **Eliminare** îl șterge din configurație.
+
+Furnizorii sunt definiți pe configurație. Furnizorii organizației se aplică fiecărei echipe care nu are furnizori proprii, iar furnizorii unei echipe au prioritate pentru acea echipă. Proprietarii și administratorii gestionează furnizorii organizației, iar administratorii de echipă îi gestionează pe cei ai echipei lor. Blocul cu politica de modele de pe aceeași pagină limitează modelele pe care le pot folosi membrii.
+
+## Rediacc AI
+
+Cu Rediacc AI, o organizație nu are nevoie de o cheie de furnizor proprie. Rediacc alege modelul, iar cererile se plătesc cu credite. Este oferit cu planul Enterprise, în țările pe care le permite furnizorul modelului.
+
+1. Un proprietar sau un administrator deschide **/account/ai-credits** și acceptă pentru organizație textul despre Rediacc AI. Membrii pot citi textul.
+2. Consimțământul poate fi retras pe aceeași pagină sau printr-un e-mail la [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI se oprește apoi pentru organizație.
+
+Anthropic Ireland, Limited răspunde în chat, iar Cloudflare, Inc. îl transmite mai departe. Ele sunt subcontractanți de prelucrare ai Rediacc, iar [Acordul de prelucrare a datelor](/ro/data-processing-agreement) le numește. Secretele cunoscute sunt mascate mai întâi; secretele necunoscute și datele cu caracter personal nu sunt mascate. Secretele cu mai puțin de șase caractere nu sunt întotdeauna mascate. Nu folosiți Rediacc AI cu categorii speciale de date cu caracter personal (de exemplu date privind sănătatea) sau cu informații aflate sub secret profesional. [Politica de confidențialitate](/ro/privacy-policy) spune cât timp se păstrează textul și evidențele.
+
+## Utilizare și credite AI
+
+Pagina de la **/account/ai-credits**, afișată ca fila AI din setările contului, arată utilizarea modelelor și soldul de credite Rediacc AI.
+
+1. Alegeți o perioadă. Ea stabilește intervalul pentru toate tabelele.
+2. Citiți utilizarea pe zile, pe modele și pe membri: apeluri, apeluri eșuate și tokenuri de intrare, de ieșire și din cache. Proprietarii și administratorii îi văd pe toți membrii, iar membrii își văd numai propria utilizare.
+3. Selectați **Export CSV** pentru a descărca datele perioadei.
+
+În planurile care includ Rediacc AI, loturile de credite arată ce s-a acordat, când expiră fiecare și starea lui (activ, expirat sau rambursat). Un sold mic este semnalat, iar creditele se adaugă prin asistență. Pagina anunță când Rediacc AI este oprit pentru organizație sau suspendat pentru toată lumea. Aici apare și utilizarea cu cheile de furnizor proprii ale organizației.
+
+## Pagini conexe
+
+- [Operațiuni agentice](/ro/docs/agentic-operations)
+- [Consola web](/ro/docs/web-console)
+- [Stocarea configurațiilor](/ro/docs/config-storage)

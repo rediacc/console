@@ -1,0 +1,58 @@
+---
+title: "安裝"
+description: "用一個指令在您的筆電上安裝 rdc CLI，並用 rdc doctor 驗證。"
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: zh-Hant
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：安裝](/assets/tutorials/tutorial-installation.cast)
+
+# 安裝
+
+安裝 `rdc` 分三步：開啟安裝頁面、選擇作業系統、把指令貼到終端機。整個過程通常一兩分鐘就完成。
+
+## 三個步驟
+
+![三個步驟總覽](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. 開啟[安裝頁面](/zh-Hant/install)。
+2. 選擇您的作業系統。
+3. 複製安裝指令並貼到終端機。
+
+## 步驟 1：安裝 CLI
+
+<TutorialStep number={1} />
+
+安裝頁面會為您產生正確的指令。在 Windows（PowerShell）上，對應的單行指令是：
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## 步驟 2：驗證安裝
+
+<TutorialStep number={2} />
+
+執行 `rdc doctor` 檢查 Node、SSH 以及 `rdc` 的其他相依項目，並回報任何缺漏。
+
+## 為什麼 `rdc` 裝在您的筆電上
+
+![rdc 在您的筆電上，Rediacc 代理程式在伺服器上](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` 是您筆電上的 CLI。伺服器執行 Rediacc 代理程式，由 `rdc` 透過 SSH 安裝並操控。您完全不需要手動 SSH 進伺服器，`rdc` 會處理。模式就是這樣：您的機器上一個工具，伺服器上不需直接管理任何東西。
+
+我們會在接下來的兩篇教學中說明伺服器建置。它比安裝 CLI 複雜一些，但每台機器只需做一次。
+
+每篇教學都可獨立進行：它會自行準備所用的機器、設定檔與儲存庫，任何一篇教學留下的東西都不會帶到下一篇。
+
+---
+
+下一篇：[SSH 金鑰設定](/zh-Hant/docs/tutorial-ssh-keys)。

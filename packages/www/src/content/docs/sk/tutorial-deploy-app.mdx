@@ -1,0 +1,58 @@
+---
+title: "Nasadenie prvej aplikácie"
+description: "Spustite kontajnerovú aplikáciu zo vstavanej šablóny príkazom `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: sk
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Nasadenie prvej aplikácie](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Nasadenie prvej aplikácie
+
+Máte prázdny repozitár. `rdc` obsahuje vstavané šablóny, takže skutočné aplikácie rozbehnete bez toho, aby ste od nuly písali `docker-compose`. Vyberte šablónu, použite ju a spustite.
+
+## Vybrať, použiť, spustiť
+
+![Vyberte šablónu, použite ju a spustite](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Krok 1: Výber
+
+<TutorialStep number={1} />
+
+Nájdete hotové zostavy pre bežné aplikácie: Postgres, Redis, webové servery a ďalšie.
+
+## Krok 2: Použitie
+
+<TutorialStep number={2} />
+
+Hotovo. Súbory šablóny sa skopírujú do repozitára.
+
+## Krok 3: Čo pribudlo
+
+<TutorialStep number={3} />
+
+Dva súbory: `docker-compose.yml`, ktorý opisuje kontajnery, a `Rediaccfile`, ktorý určuje, čo sa stane pri spustení a zastavení aplikácie (jej hooky životného cyklu `up` a `down`). `2>/dev/null` skryje záznamy o pripájaní, takže sa zobrazí iba výpis súborov.
+
+## Krok 4: Spustenie
+
+<TutorialStep number={4} />
+
+CLI spustí kontajnery, pripojí šifrovaný zväzok a pripraví pre tento repozitár izolovaného démona Docker. (Ste už v sandboxe repozitára cez VS Code? `renet dev up` je rovnocenná alternatíva priamo v sandboxe.)
+
+## Krok 5: Overenie
+
+<TutorialStep number={5} />
+
+`docker ps` tu vypíše iba kontajnery tohto repozitára. Ostatné repozitáre na tom istom serveri majú samostatné démony Docker: ich kontajnery odtiaľto vôbec nevidno. Práve o túto izoláciu ide: testujte slobodne bez toho, aby ste sa dotkli susedných služieb.
+
+---
+
+Ďalej: [Práca s repozitárom](/sk/docs/tutorial-work-with-repo).

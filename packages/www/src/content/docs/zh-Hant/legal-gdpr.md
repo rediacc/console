@@ -1,0 +1,54 @@
+---
+title: "GDPR 法規遵循"
+description: "Rediacc 的自架架構如何對應 GDPR 在資料保護與隱私方面的要求。"
+category: "Legal"
+tags:
+  - compliance
+subcategory: regulations
+order: 1
+language: zh-Hant
+sourceHash: "a3a5a5b88f3b079d"
+---
+
+《一般資料保護規則》（GDPR）規範歐盟境內個人的個人資料如何蒐集、處理與儲存。全文：[Regulation (EU) 2016/679](https://gdpr-info.eu/)。
+
+Rediacc 是自架軟體，因此儲存庫資料留在客戶的機器上，內容由客戶決定。本頁將相關條文對應到產品行為。法律責任仍由控管者承擔。
+
+## 條文對照
+
+| 條文 | 要求 | Rediacc 的功能 |
+|---------|-------------|--------------------|
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/)，原則 | 資料最小化、完整性、機密性 | 分叉在同一台機器上建立，不經網路傳輸。每個儲存庫都以自己的金鑰進行靜態加密。 |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/)，刪除 | 依要求刪除個人資料 | `rdc repo delete` 會從機器上移除儲存庫及其資料。備份請參閱下方的「刪除」。 |
+| [Art. 25](https://gdpr-info.eu/art-25-gdpr/)，從設計著手的資料保護 | 預設即保護隱私 | 加密一律開啟。儲存庫彼此隔離。設定檔儲存區在用戶端加密。 |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/)，處理者 | 第三方處理 | 分叉與副本留在客戶的機器上。備份送往客戶選擇的目的地；Rediacc 代管的儲存區在美國公司 Cloudflare 執行，收到的是加密後的備份。就代管指令服務與 AI 聊天所讀取的內容而言，Rediacc 是處理者。 |
+| [Art. 30](https://gdpr-info.eu/art-30-gdpr/)，紀錄 | 處理活動紀錄 | 稽核紀錄涵蓋身分驗證、API 權杖、設定檔儲存區操作、授權與機器操作，並可從入口網站的「活動紀錄」頁面匯出 JSON。 |
+| [Art. 32](https://gdpr-info.eu/art-32-gdpr/)，安全 | 適當的技術措施 | 靜態加密、依儲存庫隔離、僅限 SSH 的機器存取、限定範圍的 API 權杖，以及選用的雙重驗證。 |
+| [Art. 33](https://gdpr-info.eu/art-33-gdpr/)，外洩通報 | 72 小時內通報 | 事件計時器自知悉時起計算 72 小時，分階段報告的欄位對應到 Art. 33(3)。 |
+
+## 刪除
+
+`rdc repo delete` 會移除機器上的儲存庫磁碟區。若不另外處理，以下兩項在刪除後仍會存在：
+
+- **雲端備份**依各自的排程到期。加上 `--purge-backups` 可讓它們更早刪除：刪除在帳戶的[延遲刪除期間](/zh-Hant/docs/backup-restore-retention#delayed-destruction)結束時開始，預設為 7 天後。延遲刪除期間為 0 時，刪除立即開始。
+- **封存的設定項目。** 已刪除分叉的設定項目仍可還原，直到以 `rdc repo admin archive purge <name>` 清除為止；此指令也會刪除其磁碟金鑰。
+
+其他機器上的副本、其他目的地的備份以及匯出的資料，仍須由客戶自行移除。
+
+## 外洩通報
+
+在付費方案中，事件應變功能會記錄所選儲存庫的網路流量資料、提供調查時間軸，並在宣告事件時啟動 24 小時、72 小時與一個月的計時器。流量紀錄顯示流量大小與目的地，不顯示內容。某次外洩是否需要通報，以及申報哪些內容，仍由控管者判斷。請參閱[事件報告](/zh-Hant/docs/incident-reports)。
+
+## 非正式環境的副本
+
+正式環境的分叉帶有正式環境的資料。Rediaccfile 的 `up()` 掛鉤可以在分叉後執行清理指令稿，例如從資料庫移除個人資料、從工作階段移除權杖，讓開發用副本保留結構而不含身分資訊。Rediacc 不會自動執行這類指令稿；它們由客戶自行提供。
+
+## 控管者與處理者
+
+就儲存庫資料而言，客戶既是控管者也是處理者。就[代管指令服務](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)與 AI 聊天從儲存庫讀取的內容而言，Rediacc 是處理者。如果組織已接受關於 Rediacc AI 的文字，Anthropic Ireland, Limited 作為 Rediacc 的次處理者回答對話，Cloudflare, Inc. 負責轉送。Rediacc 營運帳戶服務，該服務處理成員電子郵件、授權紀錄與稽核事件等帳戶資料，並保存以客戶持有之金鑰加密的設定檔與代管備份。除非客戶在自己的伺服器上執行，否則該服務在美國公司 Cloudflare 執行。區域選定後就無法變更：請參閱[資料區域](/zh-Hant/docs/data-regions)。
+
+## 相關內容
+
+- [法規遵循概觀](/zh-Hant/docs/legal-overview)
+- [資料主權](/zh-Hant/docs/legal-data-sovereignty)
+- [設定檔儲存空間](/zh-Hant/docs/config-storage)

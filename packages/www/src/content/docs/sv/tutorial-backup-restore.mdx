@@ -1,0 +1,98 @@
+---
+title: Säkerhetskopiering och återställning
+description: Kopiera ett repository i drift till en andra maskin, ta den första offline och få tillbaka data.
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: sv
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: säkerhetskopiering och återställning](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Säkerhetskopiering och återställning
+
+Din app är i drift. Säkerhetskopiera den. `rdc` kopierar ett helt repository, appen, databasen, filerna och konfigurationen, till en andra maskin och får tillbaka det när den första är borta.
+
+Den här handledningen beskriver inte bara det. Den gör det, på två riktiga maskiner, och läser ut data igen i slutet.
+
+## Tre steg
+
+![Kopiera, återställ, bevisa](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Kopiera** repositoryt till en maskin som du styr över.
+2. **Återställ** kopian till ett eget repository.
+3. **Bevisa** det genom att läsa ut dina data igen.
+
+## Steg 1: Data som måste överleva
+
+<TutorialStep number={1} />
+
+Allt nedan bedöms mot den här enda raden. Håll utkik efter den igen i steg 7.
+
+## Steg 2: Kopiera repositoryt till en andra maskin
+
+<TutorialStep number={2} />
+
+[Handledningen om deltaöverföring](/sv/docs/tutorial-delta-transfer) visar den inkrementella halvan av detta i praktiken.
+
+En artefakt är inte ett repository som körs, och det är hela skälet till att steg 5 finns.
+
+## Steg 3: Säkerhetskopian finns på den andra maskinen
+
+<TutorialStep number={3} />
+
+## Steg 4: Katastrof
+
+<TutorialStep number={4} />
+
+## Steg 5: Gör artefakten till ett repository
+
+<TutorialStep number={5} />
+
+Gör detta en gång per maskin innan du behöver det. En maskin där data aldrig har gått hela vägen fram och tillbaka är inte säkerhetskopierad, hur bra överföringarna från den än ser ut, och att återställa under ett nytt namn är säkert på en maskin som tar emot trafik.
+
+## Steg 6: Montera det
+
+<TutorialStep number={6} />
+
+## Steg 7: Dina data överlevde
+
+<TutorialStep number={7} />
+
+Lägg de två bredvid varandra. Steg 1, ur det ursprungliga repositoryt på den primära maskinen:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Steg 7, ur ett repository som inte fanns för två kommandon sedan, på annan hårdvara:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Det är hela handledningen. Inte en rapport om att en säkerhetskopiering lyckades, utan själva raden, utläst från en annan maskin.
+
+## Steg 8: Säkerhetskopior som du kan gå tillbaka genom
+
+<TutorialStep number={8} />
+
+På din egen installation, med ett konto, är hela sekvensen:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[Guiden om säkerhetskopiering och återställning](/sv/docs/backup-restore) går igenom ögonblicksbilder, lagringstid och verifiering i sin helhet.
+
+---
+
+Nästa: [Nätverk och domäner](/sv/docs/tutorial-networking).

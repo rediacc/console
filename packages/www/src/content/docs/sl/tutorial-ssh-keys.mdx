@@ -1,0 +1,51 @@
+---
+title: "Nastavitev ključa SSH"
+description: "Nastavite ključ SSH, da se rdc lahko poveže s strežniki brez gesel."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: sl
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: nastavitev ključa SSH](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Nastavitev ključa SSH
+
+S ključi SSH dostopate do strežnikov brez gesel. To je navaden SSH, neodvisen od `rdc`: en ključ ustvarite na prenosniku in ga nato pooblastite na vsakem strežniku.
+
+## Kako deluje
+
+![Ustvarite ključ, nato ga pooblastite na vsakem strežniku](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Ustvarite** ključ SSH na prenosniku. Samo enkrat.
+2. **Pooblastite** ga na vsakem strežniku z `ssh-copy-id`. Ponovite za vsak strežnik.
+
+## 1. korak: ustvarite ključ
+
+Če že imate ključ, ki ga želite uporabiti, preskočite naprej. Sicer:
+
+<TutorialStep number={1} />
+
+`ed25519` je sodobna privzeta izbira: majhen, hiter in dobro podprt.
+
+## 2. korak: pooblastite ključ na prvem strežniku
+
+<TutorialStep number={2} />
+
+`<user>` in `<server-ip>` zamenjajte z uporabnikom SSH in naslovom IP svojega strežnika. Geslo strežnika boste vnesli še zadnjič. Po tem prijava z geslom ni več potrebna.
+
+## 3. korak: pooblastite ključ na drugih strežnikih
+
+<TutorialStep number={3} />
+
+`ssh-copy-id` ponovite za vsak stroj, ki ga upravljate. Več SSH ne potrebuje. V naslednji vadnici `rdc` ta ključ uporabi samodejno.
+
+---
+
+Naprej: [Dodajanje prvega strežnika](/sl/docs/tutorial-add-server).

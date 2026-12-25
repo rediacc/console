@@ -1,0 +1,76 @@
+---
+title: "Vejanje: commit in vrnitev"
+description: "Zamrznite stanja repozitorija v nespremenljive commite, poimenujte jih z vejami in vsak commit odprite kot fork, v katerega lahko pišete."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: sl
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: vejanje, commit in vrnitev](/assets/tutorials/tutorial-branching.cast)
+
+# Vejanje: commit in vrnitev
+
+Upravljajte različice repozitorijev kot kodo. **Commit** zamrzne fork v nespremenljivo sliko; **veja** (branch) jo poimenuje; **checkout** vsak commit spremeni nazaj v svež fork, v katerega lahko pišete. V tej vadnici s commitom shranimo znano dobro stanje, izbrišemo pravo tabelo PostgreSQL in v nekaj sekundah dobimo nazaj vse vrstice.
+
+## Model
+
+![Commiti, veje, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commiti se nikoli ne spremenijo: niti priklopiti se ne pustijo. Na forke ni treba čakati: checkout je skoraj trenuten, ker si nov fork nespremenjene podatke deli z izvirnikom. Celoten model je opisan v [vodniku o vejanju](/sl/docs/repo-branching).
+
+## Ustvarite kontrolno točko
+
+Datoteka z oznako naredi različico vidno, prava podatkovna zbirka pa da vrnitvi pomen: tabela `customers` vsebuje tri vrstice.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit zajame vse: datoteke *in* podatkovno mapo PostgreSQL. Veja `stable` zdaj poimenuje to zamrznjeno stanje.
+
+## Delajte naprej
+
+<TutorialStep number={5} />
+
+## Nesreča
+
+Tvegana sprememba izbriše tabelo. Nato poizvedba potrdi, da je škoda resnična.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Tri vrstice so izginile. V resničnem življenju vas v tem trenutku stisne pri srcu; tukaj je to priprava na razplet.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Zgodovina beleži, kaj se je v resnici zgodilo, tudi pokvarjeno stanje: `v2 risky change` je na vrhu, `v1 baseline` pod njim.
+
+## Vrnite se v nekaj sekundah
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Fork za vrnitev prebere `v1` in tabela `customers` je nazaj z vsemi tremi vrsticami. Vrnitev je obnovila podatkovno zbirko, ne le datotek. Nič ni bilo prepisano: delovni fork ima še vedno različico dve, video pa oba odpre v VS Code, da to dokaže.
+
+---
+
+Naprej: [Selitev v živo](/sl/docs/tutorial-live-migration).

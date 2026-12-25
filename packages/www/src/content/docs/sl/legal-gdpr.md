@@ -1,0 +1,54 @@
+---
+title: "Skladnost z GDPR"
+description: "Kako lastno gostovana arhitektura Rediacc ustreza zahtevam GDPR za varstvo podatkov in zasebnost."
+category: "Legal"
+tags:
+  - compliance
+subcategory: regulations
+order: 1
+language: sl
+sourceHash: "a3a5a5b88f3b079d"
+---
+
+Splošna uredba o varstvu podatkov (GDPR) ureja, kako se zbirajo, obdelujejo in hranijo osebni podatki posameznikov v EU. Celotno besedilo: [Uredba (EU) 2016/679](https://gdpr-info.eu/).
+
+Rediacc gostite sami, zato podatki repozitorijev ostanejo na strankinih strojih, stranka pa odloča, kaj vsebujejo. Ta stran ustrezne člene poveže z delovanjem izdelka. Pravna odgovornost ostane pri upravljavcu.
+
+## Preslikava členov
+
+| Člen | Zahteva | Zmožnost Rediacc |
+|---------|-------------|--------------------|
+| [Čl. 5](https://gdpr-info.eu/art-5-gdpr/), načela | Najmanjši obseg podatkov, celovitost, zaupnost | Forki nastanejo na istem stroju brez prenosa po omrežju. Vsak repozitorij je v mirovanju šifriran z lastnim ključem. |
+| [Čl. 17](https://gdpr-info.eu/art-17-gdpr/), izbris | Izbris osebnih podatkov na zahtevo | `rdc repo delete` s stroja odstrani repozitorij in njegove podatke. Za varnostne kopije glejte Izbris spodaj. |
+| [Čl. 25](https://gdpr-info.eu/art-25-gdpr/), vgrajeno varstvo | Privzeto varstvo zasebnosti | Šifriranje je vedno vklopljeno. Repozitoriji so izolirani drug od drugega. Shramba konfiguracij se šifrira na odjemalcu. |
+| [Čl. 28](https://gdpr-info.eu/art-28-gdpr/), obdelovalec | Obdelava pri tretji osebi | Forki in kloni ostanejo na strankinih strojih. Varnostne kopije gredo na cilje, ki jih izbere stranka; gostovana shramba Rediacc teče pri Cloudflare, ameriškem podjetju, in jih prejme šifrirane. Za tisto, kar prebereta gostovana ukazna storitev in klepet z UI, je obdelovalec Rediacc. |
+| [Čl. 30](https://gdpr-info.eu/art-30-gdpr/), evidence | Evidenca dejavnosti obdelave | Revizijski dnevnik zajema preverjanje pristnosti, žetone API, operacije shrambe konfiguracij, licenciranje in operacije na strojih, z izvozom JSON s strani Dejavnost v portalu. |
+| [Čl. 32](https://gdpr-info.eu/art-32-gdpr/), varnost | Ustrezni tehnični ukrepi | Šifriranje v mirovanju, izolacija po repozitorijih, dostop do strojev samo prek SSH, žetoni API z omejenim obsegom in neobvezno dvofaktorsko preverjanje pristnosti. |
+| [Čl. 33](https://gdpr-info.eu/art-33-gdpr/), uradno obvestilo o kršitvi | Obvestilo v 72 urah | Ure incidenta štejejo 72 ur od seznanitve, postopna poročila pa svoja polja preslikajo na člen 33(3). |
+
+## Izbris
+
+`rdc repo delete` na stroju odstrani nosilec repozitorija. Dve stvari ga preživita, če zanju ne poskrbite:
+
+- **Varnostne kopije v oblaku** potečejo po lastnem urniku. Če jih želite izbrisati prej, dodajte `--purge-backups`: brisanje se začne, ko se izteče [zakasnitev brisanja](/sl/docs/backup-restore-retention#delayed-destruction), ki velja za uporabniški račun, privzeto po 7 dneh. Pri zakasnitvi 0 se brisanje začne takoj.
+- **Arhivirani vnosi konfiguracije.** Konfiguracijski vnos izbrisanega forka je mogoče obnoviti, dokler ga trajno ne odstranite z `rdc repo admin archive purge <name>`, ki izbriše tudi njegov ključ diska.
+
+Kopije na drugih strojih, varnostne kopije na drugih ciljih in izvoze mora odstraniti stranka.
+
+## Obveščanje o kršitvah
+
+Pri plačljivih paketih Odziv na incidente za izbrane repozitorije beleži podatke o omrežnih tokovih, pripravi časovnico preiskave in ob razglasitvi incidenta zažene 24-urno, 72-urno in enomesečno uro. Zapisi o tokovih pokažejo količino in cilj, ne vsebine. Ali je o kršitvi treba uradno obvestiti in kaj se vloži, še vedno presodi upravljavec. Glejte [Poročila o incidentih](/sl/docs/incident-reports).
+
+## Neprodukcijske kopije
+
+Fork produkcije vsebuje produkcijske podatke. Kljuka `up()` v datoteki Rediaccfile lahko po forku zažene skripte za čiščenje, na primer za odstranitev osebnih podatkov iz podatkovnih zbirk in žetonov iz sej, tako da razvojne kopije ohranijo strukturo brez identitet. Rediacc takih skriptov ne zaganja samodejno; zanje poskrbi stranka.
+
+## Upravljavec in obdelovalec
+
+Za podatke repozitorijev je stranka upravljavec in obdelovalec. Za tisto, kar [gostovana ukazna storitev](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) in klepet z UI prebereta iz repozitorijev, je obdelovalec Rediacc. Če je organizacija sprejela besedilo o Rediacc AI, na klepet kot podobdelovalec družbe Rediacc odgovarja Anthropic Ireland, Limited, Cloudflare, Inc. pa ga posreduje. Rediacc upravlja storitev uporabniških računov, ki obdeluje podatke uporabniških računov, kot so e-poštni naslovi članov, licenčni zapisi in revizijski dogodki, ter hrani konfiguracije in gostovane varnostne kopije, šifrirane s ključi, ki jih ima stranka. Storitev teče pri Cloudflare, ameriškem podjetju, razen če jo stranka poganja na lastnem strežniku. Izbira regije je trajna: glejte [Podatkovne regije](/sl/docs/data-regions).
+
+## Povezane strani
+
+- [Pregled skladnosti](/sl/docs/legal-overview)
+- [Podatkovna suverenost](/sl/docs/legal-data-sovereignty)
+- [Shramba konfiguracij](/sl/docs/config-storage)

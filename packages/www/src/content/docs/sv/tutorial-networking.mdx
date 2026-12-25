@@ -1,0 +1,69 @@
+---
+title: Nätverk och domäner
+description: Gör din app åtkomlig på internet med en domän, automatisk TLS och en omvänd proxy med Traefik.
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: sv
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: nätverk och domäner](/assets/tutorials/tutorial-networking.cast)
+
+# Nätverk och domäner
+
+Din app körs, men ingen kan nå den ännu. Med den här handledningen får du en riktig domän, automatisk TLS via Let's Encrypt och en Traefik-proxy som hittar dina containrar av sig själv. Du behöver en domän hos Cloudflare och en API-token.
+
+## Fyra steg
+
+![Token, konfigurera, skicka, driftsätt](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Hämta** din API-token från Cloudflare.
+2. **Konfigurera** infrastrukturen i `rdc`.
+3. **Skicka** den till din server.
+4. **Driftsätt** proxyn.
+
+## Steg 1: API-token från Cloudflare
+
+Gå till **My Profile → API Tokens** i instrumentpanelen hos Cloudflare och skapa en token med behörigheten **Zone DNS Edit**. Kopiera tokenvärdet. Du får se det bara en gång.
+
+## Steg 2: Konfigurera infrastrukturen
+
+Tala om för `rdc` vilken publik IP-adress, basdomän, e-postadress för certifikat och token du har. `--cert-email` och `--cf-dns-token` delas mellan alla dina maskiner, så du anger dem bara en gång.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Steg 3: Skicka till servern
+
+<TutorialStep number={3} />
+
+Detta skapar DNS-posterna hos Cloudflare automatiskt och förbereder proxyns konfiguration på din server.
+
+## Steg 4: Driftsätt proxyn
+
+Själva proxyn körs inte ännu. Driftsätt den från den inbyggda mallen `proxy`, i ett litet repo med namnet `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Klart. Traefik körs nu. Din app är åtkomlig på:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik letar upp dina containrar var 5:e sekund. TLS-certifikaten kommer automatiskt från Let's Encrypt. Du behöver inte konfigurera proxyn för hand.
+
+---
+
+Nästa: [Produktionsläge](/sv/docs/tutorial-production-mode).

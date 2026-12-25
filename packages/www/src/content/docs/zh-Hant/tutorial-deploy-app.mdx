@@ -1,0 +1,58 @@
+---
+title: "部署您的第一個應用程式"
+description: "使用 `rdc repo up`，從內建範本啟動容器化應用程式。"
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: zh-Hant
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：部署您的第一個應用程式](/assets/tutorials/tutorial-deploy-app.cast)
+
+# 部署您的第一個應用程式
+
+您有一個空的儲存庫。`rdc` 內建範本，讓您不必從頭撰寫 `docker-compose` 就能啟動實際的應用程式。挑一個範本，套用，執行。
+
+## 挑選、套用、執行
+
+![挑選範本、套用、執行](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## 步驟 1：挑選
+
+<TutorialStep number={1} />
+
+這裡有常見應用程式的現成配置：Postgres、Redis、網頁伺服器等等。
+
+## 步驟 2：套用
+
+<TutorialStep number={2} />
+
+完成。這會將範本的檔案複製到儲存庫中。
+
+## 步驟 3：查看放進了什麼
+
+<TutorialStep number={3} />
+
+兩個檔案：描述容器的 `docker-compose.yml`，以及定義應用程式啟動與停止時行為的 `Rediaccfile`（其 `up` 和 `down` 生命週期掛鉤）。`2>/dev/null` 會隱藏連線紀錄，只顯示檔案清單。
+
+## 步驟 4：執行
+
+<TutorialStep number={4} />
+
+CLI 會啟動容器、掛載加密磁碟區，並為此儲存庫接好一個隔離的 Docker 常駐程式。（已透過 VS Code 進入儲存庫沙箱？在沙箱內可改用等效的 `renet dev up`。）
+
+## 步驟 5：驗證
+
+<TutorialStep number={5} />
+
+這裡的 `docker ps` 只列出此儲存庫的容器。同一台伺服器上的其他儲存庫執行各自的 Docker 常駐程式：從這裡完全看不到它們的容器。這種隔離正是重點：放心測試，不會碰到相鄰的服務。
+
+---
+
+下一篇：[使用您的儲存庫](/zh-Hant/docs/tutorial-work-with-repo)。
