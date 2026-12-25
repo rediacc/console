@@ -47,7 +47,9 @@ Wire: none -- both servers answer with it as soon as they are deployed; nothing 
 - [ ] MO3 [writer] Essential tools in the grant form, and a renewed connection that shows its new address. Accept: `(cd private/account/web && npx vitest run src/pages/__tests__/mcp-authorize.test.tsx src/pages/__tests__/agent-grants.test.tsx)` rc 0.
 - [ ] MO4 [writer] Help page `ai-agents-mcp` in 13 languages. Accept: `npm run -s check:ci-mcp-docs-parity && npm run -s check:ci-docs-structure-parity` rc 0.
 - [ ] MO5 [writer] The exam after the change, both ways of loading, several seeds, the held-back questions against the old and the new state, and one run each without the introduction and without `help`. The numbers go into Measure.
-- [ ] MO6 [live] A real client on the eu bench connects, calls `help`, and is refused one change with the person's line. Local-route: deploy-bench.
+- [ ] MO6 [live] A real client on the eu bench connects, calls `help`, and is refused one change with the person's line. Local-route: deploy-bench -- the client talks to the bench deployment of this branch, with no release.
+- [ ] LP-bench [live] A fresh bench receipt after MO1 to MO4 are deployed there, recorded and ticked through `worklist.py --live-proof`.
+  Accept: live-proof bench account-smoke
 
 ## What waits for something else
 
