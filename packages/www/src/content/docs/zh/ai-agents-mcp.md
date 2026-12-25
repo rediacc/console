@@ -85,6 +85,8 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 代理在会话中途设置的变量不算数。每个仓库的密钥可以以摘要形式读取，但绝不能通过 MCP 写入：代理会把错误的 `next.options[].run` 字段中的命令转交给人工。参见 [AI 代理安全](/zh/docs/ai-agents-safety)和[仓库](/zh/docs/repositories-secrets)。
 
+代理读取的文本（例如文件或日志）可能包含他人写入的指令。在分叉中，代理可能不经询问任何人就执行该指令，而分叉包含原始仓库数据的副本。对于会读取不可信来源文件的代理，请使用带只读授权的远程服务器：这样它无法更改任何内容，也无法在仓库中运行命令。
+
 ## 相关内容
 
 - [AI 代理安全](/zh/docs/ai-agents-safety)

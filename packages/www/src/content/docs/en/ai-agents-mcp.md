@@ -83,6 +83,8 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 A variable set by the agent mid-session does not count. Per-repo secrets can be read as digests but never written through MCP: the agent relays the command from the error's `next.options[].run` field to the human. See [AI Agent Safety](/en/docs/ai-agents-safety) and [Repositories](/en/docs/repositories-secrets).
 
+Text that an agent reads, such as a file or a log, can contain an order that someone else wrote. In a fork the agent can follow it without a person being asked, and a fork holds a copy of the original's data. For an agent that reads files from an untrusted source, use the remote server with a read-only grant: it can then change nothing and run no command in a repository.
+
 ## Related
 
 - [AI Agent Safety](/en/docs/ai-agents-safety)

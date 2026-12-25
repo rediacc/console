@@ -85,6 +85,8 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 Muutuja, mille agent seansi keskel seab, ei lähe arvesse. Hoidlapõhiseid saladusi saab lugeda sõrmejälgedena, kuid MCP kaudu neid kunagi ei kirjutata: agent edastab käsu vea väljalt `next.options[].run` inimesele. Vaata [AI agendi ohutus](/et/docs/ai-agents-safety) ja [Repositooriumid](/et/docs/repositories-secrets).
 
+Tekst, mida agent loeb, näiteks fail või logi, võib sisaldada kellegi teise kirjutatud korraldust. Forkis võib agent seda järgida ilma inimeselt küsimata ning fork sisaldab originaali andmete koopiat. Kui agent loeb faile ebausaldusväärsest allikast, kasuta kaugserverit kirjutuskaitstud grantiga: siis ei saa ta midagi muuta ega repositooriumis käske käivitada.
+
 ## Seotud
 
 - [AI agendi ohutus](/et/docs/ai-agents-safety)

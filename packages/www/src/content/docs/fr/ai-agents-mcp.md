@@ -85,6 +85,8 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 Une variable définie par l'agent en cours de session ne compte pas. Les secrets de chaque dépôt peuvent être lus sous forme d'empreintes, mais jamais écrits par MCP : l'agent transmet à l'humain la commande indiquée dans le champ `next.options[].run` de l'erreur. Voir [Sécurité des agents IA](/fr/docs/ai-agents-safety) et [Dépôts](/fr/docs/repositories-secrets).
 
+Un texte lu par un agent, comme un fichier ou un journal, peut contenir un ordre écrit par quelqu'un d'autre. Dans un fork, l'agent peut le suivre sans qu'une personne soit consultée, et un fork contient une copie des données de l'original. Pour un agent qui lit des fichiers de source non fiable, utilisez le serveur distant avec un grant en lecture seule : il ne peut alors rien modifier ni exécuter de commande dans un dépôt.
+
 ## Voir aussi
 
 - [Sécurité des agents IA](/fr/docs/ai-agents-safety)
