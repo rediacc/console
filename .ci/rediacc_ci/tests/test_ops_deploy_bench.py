@@ -1142,6 +1142,7 @@ def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monke
     tmp_path.chmod(0o700)
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
     monkeypatch.setenv("BWS_RELEASE_TOKEN_FILE", str(token_file))
+    monkeypatch.setenv(deploy_bench.bws_env.STORE_OVERRIDE_ENV, "bitwarden")
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "0.client.secret:key"
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "exported")
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "exported"
@@ -1228,6 +1229,7 @@ def test_the_rotation_check_env_refuses_an_unreadable_token_file_as_a_deploy_err
     tmp_path.chmod(0o700)
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
     monkeypatch.setenv("BWS_RELEASE_TOKEN_FILE", str(token_file))
+    monkeypatch.setenv(deploy_bench.bws_env.STORE_OVERRIDE_ENV, "bitwarden")
     with pytest.raises(deploy_bench.bws_env.RefusalError):
         deploy_bench.bws_env.read_token()
     with pytest.raises(deploy_bench.DeployError):

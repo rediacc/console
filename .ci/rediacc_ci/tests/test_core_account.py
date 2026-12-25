@@ -924,7 +924,10 @@ def test_rotation_real_run_matches_the_twin_on_credential_free_subcommands(subco
         port.stderr,
     )
     assert bash.stdout == port.stdout, (subcommand, bash.stdout, port.stdout)
-    assert bash.stderr == port.stderr, (subcommand, bash.stderr, port.stderr)
+    # The store is asked for several names side by side, and the suite lets no request out, so the name in the refusal is whichever answered first.
+    path = re.compile(r"\bGET \S+/\w+:")
+    stderr = [path.sub("GET <name>:", run.stderr) for run in (bash, port)]
+    assert stderr[0] == stderr[1], (subcommand, bash.stderr, port.stderr)
 
 
 def test_rotation_mutating_subcommands_are_named_but_never_invoked() -> None:
