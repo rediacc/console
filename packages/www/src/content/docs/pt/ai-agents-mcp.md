@@ -85,7 +85,7 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 Uma variável definida pelo agente a meio da sessão não conta. Os segredos por repositório podem ser lidos como digests, mas nunca escritos através do MCP: o agente transmite à pessoa o comando do campo `next.options[].run` do erro. Consulte [Segurança dos Agentes de IA](/pt/docs/ai-agents-safety) e [Repositórios](/pt/docs/repositories-secrets).
 
-Um texto lido por um agente, como um ficheiro ou um registo, pode conter uma ordem escrita por outra pessoa. Num fork, o agente pode segui-la sem que ninguém seja consultado, e um fork contém uma cópia dos dados do original. Para um agente que lê ficheiros de origem não fidedigna, use o servidor remoto com um grant só de leitura: assim não pode alterar nada nem executar comandos num repositório.
+Um texto lido por um agente, como um ficheiro ou um registo, pode conter uma ordem escrita por outra pessoa. Num fork, o agente pode segui-la sem que ninguém seja consultado, e um fork contém uma cópia dos dados do original. Para um agente que lê ficheiros de origem não fidedigna, use o servidor remoto com um grant só de leitura. O servidor recusa qualquer alteração e o agente não pode executar comandos próprios num repositório. Pode iniciar a verificação de saúde do próprio repositório.
 
 ## Relacionado
 

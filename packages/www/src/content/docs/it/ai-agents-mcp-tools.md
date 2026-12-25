@@ -12,7 +12,7 @@ sourceHash: "ca091fde68276390"
 sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
-Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il server remoto offre tutti gli strumenti tranne quelli solo locali, mentre il server locale li offre tutti. Uno strumento distruttivo modifica o elimina dati e, per un repository grand, chiede prima conferma alla persona. Un grant di sola lettura nasconde del tutto gli strumenti distruttivi.
+Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il server remoto offre tutti gli strumenti tranne quelli solo locali, mentre il server locale li offre tutti. Uno strumento distruttivo modifica o elimina dati. Per un repository grand, il server locale chiede prima conferma alla persona. Il server remoto ne chiede l'approvazione nel portale, dove la funzione è attiva, e altrimenti indica il comando che la persona può eseguire. Un grant di sola lettura nasconde del tutto gli strumenti distruttivi.
 
 ## Esempi di conversazioni
 

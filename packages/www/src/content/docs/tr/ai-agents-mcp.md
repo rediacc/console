@@ -85,7 +85,7 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 Ajanın oturum ortasında ayarladığı bir değişken sayılmaz. Depo başına gizli değerler özet olarak okunabilir ama MCP üzerinden asla yazılamaz: ajan, hatanın `next.options[].run` alanındaki komutu insana iletir. Bkz. [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety) ve [Depolar](/en/docs/repositories-secrets).
 
-Bir ajanın okuduğu metin, örneğin bir dosya veya günlük, başkasının yazdığı bir talimat içerebilir. Bir fork içinde ajan, kimseye sorulmadan bu talimata uyabilir; fork ise özgün deponun verilerinin bir kopyasını taşır. Güvenilmeyen kaynaklardan dosya okuyan bir ajan için uzak sunucuyu salt okunur bir grant ile kullanın: bu durumda hiçbir şeyi değiştiremez ve bir depoda komut çalıştıramaz.
+Bir ajanın okuduğu metin, örneğin bir dosya veya günlük, başkasının yazdığı bir talimat içerebilir. Bir fork içinde ajan, kimseye sorulmadan bu talimata uyabilir; fork ise özgün deponun verilerinin bir kopyasını taşır. Güvenilmeyen kaynaklardan dosya okuyan bir ajan için uzak sunucuyu salt okunur bir grant ile kullanın. Sunucu her değişikliği reddeder ve ajan bir depoda kendi komutunu çalıştıramaz. Deponun kendi sağlık kontrolünü başlatabilir.
 
 ## İlgili sayfalar
 

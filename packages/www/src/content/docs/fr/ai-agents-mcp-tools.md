@@ -12,7 +12,7 @@ sourceHash: "ca091fde68276390"
 sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
-Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données et, pour un dépôt grand, demande d'abord une confirmation à l'humain. Une autorisation en lecture seule masque entièrement les outils destructeurs.
+Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données. Pour un dépôt grand, le serveur local demande d'abord une confirmation à l'humain. Le serveur distant demande son approbation dans le portail lorsque cette fonction est activée, et indique sinon la commande que l'humain peut exécuter. Une autorisation en lecture seule masque entièrement les outils destructeurs.
 
 ## Exemples de conversations
 

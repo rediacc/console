@@ -85,7 +85,7 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 Eine Variable, die der Agent mitten in der Sitzung setzt, zählt nicht. Secrets pro Repository lassen sich als Digests lesen, aber nie über MCP schreiben: Der Agent gibt den Befehl aus dem Feld `next.options[].run` des Fehlers an den Menschen weiter. Siehe [Sicherheit für KI-Agenten](/de/docs/ai-agents-safety) und [Repositories](/de/docs/repositories-secrets).
 
-Text, den ein Agent liest, etwa eine Datei oder ein Log, kann eine Anweisung enthalten, die jemand anderes geschrieben hat. In einem Fork kann der Agent sie befolgen, ohne dass ein Mensch gefragt wird, und ein Fork enthält eine Kopie der Daten des Originals. Verwenden Sie für einen Agenten, der Dateien aus nicht vertrauenswürdiger Quelle liest, den Remote-Server mit einem Nur-Lesen-Grant: Er kann dann nichts ändern und keinen Befehl in einem Repository ausführen.
+Text, den ein Agent liest, etwa eine Datei oder ein Log, kann eine Anweisung enthalten, die jemand anderes geschrieben hat. In einem Fork kann der Agent sie befolgen, ohne dass ein Mensch gefragt wird, und ein Fork enthält eine Kopie der Daten des Originals. Verwenden Sie für einen Agenten, der Dateien aus nicht vertrauenswürdiger Quelle liest, den Remote-Server mit einem Nur-Lesen-Grant. Er lehnt jede Änderung ab, und der Agent kann keinen eigenen Befehl in einem Repository ausführen. Den eigenen Health-Check des Repositorys kann er starten.
 
 ## Verwandte Themen
 

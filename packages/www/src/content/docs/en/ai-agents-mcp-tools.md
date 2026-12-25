@@ -10,7 +10,7 @@ order: 35
 language: en
 ---
 
-Both MCP servers draw their tools from one registry. The remote server offers every tool except the local-only ones, and the local server offers all of them. A destructive tool changes or deletes data and, for a grand repository, asks the human to confirm first. A read-only grant hides destructive tools entirely.
+Both MCP servers draw their tools from one registry. The remote server offers every tool except the local-only ones, and the local server offers all of them. A destructive tool changes or deletes data. For a grand repository, the local server asks the human to confirm first. The remote server asks for the human's approval in the portal where that is switched on, and otherwise names the command for the human to run. A read-only grant hides destructive tools entirely.
 
 ## Example conversations
 

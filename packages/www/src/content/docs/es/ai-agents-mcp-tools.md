@@ -12,7 +12,7 @@ sourceHash: "ca091fde68276390"
 sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
-Los dos servidores MCP obtienen sus herramientas de un mismo registro. El servidor remoto ofrece todas las herramientas excepto las solo locales, y el servidor local las ofrece todas. Una herramienta destructiva modifica o elimina datos y, en un repositorio grand, pide antes confirmación a la persona. Una concesión de solo lectura oculta por completo las herramientas destructivas.
+Los dos servidores MCP obtienen sus herramientas de un mismo registro. El servidor remoto ofrece todas las herramientas excepto las solo locales, y el servidor local las ofrece todas. Una herramienta destructiva modifica o elimina datos. En un repositorio grand, el servidor local pide antes confirmación a la persona. El servidor remoto pide su aprobación en el portal si esa función está activada y, si no, indica el comando que la persona puede ejecutar. Una concesión de solo lectura oculta por completo las herramientas destructivas.
 
 ## Conversaciones de ejemplo
 

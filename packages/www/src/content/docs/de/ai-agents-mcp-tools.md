@@ -12,7 +12,7 @@ sourceHash: "ca091fde68276390"
 sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
-Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten und bittet bei einem Grand-Repository zuerst den Menschen um Bestätigung. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.
+Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten. Bei einem Grand-Repository bittet der lokale Server zuerst den Menschen um Bestätigung. Der Remote-Server holt die Freigabe des Menschen im Portal ein, wo das eingeschaltet ist, und nennt sonst den Befehl, den der Mensch ausführen kann. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.
 
 ## Beispielgespräche
 

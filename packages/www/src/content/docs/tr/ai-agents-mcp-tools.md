@@ -12,7 +12,7 @@ sourceHash: "ca091fde68276390"
 sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 ---
 
-İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler ve grand bir depo için önce insandan onay ister. Salt okunur bir grant, yıkıcı araçları tamamen gizler.
+İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler. Grand bir depo için yerel sunucu önce insandan onay ister. Uzak sunucu, bu özellik açıksa insanın onayını portalda ister; değilse insanın çalıştıracağı komutu belirtir. Salt okunur bir grant, yıkıcı araçları tamamen gizler.
 
 ## Örnek konuşmalar
 
