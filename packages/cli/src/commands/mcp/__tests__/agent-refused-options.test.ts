@@ -57,6 +57,10 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [{ command: 'config prune', option: 'purge-archived' }],
   },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
+  'datastore.ts': {
+    sites: 1,
+    refuses: [{ command: 'datastore delete', option: 'forget-record' }],
+  },
   'backup-strategy-guard.ts': {
     sites: 1,
     refuses: [],
@@ -150,6 +154,7 @@ describe('agent-refused options', () => {
   const NOT_MCP_TOOLS = [
     'config edit',
     'config field get',
+    'datastore delete',
     'repo privilege grant',
     'repo prune',
   ] as const;

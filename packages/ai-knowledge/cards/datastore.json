@@ -22,7 +22,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore create": {
@@ -48,11 +48,11 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore delete": {
-    "purpose": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
+    "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
     "for": ["delete a datastore", "destroy a datastore and its data"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "this datastore is no longer needed"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
+    "aiDescription": "Destroys an attached datastore. Refused if detached (attach it first), and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
     "cliOnly": null,
     "sources": [
       {
@@ -74,7 +74,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore detach": {
@@ -100,7 +100,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore fork": {
@@ -126,7 +126,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore list": {
@@ -152,7 +152,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore resize": {
@@ -178,7 +178,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore snapshot create": {
@@ -204,7 +204,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore snapshot list": {
@@ -230,7 +230,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   },
   "datastore status": {
@@ -256,7 +256,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
     }
   }
 }

@@ -1641,7 +1641,7 @@
     },
     {
       "path": "datastore delete",
-      "purpose": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
+      "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore delete <datastore>",
@@ -2617,8 +2617,8 @@
       "purpose": "Restarts the Rediacc services onto the installed version.",
       "notFor": [
         {
-          "use": "repo down",
-          "when": "one app is to be restarted: stop its repository, then repo up"
+          "use": "repo up",
+          "when": "one app is to be restarted: its repository is stopped and then started again, the services of the machine stay as they are"
         }
       ],
       "signature": "<name> [--repo <name>]",

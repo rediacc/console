@@ -1294,7 +1294,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "9df1759ac1a29c4b40c975be4189d5fcb5814f77e3d1873286e4890166e3043a"
     },
@@ -1321,12 +1321,12 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "e00572977266a06da7cf17a8e55df46eb92807363377080ca5d5fe040d69f908"
     },
     "datastore delete": {
-      "purpose": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
+      "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
       "for": ["delete a datastore", "destroy a datastore and its data"],
       "notFor": [],
       "questions": [
@@ -1337,7 +1337,7 @@
         "this datastore is no longer needed"
       ],
       "heldOut": [4],
-      "aiDescription": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
+      "aiDescription": "Destroys an attached datastore. Refused if detached (attach it first), and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
       "cliOnly": null,
       "sources": [
         {
@@ -1348,7 +1348,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "3d1a59dde7c7f67df07dcf1ff384081365cb19bdb2217bb479cac49f67e6c17e"
     },
@@ -1375,7 +1375,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "ccd4d73955525f117383e9bae4b91fe0f977b90a54657372d2f0922834513721"
     },
@@ -1402,7 +1402,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "964cb8abd133f8b3a5ee8197262ce76be0834e08eb00a029ffdc2078f8fbe8b5"
     },
@@ -1429,7 +1429,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "c8fa442f9135c588d2ed0542c6eca80ef2207b21a3c947a6378cb9187a1d602c"
     },
@@ -1456,7 +1456,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "50881d7e3531f46ee2f0778d6138596d75a02dfa431ba6c4e4e9f5ae7e99a553"
     },
@@ -1483,7 +1483,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "47aaf18937253e80367f5d837eb17320d051b27645f50ff588226dea1dc22f5d"
     },
@@ -1510,7 +1510,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "ad062e97c5f2799994cf2103f06bef9c6b214cb6a863a353ce9dea257899a8e3"
     },
@@ -1537,7 +1537,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
+        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
       "sourcesHash": "abed7b5aac16ae6373da4905d8112a2c16606b905050149b7f8732d085c86c0d"
     },
@@ -2442,8 +2442,8 @@
       "for": ["restart machine services", "restart the Rediacc services"],
       "notFor": [
         {
-          "use": "repo down",
-          "when": "one app is to be restarted: stop its repository, then repo up"
+          "use": "repo up",
+          "when": "one app is to be restarted: its repository is stopped and then started again, the services of the machine stay as they are"
         }
       ],
       "questions": [

@@ -503,8 +503,8 @@
     "for": ["restart machine services", "restart the Rediacc services"],
     "notFor": [
       {
-        "use": "repo down",
-        "when": "one app is to be restarted: stop its repository, then repo up"
+        "use": "repo up",
+        "when": "one app is to be restarted: its repository is stopped and then started again, the services of the machine stay as they are"
       }
     ],
     "questions": [
