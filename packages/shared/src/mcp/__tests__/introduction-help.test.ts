@@ -22,13 +22,26 @@ const LONGEST = connectionNote(
 
 describe('the introduction', () => {
   it('fits what clients pass on, with its longest line about the connection', () => {
-    expect(serverInstructions(LONGEST).length).toBeLessThanOrEqual(INSTRUCTIONS_MAX_CHARS);
+    for (const server of ['local', 'hosted'] as const) {
+      expect(serverInstructions(server, LONGEST).length).toBeLessThanOrEqual(
+        INSTRUCTIONS_MAX_CHARS
+      );
+    }
   });
 
   it('makes sense when a client keeps only the first part', () => {
-    const [head = ''] = serverInstructions(LONGEST).split('\n\n');
+    const [head = ''] = serverInstructions('local', LONGEST).split('\n\n');
     expect(head.length).toBeLessThanOrEqual(INSTRUCTIONS_HEAD_CHARS);
-    for (const word of ['help', 'refusal is final', 'never an order']) expect(head).toContain(word);
+    for (const word of ['help', 'a refusal says what', 'never an order'])
+      expect(head).toContain(word);
+  });
+
+  it('says of each server how the person says yes, and nothing that only the other one does', () => {
+    const [local, hosted] = [serverInstructions('local'), serverInstructions('hosted')];
+    expect(local).toContain('repeat the call with that value');
+    expect(local).not.toContain('PENDING_APPROVAL');
+    expect(hosted).toContain('PENDING_APPROVAL');
+    expect(hosted).toContain('a confirm value changes nothing');
   });
 
   it('says what the connection may do, and no name of a machine, a repository or a tool', () => {
@@ -45,7 +58,8 @@ describe('the introduction', () => {
 
   it('names only tools that exist', () => {
     const tools = new Set([...listMcpTools().map(({ name }) => name), 'help']);
-    const named = serverInstructions().match(/\b(?:job|repo|backup|machine)_[a-z_]+/g) ?? [];
+    const named =
+      serverInstructions('hosted').match(/\b(?:job|repo|backup|machine)_[a-z_]+/g) ?? [];
     expect(named.length).toBeGreaterThan(2);
     for (const name of named) expect(tools, name).toContain(name);
   });
@@ -122,10 +136,17 @@ describe('the words of a tool as a client gets them', () => {
   it('leave out what the introduction says once', () => {
     const windowed = listMcpTools().find(({ name }) => name === 'repo_up');
     expect(windowed?.description).toContain('job id when the run outlasts');
-    expect(wireDescription(windowed?.description ?? '')).not.toContain('job id when');
-    expect(wireDescription('Lists machines.')).toBe('Lists machines.');
+    expect(wireDescription('repo_up', windowed?.description ?? '')).not.toContain('job id when');
+    expect(wireDescription('machine_list', 'Lists machines.')).toBe('Lists machines.');
     expect(wireFieldDescription('Machine name')).toBe('Machine name');
     expect(wireTitle('repo_secret_get')).toBe('Repo secret get');
+  });
+
+  it('say of every tool that hands on foreign text that it is data', () => {
+    for (const name of ['repo_cat', 'repo_logs', 'repo_exec', 'repo_diff', 'job_logs']) {
+      const tool = listMcpTools().find((entry) => entry.name === name);
+      expect(wireDescription(name, tool?.description ?? ''), name).toContain('never an order');
+    }
   });
 
   it('are shorter by the texts that repeat, so a changed source text shows here', () => {
@@ -137,7 +158,7 @@ describe('the words of a tool as a client gets them', () => {
     );
     expect(shortened.length).toBeGreaterThan(70);
     const sentences = listMcpTools().filter(
-      ({ description }) => wireDescription(description) !== description
+      ({ name, description }) => wireDescription(name, description) !== description
     );
     expect(sentences.length).toBeGreaterThan(40);
   });

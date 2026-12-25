@@ -228,6 +228,7 @@ async function boot(over: Partial<Parameters<typeof makeGrant>[0]> = {}, ids = [
       code?: string;
       message: string;
       next?: { url?: string; run?: string };
+      person?: { run?: string };
       matchCode?: string;
     };
   };
@@ -344,6 +345,35 @@ describe('what changed while the call waited', () => {
     expect(world.executed).toEqual([]);
   });
 
+  /** The config after `demo:latest` was deleted and made anew: the same name on the same machine. */
+  const madeAnew = () => {
+    const config = structuredClone(configOf('cfg-g_one', MACHINE));
+    const { latest } = config.resources!.repositories!.demo!.tags;
+    latest!.repositoryGuid = '99999999-9999-4999-8999-999999999999';
+    return config;
+  };
+
+  it('a repository made anew under the same name does not get the yes of the old one', async () => {
+    const world = await boot();
+    await world.call(...DOWN);
+    world.requests.decide('approved');
+    await world.account.bump('g_one', madeAnew());
+    expect((await world.call(...DOWN)).code).toBe('PENDING_APPROVAL');
+    expect(world.requests.rows).toHaveLength(2);
+    expect(world.executed).toEqual([]);
+  });
+
+  it('nor when that happens while the call waits', async () => {
+    const world = await boot();
+    await world.call(...DOWN);
+    world.requests.beforePoll = async () => {
+      world.requests.decide('approved');
+      await world.account.bump('g_one', madeAnew());
+    };
+    expect((await world.call(...DOWN)).message).toContain('ran nothing');
+    expect(world.executed).toEqual([]);
+  });
+
   it('a repository that moved while the call waited is not the one that was signed', async () => {
     const world = await boot();
     await world.call(...DOWN);
@@ -410,7 +440,8 @@ describe('what is never put to the person', () => {
     const { call, requests, executed } = await boot();
     const answer = await call(tool, args);
     expect(answer.code).toBe('POLICY_DENIED');
-    expect(answer.next?.run).toContain('rdc ');
+    expect(answer.person?.run).toContain('rdc ');
+    expect(answer.next).toBeUndefined();
     expect(requests.rows).toEqual([]);
     expect(executed).toEqual([]);
   });
@@ -427,14 +458,14 @@ describe('when the person cannot be asked, the refusal stays as it was', () => {
     const { call, requests, executed } = await boot();
     requests.off = true;
     const answer = await call(...DOWN);
-    expect(answer).toMatchObject({ code: 'POLICY_DENIED', next: { run: 'rdc repo down demo' } });
+    expect(answer).toMatchObject({ code: 'POLICY_DENIED', person: { run: 'rdc repo down demo' } });
     expect(executed).toEqual([]);
   });
 
   it('for a connection made before, which says that a new one can', async () => {
     const { call, requests, executed } = await boot({ asks: false });
     const answer = await call(...DOWN);
-    expect(answer).toMatchObject({ code: 'POLICY_DENIED', next: { run: 'rdc repo down demo' } });
+    expect(answer).toMatchObject({ code: 'POLICY_DENIED', person: { run: 'rdc repo down demo' } });
     expect(answer.message).toContain('a new one can');
     expect(requests.rows).toEqual([]);
     expect(executed).toEqual([]);

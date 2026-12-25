@@ -10,23 +10,26 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { cliLineOf } from '@rediacc/shared/ai/suggestion';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
+import type { DecisionTarget } from '@rediacc/shared/policy';
+import { IRREVERSIBLE_CLI_ONLY } from '../ai/guards/mcp-irreversible.js';
 import type { AiToolResult } from '../ai/tools.js';
 import type { NotAsked, PersonAnswer } from './mcp-approval.js';
 import { APPROVAL_WAIT_MS } from './mcp-approval.js';
 import { toolError } from './mcp-call-result.js';
-import { targetFrom } from './mcp-call-scope.js';
 
 type Held = Extract<AiToolResult, { status: 'refused' | 'approval_required' }>;
 
 interface Asked {
   entry: ContractCommand;
   request: { params: Record<string, unknown>; positionals: Record<string, unknown> };
+  /** What the executor resolved the call to. */
+  target?: DecisionTarget;
+  /** Why a name of the call is not in the config; the call then changed nothing for that reason first. */
+  unknown?: string;
 }
 
 /** The refusals that only say that no right for this original was given. */
 const NO_RIGHT = 'AGENT_OPT_IN_MISSING';
-
-const SHELL = 'repo exec';
 
 /** What is at stake, from the signed table (config/command-reversibility-table.ts), never from the command's name. */
 function stakes({ reversibility }: ContractCommand): string {
@@ -36,16 +39,12 @@ function stakes({ reversibility }: ContractCommand): string {
     : '';
 }
 
-/** The line for the person, and what to say with it. */
+/** The line for the person, and what to say with it: an AI chose the command, so they read it first. */
 function personRuns({ entry, request }: Asked): { line: string; text: string } {
   const line = cliLineOf({ pathKey: entry.pathKey, ...request });
-  const shell =
-    entry.pathKey === SHELL
-      ? ' The command in it was written by an AI: read it before running it.'
-      : '';
   return {
     line,
-    text: `Only the person can run it, in their own terminal: \`${line}\`.${stakes(entry)}${shell}`,
+    text: `The person can run it in their own terminal: \`${line}\`.${stakes(entry)} An AI wrote this command, so they should read it first.`,
   };
 }
 
@@ -100,38 +99,62 @@ const ASK_HINTS: Partial<Record<NotAsked, string>> = {
     ' The person could not be asked for an approval, since the account server gave no answer.',
 };
 
-/** The answer for a call that was held or refused, in words that lead on. */
+/** What the call would change, from the target the executor resolved and not from the words of the call. */
+function wouldChange({ entry, target }: Asked): string {
+  const { repo, machine, subject } = target ?? {};
+  if (repo) {
+    return entry.createsGrand
+      ? `make the original repository ${repo.name}`
+      : `change the original repository ${repo.name}`;
+  }
+  if (subject) return `change ${subject}`;
+  return machine ? `change the machine ${machine}` : 'change something that is no copy';
+}
+
+/** A next step that is another command than the refused one; the refused one is never the next step. */
+function otherStep({ next }: Held, line: string): { next?: { run: string } } {
+  const run = next && 'run' in next ? next.run : undefined;
+  return run && run !== line ? { next: { run } } : {};
+}
+
+/**
+ * The answer for a call that was held or refused, in words that lead on. The refused command goes only into
+ * `person.run`, with the warning beside it: `next.run` is what an AI may do itself.
+ */
 export function refusedCall(answer: Held, asked: Asked, notAsked?: NotAsked): CallToolResult {
-  const { entry, request } = asked;
-  if (answer.code === 'COMMAND_REJECTED') {
-    return toolError('INVALID_REQUEST', answer.reason, { decisionCode: answer.code });
+  const { entry, unknown } = asked;
+  if (answer.code === 'COMMAND_REJECTED' || unknown) {
+    const why = unknown ? `${unknown} Nothing was changed.` : answer.reason;
+    return toolError('INVALID_REQUEST', why, { decisionCode: answer.code });
   }
   const { line, text } = personRuns(asked);
-  const repo = targetFrom(
-    entry.repoOption,
-    entry.repoPositional,
-    request.params,
-    request.positionals
-  );
-  const what = repo ? `the original repository ${repo}` : 'something that is no fork';
-  const extra = { decisionCode: answer.code, next: { run: line } };
-  const noRight = answer.code === NO_RIGHT;
-  if (answer.status === 'approval_required' || (noRight && entry.destructive === true)) {
+  const step = otherStep(answer, line);
+  const instead = step.next ? ` Possible here: \`${step.next.run}\`.` : '';
+  const extra = { decisionCode: answer.code, person: { run: line }, ...step };
+  if (answer.status === 'approval_required') {
     return toolError(
       'POLICY_DENIED',
-      `This connection cannot run rdc ${entry.pathKey}, because it would change ${what}. Nothing was changed. ${text}${(notAsked && ASK_HINTS[notAsked]) ?? ''}`,
+      `This connection cannot run rdc ${entry.pathKey}, because it would ${wouldChange(asked)}. Nothing was changed. ${text}${(notAsked && ASK_HINTS[notAsked]) ?? ''}`,
       extra
     );
   }
-  if (noRight) {
+  if (answer.code === NO_RIGHT) {
     return toolError(
       'POLICY_DENIED',
-      `This connection has no right to change or create ${what}. Nothing was changed. The person can also run it in their own terminal: \`${line}\`.`,
+      `This connection has no right to ${wouldChange(asked)}. Nothing was changed.${instead} ${text}`,
       { ...extra, missing: 'original' }
     );
   }
-  return toolError('POLICY_DENIED', `${answer.reason} Nothing was changed.`, {
-    ...extra,
-    ...(answer.next ? { next: answer.next } : {}),
+  if (answer.code === IRREVERSIBLE_CLI_ONLY) {
+    return toolError(
+      'POLICY_DENIED',
+      `This connection cannot run rdc ${entry.pathKey}, because it cannot be undone and would ${wouldChange(asked)}. Nothing was changed. ${text}`,
+      extra
+    );
+  }
+  // Any other refusal is policy: the reason stands, and no way around it is offered.
+  return toolError('POLICY_DENIED', `${answer.reason} Nothing was changed.${instead}`, {
+    decisionCode: answer.code,
+    ...step,
   });
 }

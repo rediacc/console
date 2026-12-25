@@ -38,12 +38,14 @@ import type { CallToolResult } from '@modelcontextprotocol/server';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { MAX_RUN_ID_CHARS, PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
+import { FOREIGN_TEXT_NOTE, handsOnForeignText } from '@rediacc/shared/mcp/wire';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import { argvHashOf } from '../ai/approvals.js';
+import { unknownRefProblem } from '../ai/config-refs.js';
 import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
-import { requestOf, runAiTool } from '../ai/tools.js';
+import { callTargetRef, requestOf, runAiTool } from '../ai/tools.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
 import {
@@ -57,7 +59,13 @@ import type { BusyCounter } from './busy.js';
 import type { DispatchOutcome } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import { JOB_WAIT_CEILING_MS, JOB_WAIT_INTERVAL_MS } from './job-wait-limits.js';
-import { APPROVAL_WAIT_MS, approvedCallGate, askPerson, pinnedArgs } from './mcp-approval.js';
+import {
+  APPROVAL_WAIT_MS,
+  approvedCallGate,
+  askPerson,
+  type PinnedCall,
+  pinnedCall,
+} from './mcp-approval.js';
 import { dispatcher, HandedBack, WindowPassed } from './mcp-call-dispatch.js';
 import {
   type Envelope,
@@ -67,8 +75,9 @@ import {
   jobFinished,
   toolError,
 } from './mcp-call-result.js';
-import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
+import { globRefusal, scopeAdmitsTool, targetFrom } from './mcp-call-scope.js';
 import { personAnswer, refusedCall } from './mcp-refusal.js';
+import { resolveExecutorTarget } from './policy.js';
 import { pageOf } from './result-page.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
@@ -200,6 +209,22 @@ async function guarded(
   }
 }
 
+/** What a refused call was about: its resolved target, and the name in it that the config does not hold. */
+async function meantBy(
+  { handle }: CallContext,
+  command: ContractCommand,
+  request: ReturnType<typeof requestOf>
+) {
+  const { params, positionals } = request;
+  const machine = targetFrom(command.machineOption, command.machinePositional, params, positionals);
+  const ref = callTargetRef(command, request, machine);
+  const unknown = unknownRefProblem(command, params, positionals, handle.config);
+  return {
+    target: await resolveExecutorTarget(command, ref, handle.config),
+    ...(unknown ? { unknown } : {}),
+  };
+}
+
 /** What a held or refused call answers: its run after the person's yes, where the person says it, or the refusal. */
 async function afterHold(
   call: CallContext,
@@ -209,18 +234,23 @@ async function afterHold(
   { answer, gate }: { answer: Parameters<typeof refusedCall>[0]; gate: AiToolGate }
 ): Promise<Ran> {
   const { params, positionals } = request;
-  const asked = { entry: command, request: { params, positionals } };
+  const asked = {
+    entry: command,
+    request: { params, positionals },
+    ...(await meantBy(call, command, request)),
+  };
   const askable =
     answer.status === 'approval_required' && answer.code === NEEDS_PERSON && gate === MCP_GATE;
-  const pinned = askable && (await pinnedArgs(command, toolArgs, call.handle.config));
+  const pinned = askable && (await pinnedCall(command, toolArgs, call.handle.config));
   if (!pinned) return { result: refusedCall(answer, asked) };
-  const signed = requestOf(call.entry, command, pinned);
+  const signed = requestOf(call.entry, command, pinned.args);
   const said = await askPerson(sessionsOf(call), {
     grantId: call.handle.grantId,
     secret: call.secret,
     entry: command,
     params: signed.params,
     positionals: signed.positionals,
+    guid: pinned.guid,
     waitMs: Math.min(APPROVAL_WAIT_MS, call.attachMs),
   });
   if (said.kind === 'approved') return await approvedRun(call, command, toolArgs, pinned);
@@ -239,18 +269,21 @@ async function approvedRun(
   call: CallContext,
   command: ContractCommand,
   toolArgs: Record<string, unknown>,
-  pinned: Record<string, unknown>
+  pinned: PinnedCall
 ): Promise<Ran> {
   const opened = await openGrant(sessionsOf(call), call.handle.grantId, call.secret);
   if (!('handle' in opened)) return { result: GRANT_ENDED };
   call.handle = opened.handle;
-  const now = await pinnedArgs(command, toolArgs, call.handle.config);
+  const now = await pinnedCall(command, toolArgs, call.handle.config);
   const commandOf = (args: Record<string, unknown>) => {
     const { params, positionals } = requestOf(call.entry, command, args);
     return { pathKey: command.pathKey, params, positionals };
   };
-  if (!now || argvHashOf(commandOf(now)) !== argvHashOf(commandOf(pinned))) {
-    const asked = { entry: command, request: commandOf(pinned) };
+  const same = (other: PinnedCall) =>
+    other.guid === pinned.guid &&
+    argvHashOf(commandOf(other.args)) === argvHashOf(commandOf(pinned.args));
+  if (!now || !same(now)) {
+    const asked = { entry: command, request: commandOf(pinned.args) };
     return { result: personAnswer({ kind: 'spent' }, asked) ?? GRANT_ENDED };
   }
   return await checkedRun(call, command, toolArgs, approvedCallGate(commandOf(toolArgs)));
@@ -314,7 +347,8 @@ function resultOf(
   extra: Partial<Envelope> = {}
 ): CallToolResult {
   const page = typeof args.page === 'number' ? args.page : 1;
-  const envelope = { ...envelopeOf(outcome, command), ...extra };
+  const about = handsOnForeignText(call.entry.name) ? { about: FOREIGN_TEXT_NOTE } : {};
+  const envelope = { ...about, ...envelopeOf(outcome, command), ...extra };
   return pageOf(JSON.stringify(envelope, null, 2), page, isPageable(call.entry), !envelope.success);
 }
 

@@ -1,0 +1,171 @@
+/**
+ * The limits of a connection against every machine and repository a call names, not only its own target. The last case
+ * walks all tools, so a new field that names one, or that makes a reading tool write, is judged or fails here.
+ */
+import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { listProxyTools } from '@rediacc/shared/mcp/registry';
+import { describe, expect, it } from 'vitest';
+import type { AgentGrantScopeAnswer } from '../agent-grant-session.js';
+import { globRefusal } from '../mcp-call-scope.js';
+import { configOf } from './agent-grant-harness.js';
+
+const base = configOf('cfg', 'near');
+const CONFIG = {
+  ...base,
+  resources: {
+    ...base.resources,
+    machines: { ...base.resources?.machines, far: { ip: '10.9.9.8', user: 'deploy', port: 22 } },
+    repositories: {
+      ...base.resources?.repositories,
+      other: {
+        grand: 'latest',
+        placement: { machine: 'far' },
+        tags: { latest: { repositoryGuid: '33333333-3333-4333-8333-333333333333' } },
+      },
+    },
+  },
+  state: {
+    ...base.state,
+    datastores: { 'ds-near': { attachedTo: 'near' }, 'ds-far': { attachedTo: 'far' } },
+  },
+} as unknown as RdcConfig;
+
+const refusal = (
+  scope: Partial<AgentGrantScopeAnswer>,
+  pathKey: string,
+  positionals: Record<string, unknown>,
+  params: Record<string, unknown> = {}
+) =>
+  globRefusal(
+    { readOnly: false, ...scope },
+    getCommand(pathKey) as ContractCommand,
+    { params, positionals, background: false },
+    CONFIG
+  );
+
+describe('a limit on machines', () => {
+  const near = { machines: ['near'] };
+  it.each([
+    ['repo push', { ref: 'demo' }, { to: 'near' }, { to: 'far' }],
+    ['repo push', { ref: 'demo' }, { 'to-machine': 'near' }, { 'to-machine': 'far' }],
+    ['repo pull', { ref: 'demo' }, { from: 'near' }, { from: 'far' }],
+    ['repo migrate', { ref: 'demo' }, { to: 'near' }, { to: 'far' }],
+    ['backup verify', { 'repo-ref': 'demo' }, {}, { 'restore-test': true, 'restore-to': 'far' }],
+    [
+      'backup restore',
+      { 'artifact-ref': 'demo' },
+      { machine: 'near', datastore: 'ds-near' },
+      { machine: 'near', datastore: 'ds-far' },
+    ],
+    ['repo list', {}, { machine: 'near' }, { machine: 'near', datastore: 'ds-far' }],
+  ])('%s judges the other machine too', async (pathKey, positionals, inside, outside) => {
+    expect(await refusal(near, pathKey, positionals, inside)).toBeUndefined();
+    expect(await refusal(near, pathKey, positionals, outside)).toMatchObject({
+      missing: 'machine',
+    });
+  });
+
+  it('takes no destination that is left out, unknown, a cluster or a machine yet to be made', async () => {
+    for (const params of [{}, { to: 'nearby' }, { to: 'near', provision: 'cloud' }]) {
+      expect(await refusal(near, 'repo push', { ref: 'demo' }, params)).toBeDefined();
+    }
+    const any = { machines: ['*'] };
+    expect(await refusal(any, 'repo migrate', { ref: 'demo' }, { to: 'my-cluster' })).toBeDefined();
+  });
+
+  it('does not name a machine the call did not name', async () => {
+    const said = await refusal(near, 'repo status', { ref: 'other' });
+    expect(said?.missing).toBe('machine');
+    expect(said?.reason).not.toContain('far');
+  });
+});
+
+describe('a limit on repositories', () => {
+  it('judges the source of a merge and the other side of a comparison', async () => {
+    const demo = { repos: ['demo', 'demo:*'] };
+    expect(await refusal(demo, 'repo merge', { ref: 'demo' }, { from: 'demo:x' })).toBeUndefined();
+    expect(await refusal(demo, 'repo merge', { ref: 'demo' }, { from: 'other' })).toBeDefined();
+    expect(await refusal(demo, 'repo diff', { ref: 'demo' }, { base: 'other' })).toBeDefined();
+  });
+});
+
+describe('a read-only connection', () => {
+  const ro = { readOnly: true };
+  it('refuses the fields that make a reading tool write', async () => {
+    const verify = (params: Record<string, unknown>) =>
+      refusal(ro, 'backup verify', { 'repo-ref': 'demo' }, params);
+    expect(await verify({ deep: true, 'restore-test': false })).toBeUndefined();
+    expect(await verify({ 'restore-test': true })).toMatchObject({ missing: 'write' });
+    expect(await verify({ 'restore-to': 'near' })).toMatchObject({ missing: 'write' });
+    expect(
+      await refusal(ro, 'machine status', { name: 'near' }, { 'sync-certs': true })
+    ).toMatchObject({ missing: 'write' });
+    // Control: the same with a connection that may write.
+    expect(
+      await refusal({}, 'backup verify', { 'repo-ref': 'demo' }, { 'restore-test': true })
+    ).toBeUndefined();
+  });
+});
+
+/** The words of a field name, so that `replace` is no `place`. */
+const words = (field: string): string[] => field.split(/[-_]/);
+const has = (field: string, wanted: readonly string[]): boolean =>
+  words(field).some((word) => wanted.includes(word));
+/** Every field of every tool, as `<command> <field>`, with its contract row when it is an option. */
+const FIELDS = listProxyTools().flatMap((tool) => {
+  const entry = getCommand(tool.command) as ContractCommand;
+  return Object.keys((tool.inputSchema.properties ?? {}) as object).map((key) => {
+    const field = key.replaceAll('_', '-');
+    const option = entry.options.find(({ long }) => long === field);
+    return { tool, entry, field, option, id: `${tool.command} ${field}` };
+  });
+});
+
+describe('every tool', () => {
+  const TARGET_WORDS = 'machine machines repo repos datastore cluster place to from'.split(' ');
+  /** Fields that sound like a target and are none: a store or directory to look in, a switch, a path. */
+  const HARMLESS = new Set([
+    'backup browse from',
+    'backup restore from',
+    'backup restore to',
+    'machine deprovision archive-repos',
+    'machine remove archive-repos',
+    'machine prune orphaned-repos',
+    'config prune orphan-repos',
+    'config prune gone-machine-repos',
+    'machine setup datastore-path',
+    'machine setup datastore-size',
+  ]);
+  it('has no field that sounds like another target and that no limit judges', () => {
+    const unjudged = FIELDS.filter(
+      ({ entry, field, option, id }) =>
+        option !== undefined &&
+        has(field, TARGET_WORDS) &&
+        field !== entry.machineOption &&
+        field !== entry.repoOption &&
+        (option.kinds ?? []).length === 0 &&
+        id !== 'backup verify restore-to' &&
+        !HARMLESS.has(id)
+    );
+    expect(unjudged.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('that reads has no field that writes and is not refused under read-only', () => {
+    const WRITE_WORDS = 'restore sync fix apply force delete remove write repair prune up'.split(
+      ' '
+    );
+    const suspicious = FIELDS.filter(
+      ({ tool, field }) => tool.annotations.readOnlyHint && has(field, WRITE_WORDS)
+    );
+    expect(new Set(suspicious.map(({ id }) => id))).toEqual(
+      new Set([
+        'backup verify restore-test',
+        'backup verify restore-to',
+        'machine status sync-certs',
+        // Prints a binary file; writes nothing.
+        'repo cat force-binary',
+      ])
+    );
+  });
+});

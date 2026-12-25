@@ -81,15 +81,16 @@ export function grantMayAsk(
 }
 
 /**
- * The poll secret of a grant's request, derived from the agent's secret and the step digest: the hosted server keeps
+ * The poll secret of a grant's request, derived from the agent's secret and what the call is `bound` to, its step
+ * digest and the GUID of its repository: the hosted server keeps
  * nothing between calls, so the same call finds its request again without the AI carrying an id.
  */
-export async function grantPollSecret(agentSecret: Uint8Array, digest: string): Promise<string> {
+export async function grantPollSecret(agentSecret: Uint8Array, bound: string): Promise<string> {
   const encoder = new TextEncoder();
   return toBase64Url(
     await agentGrantHkdf(
       agentSecret,
-      encoder.encode(digest),
+      encoder.encode(bound),
       encoder.encode('rediacc-agent-approval-poll-v1'),
       32
     )

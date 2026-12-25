@@ -18,7 +18,7 @@ export interface McpServerOptions {
  */
 export const MCP_SERVER_OPTIONS: ServerOptions = {
   capabilities: { tools: {} },
-  instructions: serverInstructions(),
+  instructions: serverInstructions('local'),
   requestState: { verify: verifyConfirmState },
 };
 

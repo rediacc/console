@@ -195,7 +195,7 @@ export function registerAllTools(server: McpServer, options: McpServerOptions): 
       tool.name,
       {
         title: wireTitle(tool.name),
-        description: wireDescription(tool.description),
+        description: wireDescription(tool.name, tool.description),
         inputSchema: z.object(withShortFields(tool.schema)),
         annotations: toolAnnotations(tool),
       },

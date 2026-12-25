@@ -131,6 +131,7 @@ interface Answer {
       message?: string;
       decisionCode?: string;
       next?: { run?: string };
+      person?: { run?: string };
     };
   };
 }
@@ -182,7 +183,8 @@ describe('the hosted MCP route refuses an X-class call on a target that is not a
     expect(answer.result?.isError).toBe(true);
     expect(content?.decisionCode).toBe(IRREVERSIBLE_CLI_ONLY);
     expect(content?.message).toContain(`rdc machine deprovision ${MACHINE}`);
-    expect(content?.next?.run).toBe(`rdc machine deprovision ${MACHINE}`);
+    expect(content?.person?.run).toBe(`rdc machine deprovision ${MACHINE}`);
+    expect(content?.next).toBeUndefined();
     expect(world.executed).toEqual([]);
   });
 
@@ -215,11 +217,13 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
       expect(answer?.structuredContent, tool).toMatchObject({
         code: 'POLICY_DENIED',
         decisionCode: 'CONFIRMATION_REQUIRED',
-        next: { run: line },
+        person: { run: line },
       });
+      // The refused command is no next step for the AI.
+      expect(answer?.structuredContent?.next, tool).toBeUndefined();
       const text = answer?.structuredContent?.message;
       expect(text).toContain('the original repository demo');
-      expect(text).toContain(`Only the person can run it, in their own terminal: \`${line}\``);
+      expect(text).toContain(`The person can run it in their own terminal: \`${line}\``);
       expect(text).not.toMatch(/confirm/i);
       // What an AI fills in for the person changes nothing.
       const again = (await call(world, 'g_grand', tool, { ...args, confirm: 'demo' })).result;
@@ -232,7 +236,9 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
     const world = await boot([opted('g_words')]);
     const said = async (tool: string, args: Record<string, unknown>) =>
       (await call(world, 'g_words', tool, args)).result?.structuredContent?.message;
-    expect(await said('repo_exec', { ref: 'demo', cmd: 'ls' })).toContain('written by an AI');
+    expect(await said('repo_exec', { ref: 'demo', cmd: 'ls' })).toContain(
+      'An AI wrote this command'
+    );
     expect(await said('repo_delete', { ref: 'demo' })).toContain('only a backup brings back');
     // Control: stopping loses nothing.
     expect(await said('repo_down', { ref: 'demo' })).not.toMatch(/undone|backup/);
@@ -248,6 +254,44 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
       // The policy's own way out: try it on a copy.
       next: { run: 'rdc repo fork demo --tag <tag>' },
     });
+    expect(world.executed).toEqual([]);
+  });
+
+  it('a command that policy forbids offers no way around it', async () => {
+    const closed: PolicyDocument = {
+      version: 1,
+      defaults: { commands: { allow: ['*'], deny: ['repo exec'] } },
+    };
+    const world = await boot([{ ...opted('g_closed'), policies: { org: closed } }]);
+    const answer = await call(world, 'g_closed', 'repo_exec', { ref: 'demo:trial', cmd: 'id' });
+    const said = answer.result?.structuredContent;
+    expect(said?.code).toBe('POLICY_DENIED');
+    expect(said?.person).toBeUndefined();
+    expect(said?.next).toBeUndefined();
+    expect(said?.message).not.toContain("exec demo:trial 'id'");
+    expect(world.executed).toEqual([]);
+  });
+
+  it('a mistyped name is called unknown, never an original', async () => {
+    const world = await boot([opted('g_typo')]);
+    const said = (await call(world, 'g_typo', 'repo_delete', { ref: 'dmeo' })).result
+      ?.structuredContent;
+    expect(said?.code).toBe('INVALID_REQUEST');
+    expect(said?.message).toContain('dmeo');
+    expect(said?.message).not.toMatch(/original|rdc repo delete/);
+    expect(said?.person).toBeUndefined();
+  });
+
+  it('a restore under a new name names what it would make, not its source', async () => {
+    const world = await boot([opted('g_new')]);
+    const restore = async (args: Record<string, unknown>) =>
+      (await call(world, 'g_new', 'backup_restore', args)).result?.structuredContent;
+    // The first answer hands back the input a restore needs, as an AI would then send it.
+    const first = await restore({ 'artifact-ref': 'demo', as: 'fresh', machine: MACHINE });
+    const input = /The input: (\{.*\})/.exec(first?.message ?? '')?.[1] ?? '{}';
+    const said = await restore(JSON.parse(input) as Record<string, unknown>);
+    expect(said?.message).toContain('make the original repository fresh');
+    expect(said?.message).not.toContain('repository demo');
     expect(world.executed).toEqual([]);
   });
 

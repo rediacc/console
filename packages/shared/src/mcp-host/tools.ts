@@ -50,7 +50,7 @@ function toWireTool(entry: McpToolEntry): WireTool {
   return {
     name: entry.name,
     title: wireTitle(entry.name),
-    description: wireDescription(entry.description),
+    description: wireDescription(entry.name, entry.description),
     inputSchema: wireInputSchema(entry),
     annotations: { ...entry.annotations },
   };

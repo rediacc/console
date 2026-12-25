@@ -40,21 +40,36 @@ import { parseSecret } from './agent-grant-wire.js';
 
 const ROUTE = '/account/api/v1/action-requests';
 
+/** A call as the person signs it, and the identity of the repository it names. */
+export interface PinnedCall {
+  args: Record<string, unknown>;
+  /** The repository's GUID: a repository deleted and made anew under the same name is another one. */
+  guid: string;
+}
+
 /**
  * The call as the person signs it: its repository with name, tag and machine, so that the page shows which one it is
- * and a name that comes to mean another repository later makes another command.
- * Undefined when the call names no single repository of the config.
+ * and a name that comes to mean another repository later makes another command. Undefined when the call names no
+ * single repository of the config.
+ *
+ * The page cannot show the GUID, so it is bound beside the digest: in the poll secret, which finds the request again
+ * and redeems it, and in the comparison before the run. A promote keeps name and GUID while the data under them
+ * changes. That needs no more: what may be asked can be undone and loses no data, and promoting an original takes a
+ * person of its own.
  */
-export async function pinnedArgs(
+export async function pinnedCall(
   { repoPositional }: Pick<ContractCommand, 'repoPositional'>,
   args: Record<string, unknown>,
   config: RdcConfig
-): Promise<Record<string, unknown> | undefined> {
+): Promise<PinnedCall | undefined> {
   const ref = repoPositional ? args[repoPositional] : undefined;
   if (!repoPositional || typeof ref !== 'string') return undefined;
   try {
     const { tag, machine } = await resolveMachine(ref, placementViewFromConfig(config));
-    return { ...args, [repoPositional]: `${parseRef(ref).name}:${tag}@${machine}` };
+    const { name } = parseRef(ref);
+    const guid = config.resources?.repositories?.[name]?.tags[tag]?.repositoryGuid;
+    if (!guid) return undefined;
+    return { args: { ...args, [repoPositional]: `${name}:${tag}@${machine}` }, guid };
   } catch {
     return undefined;
   }
@@ -90,6 +105,8 @@ export interface PersonCall {
   entry: ContractCommand;
   params: Record<string, unknown>;
   positionals: Record<string, unknown>;
+  /** The repository's GUID ({@link PinnedCall}). */
+  guid: string;
   /** The most this call may wait. */
   waitMs: number;
 }
@@ -188,7 +205,7 @@ async function raiseBody(sessions: AgentGrantSessions, call: PersonCall, secret:
   };
   const digest = await runStepDigest(run, stepKey);
   const step = await hashedRaiseStep(run, stepKey);
-  const pollSecret = await grantPollSecret(secret, digest);
+  const pollSecret = await grantPollSecret(secret, `${digest}|${call.guid}`);
   const body = {
     authTag: await deriveAuthTag(secret),
     request: {

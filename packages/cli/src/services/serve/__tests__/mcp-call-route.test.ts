@@ -276,7 +276,9 @@ describe('POST /v1/mcp/call', () => {
       await call(world, world.grants.g_m as Grant, { tool: 'repo_status', args: GRAND })
     );
     expect(codeOf(outside)).toBe('POLICY_DENIED');
-    expect(outside.result?.structuredContent?.message).toContain('machine-a');
+    // The call named the repository only, so the refusal does not tell where it is.
+    expect(outside.result?.structuredContent?.message).toContain('does not cover the machine');
+    expect(outside.result?.structuredContent?.message).not.toContain('machine-a');
     expect(world.executed).toEqual([]);
 
     const inside = await answerOf(
