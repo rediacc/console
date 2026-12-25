@@ -48,6 +48,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 
 - **Token.** `REDIACC_TOKEN` needs the `backup:read` and `backup:restore` scopes. A CLI login never carries `backup:restore`, so create the token on the portal's API Tokens page, on a team, as an organization owner or admin.
 - **Snapshot.** The newest of the named repository is fetched. A fork has snapshots of its own, so name it as `name:tag`. `--at <time|snapshot>` picks another, and `--from <storeId>` reads one named [store](/en/docs/backup-destinations).
+- **Script.** When backups of the repository come from two machines and `rdc` cannot tell which is meant, a script is refused. Name the machine once, as `mail@<machine>`, and the same command works every night. For a machine that is not in the config, the refusal prints a code to use instead of its name.
 - **Resume.** An interrupted fetch keeps the partial copy, and the same command continues.
 
 The image is written to `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` is the snapshot's UTC time and short id, so every snapshot keeps its own file and one download never changes another. Outside Linux it stays encrypted and cannot be opened locally, so send it to a Linux machine with `rdc backup upload`.

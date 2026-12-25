@@ -25,6 +25,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { assertNamesTheApp } from './backup-named.js';
 
 const FUNCTION = 'backup_churn_probe';
 const DEFAULT_SAMPLES = 3;
@@ -210,6 +211,7 @@ function recommendationText(rec: CellRecommendation): string {
 async function runChurn(repoRef: string, options: ChurnOptions): Promise<void> {
   const samples = parseSamples(options.samples);
   const intervalSeconds = parseInterval(options.interval);
+  await assertNamesTheApp(repoRef);
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
 
   const measurement = await measureChurn({

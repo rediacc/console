@@ -10,9 +10,11 @@ const mockAccountServerFetch = vi.hoisted(() => vi.fn());
 // These verbs read the hosted backup plane, which needs a login (PLAN-free-license R13); a logged-in operator is the case under test.
 const mockOwners = vi.hoisted(() => vi.fn());
 const mockElsewhere = vi.hoisted(() => vi.fn());
+const mockOwnerOf = vi.hoisted(() => vi.fn());
 vi.mock('../../services/backup/backup-lines.js', () => ({
   ownersByStream: mockOwners,
   backupsElsewhere: mockElsewhere,
+  ownerOfSnapshot: mockOwnerOf,
   SNAPSHOT_ID: /^\d{8}T\d{6}Z-[0-9a-f]{16}$/,
 }));
 vi.mock('../../services/account/subscription-auth.js', () => ({
@@ -715,47 +717,35 @@ describe('backup retention', () => {
  * from another repository never reaches the delete route.
  */
 describe('backup snapshots delete', () => {
-  const owned = { snapshotId: 'snap-1', lineageGuid: 'lin-1', streamId: 's-1', createdAt: 'x' };
-  const resolveUrl = (id: string) =>
-    `/account/api/v1/backups/snapshots/resolve?lineage=lin-1&anchorSnapshotId=${id}`;
-
-  it('deletes through the account route once the id resolves inside the repository lineage', async () => {
+  beforeEach(() => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch
-      .mockResolvedValueOnce(owned)
-      .mockResolvedValueOnce({ deleted: ['snap-1'] });
+  });
+  const remove = (id: string) => run(['snapshots', 'delete', 'shop', id]);
 
-    await run(['snapshots', 'delete', 'shop', 'snap-1']);
-
-    // One lookup by id: the listing is capped at 500 rows and an older id is not in it.
-    expect(mockAccountServerFetch.mock.calls[0][0]).toBe(resolveUrl('snap-1'));
-    const [url, init] = mockAccountServerFetch.mock.calls[1] as [string, { method: string }];
+  it('deletes through the account route once the id is one of this repository', async () => {
+    mockOwnerOf.mockResolvedValue('own');
+    mockAccountServerFetch.mockResolvedValueOnce({ deleted: ['snap-1'] });
+    await remove('snap-1');
+    expect(mockOwnerOf).toHaveBeenCalledWith({ lineage: 'lin-1', guid: 'repo-1' }, 'snap-1');
+    const [url, init] = mockAccountServerFetch.mock.calls[0] as [string, { method: string }];
     expect(url).toBe('/account/api/v1/backups/snapshots/snap-1');
     expect(init.method).toBe('DELETE');
   });
 
-  it('refuses an id that is not in the named repository, without calling the delete route', async () => {
-    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
-    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockRejectedValueOnce(
-      Object.assign(new Error('No snapshot matches in this lineage'), { status: 404 })
-    );
-
-    await expect(run(['snapshots', 'delete', 'shop', 'snap-other'])).rejects.toThrow(
-      'commands.backup.snapshots.delete.notInRepo'
-    );
-    expect(mockAccountServerFetch).toHaveBeenCalledTimes(1);
+  it.each<[string, unknown, string]>([
+    ['not in its history', 'none', 'commands.backup.snapshots.delete.notInRepo'],
+    ['of another one', { text: 'shop (a fork) on web', key: 'shop:test' }, 'Nothing was deleted'],
+    ['of nobody knows whom', {}, 'Nothing was deleted'],
+  ])('refuses an id that is %s, without calling the delete route', async (_name, owner, text) => {
+    mockOwnerOf.mockResolvedValue(owner);
+    await expect(remove('snap-other')).rejects.toThrow(text);
+    expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
 
   it('does not read an outage as "not in this repository"', async () => {
-    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
-    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockRejectedValueOnce(
-      Object.assign(new Error('unavailable'), { status: 503 })
-    );
-
-    await expect(run(['snapshots', 'delete', 'shop', 'snap-1'])).rejects.toThrow('unavailable');
-    expect(mockAccountServerFetch).toHaveBeenCalledTimes(1);
+    mockOwnerOf.mockRejectedValue(new Error('unavailable'));
+    await expect(remove('snap-1')).rejects.toThrow('unavailable');
+    expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
 });

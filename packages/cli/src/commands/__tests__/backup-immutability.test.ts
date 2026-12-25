@@ -59,6 +59,16 @@ vi.mock('../backup-storage-browse.js', () => ({
   resolveLineage: vi.fn().mockResolvedValue('lin-1'),
   lineageOf: (r: { grandGuid?: string; repositoryGuid: string }) => r.grandGuid ?? r.repositoryGuid,
 }));
+vi.mock('../../services/config/config-resources.js', () => ({
+  configService: {
+    getRepository: () => Promise.resolve({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' }),
+    getRepositoryGuidMap: () => Promise.resolve({ 'repo-1': 'shop:latest' }),
+    getCurrent: () => Promise.resolve(null),
+  },
+}));
+vi.mock('../../utils/repo-ref-local.js', () => ({
+  resolveRepoRefLocal: () => Promise.resolve({ repoKey: 'shop', name: 'shop', tag: 'latest' }),
+}));
 vi.mock('../../utils/guid-resolver.js', () => ({
   loadGuidMap: () => Promise.resolve({}),
   createGuidResolver: () => (guid: string) => guid,
@@ -204,18 +214,22 @@ describe('backup undelete', () => {
 });
 
 describe('backup snapshots delete under a delayed-deletion window', () => {
-  const owned = { snapshotId: 'snap-1', lineageGuid: 'lin-1' };
+  const owned = { snapshotId: 'snap-1', lineageGuid: 'lin-1', streamId: 's-1' };
+  const stream = {
+    ...{ streamId: 's-1', repositoryGuid: 'repo-1', machineId: 'code', lineageGuid: 'lin-1' },
+    newestSnapshotId: 'snap-1',
+  };
+  const answering = (deletion: Record<string, unknown>) => (path: string) => {
+    if (path.includes('/snapshots/resolve')) return Promise.resolve(owned);
+    return Promise.resolve(path.endsWith('/backups/status') ? { streams: [stream] } : deletion);
+  };
 
   beforeEach(() => {
-    mockFetch.mockImplementation((path: string) =>
-      Promise.resolve(path.includes('/snapshots/resolve') ? owned : { deleted: ['snap-1'] })
-    );
+    mockFetch.mockImplementation(answering({ deleted: ['snap-1'] }));
   });
 
   async function deleteWith(answer: Record<string, unknown>): Promise<void> {
-    mockFetch.mockImplementation((path: string) =>
-      Promise.resolve(path.includes('/snapshots/resolve') ? owned : answer)
-    );
+    mockFetch.mockImplementation(answering(answer));
     await run(['snapshots', 'delete', 'shop', 'snap-1']);
   }
 

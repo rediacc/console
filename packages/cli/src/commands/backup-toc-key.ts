@@ -25,6 +25,7 @@ import { machineConnections } from '../services/machine/machine-connection.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { assertNamesTheApp } from './backup-named.js';
 
 /** Outcomes that leave the machine without the key this credential derives. */
 const FAILING = new Set<TocKeyResult['outcome']>([
@@ -60,6 +61,7 @@ async function runTocKeySync(
   repoRef: string,
   options: { replace?: boolean; dryRun?: boolean }
 ): Promise<TocKeyResult[]> {
+  await assertNamesTheApp(repoRef);
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);

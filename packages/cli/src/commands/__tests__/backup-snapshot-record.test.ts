@@ -12,6 +12,8 @@ vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch:
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn(), print: vi.fn() },
 }));
+// Which repository a bare name means: backup-ways-on.test.ts and backup-named.test.ts.
+vi.mock('../backup-named.js', () => ({ assertNamesTheApp: () => Promise.resolve() }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: vi.fn() }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({ recordBackupRun: vi.fn() }));
 vi.mock('../../utils/errors.js', () => ({

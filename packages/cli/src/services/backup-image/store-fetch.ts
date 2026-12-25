@@ -292,7 +292,8 @@ export async function runStoreFetch(
   const { lineage = own } = resolve;
   const pick: StorePick =
     req.store === undefined
-      ? ((await deps.pickStores?.(lineage)) ?? { stores: [HOME_STORE], explicit: false })
+      ? (resolve.pick ??
+        (await deps.pickStores?.(lineage)) ?? { stores: [HOME_STORE], explicit: false })
       : { stores: [req.store], explicit: true };
   const base = req.update === undefined ? undefined : new UpdateBase(req.update);
   // The error a failed attempt raised, rethrown as is when no store served.

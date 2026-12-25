@@ -8,11 +8,15 @@ import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/dur
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { ownerOfSnapshot } from '../services/backup/backup-lines.js';
+import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
-import { resolveLineage } from './backup-storage-browse.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { assertNamesTheApp } from './backup-named.js';
+import { lineageOf, resolveLineage } from './backup-storage-browse.js';
 
 interface BackupRetentionPolicy {
   lineageGuid: string;
@@ -249,28 +253,31 @@ export function registerBackupSnapshots(backup: Command): void {
     });
 }
 
-/** Refuse an id that does not resolve inside the repository's own lineage. */
-async function assertSnapshotInRepo(
-  lineage: string,
-  snapshotId: string,
-  repoRef: string
-): Promise<void> {
-  // Ownership is one indexed lookup by id inside the lineage: the listing is capped at 500 rows, and an older id is not in it.
-  try {
-    await accountServerFetch(
-      `/account/api/v1/backups/snapshots/resolve?lineage=${encodeURIComponent(lineage)}&anchorSnapshotId=${encodeURIComponent(snapshotId)}`
-    );
-  } catch (error) {
-    if ((error as { status?: unknown } | null)?.status !== 404) throw error;
+/** Refuse an id that is not of this very repository: its lineage also has its forks, and apps that were restored from it. */
+async function assertSnapshotOfRepo(repoRef: string, snapshotId: string): Promise<void> {
+  await assertNamesTheApp(repoRef);
+  const { repoKey } = await resolveRepoRefLocal(repoRef);
+  const repo = await configService.getRepository(repoKey);
+  if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
+  const named = { lineage: lineageOf(repo), guid: repo.repositoryGuid };
+  const owner = await ownerOfSnapshot(named, snapshotId);
+  if (owner === 'own') return;
+  if (owner === 'none') {
     throw new ValidationError(
       t('commands.backup.snapshots.delete.notInRepo', { snapshot: snapshotId, name: repoRef })
     );
   }
+  const whose =
+    owner.text === undefined
+      ? `The account does not say whose backup ${snapshotId} is`
+      : `${snapshotId} is a backup of ${owner.text}, and not of "${repoKey}"`;
+  const instead =
+    owner.key === undefined ? '' : ` If that one is meant, use its name: ${owner.key}`;
+  throw new ValidationError(`${whose}. Nothing was deleted.${instead}`);
 }
 
 async function runSnapshotDelete(repoRef: string, snapshotId: string): Promise<void> {
-  const lineage = await resolveLineage(repoRef);
-  await assertSnapshotInRepo(lineage, snapshotId, repoRef);
+  await assertSnapshotOfRepo(repoRef, snapshotId);
   const result = await accountServerFetch<{
     deleted: string[];
     delayed?: boolean;

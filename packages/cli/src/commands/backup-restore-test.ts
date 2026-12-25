@@ -17,7 +17,8 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { settleDeletedRepoLicense } from '../services/account/license-retire.js';
-import { otherLineageOf } from '../services/backup/backup-lines.js';
+import { otherLineageOf, storesHolding } from '../services/backup/backup-lines.js';
+import { HOME_STORE, storeParam } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
@@ -30,6 +31,7 @@ import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { shellQuote } from '../utils/shell-quote.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { readSourceAnchor } from './backup-restore-chunk.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
 import { lineageOf } from './backup-storage-browse.js';
@@ -179,16 +181,21 @@ async function restoreAndCompare(args: {
   copy: string;
   machine: string;
   lineage: string;
+  /** The store that has the snapshot; undefined is the home store. */
+  store?: string;
   snapshotId: string;
   /** The source's GUID for the anchor compare; undefined for `--restore-to`, where the anchor is not on this machine. */
   sourceGuid: string | undefined;
 }): Promise<Verdict> {
-  const { copy, machine, lineage, snapshotId, sourceGuid } = args;
+  const { copy, machine, lineage, store, snapshotId, sourceGuid } = args;
   await deployRepoKeyIfNeeded(copy, machine);
   const restore = await getExecutor().execute({
     functionName: 'backup_restore',
     machineName: machine,
-    params: { repository: copy, lineage, at: snapshotId, dry_run: false, no_seed: true },
+    params: {
+      ...{ repository: copy, lineage, at: snapshotId, dry_run: false, no_seed: true },
+      ...storeParam(store ?? HOME_STORE),
+    },
     captureOutput: true,
     probe: true,
   });
@@ -273,6 +280,8 @@ interface RestoreTestPlan {
   /** Set only for `--restore-to`. */
   restoreTo?: string;
   lineage: string;
+  /** The store that has the snapshot; undefined is the home store. */
+  store?: string;
   snapshotId: string;
   source: SourceRepo & { credential: string };
 }
@@ -294,17 +303,23 @@ async function assertRestoreToMachine(restoreTo: string, sourceMachine: string):
 async function indexedWhere(
   source: SourceRepo,
   snapshotId: string
-): Promise<{ lineage: string; imageBytes: number | undefined }> {
+): Promise<{ lineage: string; imageBytes: number | undefined; store?: string }> {
   const lineage = lineageOf(source);
+  const named = { lineage, guid: source.repositoryGuid };
   const imageBytes = await indexedImageBytes(lineage, snapshotId);
-  if (imageBytes !== undefined) return { lineage, imageBytes };
-  const other = await otherLineageOf({ lineage, guid: source.repositoryGuid }, snapshotId);
+  if (imageBytes !== undefined) {
+    const [store] = await storesHolding(named, lineage, snapshotId);
+    return { lineage, imageBytes, store };
+  }
+  const other = await otherLineageOf(named, snapshotId);
   if (other === undefined) return { lineage, imageBytes };
-  return { lineage: other, imageBytes: await indexedImageBytes(other, snapshotId) };
+  const [store] = await storesHolding(named, other, snapshotId);
+  return { lineage: other, imageBytes: await indexedImageBytes(other, snapshotId), store };
 }
 
 /** Every refusal that can be made before a copy is registered: credential, anchor and room. */
 async function planRestoreTest(repoRef: string, restoreTo?: string): Promise<RestoreTestPlan> {
+  await assertNamesTheApp(repoRef);
   const { repoKey, machineName: sourceMachine } = await resolveRepoRef(repoRef);
   if (restoreTo !== undefined) await assertRestoreToMachine(restoreTo, sourceMachine);
   const machineName = restoreTo ?? sourceMachine;
@@ -319,7 +334,7 @@ async function planRestoreTest(repoRef: string, restoreTo?: string): Promise<Res
   if (!snapshotId) {
     throw new ValidationError(t('commands.backup.verify.restoreTestNoAnchor', { name: repoKey }));
   }
-  const { lineage, imageBytes } = await indexedWhere(source, snapshotId);
+  const { lineage, imageBytes, store } = await indexedWhere(source, snapshotId);
   const free = await datastoreFreeBytes(machineName);
   if (imageBytes === undefined) {
     throw new ValidationError(
@@ -345,6 +360,7 @@ async function planRestoreTest(repoRef: string, restoreTo?: string): Promise<Res
     machineName,
     restoreTo,
     lineage,
+    store,
     snapshotId,
     source: { ...source, credential: source.credential },
   };
@@ -414,6 +430,7 @@ export async function runRestoreTest(
       copy: copy.name,
       machine: plan.machineName,
       lineage: plan.lineage,
+      store: plan.store,
       snapshotId: plan.snapshotId,
       sourceGuid: plan.restoreTo === undefined ? plan.source.repositoryGuid : undefined,
     });

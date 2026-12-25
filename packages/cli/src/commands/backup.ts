@@ -20,6 +20,7 @@ import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { assertMachineExists } from './_validate.js';
 import { registerBackupImageCommands } from './backup-image.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { registerBackupOpsCommands } from './backup-ops.js';
 import { registerBackupPurge } from './backup-purge.js';
 import { restoreResolver, runChunkRestore, settleRestore } from './backup-restore-chunk.js';
@@ -245,7 +246,9 @@ function registerBackupRestore(backup: Command): void {
         // Ranked before the target is registered, like the snapshot: a refused ranking leaves nothing to roll back.
         // An early state of a restored app is in the lineage it came from, and is read and licensed there.
         const readFrom = chunk?.resolve.lineage ?? lineage;
-        const storePick = chunk ? await pickStores(readFrom, options.from) : undefined;
+        const storePick = chunk
+          ? (chunk.resolve.pick ?? (await pickStores(readFrom, options.from)))
+          : undefined;
         // One registration per chunk attempt, after its store resolved the snapshot: a failed attempt's rollback step removes it, and the next store registers it again.
         const registerTarget = async (snapshot?: string): Promise<void> => {
           const networkId = await configService.allocateNetworkId({
@@ -363,6 +366,7 @@ async function restorePathRoute(
   }
   const sourceMachine = place.type === 'cluster' ? (options.machine as string) : place.name;
   const repoKey = ref.tag ? `${ref.name}:${ref.tag}` : ref.name;
+  await assertNamesTheApp(repoKey);
   const machineName = options.machine ?? sourceMachine;
   await runRestorePath({
     repoKey,
@@ -449,6 +453,7 @@ async function resolveRestoreTarget(
   // is that repo under its GUID (06 §6.5). Look it up to learn the GUID we pull, then register the restored name as a fresh live record.
   // The TAG is part of the source: a bare name resolves to the family's grand, so `observability:lab@m` pulled and probed the GRAND's GUID on a machine that only holds the lab fork's pushed image.
   const sourceKey = ref.tag ? `${ref.name}:${ref.tag}` : ref.name;
+  await assertNamesTheApp(sourceKey);
   const source = await configService.getRepository(sourceKey);
   if (!source) {
     throw new ValidationError(t('commands.backup.restore.sourceUnknown', { name: sourceKey }));

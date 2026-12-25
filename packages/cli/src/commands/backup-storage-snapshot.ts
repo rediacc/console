@@ -21,6 +21,7 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { formatBytes } from '../utils/format.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { parseVerifyVerdict } from './backup-storage-parser.js';
 
 /**
@@ -217,6 +218,7 @@ export function registerBackupSnapshot(backup: Command): void {
       ) => {
         try {
           const uploadParams = snapshotUploadParams(options);
+          await assertNamesTheApp(repoRef);
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           const result = await executeRepoFunction(
             'backup_snapshot',

@@ -40,7 +40,7 @@ rdc backup retention clear my-app
 
 A strategy can carry the policy for its repositories: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, and `--retention none` removes it. Snapshots passing their checks are also protected, see [Verify and repair](/en/docs/backup-restore-verify).
 
-A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`, and data only it used is freed by the next garbage collection.
+A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`, and data only it used is freed by the next garbage collection. A snapshot of a fork is refused under the name of its app, so name the fork, as `my-app:test`.
 
 ## Delayed destruction
 

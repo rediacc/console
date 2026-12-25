@@ -20,6 +20,12 @@ interface Stream {
   /** Where it is not the one of the family. */
   lineage?: string;
   replaced?: boolean;
+  /** Where it is not the home store. */
+  store?: string;
+  /** The account does not say of which stream it is. */
+  unnamed?: boolean;
+  /** Deleted, and kept for a time. */
+  held?: boolean;
 }
 interface Asked {
   functionName: string;
@@ -45,6 +51,14 @@ const STRANGER = stream(GONE, 'code-b', '2026-12-20T02:00:00.000Z', 'e');
 const w = vi.hoisted(() => ({
   streams: [] as Stream[],
   codes: {} as Record<string, { machineCode: string }>,
+  /** The app was deleted, and its fork was not. */
+  deleted: false,
+  /** Its record is in the archive of the config. */
+  archived: true,
+  /** The order in which the account ranks the stores of the whole family. */
+  ranked: ['home'],
+  /** What the journal of web says is its own last snapshot. */
+  journal: '',
   dead: [] as string[],
   agent: false,
   /** What the person picks from a list, by a part of its text, and says to a question. */
@@ -55,6 +69,9 @@ const w = vi.hoisted(() => ({
   /** Every snapshot that was read, as `<command> <id> on <machine>`. */
   read: [] as string[],
   added: {} as Record<string, unknown>,
+  deletedIds: [] as string[],
+  /** The store each of them was read from. */
+  stores: [] as string[],
   /** The lineage each of them was read in, and licensed for. */
   lineages: [] as string[],
 }));
@@ -74,7 +91,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
         resources: {
           machines,
           repositories: {
-            shop: { grand: 'latest', tags: REPOS, placement },
+            shop: w.deleted
+              ? { grand: 'test', tags: { test: REPOS.test }, placement }
+              : { grand: 'latest', tags: REPOS, placement },
             shop2: { grand: 'latest', tags: RESTORED, placement },
           },
         },
@@ -85,9 +104,14 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getRepository: (key: string) => {
       const [name, tag = 'latest'] = key.split(':');
       const known: Record<string, typeof REPOS> = { shop: REPOS, shop2: RESTORED };
-      const record = known[name]?.[tag] as (typeof REPOS)[string] | undefined;
-      return Promise.resolve(record && { ...record, tag, placement });
+      // A bare name goes to what is left of the family, as the grand pointer does.
+      const own = w.deleted && name === 'shop' && tag === 'latest' ? 'test' : tag;
+      const record = known[name]?.[own] as (typeof REPOS)[string] | undefined;
+      return Promise.resolve(record && { ...record, tag: own, placement });
     },
+    listArchivedRepositories: () =>
+      Promise.resolve(w.archived ? [{ name: 'shop', tag: 'latest', repositoryGuid: APP }] : []),
+    getEffectiveConfigName: () => 'mine',
     getRepositoryGuidMap: () =>
       Promise.resolve({ [APP]: 'shop:latest', [TEST]: 'shop:test', [APP2]: 'shop2:latest' }),
     listRepositories: () => Promise.resolve([]),
@@ -112,6 +136,7 @@ const LISTING = JSON.stringify({
   ...{ source: 'chunk-store', truncated: false, totalSize: 9 },
   entries: [{ path: 'etc/hosts', type: 'file', size: 9 }],
 });
+const FREE = String(100 * 1024 ** 3);
 /** What the machines do. The journal of web knows its own last snapshot. */
 function renet({ functionName, machineName, params }: Asked) {
   if (w.dead.includes(machineName)) {
@@ -119,10 +144,11 @@ function renet({ functionName, machineName, params }: Asked) {
   }
   const ok = (stdout: string) => ({ success: true, exitCode: 0, state: 'succeeded', stdout });
   if (functionName === 'backup_verify') {
-    return ok(JSON.stringify({ status: 'verified', snapshotId: LAST.id }));
+    return ok(JSON.stringify({ status: 'verified', snapshotId: w.journal || LAST.id }));
   }
   w.read.push(`${functionName} ${String(params.at)} on ${machineName}`);
   w.lineages.push(String(params.lineage));
+  w.stores.push(String(params.store ?? 'home'));
   if (functionName === 'backup_restore_path') return ok(JSON.stringify({ bytesWritten: 9 }));
   return ok(functionName === 'backup_browse_at' ? LISTING : '{}');
 }
@@ -141,11 +167,13 @@ vi.mock('../../services/account/subscription-auth.js', () => ({
   getSubscriptionServerUrl: () => 'https://x',
 }));
 const rowOf = (s: Stream) => ({
-  ...{ snapshotId: s.id, createdAt: s.at, streamId: `s-${s.id}`, lineageGuid: s.lineage ?? APP },
+  ...{ snapshotId: s.id, createdAt: s.at, lineageGuid: s.lineage ?? APP },
+  streamId: s.unnamed ? undefined : `s-${s.id}`,
   hasIndex: true,
+  totalBytes: 9 * 1024 ** 3,
 });
 const statusOf = (s: Stream) => ({
-  ...{ streamId: `s-${s.id}`, storeId: 'home', lineageGuid: s.lineage ?? APP },
+  ...{ streamId: `s-${s.id}`, storeId: s.store ?? 'home', lineageGuid: s.lineage ?? APP },
   ...(s.replaced === undefined ? {} : { replaced: s.replaced }),
   ...{ repositoryGuid: s.repositoryGuid, machineId: s.machineId },
   ...{ newestSnapshotId: s.id, newestSnapshotAt: s.at },
@@ -153,7 +181,11 @@ const statusOf = (s: Stream) => ({
 /** The line of the anchor, at a time or as it is. */
 function resolved(q: URLSearchParams) {
   const found = w.streams.find(
-    (s) => s.id === q.get('anchorSnapshotId') && (s.lineage ?? APP) === q.get('lineage')
+    (s) =>
+      s.id === q.get('anchorSnapshotId') &&
+      (!s.held || q.get('includeDeleted') === '1') &&
+      (s.lineage ?? APP) === q.get('lineage') &&
+      (s.store ?? 'home') === (q.get('storeId') ?? s.store ?? 'home')
   );
   if (found && found.at <= (q.get('at') ?? found.at)) return Promise.resolve(rowOf(found));
   return Promise.reject(Object.assign(new Error('none'), { status: 404 }));
@@ -164,7 +196,8 @@ function account({ pathname, searchParams }: URL) {
   }
   if (pathname.endsWith('/resolve')) return resolved(searchParams);
   return Promise.resolve({
-    ...{ verificationState: 'proven', stores: [] },
+    verificationState: 'proven',
+    stores: w.ranked.map((storeId) => ({ storeId, newestSnapshotId: 'x', lastVerifyOk: true })),
     // Those of one lineage, as the real one: a restored app has some in another.
     manifests: w.streams
       .filter((s) => (s.lineage ?? APP) === (searchParams.get('lineage') ?? APP))
@@ -172,7 +205,13 @@ function account({ pathname, searchParams }: URL) {
   });
 }
 vi.mock('../../services/account/account-client.js', () => ({
-  accountServerFetch: (path: string) => account(new URL(path, 'https://x')),
+  accountServerFetch: (path: string, init?: { method?: string }) => {
+    const url = new URL(path, 'https://x');
+    if (init?.method !== 'DELETE') return account(url);
+    const id = url.pathname.split('/').at(-1) ?? '';
+    w.deletedIds.push(id);
+    return Promise.resolve({ deleted: [id] });
+  },
 }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({
   recordBackupRun: () => Promise.resolve(),
@@ -189,12 +228,18 @@ vi.mock('../../services/machine/machine-connection.js', () => ({
       w.dead.includes(name)
         ? Promise.reject(new Error('no route to host'))
         : Promise.resolve({
-            ...{ sftp: { exec: () => Promise.resolve('absent') }, release: () => undefined },
+            ...{
+              sftp: {
+                exec: (line: string) => Promise.resolve(line.startsWith('df ') ? FREE : 'absent'),
+              },
+              release: () => undefined,
+            },
             ...{ machine: { ip: '10.0.0.9', user: 'u' }, sshPrivateKey: 'k' },
           }),
   },
 }));
 vi.mock('../../services/executor/repo-license-context.js', () => ({
+  RESTORE_TEST_PREFIX: 'restoretest-',
   resolveRestoreLicenseContext: () => Promise.resolve({}),
   restoreLicenseAlreadyInstalled: () => Promise.resolve(true),
 }));
@@ -213,11 +258,12 @@ vi.mock('../backup-image-deps.js', async (original) => {
     withInterrupt: (run: (signal: AbortSignal) => unknown) => run(new AbortController().signal),
     realStoreFetchDeps: () => ({
       ...real.realStoreFetchDeps(),
-      mintSession: (lineageGuid: string) => {
+      mintSession: (lineageGuid: string, store = 'home') => {
         w.lineages.push(lineageGuid);
+        w.stores.push(store);
         return Promise.resolve({ token: 't', lineageGuid });
       },
-      pickStores: () => Promise.resolve({ stores: ['home'], explicit: false }),
+      pickStores: () => Promise.resolve({ stores: w.ranked, explicit: false }),
       renetPath: () => Promise.resolve('renet'),
       readHead: () => Promise.resolve(Buffer.from('LUKS\xba\xbe\0\x02', 'latin1')),
       runRenet: (_renet: string, args: string[]) => {
@@ -268,6 +314,7 @@ beforeEach(() => {
   Object.assign(w, {
     ...{ streams: [LAST, FORK, OLD_COPY], codes: {}, dead: ['web'], picks: LAST.id, agrees: true },
     ...{ asked: [], said: [], read: [], added: {} },
+    ...{ deletedIds: [], deleted: false, archived: true, ranked: ['home'], journal: '' },
   });
   as('a script');
   for (const level of ['info', 'success', 'warn', 'error', 'print'] as const) {
@@ -286,6 +333,7 @@ async function rdc(line: string): Promise<string> {
   w.said = [];
   w.read = [];
   w.lineages = [];
+  w.stores = [];
   const program = new Command().exitOverride();
   registerBackupCommands(program);
   const error = await program.parseAsync(line.split(' ').slice(1), { from: 'user' }).then(
@@ -337,7 +385,8 @@ describe('the machine has died, and the config is from 4.0.1', () => {
       expect(text).toContain(LAST.id);
       expect(text).toContain(OLD_COPY.id);
       expect(text).toContain('The latest of them is not always the right one');
-      const ways = waysIn(text, name);
+      // The one for a script names a machine and no snapshot: 'download names its machine', below.
+      const ways = waysIn(text, name).filter((way) => way.includes('--at'));
       expect(ways.length, text).toBeGreaterThan(0);
       let reached = 0;
       for (const way of ways) {
@@ -531,4 +580,232 @@ describe('a restored app, and the state from before its licence was its own', ()
     await rdc('rdc backup restore shop2@web -m fresh --as back');
     expect([idsRead(), w.lineages]).toEqual([[EARLY.id], [APP]]);
   });
+});
+
+describe('the app was deleted, and its fork was not', () => {
+  beforeEach(() => {
+    Object.assign(w, { deleted: true, dead: [], streams: [LAST, FORK] });
+    w.codes = { web: { machineCode: 'code-b' } };
+  });
+
+  it.each([
+    'rdc backup restore shop@web -m fresh --as back',
+    `rdc backup restore shop@web --at ${NOW} --path etc/hosts`,
+    `rdc backup browse shop --at ${NOW}`,
+    'rdc backup check shop',
+    'rdc backup verify shop --restore-test',
+    'rdc backup download shop --store --to /tmp/x',
+    'rdc backup download shop@web --to /tmp/x',
+    'rdc backup verify shop',
+    'rdc backup snapshot shop',
+    'rdc backup churn shop',
+    'rdc backup toc-key sync shop',
+  ])('%s: the bare name is not the fork, for nobody', async (line) => {
+    for (const reader of ['a person', 'a script', 'an agent'] as const) {
+      as(reader);
+      const text = await rdc(line);
+      expect([w.read, w.added, w.asked], `${reader}: ${text}`).toEqual([[], {}, []]);
+      expect(text).toContain('"shop" is not in this config any more');
+      expect(text).toContain(`rdc repo admin archive restore ${APP}`);
+      expect(text).toContain('shop:test');
+    }
+  });
+
+  it('its record is gone too: it is said what is missing, and no command that cannot work', async () => {
+    w.archived = false;
+    const text = await rdc('rdc backup restore shop@web -m fresh --as back');
+    expect(text).toContain('not in the archive');
+    expect(text).not.toContain('archive restore');
+  });
+
+  it('the fork by its name is read as before', async () => {
+    await rdc('rdc backup restore shop:test@web -m fresh --as back');
+    expect(idsRead()).toEqual([FORK.id]);
+  });
+});
+
+describe('two stores', () => {
+  /** The app writes to the office since the summer; its fork still writes to home, which the account ranks first for that. */
+  const SUMMER = stream(APP, 'code-b', '2026-07-01T02:00:00.000Z', '7');
+  const NOW_THERE = { ...stream(APP, 'code-b', '2026-12-22T02:00:00.000Z', '9'), store: 'office' };
+  beforeEach(() => {
+    Object.assign(w, { dead: [], streams: [SUMMER, NOW_THERE, FORK], ranked: ['home', 'office'] });
+    w.codes = { web: { machineCode: 'code-b' } };
+  });
+
+  it.each([
+    'rdc backup restore shop@web -m fresh --as back',
+    `rdc backup restore shop@web --at ${NOW} --path etc/hosts`,
+    `rdc backup browse shop --at ${NOW}`,
+    'rdc backup check shop',
+    'rdc backup download shop --store --to <directory>',
+  ])('%s: the newest of the app itself, from the store that has it', async (line) => {
+    const said = await rdc(typed(line));
+    expect(new Set(idsRead()), said).toEqual(new Set([NOW_THERE.id]));
+    expect(new Set(w.stores)).toEqual(new Set(['office']));
+  });
+
+  it('an id that is only in the second store is found there', async () => {
+    for (const line of [
+      `rdc backup restore shop@web -m fresh --as back --at ${NOW_THERE.id}`,
+      `rdc backup download shop --store --to <directory> --at ${NOW_THERE.id}`,
+      `rdc backup browse shop --at ${NOW_THERE.id}`,
+    ]) {
+      await rdc(typed(line));
+      expect([idsRead(), w.stores], line).toEqual([[NOW_THERE.id], ['office']]);
+    }
+  });
+
+  it('--from is kept to', async () => {
+    await rdc('rdc backup restore shop@web -m fresh --as back --from home');
+    expect([idsRead(), w.stores]).toEqual([[SUMMER.id], ['home']]);
+  });
+
+  it('a list says where each one is', async () => {
+    w.codes = {};
+    w.dead = ['web'];
+    w.streams = [NOW_THERE, OLD_COPY];
+    const text = await rdc('rdc backup restore shop@web -m fresh --as back');
+    expect(text).toMatch(new RegExp(`${NOW_THERE.id}.*in the store office`));
+    expect(text).not.toMatch(new RegExp(`${OLD_COPY.id}.*in the store`));
+  });
+});
+
+describe('the machine was installed anew, and this config knows only its old code', () => {
+  const NEW = stream(APP, 'code-new', '2026-12-23T02:00:00.000Z', '5');
+  const RESTORE = 'rdc backup restore shop@web -m fresh --as back';
+  beforeEach(() => {
+    Object.assign(w, { streams: [LAST, NEW], codes: { web: { machineCode: 'code-b' } } });
+  });
+
+  it('a script is refused with both, and an agent too', async () => {
+    for (const reader of ['a script', 'an agent'] as const) {
+      as(reader);
+      const text = await rdc(RESTORE);
+      expect(w.read).toEqual([]);
+      expect(text).toContain('newer backups from a machine that this config does not know');
+      for (const { id } of [LAST, NEW]) expect(text).toContain(id);
+    }
+  });
+
+  it('a person chooses', async () => {
+    as('a person');
+    w.picks = NEW.id;
+    await rdc(RESTORE);
+    expect(idsRead()).toEqual([NEW.id]);
+  });
+
+  it('the machine runs, and says itself which are its own', async () => {
+    w.dead = [];
+    w.journal = NEW.id;
+    for (const line of [RESTORE, 'rdc backup check shop']) {
+      await rdc(line);
+      expect(new Set(idsRead()), line).toEqual(new Set([NEW.id]));
+    }
+    // A copy on a machine that nobody knows is no reason to doubt a machine that says that it has the old ones.
+    w.journal = LAST.id;
+    await rdc(RESTORE);
+    expect(idsRead()).toEqual([LAST.id]);
+    expect(w.asked).toEqual([]);
+  });
+
+  it('for a time before the new one there is no doubt', async () => {
+    await rdc(`${RESTORE} --at 2026-12-22T00:00:00Z`);
+    expect(idsRead()).toEqual([LAST.id]);
+  });
+});
+
+describe('download names its machine', () => {
+  const downloadAt = (place: string) => `rdc backup download shop${place} --store --to <directory>`;
+
+  it('shop@old is the copy on old', async () => {
+    w.codes = { web: { machineCode: 'code-b' }, old: { machineCode: 'code-old' } };
+    await rdc(typed(downloadAt('@old')));
+    expect(idsRead()).toEqual([OLD_COPY.id]);
+    await rdc(typed(downloadAt('')));
+    expect(idsRead()).toEqual([LAST.id]);
+  });
+
+  it('a script that lasts: no code is known and the machine is dead, and the list says what to write once', async () => {
+    w.streams = [LAST, OLD_COPY];
+    const text = await rdc(typed(downloadAt('')));
+    expect(w.read).toEqual([]);
+    const ways = [
+      ...text.matchAll(/rdc backup download shop@\S+ --store --to <directory>(?! --at)/g),
+    ];
+    expect(ways).toHaveLength(2);
+    const read: string[] = [];
+    for (const [line] of ways) {
+      await rdc(typed(line));
+      read.push(...(idsRead() as string[]));
+      // The next night there is a newer one, and the same line takes it.
+      const [{ machineId }] = w.streams.filter(({ id }) => id === read.at(-1));
+      const later = stream(APP, machineId, '2026-12-24T12:00:00.000Z', '4');
+      const before = w.streams;
+      w.streams = w.streams.map((s) => (s.machineId === machineId ? later : s));
+      await rdc(typed(line));
+      expect(idsRead()).toEqual([later.id]);
+      w.streams = before;
+    }
+    expect(new Set(read)).toEqual(new Set([LAST.id, OLD_COPY.id]));
+  });
+});
+
+describe('a snapshot is deleted by its id', () => {
+  const remove = (ref: string, { id }: Stream) => rdc(`rdc backup snapshots delete ${ref} ${id}`);
+
+  it('of the named app, from whichever machine', async () => {
+    await remove('shop', LAST);
+    await remove('shop', OLD_COPY);
+    expect(w.deletedIds).toEqual([LAST.id, OLD_COPY.id]);
+  });
+
+  it('the one of a fork is refused under the name of the app, and its own name is said', async () => {
+    const text = await remove('shop', FORK);
+    expect(w.deletedIds).toEqual([]);
+    expect(text).toContain('shop:test');
+    expect(text).toContain('Nothing was deleted');
+    await remove('shop:test', FORK);
+    expect(w.deletedIds).toEqual([FORK.id]);
+  });
+
+  it('a restored app: its early one is its own, and the one of the app it came from is not', async () => {
+    const early = { ...stream(APP2, 'code-b', '2026-12-05T02:00:00.000Z', 'b'), replaced: true };
+    const own = { ...stream(APP2, 'code-b', '2026-12-20T02:00:00.000Z', 'c'), lineage: APP2 };
+    w.streams = [LAST, early, own];
+    expect(await remove('shop2', LAST)).toContain('is a backup of shop (the app) on');
+    expect(w.deletedIds).toEqual([]);
+    await remove('shop2', early);
+    await remove('shop2', own);
+    expect(w.deletedIds).toEqual([early.id, own.id]);
+  });
+
+  it('one that is deleted already, and only kept for a time, is not deleted again', async () => {
+    w.streams = [{ ...LAST, held: true }];
+    expect(await remove('shop', LAST)).toContain('is not in the stored history');
+    expect(w.deletedIds).toEqual([]);
+  });
+
+  it('the account does not say whose it is: refused', async () => {
+    w.streams = [{ ...LAST, unnamed: true }];
+    expect(await remove('shop', LAST)).toContain('does not say whose backup');
+    expect(w.deletedIds).toEqual([]);
+  });
+
+  it('the app is gone, and its fork is not: refused', async () => {
+    w.deleted = true;
+    expect(await remove('shop', FORK)).toContain('is not in this config any more');
+    expect(w.deletedIds).toEqual([]);
+  });
+});
+
+it('a restore test reads the snapshot from the store that has it', async () => {
+  const inOffice = { ...stream(APP, 'code-b', '2026-12-22T02:00:00.000Z', '9'), store: 'office' };
+  Object.assign(w, { dead: [], streams: [LAST, inOffice], journal: inOffice.id });
+  const said = await rdc('rdc backup verify shop --restore-test');
+  const restores = w.read.map((line, i) => [line, w.stores[i]] as const);
+  expect(
+    restores.find(([line]) => line.startsWith('backup_restore')),
+    said
+  ).toEqual([`backup_restore ${inOffice.id} on web`, 'office']);
 });

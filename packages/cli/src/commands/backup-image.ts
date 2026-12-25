@@ -25,6 +25,7 @@ import {
   realUploadDeps,
   withInterrupt,
 } from './backup-image-deps.js';
+import { assertNamesTheApp } from './backup-named.js';
 
 export { hashFile, selectAllTargets } from './backup-image-deps.js';
 export { runDownload, runUpload };
@@ -98,14 +99,16 @@ function storeUpdate(
 async function runStoreDownloadCommand(refs: string[], options: DownloadCliOptions): Promise<void> {
   assertStoreSelection(refs, options);
   const json = getOutputFormat() === 'json';
-  const { name, tag, repoKey } = await resolveRepoRefLocal(refs[0]);
+  await assertNamesTheApp(refs[0]);
+  const { name, tag, repoKey, place } = await resolveRepoRefLocal(refs[0]);
   const dir = resolvePath(options.to);
   const update = storeUpdate(options.update, dir, name, tag);
   if (update !== undefined) assertUpdatable(update, dir, name, tag);
   const result = await withInterrupt((signal) =>
     runStoreFetch(
       {
-        ref: repoKey,
+        // The machine whose backups are meant, where one is named: it need not run, nor be the one of the config.
+        ref: place === undefined ? repoKey : `${repoKey}@${place}`,
         dest: (snapshotId) => join(dir, storeImageName(name, tag, snapshotId)),
         update,
         at: options.at,

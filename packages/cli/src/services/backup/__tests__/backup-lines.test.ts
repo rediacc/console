@@ -13,6 +13,8 @@ interface Stream {
   lineage?: string;
   /** Absent as from an older server. */
   replaced?: boolean;
+  /** Lines with the same one have the same snapshots: a copy of the store. */
+  id?: string;
 }
 
 const w = vi.hoisted(() => ({
@@ -28,10 +30,11 @@ const w = vi.hoisted(() => ({
   said: [] as string[],
   /** Where the last command was told to read. */
   lineage: undefined as string | undefined,
+  ranked: ['home'],
 }));
 const LINEAGE = 'app';
 const idOf = (s: Stream, at: string) => {
-  const of = `${s.repositoryGuid}/${s.machineId}/${s.storeId}/${s.lineage}`;
+  const of = s.id ?? `${s.repositoryGuid}/${s.machineId}/${s.storeId}/${s.lineage}`;
   const hex = createHash('sha256').update(of).digest('hex').slice(0, 16);
   return `${at.replace(/[-:]|\.\d+/g, '')}-${hex}`;
 };
@@ -57,11 +60,16 @@ vi.mock('../../account/account-client.js', () => ({
       };
       return Promise.resolve({ streams: [...streams, foreign] });
     }
+    if (url.pathname.includes('/stores/lineage/')) {
+      const stores = w.ranked.map((storeId) => ({ storeId, newestSnapshotId: 'x' }));
+      return Promise.resolve({ stores });
+    }
     const q = url.searchParams;
     // Only in the lineage it is asked about, as the real one.
     const stream = w.streams.find(
       (s) =>
         lineageOf(s) === q.get('lineage') &&
+        (q.get('storeId') ?? s.storeId) === s.storeId &&
         s.taken.some((t) => idOf(s, t) === q.get('anchorSnapshotId'))
     );
     const at = q.get('at');
@@ -171,7 +179,17 @@ async function read(
   return find(store);
 }
 
+/** The stores a command tries for the app on B, in that order. */
+async function order(): Promise<string[] | undefined> {
+  const named = { key: 'shop', guid: 'app', lineage: LINEAGE, machine: 'B' };
+  const find = await snapshotsOf({ ...named, command: 'restore' }, NOW, {}, () =>
+    Promise.resolve('')
+  );
+  return find.pick?.stores;
+}
+
 beforeEach(() => {
+  w.ranked = ['home'];
   Object.assign(w, {
     streams: [APP_ON_B, FORK_ON_B, OLD_ON_A],
     names: { app: 'shop:latest', fork: 'shop:pre-cve' },
@@ -537,6 +555,20 @@ describe('several stores', () => {
 
   it('a store that has only a copy of the same line gives its own snapshot', async () => {
     expect(await read({ machine: 'B' }, NOW, {}, 'office')).toBe(idOf(copy, night(20)));
+  });
+
+  it('they are tried by what they have of this line, and not by the ranking of the family', async () => {
+    // The account puts the store first where a fork has just written.
+    w.ranked = ['usb', 'office', 'home'];
+    expect(await order()).toEqual(['home', 'office']);
+    // The same snapshot in two stores: where it was verified comes first.
+    w.streams = [
+      { ...APP_ON_B, id: 'same' },
+      { ...APP_ON_B, storeId: 'office', id: 'same' },
+    ];
+    expect(await order()).toEqual(['office', 'home']);
+    w.ranked = ['home', 'office'];
+    expect(await order()).toEqual(['home', 'office']);
   });
 
   it('a store that holds only the fork has nothing for the app', async () => {

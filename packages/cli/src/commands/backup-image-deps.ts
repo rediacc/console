@@ -68,6 +68,7 @@ import { ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { lineageOf, resolveLineage } from './backup-storage-browse.js';
 import { postPushDeploy } from './repo-backup.js';
 
@@ -211,6 +212,7 @@ async function listedRepos(): Promise<ListedRepo[]> {
 class ClusterRepoError extends ValidationError {}
 
 async function targetFor(ref: string, listed: ListedRepo[]): Promise<ImageTarget> {
+  await assertNamesTheApp(ref);
   const resolved = await resolveRepoRef(ref, { readOnly: true });
   if (resolved.kubeCluster) {
     throw new ClusterRepoError(t('errors.backupImage.clusterRepo', { ref }));
@@ -442,11 +444,12 @@ export function realStoreFetchDeps(): StoreFetchDeps {
     resolveLineage,
     snapshotsOf: async (ref, at, store) => {
       const { restoreResolver } = await import('./backup-restore-chunk.js');
-      const { repoKey } = await resolveRepoRefLocal(ref);
+      const { repoKey, place: machine } = await resolveRepoRefLocal(ref);
       const repo = await configService.getRepository(repoKey);
       if (!repo) throw new Error(`Repository "${repoKey}" not found in this config.`);
       const named = {
         ...{ key: repoKey, guid: repo.repositoryGuid, lineage: lineageOf(repo) },
+        ...(machine === undefined ? {} : { machine }),
         command: 'download' as const,
       };
       return restoreResolver({ named, at, anyStream: false, store });

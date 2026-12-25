@@ -29,6 +29,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { registerBackupCheck } from './backup-check.js';
 import { registerBackupChurn } from './backup-churn.js';
 import { registerBackupImmutability } from './backup-immutability.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { registerBackupReconcile } from './backup-reconcile.js';
 import { registerBackupRepair } from './backup-repair.js';
 import { registerBackupRetention, registerBackupSnapshots } from './backup-retention-commands.js';
@@ -372,6 +373,8 @@ function registerBackupBrowse(backup: Command): void {
           if (options.from !== undefined && !options.at) {
             throw new ValidationError(t('commands.backup.browse.fromNeedsAt'));
           }
+          // Without a time it lists the mounted image, which is no backup.
+          if (options.at) await assertNamesTheApp(repoRef);
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           let snapshotId = '';
           let result: Awaited<ReturnType<typeof executeRepoFunction>>;
@@ -488,6 +491,7 @@ function registerBackupVerify(backup: Command): void {
             });
             return;
           }
+          await assertNamesTheApp(repoRef);
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           const level = options.deep ? 'full' : 'spot';
           const result = await executeRepoFunction(

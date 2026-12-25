@@ -18,6 +18,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { chooseLine, type NamedRepository, sayWhose } from '../services/backup/backup-lines.js';
+import { storeParam } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
@@ -27,6 +28,7 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { shellQuote } from '../utils/shell-quote.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { askingItsMachine } from './backup-restore-chunk.js';
 import type { BackupManifestEntry } from './backup-storage.js';
 import { lineageOf, RENET_NO_LISTING_EXIT } from './backup-storage-browse.js';
@@ -110,19 +112,19 @@ async function removeScratch(
 /** The newest snapshot of this repository from this machine: proving a relative's says nothing about it. */
 async function newestSnapshot(
   named: NamedRepository
-): Promise<BackupManifestEntry & { lineage: string }> {
+): Promise<BackupManifestEntry & { lineage: string; store: string }> {
   assertHostedBackupAccount();
-  const { line } = await chooseLine(named, new Date().toISOString());
-  const rows = await Promise.all(
-    Object.values(line.anchors).map((anchor) =>
-      accountServerFetch<BackupManifestEntry>(
-        `/account/api/v1/backups/snapshots/resolve?lineage=${encodeURIComponent(line.lineage)}&anchorSnapshotId=${encodeURIComponent(anchor)}`
-      )
-    )
+  const { line, snapshot, stores } = await chooseLine(named, new Date().toISOString());
+  const [store] = stores;
+  // A row of the store it will be read from: another one may have no listing of it.
+  const query = new URLSearchParams({
+    ...{ lineage: line.lineage, anchorSnapshotId: snapshot.snapshotId, storeId: store },
+  });
+  const newest = await accountServerFetch<BackupManifestEntry>(
+    `/account/api/v1/backups/snapshots/resolve?${query.toString()}`
   );
-  const [newest] = rows.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const lineage = await sayWhose(named, newest.snapshotId, { chosen: true });
-  return { ...newest, lineage };
+  return { ...newest, lineage, store };
 }
 
 const REASON_NO_INDEX = 'no stored listing';
@@ -134,6 +136,8 @@ interface CheckTarget {
   repoKey: string;
   machineName: string;
   lineage: string;
+  /** The store that has it. */
+  store: string;
   snapshotId: string;
   hasIndex: boolean;
   /** Resolved after the no-index exits, so a snapshot with no listing never depends on the lookup. */
@@ -143,6 +147,7 @@ interface CheckTarget {
 
 /** The repository, its credential and the newest snapshot, or a refusal that names the missing piece. */
 async function resolveTarget(repoRef: string, debug: boolean | undefined): Promise<CheckTarget> {
+  await assertNamesTheApp(repoRef);
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
@@ -159,6 +164,7 @@ async function resolveTarget(repoRef: string, debug: boolean | undefined): Promi
     repoKey,
     machineName,
     lineage: snapshot.lineage,
+    store: snapshot.store,
     snapshotId: snapshot.snapshotId,
     hasIndex: snapshot.hasIndex !== false,
     datastore: undefined,
@@ -184,6 +190,7 @@ async function browseSnapshot(target: CheckTarget, path: string): Promise<Browse
       path,
       depth: '0',
       limit: '10000',
+      ...storeParam(target.store),
     },
     debug: target.debug,
     captureOutput: true,
@@ -225,6 +232,7 @@ async function restoreOneFile(
         at: target.snapshotId,
         path: file.path,
         to: scratch,
+        ...storeParam(target.store),
       },
       debug: target.debug,
       captureOutput: true,
