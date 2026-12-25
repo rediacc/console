@@ -82,7 +82,7 @@ import {
 } from './lib/contract-options.js';
 import { contractVersion } from './lib/contract-version.js';
 import { parseExampleValues } from './lib/example-parse.js';
-import { collectClassificationProblems } from './lib/option-classification.js';
+import { collectClassificationProblems, resolveSlotReadable } from './lib/option-classification.js';
 import { at } from './lib/table.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -359,6 +359,7 @@ export const commands: ContractCommand[] = walked.map((w) => {
       descriptionKey: p.descriptionKey,
       label: p.label,
       ...(isSensitiveArgument(declared) ? { sensitive: true } : {}),
+      ...(resolveSlotReadable(w.pathKey, `<${p.name}>`) ? { display: 'readable' as const } : {}),
     };
   });
 

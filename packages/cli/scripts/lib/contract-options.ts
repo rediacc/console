@@ -10,6 +10,7 @@ import {
   resolveOptionSensitive,
   resolveOptionTerminalOnly,
   resolveOptionTier,
+  resolveSlotReadable,
 } from './option-classification.js';
 
 export function stripDashes(flag: string): string {
@@ -67,6 +68,7 @@ export function toContractOption(
     tier,
     ...(sensitive ? { sensitive: true } : {}),
     ...(resolveOptionTerminalOnly(pathKey, long) ? { proxyCapable: false as const } : {}),
+    ...(resolveSlotReadable(pathKey, `--${long}`) ? { display: 'readable' as const } : {}),
     descriptionKey: resolver.findDescriptionKey(opt.description),
     label: opt.description,
   };

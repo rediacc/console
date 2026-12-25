@@ -5,7 +5,10 @@
 import { Command, type Option } from 'commander';
 import { describe, expect, it } from 'vitest';
 import { toContractOption } from '../../../../scripts/lib/contract-options.js';
-import { collectClassificationProblems } from '../../../../scripts/lib/option-classification.js';
+import {
+  collectClassificationProblems,
+  resolveSlotReadable,
+} from '../../../../scripts/lib/option-classification.js';
 import { COMMAND_METADATA } from '../../../config/command-metadata.js';
 import { commandRules } from '../../../utils/command-rules.js';
 import { registerAdd } from '../add.js';
@@ -31,6 +34,13 @@ describe('machine add in the contract', () => {
     expect(
       contract.filter((option) => option.proxyCapable === false).map((option) => option.long)
     ).toEqual(['ask-password', 'password-env']);
+  });
+
+  it('an approval shows the machine, address, port, user and fingerprint, and never the password', () => {
+    const readable = contract.filter((option) => option.display === 'readable').map((o) => o.long);
+    expect(readable).toEqual(['ip', 'user', 'port', 'host-key']);
+    expect(resolveSlotReadable('machine add', '<name>')).toBe(true);
+    expect(resolveSlotReadable('machine remove', '<name>')).toBe(false);
   });
 
   it('at most one source of a password is accepted', () => {

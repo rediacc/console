@@ -314,6 +314,23 @@ export function resolveOptionSensitive(pathKey: string, long: string): boolean {
   return SENSITIVE_OVERRIDES[overrideKey(pathKey, long)] ?? SENSITIVE_BY_NAME.has(long);
 }
 
+/**
+ * Slots an approval shows in plain (ContractOption.display, ContractPositional.display): the approver of a
+ * first login reads the machine, address, port, user and fingerprint the tap is for.
+ */
+const READABLE_SLOTS: ReadonlySet<string> = new Set([
+  'machine add <name>',
+  'machine add --ip',
+  'machine add --port',
+  'machine add --user',
+  'machine add --host-key',
+]);
+
+/** Whether an approval shows the value of a slot in plain; `slot` is `--<long>` or `<name>`. */
+export function resolveSlotReadable(pathKey: string, slot: string): boolean {
+  return READABLE_SLOTS.has(`${pathKey} ${slot}`);
+}
+
 /** Whether an option works only in the caller's own terminal. */
 export function resolveOptionTerminalOnly(pathKey: string, long: string): boolean {
   return TERMINAL_ONLY_OPTIONS.has(overrideKey(pathKey, long));
@@ -421,6 +438,9 @@ export function collectClassificationProblems(commands: readonly GateCommand[]):
   }
   for (const key of TERMINAL_ONLY_OPTIONS) {
     checkOverrideKey(key, 'TERMINAL_ONLY_OPTIONS');
+  }
+  for (const key of READABLE_SLOTS) {
+    if (key.includes(' --')) checkOverrideKey(key, 'READABLE_SLOTS');
   }
   for (const key of Object.keys(SENSITIVE_OVERRIDES)) {
     checkOverrideKey(key, 'SENSITIVE_OVERRIDES', { requireValueTaking: true });
