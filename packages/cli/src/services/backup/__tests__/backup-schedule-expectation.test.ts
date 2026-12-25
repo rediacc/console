@@ -41,6 +41,7 @@ vi.mock('../../config/config-resources.js', () => {
   return {
     configService: {
       getCurrent: () => Promise.resolve(mocks.config.current),
+      resetResourceView: vi.fn(),
       getLocalConfig: () =>
         Promise.resolve({
           sshPrivateKey: 'KEY',
@@ -54,6 +55,7 @@ vi.mock('../../config/config-resources.js', () => {
 });
 
 const { pushBackupSchedule } = await import('../backup-schedule.js');
+const { resolveStepHandler } = await import('../../jobs/steps.js');
 
 const MAIL = 'aaaaaaaa-0000-4000-8000-000000000001';
 const TRIAL = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -100,6 +102,18 @@ const stream = (repositoryGuid: string, over: object = {}) => ({
 });
 const ENDED = { nextExpectedAt: null, lastRunStatus: null };
 
+interface Step {
+  name: string;
+  params: Record<string, string>;
+}
+/** The steps on the ticket, run by whoever sees the job finished. */
+async function runSteps(steps: Step[]): Promise<void> {
+  for (const { name, params } of steps) {
+    const handler = await resolveStepHandler(name);
+    await handler({ jobId: 'j', machine: 'web', params, state: 'succeeded' });
+  }
+}
+
 /** What the account server lists, and what it says to the report. */
 function server(streams: object[], answer: () => Promise<unknown> = () => Promise.resolve({})) {
   mocks.fetch.mockImplementation((path: string) =>
@@ -111,8 +125,11 @@ interface Told {
   scheduled: { repositoryGuid: string; storeIds: string[]; nextExpectedAt: string }[];
   ended: object[];
 }
-const told = (): Told | undefined =>
-  mocks.fetch.mock.calls.find(([path]) => path === EXPECTATIONS)?.[1].body as Told | undefined;
+const posts = (): Told[] =>
+  mocks.fetch.mock.calls
+    .filter(([path]) => path === EXPECTATIONS)
+    .map(([, options]) => (options as { body: Told }).body);
+const told = (): Told | undefined => posts().at(0);
 const warned = (): string[] => mocks.warn.mock.calls.map(([text]) => String(text));
 const aboutServer = () => warned().filter((line) => line.includes('account server'));
 
@@ -131,14 +148,15 @@ beforeEach(() => {
     return Promise.resolve(0);
   });
   mocks.runCommandJob.mockImplementation(
-    (_verb: string, options: { commandKind: { payload: string } }) => {
+    async (_verb: string, options: { commandKind: { payload: string } }, steps: Step[]) => {
       const { files } = JSON.parse(options.commandKind.payload) as {
         files: { name: string; kind: string; content: string }[];
       };
       const service = files.find(({ name, kind }) => name === 'nightly' && kind === 'service');
       const command = service?.content.split('\n').find((l) => l.includes(' backup snapshot '));
       if (!stuck && command) onMachine = command;
-      return Promise.resolve({ kind: 'finished', result: { success: true } });
+      await runSteps(steps);
+      return { kind: 'finished', result: { success: true } };
     }
   );
 });
@@ -179,6 +197,27 @@ describe('a fork that left the schedule', () => {
     expect(aboutServer()).toHaveLength(1);
   });
 
+  it('a deploy that hands back a ticket reports when the job is seen finished', async () => {
+    server([stream(TRIAL)]);
+    onMachine += ` --exclude-repo ${TRIAL}`;
+    let owed: Step[] = [];
+    mocks.runCommandJob.mockImplementation((_verb: string, _options: unknown, steps: Step[]) => {
+      owed = steps;
+      return Promise.resolve({ kind: 'pending' });
+    });
+    await expect(pushBackupSchedule('web')).resolves.toBe('pending');
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    await runSteps(owed);
+    expect(told()?.ended).toHaveLength(1);
+  });
+
+  it('that the server keeps expecting is named in one warning', async () => {
+    const refused = [{ repositoryGuid: TRIAL, storeId: 'home' }];
+    server([stream(TRIAL)], () => Promise.resolve({ ended: 0, refused }));
+    await pushBackupSchedule('web');
+    expect(aboutServer()).toEqual([expect.stringContaining('mail:trial')]);
+  });
+
   it('says nothing to the server in a dry run, after a failed job and for a ticket', async () => {
     server([stream(TRIAL)]);
     await pushBackupSchedule('web', { dryRun: true });
@@ -214,6 +253,19 @@ describe('an original', () => {
     expect(due).toBeLessThan(25 * 3_600_000);
   });
 
+  it('also when a backup by hand gave it a result and no next time', async () => {
+    useConfig({ mail: family({ trial: forkOf(TRIAL) }, 'trial') });
+    server([stream(TRIAL, { nextExpectedAt: null })]);
+    await pushBackupSchedule('web');
+    expect(told()?.scheduled).toMatchObject([{ repositoryGuid: TRIAL }]);
+  });
+
+  it('a store that the schedule does not write to owes nothing', async () => {
+    server([stream(MAIL), stream(MAIL, { storeId: 'old', nextExpectedAt: null })]);
+    await pushBackupSchedule('web');
+    expect(told()).toBeUndefined();
+  });
+
   it('so is a fork that is included again', async () => {
     useConfig(withFork, { includeForks: true });
     server([stream(MAIL), stream(TRIAL, ENDED)]);
@@ -224,6 +276,47 @@ describe('an original', () => {
         ?.scheduled.map((s) => s.repositoryGuid)
         .sort()
     ).toEqual([MAIL, TRIAL]);
+  });
+});
+
+describe('another deploy in the middle of this one', () => {
+  const survivor = { mail: family({ trial: forkOf(TRIAL) }, 'trial') };
+  const back = { repositoryGuid: TRIAL, storeIds: ['home'], nextExpectedAt: DUE };
+  /** What happens between the report and the second look. */
+  const meanwhile = (change: () => void) => {
+    let first = true;
+    server([stream(TRIAL)], () => {
+      if (first) change();
+      first = false;
+      return Promise.resolve({ ended: 1, refused: [] });
+    });
+  };
+
+  it('nothing changed: one report', async () => {
+    meanwhile(() => {});
+    await pushBackupSchedule('web');
+    expect(posts()).toHaveLength(1);
+  });
+
+  it('the config makes the fork the original: it is expected again, as before', async () => {
+    meanwhile(() => useConfig(survivor));
+    await pushBackupSchedule('web');
+    expect(posts()[1]).toEqual({ machineId: CODE, scheduled: [back], ended: [] });
+  });
+
+  it('the timers take the fork in, by a deploy of another computer: the same', async () => {
+    meanwhile(() => {
+      onMachine = onMachine.replace(`--exclude-repo ${TRIAL}`, '');
+    });
+    await pushBackupSchedule('web');
+    expect(posts()[1]).toEqual({ machineId: CODE, scheduled: [back], ended: [] });
+  });
+
+  it('the second look fails: the fork is expected again, and that is said', async () => {
+    meanwhile(() => mocks.exec.mockResolvedValue(255));
+    await pushBackupSchedule('web');
+    expect(posts()[1]).toEqual({ machineId: CODE, scheduled: [back], ended: [] });
+    expect(aboutServer()).toHaveLength(1);
   });
 });
 

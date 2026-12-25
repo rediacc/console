@@ -274,6 +274,15 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
 
   // J17: backup verbs.
   {
+    name: 'reportBackupExpectations',
+    on: 'success',
+    params: [],
+    load: async () => {
+      const { reportExpectations } = await import('../backup/backup-schedule-expectation.js');
+      return ({ machine }) => reportExpectations(machine);
+    },
+  },
+  {
     name: 'warnIfConfigStorageUnenrolled',
     on: 'success',
     params: [],

@@ -30,7 +30,7 @@ import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
 import { setExitCode } from '../core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
-import type { PlannedStep } from '../jobs/steps.js';
+import { type PlannedStep, planStep } from '../jobs/steps.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../renet/renet-execution.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
@@ -581,7 +581,7 @@ export async function pushBackupSchedule(
     emitPlanSummary(plan);
     if (!plan.daemonReloadNeeded) {
       outputService.info(`No changes needed on ${machineName}`);
-      await reportExpectations(machineName, specs);
+      await reportExpectations(machineName);
       return 'unchanged';
     }
 
@@ -589,9 +589,9 @@ export async function pushBackupSchedule(
     lease.release();
     released = true;
     const payload = buildSchedulePayload(plan, options);
-    const result = await applyScheduleJob(machineName, payload, options);
-    if (result === 'applied') await reportExpectations(machineName, specs);
-    return result;
+    // On the ticket, so that whoever sees the job finished reports, also after a start that handed it back.
+    const steps = [...(options.steps ?? []), planStep('reportBackupExpectations')];
+    return await applyScheduleJob(machineName, payload, { ...options, steps });
   } finally {
     if (!released) lease.release();
   }

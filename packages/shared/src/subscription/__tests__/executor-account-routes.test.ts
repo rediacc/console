@@ -159,6 +159,12 @@ const SERVED: [string, string, string, string][] = [
     `/account/api/v1/backups/stores/lineage/${LINEAGE}`,
     'backups/stores/lineage/:lineage',
   ],
+  [
+    'backup schedule expectations',
+    'POST',
+    '/account/api/v1/backups/expectations',
+    'backups/expectations',
+  ],
   ['backup reconcile', 'POST', '/account/api/v1/backups/reconcile', 'backups/reconcile'],
   ['backup usage', 'GET', '/account/api/v1/backups/usage', 'backups/usage'],
   [

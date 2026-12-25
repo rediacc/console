@@ -42,7 +42,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'machine-exclusive',
     timeout: '10m',
     box: 'J17',
-    steps: ['seedStrategyRetention', 'warnIfConfigStorageUnenrolled'],
+    steps: ['seedStrategyRetention', 'warnIfConfigStorageUnenrolled', 'reportBackupExpectations'],
     note: 'the plan is computed from a read of the machine before the job and rides it as a stdin payload; the license refresh before it is HTTP between two machine phases (J0b finding 3) and stays client-driven',
   },
   'backup status': {

@@ -119,6 +119,7 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
     scope: 'backup:manage',
   },
   { method: 'POST', inner: 'backups/chunks/repair', query: NONE, scope: 'backup:manage' },
+  { method: 'POST', inner: 'backups/expectations', query: NONE, scope: 'backup:manage' },
   { method: 'POST', inner: 'backups/reconcile', query: NONE, scope: null },
   {
     method: 'POST',

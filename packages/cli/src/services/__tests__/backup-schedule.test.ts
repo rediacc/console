@@ -1137,7 +1137,10 @@ describe('pushBackupSchedule (reconcile)', () => {
     const { pushBackupSchedule } = await import('../backup/backup-schedule.js');
     expect(await pushBackupSchedule('hostinger', { steps: [step] as never })).toBe('pending');
 
-    expect(mockRunCommandJob.mock.calls[0][2]).toEqual([step]);
+    expect(mockRunCommandJob.mock.calls[0][2]).toEqual([
+      step,
+      expect.objectContaining({ name: 'reportBackupExpectations', on: 'success' }),
+    ]);
   });
 
   it('test 8: --reset-failed does nothing when no touched service was in failed state', async () => {

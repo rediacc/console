@@ -355,6 +355,7 @@
   "commands.backup.run.optionRepo": "Back up only this repository (name or name:tag)",
   "commands.backup.schedule.description": "Deploy a backup schedule to a remote machine",
   "commands.backup.schedule.descriptionShort": "Deploy a backup schedule to a remote machine",
+  "commands.backup.schedule.expectationKept": "The account server still expects backups of {{repos}} from {{machine}}, because no original they come from has a backup that is due. If one of them is all that is left of an app, schedule it. If it is only a fork, it may be reported as an overdue backup.",
   "commands.backup.schedule.expectationNoCode": "the config does not know the machine code of {{machine}} yet",
   "commands.backup.schedule.expectationNotTold": "The backup schedule on {{machine}} is deployed, but the account server could not be told what changed for {{repos}}. A fork that left the schedule may be reported as an overdue backup, and a repository that came back is expected only after its next backup. The next deploy tells it again. Reason: {{reason}}",
   "commands.backup.schedule.expectationOldServer": "the account server is older than this rdc",

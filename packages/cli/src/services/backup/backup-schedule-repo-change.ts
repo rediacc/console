@@ -63,7 +63,7 @@ function specFingerprint(
 }
 
 /** The enabled strategies the machine binds. */
-async function enabledStrategiesOf(
+export async function enabledStrategiesOf(
   machineName: string
 ): Promise<{ name: string; config: ScheduledStrategy }[]> {
   const localConfig = await configService.getLocalConfig();

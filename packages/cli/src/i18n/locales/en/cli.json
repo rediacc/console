@@ -2389,6 +2389,7 @@
         "scopeOriginals": "Originals this config schedules on {{machine}}: {{repos}}",
         "scopeForksLeftOut": "Forks left out of the schedule (a fork is optional): {{repos}}. An older schedule may still back them up until this deploy. To back them up, use rdc backup strategy set: --include-forks on the strategy for all forks, or a second strategy with --include name:tag for one fork.",
         "expectationNotTold": "The backup schedule on {{machine}} is deployed, but the account server could not be told what changed for {{repos}}. A fork that left the schedule may be reported as an overdue backup, and a repository that came back is expected only after its next backup. The next deploy tells it again. Reason: {{reason}}",
+        "expectationKept": "The account server still expects backups of {{repos}} from {{machine}}, because no original they come from has a backup that is due. If one of them is all that is left of an app, schedule it. If it is only a fork, it may be reported as an overdue backup.",
         "expectationUnread": "The backup schedule on {{machine}} is deployed, but the account server did not say which backups it expects from there. A fork that left the schedule may be reported as an overdue backup. The next deploy asks again. Reason: {{reason}}",
         "expectationOldServer": "the account server is older than this rdc",
         "expectationNoCode": "the config does not know the machine code of {{machine}} yet",
