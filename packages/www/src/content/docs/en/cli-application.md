@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "7c0660964b27a37c"
+sourceHash: "590c8a48e731da89"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1483,7 +1483,7 @@ rdc machine restart-services <name> [options]
 
 **{{t:cliReference.cardLabels.notFor}}**
 
-- one app is to be restarted: stop its repository, then repo up {{t:cliReference.cardLabels.useInstead}}: [`rdc repo down`](#cli-local-repo-down)
+- one app is to be restarted: its repository is stopped and then started again, the services of the machine stay as they are {{t:cliReference.cardLabels.useInstead}}: [`rdc repo up`](#cli-local-repo-up)
 
 
 <a id="cli-local-machine-scan-keys"></a>
