@@ -25,6 +25,9 @@ const ROUTER_STAYS = 'ROUTER_STAYS';
 const HUB_OLD = 'HUB_OLD';
 const HUB_STAYS = 'HUB_STAYS';
 
+/** The router is on the installed engine, and its unit could not be written anew for it ({@link renewUnit}). */
+const UNIT_STAYS = 'UNIT_STAYS';
+
 /** Which engine a service was last restarted for. It goes with the next boot, when the service starts anew anyway. */
 const markOf = (service: string): string => `/run/${service}.restarted-for`;
 
@@ -93,6 +96,14 @@ function warnOlderEngine(service: string, { name, host }: NamedMachine): void {
   );
 }
 
+/** The router runs the installed engine with the unit of an older one, whose text can name other paths. */
+function warnOlderUnit({ name, host }: NamedMachine): void {
+  warnOnce(
+    `The unit of ${ROUTER_SERVICE} on ${name} could not be written anew for the installed engine, so it can still be that of an older one. To repeat it: rdc term connect ${name} -c "sudo renet proxy install && sudo systemctl restart ${ROUTER_SERVICE}"`,
+    `unit@${host}`
+  );
+}
+
 /**
  * The remote command that refreshes an active router after a binary update. A router that is not active is left
  * alone (`is-active` short-circuits the chain, and `|| true` keeps the command from failing the provision). An
@@ -120,7 +131,8 @@ export function renewUnit(
   const sum = `sudo cksum ${unit} 2>/dev/null || true`;
   const install = `sudo ${shellQuote(remoteRenetPath)} proxy install >/dev/null 2>&1`;
   const restart = `sudo systemctl restart ${ROUTER_SERVICE} && echo RESTARTED || echo RESTART_FAILED`;
-  return `unit_was=$(${sum}); if ${install} && [ "$unit_was" != "$(${sum})" ]; then ${restart}; fi`;
+  const whenChanged = `if [ "$unit_was" != "$(${sum})" ]; then ${restart}; fi`;
+  return `unit_was=$(${sum}); if ${install}; then ${whenChanged}; else echo ${UNIT_STAYS}; fi`;
 }
 
 /** What became of the router in a provision; nothing when it needed nothing. */
@@ -179,6 +191,7 @@ export async function refreshServices(
   const { hubStaysOlder, hasHelpedRouter } = output.includes(HUB_STAYS)
     ? leaveHub(machine)
     : await refreshHub(sftp, paths, machine);
+  if (output.includes(UNIT_STAYS)) warnOlderUnit(machine);
   const hasFailed = output.includes('RESTART_FAILED') || output.includes(ROUTER_STAYS);
   const routerStaysOlder = hasFailed && !hasHelpedRouter;
   if (routerStaysOlder) warnOlderEngine(ROUTER_SERVICE, machine);

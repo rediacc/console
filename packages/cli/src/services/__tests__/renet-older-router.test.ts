@@ -60,6 +60,8 @@ const machine = {
   hubTried: false,
   /** Whether anybody may see which engine a process runs. */
   canLook: true,
+  /** Whether `renet proxy install` fails for a router that is on the installed engine already. */
+  unitStays: false,
   /** Whether `renet daemons upgrade` can restart a router that `renet proxy install` could not renew. */
   upgradeCan: false,
 };
@@ -91,11 +93,15 @@ function upgrade(): string {
   return JSON.stringify({ processes });
 }
 
+function whenCurrent(): string {
+  return (machine as { unitStays: boolean }).unitStays ? 'UNIT_STAYS\n' : '';
+}
+
 /** A restart that was put off asks first whether the router runs the installed engine by now. */
 function asked(command: string): string {
   const asks = command.startsWith('engine_exe=');
   const { canLook, router } = machine as { canLook: boolean; router: string };
-  return asks && canLook && router === 'current' ? '' : refresh();
+  return asks && canLook && router === 'current' ? whenCurrent() : refresh();
 }
 
 /** The answers by a part of the command; the first that fits. `look` is what the check of the router prints, if it is there. */
@@ -179,6 +185,7 @@ beforeEach(() => {
       hubRestarts: 0,
       hubTried: false,
       canLook: true,
+      unitStays: false,
       upgradeCan: false,
     },
   });
@@ -308,6 +315,19 @@ describe('a router that runs an older engine', () => {
     expect([...restartLines(), ...warnings()]).toEqual([]);
   });
 
+  it('that the machine has restarted, and whose unit cannot be written anew, is one line with what repeats it', async () => {
+    await command({ deferRouterRefresh: true });
+    Object.assign(machine, { router: 'current', unitStays: true });
+    await endOfSetup();
+    await endOfSetup();
+    expect(machine.restarts).toBe(0);
+    expect(warnings()).toEqual([
+      expect.stringMatching(
+        /unit of rediacc-router on web .*rdc term connect web -c "sudo renet proxy install/
+      ),
+    ]);
+  });
+
   it('is no matter for a command that only reads', async () => {
     await command({}, { access: 'read-only' });
     expect(sftp.exec.mock.calls.some(([c]) => c.includes('ROUTER_OLD'))).toBe(false);
@@ -416,11 +436,11 @@ describe('the look itself, in a real shell', () => {
   it('a router that the machine has restarted by itself still gets its unit written anew', async () => {
     const { renewUnit } = await import('../renet/router-engine.js');
     const unit = join(dir, 'router.service');
-    const renew = (after: string) => {
+    const renew = (after: string, installs = true) => {
       writeFileSync(unit, 'as before');
       script('sudo', 'exec "$@"');
       script('systemctl', 'exit 0');
-      script('renet', `printf '%s' '${after}' > ${unit}`);
+      script('renet', installs ? `printf '%s' '${after}' > ${unit}` : 'exit 1');
       const env = { PATH: `${dir}:/usr/bin:/bin` };
       const command = `set -eu; ${renewUnit(join(dir, 'renet'), unit)}`;
       return execFileSync('/bin/sh', ['-c', command], { env, encoding: 'utf-8' }).trim();
@@ -428,6 +448,7 @@ describe('the look itself, in a real shell', () => {
     expect(renew('as before')).toBe('');
     // Its text has changed, so the running router has the old one.
     expect(renew('another')).toBe('RESTARTED');
+    expect(renew('another', false)).toBe('UNIT_STAYS');
   });
 
   it('a restart that was put off is left out only when the router is proven to be on the engine', async () => {
