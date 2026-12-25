@@ -17,19 +17,10 @@ import { t } from '../../i18n/index.js';
 import { type ClusterConfig, type ClusterPool, EXIT_CODES } from '../../types/index.js';
 import { askConfirm, askInPerson } from '../../utils/prompt.js';
 import { removeMachineAndPlace } from '../account/licensed-machines.js';
-import {
-  getCluster,
-  materializeClusterMachines,
-  resolveControlNode,
-} from '../config/config-cluster-ops.js';
+import { getCluster, materializeClusterMachines } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
 import { auditService } from '../core/audit.js';
 import { outputService } from '../core/output.js';
-import {
-  ensureClusterDnsRecords,
-  pushInfraConfig,
-  removeClusterDnsRecords,
-} from '../provision/infra-provision.js';
 import { bootstrapMachine, scanHostKeys, waitForSSH } from '../renet/machine-bootstrap.js';
 import { generateClusterTfJson } from '../tofu/cluster-tf-generator.js';
 import { TofuExecutor } from '../tofu/executor.js';
@@ -39,6 +30,7 @@ import { assertStateFolderOwn, recordStateOwner } from '../tofu/state-owner.js';
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
 import { cleanClusterMachines, type LeftoverMachine, leftoverError } from './cluster-cleanup.js';
 import { assertDestroysOwnCluster, type DestroyPlan } from './cluster-destroy-guard.js';
+import { configureControlNodeDns, removeControlNodeDns } from './cluster-dns.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
 import { installK8s, leavingMachines, scaleK8sPool } from './cluster-kube.js';
 import { refuseHeldDatastores } from './cluster-membership.js';
@@ -256,73 +248,6 @@ async function installComponents(
 export async function installCluster(clusterName: string): Promise<void> {
   const cluster = await getCluster(clusterName);
   await installComponents(clusterName, cluster);
-}
-
-/** Base domain from a non-cluster-member machine, for public DNS inheritance. */
-async function findSiblingBaseDomain(excludeControlNode: string): Promise<string | undefined> {
-  const machines = await configService.listMachines();
-  for (const m of machines) {
-    if (m.name !== excludeControlNode && m.config.infra?.baseDomain) {
-      return m.config.infra.baseDomain;
-    }
-  }
-  return undefined;
-}
-
-/**
- * Push infra to the control node and publish the cluster's wildcard DNS
- * (`*.{cluster}.{controlNode}.{base}`) so k8s-repo URLs resolve. Best-effort and
- * cloud-only: KVM control nodes sit on a private LAN with no public DNS. The
- * DNS calls are the wave-4 seam (ensureClusterDnsRecords).
- */
-async function configureControlNodeDns(
-  clusterName: string,
-  cluster: ClusterConfig,
-  options: CreateClusterOptions
-): Promise<void> {
-  if (isKvmProvider(cluster.provider)) return;
-  try {
-    const controlNode = await resolveControlNode(clusterName);
-    const machine = await configService.getLocalMachine(controlNode);
-    const baseDomain = options.baseDomain ?? (await findSiblingBaseDomain(controlNode));
-    if (!baseDomain) {
-      outputService.info(
-        `Cluster "${clusterName}": no base domain available; skipping public DNS. Set infra on a machine or pass --base-domain to publish cluster URLs.`
-      );
-      return;
-    }
-    await configService.setMachineInfra(controlNode, { baseDomain, publicIPv4: machine.ip });
-    await pushInfraConfig(controlNode, { debug: options.debug });
-    const local = await configService.getLocalConfig();
-    const updated = await configService.getLocalMachine(controlNode);
-    await ensureClusterDnsRecords(controlNode, clusterName, updated.infra ?? { baseDomain }, {
-      cfDnsApiToken: local.cfDnsApiToken,
-      cfDnsZoneId: local.cfDnsZoneId,
-    });
-  } catch (error) {
-    outputService.warn(
-      `Cluster "${clusterName}" DNS/infra setup skipped: ${
-        error instanceof Error ? error.message : String(error)
-      }`
-    );
-  }
-}
-
-/** Remove the cluster's public DNS during teardown (best-effort, cloud-only). */
-async function removeControlNodeDns(clusterName: string, cluster: ClusterConfig): Promise<void> {
-  if (isKvmProvider(cluster.provider)) return;
-  try {
-    const controlNode = await resolveControlNode(clusterName);
-    const machine = await configService.getLocalMachine(controlNode);
-    if (!machine.infra) return;
-    const local = await configService.getLocalConfig();
-    await removeClusterDnsRecords(controlNode, clusterName, machine.infra, {
-      cfDnsApiToken: local.cfDnsApiToken,
-      cfDnsZoneId: local.cfDnsZoneId,
-    });
-  } catch {
-    // DNS cleanup is best-effort.
-  }
 }
 
 /**

@@ -49,11 +49,14 @@ vi.mock('../../executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
       if (call.functionName === 'datastore_list') {
-        const all = [
-          { name: 'default', implicit: true, state: 'detached', mountPath: WK_DATASTORE_PATH },
-          ...h.datastores,
-        ];
-        Object.assign(all[0], h.standard);
+        const standard = {
+          name: 'default',
+          implicit: true,
+          state: 'detached',
+          mountPath: WK_DATASTORE_PATH,
+          ...h.standard,
+        };
+        const all = [standard, ...h.datastores];
         return Promise.resolve({
           success: true,
           stdout: `[datastore_list] ${JSON.stringify(all)}`,

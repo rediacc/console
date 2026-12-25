@@ -103,7 +103,10 @@ function buildServer(caller: GrantCaller, serverVersion: string, deps: CallDeps)
     { name: 'rdc', version: serverVersion },
     {
       capabilities: { tools: {} },
-      instructions: serverInstructions('hosted', connectionNote(caller.grant.scope, deps.connectionsUrl)),
+      instructions: serverInstructions(
+        'hosted',
+        connectionNote(caller.grant.scope, deps.connectionsUrl)
+      ),
       cacheHints: {
         'tools/list': { ttlMs: LIST_TTL_MS, cacheScope: 'private' },
         'server/discover': { ttlMs: LIST_TTL_MS, cacheScope: 'private' },
