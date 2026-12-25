@@ -3931,6 +3931,23 @@
         "b588ae60"
       ]
     },
+    "agent/plans/PLAN-mcp-outside-ai.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "0daf9f75",
+        "29658440",
+        "3a39f0b5",
+        "7306e551",
+        "92d9cfe2",
+        "ad40f37a"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-multi-region-bench.md": {
       "status": "approved",
       "owner": "d778be9d",

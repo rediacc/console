@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 402 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 403 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -619,6 +619,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 76 | 4 | 8 | 26753 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4488 |
 | `agent/plans/PLAN-machine-access-approvals.md` | approved | 215 | 21 | 10 | 30623 |
+| `agent/plans/PLAN-mcp-outside-ai.md` | approved | 71 | 6 | 0 | 7517 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 350 | 2 | 21 | 61010 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 50 | 1 | 8 | 11124 |
@@ -867,7 +868,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-402 plan(s), 340 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+403 plan(s), 341 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
