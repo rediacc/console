@@ -133,4 +133,4 @@ const SEALS_DIRECTLY = [
   // The transfer a terminal asks for: its key is in the link, with the pairing code.
   'private/account/web/src/lib/config-handoff.ts',
   'private/account/web/src/lib/config-session/key-ops.ts',
-];
+] as const;
