@@ -11,6 +11,7 @@ vi.mock('../../i18n/index.js', () => ({
 const PLANNED = 'mautic:pre-promote-20261225';
 const cfg = vi.hoisted(() => ({
   keep: vi.fn(),
+  records: {} as Record<string, { repositoryGuid: string }>,
   info: vi.fn(),
   exec: vi.fn(),
   reconcile: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock('../../utils/repo-target.js', () => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getRepository: (key: string) => Promise.resolve(cfg.records[key]),
     resolveDestructiveTarget: (key: string) =>
       Promise.resolve({
         key,
@@ -65,6 +67,7 @@ import { Command } from 'commander';
 import { afterEach } from 'vitest';
 import { RemoteWriteFailedClosedError } from '../../adapters/remote-config-errors.js';
 import { setCommandJobDeps } from '../../services/jobs/command-job.js';
+import { resolveStepHandler } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 import { registerRepoPromoteCommand } from '../repo-promote.js';
 
@@ -150,5 +153,46 @@ describe('repo promote after a config save failure', () => {
     for (const key of ['backupInfo', 'revertHint']) {
       expect(said).toContain(`commands.repo.promote.${key}:{"backup":"${PLANNED}-2"}`);
     }
+  });
+});
+
+describe('a ticket of an older rdc, which does not say which fork was promoted', () => {
+  const FORK = 'mautic:test';
+  const old = async (fork = FORK) => {
+    const settle = await resolveStepHandler('settlePromote');
+    const params = { fork, grand: 'mautic', machine: 'hostinger', backup: PLANNED };
+    return settle({ machine: 'hostinger', params } as unknown as Parameters<typeof settle>[0]);
+  };
+  const has = (...entries: [string, string][]) => {
+    cfg.records = Object.fromEntries(entries.map(([key, guid]) => [key, { repositoryGuid: guid }]));
+    cfg.keep.mockReset().mockResolvedValue(PLANNED);
+    cfg.reconcile.mockReset().mockResolvedValue(undefined);
+  };
+
+  it('moves the fork when no entry is there yet, and finds the entry when it runs again', async () => {
+    has([FORK, 'old']);
+    await old();
+    expect(cfg.keep).toHaveBeenCalledWith(FORK, 'old', PLANNED);
+    has([PLANNED, 'old']);
+    await old();
+    expect(cfg.keep).toHaveBeenCalledWith(FORK, 'old', PLANNED);
+    expect(cfg.reconcile).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes on when both names are one, on the way back, or one image, after a step that was stopped', async () => {
+    has([PLANNED, 'old']);
+    await old(PLANNED);
+    expect(cfg.keep).toHaveBeenCalledExactlyOnceWith(PLANNED, 'old', PLANNED);
+    has([FORK, 'old'], [PLANNED, 'old']);
+    await old();
+    expect(cfg.keep).toHaveBeenCalledExactlyOnceWith(FORK, 'old', PLANNED);
+  });
+
+  it('touches nothing when both are there, since the fork can be a new one, and names both', async () => {
+    has([FORK, 'new'], [PLANNED, 'old']);
+    await expect(old()).rejects.toThrow(
+      /"mautic:test" and "mautic:pre-promote-20261225" are both in the config.*Nothing was changed/
+    );
+    expect(cfg.keep).not.toHaveBeenCalled();
   });
 });

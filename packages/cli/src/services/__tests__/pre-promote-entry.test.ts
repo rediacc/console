@@ -96,6 +96,25 @@ describe('the entry of the data that a promote has replaced', () => {
     expect(after.resources?.repositories?.shop.tags).toHaveProperty(['pre-promote-20261225']);
   });
 
+  it('one that an older rdc has written twice, since it was stopped in between, is one again', async () => {
+    const twice = { first: fork(FIRST), 'pre-promote-20261224': fork(FIRST), second: fork(SECOND) };
+    await seed(twice);
+    const planned = 'shop:pre-promote-20261224';
+    expect(await keepReplacedData('shop:first', FIRST, planned)).toBe(planned);
+    expect(await entries()).toEqual({ 'pre-promote-20261224': FIRST, second: SECOND });
+    configFileStorage.clearCache();
+    expect((await configFileStorage.load(NAME)).state?.repos?.shop ?? {}).not.toHaveProperty(
+      'first'
+    );
+  });
+
+  it('the way back that an older rdc has started moves on, also when both names are the same', async () => {
+    await seed({ 'pre-promote-20261225': fork(FIRST) });
+    const same = 'shop:pre-promote-20261225';
+    expect(await keepReplacedData(same, FIRST, same)).toBe(`${same}-2`);
+    expect(await entries()).toEqual({ 'pre-promote-20261225-2': FIRST });
+  });
+
   it('two that have chosen the same name at the same time both keep their data', async () => {
     const planned = await Promise.all(
       ['shop:first', 'shop:second'].map((ref) => choosePrePromoteKey(ref, DAY))

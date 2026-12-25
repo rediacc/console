@@ -48,11 +48,21 @@ function configSaveFailure(error: unknown, params: Record<string, string>): CliE
   );
 }
 
-/** The GUID of the promoted fork. A ticket from before this version has none, and names the record alone. */
+/**
+ * The GUID of the promoted fork. A ticket from before this version has none. Its first run can have moved the record
+ * already, and the fork's name can be that of a new fork since, so with two repositories there nobody can tell. One
+ * repository under both is no such case: that is a way back on the same day, or a first run that was stopped half-way.
+ */
 async function promotedGuid(param: unknown, fork: string, backup: string): Promise<string> {
   if (typeof param === 'string' && param !== '') return param;
-  const record =
-    (await configService.getRepository(fork)) ?? (await configService.getRepository(backup));
+  const kept = await configService.getRepository(backup);
+  const named = await configService.getRepository(fork);
+  if (kept && named && kept.repositoryGuid !== named.repositoryGuid) {
+    throw new Error(
+      `"${fork}" and "${backup}" are both in the config, and this job is of an older rdc, which did not record which of them was promoted. Nothing was changed. If "${fork}" is a new fork, all is in order. If it is the one that was promoted, it holds the old production data now: do not promote it again`
+    );
+  }
+  const record = kept ?? named;
   if (!record) throw new Error(`Repository "${fork}" is not in the config`);
   return record.repositoryGuid;
 }

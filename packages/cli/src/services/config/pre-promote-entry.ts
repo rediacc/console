@@ -37,26 +37,25 @@ export async function choosePrePromoteKey(fork: string, now = new Date()): Promi
   return `${name}:${config ? freeTag(config, name, base) : base}`;
 }
 
-/** Where the record of this GUID is after its move, or undefined while it has not moved. */
-function movedTag(family: RepoFamily | undefined, from: string, guid: string): string | undefined {
-  const tags = Object.entries(family?.tags ?? {});
-  if (tags.some(([tag, record]) => tag === from && record.repositoryGuid === guid))
-    return undefined;
-  return tags.find(
-    ([tag, record]) => tag.startsWith(PRE_PROMOTE_TAG) && record.repositoryGuid === guid
+/** The tag besides `from` under which the data of this GUID is kept already. */
+function keptTag(family: RepoFamily | undefined, from: string, guid: string): string | undefined {
+  return Object.entries(family?.tags ?? {}).find(
+    ([tag, record]) =>
+      tag !== from && tag.startsWith(PRE_PROMOTE_TAG) && record.repositoryGuid === guid
   )?.[0];
 }
 
+/** Give the record under `from` the tag `to`, with its runtime. Where `to` has it already, `from` goes and `to` stays as it is. */
 function withMovedTag(config: RdcConfig, name: string, from: string, to: string): RdcConfig {
   const family = familyIn(config, name);
   if (!family) return config;
   const { [from]: record, ...others } = family.tags;
-  const tags = { ...others, [to]: record };
+  const tags = { [to]: record, ...others };
   const grand = grandTagFor(name, tags, family.grand) ?? to;
   const repos = { ...config.state?.repos };
   if (name in repos && from in repos[name]) {
     const { [from]: runtime, ...rest } = repos[name];
-    repos[name] = { ...rest, [to]: runtime };
+    repos[name] = { [to]: runtime, ...rest };
   }
   return {
     ...config,
@@ -70,7 +69,8 @@ function withMovedTag(config: RdcConfig, name: string, from: string, to: string)
 
 /**
  * Move the record of the promoted fork to `planned`, or to the next free name when that is taken by now. Returns the key it has then.
- * Run again, it finds the record by its GUID and changes nothing.
+ * Run again, it finds the record by its GUID and changes nothing. An older rdc wrote the new entry before it removed the old one; where
+ * it was stopped in between, both have this GUID, and the old one goes: with two entries, a delete of one takes the data of the other.
  */
 export async function keepReplacedData(
   fork: string,
@@ -82,16 +82,13 @@ export async function keepReplacedData(
   let written = wanted;
   await updateSyncedConfig(configService.getEffectiveConfigName(), (config) => {
     const family = familyIn(config, name);
-    const moved = movedTag(family, from, guid);
-    if (moved !== undefined) {
-      written = moved;
-      return config;
-    }
-    if (family?.tags[from]?.repositoryGuid !== guid) {
+    const isThere = family?.tags[from]?.repositoryGuid === guid;
+    const kept = keptTag(family, from, guid);
+    if (!isThere && kept === undefined) {
       throw new Error(`Repository "${fork}" (${guid}) is not in the config`);
     }
-    written = freeTag(config, name, wanted);
-    return withMovedTag(config, name, from, written);
+    written = kept ?? freeTag(config, name, wanted);
+    return isThere ? withMovedTag(config, name, from, written) : config;
   });
   configService.resetResourceView();
   return `${name}:${written}`;
