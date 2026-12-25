@@ -28,6 +28,8 @@ import {
 const UNITS = '/etc/systemd/system/rediacc-backup-*';
 const SNAPSHOT = ' backup snapshot ';
 const CALENDAR = 'OnCalendar=';
+/** Every setting by which a person can give a timer a time: OnCalendar, OnUnitActiveSec and the others. */
+const ANY_TIME = '^[[:space:]]*On[A-Z][A-Za-z]*[[:space:]]*=';
 /** The last line of a complete answer. Without it no timers and a read that failed would look the same. */
 const COMPLETE = 'read-to-the-end';
 
@@ -44,7 +46,7 @@ export async function readDeployedSnapshots(machineName: string): Promise<string
   try {
     let out = '';
     const exitCode = await lease.sftp.execStreaming(
-      `sudo sh -c "grep -H -- '${SNAPSHOT}' ${UNITS}.service 2>/dev/null; grep -H '^${CALENDAR}' ${UNITS}.timer 2>/dev/null; echo ${COMPLETE}"`,
+      `sudo sh -c "grep -H -- '${SNAPSHOT}' ${UNITS}.service 2>/dev/null; grep -H '^${CALENDAR}' ${UNITS}.timer 2>/dev/null; grep -rH '${ANY_TIME}' ${UNITS}.timer.d 2>/dev/null; echo ${COMPLETE}"`,
       {
         onStdout: (data) => {
           out += data.toString();
@@ -71,7 +73,10 @@ export interface DeployedSnapshot {
   exclude: Set<string>;
   /** The longest time between two runs, as the command says it to the account server. Undefined: it does not say. */
   gapSeconds: number | undefined;
-  /** The calendar lines of its timer, on each of which it runs. Empty: the timer has none that was read. */
+  /**
+   * The calendar lines of its timer, on each of which it runs. Empty: the timer has none that was read, or somebody has
+   * set its times by `systemctl edit`, which adds to them or replaces them and stays in force after a deploy.
+   */
   calendar: string[];
 }
 
@@ -102,9 +107,12 @@ function flagValues(command: string, flag: string): string[] {
 /** Every snapshot command of {@link readDeployedSnapshots}. A unit with several destinations has them in one line. */
 export function parseSnapshots(output: string): DeployedSnapshot[] {
   const calendars = new Map<string, string[]>();
+  const edited = new Set<string>();
   for (const line of output.split('\n')) {
     const [, file, calendar] = /^(\S+\.timer):OnCalendar=(.*)$/.exec(line) ?? [];
     const unit = file === undefined ? undefined : parseStrategyFromPath(file)?.strategy;
+    const [, editedUnit] = /\/rediacc-backup-(\S+)\.timer\.d\/[^:]*:\s*On[A-Z]/.exec(line) ?? [];
+    if (editedUnit !== undefined) edited.add(editedUnit);
     if (unit !== undefined) calendars.set(unit, [...(calendars.get(unit) ?? []), calendar.trim()]);
   }
   return output.split('\n').flatMap((line) => {
@@ -121,7 +129,7 @@ export function parseSnapshots(output: string): DeployedSnapshot[] {
         include: new Set(flagValues(command, '--repo')),
         exclude: new Set(flagValues(command, '--exclude-repo')),
         gapSeconds: gapOf(command),
-        calendar: calendars.get(unit) ?? [],
+        calendar: edited.has(unit) ? [] : (calendars.get(unit) ?? []),
       }));
   });
 }

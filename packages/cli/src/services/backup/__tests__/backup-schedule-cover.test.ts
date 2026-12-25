@@ -132,10 +132,12 @@ const timers = (): string =>
         .map((line) => `/etc/systemd/system/rediacc-backup-${unit}.timer:OnCalendar=${line}\n`)
     )
     .join('');
+/** Lines that somebody has added by `systemctl edit`. */
+let edits = '';
 /** What the machine answers to a command with this part in it. */
 const REPLIES: [string, () => string][] = [
   ['grep -ho', () => `--expect-account-server ${WK_BENCH_ORIGIN}\n`],
-  ['grep -H', () => `${snapshots()}${timers()}read-to-the-end\n`],
+  ['grep -H', () => `${snapshots()}${timers()}${edits}read-to-the-end\n`],
   ['nproc', () => '8\n'],
   ['backup snapshot --help', () => '--expect-account-server string\n'],
 ];
@@ -147,6 +149,7 @@ beforeEach(() => {
   mocks.runCommandJob.mockResolvedValue({ kind: 'finished', result: { success: true } });
   deployed = { mail: list(MAIL), shop: list(SHOP) };
   crons = {};
+  edits = '';
   mocks.exec.mockImplementation((cmd: string, io?: { onStdout?: (data: Buffer) => void }) => {
     if (cmd.includes('grep -H') && !deployed) return Promise.resolve(255);
     const reply = REPLIES.find(([part]) => cmd.includes(part))?.[1]();
@@ -449,6 +452,20 @@ describe('the times at which the timers really run', () => {
     change(before, after);
     await goesOn();
     expect(warned()).not.toMatch(/could not be read/);
+  });
+
+  it('somebody has edited the times of a timer: nobody can compare, and that is said', async () => {
+    const dir = '/etc/systemd/system/rediacc-backup-t0.timer.d';
+    for (const line of ['OnCalendar=', 'OnCalendar=*-*-* 05:00:00', '  OnUnitActiveSec = 1h']) {
+      mocks.warn.mockClear();
+      change(['0 8-18 * * *'], ['0 8,18 * * *']);
+      edits = `${dir}/override.conf:${line}\n`;
+      await goesOn();
+      expect(warned()).toMatch(/could not be read.*mail.*stays in force/s);
+    }
+    // The gap that the timer names still counts.
+    change(['0 3 * * 0'], ['0 3 1 * *']);
+    await expectRefused(`mail (${MAIL}): 7d until now, 31d`, {}, RARER);
   });
 
   it('a person reads both numbers', async () => {

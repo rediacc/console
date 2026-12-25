@@ -365,7 +365,7 @@
   "commands.backup.schedule.coverThins": "This makes the scheduled backup on {{machine}} less frequent for: {{repos}}. Each time is the longest between two backups",
   "commands.backup.schedule.coverThinsUnread": "The timers on {{machine}} could not be read, so nobody can tell whether this makes the scheduled backup less frequent for: {{repos}}. Each time is the longest between two backups",
   "commands.backup.schedule.coverUnknown": "every repository on {{datastore}} that this config does not know",
-  "commands.backup.schedule.coverUnread": "How often these were backed up on {{machine}} until now could not be read, so nobody compared it with the new timers: {{repos}}",
+  "commands.backup.schedule.coverUnread": "How often these were backed up on {{machine}} until now could not be read, so nobody compared it with the new timers: {{repos}}. A time that was set on the machine itself stays in force",
   "commands.backup.schedule.description": "Deploy a backup schedule to a remote machine",
   "commands.backup.schedule.descriptionShort": "Deploy a backup schedule to a remote machine",
   "commands.backup.schedule.expectationKept": "The account server still expects backups of {{repos}} from {{machine}}, because no original they come from has a backup that is due. If one of them is all that is left of an app, schedule it. If it is only a fork, it may be reported as an overdue backup.",

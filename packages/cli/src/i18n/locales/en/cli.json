@@ -2399,7 +2399,7 @@
         "coverFewer": "{{name}}: {{before}} timer(s) until now, {{after}} from now on, and none of them runs more often than before",
         "coverRarer": "{{name}}: {{before}} backups a week until now, {{after}} from now on",
         "coverGapUnknown": "an unknown time",
-        "coverUnread": "How often these were backed up on {{machine}} until now could not be read, so nobody compared it with the new timers: {{repos}}",
+        "coverUnread": "How often these were backed up on {{machine}} until now could not be read, so nobody compared it with the new timers: {{repos}}. A time that was set on the machine itself stays in force",
         "coverThinned": "{{stops}}. To back them up as often as before, change --cron or --rpo with rdc backup strategy set, then: {{command}}",
         "coverForkEnds": "This ends the scheduled backup on {{machine}} of: {{repos}}. This config records them as forks and does not have their original on {{machine}}, so they can be originals of another config",
         "coverUnknown": "every repository on {{datastore}} that this config does not know",
