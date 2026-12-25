@@ -48,6 +48,7 @@ D5. **Reserve, then commit**: before each call `reserve` computes the worst case
 D6. **Stop on disconnect**: the container request's abort cancels the upstream fetch; usage seen so far is committed, and a reservation with no usage commits in full, corrected downward by the reconcile. A reservation uncommitted after 10 minutes is committed in full by the DO's alarm.
 
 D7. **Metadata**: `cf-aig-metadata` carries `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version`, five entries, the join key of the reconcile.
+(corrected 2026-12-25, lead) It carries `org_id`, `reservation_id`, `price_version` and `company_id`. The user and the conversation are left out, since the gateway keeps its log and nothing reads them there; the ledger knows both by the reservation.
 
 D8. **Reconcile**: the 03:00 cron pulls the previous UTC day's gateway logs through the AI Gateway Logs API (a logs-read token, `AI_GATEWAY_LOGS_TOKEN`) and compares cost per org and per reservation with the committed ledger.
 A reservation charged above its logged cost is refunded the difference as `reconcile-adjust` (unused credit only); drift above 2 percent or 1 USD per org, and a global balance below 20 percent of purchased funding or below 14 days of trailing spend, queue an operator alert. Logpush was rejected: it needs an R2 sink and a parser, and the pull fits one cron at enterprise volumes; the switch point is a day whose log pages exceed the cron's subrequest budget, which the reconcile reports.
