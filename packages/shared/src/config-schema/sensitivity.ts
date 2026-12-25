@@ -187,6 +187,7 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/resources/backupStrategies/*/cpuLimit': { kind: 'public' },
   '/resources/backupStrategies/*/include': { kind: 'public' },
   '/resources/backupStrategies/*/exclude': { kind: 'public' },
+  '/resources/backupStrategies/*/includeForks': { kind: 'public' },
   // Protection targets: durations, a size and a hook policy; scheduling topology like `schedule`.
   // Removed key, replaced by repoTargets. The schema refuses any value (z.never), so no content can exist; the pointer stays registered so the coverage walker sees a closed schema.
   '/resources/backupStrategies/*/repoSchedules': { kind: 'public' },

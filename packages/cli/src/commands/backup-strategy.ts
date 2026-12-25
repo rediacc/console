@@ -1,6 +1,5 @@
 import { formatDuration } from '@rediacc/shared/backup/duration';
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
-import { SENSITIVITY_REGISTRY } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { planName } from '../services/account/plan-name.js';
@@ -64,15 +63,6 @@ async function assertKnownRepoNames(names: string[] | undefined): Promise<void> 
   if (unknown.length > 0) {
     throw new ValidationError(
       `Unknown repository ${unknown.length === 1 ? 'name' : 'names'}: ${unknown.map((n) => `"${n}"`).join(', ')}. Names must match repositories in the active config (rdc repo list).`
-    );
-  }
-}
-
-/** The config schema drops a key it does not declare, so a build whose schema (read through its field registry) lacks the switch refuses it: a "saved" would leave the forks without the backup asked for. */
-function assertForkSwitchStorable(name: string): void {
-  if (!SENSITIVITY_REGISTRY.has('/resources/backupStrategies/*/includeForks')) {
-    throw new ValidationError(
-      t('commands.backup.strategy.set.includeForksNotStored', { strategy: name })
     );
   }
 }
@@ -153,7 +143,6 @@ export async function applyBackupStrategyOptions(
     targetsDestination ? undefined : enabled
   );
 
-  if (options.includeForks) assertForkSwitchStorable(name);
   await assertKnownRepoNames(update.include);
   await assertKnownRepoNames(update.exclude);
 

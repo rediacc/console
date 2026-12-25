@@ -6,7 +6,6 @@
  * a fork therefore has a test that it stays covered.
  */
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
-import { RdcConfigSchema } from '@rediacc/shared/config-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetLocalConfig = vi.hoisted(() => vi.fn());
@@ -308,21 +307,6 @@ describe('backup strategy set', () => {
     await expect(applyBackupStrategyOptions('s', { include: 'ghost:*' })).rejects.toThrow(
       /"ghost:\*"/
     );
-  });
-
-  it('--include-forks is stored or refused, never saved and then dropped by the config schema', async () => {
-    mockGetBackupStrategy.mockResolvedValue({ schedule: '0 3 * * *', destinations: [] });
-    const kept = RdcConfigSchema.shape.resources.parse({
-      backupStrategies: { s: { schedule: '0 3 * * *', destinations: [], includeForks: true } },
-    })?.backupStrategies?.s;
-    const run = applyBackupStrategyOptions('s', { includeForks: true });
-    if (kept && 'includeForks' in kept) {
-      await run;
-      expect(mockSetBackupStrategy).toHaveBeenCalledWith('s', { includeForks: true });
-    } else {
-      await expect(run).rejects.toThrow(/--include-forks/);
-      expect(mockSetBackupStrategy).not.toHaveBeenCalled();
-    }
   });
 });
 

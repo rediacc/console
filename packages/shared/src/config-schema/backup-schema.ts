@@ -191,6 +191,8 @@ export const BackupStrategyConfigSchema = z.object({
   cpuLimit: z.number().int().min(1).max(100).optional(),
   include: z.array(z.string()).optional(),
   exclude: z.array(z.string()).optional(),
+  /** Also back up the forks of every repository the strategy covers. Absent means originals, and the forks that `include` or `repoTargets` name. */
+  includeForks: z.boolean().optional(),
   retention: RetentionPolicySchema.optional(),
   verify: BackupVerifySchema.optional(),
   /** The strategy's protection target. When set, the strategy's main unit renders from it instead of `schedule`. */
