@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   /** The VMs on the hypervisor, by id; undefined when it does not answer. */
   vms: undefined as Record<number, string> | undefined,
   proven: true,
+  snapshots: {} as Record<number, string[]>,
   owner: undefined as string | undefined,
   answer: false,
   asked: [] as string[],
@@ -47,13 +48,16 @@ vi.mock('../kvm-group.js', async (original) => ({
       ? Promise.reject(new Error('failed to connect to the hypervisor'))
       : Promise.resolve({
           vms: new Map(
-            Object.entries(h.vms).map(([id, network]) => [Number(id), { running: true, network }])
+            Object.entries(h.vms).map(([id, network]) => [
+              Number(id),
+              { running: true, network, snapshots: h.snapshots[Number(id)] },
+            ])
           ),
           proven: h.proven,
         }),
 }));
 vi.mock('../../../utils/prompt.js', () => ({
-  askConfirm: (question: string) => {
+  askInPerson: (question: string) => {
     h.asked.push(question);
     return Promise.resolve(h.answer);
   },
@@ -168,6 +172,7 @@ beforeEach(() => {
     state: ['prod-w-1', 'prod-w-2', 'cluster'],
     vms: { 1: 'n', 11: 'n', 12: 'n' },
     proven: true,
+    snapshots: {},
     owner: undefined,
     answer: false,
     asked: [],
@@ -301,6 +306,11 @@ describe('cluster destroy on kvm is refused', () => {
     Object.assign(h, { vms: {}, proven: false, images: {} });
     await refused(/no route to host/);
     expect(h.asked).toEqual([]);
+  });
+
+  it('while a VM of it has snapshots, before a machine is cleaned', async () => {
+    h.snapshots = { 12: ['before-upgrade'] };
+    await refused(/rediacc-prod-12 \(before-upgrade\).*snapshot-delete/);
   });
 
   it('while a Ceph VM is left that may hold the images of a lost machine', async () => {

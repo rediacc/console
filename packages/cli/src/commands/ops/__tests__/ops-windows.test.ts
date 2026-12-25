@@ -63,6 +63,17 @@ describe('rdc ops --windows and Windows clients in ops down', () => {
     expect(process.env.VM_WINDOWS).toBeUndefined();
   });
 
+  it.each(['up', 'down'])('ops %s passes --discard-snapshots only when given', async (verb) => {
+    spawn.mockImplementation(() => child());
+    await run([verb, '--discard-snapshots', 'rediacc11,rediacc12']);
+    await run([verb]);
+    const calls = spawn.mock.calls.map((c) => c[1] as string[]).filter((argv) => argv[1] === verb);
+    expect(calls).toEqual([
+      ['ops', verb, '--discard-snapshots', 'rediacc11,rediacc12'],
+      ['ops', verb],
+    ]);
+  });
+
   it('ops up without --windows sets no VM_WINDOWS', async () => {
     spawn.mockImplementation(() => child());
     await run(['up']);

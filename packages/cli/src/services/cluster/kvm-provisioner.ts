@@ -44,6 +44,12 @@ export interface KvmProvisionResult {
 /** How long a freshly booted fleet gets to answer SSH before we give up. */
 const VM_READY_TIMEOUT_MS = 300_000;
 
+/** renet's promise to create no VM that exists. A renet that does not know the flag changes nothing. */
+const KEEP_EXISTING = '--keep-existing';
+
+/** The budget of `ops up`, a Ceph bootstrap included; the same knob as OpsVMLifecycle. */
+const UP_TIMEOUT_MS = Number(process.env.OPS_RESET_TIMEOUT_MS) || 1_800_000;
+
 /** renet writes its diagnostics to stderr, falling back to stdout when it is quiet. */
 function failureDetail(result: { stdout: string; stderr: string }): string {
   return result.stderr.trim() === '' ? result.stdout : result.stderr;
@@ -84,10 +90,10 @@ const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
- * What of the cluster `renet ops up` may be given. It makes a VM that is not running anew, and it wipes the disks of every
- * Ceph VM it is given, a running one too. So a stopped VM is refused here, and a Ceph VM that exists is left out.
+ * The VMs of the cluster that do not exist yet: the only ones `renet ops up` is given, beside the control VM. renet wipes
+ * the disks of the Ceph VMs it sets up, so a Ceph that is partly there is refused.
  */
-function bootable(
+function newVms(
   clusterName: string,
   topology: KvmTopology,
   group: KvmGroup,
@@ -120,7 +126,7 @@ function bootable(
     ...topology,
     network: {
       ...network,
-      workerIds: workerIds.filter((id) => wanted.includes(id)),
+      workerIds: workerIds.filter((id) => wanted.includes(id) && !group.vms.has(id)),
       cephIds: missing,
     },
   };
@@ -172,10 +178,8 @@ export async function provisionKvmCluster(
       t('commands.cluster.create.foreignVms', { cluster: clusterName, names: foreign.join(', ') })
     );
   }
-  const ops = await opsManagerFor(
-    bootable(clusterName, topology, group, growth),
-    clusterCephPool(config)
-  );
+  const fresh = newVms(clusterName, topology, group, growth);
+  const ops = await opsManagerFor(fresh, clusterCephPool(config));
 
   // Both before the first VM exists: a run that stops halfway leaves VMs only these two records can place.
   await markKvmGroup(topology, current.id);
@@ -186,15 +190,17 @@ export async function provisionKvmCluster(
     keptIds(persisted, topology.memberIds)
   );
 
-  const fresh = topology.members.filter(
-    (m) => !group.vms.has(m.vmId) && (!growth || (m.pool === growth.pool && m.index > growth.above))
-  );
   outputService.info(
-    `Provisioning ${fresh.length} new KVM VM(s) for "${clusterName}" on ${topology.network.netName}...`
+    `Provisioning ${fresh.network.workerIds.length + fresh.network.cephIds.length} new KVM VM(s) for "${clusterName}" on ${topology.network.netName}...`
   );
-  const started = await ops.startVMs({ parallel: true });
-  if (!started.success) {
-    throw new Error(`renet ops up failed for cluster "${clusterName}": ${failureDetail(started)}`);
+  // renet judges again under a lock of the group: a VM that exists by now ends its run before the first change.
+  const started = await ops.runOpsCommand(['up'], [KEEP_EXISTING, '--parallel'], UP_TIMEOUT_MS);
+  if (started.code !== 0) {
+    const detail = failureDetail(started);
+    if (detail.includes(`unknown flag: ${KEEP_EXISTING}`)) {
+      throw stateMismatch(t('commands.cluster.create.renetTooOld', { cluster: clusterName }));
+    }
+    throw new Error(`renet ops up failed for cluster "${clusterName}": ${detail}`);
   }
 
   if (!(await ops.waitForAllVMs(VM_READY_TIMEOUT_MS))) {

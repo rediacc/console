@@ -56,11 +56,12 @@
           "declareOnly": "Declare a cluster around an existing control node."
         },
         "foreignState": "Refused: the OpenTofu state for a cluster \"{{cluster}}\" on this computer is not this config's. It holds: {{found}}. Provisioning into it could replace the servers of another config. Nothing was changed. Use another name, or run the command with the config that owns the server(s) (--config <name>). If they are no longer needed, delete them at the provider, move the folder {{folder}} away, and run the command again.",
-        "wouldReplace": "Refused: this run would delete or replace {{resources}} of cluster \"{{cluster}}\", which already exists, and the data on it would be lost. Nothing was changed. To finish an earlier run, repeat it with the pools and provider settings of that run. After a scale-down the removed servers still exist, and only 'rdc cluster destroy {{cluster}}' deletes them, with the whole cluster. If the creation of a server itself failed halfway, delete that server at the provider and run the command again.",
+        "wouldReplace": "Refused: this run would delete, replace or reinstall {{resources}} of cluster \"{{cluster}}\", which already exists, and the data on it would be lost. Nothing was changed. To finish an earlier run, repeat it with the pools and provider settings of that run. After a scale-down the removed servers still exist, and only 'rdc cluster destroy {{cluster}}' deletes them, with the whole cluster. If the creation of a server itself failed halfway, delete that server at the provider and run the command again.",
         "hypervisorSilent": "Refused: the hypervisor on this computer did not say which VMs of cluster \"{{cluster}}\" exist: {{error}}. Nothing was changed. Repair it and run the command again.",
         "foreignVms": "Refused: the VM(s) {{names}} carry the name of cluster \"{{cluster}}\", but this config did not create them. Nothing was changed. Use another cluster name, or run the command with the config that has them (--config <name>). If nobody needs them, delete each one with 'sudo virsh destroy <vm>' and 'sudo virsh undefine <vm> --remove-all-storage --nvram', then run the command again.",
         "vmsStopped": "Refused: the VM(s) {{names}} of cluster \"{{cluster}}\" exist but do not run. Nothing was changed. Start each one with 'sudo virsh start <vm>', then run the command again.",
-        "cephPartial": "Refused: cluster \"{{cluster}}\" has some of its Ceph VMs, but {{names}} do not exist, and setting up Ceph again would wipe the others. Nothing was changed. 'rdc cluster destroy {{cluster}}' removes the cluster, so that it can be created again."
+        "cephPartial": "Refused: cluster \"{{cluster}}\" has some of its Ceph VMs, but {{names}} do not exist, and setting up Ceph again would wipe the others. Nothing was changed. 'rdc cluster destroy {{cluster}}' removes the cluster, so that it can be created again.",
+        "renetTooOld": "Refused: the renet on this computer is too old to promise that it makes no VM of cluster \"{{cluster}}\" anew. Nothing was changed. Update rdc with 'rdc update', which brings its renet along, or update the renet the config's renetPath names, then run the command again."
       },
       "status": {
         "descriptionShort": "Show clusters and their pools",
@@ -95,7 +96,8 @@
         "confirmGone": "The hypervisor on this computer ({{host}}) has no VM for these machines of cluster \"{{cluster}}\": {{machines}}. Answer no if the cluster was created on another computer. Destroy the rest of the cluster and remove their records?",
         "confirmAllGone": "The hypervisor on this computer ({{host}}) has no VM of cluster \"{{cluster}}\". Answer no if it was created on another computer. Nothing is deleted on any machine; remove only the records of the cluster and of {{machines}}?",
         "notTouched": "no machine was touched, since the VMs of the cluster are gone",
-        "cephLeft": "The VM of {{machine}} no longer exists, but these Ceph VMs do, and they may hold repositories that were used on it: {{names}}. If nobody needs those, delete each of these VMs with 'sudo virsh destroy <vm>' and 'sudo virsh undefine <vm> --remove-all-storage --nvram', then run the command again."
+        "cephLeft": "The VM of {{machine}} no longer exists, but these Ceph VMs do, and they may hold repositories that were used on it: {{names}}. If nobody needs those, delete each of these VMs with 'sudo virsh destroy <vm>' and 'sudo virsh undefine <vm> --remove-all-storage --nvram', then run the command again.",
+        "snapshotsHeld": "Refused: these VMs of cluster \"{{cluster}}\" have snapshots, which would be lost: {{names}}. Nothing was destroyed. If nobody needs them, delete each one with 'sudo virsh snapshot-delete <vm> <snapshot>', then run the command again."
       },
       "cleanup": {
         "cleaning": "Removing the files of cluster \"{{cluster}}\" from {{machine}}...",
@@ -700,7 +702,7 @@
           "sized": "Provision a machine in a region with a chosen size."
         },
         "foreignState": "Refused: the OpenTofu state for the name \"{{name}}\" on this computer is not this config's. It holds: {{found}}. Provisioning into it could replace the server of another config. Nothing was changed. Use another name, or run the command with the config that owns the server(s) (--config <name>). If they are no longer needed, delete them at the provider, move the folder {{folder}} away, and run the command again.",
-        "wouldReplace": "Refused: this run would delete or replace {{resources}} of machine \"{{name}}\", which already exists, and its data would be lost. Nothing was changed. To finish an earlier run, repeat it with the region, type and image of that run. For other ones, provision a machine under a new name, or delete this one first with 'rdc machine deprovision {{name}}'. If the creation of the server itself failed halfway, delete it at the provider and run the command again."
+        "wouldReplace": "Refused: this run would delete, replace or reinstall {{resources}} of machine \"{{name}}\", which already exists, and its data would be lost. Nothing was changed. To finish an earlier run, repeat it with the region, type and image of that run. For other ones, provision a machine under a new name, or delete this one first with 'rdc machine deprovision {{name}}'. If the creation of the server itself failed halfway, delete it at the provider and run the command again."
       },
       "deprovision": {
         "descriptionShort": "Destroy a cloud-provisioned machine and remove from config",
@@ -4267,6 +4269,7 @@
     "useHelpAll": "Use --help-all for extended descriptions"
   },
   "errors": {
+    "personNeeded": "This question needs a person at a terminal of this computer, and --yes does not answer it: {{question}} Nothing was changed.",
     "agent": {
       "grandGuard": "\"{{name}}\" is a grand (production) repository. Agents cannot modify grand repositories directly.\n\nGrand repositories contain production data. Use a fork instead: forks are safe, isolated sandbox copies.\n\nWorkflow:\n  1. rdc repo fork {{name}} --tag <tag-name>\n  2. Operate on the fork (e.g. rdc repo up {{name}}:<tag-name>)\n  3. When done, the user can promote the fork with rdc repo promote {{name}}:<tag-name>\n\nUser: to allow direct access, set REDIACC_ALLOW_GRAND_REPO={{name}} (or * for all repos) in your terminal before starting the agent session.",
       "grandGuardOverride": "\"{{name}}\" is a grand (production) repository. Agent-initiated overrides are not accepted.\n\nDo not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.\n\nUse a fork instead: forks are safe, isolated sandbox copies.\n  1. rdc repo fork {{name}} --tag <tag-name>\n  2. Operate on the fork\n  3. When done, the user can promote the fork with rdc repo promote {{name}}:<tag-name>",
@@ -4852,6 +4855,7 @@
     "opsLite": "Skip VM provisioning (status only)",
     "opsOS": "VM operating system (e.g., ubuntu-24.04, debian-13)",
     "opsWindows": "Windows client VM ids to provision (comma-separated, reserved range 31-39; sets VM_WINDOWS)",
+    "opsDiscardSnapshots": "VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them",
     "opsParallel": "Create VMs in parallel",
     "opsSSHUser": "SSH username for VM connection",
     "opsSkipOrchestration": "Skip cluster orchestration",
@@ -4917,6 +4921,11 @@
       "unknownLeft": "{{count}} image(s) not known to this config were left; for the full clean-up run 'rdc machine prune' on a computer with rdc, where all configs can be read.",
       "noOrphaned": "No orphaned entries found",
       "serviceKeepsImages": "this service cannot read every config that may name the image, so it deletes none; run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"
+    },
+    "planGuard": {
+      "unknownProvider": "Refused: this run would change {{resources}}, and rdc does not know which changes the provider {{provider}} makes by installing a server anew. Nothing was changed. Make the change at the provider, or repeat the command with the settings the server has.",
+      "confirm": "This run changes servers that exist: {{resources}}. The provider may restart them. Continue?",
+      "declined": "Nothing was changed. Repeat the command with the settings the servers have to go on without a change."
     },
     "destroyGuard": {
       "notMounted": "the datastore at {{path}} is not mounted or cannot be read",

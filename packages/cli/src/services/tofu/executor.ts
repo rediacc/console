@@ -14,11 +14,11 @@ import { join } from 'node:path';
 import { getCacheDir } from '@rediacc/shared/paths';
 import { compareVersions } from '@rediacc/shared/utils';
 import { t } from '../../i18n/index.js';
-import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { tofuInstallPath } from '../tools/install.js';
 import { findOnPath } from '../tools/path-lookup.js';
 import { OPENTOFU_PIN } from '../tools/pins.js';
+import type { ResourceChange } from './plan-judge.js';
 import { PROVIDER_PINS, type ProviderPin } from './provider-pins.generated.js';
 import { generateProviderLock } from './tf-generator.js';
 
@@ -245,18 +245,21 @@ export class TofuExecutor {
   }
 
   /**
-   * Apply the config, unless that would delete or replace anything that exists: a replaced server or volume loses its
-   * data. The plan that was read is the one applied, so nothing can change in between.
+   * Plan the config, let `judge` read the plan, and apply that plan. `judge` throws to stop it. The plan has a name of
+   * its own, so a second run in the same folder cannot put another one in its place; OpenTofu refuses it once the state
+   * has changed.
    */
-  async apply(refusal: (resources: string) => string, options?: ExecOptions): Promise<void> {
-    const plan = join(this.workDir, 'rdc.tfplan');
+  async apply(
+    judge: (changes: ResourceChange[]) => Promise<void>,
+    options?: ExecOptions
+  ): Promise<void> {
+    const plan = join(this.workDir, `.${process.pid}.${randomBytes(6).toString('hex')}.tfplan`);
     try {
       await this.run(['plan', '-input=false', `-out=${plan}`], options);
       const { resource_changes: changes = [] } = JSON.parse(
         await this.runCapture(['show', '-json', plan])
-      ) as { resource_changes?: { address: string; change: { actions: string[] } }[] };
-      const lost = changes.filter((c) => c.change.actions.includes('delete'));
-      if (lost.length > 0) throw stateMismatch(refusal(lost.map((c) => c.address).join(', ')));
+      ) as { resource_changes?: ResourceChange[] };
+      await judge(changes);
       await this.run(['apply', '-auto-approve', '-input=false', plan], options);
     } finally {
       // It holds the provider token.

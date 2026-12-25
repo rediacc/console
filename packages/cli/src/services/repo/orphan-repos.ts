@@ -231,6 +231,8 @@ interface DatastoreRecord {
   /** Missing from a renet that is too old to say. */
   mounted?: boolean;
   repositoriesError?: string;
+  /** Why renet could not read the mount table. */
+  mountError?: string;
 }
 
 /** Run a renet function that only reads and answers JSON. */
@@ -254,13 +256,10 @@ async function readJson<T>(
 /** Refuse a datastore whose empty listing would prove nothing. */
 function assertReadable(
   path: string,
-  state: Pick<DatastoreRecord, 'mounted' | 'repositoriesError'> | undefined
+  state: Pick<DatastoreRecord, 'mounted' | 'repositoriesError' | 'mountError'> | undefined
 ): void {
-  if (state?.repositoriesError) {
-    throw new Error(
-      t('services.destroyGuard.unreadable', { path, error: state.repositoriesError })
-    );
-  }
+  const error = state?.mountError ?? state?.repositoriesError;
+  if (error) throw new Error(t('services.destroyGuard.unreadable', { path, error }));
   if (!state?.mounted) throw new Error(t('services.destroyGuard.notMounted', { path }));
 }
 

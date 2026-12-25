@@ -35,8 +35,9 @@ export function registerOpsDownCommand(ops: Command, _program: Command): void {
     .addOption(
       new Option('--backend <backend>', t('options.opsBackend')).choices(OPS_BACKEND_CHOICES)
     )
+    .option('--discard-snapshots <vms>', t('options.opsDiscardSnapshots'))
     .option('--debug', t('options.debug'))
-    .action(async (options: { backend?: string; debug?: boolean }) => {
+    .action(async (options: { backend?: string; discardSnapshots?: string; debug?: boolean }) => {
       try {
         const backend = options.backend ? (options.backend as OpsBackend) : undefined;
         const windowsClients = await listWindowsClients(backend);
@@ -49,7 +50,10 @@ export function registerOpsDownCommand(ops: Command, _program: Command): void {
         }
         outputService.info(t('commands.ops.down.starting'));
 
-        const exitCode = await opsExecutorService.runOpsStreaming('down', [], {
+        const flags = options.discardSnapshots
+          ? ['--discard-snapshots', options.discardSnapshots]
+          : [];
+        const exitCode = await opsExecutorService.runOpsStreaming('down', flags, {
           backend,
           debug: options.debug,
         });

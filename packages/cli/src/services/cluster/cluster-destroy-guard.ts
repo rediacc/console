@@ -173,6 +173,16 @@ async function ownGroup(
       t('commands.cluster.destroy.foreignVms', { cluster, names: foreign.join(', ') })
     );
   }
+  // renet refuses these as well, but only after the machines that stay were cleaned.
+  const held = [topology.network.bridgeId, ...topology.members.map((m) => m.vmId)]
+    .map((id): [string, string[]] => [kvmDomain(topology, id), group.vms.get(id)?.snapshots ?? []])
+    .filter(([, snapshots]) => snapshots.length > 0)
+    .map(([name, snapshots]) => `${name} (${snapshots.join(', ')})`);
+  if (held.length > 0) {
+    throw stateMismatch(
+      t('commands.cluster.destroy.snapshotsHeld', { cluster, names: held.join('; ') })
+    );
+  }
   return group;
 }
 

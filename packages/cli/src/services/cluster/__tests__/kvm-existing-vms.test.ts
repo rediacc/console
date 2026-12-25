@@ -13,8 +13,9 @@ const h = vi.hoisted(() => ({
   id: 'mine',
   /** Domain -> its state and network; undefined when libvirt does not answer. */
   domains: undefined as Record<string, [running: boolean, network: string]> | undefined,
-  ups: [] as { env: Record<string, string>; options: unknown }[],
-  upFails: false,
+  ups: [] as { env: Record<string, string>; args: string[] }[],
+  /** What renet writes to stderr; empty for a run that succeeds. */
+  upError: '',
 }));
 
 vi.mock('@rediacc/shared/paths', async (original) => {
@@ -37,6 +38,7 @@ vi.mock('node:child_process', async (original) => ({
   ) => {
     const { domains } = h;
     if (!domains) return done(new Error('failed to connect to the hypervisor'));
+    if (command === 'snapshot-list') return done(null, { stdout: '\n' });
     if (command === 'domiflist') {
       const row = `vnet0  network  ${domains[args[0]][1]}  virtio  52:54:00:00:00:0b`;
       return done(null, { stdout: ` Interface Type Source Model MAC\n-----\n ${row}\n` });
@@ -49,9 +51,9 @@ vi.mock('@rediacc/provisioning', async (original) => ({
   buildGroupEnv: (await original<typeof import('@rediacc/provisioning')>()).buildGroupEnv,
   OpsManager: class {
     constructor(private readonly config: { groupEnv: Record<string, string> }) {}
-    startVMs = (options: unknown) => {
-      h.ups.push({ env: this.config.groupEnv, options });
-      return Promise.resolve({ success: !h.upFails, stdout: '', stderr: 'killed' });
+    runOpsCommand = (subcommands: string[], args: string[]) => {
+      h.ups.push({ env: this.config.groupEnv, args: [...subcommands, ...args] });
+      return Promise.resolve({ code: h.upError ? 1 : 0, stdout: '', stderr: h.upError });
     };
     waitForAllVMs = () => Promise.resolve(true);
   },
@@ -92,7 +94,7 @@ const booted = () => h.ups.map(({ env }) => [env.VM_WORKERS, env.VM_CEPH_NODES])
 
 beforeEach(() => {
   rmSync(`${h.root}/kvm`, { recursive: true, force: true });
-  Object.assign(h, { ids: {}, id: 'mine', domains: {}, ups: [], upFails: false });
+  Object.assign(h, { ids: {}, id: 'mine', domains: {}, ups: [], upError: '' });
 });
 
 describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () => {
@@ -104,14 +106,14 @@ describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () =>
   });
 
   it('is never made anew by a repeated create, which goes on where the first one stopped', async () => {
-    h.upFails = true;
+    h.upError = 'killed';
     await expect(provisionKvmCluster('prod', cluster(2, 2))).rejects.toThrow(/ops up failed/);
-    h.upFails = false;
+    h.upError = '';
     h.domains = running(1, 11, 21, 22);
     await provisionKvmCluster('prod', cluster(2, 2));
-    // The Ceph VMs that exist are kept from renet, which would wipe them.
-    expect(booted().at(-1)).toEqual(['11 12', '']);
-    for (const { options } of h.ups) expect(options).toEqual({ parallel: true });
+    // Only the VM that is missing is named: renet makes a VM anew that it does not see running, and wipes a Ceph VM.
+    expect(booted().at(-1)).toEqual(['12', '']);
+    for (const { args } of h.ups) expect(args).toEqual(['up', '--keep-existing', '--parallel']);
   });
 
   it('gets only its new VMs when a pool grows, and keeps the ids of VMs a scale-down left', async () => {
@@ -136,6 +138,14 @@ describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () =>
     await refused(/rediacc-prod-12.*sudo virsh start/);
     h.domains = { ...running(11, 12), 'rediacc-prod-1': [false, 'net12'] };
     await refused(/rediacc-prod-1 of/);
+  });
+
+  it('is refused by a renet too old to promise that it keeps what exists', async () => {
+    h.upError = 'Error: unknown flag: --keep-existing';
+    await expect(provisionKvmCluster('prod', cluster(1))).rejects.toMatchObject({
+      exitCode: 12,
+      message: expect.stringMatching(/too old.*rdc update/),
+    });
   });
 
   it('is refused when some of its Ceph VMs are missing', async () => {

@@ -1,74 +1,176 @@
 /**
- * A repeated `machine provision` or `cluster create` can plan the replacement of a server that exists (finding
- * #dc29a962). The executor reads the plan first, and applies that one or nothing.
+ * A repeated `machine provision` or `cluster create` can plan the loss of a server that exists (finding #dc29a962): its
+ * replacement, or an update the provider makes by installing it anew. The plan is judged, and that plan is applied.
  */
 
-import { existsSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProviderMapping } from '../../../types/index.js';
 import { TofuExecutor } from '../executor.js';
+import { assertPlanKeepsServers, judgePlan, type ResourceChange } from '../plan-judge.js';
+import providerRegistry from '../provider-registry.json' with { type: 'json' };
+import updateRules from '../provider-update-rules.json' with { type: 'json' };
 
-let dir: string;
-let before: string | undefined;
+const registry = providerRegistry as unknown as Record<string, ProviderMapping>;
+const mappingOf = (source: string): ProviderMapping => ({ ...registry[source], source });
 
-/** A stand-in for tofu: it logs its calls, writes the plan file and shows the plan given here. */
-async function given(changes: Record<string, string[]>): Promise<void> {
-  const plan = {
-    resource_changes: Object.entries(changes).map(([address, actions]) => ({
-      address,
-      change: { actions },
-    })),
-  };
-  await writeFile(join(dir, 'plan.json'), JSON.stringify(plan));
-}
-
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'tofu-apply-'));
-  const script = `#!/bin/sh
-[ "$1" = version ] && { echo "OpenTofu v1.9.0"; exit 0; }
-echo "$*" >> "${dir}/calls"
-case "$1" in
-  plan) touch "${dir}/rdc.tfplan" ;;
-  show) cat "${dir}/plan.json" ;;
-esac
-`;
-  await writeFile(join(dir, 'tofu'), script);
-  await chmod(join(dir, 'tofu'), 0o755);
-  before = process.env.REDIACC_TOFU;
-  process.env.REDIACC_TOFU = join(dir, 'tofu');
-  process.env.TF_PLUGIN_CACHE_DIR = dir;
-});
-afterEach(async () => {
-  if (before === undefined) delete process.env.REDIACC_TOFU;
-  else process.env.REDIACC_TOFU = before;
-  delete process.env.TF_PLUGIN_CACHE_DIR;
-  await rm(dir, { recursive: true, force: true });
+const change = (
+  type: string,
+  actions: string[],
+  before: Record<string, unknown> | null = null,
+  after: Record<string, unknown> | null = null,
+  later: Record<string, unknown> = {}
+): ResourceChange => ({
+  address: `${type}.machine`,
+  type,
+  change: { actions, before, after, after_unknown: later },
 });
 
-const apply = () => new TofuExecutor(dir).apply((lost) => `would lose ${lost}`);
-const calls = () => readFile(join(dir, 'calls'), 'utf8');
+describe('judgePlan', () => {
+  const contabo = mappingOf('contabo/contabo');
+  const update = (before: object, after: object, later = {}) =>
+    judgePlan(
+      [change('contabo_instance', ['update'], { ...before }, { ...after }, later)],
+      contabo
+    );
+  const nothing = { lost: [], unknown: [], asked: [] };
 
-describe.skipIf(process.platform === 'win32')('TofuExecutor.apply', () => {
   it.each([
     ['replace', ['delete', 'create']],
-    ['replace, new one first', ['create', 'delete']],
+    ['replace, the new one first', ['create', 'delete']],
     ['delete', ['delete']],
-  ])('refuses a plan that would %s a server', async (_what, actions) => {
-    await given({ 'linode_instance.machine': actions, 'linode_firewall.machine': ['update'] });
-    await expect(apply()).rejects.toMatchObject({
-      exitCode: 12,
-      message: 'would lose linode_instance.machine',
-    });
-    expect(await calls()).not.toMatch(/^apply/m);
-    expect(existsSync(join(dir, 'rdc.tfplan'))).toBe(false);
+  ])('calls a server lost that the plan would %s', (_what, actions) => {
+    expect(judgePlan([change('contabo_instance', actions)], contabo).lost).toEqual([
+      'contabo_instance.machine',
+    ]);
   });
 
-  it('control: applies the plan it read when that only adds, updates or keeps', async () => {
-    await given({ a: ['create'], b: ['update'], c: ['no-op'], d: ['read'] });
-    await apply();
-    expect(await calls()).toContain(`apply -auto-approve -input=false ${dir}/rdc.tfplan`);
-    expect(existsSync(join(dir, 'rdc.tfplan'))).toBe(false);
+  it('calls it lost when an update changes the image, the keys or the first-boot data', () => {
+    const lost = (name: string) => [`contabo_instance.machine (${name})`];
+    expect(update({ image_id: 'a' }, { image_id: 'b' }).lost).toEqual(lost('image_id'));
+    expect(update({ ssh_keys: [1] }, { ssh_keys: [2] }).lost).toEqual(lost('ssh_keys'));
+    expect(update({ user_data: null }, { user_data: 'x' }).lost).toEqual(lost('user_data'));
+    // A key that is made in the same run: its id is not known yet.
+    expect(update({ ssh_keys: [1] }, {}, { ssh_keys: true }).lost).toEqual(lost('ssh_keys'));
+  });
+
+  it('asks about any other change of a server, and passes a new name', () => {
+    const size = { product_id: 'V45', display_name: 'a' };
+    expect(update(size, { ...size, product_id: 'V46' })).toEqual({
+      ...nothing,
+      asked: ['contabo_instance.machine (product_id)'],
+    });
+    // Computed attributes are unknown in every update, one of the reinstalling ones too.
+    const later = { ip_config: true, user_data: true };
+    expect(update(size, { ...size, display_name: 'b' }, later)).toEqual(nothing);
+    const secret = change('contabo_secret', ['update'], { v: 1 }, { v: 2 });
+    const added = [change('contabo_instance', ['create']), change('x', ['no-op'])];
+    expect(judgePlan([secret, ...added], contabo)).toEqual(nothing);
+  });
+
+  it('judges no update of a provider without a row, but lets it add', () => {
+    const custom = { ...contabo, source: 'acme/cloud' };
+    const label = change('contabo_instance', ['update'], { display_name: 'a' }, {});
+    expect(judgePlan([label], custom).unknown).toEqual(['contabo_instance.machine']);
+    expect(judgePlan([change('contabo_instance', ['create'])], custom).unknown).toEqual([]);
+  });
+
+  it('every provider of the table has a row, with its image and its keys in it', () => {
+    const rules = updateRules as Record<string, string[]>;
+    const sources = Object.keys(registry).filter((source) => source.includes('/'));
+    expect(Object.keys(rules).sort()).toEqual(sources.sort());
+    for (const source of sources) {
+      const { imageAttr, sshKey } = registry[source];
+      expect(rules[source], source).toContain(imageAttr.split('.')[0]);
+      // Scaleway's key attribute in the table names an address, not a key.
+      if (source === 'scaleway/scaleway') continue;
+      expect(rules[source], source).toContain(sshKey.attr.split('.')[0]);
+    }
+  });
+});
+
+describe('assertPlanKeepsServers', () => {
+  const guard = (answer: boolean) => ({
+    mapping: mappingOf('linode/linode'),
+    lost: (r: string) => `lost ${r}`,
+    unknown: (r: string) => `unknown ${r}`,
+    ask: vi.fn(() => Promise.resolve(answer)),
+    declined: 'declined',
+  });
+  const resize = [change('linode_instance', ['update'], { type: 'a' }, { type: 'b' })];
+
+  it('asks before a resize, and stops at a no', async () => {
+    const no = guard(false);
+    await expect(assertPlanKeepsServers(resize, no)).rejects.toMatchObject({
+      exitCode: 12,
+      message: 'declined',
+    });
+    expect(no.ask).toHaveBeenCalledWith('linode_instance.machine (type)');
+    await expect(assertPlanKeepsServers(resize, guard(true))).resolves.toBeUndefined();
+  });
+
+  it('refuses a loss without a question', async () => {
+    const yes = guard(true);
+    const image = change('linode_instance', ['update'], { image: 'a' }, { image: 'b' });
+    await expect(assertPlanKeepsServers([...resize, image], yes)).rejects.toThrow(/^lost .*image/);
+    expect(yes.ask).not.toHaveBeenCalled();
+  });
+});
+
+describe.skipIf(process.platform === 'win32')('TofuExecutor.apply', () => {
+  let dir: string;
+  let before: string | undefined;
+
+  // A stand-in for tofu: a plan file holds what `plan.json` said when it was made; `show` and `apply` read that file.
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'tofu-apply-'));
+    const script = `#!/bin/sh
+cd "${dir}"
+case "$1" in
+  version) echo "OpenTofu v1.9.0" ;;
+  plan) cp plan.json "\${3#-out=}" ;;
+  show) cat "$3" ;;
+  apply) cat "$4" > applied ;;
+esac
+`;
+    await writeFile(join(dir, 'tofu'), script);
+    await chmod(join(dir, 'tofu'), 0o755);
+    before = process.env.REDIACC_TOFU;
+    process.env.REDIACC_TOFU = join(dir, 'tofu');
+    process.env.TF_PLUGIN_CACHE_DIR = dir;
+  });
+  afterEach(async () => {
+    if (before === undefined) delete process.env.REDIACC_TOFU;
+    else process.env.REDIACC_TOFU = before;
+    delete process.env.TF_PLUGIN_CACHE_DIR;
+    await rm(dir, { recursive: true, force: true });
+  });
+  const planned = (address: string) =>
+    writeFile(join(dir, 'plan.json'), JSON.stringify({ resource_changes: [{ address }] }));
+  const plans = () => readdirSync(dir).filter((name) => name.endsWith('.tfplan'));
+
+  it('applies nothing when the plan is refused, and leaves no plan behind', async () => {
+    await planned('a');
+    const refused = new TofuExecutor(dir).apply(() => Promise.reject(new Error('no')));
+    await expect(refused).rejects.toThrow('no');
+    expect(readdirSync(dir)).not.toContain('applied');
+    expect(plans()).toEqual([]);
+  });
+
+  it('applies the plan it judged, whatever a second run in the folder plans meanwhile', async () => {
+    await planned('first');
+    let judged: ResourceChange[] = [];
+    await new TofuExecutor(dir).apply(async (changes) => {
+      judged = changes;
+      await planned('second');
+      const other = new TofuExecutor(dir).apply(() => Promise.reject(new Error('stopped')));
+      await expect(other).rejects.toThrow('stopped');
+    });
+    expect(judged[0].address).toBe('first');
+    expect(await readFile(join(dir, 'applied'), 'utf8')).toContain('first');
+    expect(plans()).toEqual([]);
   });
 });

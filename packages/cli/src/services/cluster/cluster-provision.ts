@@ -15,7 +15,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { t } from '../../i18n/index.js';
 import { type ClusterConfig, type ClusterPool, EXIT_CODES } from '../../types/index.js';
-import { askConfirm } from '../../utils/prompt.js';
+import { askConfirm, askInPerson } from '../../utils/prompt.js';
 import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import {
   getCluster,
@@ -33,6 +33,7 @@ import {
 import { bootstrapMachine, scanHostKeys, waitForSSH } from '../renet/machine-bootstrap.js';
 import { generateClusterTfJson } from '../tofu/cluster-tf-generator.js';
 import { TofuExecutor } from '../tofu/executor.js';
+import { assertPlanKeepsServers } from '../tofu/plan-judge.js';
 import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver.js';
 import { assertStateFolderOwn, recordStateOwner } from '../tofu/state-owner.js';
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
@@ -95,7 +96,8 @@ async function growPool(
   cluster: ClusterConfig,
   pool: ClusterPool,
   targetCount: number,
-  currentCount: number
+  currentCount: number,
+  debug?: boolean
 ): Promise<void> {
   if (!isKvmProvider(cluster.provider)) {
     throw new Error(
@@ -112,12 +114,14 @@ async function growPool(
     above: currentCount,
   });
   await configService.updateCluster(clusterName, { kvm: provisioned.kvm });
+  const members = provisioned.members.filter((m) => m.pool === pool.name && m.index > currentCount);
+  const user = kvmVmUser();
   await materializeClusterMachines(
     clusterName,
-    provisioned.members
-      .filter((m) => m.pool === pool.name && m.index > currentCount)
-      .map((m) => ({ pool: m.pool, index: m.index, ip: m.ip, user: kvmVmUser() }))
+    members.map((m) => ({ pool: m.pool, index: m.index, ip: m.ip, user }))
   );
+  // A VM an interrupted run left behind is kept as it is, so its setup is made up for here.
+  await bootstrapMembers(clusterName, members, user, debug);
 }
 
 /** Provision pool members on a cloud provider via OpenTofu; return their IPs. */
@@ -161,7 +165,16 @@ async function provisionCloud(
   outputService.info(`Provisioning cluster "${clusterName}" on ${cluster.provider}...`);
   await executor.init({ debug });
   await executor.apply(
-    (resources) => t('commands.cluster.create.wouldReplace', { cluster: clusterName, resources }),
+    (changes) =>
+      assertPlanKeepsServers(changes, {
+        mapping,
+        lost: (resources) =>
+          t('commands.cluster.create.wouldReplace', { cluster: clusterName, resources }),
+        unknown: (resources) =>
+          t('services.planGuard.unknownProvider', { provider: mapping.source, resources }),
+        ask: (resources) => askConfirm(t('services.planGuard.confirm', { resources })),
+        declined: t('services.planGuard.declined'),
+      }),
     { debug }
   );
 
@@ -426,9 +439,9 @@ async function stayingMembers(clusterName: string, deleted: Set<string>): Promis
     .map((m) => m.name);
 }
 
-/** Ask before the records of machines go whose VMs are not on this computer: they may be on another one. */
+/** Ask before the records of machines go whose VMs are not on this computer: they may be on another one, which --yes cannot know. */
 function confirmGone(clusterName: string, plan: DestroyPlan): Promise<boolean> {
-  return askConfirm(
+  return askInPerson(
     t(
       plan.teardown
         ? 'commands.cluster.destroy.confirmGone'
@@ -554,7 +567,7 @@ export async function scaleCluster(
 
   // Materialize new member machine records before joining (scale-up); a scale-down drops them at the end.
   if (targetCount > currentCount) {
-    await growPool(clusterName, cluster, pool, targetCount, currentCount);
+    await growPool(clusterName, cluster, pool, targetCount, currentCount, options.debug);
   }
   // Before the first machine: a removed member leaves the config, and with it the record of where its datastore is mounted.
   const leaving = await leavingMachines(clusterName, pool.name, targetCount, currentCount);

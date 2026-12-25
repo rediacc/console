@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import {
   currentRequestContext,
   exitProcess,
@@ -60,6 +61,22 @@ export async function askConfirm(message: string, defaultValue = false): Promise
       default: defaultValue,
     },
   ]);
+  return answer;
+}
+
+/**
+ * A question whose answer only a person at this computer knows. `--yes` does not answer it, and neither does a served
+ * request, which has nobody here.
+ */
+export async function askInPerson(message: string): Promise<boolean> {
+  if (currentRequestContext() || process.stdin.isTTY !== true) {
+    throw new CliExitError(
+      ERROR_CODES.VALIDATION_ERROR,
+      t('errors.personNeeded', { question: message })
+    );
+  }
+  const prompt = await getPrompt();
+  const { answer } = await prompt([{ type: 'confirm', name: 'answer', message, default: false }]);
   return answer;
 }
 

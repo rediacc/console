@@ -17,6 +17,8 @@ interface GroupVm {
   running: boolean;
   /** The libvirt network it is on; undefined when the hypervisor did not say. */
   network?: string;
+  /** Its libvirt snapshots, which are destroyed with it. */
+  snapshots?: string[];
 }
 
 export interface KvmGroup {
@@ -68,6 +70,7 @@ async function libvirtGroup(group: string): Promise<KvmGroup> {
     vms.set(Number(name.slice(prefix.length)), {
       running: running.has(name),
       network: await networkOf(name),
+      snapshots: (await virsh('snapshot-list', name, '--name')).filter(Boolean),
     });
   }
   return { vms, proven: true };

@@ -133,7 +133,11 @@ const pool = (state: string, backend = 'local') => ({
 describe('machine deprovision is refused', () => {
   it('for an image this config does not name, with its name, GUID and what to do', async () => {
     h.listings = { '/mnt/rediacc': listing([OWN, FOREIGN]) };
-    await refused(new RegExp(`1 repository image.*${FOREIGN} \\(shop\\).*orphan delete.*machine prune box --orphaned-repos --force`));
+    await refused(
+      new RegExp(
+        `1 repository image.*${FOREIGN} \\(shop\\).*orphan delete.*machine prune box --orphaned-repos --force`
+      )
+    );
   });
 
   it('for such an image in a named datastore', async () => {
@@ -150,6 +154,7 @@ describe('machine deprovision is refused', () => {
   it.each([
     ['is not mounted', { mounted: false }, /\/mnt\/rediacc is not mounted/],
     ['cannot be read', { mounted: true, repositoriesError: 'EIO' }, /cannot be read: EIO/],
+    ['has an unreadable mount table', { mounted: false, mountError: 'EACCES' }, /EACCES/],
     ['is not known to a renet from before the field', {}, /too old.*rdc machine setup box/],
   ])(
     'when its datastore %s, since an empty list then proves nothing',

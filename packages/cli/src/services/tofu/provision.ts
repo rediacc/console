@@ -13,6 +13,7 @@ import { getConfigDir } from '@rediacc/shared/paths';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
+import { askConfirm } from '../../utils/prompt.js';
 import { readRemoteMachineId } from '../account/license-machine.js';
 import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import { recordTrustedIdentityReported } from '../account/machine-identity.js';
@@ -28,6 +29,7 @@ import { scanHostKeys, waitForSSH } from '../renet/machine-bootstrap.js';
 import { acquireRemoteRenet, readSSHKey } from '../renet/renet-execution.js';
 import { assertImagesNamed } from '../repo/orphan-repos.js';
 import { TofuExecutor } from './executor.js';
+import { assertPlanKeepsServers } from './plan-judge.js';
 import { resolveProviderMapping } from './provider-resolver.js';
 import { assertStateFolderOwn, recordStateOwner } from './state-owner.js';
 import { generateTfJson } from './tf-generator.js';
@@ -218,7 +220,16 @@ export async function createCloudMachine(
 
   await executor.init({ debug: options.debug });
   await executor.apply(
-    (resources) => t('commands.machine.provision.wouldReplace', { name: machineName, resources }),
+    (changes) =>
+      assertPlanKeepsServers(changes, {
+        mapping,
+        lost: (resources) =>
+          t('commands.machine.provision.wouldReplace', { name: machineName, resources }),
+        unknown: (resources) =>
+          t('services.planGuard.unknownProvider', { provider: mapping.source, resources }),
+        ask: (resources) => askConfirm(t('services.planGuard.confirm', { resources })),
+        declined: t('services.planGuard.declined'),
+      }),
     { debug: options.debug }
   );
 

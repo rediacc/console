@@ -16,6 +16,9 @@ function parseWindowsIds(raw: string): string {
   return ids.join(',');
 }
 
+const valueFlag = (flag: string, value: string | undefined): string[] =>
+  value ? [flag, value] : [];
+
 /** renet reads the Windows client ids from VM_WINDOWS; the spawn inherits process.env, so it is set for the run only. */
 async function withWindowsEnv(
   ids: string | undefined,
@@ -47,6 +50,7 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
     )
     .option('--os <name>', t('options.opsOS'))
     .option('--windows <ids>', t('options.opsWindows'))
+    .option('--discard-snapshots <vms>', t('options.opsDiscardSnapshots'))
     .option('--debug', t('options.debug'))
     .action(
       async (options: {
@@ -58,6 +62,7 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
         backend?: string;
         os?: string;
         windows?: string;
+        discardSnapshots?: string;
         debug?: boolean;
       }) => {
         try {
@@ -71,7 +76,8 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
             [options.skipOrchestration, '--skip-orchestration'],
           ];
           const flags = booleanFlags.filter(([v]) => v).map(([, f]) => f);
-          if (options.os) flags.push('--os', options.os);
+          flags.push(...valueFlag('--os', options.os));
+          flags.push(...valueFlag('--discard-snapshots', options.discardSnapshots));
 
           const windowsIds =
             options.windows === undefined ? undefined : parseWindowsIds(options.windows);
