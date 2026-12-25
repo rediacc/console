@@ -145,6 +145,8 @@ from rediacc_ci.core import bws_env
 SPEC_REL = ".ci/config/secret-supply.json"
 MANIFEST_REL = ".ci/config/env-manifest.json"
 MAP_REL = ".ci/config/bws-secret-map.json"
+# The names OpenBao alone holds stand here (`classes.openbao_only`), and nowhere in the Bitwarden map.
+BAO_MAP_REL = ".ci/config/bao-secret-map.json"
 DOTENV_REL = "private/account/.env"
 
 # The shard whose definition is "supplied by the vault or by a GitHub secret". NOT called SECRET_SHARD: ruff's S105 reads any constant whose NAME contains `secret` and whose value is a string literal as a hardcoded password, and the right answer to a false positive is a better name rather than a per-line suppression this repo's lint gate refuses anyway. Same reason the fixture
@@ -591,6 +593,15 @@ def read_spec(root: pathlib.Path):
     return spec
 
 
+def openbao_alone(root: pathlib.Path) -> set[str]:
+    """The names OpenBao alone holds, each with a path in its map. No map means none, so such a name then reads as unresolved, never as held."""
+    if not (root / BAO_MAP_REL).is_file():
+        return set()
+    doc = _load(root, BAO_MAP_REL)
+    placed = doc.get("secrets") or {}
+    return {n for n in (doc.get("classes") or {}).get("openbao_only") or [] if placed.get(n)}
+
+
 def run(root=None):
     """(findings, stats) for the real tree. Refuses rather than guessing."""
     root = pathlib.Path(root or paths.repo_root())
@@ -612,6 +623,7 @@ def run(root=None):
             "`%s` shard as unstated, and a refresh that produced an empty map is a "
             "broken refresh, not an empty vault." % (MAP_REL, STORE_SHARD)
         )
+    vault |= openbao_alone(root)
 
     pinned = spec.get("release_project")
     mapped = (vault_doc.get("projects") or {}).get("release")

@@ -113,6 +113,10 @@ RELEASE_READS_ADMIN = (
     "CF_EMAIL",
     "CF_GLOBAL_API_KEY",
 )
+# A name OpenBao alone holds has no row in the Bitwarden map, so it can only sit in the `admin` list; these are read by a release profile all the same, each with its reason.
+RELEASE_READS_OWN = {
+    "ANTHROPIC_API_KEY_PRODUCTION": "a production deploy of the proxy uploads it as the Worker secret AI_ANTHROPIC_KEY (profile deploy-proxy)",
+}
 
 LOCAL_RELEASE = "local-release"
 LOCAL_ADMIN = "local-admin"
@@ -517,6 +521,11 @@ def generate(
             "why": "the ruling grants the local release token these admin duplicates while they sit in the admin list; release-token profiles bind them",
         }
         for n in RELEASE_READS_ADMIN
+        if secrets.get(n) == ADMIN + n
+    ]
+    grants += [
+        {"path": secrets[n], "read": [LOCAL_RELEASE], "why": why}
+        for n, why in RELEASE_READS_OWN.items()
         if secrets.get(n) == ADMIN + n
     ]
     # The admin token reads, besides admin/ and enterprise/, exactly the paths its own profiles bind outside them (ci/local/ stays the release token's otherwise).
