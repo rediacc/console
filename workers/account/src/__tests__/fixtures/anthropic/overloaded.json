@@ -1,0 +1,10 @@
+{
+  "source": "documented",
+  "from": "https://platform.claude.com/docs/en/api/errors, read 2026-12-24",
+  "status": 529,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_documented"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"Overloaded\"}, \"request_id\": \"req_documented\"}"
+}

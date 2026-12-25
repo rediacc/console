@@ -1,0 +1,10 @@
+{
+  "source": "documented",
+  "from": "https://platform.claude.com/docs/en/api/errors (the page names status and type, the message is ours), read 2026-12-24",
+  "status": 402,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_documented"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"billing_error\", \"message\": \"There is an issue with your billing or payment information.\"}, \"request_id\": \"req_documented\"}"
+}
