@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-24T22:45:56.562Z",
+  "generatedAt": "2026-12-25T07:44:38.137Z",
   "legs": [
     {
       "index": 1,
@@ -971,6 +971,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_arg_refusal.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_deploy_proxy.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_executor_artifacts.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_maintenance_window.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_preview_account.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_preview_keys.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_preview_name.py",

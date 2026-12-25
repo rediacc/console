@@ -108,7 +108,7 @@
         "at": "2026-12-07",
         "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "26fae491c7285e51e95dd89e5d18810fb15f4a213eea45184fc2e2d9fd12e516"
+      "sourcesHash": "2ca556cbd052b76225e26cfb6e252c16f77716fd74bb6a33b7e10b18f54b48ed"
     },
     "backup cancel": {
       "purpose": "Cancels a backup that is currently running on a remote machine.",
@@ -216,7 +216,7 @@
         "at": "2026-12-09",
         "sourceHash": "83e4a4aac11373cf096e8308db4533720c88d3663e294bf4b89d93f7448f38b6"
       },
-      "sourcesHash": "161b62fd639723564e109bcf26b6f4e1a3feb64069efe6bf366e13ba66f619e2"
+      "sourcesHash": "5846ba48b72c8c8710ed29b336f87f449efa2764f3041ae4407789c4582dde16"
     },
     "backup manifests": {
       "purpose": "Lists the backup snapshot manifests the server has recorded.",
@@ -243,7 +243,7 @@
         "at": "2026-12-07",
         "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "b6f4da8eef5739b29f47eb11747da23a57e9d162de7ce4b46d3eaa0446564d93"
+      "sourcesHash": "575f387bb3542a5828912edc626572784136ffbf63d8e3ae9ad1266c0898f6cf"
     },
     "backup reconcile": {
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
@@ -324,7 +324,7 @@
         "at": "2026-12-09",
         "sourceHash": "83e4a4aac11373cf096e8308db4533720c88d3663e294bf4b89d93f7448f38b6"
       },
-      "sourcesHash": "bbefc5b73e07614ab4b1e8096f09a5333e61eaa32d322b67d7ff8679c7f8ac70"
+      "sourcesHash": "ea17d27b157f9fc4060d5d49a872b29619d3232e7b6140ce345dfc7717d6be8b"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -702,7 +702,7 @@
         "at": "2026-12-07",
         "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "d0bf3b4a058b7522e72e97602597baa3ad9dc4cb2066feb264765abc44b767e2"
+      "sourcesHash": "e5711581a8a6146c3b607a37c4aca5b4df0d3804515beafb359e116e860eacb8"
     },
     "backup verify": {
       "purpose": "Verifies a repository's backup anchor against the backup store.",
@@ -729,7 +729,7 @@
         "at": "2026-12-07",
         "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
       },
-      "sourcesHash": "c2dc9d47a8ea7d3e7f9585ddeeb3ad8b0d1fe2f88bbd525bb4edef18829827b5"
+      "sourcesHash": "296e40bdd11af58e2db8e4805c7ac577b0e99c61ee6e08d214f4edcb7334b931"
     },
     "cluster create": {
       "purpose": "Provisions a cluster from its configuration.",

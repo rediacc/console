@@ -83,7 +83,7 @@ def refused(
     except UnreadableError as exc:
         problem = "the time of the backup maintenance run cannot be read (%s)" % exc
     else:
-        if until is None:
+        if minute is None or until is None:
             return False
         problem = (
             "the hourly backup maintenance runs at minute %02d UTC, while this deploy is between the migration and the new Worker. "
