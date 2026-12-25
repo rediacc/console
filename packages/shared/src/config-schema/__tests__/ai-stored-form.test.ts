@@ -18,14 +18,14 @@ import {
   unwrapEnvelopeConfigKey,
 } from '../../config-crypto/index.js';
 import { cuttableLeaves, leafPointersOf, wireSections } from '../../config-slices/index.js';
+import { normalizeV3Document } from '../normalize.js';
 import {
+  aiStoredFormOf,
   buildCommitEntries,
   buildConfigPushPayload,
   decryptConfigPullPayload,
-  envelopeConfigKeyWrap,
   fromFullConfig,
   leavesAsStored,
-  type PushPrior,
   storedLeavesOf,
   toFullConfig,
   UnknownStoredFormError,
@@ -76,14 +76,13 @@ beforeAll(async () => {
   k = { cek: await generateCek(), sdkDerived: await sdkDerive(generateSdkMaster(), 1) };
 });
 
-const push = (config: RdcConfig, prior?: PushPrior) =>
+const push = (config: RdcConfig) =>
   buildConfigPushPayload(config, {
     ...k,
     storeId: BINDING.storeId,
     version: 2,
     sdkEpoch: 1,
     cekGeneration: 1,
-    ...(prior ? { prior } : {}),
   });
 const open = (payload: EncryptedConfigPayload) =>
   decryptConfigPullPayload(payload, { ...k, binding: BINDING });
@@ -97,7 +96,7 @@ async function pushAs(
   const { providers: own, ...rest } = config.ai ?? { providers: {} };
   const each = Object.keys(own).length > 0 && form === 'each';
   const sections = each
-    ? { ...full, ai: Object.keys(rest).length > 0 ? rest : undefined, aiProviders: own }
+    ? { ...full, ai: { ...rest, providers: {} }, aiProviders: own }
     : { ...full, ai: config.ai, aiProviders: undefined };
   const present = Object.fromEntries(
     Object.entries(sections).filter(([, value]) => value !== undefined)
@@ -177,7 +176,8 @@ describe('what a build writes', () => {
     for (const read of [config, fromFullConfig(await open(await pushAs('together', config)))]) {
       const stored = storedLeavesOf(await open(await push(read)));
       expect(stored).toEqual(expect.arrayContaining(['/ai/default', ...each]));
-      expect(stored).not.toContain('/ai/providers');
+      // The empty record beside them keeps a build that does not know the section able to parse the config.
+      expect((await openSlice(await push(read), ['/ai/providers'])).ai).toEqual({ providers: {} });
     }
   });
 });
@@ -201,9 +201,11 @@ describe('keys are cut for the leaves a config really holds', () => {
     }
   });
 
-  it('control: without that, a leaf of the other form fails the whole run', async () => {
-    const payload = await pushAs('each', config);
-    await expect(openSlice(payload, ['/ai/providers'])).rejects.toThrow('not carried');
+  it('control: without that, the leaf for all opens to no provider, and the leaf of one fails the run', async () => {
+    const each = await openSlice(await pushAs('each', config), ['/ai/providers']);
+    expect(fromFullConfig(each).ai).toEqual({ providers: {} });
+    const together = await pushAs('together', config);
+    await expect(openSlice(together, ['/aiProviders/own'])).rejects.toThrow('not carried');
   });
 
   it('refuses by name what it does not find in a form it knows', () => {
@@ -228,24 +230,48 @@ describe('a build that does not know the present form', () => {
     return { ...fromFullConfig(known as FullConfig), aiProviders } as unknown as RdcConfig;
   };
 
-  it('keeps the providers when it writes, and leaves out their commitments, which the server refuses', async () => {
+  it('parses the config, shows no providers, and leaves out their commitments when it writes', async () => {
     const stored = await push(configWith({ providers, default: 'own' }));
     const seen = readByOldBuild(await open(stored));
-    expect(seen.ai).toEqual({ default: 'own' });
-    const configKey = envelopeConfigKeyWrap(stored.envelope);
-    if (!configKey) throw new Error('no content-key wrap');
-    const { fckSalt } = stored.envelope.commitments;
-    const written = await push(seen, { envelopeVersion: 5, fckSalt, base: seen, configKey });
-    expect(fromFullConfig(await open(written)).ai).toEqual({ providers, default: 'own' });
-    // The server's rule (config.service.ts `checkCommitmentContinuity`): a stored field is committed again or
-    // proven deleted. This write does neither for the three secrets, so nothing of it is stored.
-    const { fields, removed = {} } = written.envelope.commitments as {
-      fields: object;
-      removed?: object;
-    };
-    const dropped = Object.keys(stored.envelope.commitments.fields).filter(
-      (key) => !(key in fields) && !(key in removed)
+    expect(seen.ai).toEqual({ default: 'own', providers: {} });
+    expect(RdcConfigSchema.safeParse(seen).success).toBe(true);
+    // The server's rule (config.service.ts `checkCommitmentContinuity`, proven against the server in the account
+    // tests): a stored field is committed again or proven deleted. This write names neither for the three secrets.
+    const kept = new Set(pathsToCommit(seen));
+    const lost = pathsToCommit(configWith({ providers })).filter((path) => !kept.has(path));
+    expect(lost).toHaveLength(3);
+  });
+
+  it('its cached file opens with the providers, and a leftover of it never comes back', async () => {
+    const cached = readByOldBuild(
+      await open(await push(configWith({ providers, default: 'own' })))
     );
-    expect(dropped).toHaveLength(3);
+    expect(normalizeV3Document(cached).ai).toEqual({ providers, default: 'own' });
+    // The document has providers of its own, or the last one was deleted: the key is only left over.
+    const left = { ...configWith({ providers: { own: providers.own } }), aiProviders: providers };
+    expect(normalizeV3Document(left)).toEqual(configWith({ providers: { own: providers.own } }));
+    const deleted = { ...configWith({ providers: {} }), aiProviders: providers } as RdcConfig;
+    expect(fromFullConfig(await open(await push(deleted))).ai).toEqual({ providers: {} });
+  });
+
+  it('writes the older form beside the present one, which is known as mixed and settled by a save', async () => {
+    const newKey = { own: { ...providers.own, key: 'key-of-own-newer' } };
+    const full = toFullConfig(configWith({ providers }), { version: 2, sdkEpoch: 1 });
+    const mixed = { ...full, ai: { providers: newKey } } as FullConfig;
+    expect(aiStoredFormOf(mixed)).toBe('mixed');
+    const document = fromFullConfig(mixed);
+    expect(document.ai?.providers.own).toEqual(newKey.own);
+    const saved = await open(await push(document));
+    expect(aiStoredFormOf(saved)).toBe('each');
+    const opened = await openSlice(await push(document), ['/aiProviders/own']);
+    expect(fromFullConfig(opened).ai?.providers).toEqual(newKey);
+  });
+
+  it('names the form of the others', async () => {
+    const config = configWith({ providers });
+    expect(aiStoredFormOf(await open(await pushAs('together', config)))).toBe('together');
+    expect(aiStoredFormOf(await open(await push(config)))).toBe('each');
+    expect(aiStoredFormOf(await open(await push(configWith({ providers: {} }))))).toBe('each');
+    expect(aiStoredFormOf(await open(await push(configWith())))).toBe('each');
   });
 });

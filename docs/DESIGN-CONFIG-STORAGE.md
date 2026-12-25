@@ -209,7 +209,7 @@ The browser keeps the CEK and the content keys. Each sealed command carries a ru
 
 - **The slice map.** `packages/shared/src/config-slices/` maps each contract path key to the leaves its command reads: the target machine and its base leaves, the named repository, and nothing else. A name the request carries that the document lacks travels as `absent`, never as a key.
 - **Opening.** The service pulls the blob with its own config token and opens exactly the slice's leaves ([Envelope v5](#envelope-v5-leaves-binding-and-deletion)). A leaf key opens its leaf and no sibling, and the slice never carries the manifest key or the content key.
-- **An AI turn.** The assistant may run any command over any resource, so its request carries the whole document of the config it runs against, cut as a slice the same way, with the org-level config's `ai` leaves beside a team config's.
+- **An AI turn.** The assistant may run any command over any resource, so its request carries the document of the config it runs against, cut as a slice the same way, with one exception: of the AI providers it carries only the one the turn uses, from that config or from the org-level config beside a team config's. Each provider is a leaf of its own (`/aiProviders/<name>`; in the document it stands at `/ai/providers/<name>`), and `/ai/providers` stays as an empty record for builds that do not know the section. A config stored in the older form, one leaf for all providers, is saved once more, unchanged, before its first AI turn (`separateAiProviders`); where that save is refused, all of them go along. An approval, a form answer and a change of mode call no model and carry no provider.
 
 ### Write intents
 

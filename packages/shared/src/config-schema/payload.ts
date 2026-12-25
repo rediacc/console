@@ -132,25 +132,27 @@ export function syncedDocument(config: RdcConfig): Record<string, unknown> {
 /**
  * The two stored forms of the AI provider profiles. In the document they stand at `/ai/providers` in both. The
  * older form seals them all in the one leaf `/ai/providers`. The present one has a section with one leaf per
- * provider, so a reader can be given one provider's key without the others. Both are read, and a config of the
- * older form gets the present one when it is next written.
+ * provider, so a reader can be given one provider's key without the others, and `/ai/providers` stays as an empty
+ * record: a build that does not know the section parses the config and shows no providers. Both are read, and a
+ * config of the older form gets the present one when it is next written.
  */
 const AI_PROVIDERS_SECTION = 'aiProviders';
 const AI_PROVIDERS_LEAF = '/ai/providers';
 const isOwnProviderLeaf = (pointer: string): boolean =>
   pointer.startsWith(`/${AI_PROVIDERS_SECTION}/`);
 
-/** The document's `ai` root as blob sections. With no provider, the empty `providers` stays in the root. */
+const entriesOf = (value: unknown): number =>
+  isPlainObject(value) ? Object.keys(value).length : 0;
+
+/**
+ * The synced document with its `ai` root as blob sections. A document has no `aiProviders` of its own: one that a
+ * build without this form left there (normalize.ts) is not written, so a deleted provider does not come back.
+ */
 function encodeAi(synced: Record<string, unknown>): Record<string, unknown> {
-  const { ai, ...others } = synced;
-  if (!isPlainObject(ai)) return synced;
-  const { providers, ...root } = ai;
-  if (!isPlainObject(providers) || Object.keys(providers).length === 0) return synced;
-  return {
-    ...others,
-    ...(Object.keys(root).length > 0 ? { ai: root } : {}),
-    [AI_PROVIDERS_SECTION]: providers,
-  };
+  const { ai, [AI_PROVIDERS_SECTION]: _stray, ...others } = synced;
+  if (ai === undefined) return others;
+  if (!isPlainObject(ai) || entriesOf(ai.providers) === 0) return { ...others, ai };
+  return { ...others, ai: { ...ai, providers: {} }, [AI_PROVIDERS_SECTION]: ai.providers };
 }
 
 /** The document's `ai` root from either stored form. */
@@ -159,6 +161,19 @@ function decodeAi(ai: unknown, providers: unknown): Record<string, unknown> {
   const root = isPlainObject(ai) ? ai : {};
   const together = isPlainObject(root.providers) ? root.providers : {};
   return { ai: { ...root, providers: { ...providers, ...together } } };
+}
+
+/**
+ * How a stored blob holds its AI providers: `each` as a leaf of its own (or none at all), all `together`, or
+ * `mixed`, when a build without the present form wrote its own beside them. The document then follows the leaf
+ * that holds them together, the last one written.
+ */
+export type AiStoredForm = 'each' | 'together' | 'mixed';
+
+export function aiStoredFormOf(decrypted: FullConfig): AiStoredForm {
+  const together = isPlainObject(decrypted.ai) ? entriesOf(decrypted.ai.providers) : 0;
+  if (together === 0) return 'each';
+  return entriesOf(decrypted[AI_PROVIDERS_SECTION]) === 0 ? 'together' : 'mixed';
 }
 
 /** The leaves a stored blob holds, from its decrypted sections: what is there, not what the document implies. */
@@ -184,10 +199,10 @@ export class UnknownStoredFormError extends Error {
 export function leavesAsStored(wanted: readonly string[], stored: readonly string[]): string[] {
   const held = new Set(stored);
   const found = wanted.flatMap((pointer) => {
-    if (held.has(pointer)) return [pointer];
     if (pointer === AI_PROVIDERS_LEAF && stored.some(isOwnProviderLeaf)) {
-      return stored.filter(isOwnProviderLeaf);
+      return stored.filter((leaf) => leaf === pointer || isOwnProviderLeaf(leaf));
     }
+    if (held.has(pointer)) return [pointer];
     if (isOwnProviderLeaf(pointer) && held.has(AI_PROVIDERS_LEAF)) return [AI_PROVIDERS_LEAF];
     throw new UnknownStoredFormError(pointer);
   });
@@ -334,6 +349,8 @@ export interface PushPrior {
   configKey?: StoredConfigKeyWrap;
   /** The leaves the stored blob holds ({@link storedLeavesOf}): what a slice of it is cut by. No part of a push. */
   leaves?: readonly string[];
+  /** How the stored blob holds its AI providers ({@link aiStoredFormOf}). No part of a push. */
+  aiForm?: AiStoredForm;
 }
 
 /**
