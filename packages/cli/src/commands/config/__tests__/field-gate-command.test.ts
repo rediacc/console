@@ -10,9 +10,16 @@ const m = vi.hoisted(() => ({
   config: {} as object,
   decrypted: undefined as object | undefined,
 }));
-vi.mock('../../../i18n/index.js', () => ({
-  t: (key: string, vars?: object) => `${key} ${JSON.stringify(vars ?? {})}`,
-}));
+// The refusals of a strategy with a rule are checked as a person reads them, the others by their key.
+vi.mock('../../../i18n/index.js', async (original) => {
+  const { t } = await original<typeof import('../../../i18n/index.js')>();
+  return {
+    t: (key: string, vars?: Record<string, unknown>) =>
+      key.startsWith('commands.backup.strategy.guard.')
+        ? t(key, vars)
+        : `${key} ${JSON.stringify(vars ?? {})}`,
+  };
+});
 vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => m.agent }));
 vi.mock('../../../services/policy/lineage-owner.js', () => ({
   assertAgentMayTakeBackups: m.judge,

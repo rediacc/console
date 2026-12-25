@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../i18n/index.js', () => ({
-  t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key}:${JSON.stringify(params)}` : key,
-}));
+// The sentences about left backups are checked as a person reads them, the others by their key.
+vi.mock('../../i18n/index.js', async (original) => {
+  const { t } = await original<typeof import('../../i18n/index.js')>();
+  return {
+    t: (key: string, params?: Record<string, unknown>) => {
+      if (key.startsWith('commands.repo.delete.backupsLeft.')) return t(key, params);
+      return params ? `${key}:${JSON.stringify(params)}` : key;
+    },
+  };
+});
 
 const repos = vi.hoisted(() => ({ list: [] as object[], names: {} }));
 const mockRemove = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
