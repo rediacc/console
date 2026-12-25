@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { admitsStaticSvg, CONSOLE_CSP, CONSOLE_CSP_HTTP } from '../csp.js';
+import { admitsStaticSvg, CONSOLE_CSP, CONSOLE_CSP_HTTP, consoleCspFor } from '../csp.js';
 
 describe('admitsStaticSvg href rule', () => {
   const svg = (attrs: string) => `<svg viewBox="0 0 1 1"><path ${attrs}/></svg>`;
@@ -18,6 +18,27 @@ describe('admitsStaticSvg href rule', () => {
     expect(admitsStaticSvg(svg('href=https://example.test/x'))).toBe(false);
     expect(admitsStaticSvg(svg('xlink:href = "data:image/png;base64,AA"'))).toBe(false);
     expect(admitsStaticSvg(svg('href=""'))).toBe(false);
+  });
+});
+
+describe('consoleCspFor', () => {
+  it("adds the region's MCP host to connect-src and changes nothing else", () => {
+    const own = CONSOLE_CSP.split('; ');
+    const hosted = consoleCspFor('eu.rediacc.cloud').split('; ');
+    expect(hosted).toHaveLength(own.length);
+    const changed = hosted.filter((part, at) => part !== own[at]);
+    expect(changed).toEqual([
+      `${own.find((part) => part.startsWith('connect-src '))} https://mcp.eu.rediacc.cloud`,
+    ]);
+  });
+
+  it.each([
+    'localhost:4800',
+    'rediacc.cloud',
+    'eu.rediacc.cloud.evil.test',
+    'x; script-src *.rediacc.cloud',
+  ])('is the plain policy for %s', (host) => {
+    expect(consoleCspFor(host)).toBe(CONSOLE_CSP);
   });
 });
 

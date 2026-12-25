@@ -1,4 +1,4 @@
-import { CONSOLE_CSP } from '../../../packages/shared/src/security/csp.js';
+import { CONSOLE_CSP, consoleCspFor } from '../../../packages/shared/src/security/csp.js';
 
 // Modelled on packages/www/public/_headers but deliberately not a copy: the portal is stricter (no inline scripts, no analytics origins, framing denied) and opens the microphone, WebAssembly and media.rediacc.com for the AI assistant, which the marketing site does not. Applied to every response served from this worker (SPA HTML, static assets, API JSON, redirects, 404), each header only where the response does not already carry it: the account app sets the same CSP on its own responses, and the invoice PDF and partner certificate routes (private/account/src/routes/{root,portal}-invoices.ts, partner-certification.ts) keep their stricter `default-src 'none'`.
 export const SECURITY_HEADERS: Record<string, string> = {
@@ -13,9 +13,12 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy': CONSOLE_CSP,
 };
 
-/** The response with every SECURITY_HEADERS entry it does not already carry. */
-export function withSecurityHeaders(response: Response): Response {
+/** The response with every SECURITY_HEADERS entry it does not already carry. `pageHost` is the host a portal page is served at, whose policy also names that region's MCP host. */
+export function withSecurityHeaders(response: Response, pageHost?: string): Response {
   const headers = new Headers(response.headers);
+  if (pageHost !== undefined && !headers.has('Content-Security-Policy')) {
+    headers.set('Content-Security-Policy', consoleCspFor(pageHost));
+  }
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
   }

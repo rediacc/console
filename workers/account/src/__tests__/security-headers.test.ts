@@ -51,6 +51,19 @@ describe('account Worker security headers', () => {
     expect(directive('trusted-types')).toEqual(['rediacc-static-svg', 'default']);
   });
 
+  it("a portal page may ask the region's MCP host, and a route's own policy still wins", () => {
+    const page = withSecurityHeaders(new Response('<html>'), 'bench-eu.rediacc.cloud');
+    const csp = page.headers.get('Content-Security-Policy') ?? '';
+    expect(csp).toContain('https://mcp.bench-eu.rediacc.cloud;');
+    expect(csp).toContain("form-action 'self'");
+    const own = new Response('%PDF', {
+      headers: { 'Content-Security-Policy': "default-src 'none'" },
+    });
+    expect(
+      withSecurityHeaders(own, 'bench-eu.rediacc.cloud').headers.get('Content-Security-Policy')
+    ).toBe("default-src 'none'");
+  });
+
   it('adds only the headers a response lacks, so a route CSP survives and the rest still apply', () => {
     const own = withSecurityHeaders(
       new Response('%PDF', { headers: { 'Content-Security-Policy': "default-src 'none'" } })

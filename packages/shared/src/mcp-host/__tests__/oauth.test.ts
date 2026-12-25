@@ -256,6 +256,29 @@ describe('/authorize/complete', () => {
     expect((await post(handle)).status).toBe(303);
   });
 
+  it('tells the page where the client waits when it asks for JSON, readable by the portal alone', async () => {
+    const asked = (handle: string, origin: string, S = secretTextOf(GRANT)) => {
+      const init = form({ authRequest: handle, grantId: GRANT, S }, { origin });
+      const headers = new Headers(init.headers);
+      headers.set('accept', 'application/json');
+      return call('/authorize/complete', { ...init, headers });
+    };
+    const handle = await handleFor();
+    const refused = await asked(handle, ACCOUNT, secretTextOf(GRANT).replace(/^./, 'Z'));
+    expect(refused.status).toBe(400);
+    expect(refused.headers.get('access-control-allow-origin')).toBe(ACCOUNT);
+    const foreign = await asked(handle, 'https://evil.example');
+    expect(foreign.status).toBe(403);
+    expect(foreign.headers.get('access-control-allow-origin')).toBeNull();
+    const done = await asked(handle, ACCOUNT);
+    expect(done.status).toBe(200);
+    expect(done.headers.get('access-control-allow-origin')).toBe(ACCOUNT);
+    expect(done.headers.get('cache-control')).toBe('no-store');
+    const { redirectTo } = (await done.json()) as { redirectTo: string };
+    expect(redirectTo.startsWith(`${CLAUDE_CALLBACK}?`)).toBe(true);
+    expect(new URL(redirectTo).searchParams.get('code')).toBeTruthy();
+  });
+
   it('refuses a grant other than the one the client named in resource', async () => {
     const handle = await handleFor(`https://${HOST}/g/${OTHER_GRANT}`);
     const response = await post(handle);

@@ -105,6 +105,10 @@ function oauthError(status: number, error: string, description: string): Respons
   return json(status, { error, error_description: description });
 }
 
+function wantsJson(request: Request): boolean {
+  return (request.headers.get('accept') ?? '').includes('application/json');
+}
+
 function isFormPost(request: Request): boolean {
   return (
     request.method === 'POST' &&
@@ -311,6 +315,13 @@ export function createOAuth(options: OAuthOptions): OAuth {
       : { vary: 'Origin' };
   }
 
+  /** `response` with the headers that let the account page, and no other origin, read it. */
+  function readableByPortal(request: Request, response: Response): Response {
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(portalCors(request))) headers.set(name, value);
+    return new Response(response.body, { status: response.status, headers });
+  }
+
   /** `GET /authorize/request`: who is asking, for the account page. */
   async function describe(request: Request, env: OAuthEnv): Promise<Response> {
     const cors = portalCors(request);
@@ -396,7 +407,8 @@ export function createOAuth(options: OAuthOptions): OAuth {
     env: OAuthEnv,
     stored: StoredAuthRequest,
     grant: GrantContext,
-    secret: string
+    secret: string,
+    asJson: boolean
   ): Promise<Response> {
     try {
       const { redirectTo } = await server.getOAuthApi(env).completeAuthorization({
@@ -408,6 +420,7 @@ export function createOAuth(options: OAuthOptions): OAuth {
         // One OAuth grant per Rediacc grant: an earlier grant of the same user and client (another config) must stay valid.
         revokeExistingGrants: false,
       });
+      if (asJson) return json(200, { redirectTo });
       return new Response(null, {
         status: 303,
         headers: { location: redirectTo, 'cache-control': 'no-store' },
@@ -429,7 +442,9 @@ export function createOAuth(options: OAuthOptions): OAuth {
     return null;
   }
 
-  /** `POST /authorize/complete`: the account page's form post finishes the request. */
+  /**
+   * `POST /authorize/complete`: the account page's post finishes the request. The page asks for JSON and goes to `redirectTo` itself: its policy allows no form post to this host, and a browser applies that rule to the redirect to the client as well.
+   */
   async function complete(request: Request, env: OAuthEnv): Promise<Response> {
     const posted = await completionForm(request);
     if (posted instanceof Response) return posted;
@@ -441,7 +456,9 @@ export function createOAuth(options: OAuthOptions): OAuth {
     const grant = await servingGrant(grantId, secret);
     if (grant instanceof Response) return grant;
     // The handle is used up only after the grant checked out, so a wrong secret does not burn it.
-    return (await store.take(handle)) ? finish(env, stored, grant, secret) : unknownRequest();
+    return (await store.take(handle))
+      ? finish(env, stored, grant, secret, wantsJson(request))
+      : unknownRequest();
   }
 
   /** The RFC 9728 document of one grant's resource URL. */
@@ -528,7 +545,10 @@ export function createOAuth(options: OAuthOptions): OAuth {
     [(path) => path === AUTHORIZE_REQUEST_PATH, authorizeRequest],
     [
       (path) => path === AUTHORIZE_COMPLETE_PATH,
-      (request, env) => (request.method === 'POST' ? complete(request, env) : methodNotAllowed()),
+      async (request, env) =>
+        request.method === 'POST'
+          ? readableByPortal(request, await complete(request, env))
+          : methodNotAllowed(),
     ],
     [
       (path) => LIBRARY_PATHS.has(path) || path.startsWith(AUTH_SERVER_METADATA_PREFIX),

@@ -23,7 +23,11 @@
  * `trusted-types` lists exactly these two names without `'allow-duplicates'`, so code that runs
  * after the portal installs them cannot register a second, looser `default`.
  */
-import { WK_MEDIA_ORIGIN, WK_SITE_ORIGIN } from '../config/well-known.generated.js';
+import {
+  WK_MEDIA_ORIGIN,
+  WK_PRODUCT_DOMAIN,
+  WK_SITE_ORIGIN,
+} from '../config/well-known.generated.js';
 
 /** The Trusted Types policy names the CSP admits, in the order `trusted-types` lists them. */
 export const TRUSTED_TYPES_POLICY = {
@@ -63,6 +67,30 @@ export const CONSOLE_CSP_DIRECTIVES: ReadonlyArray<readonly [string, readonly st
 export const CONSOLE_CSP: string = CONSOLE_CSP_DIRECTIVES.map(([name, sources]) =>
   [name, ...sources].join(' ')
 ).join('; ');
+
+const HOSTED_HOST = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/;
+
+/**
+ * The origin of the MCP host that belongs to a hosted portal, `https://mcp.<portal host>`, or null for any other
+ * host: on-premise and in development the portal serves `/mcp` itself.
+ */
+export function hostedMcpOrigin(host: string): string | null {
+  return host.endsWith(`.${WK_PRODUCT_DOMAIN}`) && HOSTED_HOST.test(host)
+    ? `https://mcp.${host}`
+    : null;
+}
+
+/**
+ * CONSOLE_CSP for a page served at `host`. The page where an AI client is authorized asks the region's MCP host who
+ * is asking and hands it the grant, so a hosted portal may connect to that one more origin.
+ */
+export function consoleCspFor(host: string): string {
+  const mcp = hostedMcpOrigin(host);
+  if (mcp === null) return CONSOLE_CSP;
+  return CONSOLE_CSP_DIRECTIVES.map(([name, sources]) =>
+    [name, ...sources, ...(name === 'connect-src' ? [mcp] : [])].join(' ')
+  ).join('; ');
+}
 
 /**
  * The policy for a plain-HTTP origin (the on-premise nginx without certificates): every directive of

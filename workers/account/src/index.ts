@@ -143,7 +143,7 @@ export default {
 
     // Account SPA: serve portal assets
     if (url.pathname === '/account' || url.pathname.startsWith('/account/')) {
-      return withSecurityHeaders(await serveAccountPortal(request, url, env));
+      return withSecurityHeaders(await serveAccountPortal(request, url, env), url.host);
     }
 
     // Icon requests at the domain root (browsers' /favicon.ico probe, iOS /apple-touch-icon.png, password-manager icon services) answer with the portal's own icon assets.
