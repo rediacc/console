@@ -1,0 +1,76 @@
+---
+title: "Branching: commit og tilbagerulning"
+description: "Frys tilstande i et repository til uforanderlige commits, navngiv dem med branches, og check en hvilken som helst commit ud igen som en skrivbar fork."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: da
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Branching, commit og tilbagerulning](/assets/tutorials/tutorial-branching.cast)
+
+# Branching: commit og tilbagerulning
+
+Versionér dine repositories ligesom kode. En **commit** fryser en fork til et uforanderligt image; en **branch** navngiver det; **checkout** gør enhver commit til en ny, skrivbar fork igen. I denne tutorial laver vi et commit af en tilstand, vi ved virker, sletter en rigtig PostgreSQL-tabel og får alle rækker tilbage på få sekunder.
+
+## Modellen
+
+![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commits ændrer sig aldrig: De kan ikke engang monteres. En fork lader dig aldrig vente: Checkout sker næsten øjeblikkeligt, fordi en ny fork deler uændrede data med sin kilde. Hele modellen er beskrevet i [Git-lignende branching](/da/docs/repo-branching).
+
+## Lav et checkpoint
+
+En markørfil gør versionen synlig, og en rigtig database gør tilbagerulningen meningsfuld: tabellen `customers` har tre rækker.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Denne commit indeholder det hele: filer *og* datamappen for PostgreSQL. Branchen `stable` peger nu på den frosne tilstand.
+
+## Arbejd videre
+
+<TutorialStep number={5} />
+
+## Katastrofen
+
+En risikabel ændring sletter tabellen. Derefter bekræfter forespørgslen, at skaden er sket.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Tre rækker, væk. I virkeligheden er det nu, du får en klump i maven. Her er det optakten til pointen.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Historikken registrerer, hvad der faktisk skete, også den ødelagte tilstand: `v2 risky change` øverst og `v1 baseline` under den.
+
+## Rul tilbage på få sekunder
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Forken fra tilbagerulningen viser `v1`, og tabellen `customers` er tilbage med alle tre rækker. Tilbagerulningen gendannede databasen, ikke kun filerne. Intet blev overskrevet: arbejdsforken har stadig version 2, og videoen åbner begge i VS Code for at vise det.
+
+---
+
+Næste: [Live-migrering](/da/docs/tutorial-live-migration).

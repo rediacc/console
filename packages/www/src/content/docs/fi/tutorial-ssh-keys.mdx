@@ -1,0 +1,51 @@
+---
+title: "SSH-avaimen määritys"
+description: "Määritä SSH-avaimesi, jotta rdc voi yhdistää palvelimillesi ilman salasanoja."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: fi
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: SSH-avaimen määritys](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# SSH-avaimen määritys
+
+SSH-avaimilla pääset palvelimillesi ilman salasanoja. Tämä on tavallista SSH:ta, `rdc`:stä riippumatonta: luot yhden avaimen kannettavallasi ja valtuutat sen sitten jokaisella palvelimella.
+
+## Näin se toimii
+
+![Luo avain ja valtuuta se sitten jokaisella palvelimella](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Luo** SSH-avain kannettavallasi. Vain kerran.
+2. **Valtuuta** se jokaisella palvelimella komennolla `ssh-copy-id`. Toista jokaiselle palvelimelle.
+
+## Vaihe 1: Luo avain
+
+Jos sinulla on jo avain, jota haluat käyttää, siirry seuraavaan vaiheeseen. Muussa tapauksessa:
+
+<TutorialStep number={1} />
+
+`ed25519` on nykyaikainen oletus: pieni, nopea ja hyvin tuettu.
+
+## Vaihe 2: Valtuuta avain ensimmäisellä palvelimella
+
+<TutorialStep number={2} />
+
+Korvaa `<user>` ja `<server-ip>` palvelimesi SSH-käyttäjällä ja IP-osoitteella. Sinulta pyydetään palvelimen salasanaa viimeisen kerran. Tämän jälkeen salasanatodennusta ei enää tarvita.
+
+## Vaihe 3: Valtuuta avain muilla palvelimilla
+
+<TutorialStep number={3} />
+
+Toista `ssh-copy-id` jokaiselle koneelle, jota hallinnoit. SSH ei tarvitse muuta. Seuraavassa opetusohjelmassa `rdc` käyttää tätä avainta automaattisesti.
+
+---
+
+Seuraavaksi: [Ensimmäisen palvelimen lisääminen](/fi/docs/tutorial-add-server).

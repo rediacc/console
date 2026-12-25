@@ -1,0 +1,52 @@
+---
+title: "Vytvoření prvního repozitáře"
+description: "Vytvořte na svém serveru šifrovaný repozitář a otevřete ho ve VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: cs
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Vytvoření prvního repozitáře](/assets/tutorials/tutorial-create-repo.cast)
+
+# Vytvoření prvního repozitáře
+
+Repozitář Rediacc je jeden šifrovaný soubor na vašem serveru. Připojte ho a dostanete složku s vlastním démonem Dockeru a vlastními daty aplikace, oddělenou od všeho ostatního na stroji.
+
+Představte si ho jako USB disk pro produkci: v klidu soubor, za běhu server.
+
+## Na disku soubor, po připojení prostředí
+
+![Šifrovaný soubor se připojí jako izolovaná složka](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Na disku je zašifrovaný vlastním klíčem. Po připojení dostanete:
+
+- Vyhrazeného démona Dockeru (odděleného od toho na hostiteli)
+- Data aplikace uvnitř šifrovaného svazku
+- Vlastní IP adresy, které nekolidují s ničím jiným na stroji
+
+Repozitáře se dají přesouvat. Zkopírujte ho mezi stroji, zálohujte ho nebo z něj vytvořte fork (forky vznikají téměř okamžitě a v konstantním čase, fork repozitáře o 100 GB vznikne stejně rychle jako fork repozitáře o 1 GB). Každý repozitář je oddělený od všech ostatních na stejném serveru. Právě o tuto izolaci jde.
+
+## Vytvoření
+
+<TutorialStep number={1} />
+
+Tím se vytvoří a připojí šifrovaný repozitář o velikosti 2 GB. Ověřte:
+
+<TutorialStep number={2} />
+
+## Otevření ve VS Code
+
+<TutorialStep number={3} />
+
+VS Code se otevře uvnitř repozitáře přes SSH. Pracovní prostor je záměrně prázdný. Všechno, co tu vytvoříte, je uvnitř šifrovaného svazku a ostatní repozitáře na stroji to nevidí.
+
+---
+
+Dále: [Nasazení první aplikace](/cs/docs/tutorial-deploy-app).

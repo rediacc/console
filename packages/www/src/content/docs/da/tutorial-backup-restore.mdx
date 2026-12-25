@@ -1,0 +1,98 @@
+---
+title: "Sikkerhedskopiering og gendannelse"
+description: "Kopiér et kørende repository til en anden maskine, tag den første offline, og hent dataene tilbage."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: da
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Sikkerhedskopiering og gendannelse](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Sikkerhedskopiering og gendannelse
+
+Din app kører i produktion. Sikkerhedskopiér den. `rdc` kopierer et helt repository, appen, dens database, dens filer og dens konfiguration, til en anden maskine og henter det tilbage, når den første er væk.
+
+Denne tutorial beskriver det ikke. Den gør det, på to rigtige maskiner, og læser dataene ud igen til sidst.
+
+## Tre trin
+
+![Kopiér, gendan, bevis](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Kopiér** repositoryet til en maskine, du kontrollerer.
+2. **Gendan** kopien til sit eget repository.
+3. **Bevis** det ved at læse dine data ud igen.
+
+## Trin 1: Dataene, der skal overleve
+
+<TutorialStep number={1} />
+
+Alt nedenfor bedømmes ud fra denne ene linje. Hold øje med den igen i trin 7.
+
+## Trin 2: Kopiér repositoryet til en anden maskine
+
+<TutorialStep number={2} />
+
+[Tutorialen om delta-overførsel](/da/docs/tutorial-delta-transfer) viser den inkrementelle del af dette live.
+
+Et artefakt er ikke et kørende repository, og det er hele grunden til, at trin 5 findes.
+
+## Trin 3: Backupmaskinen har kopien
+
+<TutorialStep number={3} />
+
+## Trin 4: Katastrofe
+
+<TutorialStep number={4} />
+
+## Trin 5: Lav artefaktet om til et repository
+
+<TutorialStep number={5} />
+
+Gør dette én gang pr. maskine, før du får brug for det. En maskine, hvor kopiering og gendannelse aldrig er prøvet hele vejen, er ikke sikkerhedskopieret, uanset hvor godt dens push ser ud. Det er sikkert at gendanne under et nyt navn på en maskine, der betjener trafik.
+
+## Trin 6: Montér det
+
+<TutorialStep number={6} />
+
+## Trin 7: Dataene overlevede
+
+<TutorialStep number={7} />
+
+Sæt de to ved siden af hinanden. Trin 1, fra det oprindelige repository på den primære maskine:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Trin 7, fra et repository, der ikke fandtes for to kommandoer siden, på anden hardware:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Det er tutorialen. Ikke en rapport om, at en sikkerhedskopiering lykkedes, men selve linjen, læst tilbage fra en anden maskine.
+
+## Trin 8: Sikkerhedskopier, du kan gå tilbage i
+
+<TutorialStep number={8} />
+
+På din egen installation, med en konto, er hele forløbet:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[Guiden til sikkerhedskopiering og gendannelse](/da/docs/backup-restore) gennemgår snapshots, opbevaring og verificering i detaljer.
+
+---
+
+Næste: [Netværk og domæner](/da/docs/tutorial-networking).

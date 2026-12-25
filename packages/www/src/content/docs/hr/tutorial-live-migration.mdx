@@ -1,0 +1,62 @@
+---
+title: "Migracija uživo"
+description: "Premjestite pokrenuti repozitorij, uključujući spremnike, bazu podataka i memoriju procesa, na drugi stroj jednom naredbom i uz minimalan zastoj."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: hr
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: migracija uživo](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migracija uživo
+
+Poslužitelji se mijenjaju: hardver stari, mijenjaju se pružatelji usluga i regije. `rdc repo migrate` jednom naredbom premješta pokrenuti repozitorij na drugi stroj, a uz `--checkpoint` sele se čak i podaci u memoriji procesa. Demo aplikacija `pulse` drži brojač u RAM-u; nakon preseljenja nastavlja brojati umjesto da krene ispočetka.
+
+## Kako se seli
+
+![Dvije faze, minimalan zastoj](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Prva faza kopira glavninu dok aplikacija i dalje radi. Druga faza izrađuje kontrolnu točku pokrenutih procesa (CRIU, za spremnike s oznakom `rediacc.checkpoint=true`), prenosi posljednju razliku zajedno sa stanjem procesa i nastavlja sve na novom stroju. Zastoj ovisi o razlici, a ne o količini podataka.
+
+## 1. korak: dokaz, brojač u RAM-u
+
+<TutorialStep number={1} />
+
+`memory counter=6` i raste, jedan otkucaj svakih pet sekundi. Brojač postoji samo u memoriji procesa. Da se proces ponovno pokrene, krenuo bi od jedan.
+
+## 2. korak: migracija uživo
+
+<TutorialStep number={2} />
+
+Ispis prati preseljenje: prva faza prenosi glavninu od 2 GB dok izvor ostaje dostupan, a zatim redak o prebacivanju ispisuje stvarni `DOWNTIME`. Ovdje je trajao oko 4 sekunde, u kojima je kopirano oko 23 MB, za repozitorij od dva gigabajta.
+
+## 3. korak: provjera na novom stroju
+
+<TutorialStep number={3} />
+
+Na odredištu je `pulse` montiran, Docker radi, spremnici su pokrenuti.
+
+## 4. korak: izvor je zaustavljen
+
+<TutorialStep number={4} />
+
+Izvor i dalje navodi repozitorij, ali pokazuje pravo stanje: nije montiran, Docker ne radi, nula spremnika. Ondje više ništa ne radi. Slika je namjerno zadržana kao osnova za sljedeći [prijenos razlika](/hr/docs/tutorial-delta-transfer), pa je budući push natrag jeftin.
+
+## 5. korak: brojač je nastavio brojati
+
+<TutorialStep number={5} />
+
+`memory counter=17`, zatim 18, 19, 20... Nastavio je točno ondje gdje ga je kontrolna točka zamrznula, umjesto da se vrati na jedan. To su podaci iz memorije procesa koji su se preselili; aplikacija nije ni primijetila da je promijenila stroj.
+
+> Bez `--checkpoint` migracija i dalje premješta disk i spremnike; na odredištu se pokreću ispočetka umjesto da nastave usred rada.
+
+---
+
+Dalje: [Prijenos razlika](/hr/docs/tutorial-delta-transfer).

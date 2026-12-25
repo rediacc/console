@@ -1,0 +1,58 @@
+---
+title: "Postavljanje prve aplikacije"
+description: "Pokrenite aplikaciju u spremnicima iz ugrađenog predloška pomoću naredbe `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: hr
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: postavljanje prve aplikacije](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Postavljanje prve aplikacije
+
+Imate prazan repozitorij. `rdc` dolazi s ugrađenim predlošcima, pa možete pokrenuti prave aplikacije bez pisanja datoteke `docker-compose` od nule. Odaberite predložak, primijenite ga i pokrenite.
+
+## Odaberite, primijenite, pokrenite
+
+![Odaberite predložak, primijenite ga, pokrenite ga](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## 1. korak: odaberite
+
+<TutorialStep number={1} />
+
+Pronaći ćete gotove postavke za uobičajene aplikacije: Postgres, Redis, web-poslužitelje i druge.
+
+## 2. korak: primijenite
+
+<TutorialStep number={2} />
+
+Gotovo. Time se datoteke predloška kopiraju u repozitorij.
+
+## 3. korak: pogledajte što je dodano
+
+<TutorialStep number={3} />
+
+Dvije datoteke: `docker-compose.yml` koja opisuje spremnike i `Rediaccfile` koja određuje što se događa pri pokretanju i zaustavljanju aplikacije (njezine kuke životnog ciklusa `up` i `down`). `2>/dev/null` skriva zapise o povezivanju, pa se vidi samo popis datoteka.
+
+## 4. korak: pokrenite
+
+<TutorialStep number={4} />
+
+CLI pokreće spremnike, montira šifrirani volumen i postavlja izolirani Docker daemon za ovaj repozitorij. (Već ste u sandboxu repozitorija preko uređivača VS Code? Unutar sandboxa isto radi `renet dev up`.)
+
+## 5. korak: provjerite
+
+<TutorialStep number={5} />
+
+`docker ps` ovdje navodi samo spremnike ovog repozitorija. Ostali repozitoriji na istom poslužitelju rade na zasebnim Docker daemonima: njihovi spremnici odavde se uopće ne vide. Upravo je to smisao izolacije: testirajte slobodno, bez utjecaja na susjedne usluge.
+
+---
+
+Dalje: [Rad s repozitorijem](/hr/docs/tutorial-work-with-repo).

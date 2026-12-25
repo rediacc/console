@@ -1,0 +1,76 @@
+---
+title: "Haarat: commit ja palautus"
+description: "Jäädytä säilön tiloja muuttumattomiksi commiteiksi, nimeä ne haaroilla ja ota mikä tahansa commit takaisin kirjoitettavaksi haaraumaksi."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: fi
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: haarat, commit ja palautus](/assets/tutorials/tutorial-branching.cast)
+
+# Haarat: commit ja palautus
+
+Versioi säilöjäsi kuin koodia. **Commit** jäädyttää haarauman muuttumattomaksi levykuvaksi, **haara** (branch) antaa sille nimen ja **checkout** muuttaa minkä tahansa commitin takaisin tuoreeksi, kirjoitettavaksi haaraumaksi. Tässä opetusohjelmassa tallennamme toimivaksi tiedetyn tilan commitiksi, poistamme oikean PostgreSQL-taulun ja saamme kaikki rivit takaisin sekunneissa.
+
+## Malli
+
+![Commitit, haarat, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commitit eivät koskaan muutu: niitä ei voi edes liittää. Haaraumia ei tarvitse odottaa: checkout on lähes välitön, koska uusi haarauma jakaa muuttumattomat tiedot lähteensä kanssa. Koko ajatusmalli on [haarautusoppaassa](/fi/docs/repo-branching).
+
+## Tee tarkistuspiste
+
+Merkkitiedosto tekee version näkyväksi, ja oikea tietokanta tekee palautuksesta merkityksellisen: taulussa `customers` on kolme riviä.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit tallentaa kaiken: tiedostot *ja* PostgreSQL:n tietohakemiston. Haara `stable` nimeää nyt tämän jäädytetyn tilan.
+
+## Jatka työtä
+
+<TutorialStep number={5} />
+
+## Katastrofi
+
+Riskialtis muutos poistaa taulun. Sitten kysely vahvistaa, että vahinko on todellinen.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Kolme riviä, poissa. Oikeassa elämässä tässä kohdassa vatsanpohjaa kouraisee. Tässä se vain pohjustaa hyvää loppua.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Historia tallentaa, mitä todella tapahtui, rikkinäinen tila mukaan lukien: `v2 risky change` ylimpänä, `v1 baseline` sen alla.
+
+## Palauta sekunneissa
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Palautushaarauma lukee arvon `v1`, ja taulu `customers` on takaisin kaikkine kolmine riveineen. Palautus toi takaisin tietokannan, ei vain tiedostoja. Mitään ei ylikirjoitettu: työhaaraumassa on yhä versio kaksi, ja video avaa molemmat VS Codessa todisteeksi.
+
+---
+
+Seuraavaksi: [Live-migraatio](/fi/docs/tutorial-live-migration).

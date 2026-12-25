@@ -1,0 +1,58 @@
+---
+title: "Administration af lagerplads"
+description: "Udvid repositories online uden nedetid, frigør slettet plads med trim, og overlad begge opgaver til en automatisk politik."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: da
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Administration af lagerplads](/assets/tutorials/tutorial-storage-management.cast)
+
+# Administration af lagerplads
+
+Løb aldrig tør for diskplads igen. Udvid et fyldt repository, mens dets containere kører videre, giv slettede blokke tilbage til puljen, og lær derefter maskinen at gøre begge dele automatisk.
+
+## Én pulje, voksende repos
+
+![Én pulje, voksende repos](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Hvert repository er en fil i én fælles datastorepulje. Repos vokser online; at slette data inde i et repo frigør ikke i sig selv plads. Det er **trim**, der giver blokkene tilbage til puljen.
+
+## Udvid online uden nedetid
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Frigør plads med trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Sæt det på autopilot
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Maskinen udvider nu repoet, når det passerer tærsklen (op til det loft, du udtrykkeligt har sat), og trimmer efter tidsplanen, udført af timeren storage-maintain. Du behøver ikke din egen cron.
+
+## Tilstandsoversigten
+
+<TutorialStep number={8} />
+
+Forbrug pr. repo, puljens tilstand, og hvor meget de data, der deles mellem forks, sparer dig, i én kommando.
+
+## Du er færdig
+
+Atten tutorials: installer, forbind, udrul, rediger hvor som helst, fork uden frygt, hold hemmeligheder sikre, sikkerhedskopiér for alvor, gå live, overvåg, versionér, flyt, synkroniser og løb aldrig tør. Dine servere er dine igen.

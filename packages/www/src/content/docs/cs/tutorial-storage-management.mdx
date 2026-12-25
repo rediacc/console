@@ -1,0 +1,58 @@
+---
+title: "Správa úložiště"
+description: "Zvětšujte repozitáře za provozu bez odstávky, po odstranění dat vraťte místo pomocí trim a obojí předejte automatickým pravidlům."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: cs
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: správa úložiště](/assets/tutorials/tutorial-storage-management.cast)
+
+# Správa úložiště
+
+Už nikdy vám nedojde místo na disku. Zvětšete plný repozitář, zatímco jeho kontejnery běží dál, vraťte odstraněné bloky do poolu a potom naučte stroj dělat obojí automaticky.
+
+## Jeden pool, rostoucí repozitáře
+
+![Jeden pool, rostoucí repozitáře](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Každý repozitář je soubor v jednom sdíleném poolu datového úložiště. Repozitáře se zvětšují za provozu; odstranění dat uvnitř repozitáře samo o sobě nic neuvolní. Bloky do poolu vrací **trim**.
+
+## Zvětšení za provozu bez odstávky
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Uvolnění pomocí trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Nechte to běžet automaticky
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Stroj teď repozitář zvětší, když překročí prahovou hodnotu (až po strop, který výslovně zadáte), a podle plánu spouští trim. Zajišťuje to časovač storage-maintain. Vlastní cron nepotřebujete.
+
+## Přehled o stavu
+
+<TutorialStep number={8} />
+
+Využití jednotlivých repozitářů, stav poolu a kolik místa vám šetří data sdílená mezi forky, to vše jedním příkazem.
+
+## Hotovo
+
+Osmnáct tutoriálů: instalovat, připojit, nasadit, upravovat odkudkoli, forkovat beze strachu, chránit tajné údaje, opravdu zálohovat, spustit ostrý provoz, sledovat ho, verzovat, přesouvat, synchronizovat a nikdy nezůstat bez místa. Vaše servery jsou znovu vaše.

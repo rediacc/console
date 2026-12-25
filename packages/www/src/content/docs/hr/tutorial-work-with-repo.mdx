@@ -1,0 +1,60 @@
+---
+title: "Rad s repozitorijem"
+description: "Otvorite tunel od porta do preglednika, izvodite naredbe unutar sandboxa i sinkronizirajte datoteke između prijenosnog računala i repozitorija."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: hr
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: rad s repozitorijem](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Rad s repozitorijem
+
+Vaša aplikacija radi, ali dosad ste je vidjeli samo kroz `docker ps`. Svakodnevni rad pokrivaju tri naredbe: **tunnel** za prikaz aplikacije u pregledniku, **term** za izvođenje naredbi unutar sandboxa i **sync** za premještanje datoteka između prijenosnog računala i repozitorija.
+
+## Tri svakodnevne
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: otvorite aplikaciju u pregledniku.
+2. **Term**: izvedite naredbu unutar sandboxa.
+3. **Sync**: premještajte datoteke u oba smjera.
+
+## Tunnel: pogledajte aplikaciju u pregledniku
+
+Aplikacija radi na poslužitelju, a ne na vašem prijenosnom računalu. Proslijedite port spremnika preko SSH-a:
+
+<TutorialStep number={1} />
+
+U pregledniku otvorite adresu koju naredba ispiše, na primjer `localhost:3000`. Vaša je aplikacija tu. Kada završite, pritisnite `Ctrl+C`.
+
+## Term: izvodite naredbe unutar repozitorija
+
+Preskočite VS Code kada vam treba samo ljuska. Uđite u sandbox repozitorija i izvedite bilo koju naredbu na njegovu Docker daemonu:
+
+<TutorialStep number={2} />
+
+Vidite samo spremnike aplikacije `my-app`, isti prikaz koji biste vidjeli u programu VS Code.
+
+## Sync: premještajte datoteke između prijenosnog računala i repozitorija
+
+Ako niste sigurni, najprije pregledajte. `--dry-run` prikazuje što bi se promijenilo, a da se ništa zapravo ne kopira:
+
+<TutorialStep number={3} />
+
+Kada pregled izgleda ispravno, pokrenite stvarni prijenos:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Tri naredbe pokrivaju svakodnevni ciklus.
+
+---
+
+Dalje: [VS Code u pregledniku](/hr/docs/tutorial-vscode-browser).

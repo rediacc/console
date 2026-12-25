@@ -1,0 +1,116 @@
+---
+title: "Säilön haarauttaminen"
+description: "Kloonaa koko säilö (sovellus, tietokanta, tiedostot) sekunneissa. Mikä tahansa koko. Ei lainkaan lisää levytilaa."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: fi
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: säilön haarauttaminen](/assets/tutorials/tutorial-forking.cast)
+
+# Säilön haarauttaminen
+
+Haarauta koko tuotantoympäristö (sovellus, tietokanta, asetustiedostot) sekunneissa. Mikä tahansa koko. Ei lainkaan lisää levytilaa. Haarauta niin monta kertaa kuin haluat.
+
+Iskulause: **kloonaa tuotanto, älä riko mitään.**
+
+## Luo jotain menetettävää
+
+Anna ensin käynnissä olevalle sovellukselle tiedosto, jotta voit todistaa haarauman eristyksen. Avaa säilö VS Codessa ja luo säilön sisään merkkitiedosto:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Haarauta se nyt.
+
+## Haarauta
+
+<TutorialStep number={1} />
+
+![Emo haarautuu itsenäisiksi klooneiksi](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Yksi komento. Se kloonasi kaiken (sovelluksen, tietokannan, asetustiedostot), ja se tapahtui sekunneissa. Aja se uudelleen, niin saat toisen itsenäisen kloonin.
+
+## Miksi se on niin nopea?
+
+![Kansion linkin jakaminen on yhtä nopeaa kansion koosta riippumatta](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Haarauma jakaa muuttumattomat tiedot emonsa kanssa eikä kopioi niitä, joten emon koko ei koskaan vaikuta siihen, kauanko haarauttaminen kestää. Haarauma vie lisää levytilaa vain sitä mukaa kuin se muuttuu.
+
+![1 Gt, 100 Gt, 1 Tt. Sama aika joka kerta.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Se on kuin jakaisit linkin kansioon: koolla ei ole väliä. 1 Gt, 100 Gt, 1 Tt. Sama aika joka kerta.
+
+## Mikä on jaettua, mikä on omaasi
+
+![Monta peiliä, yksi aurinko: yhteinen pohja, muutoksesi ovat omiasi](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Ajattele emosäilöä kiinteänä lähteenä. Haaraumasi on aluksi täsmälleen samanlainen näkymä siihen. Kun kirjoitat haaraumaan, kirjoitukset pysyvät haaraumassa. Emo ei muutu, osoittipa siihen kuinka monta haaraumaa tahansa.
+
+> Aurinkoa et voi pitää kädessäsi, mutta peilissä voit.
+
+## Entä jos emo muuttuu myöhemmin?
+
+![Haarauma on jäädytetty valokuva; emo virtaa edelleen kuin joki](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Ajattele nyt tilannevedosta. Kun haarautat säilön, jäädytät emon juuri sen hetken tilaan. Emo muuttuu edelleen. Haaraumasi ei.
+
+Jos emosäilö muuttuu myöhemmin, haaraumasi pysyy siinä, missä se oli.
+
+> Jokea et voi pitää kädessäsi, mutta valokuvassa voit.
+
+## Levytilan käyttö pysyy tasaisena
+
+![Viisi haaraumaa 100 Gt:n säilöstä, yhteensä edelleen noin 100 Gt](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Siksi levysi ei täyty. Viisi haaraumaa 100 Gt:n säilöstä? Yhteensä edelleen noin 100 Gt. Levytilaa kuluu vain siihen, mitä muutat kussakin haaraumassa.
+
+> Haarauta vaikka viisi kertaa. Levysi ei edes huomaa.
+
+## Mitä haaraumat *eivät* peri: säilökohtaiset salaisuudet
+
+Haarauma on kopio emon levystä, joten kaikki, mitä tuotanto pitää levyllä, on myös haaraumassa: `.env`-tiedosto, avain asetustiedostossa, salasana tietokannan taltiossa. Haarauma ei sen sijaan peri [säilökohtaisia salaisuuksia](/fi/docs/repositories-secrets) (`rdc repo secret`): ne ovat erillään levystä, joten haarauman salaisuusluettelo on aluksi tyhjä. Salaisuuksina säilytettävät tuotannon tunnistetiedot pysyvät tuotannossa, ja uuden haarauman lähtevä verkkoliikenne noudattaa aluksi [lähtevän liikenteen käytäntöä](/fi/docs/repositories-limits#fork-egress) `registry`. Opetusohjelmassa [Salaisuuksien hallinta](/fi/docs/tutorial-managing-secrets) tunnistetiedot siirretään pois levyltä.
+
+## Tarkista eristys
+
+Listaa molemmat säilöt rinnakkain:
+
+<TutorialStep number={2} />
+
+Näet, että `my-app` ja `my-app:experiment` ovat käynnissä samaan aikaan. Alkuperäisessä merkkitiedosto on täsmälleen siinä, mihin jätit sen:
+
+<TutorialStep number={3} />
+
+Tee nyt tuhoisa muutos, mutta vain haaraumassa:
+
+<TutorialStep number={4} />
+
+Palaa alkuperäiseen ja tarkista:
+
+<TutorialStep number={5} />
+
+Merkkitiedosto on yhä tallella, koskemattomana. Haarauman muutokset pysyivät haaraumassa. Samat levykuvat, erilliset Docker-daemonit, erilliset tiedostojärjestelmät.
+
+## Siivoa
+
+Kun olet valmis, poista haarauma:
+
+<TutorialStep number={6} />
+
+Alkuperäinen pysyy täsmälleen ennallaan. **Haarauta, kokeile, riko, poista.** Ei riskiä.
+
+---
+
+Seuraavaksi: [Haarauman eristys käytännössä](/fi/docs/tutorial-fork-isolation).

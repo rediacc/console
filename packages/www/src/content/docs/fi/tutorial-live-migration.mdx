@@ -1,0 +1,62 @@
+---
+title: "Live-migraatio"
+description: "Siirrä käynnissä oleva säilö kontteineen, tietokantoineen ja prosessimuisteineen toiselle koneelle yhdellä komennolla ja mahdollisimman lyhyellä käyttökatkolla."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: fi
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: live-migraatio](/assets/tutorials/tutorial-live-migration.cast)
+
+# Live-migraatio
+
+Palvelimia vaihdetaan: laitteisto vanhenee, palveluntarjoajat vaihtuvat, alueet muuttuvat. `rdc repo migrate` siirtää käynnissä olevan säilön toiselle koneelle yhdellä komennolla, ja valitsimella `--checkpoint` jopa prosessien muisti tulee mukana. Esittelysovellus `pulse` pitää laskuria RAM-muistissa; siirron jälkeen se jatkaa laskemista eikä aloita alusta.
+
+## Miten siirto toimii
+
+![Kaksi vaihetta, mahdollisimman lyhyt käyttökatko](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Ensimmäisessä vaiheessa kopioidaan valtaosa tiedoista, ja sovellus pysyy käynnissä. Toisessa vaiheessa käynnissä olevista prosesseista otetaan tarkistuspiste (CRIU, konteille, joilla on label `rediacc.checkpoint=true`), viimeinen erotus ja prosessien tila siirretään, ja kaikki jatkuu uudella koneella. Käyttökatko riippuu erotuksesta, ei tietojen määrästä.
+
+## Vaihe 1: Todiste, laskuri RAM-muistissa
+
+<TutorialStep number={1} />
+
+`memory counter=6` ja nousee, yksi lyönti viiden sekunnin välein. Laskuri on vain prosessin muistissa. Jos prosessi käynnistyisi uudelleen, se aloittaisi taas ykkösestä.
+
+## Vaihe 2: Siirrä se käynnissä
+
+<TutorialStep number={2} />
+
+Tuloste kertoo siirron kulun: ensimmäinen vaihe siirtää 2 Gt:n valtaosan lähteen pysyessä toiminnassa, ja sitten vaihdon rivi näyttää todellisen `DOWNTIME`-arvon. Tässä se oli kahden gigatavun säilöllä noin 4 sekuntia, jonka aikana kopioitiin noin 23 Mt.
+
+## Vaihe 3: Tarkista uusi koti
+
+<TutorialStep number={3} />
+
+Kohteessa `pulse` on liitettynä, Docker on käynnissä ja kontit toimivat.
+
+## Vaihe 4: Lähde on pysäytetty
+
+<TutorialStep number={4} />
+
+Lähde luettelee säilön edelleen, mutta näyttää sen todellisen tilan: ei liitettynä, ei Dockeria, nolla konttia. Siellä ei enää ole mitään käynnissä. Levykuva säilytetään tarkoituksella seuraavan [erotussiirron](/fi/docs/tutorial-delta-transfer) pohjana, joten myöhempi lähetys takaisin on kevyt.
+
+## Vaihe 5: Laskuri jatkoi laskemista
+
+<TutorialStep number={5} />
+
+`memory counter=17`, sitten 18, 19, 20... Se jatkoi täsmälleen siitä, mihin tarkistuspiste sen jäädytti, eikä nollautunut ykköseen. Näin prosessin muisti tuli mukana; sovellus ei edes huomannut vaihtaneensa konetta.
+
+> Ilman valitsinta `--checkpoint` komento siirtää silti levyn ja kontit, mutta ne käynnistyvät kohteessa alusta eivätkä jatka kesken jääneestä kohdasta.
+
+---
+
+Seuraavaksi: [Erotussiirto](/fi/docs/tutorial-delta-transfer).

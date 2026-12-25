@@ -1,0 +1,62 @@
+---
+title: Tekoäly verkkoportaalissa
+description: Konsoliavustajan keskustelu, tekoälypalveluntarjoajien luettelo sekä tekoälyn käyttö- ja krediittisivu Rediaccin verkkoportaalissa.
+category: Guides
+tags:
+  - account
+  - ai-agents
+subcategory: account
+order: 17
+language: fi
+sourceHash: "99be1229ad320713"
+---
+
+Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).
+
+## Avustajan keskustelu
+
+Osoitteessa **/account/console/ai** keskustelet mallin kanssa, joka voi lukea ja käyttää organisaation infrastruktuuria samoilla komennoilla kuin [verkkokonsoli](/fi/docs/web-console). Se vastaa esimerkiksi siihen, mitkä säilöt ovat käynnissä, milloin kukin varmuuskopio viimeksi ajettiin tai onko jokin epäkunnossa, ja toimii sen mukaan.
+
+1. Avaa keskustelu ja kirjoita kysymys tai ohje. Pysäytä-painike keskeyttää vastauksen, jota vielä kirjoitetaan.
+2. Jos et halua nimetä resurssia, avaa keskustelu koneen tai säilön sivulta, jolloin se liitetään kontekstiksi.
+3. Valitse halutessasi malli ja panostus. Molempien oletus tulee palveluntarjoajan profiilista, ja ne koskevat seuraavaa viestiä.
+4. Tarkista jokainen komento, jonka keskustelu pitää odottamassa hyväksyntää. Keskustelu näyttää koko komennon, ja hyväksyntä suorittaa kyseisen komennon kerran. Jotkin hyväksynnät vaativat pääsyavaimen kosketuksen. Dangerously allow ei kata tekoälyn ehdottamia komentoja ([Hyväksynnät](/fi/docs/config-storage#approvals)).
+
+Tekoäly voi erehtyä. Se kysyy ennen joitakin vaiheita, ja muut vaiheet voidaan suorittaa kysymättä: se lukee lokeja ja tiedostoja, ottaa varmuuskopioiden tilannevedoksia, tekee haaraumia ja tekee haaraumaan muutoksia, jotka voi kumota. Haaraumassa sallittu komentotulkin komento voi poistaa siellä tiedostoja. Varmista ennen aloittamista, että sinulla on testattu varmuuskopio.
+
+Muokattu viesti säilyttää aiemman version, ja versionuolilla siirrytään haarasta toiseen. Keskustelut luetellaan viimeisimmän käytön mukaan, ja niitä voi kiinnittää, avata uudelleen ja poistaa. Tallennetun keskustelun avaaminen edellyttää, että konfiguraation lukitus on avattu. Vastauksen vieressä olevat tokenlaskurit näyttävät syöte- ja tulostetokenit, ja krediittimerkki näyttää saldon, kun palveluntarjoaja on Rediacc AI.
+
+## Tekoälypalveluntarjoajat
+
+Luettelo osoitteessa **/account/console/ai-providers** päättää, mitä malleja avustaja voi käyttää. Palveluntarjoaja on profiili: esiasetus (kuten Anthropic tai oma päätepiste), perus-URL, malli, tulosteen enimmäiskoko ja valinnainen oletuspanostus. Avaimet kirjoitetaan salattuun konfiguraatioon, ja tilipalvelin tallentaa ne vain salatussa muodossa. Chattia varten Rediaccin ylläpitämä komentopalvelu avaa työmuistiinsa vain käytössä olevan palveluntarjoajan avaimen ([mitä se avaa ja kuinka pitkäksi aikaa](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). Itse ylläpidetyn komentopalvelun kanssa Rediacc ei pysty avaamaan niitä.
+
+1. Valitse **Lisää palveluntarjoaja**, täytä profiili ja tallenna. Muokkaa-painikkeella muutat olemassa olevaa profiilia, ja tyhjäksi jätetty avain säilyttää tallennetun.
+2. Valitse **Testaa**. Todellisen kutsun on käytettävä testityökalua ja vastattava. Tulos näyttää onnistumisen tai epäonnistumisen syineen, HTTP-tilan, viiveen ja havaitut ominaisuudet (suoratoisto, työkalut).
+3. Valitse **Aseta oletukseksi**, niin avustaja aloittaa tällä profiililla. **Poista** poistaa sen konfiguraatiosta.
+
+Palveluntarjoajat on rajattu konfiguraatioon. Organisaation palveluntarjoajat koskevat jokaista tiimiä, jolla ei ole omia, ja tiimin omat menevät kyseisen tiimin kohdalla edelle. Omistajat ja ylläpitäjät hallinnoivat organisaation palveluntarjoajia, ja tiimin ylläpitäjät hallinnoivat tiiminsä palveluntarjoajia. Saman sivun mallikäytäntöosio rajoittaa, mitä malleja jäsenet voivat käyttää.
+
+## Rediacc AI
+
+Rediacc AI:ta käytettäessä organisaatio ei tarvitse omaa palveluntarjoajan avainta. Rediacc valitsee mallin, ja pyynnöt maksetaan krediiteillä. Sitä tarjotaan Enterprise-paketin kanssa niissä maissa, jotka mallin palveluntarjoaja sallii.
+
+1. Omistaja tai ylläpitäjä avaa sivun **/account/ai-credits** ja hyväksyy organisaation puolesta Rediacc AI:ta koskevan tekstin. Jäsenet voivat lukea tekstin.
+2. Suostumuksen voi peruuttaa samalla sivulla tai sähköpostilla osoitteeseen [contact@rediacc.com](mailto:contact@rediacc.com). Sen jälkeen Rediacc AI lakkaa toimimasta organisaatiolle.
+
+Anthropic Ireland, Limited vastaa keskusteluun, ja Cloudflare, Inc. välittää sen eteenpäin. Ne ovat Rediaccin alikäsittelijöitä, ja [tietojenkäsittelysopimus](/fi/data-processing-agreement) nimeää ne. Tunnetut salaisuudet peitetään ensin; tuntemattomia salaisuuksia ja henkilötietoja ei peitetä. Alle kuuden merkin pituisia salaisuuksia ei aina peitetä. Älä käytä Rediacc AI:ta erityisiin henkilötietoryhmiin kuuluvien tietojen (esimerkiksi terveystietojen) tai salassapitovelvollisuuden alaisten tietojen kanssa. [Tietosuojaseloste](/fi/privacy-policy) kertoo, kuinka kauan tekstiä ja tietueita säilytetään.
+
+## Tekoälyn käyttö ja krediitit
+
+Sivu osoitteessa **/account/ai-credits**, joka näkyy tilin asetusten Tekoäly-välilehtenä, raportoi mallien käytön ja Rediacc AI -krediittien saldon.
+
+1. Valitse ajanjakso. Se rajaa jokaisen taulukon.
+2. Lue käyttö päivittäin, malleittain ja jäsenittäin: kutsut, epäonnistuneet kutsut sekä syöte-, tuloste- ja välimuistitokenit. Omistajat ja ylläpitäjät näkevät kaikki jäsenet, ja jäsenet näkevät vain oman käyttönsä.
+3. Valitse **Vie CSV**, niin voit ladata ajanjakson.
+
+Paketeissa, joihin Rediacc AI sisältyy, krediittierät näyttävät, mitä on myönnetty, milloin kukin erä vanhenee ja mikä sen tila on (aktiivinen, vanhentunut tai maksu palautettu). Vähäisestä saldosta ilmoitetaan, ja krediittejä lisätään tuen kautta. Sivu kertoo, kun Rediacc AI on poissa käytöstä organisaatiolta tai keskeytetty kaikilta. Myös organisaation omilla palveluntarjoaja-avaimilla tehty käyttö näkyy täällä.
+
+## Aiheeseen liittyvää
+
+- [Agenttitoiminnot](/fi/docs/agentic-operations)
+- [Verkkokonsoli](/fi/docs/web-console)
+- [Konfiguraatiovarasto](/fi/docs/config-storage)

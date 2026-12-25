@@ -1,0 +1,62 @@
+---
+title: "Živá migrace"
+description: "Přesuňte běžící repozitář, včetně kontejnerů, databáze a paměti procesů, na jiný stroj jedním příkazem a s minimální odstávkou."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: cs
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: živá migrace](/assets/tutorials/tutorial-live-migration.cast)
+
+# Živá migrace
+
+Servery se vyměňují: hardware stárne, mění se poskytovatelé, stěhují se regiony. `rdc repo migrate` přesune běžící repozitář na jiný stroj jedním příkazem a s `--checkpoint` se přenese i paměť procesů. Ukázková aplikace `pulse` drží počítadlo v paměti RAM; po přesunu počítá dál a nezačíná znovu od začátku.
+
+## Jak se přesouvá
+
+![Dvě fáze, minimální odstávka](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+První fáze zkopíruje většinu dat, zatímco aplikace dál běží. Druhá fáze vytvoří checkpoint běžících procesů (CRIU, u kontejnerů se štítkem `rediacc.checkpoint=true`), přenese poslední rozdíl spolu se stavem procesů a na novém stroji všechno znovu rozběhne. Odstávka odpovídá rozdílu, ne celému objemu dat.
+
+## Krok 1: Důkaz, počítadlo v paměti RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` a roste, jeden tik každých pět sekund. Počítadlo je jen v paměti procesu. Kdyby se proces restartoval, začalo by znovu od jedničky.
+
+## Krok 2: Migrace za běhu
+
+<TutorialStep number={2} />
+
+Výstup přesun popisuje: první fáze přenese 2 GB dat, zatímco zdroj zůstává v provozu, a potom řádek o přepnutí vypíše skutečnou odstávku `DOWNTIME`. Tady trvala asi 4 sekundy, během nichž se zkopírovalo asi 23 MB, a to u repozitáře o velikosti dvou gigabajtů.
+
+## Krok 3: Ověření na novém stroji
+
+<TutorialStep number={3} />
+
+Na cílovém stroji je `pulse` připojený, Docker běží a kontejnery také.
+
+## Krok 4: Zdroj je zastavený
+
+<TutorialStep number={4} />
+
+Zdroj repozitář stále uvádí, ale popravdě: není připojený, Docker neběží a kontejnerů je nula. Nic tam už neběží. Obraz se záměrně ponechává jako základ pro další [delta přenos](/cs/docs/tutorial-delta-transfer), takže případný pozdější push zpět přenese jen málo dat.
+
+## Krok 5: Počítadlo počítalo dál
+
+<TutorialStep number={5} />
+
+`memory counter=17`, potom 18, 19, 20... Pokračovalo přesně tam, kde ho checkpoint zmrazil, a nevrátilo se na jedničku. To se přenesla paměť procesu; aplikace si vůbec nevšimla, že změnila stroj.
+
+> Bez `--checkpoint` migrace také přesune disk a kontejnery, ty se ale na cílovém stroji spustí znovu od začátku a nepokračují uprostřed práce.
+
+---
+
+Dále: [Delta přenos](/cs/docs/tutorial-delta-transfer).

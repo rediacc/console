@@ -1,0 +1,57 @@
+---
+title: "Ensimmäisen palvelimen lisääminen"
+description: "Rekisteröi ensimmäinen palvelimesi rdc:hen, valmistele se ja ymmärrä, miten rdc toimii palvelimen Rediacc-agentin kanssa."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: fi
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: ensimmäisen palvelimen lisääminen](/assets/tutorials/tutorial-add-server.cast)
+
+# Ensimmäisen palvelimen lisääminen
+
+Kaksi työkalua: `rdc` kannettavallasi ja Rediacc-agentti palvelimella. Siinä on koko Rediaccin arkkitehtuuri. Katsotaan siis, miten ne yhdistyvät, ennen kuin lisäät palvelimen.
+
+## Miksi kaksi työkalua?
+
+![rdc kannettavalla, Rediacc-agentti palvelimella, SSH niiden välillä](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** on kannettavasi CLI. Kirjoitat komennot siihen.
+- **Rediacc-agentti** toimii palvelimella. Se hoitaa salauksen, Dockerin ja eristyksen.
+
+Kun ajat komennon paikallisesti, `rdc` yhdistää SSH:lla ja ajaa vastaavan toiminnon palvelimella. Sinun ei tarvitse koskaan kirjautua palvelimillesi käsin SSH:lla. `rdc` tekee sen puolestasi.
+
+## Vaihe 1: Rekisteröi palvelin
+
+<TutorialStep number={1} />
+
+Komentoa `rdc config init` ei tarvita. Konfiguraatiotiedosto luodaan automaattisesti ensimmäisellä käyttökerralla, ja `rdc` käyttää varalla tavallista `~/.ssh`-avaintasi. Avaimen valinta on tarkoituksella pelkistetty. Jos tarvitset agentin edelleenlähetystä tai välipalvelinta (jump host), määritä ne tavalliseen tapaan tiedostoon `~/.ssh/config`, ja `rdc` käyttää niitä.
+
+## Vaihe 2: Valmistele se
+
+<TutorialStep number={2} />
+
+Palvelin on valmis säilöille.
+
+## Missä konfiguraatio sijaitsee
+
+CLI tallentaa kaiken yhteen tavalliseen JSON-tiedostoon `~/.config/rediacc/rediacc.json`:
+
+<TutorialStep number={3} />
+
+Tässä yhdessä tiedostossa ovat koneesi, SSH-avaimesi ja salauksen tunnistetiedot. Kopioi se toiselle kannettavalle, niin voit ohjata samoja palvelimia sieltä.
+
+## Useita konfiguraatioita
+
+Voit pitää useita konfiguraatioita, yhden ympäristöä kohden (tuotanto, testaus, kehitys), ja vaihtaa niiden välillä minkä tahansa komennon valitsimella `--config`. Katso [useiden konfiguraatioiden määrittäminen](/fi/docs/setup#multiple-configs).
+
+---
+
+Seuraavaksi: [Ensimmäisen säilön luominen](/fi/docs/tutorial-create-repo).

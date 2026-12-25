@@ -1,0 +1,116 @@
+---
+title: "Fork et repository"
+description: "Klon et helt repository (app, database, filer) på få sekunder. Uanset størrelse. Ingen ekstra diskplads."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: da
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Fork et repository](/assets/tutorials/tutorial-forking.cast)
+
+# Fork et repository
+
+Fork et helt produktionsmiljø (appen, databasen, konfigurationsfilerne) på få sekunder. Uanset størrelse. Ingen ekstra diskplads. Fork så mange gange, du vil.
+
+Mottoet: **klon produktionen, ødelæg ingenting.**
+
+## Lav noget, der kan gå tabt
+
+Giv først den kørende app en fil, så du kan bevise, at forken er isoleret. Åbn repositoryet i VS Code, og opret derefter en markørfil inde i repositoryet:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Fork det nu.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![Det overordnede repository forgrener sig i uafhængige kloner](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Én kommando. Den klonede alt (appen, databasen, konfigurationsfilerne), og det skete på få sekunder. Kør den igen, og du får endnu en uafhængig klon.
+
+## Hvorfor går det så hurtigt?
+
+![At dele et link til en mappe går lige hurtigt, uanset hvor stor mappen er](/img/tutorials/tutorial-forking/slide-2.svg)
+
+En fork deler uændrede data med sit overordnede repository i stedet for at kopiere dem, så det overordnede repositorys størrelse har ingen betydning for, hvor lang tid forken tager. Forken optager kun ekstra diskplads, efterhånden som den ændres.
+
+![1 GB, 100 GB, 1 TB. Samme tid, hver gang.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Det er ligesom at dele et link til en mappe: Størrelsen er ligegyldig. 1 GB, 100 GB, 1 TB. Samme tid, hver gang.
+
+## Hvad der er delt, og hvad der er dit
+
+![Mange spejle, én sol: fælles grundlag, dine ændringer er dine](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Tænk på det overordnede repository som en fast kilde. Din fork starter som et identisk billede af den. Skriv til forken, og ændringerne bliver i forken. Det overordnede repository rører sig ikke, uanset hvor mange forks der peger på det.
+
+> Du kan ikke holde solen, men du kan holde den i et spejl.
+
+## Hvad hvis det overordnede repository ændres senere?
+
+![En fork er et frosset fotografi; det overordnede repository flyder videre som en flod](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Tænk nu på et snapshot. Når du forker, fryser du det overordnede repository i netop det øjeblik. Det overordnede repository bevæger sig videre. Det gør din fork ikke.
+
+Hvis det overordnede repository ændres senere, bliver din fork, hvor den var.
+
+> Du kan ikke holde en flod, men du kan holde den på et foto.
+
+## Diskforbruget stiger ikke
+
+![Fem forks af et repository på 100 GB, stadig cirka 100 GB i alt](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Derfor løber din disk ikke fuld. Fem forks af et repository på 100 GB? Stadig cirka 100 GB i alt. Du betaler kun diskplads for det, du ændrer i hver fork.
+
+> Fork fem gange, hvis du vil. Din disk mærker det ikke engang.
+
+## Det, forks *ikke* arver: hemmeligheder pr. repository
+
+En fork er en kopi af det overordnede repositorys disk, så alt, hvad produktionen har liggende på disken, er også i forken: en `.env`-fil, en nøgle i en konfigurationsfil, en adgangskode i et databasevolumen. Det, forken ikke arver, er [hemmeligheder pr. repository](/da/docs/repositories-secrets) (`rdc repo secret`): de ligger adskilt fra disken, så en fork starter med et tomt sæt hemmeligheder. Adgangsoplysninger til produktion, der opbevares dér, bliver hos produktionen, og en ny forks udgående netværk starter med [politikken for udgående trafik](/da/docs/repositories-limits#fork-egress) `registry`. Tutorialen [Administrer hemmeligheder](/da/docs/tutorial-managing-secrets) flytter adgangsoplysninger væk fra disken.
+
+## Kontrollér isolationen
+
+Vis begge repositories side om side:
+
+<TutorialStep number={2} />
+
+Du ser `my-app` og `my-app:experiment` køre samtidigt. I originalen ligger markørfilen præcis, hvor du efterlod den:
+
+<TutorialStep number={3} />
+
+Lav nu en destruktiv ændring, men kun inde i forken:
+
+<TutorialStep number={4} />
+
+Hop tilbage til originalen, og kontrollér:
+
+<TutorialStep number={5} />
+
+Markørfilen er her stadig, urørt. Forkens ændringer blev i forken. Samme images, separate Docker-daemoner, separate filsystemer.
+
+## Ryd op
+
+Når du er færdig, sletter du bare forken:
+
+<TutorialStep number={6} />
+
+Originalen forbliver præcis, som den var. **Fork, eksperimenter, ødelæg ting, slet.** Uden risiko.
+
+---
+
+Næste: [Forkens isolation i praksis](/da/docs/tutorial-fork-isolation).
