@@ -375,6 +375,10 @@ async function showBackupStatus(
     renderBackupScheduleStatus(machineName, expected, '');
     return;
   }
+  const { warnWhenExclusionsUnchecked } = await import(
+    '../services/backup/backup-schedule-slice.js'
+  );
+  await warnWhenExclusionsUnchecked(machineName);
 
   // One read job (`systemctl show` of every unit's timer and service); the table is its step, so a ticket handed back early prints nothing half-done.
   const units = [...new Set(expected.map((u) => `rediacc-backup-${u.unitName}`))];
