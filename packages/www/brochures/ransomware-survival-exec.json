@@ -1,0 +1,266 @@
+{
+  "title": "Will your backups survive ransomware?",
+  "subtitle": "What an attack does to your backups, how to keep a good copy, and what to ask your team.",
+  "audience": "For owners and managers",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "copies-an-attacker-reaches.svg",
+      "alt": "Three places. The server under attack: the attacker can destroy everything on it. The backup store, with copies from today, yesterday and last week: the server can add copies, but not delete old ones. A drive in a cupboard: it is not connected, so it is out of reach over the network. An arrow goes from the server to the backup store and says: adds."
+    },
+    "heading": "In short",
+    "points": [
+      "Ransomware locks your data, and the attackers ask for money. They also look for your backups, because with a good backup you may not need to pay.",
+      "So the important question is not only “do we have a backup?”. It is “who can delete it?”.",
+      "With Rediacc, your server can add new backups, but it cannot delete the old ones. A deletion can wait some days, and the owner gets a message.",
+      "You can bring an application back on another server, from a day before the attack.",
+      "This does not stop an attack, and it does not help if data was stolen. Test a restore before you need one."
+    ]
+  },
+  "pages": [
+    {
+      "title": "The attackers look for the spare key",
+      "lead": "A backup in the same place, with the same password, can be lost in the same attack.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "What organizations hit by ransomware report",
+          "items": [
+            {
+              "value": "94%",
+              "text": "said that the attackers tried to attack their backups. [^soph24]"
+            },
+            {
+              "value": "57%",
+              "text": "of these attempts were successful. [^soph24]"
+            },
+            {
+              "value": "66%",
+              "text": "of those with encrypted data used backups to get it back. More than one answer was possible. [^soph26]"
+            }
+          ],
+          "after": "The first two numbers are from 2024 and from 2,974 organizations in 14 countries. [^soph24] The third is from 2026: the survey asked 2,158 organizations with 100 to 5,000 employees in 17 countries, and 1,214 of them had encrypted data. [^soph26] Sophos sells security products itself."
+        },
+        {
+          "type": "text",
+          "title": "Think of a house and its spare key",
+          "text": [
+            "If the spare key lies under the mat, a thief finds it. A spare key helps only if it is in another place and the thief does not know how to get it. It is the same with backups: an attacker who has the password of an administrator can use it."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "A copy in another place",
+              "text": "At least one copy should be out of reach from your network."
+            },
+            {
+              "title": "Nobody deletes alone and at once",
+              "text": "Deleting backups should take time and send a message."
+            },
+            {
+              "title": "Old copies",
+              "text": "An attack can start long before you see it. You need copies from before."
+            },
+            {
+              "title": "A test",
+              "text": "Only a restore shows that a backup is good, and how long it takes."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)(c)",
+              "As appropriate to the risk: be able to bring personal data back in good time after an incident. [^gdpr]"
+            ],
+            [
+              "GDPR, Article 33(1)",
+              "Report a personal data breach to the authority, where feasible within 72 hours after you know of it. This is not needed if a risk for people is unlikely. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(c)",
+              "For essential and important companies: have backup management and a plan to recover after a disaster. [^nis2]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it works with Rediacc",
+      "lead": "Rediacc runs your applications on servers that you choose, and saves them as encrypted copies.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From a normal day to the day after",
+          "items": [
+            "**Every day: copies leave the server.** Your team sets how often. The copies go to our store, to a store of your own, or to both. They are encrypted before they leave.",
+            "**The server cannot take them back.** It may add copies. It has no right to delete them, so an attacker on the server does not have this right either.",
+            "**Deleting waits.** Your team sets a waiting time of 0 to 30 days. The owner and the admins get a message and can stop the deletion.",
+            "**After an attack: a new start.** Your team chooses a copy from before the attack and restores it on a clean server. The attacked server stays as it is, so that experts can examine it."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "If this is lost or stolen",
+          "caption": "What it means for your backups",
+          "head": ["The attacker has", "What it means"],
+          "rows": [
+            ["One server", "The applications on it can be lost. The copies in the store stay"],
+            [
+              "The login of an owner or admin",
+              "They can ask to delete backups. If you have set a waiting time, you can react to the message and stop it"
+            ],
+            [
+              "The password of your own store",
+              "They can delete the copies there. We cannot stop this, so keep copies in a second place too"
+            ],
+            [
+              "Your file with settings and keys",
+              "They can reach your servers and open your backups. Your team should keep this file encrypted"
+            ],
+            [
+              "Your office network",
+              "A copy on a drive that is not connected stays safe from this attack"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "title": "How long does it take to come back?",
+          "text": "This depends on the size of your data and on your network. Do not accept a number from us or from another vendor. Let your team restore your most important application as a test and measure the time."
+        },
+        {
+          "type": "list",
+          "title": "Five tasks for your company",
+          "items": [
+            "Decide which application must come back first, and how long you can work without it.",
+            "Set the waiting time for deletions, and name two people who read the messages.",
+            "Keep one copy on a drive that is not connected, for example in a bank safe.",
+            "Keep a second copy of the keys. Without the key, nobody can open the backups, also not we.",
+            "Print the plan and the phone numbers. In an attack, your computers may not work."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What Rediacc does not do here",
+          "items": [
+            "**It does not stop an attack.** You still need updates, a second step at login, and staff who know false emails.",
+            "**It does not bring back stolen data.** If attackers copied your data, a backup does not change this.",
+            "**It covers only the applications that run on Rediacc.** Office computers and email need their own backup.",
+            "**It does not tell you which copy is clean.** Your team must find out when the attack began.",
+            "**It does not save the last minutes.** Work after the last copy is lost.",
+            "**It does not stop a patient owner or admin.** A person with these rights who waits until the end can delete backups.",
+            "**It needs an open account.** The Free plan does not include our store. After a paid plan ends, backups in our store can be restored for 30 days. Download copies before that.",
+            "**It does not fulfil a law for you.** Backups are one measure of many."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask your team and every vendor, us too",
+          "intro": "Ask for the answers in writing.",
+          "items": [
+            {
+              "question": "Who can delete all our backups today?",
+              "why": "Ask for names, and how long it takes."
+            },
+            {
+              "question": "Which copy is not connected to our network?",
+              "why": "If there is none, start with this."
+            },
+            {
+              "question": "When did we last restore an application?",
+              "why": "Ask to see the result and the time it took."
+            },
+            {
+              "question": "How old is our oldest copy?",
+              "why": "It must be older than an attack that nobody has seen."
+            },
+            {
+              "question": "What is not in the backup?",
+              "why": "Ask for a list of systems."
+            },
+            {
+              "question": "Who gets the message if a backup fails?",
+              "why": "Ask also what happens on a holiday."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Where to read more",
+          "items": [
+            "[How long copies are kept, and how deleting waits](${WK_SITE_ORIGIN}/en/docs/backup-restore-retention)",
+            "[How your team tests a backup](${WK_SITE_ORIGIN}/en/docs/backup-restore-verify)"
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "soph24",
+      "title": "The Impact of Compromised Backups on Ransomware Outcomes",
+      "publisher": "Sophos, survey by Vanson Bourne",
+      "year": "2024",
+      "place": "pages 2 to 4",
+      "url": "https://assets.sophos.com/X24WTUEQ/at/539j6fwcmx6wk6whnhxc47/sophos-the-impact-of-compromised-backups-on-ransomware-outcomes-wp.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "soph26",
+      "title": "The State of Ransomware 2026",
+      "publisher": "Sophos, survey by Vanson Bourne",
+      "year": "2026",
+      "place": "pages 1, 15 and 26",
+      "url": "${WK_SOPHOS_RANSOMWARE_REPORT_URL}",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Articles 32 and 33",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022L2555",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": [
+    {
+      "text": "0 to 30 days",
+      "place": "packages/www/src/content/docs/en/backup-restore-retention.md",
+      "quote": "With a window of `D` days (0 to 30, 7 by default)"
+    },
+    {
+      "text": "for 30 days",
+      "place": "packages/www/src/content/docs/en/leaving-rediacc.md",
+      "quote": "Restore and download work for 30 days"
+    }
+  ]
+}

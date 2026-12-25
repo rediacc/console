@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 150">
+  <rect class="area" x="0" y="0" width="504" height="150" rx="12"/>
+  <rect class="area-plain" x="520" y="0" width="160" height="150" rx="12"/>
+  <text class="soft" x="16" y="24">With your people and in your config</text>
+  <text class="soft" x="536" y="24">Disk and backups</text>
+
+  <rect class="box" x="16" y="42" width="88" height="70" rx="6"/>
+  <text class="strong middle" x="60" y="73">Unlock key</text>
+  <text class="soft middle" x="60" y="93">one person</text>
+
+  <rect class="box" x="130" y="42" width="124" height="70" rx="6"/>
+  <text class="strong middle" x="192" y="73">Organization key</text>
+  <text class="soft middle" x="192" y="93">the company</text>
+
+  <rect class="box" x="280" y="42" width="68" height="70" rx="6"/>
+  <text class="strong middle" x="314" y="73">Config</text>
+  <text class="soft middle" x="314" y="93">settings</text>
+
+  <rect class="box" x="374" y="42" width="116" height="70" rx="6"/>
+  <text class="strong middle" x="432" y="73">Repository key</text>
+  <text class="soft middle" x="432" y="93">one per application</text>
+
+  <rect class="box" x="536" y="42" width="128" height="70" rx="6"/>
+  <text class="strong middle" x="600" y="73">Repository</text>
+  <text class="soft middle" x="600" y="93">and its backups</text>
+
+  <path class="key" d="M107 77h19m-6-5 6 5-6 5M257 77h19m-6-5 6 5-6 5M351 77h19m-6-5 6 5-6 5M493 77h39m-6-5 6 5-6 5"/>
+  <text class="soft" x="16" y="136">Each arrow means: opens</text>
+</svg>
