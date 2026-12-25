@@ -23,6 +23,8 @@ if TYPE_CHECKING:
 
 SNAPSHOT = pathlib.Path("packages/shared/src/mcp/__tests__/tools-list.snapshot.json")
 REGISTRY = pathlib.Path("packages/shared/src/mcp/tools.generated.json")
+# Both servers add this tool to the listing by hand (packages/shared/src/mcp/help.ts), so the registry does not carry it.
+HELP_TOOL = "help"
 SPEC = "2026-07-28"
 GRAND_VAR = "REDIACC_ALLOW_GRAND_REPO"
 REPO_SIZE = "1G"
@@ -133,9 +135,9 @@ def drive(
 
 
 def proxy_surface(ctx: Context, tools: list[dict]) -> list[dict]:
-    """The listing narrowed to the tools the registry marks `proxy`, ordered by name."""
+    """The listing narrowed to `help` and the tools the registry marks `proxy`, ordered by name."""
     registry = json.loads((ctx.root / REGISTRY).read_text(encoding="utf-8"))
-    proxy = {t["name"] for t in registry["tools"] if t.get("surface") == "proxy"}
+    proxy = {HELP_TOOL, *(t["name"] for t in registry["tools"] if t.get("surface") == "proxy")}
     return sorted((t for t in tools if t["name"] in proxy), key=lambda t: t["name"])
 
 
