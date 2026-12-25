@@ -337,6 +337,8 @@ export function createOAuth(options: OAuthOptions): OAuth {
           // A registered client has no verified domain: show where the tokens go instead.
           clientDomain: consent.clientDomain ?? consent.redirectHost,
           clientId: consent.clientId,
+          // The grant whose address the client was given. Only its own secret can finish the request.
+          grantId: stored.resourceGrantId ?? null,
         },
         cors
       );

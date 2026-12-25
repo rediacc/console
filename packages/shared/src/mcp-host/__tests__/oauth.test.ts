@@ -87,6 +87,7 @@ describe('the code flow', () => {
       clientName: 'Claude Code',
       clientDomain: 'client.example.com',
       clientId: CIMD_URL,
+      grantId: GRANT,
     });
   });
 
@@ -107,6 +108,7 @@ describe('the code flow', () => {
       clientName: 'Claude',
       clientDomain: 'claude.ai',
       clientId,
+      grantId: GRANT,
     });
   });
 
@@ -254,6 +256,16 @@ describe('/authorize/complete', () => {
     const handle = await handleFor();
     expect((await post(handle, {}, 'https://evil.example')).status).toBe(403);
     expect((await post(handle)).status).toBe(303);
+  });
+
+  it('names the grant whose address the client was given, and none for a client that named none', async () => {
+    const asked = async (resource?: string | null) => {
+      const handle = await handleFor(resource);
+      const answer = await call(`/authorize/request?authRequest=${encodeURIComponent(handle)}`);
+      return ((await answer.json()) as { grantId: string | null }).grantId;
+    };
+    expect(await asked()).toBe(GRANT);
+    expect(await asked(null)).toBeNull();
   });
 
   it('tells the page where the client waits when it asks for JSON, readable by the portal alone', async () => {
