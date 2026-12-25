@@ -40,6 +40,8 @@ export interface AiToolContext {
   principal: SessionPrincipal;
   /** The session config every call resolves its target in and runs against. */
   config: RdcConfig;
+  /** The caller may not see every name of the config (a limited agent grant), so no refusal lists them. */
+  namesHidden?: boolean;
   /** The agent grant a grant-bound chat runs under; absent for a chat bound to none. */
   agentGrant?: AgentGrantOverrides;
   /**

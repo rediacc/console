@@ -37,6 +37,10 @@ function namesList(kind: string, names: readonly string[]): string {
   return `The ${kind} in this config: ${shown}${more}.`;
 }
 
+/** The names a refusal adds to help, unless the caller may not see all of them (`listed` false). */
+const namesHint = (kind: string, names: readonly string[], listed: boolean): string =>
+  listed ? ` ${namesList(kind, names)}` : '';
+
 /** The string values a field holds: one, a variadic list, or none. */
 function stringsOf(value: unknown): string[] {
   const values = Array.isArray(value) ? value : [value];
@@ -55,11 +59,15 @@ function fieldValue(
   ];
 }
 
-function unknownMachine(config: RdcConfig, names: readonly string[]): string | undefined {
+function unknownMachine(
+  config: RdcConfig,
+  names: readonly string[],
+  listed: boolean
+): string | undefined {
   const machines = Object.keys(config.resources?.machines ?? {}).sort(byCodeUnit);
   const unknown = names.find((name) => !machines.includes(name));
   if (unknown === undefined) return undefined;
-  return `There is no machine "${unknown}" in this config. ${namesList('machines', machines)}`;
+  return `There is no machine "${unknown}" in this config.${namesHint('machines', machines, listed)}`;
 }
 
 /** The config key a parseable, non-GUID ref names, or undefined when it is not to be checked. */
@@ -73,7 +81,11 @@ function checkedRepoKey(ref: string): string | undefined {
   }
 }
 
-function unknownRepo(config: RdcConfig, refs: readonly string[]): string | undefined {
+function unknownRepo(
+  config: RdcConfig,
+  refs: readonly string[],
+  listed: boolean
+): string | undefined {
   const families = config.resources?.repositories;
   const repos = flattenRepositories(families, undefined);
   const grandTags = grandTagsOf(families);
@@ -81,25 +93,29 @@ function unknownRepo(config: RdcConfig, refs: readonly string[]): string | undef
     const key = checkedRepoKey(ref);
     if (key === undefined || resolveRepoKey(repos, key, grandTags) !== undefined) continue;
     const names = Object.keys(repos).sort(byCodeUnit);
-    return `There is no repository "${key}" in this config. ${namesList('repositories', names)}`;
+    return `There is no repository "${key}" in this config.${namesHint('repositories', names, listed)}`;
   }
   return undefined;
 }
 
-/** Why a call names a machine or repository the session config does not hold, or undefined. */
+/**
+ * Why a call names a machine or repository the session config does not hold, or undefined. `listed` adds the names it
+ * does hold; a caller that may not see all of them is told none.
+ */
 export function unknownRefProblem(
   entry: ContractCommand,
   params: Record<string, unknown>,
   positionals: Record<string, unknown>,
-  config: RdcConfig
+  config: RdcConfig,
+  listed = true
 ): string | undefined {
   const machines = fieldValue(entry.machineOption, entry.machinePositional, params, positionals);
-  const machine = unknownMachine(config, machines);
+  const machine = unknownMachine(config, machines, listed);
   if (machine !== undefined) return machine;
   if (REPO_MAY_BE_ABSENT_DOMAINS.has(entry.domain)) return undefined;
   if (REPO_MAY_BE_ABSENT_COMMANDS.has(entry.pathKey)) return undefined;
   const refs = fieldValue(entry.repoOption, entry.repoPositional, params, positionals);
-  return unknownRepo(config, refs);
+  return unknownRepo(config, refs, listed);
 }
 
 /**
@@ -140,10 +156,10 @@ const quoted = (value: unknown): string => JSON.stringify(value);
  * keys there (no wildcard, case folding or trimming), so a name the config does not hold is that
  * check's refusal, answered inside `decide`.
  */
-function machineProblem(config: RdcConfig, value: unknown): string | undefined {
+function machineProblem(config: RdcConfig, value: unknown, listed: boolean): string | undefined {
   if (typeof value === 'string' && value !== '') return undefined;
   const machines = Object.keys(config.resources?.machines ?? {}).sort(byCodeUnit);
-  return `The machine ${quoted(value)} is not a machine name, so this call that changes state was not run. ${namesList('machines', machines)}`;
+  return `The machine ${quoted(value)} is not a machine name, so this call that changes state was not run.${namesHint('machines', machines, listed)}`;
 }
 
 /** The config keys of every live repository record whose GUID is exactly `guid`. */
@@ -164,6 +180,8 @@ interface RefRules {
   mayBeAbsent: boolean;
   /** A parsed name must resolve to a config record here (an artifact, which nothing else reads). */
   mustResolve: boolean;
+  /** The refusal lists the names the config does hold. */
+  listed: boolean;
 }
 
 /** Why a GUID ref names no single live record: exact equality with `repositoryGuid`, no case folding. */
@@ -220,7 +238,7 @@ function repoRefProblem(
   else why = namedRefProblem(config, repos, value, rules);
   if (why === undefined) return undefined;
   const names = Object.keys(repos).sort(byCodeUnit);
-  return `The ${field} ${quoted(value)} ${why}, so this call that changes state was not run. ${namesList('repositories', names)}`;
+  return `The ${field} ${quoted(value)} ${why}, so this call that changes state was not run.${namesHint('repositories', names, rules.listed)}`;
 }
 
 /** The first problem `check` finds among `values`, or undefined. */
@@ -257,7 +275,8 @@ export function unresolvedTargetProblem(
   entry: ContractCommand,
   params: Record<string, unknown>,
   positionals: Record<string, unknown>,
-  config: RdcConfig
+  config: RdcConfig,
+  listed = true
 ): string | undefined {
   const { machineOption, machinePositional, repoOption, repoPositional } = entry;
   const machines = rawFieldValues(machineOption, machinePositional, params, positionals);
@@ -268,12 +287,12 @@ export function unresolvedTargetProblem(
     .filter((p) => p.kind === 'artifact-ref')
     .flatMap((p) => rawValues(positionals[p.name]));
   return (
-    firstProblem(machines, (value) => machineProblem(config, value)) ??
+    firstProblem(machines, (value) => machineProblem(config, value, listed)) ??
     firstProblem(refs, (value) =>
-      repoRefProblem(config, 'repository', value, { mayBeAbsent, mustResolve: false })
+      repoRefProblem(config, 'repository', value, { mayBeAbsent, mustResolve: false, listed })
     ) ??
     firstProblem(artifacts, (value) =>
-      repoRefProblem(config, 'artifact', value, { mayBeAbsent: false, mustResolve: true })
+      repoRefProblem(config, 'artifact', value, { mayBeAbsent: false, mustResolve: true, listed })
     )
   );
 }

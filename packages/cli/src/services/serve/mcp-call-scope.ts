@@ -81,21 +81,32 @@ function repoRefusal(
     );
   }
   if (scope.repos.some((glob) => matchesGlob(glob, name))) return undefined;
-  return limited('repository', `This connection does not cover the repository ${name}.`);
+  return outside('repository', name);
 }
 
-/** The refusal for a machine outside the limit; one the call did not name itself is not named to it either. */
-function uncovered(machine: string, typed: boolean): LimitRefusal {
-  return limited(
-    'machine',
-    typed
-      ? `This connection does not cover the machine ${machine}.`
-      : 'This connection does not cover the machine that this repository or datastore is on.'
-  );
-}
+/** Whether a connection sees only a part of the config, so that no answer may tell what else there is. */
+export const isLimited = ({ machines, repos }: AgentGrantScopeAnswer): boolean =>
+  machines !== undefined || repos !== undefined;
+
+/**
+ * The refusal for a name outside a limit. It says the same for one that the config does not hold, and for a
+ * repository or datastore whose machine is outside: the difference would tell what the connection may not see.
+ */
+const outside = (missing: 'machine' | 'repository', name: string): LimitRefusal =>
+  limited(missing, `This connection does not cover ${name}, or there is nothing of that name.`);
 
 const covers = (globs: readonly string[], name: string): boolean =>
   globs.some((glob) => matchesGlob(glob, name));
+
+/** Why the machine a repository is on refuses it, or undefined; one that is not in the config is on none. */
+async function homeRefusal(
+  machines: readonly string[],
+  repo: string,
+  config: RdcConfig
+): Promise<LimitRefusal | undefined> {
+  const home = await machineOfRepo(config, repo);
+  return home && covers(machines, home) ? undefined : outside('machine', repo);
+}
 
 async function machineRefusal(
   scope: AgentGrantScopeAnswer,
@@ -104,17 +115,16 @@ async function machineRefusal(
 ): Promise<LimitRefusal | undefined> {
   if (scope.machines === undefined) return undefined;
   const repoName = target.repo?.name;
-  const home = repoName ? await machineOfRepo(config, repoName) : undefined;
-  if (!target.machine && !home) {
+  if (!target.machine && !repoName) {
     return limited(
       'machine',
       'This connection covers named machines only, and this call names none of them.'
     );
   }
   if (target.machine && !covers(scope.machines, target.machine)) {
-    return uncovered(target.machine, true);
+    return outside('machine', target.machine);
   }
-  return home && !covers(scope.machines, home) ? uncovered(home, false) : undefined;
+  return repoName ? await homeRefusal(scope.machines, repoName, config) : undefined;
 }
 
 /** What a field names beside the call's own target, for a field whose contract row does not say it. */
@@ -173,17 +183,17 @@ function furtherTargets(
   );
 }
 
-/** Another repository of the call: its name against the repo globs, and a `@machine` in it against the machine globs. */
-function otherRepo(
+/** Another repository of the call: its name, a `@machine` in it and the machine it is on, each against its limit. */
+async function otherRepo(
   { machines, repos }: AgentGrantScopeAnswer,
-  value: unknown
-): LimitRefusal | undefined {
+  value: unknown,
+  config: RdcConfig
+): Promise<LimitRefusal | undefined> {
   const [name = '', place] = String(value).split('@');
-  if (repos && !covers(repos, name)) {
-    return limited('repository', `This connection does not cover the repository ${name}.`);
-  }
-  if (!machines || place === undefined || covers(machines, place)) return undefined;
-  return uncovered(place, true);
+  if (repos && !covers(repos, name)) return outside('repository', name);
+  if (machines && place !== undefined && !covers(machines, place)) return outside('machine', place);
+  if (machines) return await homeRefusal(machines, name, config);
+  return (await machineOfRepo(config, name)) ? undefined : outside('repository', name);
 }
 
 /** Another machine of the call, or the one a datastore is attached to; a provider makes a machine no glob names yet. */
@@ -201,20 +211,20 @@ function otherMachine(
   }
   if (kind === 'datastore') {
     const attached = config.state?.datastores?.[name]?.attachedTo;
-    return attached && covers(machines, attached) ? undefined : uncovered(name, false);
+    return attached && covers(machines, attached) ? undefined : outside('machine', name);
   }
   // A cluster is no machine of the config, so a limit on machines does not admit it by its name.
   const known = Object.hasOwn(config.resources?.machines ?? {}, name);
-  return known && covers(machines, name) ? undefined : uncovered(name, true);
+  return known && covers(machines, name) ? undefined : outside('machine', name);
 }
 
 /** Why one further target of a call is outside the connection's limits, or undefined. A value that cannot be judged is outside. */
-function furtherRefusal(
+async function furtherRefusal(
   scope: AgentGrantScopeAnswer,
   further: [FieldKind, unknown],
   config: RdcConfig
-): LimitRefusal | undefined {
-  if (further[0] === 'repo') return otherRepo(scope, further[1]);
+): Promise<LimitRefusal | undefined> {
+  if (further[0] === 'repo') return await otherRepo(scope, further[1], config);
   return scope.machines ? otherMachine(scope.machines, further, config) : undefined;
 }
 
@@ -242,6 +252,38 @@ function readOnlyRefusal(
     : undefined;
 }
 
+/** The limits against the call's own machine and repository. */
+async function ownRefusal(
+  scope: AgentGrantScopeAnswer,
+  entry: ContractCommand,
+  { params, positionals }: ReturnType<typeof requestOf>,
+  config: RdcConfig
+): Promise<LimitRefusal | undefined> {
+  const ref = targetFrom(entry.repoOption, entry.repoPositional, params, positionals);
+  const machine = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
+  // A `@machine` in the repository's name hides a machine given beside it, so this one is judged for itself.
+  if (scope.machines && machine && !covers(scope.machines, machine)) {
+    return outside('machine', machine);
+  }
+  const subject = clusterSubjectOf(entry, positionals);
+  const target = await resolveExecutorTarget(entry, { ref, machine, subject }, config);
+  return repoRefusal(scope, target) ?? (await machineRefusal(scope, target, config));
+}
+
+/** The refusal of a call that leaves its other machine to the config, where no limit on machines can judge it. */
+function impliedRefusal(
+  scope: AgentGrantScopeAnswer,
+  { pathKey }: ContractCommand,
+  { params }: ReturnType<typeof requestOf>
+): LimitRefusal | undefined {
+  const implied = IMPLIED_MACHINE[pathKey];
+  if (!scope.machines || !implied || implied.some((name) => params[name])) return undefined;
+  return limited(
+    'machine',
+    `This connection covers named machines only, so the call has to name the other machine (${implied[0]}).`
+  );
+}
+
 /**
  * Why the connection's limits refuse this call, or undefined when they admit it: its read-only flag, and its machine
  * and repo globs against every machine and repository the call names, the destination of a copy as well as its
@@ -255,29 +297,12 @@ export async function globRefusal(
   config: RdcConfig
 ): Promise<LimitRefusal | undefined> {
   const writes = readOnlyRefusal(scope, entry, request);
-  if (writes) return writes;
-  if (scope.machines === undefined && scope.repos === undefined) return undefined;
-  const { params, positionals } = request;
-  const target = await resolveExecutorTarget(
-    entry,
-    {
-      ref: targetFrom(entry.repoOption, entry.repoPositional, params, positionals),
-      machine: targetFrom(entry.machineOption, entry.machinePositional, params, positionals),
-      subject: clusterSubjectOf(entry, positionals),
-    },
-    config
-  );
-  const own = repoRefusal(scope, target) ?? (await machineRefusal(scope, target, config));
+  if (writes || !isLimited(scope)) return writes;
+  const own =
+    (await ownRefusal(scope, entry, request, config)) ?? impliedRefusal(scope, entry, request);
   if (own) return own;
-  const implied = IMPLIED_MACHINE[entry.pathKey];
-  if (scope.machines && implied && !implied.some((name) => params[name])) {
-    return limited(
-      'machine',
-      `This connection covers named machines only, so the call has to name the other machine (${implied[0]}).`
-    );
-  }
   for (const further of furtherTargets(entry, request)) {
-    const refusal = furtherRefusal(scope, further, config);
+    const refusal = await furtherRefusal(scope, further, config);
     if (refusal) return refusal;
   }
   return undefined;

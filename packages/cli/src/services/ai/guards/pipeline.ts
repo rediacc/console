@@ -103,6 +103,8 @@ export const NO_CONVERSATION_FACTS: AiConversationFacts = Object.freeze({
 export interface GuardCall extends AiGateCall {
   principal: SessionPrincipal;
   config: RdcConfig;
+  /** The caller may not see every name of the config, so no refusal lists them (tools/types.ts). */
+  namesHidden?: boolean;
   facts: AiConversationFacts;
   /** The gate the call runs under, for a slot that needs its own card (the placeholder slot, SC5). */
   gate?: AiToolGate;

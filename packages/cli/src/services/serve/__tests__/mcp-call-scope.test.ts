@@ -74,17 +74,41 @@ describe('a limit on machines', () => {
     expect(await refusal(any, 'repo migrate', { ref: 'demo' }, { to: 'my-cluster' })).toBeDefined();
   });
 
-  it('does not name a machine the call did not name', async () => {
+  it('says the same of what it hides and of what is not there', async () => {
+    const reason = async (scope: Partial<AgentGrantScopeAnswer>, ref: string) => {
+      const said = await refusal(scope, 'repo status', { ref });
+      return [said?.missing, said?.reason.replaceAll(ref, 'X')];
+    };
+    expect(await reason(near, 'other')).toEqual(await reason(near, 'nowhere'));
+    const demo = { repos: ['demo'] };
+    expect(await reason(demo, 'other')).toEqual(await reason(demo, 'nowhere'));
     const said = await refusal(near, 'repo status', { ref: 'other' });
-    expect(said?.missing).toBe('machine');
     expect(said?.reason).not.toContain('far');
+  });
+
+  it('judges the machine a second repository is on, and a machine beside a repository with its own', async () => {
+    for (const [pathKey, params] of [
+      ['repo merge', { from: 'other' }],
+      ['repo diff', { base: 'other' }],
+      ['repo diff', { base: 'nowhere' }],
+    ] as const) {
+      expect(await refusal(near, pathKey, { ref: 'demo' }, params), pathKey).toBeDefined();
+    }
+    const artifact = { 'artifact-ref': 'other' };
+    expect(await refusal(near, 'backup restore', artifact, { machine: 'near' })).toBeDefined();
+    const run = { repo: 'demo@near', machine: 'far' };
+    expect(await refusal(near, 'backup run', { strategy: 's' }, run)).toBeDefined();
   });
 });
 
 describe('a limit on repositories', () => {
   it('judges the source of a merge and the other side of a comparison', async () => {
     const demo = { repos: ['demo', 'demo:*'] };
-    expect(await refusal(demo, 'repo merge', { ref: 'demo' }, { from: 'demo:x' })).toBeUndefined();
+    expect(
+      await refusal(demo, 'repo merge', { ref: 'demo' }, { from: 'demo:latest' })
+    ).toBeUndefined();
+    // One that is not there would make the command itself list what is.
+    expect(await refusal(demo, 'repo merge', { ref: 'demo' }, { from: 'demo:x' })).toBeDefined();
     expect(await refusal(demo, 'repo merge', { ref: 'demo' }, { from: 'other' })).toBeDefined();
     expect(await refusal(demo, 'repo diff', { ref: 'demo' }, { base: 'other' })).toBeDefined();
   });

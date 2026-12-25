@@ -285,11 +285,13 @@ describe('a call that changes an original', () => {
     const { call, requests, executed } = await boot();
     await call(...DOWN);
     requests.decide('declined');
-    for (const _round of [1, 2]) {
+    const again = async () => {
       const answer = await call(...DOWN);
       expect(answer.code).toBe('POLICY_DENIED');
       expect(answer.message).toContain('declined');
-    }
+    };
+    await again();
+    await again();
     expect(requests.rows).toHaveLength(1);
     expect(executed).toEqual([]);
   });
@@ -435,7 +437,7 @@ describe('what is never put to the person', () => {
     // Approved, each of these would lose data that only a backup brings back.
     ['repo_merge', { ref: 'demo', from: 'demo:x', force: true }],
     ['repo_pull', { ref: 'demo', from_machine: 'machine-a', force: true }],
-    ['repo_push', { ref: 'demo', to_machine: 'machine-a', force: true }],
+    ['repo_push', { ref: 'demo', to_machine: 'machine-a' }],
   ])('%s', async (tool, args) => {
     const { call, requests, executed } = await boot();
     const answer = await call(tool, args);

@@ -75,7 +75,7 @@ import {
   jobFinished,
   toolError,
 } from './mcp-call-result.js';
-import { globRefusal, scopeAdmitsTool, targetFrom } from './mcp-call-scope.js';
+import { globRefusal, isLimited, scopeAdmitsTool, targetFrom } from './mcp-call-scope.js';
 import { personAnswer, refusedCall } from './mcp-refusal.js';
 import { resolveExecutorTarget } from './policy.js';
 import { pageOf } from './result-page.js';
@@ -187,6 +187,7 @@ async function guarded(
         principal: handle.principal,
         config: handle.config,
         agentGrant: handle.overrides,
+        namesHidden: isLimited(handle.scope),
         authorize: call.deps.authorize,
         gate,
         redactor,
@@ -218,7 +219,8 @@ async function meantBy(
   const { params, positionals } = request;
   const machine = targetFrom(command.machineOption, command.machinePositional, params, positionals);
   const ref = callTargetRef(command, request, machine);
-  const unknown = unknownRefProblem(command, params, positionals, handle.config);
+  const listed = !isLimited(handle.scope);
+  const unknown = unknownRefProblem(command, params, positionals, handle.config, listed);
   return {
     target: await resolveExecutorTarget(command, ref, handle.config),
     ...(unknown ? { unknown } : {}),
@@ -347,9 +349,15 @@ function resultOf(
   extra: Partial<Envelope> = {}
 ): CallToolResult {
   const page = typeof args.page === 'number' ? args.page : 1;
-  const about = handsOnForeignText(call.entry.name) ? { about: FOREIGN_TEXT_NOTE } : {};
+  const foreign = handsOnForeignText(call.entry.name);
+  const about = foreign ? { about: FOREIGN_TEXT_NOTE } : {};
   const envelope = { ...about, ...envelopeOf(outcome, command), ...extra };
-  return pageOf(JSON.stringify(envelope, null, 2), page, isPageable(call.entry), !envelope.success);
+  const text = JSON.stringify(envelope, null, 2);
+  const result = pageOf(text, page, isPageable(call.entry), !envelope.success);
+  // A later page starts in the middle of the text, so the note stands before it.
+  if (!foreign || page === 1) return result;
+  const note = { type: 'text' as const, text: FOREIGN_TEXT_NOTE };
+  return { ...result, content: [note, ...(result.content ?? [])] };
 }
 
 /**

@@ -34,7 +34,8 @@ export const targetGuard: GuardModule = {
       deleteBeforeRestoreStop(call) ?? stoppedDeleteHold(call) ?? restoreInputStop(call);
     if (restore) return restore;
     const { params, positionals } = call.command;
-    const problem = unresolvedTargetProblem(call.entry, params, positionals, call.config);
+    const listed = call.namesHidden !== true;
+    const problem = unresolvedTargetProblem(call.entry, params, positionals, call.config, listed);
     if (problem === undefined) return null;
     return { verdict: 'refused', code: TARGET_UNRESOLVED, reason: problem };
   },

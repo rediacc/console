@@ -277,7 +277,7 @@ describe('POST /v1/mcp/call', () => {
     );
     expect(codeOf(outside)).toBe('POLICY_DENIED');
     // The call named the repository only, so the refusal does not tell where it is.
-    expect(outside.result?.structuredContent?.message).toContain('does not cover the machine');
+    expect(outside.result?.structuredContent?.message).toContain('does not cover demo');
     expect(outside.result?.structuredContent?.message).not.toContain('machine-a');
     expect(world.executed).toEqual([]);
 

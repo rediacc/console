@@ -39,6 +39,9 @@ function isSet(value: unknown): boolean {
   return value !== undefined && value !== null && value !== false;
 }
 
+/** Commands that can replace what stands at their destination, which the contract does not mark and the page would not say. */
+const REPLACES_A_COPY: ReadonlySet<string> = new Set(['repo push']);
+
 /** Options that let a run overwrite what it should stop at, or act on more than the one repository it names. */
 const WIDENING_PARAMS = ['force', 'all', 'include-forks'] as const;
 
@@ -57,7 +60,7 @@ function hides(
 /**
  * Whether a held call may be put to the person, or why not. Out of reach whatever the person says: a delete, a
  * command that cannot be undone or whose way back is unknown, one that can lose data only a backup brings back
- * (`needsRecoveryPoint`: merge, pull, restore), any `--force`, a run over every repository, a key, slot, policy or machine-secret change, and a
+ * (`needsRecoveryPoint`: merge, pull, restore), a push, which can replace a copy on the other machine, any `--force`, a run over every repository, a key, slot, policy or machine-secret change, and a
  * reveal, whose result would go through the AI. A value the page would draw as a placeholder (a shell command, a
  * free name) is not asked about either, since the person would approve what they cannot read.
  *
@@ -71,7 +74,8 @@ export function grantMayAsk(
   if (!entry || !undoable || isDeleteCommand(entry.pathKey)) return { ok: false, why: 'command' };
   const run = { params: slots.params ?? {}, positionals: slots.positionals ?? {} };
   const out = new Set(['delete', 'secret-reveal', 'key-change', 'machine-secret']);
-  const loses = entry.reversibility?.needsRecoveryPoint === true;
+  const loses =
+    entry.reversibility?.needsRecoveryPoint === true || REPLACES_A_COPY.has(entry.pathKey);
   const wide = WIDENING_PARAMS.some((name) => isSet(run.params[name]));
   if (loses || wide || gateReasons(entry, run).some((reason) => out.has(reason))) {
     return { ok: false, why: 'command' };

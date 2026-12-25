@@ -173,6 +173,7 @@ async function decideCall(
     facts: gate.facts ?? NO_CONVERSATION_FACTS,
     gate,
     ...(ctx.placeholders ? { placeholders: ctx.placeholders } : {}),
+    ...(ctx.namesHidden ? { namesHidden: true } : {}),
   };
   // A policy confirmation a grant satisfied: the mode's hold is not asked again for it.
   const policy: { confirmedByGrant: boolean } = { confirmedByGrant: false };
@@ -182,7 +183,8 @@ async function decideCall(
         gate,
         call,
         (granted) => policyAnswer(ctx, { entry: call.entry, target, machineName }, granted),
-        ctx.config && unknownRefProblem(entry, params, positionals, ctx.config),
+        ctx.config &&
+          unknownRefProblem(entry, params, positionals, ctx.config, ctx.namesHidden !== true),
         policy
       );
       if (policy.confirmedByGrant) call.grantSpent = true;

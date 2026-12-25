@@ -11,6 +11,7 @@ import type { CallToolResult } from '@modelcontextprotocol/server';
 import { cliLineOf } from '@rediacc/shared/ai/suggestion';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { DecisionTarget } from '@rediacc/shared/policy';
+import { CLI_IN_CONTAINER } from '../ai/guards/cli-in-container.js';
 import { IRREVERSIBLE_CLI_ONLY } from '../ai/guards/mcp-irreversible.js';
 import type { AiToolResult } from '../ai/tools.js';
 import type { NotAsked, PersonAnswer } from './mcp-approval.js';
@@ -39,12 +40,15 @@ function stakes({ reversibility }: ContractCommand): string {
     : '';
 }
 
+/** Stands beside every line that is meant for the person. */
+const AI_WROTE_IT = ' An AI wrote this command, so they should read it first.';
+
 /** The line for the person, and what to say with it: an AI chose the command, so they read it first. */
 function personRuns({ entry, request }: Asked): { line: string; text: string } {
   const line = cliLineOf({ pathKey: entry.pathKey, ...request });
   return {
     line,
-    text: `The person can run it in their own terminal: \`${line}\`.${stakes(entry)} An AI wrote this command, so they should read it first.`,
+    text: `The person can run it in their own terminal: \`${line}\`.${stakes(entry)}${AI_WROTE_IT}`,
   };
 }
 
@@ -117,6 +121,19 @@ function otherStep({ next }: Held, line: string): { next?: { run: string } } {
   return run && run !== line ? { next: { run } } : {};
 }
 
+/** Any refusal but the ones a person can lift: the reason stands, and no way around it is offered. */
+function policyRefusal(
+  { code, reason }: Held,
+  step: ReturnType<typeof otherStep>,
+  instead: string
+): CallToolResult {
+  const read = code === CLI_IN_CONTAINER ? AI_WROTE_IT : '';
+  return toolError('POLICY_DENIED', `${reason}${read} Nothing was changed.${instead}`, {
+    decisionCode: code,
+    ...step,
+  });
+}
+
 /**
  * The answer for a call that was held or refused, in words that lead on. The refused command goes only into
  * `person.run`, with the warning beside it: `next.run` is what an AI may do itself.
@@ -152,9 +169,5 @@ export function refusedCall(answer: Held, asked: Asked, notAsked?: NotAsked): Ca
       extra
     );
   }
-  // Any other refusal is policy: the reason stands, and no way around it is offered.
-  return toolError('POLICY_DENIED', `${answer.reason} Nothing was changed.${instead}`, {
-    decisionCode: answer.code,
-    ...step,
-  });
+  return policyRefusal(answer, step, instead);
 }

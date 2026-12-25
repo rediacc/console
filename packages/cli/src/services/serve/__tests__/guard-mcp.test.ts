@@ -282,6 +282,38 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
     expect(said?.person).toBeUndefined();
   });
 
+  it('a limited connection hears no other name of the config', async () => {
+    const world = await boot([
+      { ...opted('g_part'), scope: { readOnly: false, repos: ['shop*'] } },
+    ]);
+    const tools = [
+      ['repo_down', { ref: 'shopx' }],
+      ['repo_delete', { ref: 'shopx' }],
+      ['repo_status', { ref: 'shopx' }],
+      ['repo_up', { ref: 'demo' }],
+      // No reference at all, and an identity that names nothing.
+      ['repo_down', { ref: 'shop x!' }],
+      ['repo_down', { ref: 'shop1@nowhere' }],
+    ] as const;
+    for (const [tool, args] of tools) {
+      const text = JSON.stringify((await call(world, 'g_part', tool, args)).result);
+      expect(text, tool).not.toMatch(/demo:|trial|machine-a|in this config:/);
+    }
+    // Control: a connection to everything is helped with the names.
+    const all = await boot([opted('g_all')]);
+    const help = await call(all, 'g_all', 'repo_down', { ref: 'shopx' });
+    expect(help.result?.structuredContent?.message).toContain('demo:trial');
+  });
+
+  it('an rdc line inside a shell command is handed on with the warning too', async () => {
+    const world = await boot([opted('g_shell')]);
+    const args = { ref: 'demo:trial', cmd: 'rdc repo delete demo' };
+    const said = (await call(world, 'g_shell', 'repo_exec', args)).result?.structuredContent;
+    expect(said?.message).toContain('rdc repo delete demo');
+    expect(said?.message).toContain('An AI wrote this command');
+    expect(said?.next).toBeUndefined();
+  });
+
   it('a restore under a new name names what it would make, not its source', async () => {
     const world = await boot([opted('g_new')]);
     const restore = async (args: Record<string, unknown>) =>
