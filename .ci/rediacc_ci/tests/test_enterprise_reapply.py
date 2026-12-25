@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from rediacc_ci.enterprise import cli, onboarding, reapply, registry
+from rediacc_ci.enterprise import cli, onboarding, reapply, registry, secrets
 from rediacc_ci.housekeeping import cf_inventory
 
 if TYPE_CHECKING:
@@ -488,3 +488,72 @@ def test_a_retry_dry_run_names_the_retry_and_runs_nothing():
         "company %s: would run configs, secrets, deploy (the last deploy failed); dry run, nothing written"
         % KEY
     ]
+
+
+# --- a rolled-back deploy blocks the secret push (proxy-acme, 2026-12-10) -------
+
+
+class Blocked(Recorder):
+    """Cloudflare refuses the secret push until a deploy makes the newest version the deployed one."""
+
+    def actions(self) -> dict:
+        acts = super().actions()
+        push = acts["secrets"]
+
+        def secrets_step(ctx):
+            detail = push(ctx)
+            if "deploy" not in self.calls:
+                raise secrets.VersionNotDeployedError(
+                    "company %s: the newest version of proxy-%s is not deployed"
+                    % (ctx.plan.company_id, ctx.plan.name)
+                )
+            return detail
+
+        acts["secrets"] = secrets_step
+        return acts
+
+
+@pytest.mark.parametrize(
+    ("kw", "calls"),
+    [
+        ({"deploy": True}, ["configs", "secrets", "deploy", "secrets"]),
+        ({}, ["secrets", "configs", "deploy", "secrets"]),
+    ],
+)
+def test_a_company_behind_a_rolled_back_deploy_is_deployed_then_gets_its_secrets(kw, calls):
+    world = World()
+    world.seed()
+    rec = Blocked()
+    outcome, lines = _run(world, rec, **kw)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == calls
+    for line in lines:
+        _no_identity(line)
+    assert any("deploying first" in line for line in lines)
+    statuses = {r["status"] for r in world.rows("control-eu", "SELECT status FROM onboarding")}
+    assert statuses == {"done"}
+    audit = json.loads(world.rows("control-eu", "SELECT detail FROM audit")[-1]["detail"])
+    assert audit["deployed_before_secrets"] is True
+
+
+def test_a_deploy_that_fails_behind_a_rollback_pushes_no_secret():
+    world = World()
+    world.seed()
+    rec = Blocked(fail="deploy")
+    outcome, _ = _run(world, rec, deploy=True)
+    assert outcome.rc == 1
+    assert rec.calls == ["configs", "secrets", "deploy"]
+    rows = world.rows("control-eu", "SELECT step, status FROM onboarding")
+    failed = {r["step"] for r in rows if r["status"] == "failed"}
+    assert failed == {"secrets", "deploy"}
+
+
+def test_the_deploy_first_path_keeps_the_empty_allowlist_refusal():
+    world = World()
+    world.seed(allow_ips="[]")
+    rec = Blocked()
+    outcome, _ = _run(world, rec)
+    assert outcome.rc == 1
+    assert rec.calls == ["secrets"]
+    assert "--empty-allowlist" in outcome.error
+    _no_identity(outcome.error)

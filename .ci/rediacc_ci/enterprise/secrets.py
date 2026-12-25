@@ -10,6 +10,8 @@ DURABLE BEFORE PUSHED, AND RESUMABLE. Each generated or minted value is written 
 
 THE COMPANY EXECUTOR KEY (agent/plans/PLAN-config-unlock-security.md Design E9, docs/DESIGN-EXECUTOR-SIGNER.md). `rotate_executor_key` draws one Ed25519 key per company on every run, so a reapply that runs the secrets step rotates it: the pair is written to the store first as one entry, `<id>_COMPANY_EXECUTOR_KEYPAIR` (`BaoStore.put` writes a new version of the entry), then the private half reaches the company proxy as the Worker secret `EXECUTOR_IDENTITY_KEY` and the public half the company account Worker as `EXECUTOR_PUBLIC_KEY`, each as the JSON document on the stdin of its own `wrangler secret bulk`. The account Worker asks its signer to certify that public key; no client pins it. The public half is returned and recorded by the onboarding step; the private half never reaches argv, a log line, the report or an exception.
 
+A ROLLED-BACK DEPLOY BLOCKS THE PUSH. `wrangler secret bulk` changes the deployed version only, and Cloudflare refuses it while a newer upload is not deployed, which a rolled-back deploy leaves behind. The push raises `VersionNotDeployedError` and nothing serving changes. `wrangler versions secret bulk` is not used: it patches the newest version, which is the rolled-back code. `enterprise reapply` deploys first and then pushes (`reapply`).
+
 EVERY EXTERNAL CALL IS A SEAM. `provision` takes a `Store`, a `Minter` and a `push` callable; the production adapters (`BaoStore`, `CloudflareMinter`, `IamMinter`, `wrangler_push`) take their transports as arguments too, so `tests/test_enterprise_secrets.py` drives all of it with fakes and nothing reaches OpenBao, Cloudflare or AWS.
 """
 
@@ -142,6 +144,29 @@ class SecretsError(RuntimeError):
 
 
 # --- opaque ids and names --------------------------------------------------------
+
+
+class VersionNotDeployedError(SecretsError):
+    """Cloudflare refused a secret change because the newest uploaded version of the Worker is not the deployed one; a deploy clears it."""
+
+
+# What `wrangler_push` returns for that refusal (Cloudflare's error code); no process exit status reaches this value.
+VERSION_NOT_DEPLOYED_RC = 10215
+# The sentence wrangler prints for codes 10214 and 10215.
+VERSION_NOT_DEPLOYED_SAID = "latest version of your Worker isn't currently deployed"
+
+
+def _push_error(company_id: str, what: str, rc: int) -> SecretsError:
+    """The refusal of a failed push. Wrangler's output stays withheld, so the one known cause is named here."""
+    if rc == VERSION_NOT_DEPLOYED_RC:
+        return VersionNotDeployedError(
+            "company %s: %s was refused: the newest uploaded version of the Worker is not the deployed one (Cloudflare code %d, left by a rolled-back deploy); a deploy clears it, and `enterprise reapply` deploys first"
+            % (company_id, what, rc)
+        )
+    return SecretsError(
+        "company %s: %s exited %d; its output is withheld because it names the Worker"
+        % (company_id, what, rc)
+    )
 
 
 def new_company_id(random_bytes: RandomBytes = os.urandom) -> str:
@@ -698,10 +723,7 @@ def provision(
         json.dumps(payload),
     )
     if rc != 0:
-        raise SecretsError(
-            "company %s: wrangler secret bulk exited %d; its output is withheld because it names the Worker"
-            % (cid, rc)
-        )
+        raise _push_error(cid, "wrangler secret bulk", rc)
     report.pushed = list(PAYLOAD_KEYS)
     return report
 
@@ -733,10 +755,7 @@ def rotate_executor_key(
             json.dumps({key: pair[key]}),
         )
         if rc != 0:
-            raise SecretsError(
-                "company %s: wrangler secret bulk for %s exited %d; its output is withheld because it names the Worker"
-                % (cid, key, rc)
-            )
+            raise _push_error(cid, "wrangler secret bulk for %s" % key, rc)
     return pair[EXECUTOR_PUBLIC]
 
 
@@ -1018,7 +1037,7 @@ class IamMinter:
 def wrangler_push(
     argv: list[str], payload: str, runner: Callable[..., Any] = subprocess.run
 ) -> int:
-    """`wrangler secret bulk` with the document on stdin and both streams captured, never echoed. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea)."""
+    """`wrangler secret bulk` with the document on stdin and both streams captured, never echoed. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea). A failure that wrangler blames on an undeployed newest version returns `VERSION_NOT_DEPLOYED_RC`."""
     proc = runner(
         argv,
         input=payload,
@@ -1027,4 +1046,7 @@ def wrangler_push(
         check=False,
         cwd=set_account_worker_secrets.worker_dir(),
     )
-    return int(proc.returncode)
+    rc = int(proc.returncode)
+    if rc != 0 and VERSION_NOT_DEPLOYED_SAID in "%s%s" % (proc.stdout, proc.stderr):
+        return VERSION_NOT_DEPLOYED_RC
+    return rc

@@ -208,3 +208,23 @@ def test_a_provisioner_report_without_the_field_still_reads():
 
     detail = onboarding.live_actions(runner=None, provision=provision)["secrets"](_ctx(World()))
     assert "executor key" not in detail
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_a_push_refused_for_an_undeployed_version_names_the_cause_and_no_worker(stream):
+    said = (
+        "Secret edit failed for proxy-acme. You attempted to modify a secret, but the latest "
+        "version of your Worker isn't currently deployed."
+    )
+
+    def runner(argv, **_kw):
+        del argv
+        return types.SimpleNamespace(returncode=1, **{"stdout": "", "stderr": "", stream: said})
+
+    def push(argv, payload):
+        return secrets.wrangler_push(argv, payload, runner=runner)
+
+    with pytest.raises(secrets.VersionNotDeployedError) as err:
+        secrets.rotate_executor_key(COMPANY, store=Store(), push=push, random_bytes=counter_bytes())
+    assert "not the deployed one" in str(err.value)
+    assert "acme" not in str(err.value)

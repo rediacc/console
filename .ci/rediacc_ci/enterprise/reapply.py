@@ -8,6 +8,8 @@ WHAT RUNS. `secrets` always: the push carries the derived OPS_HEALTH_INGEST_TOKE
 
 STATES. Only an `active` or `suspended` company is reapplied; one still `onboarding` is resumed with `enterprise add`, with one exception below.
 
+A ROLLED-BACK DEPLOY (proxy-acme, 2026-12-10). Cloudflare refuses a secret change while the newest uploaded version of a Worker is not the deployed one. When `secrets` is refused for that (`secrets.VersionNotDeployedError`), the same run deploys (writing the configs first if it had not) and then runs `secrets` again: the deploy keeps the secrets the company already has, and one that fails rolls back and leaves the running version serving. The empty-allowlist refusal below covers this redeploy too.
+
 A FAILED DEPLOY IS RETRIED (worklist #55dfdeff). When the ledger records `deploy` as `failed` (an add's deploy, or an earlier reapply's, refused by the migration guard or broken mid-way), a reapply runs the converge steps again (configs, secrets, deploy), so the company is redeployed from its stored row without being added again. Every step before `deploy` must be `done`, or be a converge step that failed, which this run repeats; one that never ran is refused by name. An `onboarding` company is admitted only on this path, and after the redeploy its remaining steps are still resumed with `enterprise add`.
 
 NAMES STAY LOCAL. Every line this module prints and every error it returns names the key only: the company label and its opaque id are masked to the key.
@@ -21,7 +23,7 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci.deploy import console_executor
-from rediacc_ci.enterprise import onboarding, registry
+from rediacc_ci.enterprise import onboarding, registry, secrets
 from rediacc_ci.housekeeping import cf_inventory
 
 if TYPE_CHECKING:
@@ -200,7 +202,10 @@ def run(
         return onboarding.Outcome(0, label, ())
     out("company %s: running %s (%s)" % (label, ", ".join(steps), why))
     changed: list[str] = []
-    for step in steps:
+    queue = list(steps)
+    deployed_first = False
+    while queue:
+        step = queue.pop(0)
         stamp = now()
         ctx = onboarding.Context(plan=plan, query=query, details=details, now=stamp)
         try:
@@ -212,13 +217,36 @@ def run(
                 ledger.mark(cid, step, "failed", error[: onboarding.MAX_DETAIL], stamp)
             except onboarding.STEP_ERRORS as mark_exc:
                 error += "; recording the failure also failed (%s)" % type(mark_exc).__name__
-            return onboarding.Outcome(1, label, tuple(changed), error)
+                return onboarding.Outcome(1, label, tuple(changed), error)
+            blocked = step == "secrets" and isinstance(exc, secrets.VersionNotDeployedError)
+            if not blocked or deployed_first or "deploy" in changed:
+                return onboarding.Outcome(1, label, tuple(changed), error)
+            if "configs" not in changed and not allow_ips and not empty_allowlist:
+                return onboarding.Outcome(
+                    1,
+                    label,
+                    tuple(changed),
+                    masked(
+                        "%s; company %s: its stored allowlist is empty and the deploy would redeploy its configs; if the company had an --allow-ip list, restore it first with `enterprise update <company> --allow-ip ...`, or pass --empty-allowlist to confirm it has none"
+                        % (error, label)
+                    ),
+                )
+            deployed_first = True
+            queue = [] if "configs" in changed else ["configs"]
+            queue += ["deploy", "secrets"]
+            out(
+                "company %s: the newest version is not the deployed one, deploying first, then pushing the secrets"
+                % label
+            )
+            continue
         details[step] = detail
         changed.append(step)
         out("company %s: %s done" % (label, step))
     audit: dict[str, Any] = {"steps": changed, "drifted": drifted, "deploy_asked": deploy}
     if retry:
         audit["deploy_retried"] = True
+    if deployed_first:
+        audit["deployed_before_secrets"] = True
     try:
         query(
             database,
