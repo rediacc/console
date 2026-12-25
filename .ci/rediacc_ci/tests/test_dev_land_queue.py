@@ -1183,6 +1183,9 @@ def _no_git_identity_of_the_machine(tmp_path_factory, monkeypatch):
     (home / ".gitconfig").write_text("[user]\n\tuseConfigOnly = true\n", encoding="utf-8")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+    for name in ("AUTHOR_NAME", "AUTHOR_EMAIL", "COMMITTER_NAME", "COMMITTER_EMAIL"):
+        monkeypatch.delenv("GIT_" + name, raising=False)
+    monkeypatch.delenv("EMAIL", raising=False)
 
 
 def _git(cwd, *args):
