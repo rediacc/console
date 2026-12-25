@@ -5,7 +5,7 @@ import type {
   ServerContext,
 } from '@modelcontextprotocol/server';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { answerHelp, HELP_TOOL_WIRE } from '@rediacc/shared/mcp/help';
+import { answerHelp, HELP_TOOL_WIRE, HELP_USAGE } from '@rediacc/shared/mcp/help';
 import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
 import { wireDescription, wireFieldDescription, wireTitle } from '@rediacc/shared/mcp/wire';
 import { z } from 'zod';
@@ -181,7 +181,7 @@ function registerHelp(server: McpServer, offered: ReadonlySet<string>): void {
       const text = await answerHelp(publicKnowledge, args, {
         reachOf: (tool) => (offered.has(tool) ? 'here' : 'not-here'),
       });
-      return { content: [{ type: 'text', text: text ?? 'help takes a query of a few words.' }] };
+      return { content: [{ type: 'text', text: text ?? HELP_USAGE }] };
     }
   );
 }

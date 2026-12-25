@@ -13,7 +13,7 @@ import {
   inputRequired,
   isInputRequiredResult,
 } from '@modelcontextprotocol/server';
-import { answerHelp, HELP_TOOL, type HelpContext } from '../mcp/help.js';
+import { answerHelp, HELP_TOOL, HELP_USAGE, type HelpContext } from '../mcp/help.js';
 import { publicKnowledge } from '../mcp/knowledge/source.js';
 import { getMcpTool, type McpToolEntry } from '../mcp/registry.js';
 import { type Confirmation, hashArgs } from './confirm.js';
@@ -520,10 +520,7 @@ async function helpAnswer(
   try {
     const text = await answerHelp(publicKnowledge, args, context);
     return text === undefined
-      ? toolError(
-          'INVALID_REQUEST',
-          'help takes a query of a few words, and kind: any, commands or docs.'
-        )
+      ? toolError('INVALID_REQUEST', HELP_USAGE)
       : { content: [{ type: 'text', text }], isError: false };
   } catch {
     return toolError('SERVER_ERROR', 'The help could not be read; retry shortly.');

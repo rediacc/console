@@ -105,6 +105,9 @@ export function helpText(found: Found, context: HelpContext): string {
   ].join('\n\n');
 }
 
+/** Said to a call whose arguments are not usable. */
+export const HELP_USAGE = 'help takes a query of a few words, and kind: any, commands or docs.';
+
 const KINDS: ReadonlySet<unknown> = new Set(['any', 'commands', 'docs']);
 
 /** The answer to one `help` call, or undefined when its arguments are not usable. */
