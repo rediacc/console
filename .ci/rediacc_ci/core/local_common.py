@@ -1576,7 +1576,7 @@ def _load_and_cache(key_cache: str, environ: Mapping[str, str]) -> str:
 def resolve_renet_account_key(renet_dir: str, environ: Mapping[str, str]) -> str:
     """The production public key a renet build bakes, or a refusal (agent/plans/PLAN-production-key-only.md Design 1).
 
-    In order: the shell environment; the public-key cache `./run.sh setup` writes (the key is public, and the cache keeps an offline build working); Bitwarden, read with `bws_env.load` under the caller's environment, which also rewrites the cache (whole or not at all, 0644, behind the `cache-to` allowlist); otherwise `LocalCommonError` naming `./run.sh setup`. A key is never invented and there is no keyless path: build.sh fails closed without one (Design 6).
+    In order: the shell environment; the public-key cache `./run.sh setup` writes (the key is public, and the cache keeps an offline build working); the secret store, read with `bws_env.load` under the caller's environment, which also rewrites the cache (whole or not at all, 0644, behind the `cache-to` allowlist); otherwise `LocalCommonError` naming `./run.sh setup`. A key is never invented and there is no keyless path: build.sh fails closed without one (Design 6).
     A cache without `bws_env.PUBLIC_KEY_CACHE_HEADER` is skipped as stale, so the secret store answers instead.
     """
     account_key = environ.get(ACCOUNT_KEY_NAME, "")
