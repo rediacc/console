@@ -27,8 +27,8 @@
     "rdc": "./dist/cli-bundle.cjs"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.127",
-    "@ai-sdk/openai-compatible": "3.0.111",
+    "@ai-sdk/anthropic": "4.0.128",
+    "@ai-sdk/openai-compatible": "3.0.112",
     "@hono/node-server": "^2.1.1",
     "@modelcontextprotocol/server": "^2.4.0",
     "@opentelemetry/core": "^3.2.0",
@@ -39,7 +39,7 @@
     "@vitest/coverage-v8": "^5.0.2",
     "@vitest/ui": "^5.0.2",
     "@vitest/utils": "^5.0.2",
-    "ai": "7.1.5",
+    "ai": "7.1.20",
     "hono": "^4.13.8",
     "inquirer": "^16.0.0",
     "ssh2": "^1.17.0",
