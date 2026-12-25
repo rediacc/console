@@ -52,7 +52,7 @@ O servidor recusa eliminar uma chave de desbloqueio, remover um membro ou aceita
 Gira os membros em **Config Storage → Members**.
 
 1. **Add.** O novo membro cria um par de chaves no navegador, e o navegador desbloqueado de um administrador sela a chave da organização para ele.
-2. **Verify.** Antes de a chave ser partilhada, o membro lê o código do próprio ecrã, por telefone ou pessoalmente, e o administrador escreve-o. Depois o administrador lê o código do cofre, e o membro escreve-o antes de abrir a chave. Ambos os códigos estão na página dos métodos de desbloqueio.
+2. **Verify.** Antes de a chave ser partilhada, o membro lê o código do próprio ecrã, por telefone ou pessoalmente, e o administrador escreve-o. Depois o administrador lê o código do cofre, e o membro escreve-o antes de abrir a chave. Ambos os códigos estão na página Slots de chave.
 3. **Remove.** As chaves e os tokens do membro são eliminados de imediato. São exigidas autenticação de dois fatores e nova autenticação.
 
 ## Mudar a chave da organização

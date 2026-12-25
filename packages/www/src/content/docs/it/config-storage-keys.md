@@ -52,7 +52,7 @@ Il server rifiuta di eliminare una chiave di sblocco, rimuovere un membro o acce
 Gestisci i membri in **Config Storage → Members**.
 
 1. **Add.** Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla per lui la chiave dell'organizzazione.
-2. **Verify.** Prima che la chiave venga condivisa, il membro legge il codice dal proprio schermo, per telefono o di persona, e l'admin lo scrive. Poi l'admin legge il codice della cassaforte e il membro lo scrive prima di aprire la chiave. Entrambi i codici sono nella pagina dei metodi di sblocco.
+2. **Verify.** Prima che la chiave venga condivisa, il membro legge il codice dal proprio schermo, per telefono o di persona, e l'admin lo scrive. Poi l'admin legge il codice della cassaforte e il membro lo scrive prima di aprire la chiave. Entrambi i codici sono nella pagina Slot delle chiavi.
 3. **Remove.** Le chiavi e i token del membro vengono eliminati subito. Richiede l'autenticazione a due fattori e una nuova autenticazione.
 
 ## Cambiare la chiave dell'organizzazione

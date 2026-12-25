@@ -52,7 +52,7 @@ Der Server lehnt es ab, einen Entsperrschlüssel zu löschen, ein Mitglied zu en
 Verwalten Sie Mitglieder unter **Config Storage → Members**.
 
 1. **Add.** Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines Admins versiegelt den Organisationsschlüssel für dieses Mitglied.
-2. **Verify.** Bevor der Schlüssel geteilt wird, liest das Mitglied den Code von seinem eigenen Bildschirm am Telefon oder persönlich vor, und der Admin gibt ihn ein. Danach liest der Admin den Tresorcode vor, und das Mitglied gibt ihn ein, bevor es den Schlüssel öffnet. Beide Codes stehen auf der Seite der Entsperrmethoden.
+2. **Verify.** Bevor der Schlüssel geteilt wird, liest das Mitglied den Code von seinem eigenen Bildschirm am Telefon oder persönlich vor, und der Admin gibt ihn ein. Danach liest der Admin den Tresorcode vor, und das Mitglied gibt ihn ein, bevor es den Schlüssel öffnet. Beide Codes stehen auf der Seite „Schlüssel-Slots“.
 3. **Remove.** Die Schlüssel und Token des Mitglieds werden sofort gelöscht. Zwei-Faktor-Authentifizierung und erneute Authentifizierung sind erforderlich.
 
 ## Den Organisationsschlüssel wechseln

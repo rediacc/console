@@ -52,7 +52,7 @@ Le serveur refuse de supprimer une clé de déverrouillage, de retirer un membre
 Gérez les membres dans **Stockage de configuration → Membres**.
 
 1. **Ajouter.** Le nouveau membre crée une paire de clés dans le navigateur, et le navigateur déverrouillé d'un administrateur scelle la clé d'organisation pour lui.
-2. **Vérifier.** Avant le partage de la clé, le membre lit le code affiché sur son propre écran, par téléphone ou en personne, et l'administrateur le saisit. L'administrateur lit ensuite le code du coffre, et le membre le saisit avant d'ouvrir la clé. Les deux codes figurent sur la page des méthodes de déverrouillage.
+2. **Vérifier.** Avant le partage de la clé, le membre lit le code affiché sur son propre écran, par téléphone ou en personne, et l'administrateur le saisit. L'administrateur lit ensuite le code du coffre, et le membre le saisit avant d'ouvrir la clé. Les deux codes figurent sur la page Emplacements de clés.
 3. **Retirer.** Les clés et les tokens du membre sont supprimés aussitôt. L'authentification à deux facteurs et une nouvelle authentification sont exigées.
 
 ## Changer la clé d'organisation

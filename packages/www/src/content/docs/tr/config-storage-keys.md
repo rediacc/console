@@ -52,7 +52,7 @@ Sunucu, bir kilit açma anahtarını silmeyi, bir üyeyi kaldırmayı veya bir �
 Üyeleri **Config Storage → Members** sayfasında yönetin.
 
 1. **Ekleme.** Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı organizasyon anahtarını ona mühürler.
-2. **Doğrulama.** Anahtar paylaşılmadan önce üye, kendi ekranındaki kodu telefonda ya da yüz yüze okur ve yönetici onu yazar. Ardından yönetici kasa kodunu okur ve üye, anahtarı açmadan önce bu kodu yazar. Her iki kod da kilit açma yöntemleri sayfasındadır.
+2. **Doğrulama.** Anahtar paylaşılmadan önce üye, kendi ekranındaki kodu telefonda ya da yüz yüze okur ve yönetici onu yazar. Ardından yönetici kasa kodunu okur ve üye, anahtarı açmadan önce bu kodu yazar. Her iki kod da Anahtar yuvaları sayfasındadır.
 3. **Kaldırma.** Üyenin anahtarları ve token'ları hemen silinir. İki aşamalı doğrulama ve yeniden kimlik doğrulama gerekir.
 
 ## Organizasyon anahtarını değiştirme

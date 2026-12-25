@@ -52,7 +52,7 @@ El servidor rechaza eliminar una clave de desbloqueo, quitar a un miembro o acep
 Gestiona los miembros en **Config Storage → Members**.
 
 1. **Add.** El nuevo miembro crea un par de claves en el navegador, y el navegador desbloqueado de un administrador sella la clave de la organización para él.
-2. **Verify.** Antes de compartir la clave, el miembro lee el código de su propia pantalla, por teléfono o en persona, y el administrador lo escribe. Después el administrador lee el código de la bóveda y el miembro lo escribe antes de abrir la clave. Ambos códigos están en la página de métodos de desbloqueo.
+2. **Verify.** Antes de compartir la clave, el miembro lee el código de su propia pantalla, por teléfono o en persona, y el administrador lo escribe. Después el administrador lee el código de la bóveda y el miembro lo escribe antes de abrir la clave. Ambos códigos están en la página Ranuras de clave.
 3. **Remove.** Las claves y los tokens del miembro se eliminan al instante. Se exigen la verificación en dos pasos y volver a autenticarse.
 
 ## Cambiar la clave de la organización

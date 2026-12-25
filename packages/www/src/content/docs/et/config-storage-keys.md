@@ -52,7 +52,7 @@ Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahk
 Halda liikmeid lehel **Konfiguratsioonisalv → Liikmed**.
 
 1. **Lisa.** Uus liige loob brauseris võtmepaari ja administraatori avatud brauser pitseerib organisatsiooni võtme selle jaoks.
-2. **Kontrolli.** Enne võtme jagamist loeb liige koodi oma ekraanilt ette telefonis või silmast silma ja administraator sisestab selle. Seejärel loeb administraator ette hoidla koodi ja liige sisestab selle enne võtme avamist. Mõlemad koodid on avamisviiside lehel.
+2. **Kontrolli.** Enne võtme jagamist loeb liige koodi oma ekraanilt ette telefonis või silmast silma ja administraator sisestab selle. Seejärel loeb administraator ette seifi koodi ja liige sisestab selle enne võtme avamist. Mõlemad koodid on lehel „Võtmepesad“.
 3. **Eemalda.** Liikme võtmed ja tokenid kustutatakse kohe. Vaja on kaheastmelist autentimist ja uuesti autentimist.
 
 ## Organisatsiooni võtme vahetamine
@@ -63,7 +63,7 @@ Kasuta konfiguratsioonisalve lehte või käivita:
 rdc vault rotate-key
 ```
 
-- Uue võtme saab iga liige, kelle koodi administraator sisestas. Igaüks neist sisestab järgmisel avamisel hoidla koodi, mille administraator ette loeb. Kõik teised kutsutakse uuesti.
+- Uue võtme saab iga liige, kelle koodi administraator sisestas. Igaüks neist sisestab järgmisel avamisel seifi koodi, mille administraator ette loeb. Kõik teised kutsutakse uuesti.
 - Administraator, kes avab hoidla pääsuvõtmega, salvestab esmalt uue taastekomplekti. Vana kehtib, kuni vahetus on lõpetatud.
 - Iga konfiguratsioon, selle ajalugu ja poliitika krüptitakse uuesti.
 - Eemaldatud liikmed ei saa midagi.

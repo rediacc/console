@@ -41,7 +41,7 @@ Organisatsiooni võtme muutmisel on neli mõju:
 3. Serveri enda saladus asendatakse.
 4. Eemaldatud liikmed ei saa midagi.
 
-Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab iga liikme koodi ja iga liige sisestab hoidla koodi enne uue võtme kasutamist. Server ei näita kumbagi koodi. Selle asemel võib organisatsioon pärast võtmevahetust kõik liikmed uuesti kutsuda.
+Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab iga liikme koodi ja iga liige sisestab seifi koodi enne uue võtme kasutamist. Server ei näita kumbagi koodi. Selle asemel võib organisatsioon pärast võtmevahetust kõik liikmed uuesti kutsuda.
 
 ## Mis on taastatav
 
