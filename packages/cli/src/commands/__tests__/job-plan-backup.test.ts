@@ -38,6 +38,13 @@ const HOME_COLUMNS = {
 /** Repositories on m1 beside gitlab. */
 const config = vi.hoisted(() => ({
   more: [] as { name: string; config: Record<string, string> }[],
+  resources: undefined as object | undefined,
+}));
+/** The snapshot commands of the units that are on m1, or a failed read. */
+const deployed = vi.hoisted(() => ({ read: vi.fn() }));
+vi.mock('../../services/backup/backup-schedule-deployed.js', async (original) => ({
+  ...(await original<object>()),
+  readDeployedSnapshots: deployed.read,
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
@@ -47,8 +54,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
         sshPrivateKey: 'KEY',
         ssh: { privateKeyPath: '/k' },
       }),
-    getCurrent: () => Promise.resolve({ state: { machines: { m1: { machineCode: 'code-1' } } } }),
+    getCurrent: () =>
+      Promise.resolve({
+        state: { machines: { m1: { machineCode: 'code-1' } } },
+        resources: config.resources,
+      }),
     listBackupStrategies: () => Promise.resolve({ nightly: STRATEGY }),
+    getBackupStrategy: () => Promise.resolve(STRATEGY),
     getRepository: (ref: string) =>
       Promise.resolve(
         ref === 'gitlab' || ref === 'gitlab:latest'
@@ -561,20 +573,59 @@ describe('backup status', () => {
     expect(schedule.renderBackupScheduleStatus).toHaveBeenCalledWith('m1', EXPECTED, SHOW, TARGETS);
   });
 
-  it('a fork that no unit covers is no finding: it goes apart, and an original without a backup does not', async () => {
-    answer = { ...FINISHED, stdout: SHOW };
-    schedule.covers = ['G1'];
-    config.more = [
-      { name: 'gitlab:test', config: { repositoryGuid: 'F1', grandGuid: 'G1', tag: 'test' } },
-      { name: 'mail:latest', config: { repositoryGuid: 'M1', tag: 'latest' } },
-    ];
-    await rdcBackup('status', '-m', 'm1').finally(() => {
-      schedule.covers = undefined;
-      config.more = [];
+  describe('a fork that no unit covers', () => {
+    const FORK = { repositoryGuid: 'F1', grandGuid: 'G1', tag: 'test' };
+    beforeEach(() => {
+      answer = { ...FINISHED, stdout: SHOW };
+      schedule.covers = ['G1'];
+      config.more = [
+        { name: 'gitlab:test', config: FORK },
+        { name: 'mail:latest', config: { repositoryGuid: 'M1', tag: 'latest' } },
+      ];
+      const placement = { machine: 'm1' };
+      config.resources = {
+        machines: { m1: { ip: '10.0.0.1', user: 'root', datastore: WK_DATASTORE_PATH } },
+        repositories: {
+          gitlab: {
+            placement,
+            grand: 'latest',
+            tags: { latest: { repositoryGuid: 'G1' }, test: FORK },
+          },
+          mail: { placement, grand: 'latest', tags: { latest: { repositoryGuid: 'M1' } } },
+        },
+      };
+      deployed.read.mockResolvedValue('');
     });
-    const targets = schedule.renderBackupScheduleStatus.mock.calls[0][3];
-    expect(targets.optional).toEqual(['gitlab:test']);
-    expect(targets.stores.home.none).toEqual(['mail']);
+    afterEach(() => {
+      Object.assign(config, { more: [], resources: undefined });
+      schedule.covers = undefined;
+    });
+    const targets = async () => {
+      await rdcBackup('status', '-m', 'm1');
+      return schedule.renderBackupScheduleStatus.mock.calls[0][3];
+    };
+
+    it('is no finding: it goes apart, and an original without a backup does not', async () => {
+      const told = await targets();
+      expect(told.optional).toEqual(['gitlab:test']);
+      expect(told.stores.home.none).toEqual(['mail']);
+      expect(told).not.toHaveProperty('olderSchedule');
+    });
+
+    it('a schedule of rdc 4.0.1 on the machine still backs it up: that is said instead', async () => {
+      deployed.read.mockResolvedValue(
+        `/etc/systemd/system/rediacc-backup-nightly.service:ExecStart=/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} --parallelism 2\n`
+      );
+      const told = await targets();
+      expect(told.olderSchedule).toEqual(['gitlab:test']);
+      expect(told).not.toHaveProperty('optional');
+      expect(told.stores.home.none).toEqual(['mail']);
+    });
+
+    it('units that cannot be read never fail the status', async () => {
+      deployed.read.mockRejectedValue(new Error('lost'));
+      expect((await targets()).optional).toEqual(['gitlab:test']);
+    });
   });
 
   it('renders the units the job read, though the bindings changed after it started', async () => {
@@ -853,6 +904,37 @@ describe('backup schedule', () => {
     expect(options.steps[0].params).toEqual({ strategies: 'nightly', machine: 'm1' });
     expect(executed).toHaveLength(0);
   });
+
+  it.each(['applied', 'unchanged', 'dry-run', 'pending'])(
+    'as JSON it is one document with the originals and the forks left out (%s)',
+    async (result) => {
+      const placement = { machine: 'm1' };
+      config.resources = {
+        machines: { m1: { ip: '10.0.0.1', user: 'root', datastore: WK_DATASTORE_PATH } },
+        repositories: {
+          gitlab: {
+            ...{ placement, grand: 'latest' },
+            tags: {
+              latest: { repositoryGuid: 'G1' },
+              test: { repositoryGuid: 'F1', grandGuid: 'G1' },
+            },
+          },
+        },
+      };
+      schedule.pushBackupSchedule.mockResolvedValue(result);
+      const { outputService } = await import('../../services/core/output.js');
+      const { setCurrentOutputFormat } = await import('../../services/core/output-format.js');
+      setCurrentOutputFormat('json');
+      await rdcBackup('schedule', '-m', 'm1').finally(() => {
+        setCurrentOutputFormat('table');
+        config.resources = undefined;
+      });
+      expect(outputService.print).toHaveBeenCalledExactlyOnceWith(
+        { machine: 'm1', result, originals: ['gitlab'], forksLeftOut: ['gitlab:test'] },
+        'json'
+      );
+    }
+  );
 
   it('plans no step for a dry run', async () => {
     schedule.pushBackupSchedule.mockResolvedValue('dry-run');

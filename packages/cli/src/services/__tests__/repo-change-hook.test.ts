@@ -78,8 +78,8 @@ describe('reconcileBackupSchedules (G4 hook)', () => {
     expect(mockExec).toHaveBeenCalledOnce();
     expect(String(mockExec.mock.calls[0][0])).toContain('--expect-account-server');
     expect(mockRelease).toHaveBeenCalledOnce();
-    // Hook read + the push's own read; the push then reached strategy loading for 's'.
-    expect(mockGetLocalConfig).toHaveBeenCalledTimes(2);
+    // Hook read, the read for the forks that leave, and the push's own; the push then reached strategy loading for 's'.
+    expect(mockGetLocalConfig).toHaveBeenCalledTimes(3);
     expect(mockGetBackupStrategy).toHaveBeenCalledWith('s');
   });
 

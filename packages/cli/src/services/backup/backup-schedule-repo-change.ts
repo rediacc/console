@@ -19,9 +19,11 @@ import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { scheduleSliceOf } from './backup-schedule-slice.js';
 import {
   machineUnitSpecs,
   type ScheduledStrategy,
+  type ScheduleForkSplit,
   scheduleForkSplit,
 } from './backup-schedule-targets.js';
 import { EXPECT_ACCOUNT_SERVER_FLAG } from './backup-schedule-unit-generator.js';
@@ -61,7 +63,7 @@ function specFingerprint(
 }
 
 /** The enabled strategies the machine binds. */
-async function enabledStrategiesOf(
+export async function enabledStrategiesOf(
   machineName: string
 ): Promise<{ name: string; config: ScheduledStrategy }[]> {
   const localConfig = await configService.getLocalConfig();
@@ -76,21 +78,23 @@ async function enabledStrategiesOf(
 /**
  * Say which originals a machine's schedule covers and which known forks it leaves out, before `backup schedule` writes
  * anything. A schedule deployed by rdc 4.0.1 backs those forks up until this deploy, so this is where they leave it.
- * Silent when nothing is bound or the units cannot be resolved: the deploy reports that error itself.
+ * Answers the same split, for JSON output. Silent and empty when nothing is bound or the units cannot be resolved: the
+ * deploy reports that error itself.
  */
-export async function announceScheduleScope(machineName: string): Promise<void> {
-  let split: ReturnType<typeof scheduleForkSplit>;
+export async function announceScheduleScope(machineName: string): Promise<ScheduleForkSplit> {
+  const nothing: ScheduleForkSplit = { originals: [], forksLeftOut: [] };
+  let split: ScheduleForkSplit;
   try {
     const strategies = await enabledStrategiesOf(machineName);
     const config = await configService.getCurrent();
-    if (strategies.length === 0 || !config) return;
+    if (strategies.length === 0 || !config) return nothing;
     split = scheduleForkSplit(
       machineUnitSpecs(strategies, config, machineName),
       config,
       machineName
     );
   } catch {
-    return;
+    return nothing;
   }
   const none = t('commands.backup.schedule.scopeNone');
   outputService.info(
@@ -99,11 +103,17 @@ export async function announceScheduleScope(machineName: string): Promise<void> 
       repos: split.originals.join(', ') || none,
     })
   );
-  if (split.forksLeftOut.length === 0) return;
-  outputService.info(
-    t('commands.backup.schedule.scopeForksLeftOut', { repos: split.forksLeftOut.join(', ') })
-  );
+  if (split.forksLeftOut.length > 0) {
+    outputService.info(
+      t('commands.backup.schedule.scopeForksLeftOut', { repos: split.forksLeftOut.join(', ') })
+    );
+  }
+  return split;
 }
+
+/** Forks that this process has made, so that the re-render after it does not report a new one as a fork that lost its backup. */
+const madeByThisRun = new Set<string>();
+export const isMadeByThisRun = (guid: string): boolean => madeByThisRun.has(guid);
 
 /**
  * Whether adding `repositoryGuid` (already registered in the active config) changes any backup unit of the machine.
@@ -114,6 +124,7 @@ export async function repoChangeMovesSchedule(
   machineName: string,
   repositoryGuid: string
 ): Promise<boolean> {
+  madeByThisRun.add(repositoryGuid);
   try {
     const strategies = await enabledStrategiesOf(machineName);
     if (strategies.length === 0) return false;
@@ -124,7 +135,8 @@ export async function repoChangeMovesSchedule(
       specFingerprint(strategies, withoutRepository(config, repositoryGuid), machineName)
     );
   } catch {
-    return false;
+    // A hosted run holds a slice, which can lack a name of the strategy. The re-render then judges that, and says what to run.
+    return (await scheduleSliceOf(machineName)) !== undefined;
   }
 }
 

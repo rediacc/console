@@ -13,7 +13,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { currentRequestConfig } from '../core/request-context.js';
 import { listRemoteUnitPaths, parseStrategyFromPath } from './backup-schedule-reconcile.js';
-import type { ScheduledStrategy } from './backup-schedule-targets.js';
+import { knownForks, type ScheduledStrategy } from './backup-schedule-targets.js';
 
 type Section = 'backupStrategies' | 'repositories' | 'datastores';
 
@@ -26,7 +26,8 @@ export interface ScheduleSlice {
   missing: string[];
   /**
    * Whether a change of a repository this run carries can move a unit. The slice always carries the repository its
-   * command names, so false (no bound strategy names a carried one) means the schedule stays right as it is.
+   * command names, so false means the schedule stays right as it is: no bound strategy names a carried one, and none
+   * that covers every original has to leave a carried fork out.
    */
   mayMove: boolean;
 }
@@ -44,26 +45,36 @@ function namedFamilies(strategy: ScheduledStrategy): string[] {
 const sorted = (pointers: Iterable<string>): string[] =>
   [...new Set(pointers)].sort((a, b) => a.localeCompare(b));
 
-/** What the bound strategies need that the slice lacks, and whether one of them names a repository the slice carries. */
+/**
+ * What the bound strategies need that the slice lacks, and whether the carried repositories can move a unit. A strategy
+ * without an include list excludes every fork of the config, so only all of its repositories render it.
+ */
 function strategyGaps(
   bound: string[],
   strategies: Record<string, ScheduledStrategy> | undefined,
-  carries: (section: Section, name: string) => boolean
+  carries: (section: Section, name: string) => boolean,
+  carriesFork: boolean
 ): { missing: string[]; mayMove: boolean } {
   const lost = bound.filter((name) => !carries('backupStrategies', name));
-  const families = bound
+  const enabled = bound
     .filter((name) => !lost.includes(name))
     .map((name) => strategies?.[name])
     .filter((strategy) => strategy !== undefined && strategy.enabled !== false)
-    .flatMap((strategy) => namedFamilies(strategy as ScheduledStrategy));
+    .map((strategy) => strategy as ScheduledStrategy);
+  const families = enabled.flatMap(namedFamilies);
+  const leavesForksOut = enabled.some((s) => !s.include?.length && !s.includeForks);
   return {
     missing: [
       ...lost.map((name) => leafPointer('backupStrategies', name)),
       ...families
         .filter((family) => !carries('repositories', family))
         .map((family) => leafPointer('repositories', family)),
+      ...(leavesForksOut ? ['/repositories'] : []),
     ],
-    mayMove: lost.length > 0 || families.some((family) => carries('repositories', family)),
+    mayMove:
+      lost.length > 0 ||
+      families.some((family) => carries('repositories', family)) ||
+      (leavesForksOut && carriesFork),
   };
 }
 
@@ -82,7 +93,12 @@ export async function scheduleSliceOf(machineName: string): Promise<ScheduleSlic
     pointers.has(leafPointer(section, name)) || name in (resources[section] ?? {});
 
   const bound = resources.machines?.[machineName]?.backupStrategies ?? [];
-  const { missing, mayMove } = strategyGaps(bound, resources.backupStrategies, carries);
+  const { missing, mayMove } = strategyGaps(
+    bound,
+    resources.backupStrategies,
+    carries,
+    knownForks(config).size > 0
+  );
   // `backup schedule` names a machine only, so its slice may hold no repository at all, and the licence refresh before the push knows none of those it finds on the machine.
   const anyRepository =
     Object.keys(resources.repositories ?? {}).length > 0 ||

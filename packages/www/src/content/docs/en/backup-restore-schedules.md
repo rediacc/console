@@ -54,7 +54,9 @@ A strategy backs up originals. A fork is a copy to work on, so its backup is opt
 
 Creating, deleting or promoting a fork updates the deployed schedule. After a promote the original keeps its backups, now with the promoted data.
 
-A schedule deployed with rdc 4.0.1 also backs up forks. One run of `rdc backup schedule -m server-1`, from the config that deployed it, moves it to originals only. The run first prints the originals that stay and the forks that are left out, and `--dry-run` prints the same without a change. Snapshots already stored are not deleted.
+A schedule deployed with rdc 4.0.1 also backs up forks. Run `rdc backup schedule -m server-1` once after the update, from the config that deployed it. The run first prints the originals that stay and the forks that are left out, and `--dry-run` prints the same without a change. Until then, the next created or deleted repository updates the schedule too, and names the forks that leave it. Snapshots already stored are not deleted.
+
+Update rdc on every computer that shares the config before using `--include-forks`: rdc 4.0.1 drops that setting when it saves the config.
 
 ## Bind and deploy
 

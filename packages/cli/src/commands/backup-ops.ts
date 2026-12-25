@@ -1,3 +1,4 @@
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { machineCodesOf } from '../services/account/machine-codes.js';
@@ -5,6 +6,7 @@ import { machineOf } from '../services/backup/backup-lines.js';
 import { replicateDestinations } from '../services/backup/backup-replication.js';
 import { hasAccountToken, pushStrategyRetention } from '../services/backup/backup-retention.js';
 import type { ExpectedScheduleUnit } from '../services/backup/backup-schedule-status.js';
+import { knownForks } from '../services/backup/backup-schedule-targets.js';
 import {
   HOME_STORE,
   type OwnRepository,
@@ -14,6 +16,7 @@ import {
 } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { writeProgress } from '../services/core/progress-output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
@@ -22,7 +25,7 @@ import { str } from '../services/jobs/steps-support.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
 import { parseRepoRef } from '../utils/config-schema.js';
-import { handleError } from '../utils/errors.js';
+import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import {
   deployedStrategyUnits,
@@ -262,6 +265,24 @@ async function cancelBackup(
   }
 }
 
+/** Forks that the timers on the machine back up and the config does not: a schedule that rdc 4.0.1 made. Status never fails on this read. */
+async function stillBackedUp(
+  machineName: string,
+  config: RdcConfig,
+  units: { repoGuids?: string[] }[]
+): Promise<string[]> {
+  try {
+    const { leavingForks, readDeployedSnapshots } = await import(
+      '../services/backup/backup-schedule-deployed.js'
+    );
+    const covered = new Set(units.flatMap(({ repoGuids = [] }) => repoGuids));
+    const snapshots = await readDeployedSnapshots(machineName);
+    return leavingForks(snapshots, covered, config, machineName).map(({ ref }) => ref);
+  } catch {
+    return [];
+  }
+}
+
 /**
  * The destination stores of each strategy and what each store reports for the machine's repositories: the data
  * behind the per-store rows. Read before the job so the step renders what was planned; a listing that cannot be read
@@ -291,10 +312,12 @@ async function readStatusTargets(
     // An unreadable strategy list leaves the store columns `-`; the status itself still prints.
   }
   const here: Awaited<ReturnType<typeof configService.listRepositories>> = [];
+  let config: RdcConfig | null = null;
   try {
     for (const repo of await configService.listRepositories()) {
       if ((await machineOf(repo.config.placement)) === machineName) here.push(repo);
     }
+    config = await configService.getCurrent();
   } catch {
     // An unreadable repository list leaves the per-store listing empty.
   }
@@ -302,14 +325,18 @@ async function readStatusTargets(
   // Every unit of the machine, also when only one strategy is asked about: another one may cover the fork.
   const { expectedScheduleUnits } = await import('../services/backup/backup-schedule.js');
   const units = await expectedScheduleUnits(machineName).catch(() => [{}]);
-  const { counted, optional } = splitOptional(here, units);
-  const repositories: OwnRepository[] = counted.map(({ name, config }) => ({
+  const split = splitOptional(here, units, config ? knownForks(config) : new Set());
+  const olderSchedule =
+    config && split.optional.length > 0 ? await stillBackedUp(machineName, config, units) : [];
+  const optional = split.optional.filter((name) => !olderSchedule.includes(name));
+  const repositories: OwnRepository[] = split.counted.map(({ name, config }) => ({
     ...{ name, guid: config.repositoryGuid },
   }));
   const read = await readStoreStatuses(repositories, codes, expected);
   const targets = {
     ...{ byStrategy, replicas, ...(read ?? { stores: {} }) },
     ...(optional.length > 0 && { optional }),
+    ...(olderSchedule.length > 0 && { olderSchedule }),
   };
   if (read === undefined) return { ...targets, doubt: 'unreadable' };
   return codes.length > 0 ? targets : { ...targets, doubt: 'machine-unknown' };
@@ -447,7 +474,7 @@ export function registerBackupOpsCommands(backup: Command): void {
         const { announceScheduleScope } = await import(
           '../services/backup/backup-schedule-repo-change.js'
         );
-        await announceScheduleScope(machineName);
+        const scope = await announceScheduleScope(machineName);
         const result = await pushBackupSchedule(machineName, {
           debug: options.debug,
           dryRun: options.dryRun,
@@ -456,6 +483,10 @@ export function registerBackupOpsCommands(backup: Command): void {
           adoptOrigin: options.adoptOrigin,
           steps: options.dryRun ? [] : steps,
         });
+        // The lines above go to stderr; a script reads the same from one document.
+        if (isMachineReadable()) {
+          outputService.print({ machine: machineName, result, ...scope }, getOutputFormat());
+        }
         if (result === 'applied' || result === 'unchanged') {
           outputService.success(t('commands.backup.schedule.success', { machine: machineName }));
         }

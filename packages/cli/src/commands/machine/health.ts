@@ -7,6 +7,7 @@ import {
 import { withFix } from '@rediacc/shared/services/machine/findings';
 import { Command } from 'commander';
 import { t } from '../../i18n/index.js';
+import { countedCoverage } from '../../services/backup/backup-coverage-counted.js';
 import type {
   FailedVerifyRepo,
   MissedTargetRepo,
@@ -331,9 +332,13 @@ function listedRepositories(
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
-  const vaultStatus = JSON.stringify(listing);
-  const machine = { machineName: name, vaultStatus };
-  const listResult = parseListResult(vaultStatus);
+  const listed = parseListResult(JSON.stringify(listing));
+  // A fork that no schedule covers is optional, so its old backups are in no verdict.
+  const listResult = listed && {
+    ...listed,
+    backup_coverage: await countedCoverage(name, listed.backup_coverage),
+  };
+  const machine = { machineName: name, vaultStatus: JSON.stringify(listResult ?? listing) };
   // The listing the job returned already holds the stale-process section.
   const staleBinary = listResult ? staleBinariesOf(listResult) : null;
   const [staleBackups, missedTargets] = await backupStanding(name, listResult);

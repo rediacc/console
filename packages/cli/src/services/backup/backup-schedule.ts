@@ -41,6 +41,7 @@ import {
 } from '../renet/renet-upload-decision.js';
 import { envFilePath, generateEnvFile } from './backup-env-file.js';
 import { planToClear, sayNothingRuns } from './backup-schedule-clear.js';
+import { sayWhichForksLeave } from './backup-schedule-deployed.js';
 import {
   buildSchedulePayload,
   emitPlanSummary,
@@ -314,6 +315,7 @@ export async function reconcileSchedulesAfterRepoChange(
     }
     // A repository that comes or goes changes what is backed up. It never ends the schedule, which is a decision of its own.
     if (await isAllDisabled(machine.backupStrategies)) return false;
+    await sayWhichForksLeave(machineName);
     await pushBackupSchedule(machineName, { debug: options.debug });
     return true;
   } catch (error) {

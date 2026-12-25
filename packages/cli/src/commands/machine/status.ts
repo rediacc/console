@@ -20,6 +20,7 @@ import {
 import { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import type { RuntimeRepoLicenseStatus } from '../../services/account/license.js';
+import { countedCoverage } from '../../services/backup/backup-coverage-counted.js';
 import {
   type FailedVerifyRepo,
   failedVerifyRepos,
@@ -726,7 +727,9 @@ async function gatherStatus(
     staleBinary: staleBinariesOf(listResult),
     staleBackups: await fetchStaleBackups(machineName, listResult),
     missedTargets: await fetchMissedTargets(machineName, listResult),
-    failedVerifies: failedVerifyRepos(listResult.backup_coverage),
+    failedVerifies: failedVerifyRepos(
+      await countedCoverage(machineName, listResult.backup_coverage)
+    ),
   };
 }
 

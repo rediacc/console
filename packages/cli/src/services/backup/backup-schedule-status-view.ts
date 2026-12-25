@@ -67,11 +67,7 @@ export function renderBackupScheduleStatus(
       `The backup of ${stopped.join(', ')} has stopped, whatever the newest snapshot in the table is: that is of any repository its schedule covers on ${machineName}`
     );
   }
-  if (targets?.optional?.length) {
-    outputService.info(
-      `Not scheduled (fork, optional): ${targets.optional.map((name) => `"${name}"`).join(', ')}`
-    );
-  }
+  sayWhatIsOptional(machineName, targets);
   sayWhatIsMissing(machineName, withoutBackup(rows, targets), targets?.doubt);
   const unread = rows.filter((r) => r.unread);
   if (unread.length > 0) {
@@ -80,6 +76,20 @@ export function renderBackupScheduleStatus(
     );
   }
   return rows;
+}
+
+/** Forks that no schedule covers, which is no finding, and those that the timers of an older schedule still back up. */
+function sayWhatIsOptional(machineName: string, targets: StatusTargets | undefined): void {
+  const list = (names: string[]) => names.map((name) => `"${name}"`).join(', ');
+  const { olderSchedule = [], optional = [] } = targets ?? {};
+  if (olderSchedule.length > 0) {
+    outputService.warn(
+      `The timers on ${machineName} still back up forks that this config leaves out: ${list(olderSchedule)}. Run \`rdc backup schedule -m ${machineName}\` once after the update. It takes the forks out, and says how to keep them`
+    );
+  }
+  if (optional.length > 0) {
+    outputService.info(`Not scheduled (fork, optional): ${list(optional)}`);
+  }
 }
 
 /** Said each time, and no error: a schedule may leave a repository out on purpose. */

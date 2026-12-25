@@ -342,30 +342,36 @@ describe('the two cases of the proof on the VMs of 2026-12-25', () => {
 });
 
 describe('a fork that no schedule covers', () => {
-  const repo = (key: string, guid: string, more = {}) => ({
-    ...{ name: key, config: { repositoryGuid: guid, tag: key.split(':')[1], ...more } },
-  });
+  const repo = (name: string, repositoryGuid: string) => ({ name, config: { repositoryGuid } });
   const SHOP = repo('shop:latest', 'L1');
-  const TEST = repo('shop:test', 'T1', { grandGuid: 'L1' });
-  /** An older rdc gave a restored app the lineage of its source, so it looks like a fork. */
-  const RESTORED = repo('shop2:latest', 'R1', { grandGuid: 'L1' });
+  const TEST = repo('shop:test', 'T1');
+  /** The one that the config proves to be a fork. */
+  const forks = new Set(['T1']);
   const names = (list: { name: string }[]) => list.map(({ name }) => name);
 
-  it('is optional, and an original never is, whatever its record looks like', () => {
-    const { counted, optional } = splitOptional([SHOP, TEST, RESTORED], [{ repoGuids: [] }]);
-    expect([names(counted), optional]).toEqual([['shop:latest', 'shop2:latest'], ['shop:test']]);
+  it('is optional, and an original never is', () => {
+    const { counted, optional } = splitOptional([SHOP, TEST], [{ repoGuids: [] }], forks);
+    expect([names(counted), optional]).toEqual([['shop:latest'], ['shop:test']]);
   });
 
   it('one that a schedule names counts like every other one', () => {
-    const { counted, optional } = splitOptional(
-      [SHOP, TEST],
-      [{ repoGuids: ['L1'] }, { repoGuids: ['T1'] }]
-    );
+    const units = [{ repoGuids: ['L1'] }, { repoGuids: ['T1'] }];
+    const { counted, optional } = splitOptional([SHOP, TEST], units, forks);
     expect([names(counted), optional]).toEqual([['shop:latest', 'shop:test'], []]);
   });
 
   it('nobody can tell what a schedule covers: then it counts', () => {
-    expect(splitOptional([SHOP, TEST], [{ repoGuids: [] }, {}]).optional).toEqual([]);
+    expect(splitOptional([SHOP, TEST], [{ repoGuids: [] }, {}], forks).optional).toEqual([]);
+  });
+
+  it('while an older schedule still backs it up, the command for after the update is named', () => {
+    mockWarn.mockClear();
+    const targets = { byStrategy: {}, stores: {}, olderSchedule: ['shop:test'] };
+    renderBackupScheduleStatus('m1', [UNIT], SHOW, targets);
+    expect(mockWarn.mock.calls.flat().join()).toMatch(
+      /"shop:test".*Run `rdc backup schedule -m m1` once after the update/
+    );
+    expect(process.exitCode ?? 0).toBe(0);
   });
 
   it('is shown as such, without a warning and without an exit code', () => {

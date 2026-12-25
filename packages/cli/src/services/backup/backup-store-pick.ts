@@ -9,11 +9,9 @@
  */
 
 import { formatDuration } from '@rediacc/shared/backup/duration';
-import { DEFAULTS } from '@rediacc/shared/config';
 import { t } from '../../i18n/index.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { accountServerFetch } from '../account/account-client.js';
-import { type GrandRuleRecord, isForkConfig } from '../config/grand-tag.js';
 import { outputService } from '../core/output.js';
 import type { ExecuteResult } from '../executor/types.js';
 
@@ -329,6 +327,8 @@ export interface StatusTargets {
   replicas?: Record<string, Record<string, string>>;
   /** Forks that no schedule covers. A fork is backed up on request only, so this is no finding. */
   optional?: string[];
+  /** Forks that the timers on the machine still back up, though the config leaves them out: a schedule from before. */
+  olderSchedule?: string[];
   /** What the columns `stopped` and `noBackup` cannot say; absent when they can be believed. */
   doubt?: 'machine-unknown' | 'unreadable';
 }
@@ -447,21 +447,20 @@ export function summarizeStatus(
 }
 
 /**
- * The repositories whose backup counts, and the forks that no schedule covers, by name. The config's record says what a fork is, and
- * what is under the tag of an app is one: an older rdc gave a restored app the lineage of its source. Where nobody can tell what a unit
- * covers, every repository counts.
+ * The repositories whose backup counts, and the forks that no schedule covers, by name. `forks` is what the config proves to be one
+ * (`knownForks`), the same that a schedule leaves out. Where nobody can tell what a unit covers, every repository counts.
  */
-export function splitOptional<
-  R extends { name: string; config: GrandRuleRecord & { tag?: string } },
->(repositories: R[], units: { repoGuids?: string[] }[]): { counted: R[]; optional: string[] } {
+export function splitOptional<R extends { name: string; config: { repositoryGuid: string } }>(
+  repositories: R[],
+  units: { repoGuids?: string[] }[],
+  forks: ReadonlySet<string>
+): { counted: R[]; optional: string[] } {
   if (units.some(({ repoGuids }) => repoGuids === undefined)) {
     return { counted: repositories, optional: [] };
   }
   const covered = new Set(units.flatMap(({ repoGuids = [] }) => repoGuids));
-  const isOptional = ({ config }: R) =>
-    config.tag !== DEFAULTS.REPOSITORY.TAG &&
-    isForkConfig(config) &&
-    !covered.has(config.repositoryGuid);
+  const isOptional = ({ config: { repositoryGuid } }: R) =>
+    forks.has(repositoryGuid) && !covered.has(repositoryGuid);
   return {
     counted: repositories.filter((repo) => !isOptional(repo)),
     optional: repositories.filter(isOptional).map(({ name }) => name),

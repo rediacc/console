@@ -13,7 +13,7 @@
  *
  * Automatic backups cover originals, and a fork is optional (operator order ASKED:2026-12-25T12:40Z). A strategy
  * without `include` keeps its datastore-wide unit and excludes the GUIDs of the forks the config KNOWS, so a
- * repository the config does not know stays covered. {@link knownForkGuids} is the one place that says what a fork is.
+ * repository the config does not know stays covered. {@link knownForks} is the one place that says what a fork is.
  * `includeForks` on the strategy takes every fork in.
  *
  * Placement decides the datastore. A family placed on `{ machine: m }` lives on m's implicit
@@ -46,8 +46,6 @@ export interface ScheduleDatastore {
 export type ScheduledStrategy = BackupStrategyConfig & {
   /** The cron of the main unit when the strategy declares no `rpo`. */
   schedule: string;
-  /** Back up the forks of every repository the strategy covers, not only the originals. */
-  includeForks?: boolean;
 };
 
 /**
@@ -193,22 +191,31 @@ function originalTags(name: string, families: Families): string[] {
     .sort(byText);
 }
 
-/** GUIDs of the known forks placed on one datastore. A GUID some record holds as an original is never among them. */
-function knownForkGuids(families: Families, machineName: string, ds: ScheduleDatastore): string[] {
+/** GUIDs of every known fork of the config, wherever it is. One that some record holds as an original is never among them. */
+export function knownForks(config: Pick<RdcConfig, 'resources'>): Set<string> {
+  const families = config.resources?.repositories ?? {};
   const recorded = recordedGuids(families);
-  const forks: string[] = [];
+  const forks = new Set<string>();
   const originals = new Set<string>();
   for (const [name, family] of Object.entries(families)) {
-    // A family with no placement is not judged: which datastore's unit would exclude it is unknown.
-    const here =
-      family.placement !== undefined &&
-      familyDatastoreKey(name, family, machineName) === datastoreToken(ds);
     for (const [tag, { repositoryGuid }] of Object.entries(family.tags)) {
-      if (!isKnownFork(name, family, tag, recorded)) originals.add(repositoryGuid);
-      else if (here) forks.push(repositoryGuid);
+      (isKnownFork(name, family, tag, recorded) ? forks : originals).add(repositoryGuid);
     }
   }
-  return forks.filter((guid) => !originals.has(guid));
+  return new Set([...forks].filter((guid) => !originals.has(guid)));
+}
+
+/** The known forks on each datastore of a machine. A family with no placement is on none: which unit would exclude it is unknown. */
+export function knownForksByDatastore(
+  config: RdcConfig,
+  machineName: string
+): { path: string; guids: string[] }[] {
+  const forks = knownForks(config);
+  const families = config.resources?.repositories ?? {};
+  return scheduleDatastoresFor(config, machineName).map((ds) => ({
+    path: ds.path,
+    guids: guidsOnDatastore(families, machineName, ds).filter((guid) => forks.has(guid)),
+  }));
 }
 
 /**
@@ -399,11 +406,12 @@ export function strategyUnitSpecs(
     resolveRefs(strategy.exclude, families, machineName, ds, 'exact').map((r) => r.guid)
   );
   const overrides = resolveOverrides(strategy, families, machineName, ds, included, excludedGuids);
+  const forks = strategy.includeForks ? new Set<string>() : knownForks(config);
   const scope = mainScope(
     included,
     excludedGuids,
     new Set(overrides.map((o) => o.repo.guid)),
-    strategy.includeForks ? [] : knownForkGuids(families, machineName, ds)
+    guidsOnDatastore(families, machineName, ds).filter((guid) => forks.has(guid))
   );
 
   const common = { strategyName, strategy, datastore: ds };
@@ -513,6 +521,16 @@ export function specRepoGuids(
   );
 }
 
+/** Every repository of the config as a person names it: `name` for the bare-name tag, else `name:tag`. */
+export function repoRefs(config: RdcConfig): { ref: string; guid: string }[] {
+  return Object.entries(config.resources?.repositories ?? {}).flatMap(([name, family]) =>
+    Object.entries(family.tags).map(([tag, { repositoryGuid: guid }]) => ({
+      ref: tag === storedGrandTag(name, family) ? name : `${name}:${tag}`,
+      guid,
+    }))
+  );
+}
+
 /** What a unit set does with the repositories the config places on a machine, as refs (`name` for the bare-name tag, else `name:tag`). */
 export interface ScheduleForkSplit {
   /** Originals some unit covers. */
@@ -531,14 +549,8 @@ export function scheduleForkSplit(
   const covered = coverageByGuid(specs, config, machineName);
   const datastores = scheduleDatastoresFor(config, machineName);
   const here = new Set(datastores.flatMap((ds) => guidsOnDatastore(families, machineName, ds)));
-  const forks = new Set(datastores.flatMap((ds) => knownForkGuids(families, machineName, ds)));
-  const placed = Object.entries(families)
-    .flatMap(([name, family]) =>
-      Object.entries(family.tags).map(([tag, { repositoryGuid: guid }]) => ({
-        ref: tag === storedGrandTag(name, family) ? name : `${name}:${tag}`,
-        guid,
-      }))
-    )
+  const forks = knownForks(config);
+  const placed = repoRefs(config)
     .filter(({ guid }) => here.has(guid))
     .sort((a, b) => byText(a.ref, b.ref));
   const refs = (wanted: (guid: string) => boolean): string[] =>

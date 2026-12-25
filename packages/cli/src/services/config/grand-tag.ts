@@ -11,7 +11,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 const RESERVED_GRAND_TAG = DEFAULTS.REPOSITORY.TAG;
 
 /** The fields of a stored or flat repository record the grand rule reads. */
-export interface GrandRuleRecord {
+interface GrandRuleRecord {
   repositoryGuid: string;
   grandGuid?: string;
   immutable?: boolean;

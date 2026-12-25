@@ -10,6 +10,7 @@ import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_ACCOUNT_EGRESS_HOST,
   WK_BENCH_ORIGIN,
+  WK_DATASTORE_PATH,
 } from '@rediacc/shared/config/well-known.generated';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { EffectivePolicy } from '@rediacc/shared/policy';
@@ -73,6 +74,7 @@ const { SliceIntentRecorder } = await import('../../serve/sliced-config.js');
 const { pushBackupSchedule, reconcileSchedulesAfterRepoChange } = await import(
   '../backup-schedule.js'
 );
+const { repoChangeMovesSchedule } = await import('../backup-schedule-repo-change.js');
 
 const MAIL = 'aaaaaaaa-0000-4000-8000-000000000001';
 const MAIL_FORK = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -141,12 +143,25 @@ function onSlice<T>(document: RdcConfig, named: string[], fn: () => Promise<T>):
   );
 }
 
-/** What the machine holds: units held to `origin`, under `units` names. */
-function machineHolds(origin: string, units: string[] = ['nightly']): void {
+/** A datastore-wide snapshot as rdc 4.0.1 wrote it: forks are in no exclusion. */
+const OLD_WIDE = `/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} --parallelism 2`;
+
+/** What the machine holds: units held to `origin`, under `units` names, each running `deployed`. */
+function machineHolds(
+  origin: string,
+  units: string[] = ['nightly'],
+  deployed: string = OLD_WIDE
+): void {
   mocks.exec.mockImplementation(
     (cmd: string, opts?: { onStdout?: (data: Buffer) => void }): Promise<number> => {
       const answer = (text: string) => opts?.onStdout?.(Buffer.from(text));
       if (cmd.includes('grep -ho')) answer(`--expect-account-server ${origin}\n`);
+      if (cmd.includes('grep -H'))
+        answer(
+          units
+            .map((u) => `/etc/systemd/system/rediacc-backup-${u}.service:ExecStart=${deployed}\n`)
+            .join('')
+        );
       if (cmd.includes('find /etc/systemd/system'))
         answer(units.map((u) => `/etc/systemd/system/rediacc-backup-${u}.service\n`).join(''));
       if (cmd === 'nproc') answer('8\n');
@@ -247,6 +262,124 @@ describe('a repository change through the hosted executor', () => {
     expect(warned()).toContain('/datastores/pool');
     expect(mocks.acquireRemoteRenet).not.toHaveBeenCalled();
     expect(applied()).toBeUndefined();
+  });
+});
+
+/** `mail` with one fork of it, as `repo fork` records it. */
+const mailWithFork = {
+  ...family({ latest: MAIL }),
+  tags: {
+    latest: { repositoryGuid: MAIL },
+    trial: { repositoryGuid: MAIL_FORK, grandGuid: MAIL, parentGuid: MAIL },
+  },
+};
+
+describe('a schedule for every original, through the hosted executor', () => {
+  it('a fork moves its unit, which the slice cannot render: the command to run is named', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    await expect(afterChange(sliceDocument({ mail: mailWithFork }))).resolves.toBe(false);
+    expect(mocks.warn).toHaveBeenCalledOnce();
+    expect(warned()).toContain('rdc backup schedule -m hostinger');
+    expect(applied()).toBeUndefined();
+  });
+
+  it('a fork is not passed over when the strategy names an app that the slice lacks', async () => {
+    const doc = sliceDocument({ mail: mailWithFork }, { exclude: ['gitlab'] });
+    const moves = () => repoChangeMovesSchedule('hostinger', DRILL);
+    await expect(onSlice(doc, [], moves)).resolves.toBe(true);
+    await expect(afterChange(doc)).resolves.toBe(false);
+    expect(warned()).toContain('/repositories/gitlab');
+  });
+
+  it('a new original is covered by the unit that is there, so nothing is said', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    await expect(afterChange(sliceDocument({ drill: family({ latest: DRILL }) }))).resolves.toBe(
+      false
+    );
+    expect(warned()).toBe('');
+  });
+
+  it('is never rendered from a slice beside a strategy that names its repositories', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    const doc = sliceDocument({ mail: family({ latest: MAIL }) }, { include: ['mail'] });
+    const resources = doc.resources as NonNullable<RdcConfig['resources']>;
+    Object.assign(resources.backupStrategies ?? {}, {
+      wide: {
+        schedule: '0 5 * * *',
+        destinations: [{ kind: 'hosted-service', name: 'other' }],
+      },
+    });
+    Object.assign(resources.machines?.hostinger ?? {}, { backupStrategies: ['nightly', 'wide'] });
+    await expect(afterChange(doc, ['/backupStrategies/wide'])).resolves.toBe(false);
+    expect(warned()).toContain('/repositories');
+    expect(applied()).toBeUndefined();
+  });
+});
+
+describe('the first automatic re-render of a schedule that rdc 4.0.1 made', () => {
+  /** A run on a whole config, as on a computer. */
+  const onLaptop = (
+    strategy: Record<string, unknown> = {},
+    repositories: Record<string, unknown> = { mail: mailWithFork }
+  ) => {
+    mocks.config.current = sliceDocument(repositories, strategy);
+    return reconcileSchedulesAfterRepoChange('hostinger');
+  };
+  const lines = () =>
+    warned()
+      .split('\n')
+      .filter((line) => line.includes('now leaves out'));
+
+  it('says in one line which forks leave the backup, and the command that keeps them', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    await expect(onLaptop()).resolves.toBe(true);
+    expect(applied()).toContain(`--exclude-repo ${MAIL_FORK}`);
+    expect(lines()).toHaveLength(1);
+    expect(lines()[0]).toContain('mail:trial');
+    expect(lines()[0]).toContain('rdc backup strategy set nightly --include-forks');
+    expect(lines()[0]).toContain('rdc backup schedule -m hostinger');
+  });
+
+  it('a list that named the family backed up its forks too', async () => {
+    machineHolds(
+      WK_BENCH_ORIGIN,
+      ['nightly'],
+      `${OLD_WIDE.replace(' --parallelism', ` --repo ${MAIL} --repo ${MAIL_FORK} --parallelism`)}`
+    );
+    await expect(onLaptop({ include: ['mail'] })).resolves.toBe(true);
+    expect(lines()).toHaveLength(1);
+  });
+
+  it('is silent once the units leave the fork out, and for a strategy that takes forks', async () => {
+    machineHolds(WK_BENCH_ORIGIN, ['nightly'], `${OLD_WIDE} --exclude-repo ${MAIL_FORK}`);
+    await onLaptop();
+    expect(lines()).toEqual([]);
+    machineHolds(WK_BENCH_ORIGIN);
+    await onLaptop({ includeForks: true });
+    expect(lines()).toEqual([]);
+  });
+
+  it('is silent about the fork that this run has just made: it had no backup to lose', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    const NEW = 'aaaaaaaa-0000-4000-8000-000000000003';
+    const fork = { repositoryGuid: NEW, grandGuid: MAIL, parentGuid: MAIL };
+    const mail = { ...mailWithFork, tags: { ...mailWithFork.tags, fresh: fork } };
+    mocks.config.current = sliceDocument({ mail });
+    expect(await repoChangeMovesSchedule('hostinger', NEW)).toBe(true);
+    await onLaptop({}, { mail });
+    // The older fork had one, so it is named.
+    expect(lines()).toEqual([expect.stringMatching(/until now: mail:trial\./)]);
+  });
+
+  it('does not write when the units cannot be read, and says so', async () => {
+    machineHolds(WK_BENCH_ORIGIN);
+    const answer = mocks.exec.getMockImplementation() as (...args: unknown[]) => Promise<number>;
+    mocks.exec.mockImplementation((cmd: string, ...rest: unknown[]) =>
+      cmd.includes('grep -H') ? Promise.reject(new Error('lost')) : answer(cmd, ...rest)
+    );
+    await expect(onLaptop()).resolves.toBe(false);
+    expect(applied()).toBeUndefined();
+    expect(warned()).toContain('was not re-rendered');
   });
 });
 
