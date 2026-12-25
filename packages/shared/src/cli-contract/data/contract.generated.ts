@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'ec2b494d1444bde8';
+export const CLI_CONTRACT_VERSION = 'd24610b226127ba4';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "ec2b494d1444bde8",
+  "version": "d24610b226127ba4",
   "languages": [
     "en"
   ],
@@ -4080,7 +4080,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.cluster.destroy.description",
-      "label": "Tear down the provisioned members and remove the cluster and its machines from config.",
+      "label": "Tear down the provisioned members and remove the cluster and its machines from config. It is refused, with --force too, when a machine of the cluster holds a repository image this config does not name, or when its images cannot be listed.",
       "summaryKey": "commands.cluster.destroy.descriptionShort",
       "summary": "Destroy a cluster and its members",
       "severity": "destructive",
@@ -4094,7 +4094,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.destroy.forceOption",
-          "label": "Skip confirmation and continue past teardown errors"
+          "label": "Skip confirmation and continue past teardown errors. The check of the repository images still runs"
         },
         {
           "flags": "--debug",

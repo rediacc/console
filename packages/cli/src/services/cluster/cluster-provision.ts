@@ -32,8 +32,10 @@ import { bootstrapMachine, scanHostKeys, waitForSSH } from '../renet/machine-boo
 import { generateClusterTfJson } from '../tofu/cluster-tf-generator.js';
 import { TofuExecutor } from '../tofu/executor.js';
 import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver.js';
+import { assertStateFolderOwn, recordStateOwner } from '../tofu/state-owner.js';
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
 import { cleanClusterMachines, leftoverError } from './cluster-cleanup.js';
+import { assertDestroysOwnCluster } from './cluster-destroy-guard.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
 import { installK8s, leavingMachines, scaleK8sPool } from './cluster-kube.js';
 import { refuseHeldDatastores } from './cluster-membership.js';
@@ -122,6 +124,14 @@ async function provisionCloud(
     );
   }
 
+  const folder = clusterTofuDir(clusterName);
+  const addresses = Object.entries(current.resources?.machines ?? {})
+    .filter(([, machine]) => machine.cluster?.cluster === clusterName)
+    .map(([, machine]) => machine.ip);
+  await assertStateFolderOwn(folder, { configId: current.id, addresses }, (found) =>
+    t('commands.cluster.create.foreignState', { cluster: clusterName, found, folder })
+  );
+
   const mapping = resolveProviderMapping(providerConfig);
   const sshPublicKey = await loadSSHPublicKey();
   await TofuExecutor.resolveBinary();
@@ -135,8 +145,9 @@ async function provisionCloud(
     pools: cluster.pools,
   });
 
-  const executor = new TofuExecutor(clusterTofuDir(clusterName));
+  const executor = new TofuExecutor(folder);
   await executor.writeConfig(tfConfig);
+  await recordStateOwner(folder, current.id);
   outputService.info(`Provisioning cluster "${clusterName}" on ${cluster.provider}...`);
   await executor.init({ debug });
   await executor.apply({ debug });
@@ -404,7 +415,8 @@ async function stayingMembers(clusterName: string, cluster: ClusterConfig): Prom
 
 /**
  * Destroy a cluster: uninstall the machines that stay, tear the infrastructure down, remove the materialized machines and
- * the record. A machine that could not be cleaned stops nothing; it is named in the error the command ends with.
+ * the record. A machine that could not be cleaned stops nothing; it is named in the error the command ends with. Before all
+ * of it every machine is checked (`assertDestroysOwnCluster`), and one that fails the check, or cannot be listed, stops the run.
  */
 export async function destroyCluster(
   clusterName: string,
@@ -412,6 +424,10 @@ export async function destroyCluster(
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
+  const built = await assertDestroysOwnCluster(clusterName, cluster, {
+    folder: clusterTofuDir(clusterName),
+    debug: options.debug,
+  });
 
   const leftovers = await cleanClusterMachines(
     clusterName,
@@ -422,7 +438,8 @@ export async function destroyCluster(
 
   // Remove DNS before the machines (removeClusterDnsRecords reads the control node's infra, which disappears with the machine records).
   await removeControlNodeDns(clusterName, cluster);
-  await teardownInfra(clusterName, cluster, options);
+  if (built) await teardownInfra(clusterName, cluster, options);
+  else outputService.warn(t('commands.cluster.destroy.neverBuilt', { cluster: clusterName }));
   await removeClusterMachines(clusterName, cluster);
   await configService.removeCluster(clusterName);
 

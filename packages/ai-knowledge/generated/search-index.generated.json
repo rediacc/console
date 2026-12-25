@@ -820,7 +820,7 @@
         "reason": "It runs only in a terminal, by a person."
       },
       "terms": [
-        "Tear down the provisioned members and remove the cluster and its machines from config.",
+        "Tear down the provisioned members and remove the cluster and its machines from config. It is refused, with --force too, when a machine of the cluster holds a repository image this config does not name, or when its images cannot be listed.",
         "delete a cluster",
         "destroy the cluster",
         "delete a cluster",
@@ -9193,7 +9193,13 @@
       "title": "Cloud Provisioning",
       "heading": "Provision a machine",
       "url": "/en/docs/setup-cloud-provisioning#provision-a-machine",
-      "text": "```bash\nrdc machine provision prod-2 --provider my-linode\n```\n\nThe command:\n\n1. Creates the virtual machine.\n2. Waits for SSH.\n3. Registers the machine in the config.\n4. Installs the Rediacc agent and its dependencies.\n5. Configures the proxy and DNS, taking the base domain from sibling machines unless `--base-domain` is given.\n\n`--region`, `--type` and `--image` override the provider defaults for one machine. `--no-infra` skips the proxy and DNS step, and `--debug` prints detailed output.\n\nDeprovision a machine: ```bash\nrdc machine deprovision prod-2\n```\n\nThe command destroys the virtual machine and removes it from the config. It asks for confirmation unless `--force` is given, and works only for machines created with `machine provision`. `--archive-repos` archives the config entries of repositories placed on the machine, with credentials kept and restorable."
+      "text": "```bash\nrdc machine provision prod-2 --provider my-linode\n```\n\nThe command:\n\n1. Creates the virtual machine.\n2. Waits for SSH.\n3. Registers the machine in the config.\n4. Installs the Rediacc agent and its dependencies.\n5. Configures the proxy and DNS, taking the base domain from sibling machines unless `--base-domain` is given.\n\n`--region`, `--type` and `--image` override the provider defaults for one machine. `--no-infra` skips the proxy and DNS step, and `--debug` prints detailed output."
+    },
+    {
+      "title": "Cloud Provisioning",
+      "heading": "Deprovision a machine",
+      "url": "/en/docs/setup-cloud-provisioning#deprovision-a-machine",
+      "text": "```bash\nrdc machine deprovision prod-2\n```\n\nThe command destroys the virtual machine and removes it from the config. It asks for confirmation unless `--force` is given, and works only for machines created with `machine provision`. `--archive-repos` archives the config entries of repositories placed on the machine, with credentials kept and restorable.\n\nThe command first lists the repositories on the machine. It is refused, with `--force` too, when one of them is not named by the current config or when the list cannot be read, because the repository of another config would be lost. A machine that is gone or no longer answers leaves the config with `rdc machine remove prod-2`, which destroys nothing. A server that still exists is then deleted at the provider."
     },
     {
       "title": "Cloud Provisioning",

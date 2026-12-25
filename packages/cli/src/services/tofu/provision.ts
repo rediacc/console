@@ -29,6 +29,7 @@ import { acquireRemoteRenet, readSSHKey } from '../renet/renet-execution.js';
 import { assertImagesNamed } from '../repo/orphan-repos.js';
 import { TofuExecutor } from './executor.js';
 import { resolveProviderMapping } from './provider-resolver.js';
+import { assertStateFolderOwn, recordStateOwner } from './state-owner.js';
 import { generateTfJson } from './tf-generator.js';
 
 const TOFU_BASE_DIR = join(getConfigDir(), 'tofu');
@@ -178,6 +179,15 @@ export async function createCloudMachine(
     throw new Error(t('commands.machine.provision.providerRequired', { name: providerName }));
   }
 
+  const tofuDir = getTofuDir(machineName);
+  const known = config.resources?.machines?.[machineName];
+  await assertStateFolderOwn(
+    tofuDir,
+    { configId: config.id, addresses: known ? [known.ip] : [] },
+    (found) =>
+      t('commands.machine.provision.foreignState', { name: machineName, found, folder: tofuDir })
+  );
+
   const mapping = resolveProviderMapping(providerConfig);
   const { sshPublicKey } = await loadSSHPublicKey();
 
@@ -191,8 +201,9 @@ export async function createCloudMachine(
     overrides: { region: options.region, instanceType: options.instanceType, image: options.image },
   });
 
-  const executor = new TofuExecutor(getTofuDir(machineName));
+  const executor = new TofuExecutor(tofuDir);
   await executor.writeConfig(tfConfig);
+  await recordStateOwner(tofuDir, config.id);
 
   const providerLabel =
     providerConfig.provider ?? providerConfig.source ?? DEFAULTS.CLOUD.UNKNOWN_PROVIDER;

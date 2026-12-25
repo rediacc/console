@@ -225,8 +225,24 @@ async function listImages(
   return status.repositories;
 }
 
-/** The mounts of the named datastores whose bytes a machine holds. Throws for a detached local one: nobody can list it. */
-async function namedMounts(machineName: string, debug: boolean | undefined): Promise<string[]> {
+/** The Ceph datastores a machine's registry holds. Their bytes are on the Ceph cluster, which a caller may destroy too. */
+export interface CephDatastores {
+  attached: string[];
+  detached: string[];
+}
+
+interface NamedDatastores {
+  mounts: string[];
+  ceph: CephDatastores;
+}
+
+const NO_NAMED: NamedDatastores = { mounts: [], ceph: { attached: [], detached: [] } };
+
+/** The named datastores of a machine and where they are mounted. Throws for a detached local one: nobody can list it. */
+async function namedDatastores(
+  machineName: string,
+  debug: boolean | undefined
+): Promise<NamedDatastores> {
   const result = await getExecutor().execute({
     functionName: 'datastore_list',
     machineName,
@@ -239,13 +255,21 @@ async function namedMounts(machineName: string, debug: boolean | undefined): Pro
   const records = parseCapturedJson<
     { name: string; backend: string; state: string; mountPath: string; implicit?: boolean }[]
   >(result.stdout).filter((record) => !record.implicit);
-  const detached = records.filter((r) => r.state !== 'attached' && r.backend !== 'ceph');
+  const attached = records.filter((r) => r.state === 'attached');
+  const ceph = records.filter((r) => r.backend === 'ceph');
+  const detached = records.filter((r) => !attached.includes(r) && !ceph.includes(r));
   if (detached.length > 0) {
     throw new Error(
       t('services.destroyGuard.detached', { names: detached.map((r) => r.name).join(', ') })
     );
   }
-  return records.filter((r) => r.state === 'attached').map((r) => r.mountPath);
+  return {
+    mounts: attached.map((r) => r.mountPath),
+    ceph: {
+      attached: ceph.filter((r) => attached.includes(r)).map((r) => r.name),
+      detached: ceph.filter((r) => !attached.includes(r)).map((r) => r.name),
+    },
+  };
 }
 
 /** What a command that destroys images says when it refuses. */
@@ -259,17 +283,20 @@ export interface DestroyRefusal {
 /**
  * Refuse the destruction of a machine, or of the datastore at `mount`, unless every repository image in it was listed
  * and the current config names each one. No flag overrides it: an image of another config or team would be lost.
+ *
+ * @returns the Ceph datastores of the machine; the images of a detached one were not listed.
  */
 export async function assertImagesNamed(
   machineName: string,
   refusal: DestroyRefusal,
   options: { mount?: string; debug?: boolean } = {}
-): Promise<void> {
+): Promise<CephDatastores> {
   const { mount, debug } = options;
   const images: RepositoryInfo[] = [];
+  let datastores = NO_NAMED;
   try {
-    const mounts = mount === undefined ? await namedMounts(machineName, debug) : [];
-    for (const path of [mount, ...mounts]) {
+    if (mount === undefined) datastores = await namedDatastores(machineName, debug);
+    for (const path of [mount, ...datastores.mounts]) {
       images.push(...(await listImages(machineName, path, debug)));
     }
   } catch (error) {
@@ -279,7 +306,7 @@ export async function assertImagesNamed(
     (await configService.listRepositories()).map((r) => r.config.repositoryGuid.toLowerCase())
   );
   const unnamed = images.filter((image) => !named.has(image.name.toLowerCase()));
-  if (unnamed.length === 0) return;
+  if (unnamed.length === 0) return datastores.ceph;
   const lines = unnamed.map((image) =>
     image.repo_name ? `${image.name} (${image.repo_name})` : image.name
   );

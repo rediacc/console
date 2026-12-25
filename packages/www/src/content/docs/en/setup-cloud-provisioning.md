@@ -69,6 +69,8 @@ rdc machine deprovision prod-2
 
 The command destroys the virtual machine and removes it from the config. It asks for confirmation unless `--force` is given, and works only for machines created with `machine provision`. `--archive-repos` archives the config entries of repositories placed on the machine, with credentials kept and restorable.
 
+The command first lists the repositories on the machine. It is refused, with `--force` too, when one of them is not named by the current config or when the list cannot be read, because the repository of another config would be lost. A machine that is gone or no longer answers leaves the config with `rdc machine remove prod-2`, which destroys nothing. A server that still exists is then deleted at the provider.
+
 ## Related
 
 - [Machine Setup](/en/docs/setup) for servers created by hand

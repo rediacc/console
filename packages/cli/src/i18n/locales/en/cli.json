@@ -54,7 +54,8 @@
         "examples": {
           "basic": "Create a cluster on a provider.",
           "declareOnly": "Declare a cluster around an existing control node."
-        }
+        },
+        "foreignState": "Refused: the OpenTofu state for a cluster \"{{cluster}}\" on this computer is not this config's. It holds: {{found}}. Provisioning into it could replace the servers of another config. Nothing was changed. Use another name, or run the command with the config that owns the server(s) (--config <name>). If they are no longer needed, delete them at the provider, move the folder {{folder}} away, and run the command again."
       },
       "status": {
         "descriptionShort": "Show clusters and their pools",
@@ -69,10 +70,18 @@
       },
       "destroy": {
         "descriptionShort": "Destroy a cluster and its members",
-        "description": "Tear down the provisioned members and remove the cluster and its machines from config.",
-        "forceOption": "Skip confirmation and continue past teardown errors",
+        "description": "Tear down the provisioned members and remove the cluster and its machines from config. It is refused, with --force too, when a machine of the cluster holds a repository image this config does not name, or when its images cannot be listed.",
+        "forceOption": "Skip confirmation and continue past teardown errors. The check of the repository images still runs",
         "confirm": "Destroy cluster \"{{name}}\" and all its members?",
-        "aborted": "Aborted."
+        "aborted": "Aborted.",
+        "unnamedImages": "Refused: machine \"{{machine}}\" of cluster \"{{cluster}}\" holds {{count}} repository image(s) this config does not name: {{images}}. They may belong to another config or team. Nothing was destroyed; --force does not cover this. Look at them with 'rdc repo admin orphan list {{machine}}', have their owner move or delete them, then run the command again.",
+        "imagesUnlisted": "Refused: the repository images on machine \"{{machine}}\" of cluster \"{{cluster}}\" could not be listed: {{error}}. Nothing was destroyed; --force does not cover this. Make the machine reachable and run the command again. A machine that joined by hand and is gone leaves the cluster with 'rdc cluster evict {{machine}} --force'.",
+        "serversGone": "If the servers are gone for good, delete what is left of them at the provider, move the folder {{folder}} away, and run 'rdc cluster destroy {{cluster}} --force': it then only removes the records from the config.",
+        "memberNotInConfig": "Refused: the server {{found}} (\"{{machine}}\") of cluster \"{{cluster}}\" is not in this config, so its repository images cannot be listed. It may belong to another config with a cluster of that name. Nothing was destroyed. Run the command with the config that has it (--config <name>), or, if its creation stopped halfway, finish it with 'rdc cluster create' first.",
+        "otherServer": "Refused: this config has machine \"{{machine}}\" at {{ip}}, but cluster \"{{cluster}}\" would delete the server at {{found}}, possibly that of another config with a cluster of that name. Nothing was destroyed. If both are the same server, correct the address in the config and run the command again.",
+        "stateUnreadable": "Refused: the OpenTofu state of cluster \"{{cluster}}\" in {{folder}} could not be read, so its servers are unknown: {{error}}. Nothing was destroyed.",
+        "detachedDatastores": "Refused: the Ceph storage of cluster \"{{cluster}}\" holds datastore(s) attached to none of its machines, so their repository images cannot be listed: {{names}}. Nothing was destroyed; --force does not cover this. Attach or delete them first, then run the command again.",
+        "neverBuilt": "This config has no server of cluster \"{{cluster}}\", so none was deleted and only the records are removed. Look for servers an unfinished creation may have left."
       },
       "cleanup": {
         "cleaning": "Removing the files of cluster \"{{cluster}}\" from {{machine}}...",
@@ -675,7 +684,8 @@
         "examples": {
           "basic": "Provision a new cloud machine from a provider.",
           "sized": "Provision a machine in a region with a chosen size."
-        }
+        },
+        "foreignState": "Refused: the OpenTofu state for the name \"{{name}}\" on this computer is not this config's. It holds: {{found}}. Provisioning into it could replace the server of another config. Nothing was changed. Use another name, or run the command with the config that owns the server(s) (--config <name>). If they are no longer needed, delete them at the provider, move the folder {{folder}} away, and run the command again."
       },
       "deprovision": {
         "descriptionShort": "Destroy a cloud-provisioned machine and remove from config",

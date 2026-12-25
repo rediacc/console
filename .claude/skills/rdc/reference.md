@@ -878,11 +878,11 @@ Change a pool's member count (adds/removes machines and joins/drains nodes). k8s
 
 ### rdc cluster destroy <cluster>
 
-Tear down the provisioned members and remove the cluster and its machines from config.
+Tear down the provisioned members and remove the cluster and its machines from config. It is refused, with --force too, when a machine of the cluster holds a repository image this config does not name, or when its images cannot be listed.
 
 **Options:**
 
-- `--force`: Skip confirmation and continue past teardown errors
+- `--force`: Skip confirmation and continue past teardown errors. The check of the repository images still runs
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Destroys cloud/VM infrastructure, not an agent operation
