@@ -1,4 +1,8 @@
-/** The gate of a form's command: who judges it reads no secret, and a yes stays tied to the exact command. */
+/**
+ * The gate of a form's command: who judges it reads no secret, and a yes stays tied to the exact command. If the grant were
+ * looked up by the masked text, two commands that differ only in the hidden value would look the same, and the yes for
+ * one would run the other.
+ */
 import { expect, it, vi } from 'vitest';
 import type { AiToolGate, GuardCall } from '../../ai/guards/pipeline.js';
 import { maskedGate } from '../ai-chat-tools.js';
@@ -23,4 +27,13 @@ it('masks a known value for the hold, and hands the grant the command as it was 
   expect(JSON.stringify(seen)).toContain('mysql -p__redacted__ -e');
   gate.takeGrant(command);
   expect(takeGrant).toHaveBeenCalledWith(command);
+});
+
+it('the yes for one password never runs the same command with another', () => {
+  const other = 'other-secret-value';
+  const twin = { ...command, params: { cmd: command.params.cmd.replace(SECRET, other) } };
+  const takeGrant = (asked: typeof command) => asked.params.cmd === command.params.cmd;
+  const gate = maskedGate({ takeGrant } as unknown as AiToolGate, [SECRET, other]);
+  expect(gate.takeGrant(twin)).toBe(false);
+  expect(gate.takeGrant(command)).toBe(true);
 });
