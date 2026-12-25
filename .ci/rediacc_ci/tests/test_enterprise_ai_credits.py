@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import functools
 import itertools
@@ -468,16 +469,22 @@ def test_the_lot_has_the_id_the_server_gives_it():
 def test_a_run_ends_itself_alone_and_a_grant_is_final():
     asked = ai_credits.Grant(LINE, 1000, "RDC-EU-2026-0012, line 1", 12)
 
-    def states(*steps):
+    def states(*steps, **ends):
+        """`ends`: which row (from 1) the row of that number saw when somebody else wrote it."""
         rows = [
             {
+                "id": number,
                 "company_id": ACME,
                 "action": "credits-" + step,
                 "actor": "Kim",
                 "at": "",
-                "detail": {**asked._asdict(), "run": run},
+                "detail": {
+                    **asked._asdict(),
+                    "run": run,
+                    **({"saw": ends["row%d" % number]} if "row%d" % number in ends else {}),
+                },
             }
-            for run, step in steps
+            for number, (run, step) in enumerate(steps, 1)
         ]
         return [h.state.removeprefix("credits-") for h in ai_credits.holds_of(rows, LINE)]
 
@@ -488,6 +495,13 @@ def test_a_run_ends_itself_alone_and_a_grant_is_final():
     assert states(*both, ("a", "asked"), ("a", "granted"), ("b", "asked"), ("b", "refused")) == [
         "granted"
     ]
+    # Somebody else ends the run as it stood in the row they saw, and nothing that came after it.
+    assert states(("a", "claimed"), ("a", "yielded"), row2=1) == []
+    assert states(("a", "claimed"), ("a", "asked"), ("a", "yielded"), row3=1) == ["asked"]
+    assert states(("a", "claimed"), ("a", "yielded"), ("a", "asked"), row2=1) == ["asked"]
+    assert states(("a", "claimed"), ("a", "asked"), ("a", "refused"), row3=2) == []
+    # Its own word counts as before: it met a rival after it had asked, and did not call.
+    assert states(("a", "claimed"), ("a", "asked"), ("a", "yielded")) == []
 
 
 # --- a run that dies ------------------------------------------------------------------
@@ -781,6 +795,129 @@ def test_a_run_that_slept_after_its_record_does_not_call_any_more(run, monkeypat
         world.state("active")
 
     _every_point(THOUSAND, lambda _w: None, meanwhile, _one_company_has_it(run), in_call=False)
+
+
+class Stepped:
+    """A command that stops before each of its reads, writes and calls, and goes on when it is told to."""
+
+    def __init__(self, world, work):
+        self.world, self.said = world, ""
+        self._go, self._stood = threading.Semaphore(0), threading.Semaphore(0)
+        self.done = False
+        ctx = world.context(None, bench=False)
+
+        def step(call):
+            def wrapped(*args):
+                self._stood.release()
+                assert self._go.acquire(timeout=20)
+                return call(*args)
+
+            return wrapped
+
+        query = step(world.query)
+        ctx = dataclasses.replace(ctx, query=query, registry=registry.Registry(query, bench=False))
+
+        def main():
+            try:
+                self.said = work(ctx, step(world.post))
+            except ai_credits.CreditsError as exc:
+                self.said = str(exc)
+            finally:
+                self.done = True
+                self._stood.release()
+
+        self._thread = threading.Thread(target=main, daemon=True)
+        self._thread.start()
+        assert self._stood.acquire(timeout=20)
+
+    def on(self, steps=10**6):
+        """Go on for that many steps, or to the end."""
+        for _ in range(steps):
+            if self.done:
+                break
+            self._go.release()
+            assert self._stood.acquire(timeout=20)
+        if self.done:
+            self._thread.join(20)
+        return self
+
+
+def _kims_grant(ctx, post):
+    asked = ai_credits.invoice_grant(1000, "RDC-EU-2026-0012", 1)
+    return ai_credits.grant(ctx, lifecycle.load_company(ctx, "acme"), asked, "Kim", post=post)
+
+
+def _lees_repeat(ctx, post):
+    return ai_credits.repeat(ctx, lifecycle.load_company(ctx, "acme"), LINE, "Lee", post=post)
+
+
+def test_a_repeat_beside_a_live_run_never_gives_the_line_away_under_it(run, monkeypatch):
+    """The company is suspended while Kim's run is at work, and Lee repeats: he reads at one step of it and writes at a later one, and then another company asks for the line."""
+    _quiet(monkeypatch)
+    freed = kept = 0
+    for before in range(3, 40):
+        for reads in (3, 6, 7, 9, 10):
+            for between in (0, 1, 2, 3):
+                world = World()
+                kim = Stepped(world, _kims_grant).on(before)
+                if kim.done:
+                    break
+                world.state("suspended")
+                lee = Stepped(world, _lees_repeat).on(reads)
+                kim.on(between)
+                said = lee.on().said
+                globex = run(*THOUSAND, company="globex", w=world)
+                kim.on()
+                where = (before, reads, between, said, globex, kim.said)
+                assert len(world.lots) + len(world.lots_of_globex) <= 1, where
+                if "is free again" in said:
+                    freed += 1
+                    assert (globex[0], world.lots) == (0, {}), where
+                    assert "ended this run" in kim.said or "being granted to" in kim.said, where
+                kept += "still at work" in said
+                # Whatever happened, one of them has the line or can have it.
+                world.state("active")
+                world.later(60)
+                for company in ("acme", "globex"):
+                    run(*THOUSAND, company=company, w=world)
+                assert len(world.lots) + len(world.lots_of_globex) == 1, where
+    assert freed > 20
+    assert kept > 0
+
+
+def test_a_live_run_that_was_ended_calls_no_server_even_when_nobody_took_the_line(monkeypatch):
+    """Lee was told that the line is free, so it must be."""
+    _quiet(monkeypatch)
+    freed = 0
+    for before in range(3, 40):
+        world = World()
+        kim = Stepped(world, _kims_grant).on(before)
+        if kim.done:
+            break
+        world.state("suspended")
+        said = Stepped(world, _lees_repeat).on().said
+        kim.on()
+        if "is free again" in said:
+            freed += 1
+            assert world.calls == [], (before, said)
+            assert "Lee ended this run" in kim.said, (before, kim.said)
+    assert freed > 5
+
+
+def test_a_row_is_named_by_its_company_too(world, run):
+    """Each region counts its rows from 1: an end in one of them ends nothing in another."""
+    detail = {**ai_credits.invoice_grant(1000, "RDC-EU-2026-0012", 1)._asdict(), "run": "a"}
+    for database, company, action, more in (
+        ("control-eu", ACME, "credits-claimed", {}),
+        ("control-us", GLOBEX, "credits-claimed", {"run": "b"}),
+        ("control-eu", ACME, "credits-yielded", {"saw": 1}),
+    ):
+        world.dbs[database].execute(
+            "INSERT INTO audit (at, company_id, actor, action, detail) VALUES (?, ?, 'Kim', ?, ?)",
+            (NOW, company, action, json.dumps({**detail, **more})),
+        )
+    rc, said = run(*THOUSAND)
+    assert (rc, "belongs to company %s already" % GLOBEX in said) == (1, True), said
 
 
 def test_a_call_that_is_on_its_way_keeps_the_line(run, monkeypatch):

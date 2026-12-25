@@ -12,9 +12,9 @@ ONCE PER INVOICE LINE. A grant has a key: `invoice:<number>:<line>`, or `hand:<8
 
 ONCE PER REASON, unless a second one is meant. Each run of a grant by hand has a new key, so the server cannot tell the same command given twice from two grants. A grant of the same amount and reason to the same company is therefore refused: while the first is not finished always, with the `--repeat` that finishes it, and afterwards until `--again` says that another one is meant.
 
-THE RECORD is the `audit` table of the company's control database, with who, how much, what for and the lot. Every run writes rows of its own, under an id of its own (`run`): `credits-claimed` before anything else, `credits-asked` right before the call, and then how it ended, `credits-granted`, `credits-refused` or `credits-yielded` (given up before the server was asked). The last row of a run is its state, and a run ends no other's but as described under WHAT CANNOT BE FINISHED. A run that dies leaves the line with its company, and the same command or `--repeat <key>` finishes it, as it was asked: another amount or term is refused here. Whatever fails between the claim and the call gives the claim up.
+THE RECORD is the `audit` table of the company's control database, with who, how much, what for and the lot. Every run writes rows of its own, under an id of its own (`run`): `credits-claimed` before anything else, `credits-asked` right before the call, and then how it ended, `credits-granted`, `credits-refused` or `credits-yielded` (given up before the server was asked). The last row of a run is its state. Only what is described under WHAT CANNOT BE FINISHED ends a run of somebody else: such a row says which row of that run it saw (`saw`), and it counts only while that is still the run's last one. So it can end a dead run, and never hides what a live one did meanwhile. A run that dies leaves the line with its company, and the same command or `--repeat <key>` finishes it, as it was asked: another amount or term is refused here. Whatever fails between the claim and the call gives the claim up.
 
-TWO RUNS AT ONCE for one line and two companies: each writes its claim and then reads all of them. A run that sees another claim gives its own up, but for the company whose id sorts first: it looks again for a few seconds and goes on when the other has given up. After its `credits-asked` row a run reads them all once more, and calls only when no other company has the line. Each run writes before it reads, so of two runs at least one sees the other, and no two ever call for one line.
+TWO RUNS AT ONCE for one line and two companies: each writes its claim and then reads all of them. A run that sees another claim gives its own up, but for the company whose id sorts first: it looks again for a few seconds and goes on when the other has given up. After its `credits-asked` row a run reads them all once more, and calls only when no other company has the line and nobody has ended this run in the meantime. Each run writes before it reads, so of two runs at least one sees the other, and no two ever call for one line.
 
 WHAT CANNOT BE FINISHED: a company that is suspended or removed gets nothing new, and a server can refuse for good (`PLAN_NOT_ENTITLED`). Then the company's database is asked for the lot. With it the line stays where it is. Without it the line is free again, but only SETTLED_AFTER_S after the last run asked: a call that is still on its way could land after the look. A run calls within START_S of its row, so none is older than that. A removed company is named by its id; when its data was deleted the credits are gone with it. The customer reads the invoice line, or the reason, on the credit page of the portal, so a reason is written for them; who granted stays with us.
 
@@ -236,18 +236,28 @@ def _grant_of(row: dict[str, Any]) -> Grant:
 def holds_of(rows: Sequence[dict], key: str) -> list[Hold]:
     """Who has the line, or may have it. A grant is final, whatever other runs did."""
     ends: dict[tuple[str, Grant], dict[str, dict[str, Any]]] = {}
+    # Row ids count within one region, so a row is named together with its company.
+    ended: set[tuple[str, int]] = set()
     granted: dict[tuple[str, Grant], dict[str, Any]] = {}
     for row in rows:
         if row["detail"].get("key") != key or row["action"] not in STEPS:
             continue
         who = (row["company_id"], _grant_of(row))
+        if "saw" in row["detail"]:
+            # Somebody else ended the run as it stood in that row. When it has gone on since, this ends nothing.
+            ended.add((row["company_id"], row["detail"]["saw"]))
+            continue
         # The last row of a run is its state.
         ends.setdefault(who, {})[row["detail"].get("run", "")] = row
         if row["action"] == GRANTED:
             granted.setdefault(who, row)
     out = []
     for who, runs in ends.items():
-        begun = tuple(r for r in runs.values() if r["action"] in (CLAIMED, ASKED))
+        begun = tuple(
+            r
+            for r in runs.values()
+            if r["action"] in (CLAIMED, ASKED) and (who[0], r["id"]) not in ended
+        )
         if who in granted:
             out.append(Hold(who[0], GRANTED, who[1], granted[who]))
         elif begun:
@@ -407,8 +417,16 @@ class Run(NamedTuple):
         _record(self.ctx, self.company, action, self.by, detail)
 
     def rivals(self) -> list[Hold]:
-        """Whoever else has the line now, or has begun the same grant by hand."""
+        """Whoever else has the line now, or has begun the same grant by hand. Raises when somebody has ended this run: the line may be another's from then on."""
         rows = rows_of(self.ctx)
+        ended = next(
+            (r for r in rows if "saw" in r["detail"] and r["detail"].get("run") == self.id), None
+        )
+        if ended:
+            raise CreditsError(
+                "nothing was granted: %s ended this run at %s, with --repeat, while it was at work; look why before it is granted again"
+                % (ended["actor"], ended["at"])
+            )
         mine = (self.company.id, self.asked)
         others = [h for h in holds_of(rows, self.asked.key) if (h.company_id, h.grant) != mine]
         # An earlier run of this very grant is finished whatever else was begun.
@@ -646,7 +664,7 @@ def _settle(ctx: lifecycle.Context, company: lifecycle.Target, asked: Grant, by:
     if hold.state == GRANTED:
         return "Another run got %s granted meanwhile" % asked.key
     newest = max(r["at"] for r in hold.runs)
-    # A server that was never asked has no call on its way, and a run that is still at work looks once more before it calls.
+    # Only an ask is waited for. A claim has no call on its way, and to wait for it would add nothing: a run still at work sees before it calls that it was ended, or it has asked by then, and what ends its claim does not count.
     if hold.state == ASKED and _seconds(newest, ctx.now()) < SETTLED_AFTER_S:
         return (
             "%s was asked for at %s, and that call may still arrive: the line stays with the company; run `%s` %d minutes after that"
@@ -670,7 +688,20 @@ def _settle(ctx: lifecycle.Context, company: lifecycle.Target, asked: Grant, by:
             company,
             REFUSED if row["action"] == ASKED else YIELDED,
             by,
-            {**asked._asdict(), "run": row["detail"].get("run", ""), "why": why},
+            {
+                **asked._asdict(),
+                "run": row["detail"].get("run", ""),
+                "saw": row["id"],
+                "why": why,
+            },
+        )
+    # A run still at work can have asked its server since the look: then its line is not free, whatever was written.
+    if any(
+        (h.company_id, h.grant) == (company.id, asked) for h in holds_of(rows_of(ctx), asked.key)
+    ):
+        return (
+            "%s was asked for meanwhile, by a run that is still at work: the line stays with the company; run `%s` in %d minutes"
+            % (asked.key, repeat_command(asked.key, ctx.bench), SETTLED_AFTER_S // 60)
         )
     if lot is None:
         return (
