@@ -3,12 +3,6 @@
   "version": "0.0.0-dev",
   "private": true,
   "type": "module",
-  "exports": {
-    "./search-index": {
-      "types": "./src/search-index-types.ts",
-      "default": "./generated/search-index.generated.json"
-    }
-  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest"

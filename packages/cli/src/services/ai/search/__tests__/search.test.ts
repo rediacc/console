@@ -1,8 +1,12 @@
+import { tokens } from '@rediacc/shared/mcp/knowledge/bm25';
+import type { SearchIndex } from '@rediacc/shared/mcp/knowledge/index-schema';
+import {
+  createKnowledgeSearch,
+  type Found,
+  SEARCH_MAX_HITS,
+} from '@rediacc/shared/mcp/knowledge/search';
 import { describe, expect, it, vi } from 'vitest';
 import { ANSWER_MAX_CHARS, NO_MATCH, searchAnswer } from '../answer.js';
-import { tokens } from '../bm25.js';
-import type { SearchIndex } from '../index-schema.js';
-import { createKnowledgeSearch, type Found, SEARCH_MAX_HITS } from '../search.js';
 
 const command = (path: string, purpose: string, terms: string[]) => ({
   path,

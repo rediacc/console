@@ -1,7 +1,7 @@
 import { AI_ASK_FORM_TOOL } from '@rediacc/shared/ai/form';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import type { Found, SearchKind } from '@rediacc/shared/mcp/knowledge/search';
 import { permitRows } from '../../../config/command-reversibility.js';
-import type { Found, SearchKind } from './search.js';
 
 /** The most characters one search answer takes in the model's context, by kind (about four to a token). */
 export const ANSWER_MAX_CHARS: Record<SearchKind, number> = {

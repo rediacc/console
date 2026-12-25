@@ -437,7 +437,7 @@
       "id": "ai-search-index",
       "title": "Search index of the AI chat",
       "when": "commit",
-      "outputs": ["packages/ai-knowledge/generated/search-index.generated.json"],
+      "outputs": ["packages/shared/src/mcp/knowledge/search-index.generated.json"],
       "inputs": [
         "packages/ai-knowledge/cards/**",
         "packages/ai-knowledge/words/everyday.json",

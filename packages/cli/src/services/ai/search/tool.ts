@@ -1,10 +1,10 @@
 import { AI_SEARCH_TOOL } from '@rediacc/shared/ai/suggestion';
+import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
 import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import type { FenceRedactor } from '../untrusted.js';
 import { fenceUntrusted } from '../untrusted.js';
 import { searchAnswer } from './answer.js';
-import { createKnowledgeSearch } from './search.js';
 
 /** The tool that looks up CLI commands and docs by words; it runs no command. */
 export const SEARCH_TOOL = AI_SEARCH_TOOL;
@@ -20,11 +20,7 @@ const SearchInputSchema = z.strictObject({
   kind: z.enum(['any', 'commands', 'docs']).optional(),
 });
 
-/** One search for the process: the index is read once, when somebody first searches. */
-const knowledge = createKnowledgeSearch(async () => {
-  const module = await import('@rediacc/ai-knowledge/search-index', { with: { type: 'json' } });
-  return module.default;
-});
+const knowledge = publicKnowledge;
 
 /** The names of all docs pages, or undefined when the index cannot be read: then no link is judged. */
 export const docsPages = (): Promise<ReadonlySet<string> | undefined> =>
