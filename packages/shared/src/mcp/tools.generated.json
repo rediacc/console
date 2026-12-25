@@ -2093,7 +2093,7 @@
     {
       "name": "machine_prune",
       "command": "machine prune",
-      "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2103,7 +2103,7 @@
           },
           "dry_run": {
             "type": "boolean",
-            "description": "Show what would be removed without making changes"
+            "description": "Show what would be removed. Nothing is deleted, on the machine or in the config"
           },
           "orphaned_repos": {
             "type": "boolean",

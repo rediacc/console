@@ -231,11 +231,11 @@ Destroy a cloud-provisioned machine and remove from config
 
 ### rdc machine prune <name>
 
-Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.
+Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.
 
 **Options:**
 
-- `--dry-run`: Show what would be removed without making changes
+- `--dry-run`: Show what would be removed. Nothing is deleted, on the machine or in the config
 - `--orphaned-repos`: Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.
 - `--prune-unknown`: Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read.
 - `--force-delete-mounted`: Override the mount-safety preflight and delete repos even if they are currently mounted or have running Docker containers. Distinct from --force (which only overrides the archive grace period). Applies to both --orphaned-repos and --prune-unknown.

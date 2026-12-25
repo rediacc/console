@@ -22,7 +22,7 @@ import { outputService } from '../services/core/output.js';
 import {
   applyExecutorEvents,
   classifyMachineRepos,
-  deleteRepoImageByGuid,
+  deleteJudgedImage,
   readExecutorEvents,
 } from '../services/repo/orphan-repos.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
@@ -129,8 +129,27 @@ async function handleOrphanDelete(ref: string, options: OrphanDeleteOptions): Pr
     }
   }
 
+  await deleteOrphan(guid, machine, options);
+}
+
+/** Delete one orphan, judged again right before. */
+async function deleteOrphan(
+  guid: string,
+  machine: string,
+  options: OrphanDeleteOptions
+): Promise<void> {
   outputService.info(t('commands.repo.admin.orphan.delete.starting', { guid, machine }));
-  const result = await deleteRepoImageByGuid(machine, guid, { debug: options.debug });
+  const result = await deleteJudgedImage(
+    machine,
+    guid,
+    { forceAvailable: false, forceDeleteMounted: options.forceDeleteMounted },
+    { debug: options.debug }
+  );
+  if ('skipped' in result) {
+    throw stateMismatch(
+      t('commands.repo.admin.orphan.delete.protected', { guid, reason: result.skipped })
+    );
+  }
   if (!result.success) {
     renderLocalExecutionFailure(result, t('commands.repo.admin.orphan.delete.failed', { guid }));
     return;

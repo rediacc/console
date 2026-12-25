@@ -3,10 +3,10 @@
  *
  * `repo delete` takes only a config-resolved ref, so an image whose GUID left every config could not be removed by
  * name. This module classifies a machine's images with the same analysis `machine prune --orphaned-repos` uses
- * (analyzePrune: in the current config, in another config, or archived inside the grace window means protected), adds
- * the one reference that analysis does not read (a configured fork whose grand lineage is the image's GUID), and
- * owns the single delete call both `machine prune` and `repo admin orphan delete` make: renet `repository_delete`
- * with the GUID, never a raw filesystem removal.
+ * (analyzePrune: in a config, the grand lineage of a configured fork, or archived inside the grace window means
+ * protected), and owns the single delete both `machine prune` and `repo admin orphan delete` make: the image is
+ * judged again right before (`deleteJudgedImage`), then renet `repository_delete` with the GUID, never a raw
+ * filesystem removal.
  */
 
 import { readFile } from 'node:fs/promises';
@@ -18,10 +18,11 @@ import {
 import { t } from '../../i18n/index.js';
 import { settleDeletedRepoLicense } from '../account/license-retire.js';
 import { configService } from '../config/config-resources.js';
+import { currentRequestConfig } from '../core/request-context.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
 import { fetchMachineStatus } from '../machine/machine-status.js';
-import { analyzePrune } from './prune.js';
+import { type AnalyzeOptions, analyzePrune } from './prune.js';
 
 /** One image on the machine, judged against every readable config. */
 export interface MachineRepoVerdict {
@@ -45,16 +46,6 @@ function isRepoRunning(repo: RepositoryInfo): boolean {
   );
 }
 
-/** Grand GUIDs the current config's forks descend from: such an image is a lineage the config still names. */
-async function configuredGrandGuids(): Promise<Set<string>> {
-  const grands = new Set<string>();
-  for (const repo of await configService.listRepositories()) {
-    const { grandGuid, repositoryGuid } = repo.config;
-    if (grandGuid && grandGuid !== repositoryGuid) grands.add(grandGuid.toLowerCase());
-  }
-  return grands;
-}
-
 /** GUID (lowercase) -> the ref of the current config's archive record for it: the one name an orphaned image can still carry. */
 export async function archivedNames(): Promise<Map<string, string>> {
   const names = new Map<string, string>();
@@ -65,10 +56,6 @@ export async function archivedNames(): Promise<Map<string, string>> {
   }
   return names;
 }
-
-/** Why analyzePrune listed a GUID in neither bucket: it refused the whole scan (an unreadable config, warned). */
-const SCAN_REFUSED = 'config scan refused: a config could not be read (see the warning above)';
-const GRAND_OF_FORK = 'grand lineage of a configured fork';
 
 /**
  * Read the machine's repository images and judge each one. Read-only: one `list all` probe, then config reads.
@@ -89,7 +76,6 @@ export async function classifyMachineRepos(
   );
   const orphaned = new Map(analysis.orphaned.map((c) => [c.guid, c.reason]));
   const protectedReasons = new Map(analysis.protected.map((c) => [c.guid, c.reason]));
-  const grands = await configuredGrandGuids();
   const names = await archivedNames();
 
   return repos.map((repo) => {
@@ -104,10 +90,7 @@ export async function classifyMachineRepos(
       size: repo.size_human,
       modified: repo.modified_human,
     };
-    const protectedReason =
-      protectedReasons.get(guid) ??
-      (grands.has(guid.toLowerCase()) ? GRAND_OF_FORK : undefined) ??
-      (orphaned.has(guid) ? undefined : SCAN_REFUSED);
+    const protectedReason = protectedReasons.get(guid);
     if (protectedReason !== undefined) {
       return { ...base, verdict: 'protected' as const, reason: protectedReason };
     }
@@ -135,6 +118,59 @@ export async function deleteRepoImageByGuid(
   });
   if (result.success) await settleDeletedRepoLicense(guid, guid);
   return result;
+}
+
+/** How a caller judged an image, so the same judgement is made again before the delete. */
+export interface DeleteJudgement extends AnalyzeOptions {
+  forceDeleteMounted?: boolean;
+  /** `--prune-unknown`: an image the machine records as a fork stays. */
+  keepForks?: boolean;
+}
+
+/** What the machine says now against a delete, or undefined when nothing does. */
+function heldByMachine(
+  repo: RepositoryInfo | undefined,
+  judgement: DeleteJudgement
+): string | undefined {
+  if (!repo) return 'no longer on the machine';
+  const inUse = Boolean(repo.mounted) || isRepoRunning(repo);
+  if (inUse && !judgement.forceDeleteMounted) return 'mounted or running now';
+  return judgement.keepForks && repo.is_fork ? 'recorded as a fork now' : undefined;
+}
+
+/** Why an image must stay, by the machine's state and every config, both read now; undefined when it may go. */
+async function whyKeep(
+  machineName: string,
+  guid: string,
+  judgement: DeleteJudgement,
+  debug: boolean | undefined
+): Promise<string | undefined> {
+  // A hosted run holds the config its caller sealed for it and has no way to read a newer one.
+  if (currentRequestConfig()) return t('services.prune.cannotReread');
+  const status = await fetchMachineStatus(machineName, { sections: ['repositories'], debug });
+  const repo = getRepositories(status).find((r) => r.name.toLowerCase() === guid.toLowerCase());
+  const held = heldByMachine(repo, judgement);
+  if (held !== undefined) return held;
+  // The configs come last, so nothing but the delete follows their reading.
+  const analysis = await analyzePrune([guid], { ...judgement, quietUnknown: true });
+  return analysis.protected.at(0)?.reason;
+}
+
+/**
+ * Delete one image after judging it again. The first judgement can be minutes old: a job, a listing, other deletes or a
+ * question to a person lie between, in which the image can be mounted, restored or registered. Answers the reason when
+ * it stays.
+ */
+export async function deleteJudgedImage(
+  machineName: string,
+  guid: string,
+  judgement: DeleteJudgement,
+  options: { debug?: boolean; quietSpinners?: boolean } = {}
+): Promise<ExecuteResult | { skipped: string }> {
+  const skipped = await whyKeep(machineName, guid, judgement, options.debug);
+  return skipped === undefined
+    ? await deleteRepoImageByGuid(machineName, guid, options)
+    : { skipped };
 }
 
 /** One line of `executor_orphans list --json` (.ci/rediacc_ci/ops/executor_orphans.py): an executor-created repo, fork or machine. */

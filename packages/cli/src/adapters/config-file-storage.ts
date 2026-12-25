@@ -584,20 +584,20 @@ export class ConfigFileStorage {
   }
 
   /**
-   * List available config names (*.json in config dir, excluding system files).
+   * List available config names (*.json in config dir, excluding system files). A listing starts a new reading: the
+   * copies this process holds are dropped, so the next `load` of each name reads its file.
+   *
+   * @throws when the directory cannot be read: "no configs" would be a wrong answer to a caller that deletes by it.
    */
   async list(): Promise<string[]> {
     if (currentRequestConfig()) return [DEFAULT_CONFIG_NAME];
     await this.ensureDirectory();
-    try {
-      const files = await fs.readdir(this.configDir);
-      return files
-        .filter((f) => f.endsWith('.json') && !isReservedFile(f))
-        .map((f) => basename(f, '.json'))
-        .sort();
-    } catch {
-      return [];
-    }
+    const files = await fs.readdir(this.configDir);
+    this.cache.clear();
+    return files
+      .filter((f) => f.endsWith('.json') && !isReservedFile(f))
+      .map((f) => basename(f, '.json'))
+      .sort();
   }
 
   /**

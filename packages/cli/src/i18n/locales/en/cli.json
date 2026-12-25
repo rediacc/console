@@ -694,9 +694,9 @@
         "reposLeftHint": "Archive them with 'rdc config prune --gone-machine-repos', or one at a time with 'rdc repo delete <name> -y'."
       },
       "prune": {
-        "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
+        "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
         "descriptionShort": "Prune orphaned resources and stale snapshots",
-        "dryRunOption": "Show what would be removed without making changes",
+        "dryRunOption": "Show what would be removed. Nothing is deleted, on the machine or in the config",
         "badGraceDays": "--grace-days needs a number of days, 0 or more.",
         "startingDatastore": "Scanning for orphaned datastore resources on {{machine}}...",
         "datastoreCompleted": "Datastore prune completed",
@@ -4860,9 +4860,9 @@
   },
   "services": {
     "prune": {
-      "unreadableConfigs": "Cannot read {{count}} config(s): {{names}} (encrypted or corrupted)",
-      "refusingPrune": "Refusing to prune: these configs may reference protected GUIDs. Use --force to override.",
-      "refusingUnknown": "Nothing was deleted by --prune-unknown: these configs may name some of the images. Unlock, repair or remove them, then run the command again.",
+      "unreadableConfigs": "Refused: {{count}} config(s) on this computer could not be read and may name some of the images: {{names}}. No repository image was deleted. Unlock, repair or remove them, then run the command again.",
+      "sealedRepositories": "its repositories are sealed",
+      "cannotReread": "this service cannot read the config again right before the delete; run the command with rdc on a computer",
       "configUnreadable": "Could not read the repositories and the archive of this config, so no image was deleted: {{error}}",
       "unknownLeft": "{{count}} image(s) not known to this config were left; for the full clean-up run 'rdc machine prune' on a computer with rdc, where all configs can be read.",
       "noOrphaned": "No orphaned entries found"

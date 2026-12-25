@@ -1,19 +1,23 @@
 /**
  * Prune Analysis Service
  *
- * Shared logic for storage prune and machine prune --orphaned-repos.
- * Compares remote GUIDs against all config files to identify orphaned entries.
+ * The one judgement of which repository images on a machine may be deleted, for `machine prune` and
+ * `repo admin orphan`. It rests on a reading made for the call: every config of this computer read again from its
+ * file, a remote one pulled. An image any of them names is never an orphan, whatever flag is given, and a config that
+ * cannot be read refuses the run.
  */
 
-import { isSealed } from '@rediacc/shared/config-schema';
+import { hasRemoteConfig, isSealed } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
 import type { ArchivedRepository, RdcConfig } from '../../types/index.js';
+import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
-import { currentRequestContext } from '../core/request-context.js';
+import { currentRequestConfig, currentRequestContext } from '../core/request-context.js';
 
 const DEFAULT_GRACE_DAYS = 7;
+const MS_PER_DAY = 86400000;
 
 /** The reason of an image a hosted run leaves because its config neither names nor archived it. */
 const NOT_KNOWN = 'not known to this config';
@@ -30,153 +34,152 @@ export interface PruneAnalysis {
   protected: PruneCandidate[];
   /** The configs the verdicts rest on, the current one first. */
   configsRead: string[];
-  /** Nothing was judged: a config could not be read (warned). */
-  refused?: true;
 }
 
-interface AnalyzeOptions {
+export interface AnalyzeOptions {
+  /** End the grace time of archived images now. Nothing else: an image a config names stays. */
   force?: boolean;
   graceDays?: number;
   /** False for callers with no `--force` option (`repo admin orphan delete`): reasons then name real remedies only. */
   forceAvailable?: boolean;
   /** Skip the hosted run's sentence about images it left: the same run said it already. */
   quietUnknown?: boolean;
-  /**
-   * `--prune-unknown`: an image another config names stays whatever flag is given, so `force` ends the grace
-   * time only, and a config that cannot be read stops the run with it too.
-   */
-  keepNamed?: boolean;
 }
 
+/** What the configs say about images. GUIDs are keys in lowercase: configs and machines may differ in case. */
 interface ConfigScanResult {
   guidSources: Map<string, string[]>;
-  /** GUID -> most recent deletedAt across the deletedRepositories of every readable config */
-  archived: Map<string, Date>;
-  unreadableConfigs: string[];
+  /** GUID -> most recent deletedAt across every archive; null when no record of it carries a readable date. */
+  archived: Map<string, Date | null>;
+  /** Grand GUIDs of configured forks: lineages a config still names. */
+  lineages: Set<string>;
   configsRead: string[];
 }
 
-/**
- * Record an archive entry, keeping the most recent deletedAt when several configs name the GUID.
- * An unparseable deletedAt is skipped, so it never displaces or shadows a parseable one; a GUID whose
- * every record is unparseable has no archive entry and is judged as never archived.
- */
+const keyOf = (guid: string): string => guid.toLowerCase();
+
+/** Record an archive entry, keeping the most recent readable deletedAt when several records name the GUID. */
 function recordArchived(
-  archived: Map<string, Date>,
+  archived: ConfigScanResult['archived'],
   record: { repositoryGuid?: string; deletedAt?: string }
 ): void {
-  if (!record.repositoryGuid || !record.deletedAt) return;
-  const at = new Date(record.deletedAt);
-  if (Number.isNaN(at.getTime())) return;
-  const known = archived.get(record.repositoryGuid);
-  if (!known || at > known) archived.set(record.repositoryGuid, at);
+  if (!record.repositoryGuid) return;
+  const guid = keyOf(record.repositoryGuid);
+  const at = new Date(record.deletedAt ?? '');
+  const known = archived.get(guid) ?? null;
+  if (Number.isNaN(at.getTime())) archived.set(guid, known);
+  else if (!known || at > known) archived.set(guid, at);
 }
 
-/** Add a GUID → config-name entry to the sources map. */
-function addGuidSource(guidSources: Map<string, string[]>, guid: string, configName: string): void {
-  const sources = guidSources.get(guid) ?? [];
-  sources.push(configName);
-  guidSources.set(guid, sources);
+/** Record that `name` names the image of one repository entry, and the lineage it descends from. */
+function recordNamed(
+  scan: ConfigScanResult,
+  record: { repositoryGuid?: string; grandGuid?: string },
+  name: string
+): void {
+  const { repositoryGuid, grandGuid } = record;
+  if (grandGuid && grandGuid !== repositoryGuid) scan.lineages.add(keyOf(grandGuid));
+  if (!repositoryGuid) return;
+  const sources = scan.guidSources.get(keyOf(repositoryGuid)) ?? [];
+  if (!sources.includes(name)) sources.push(name);
+  scan.guidSources.set(keyOf(repositoryGuid), sources);
 }
+
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 /** Read a part of the current config; a failed read stops the prune, since an empty answer would call living images orphans. */
 async function readCurrent<T>(read: () => Promise<T>): Promise<T> {
   try {
     return await read();
   } catch (error) {
-    throw new Error(
-      t('services.prune.configUnreadable', {
-        error: error instanceof Error ? error.message : String(error),
+    throw new Error(t('services.prune.configUnreadable', { error: messageOf(error) }));
+  }
+}
+
+/** Record what the running process holds of the current config, a hosted run's slice included. */
+async function scanCurrentConfig(scan: ConfigScanResult, name: string): Promise<void> {
+  for (const repo of await readCurrent(() => configService.listRepositories())) {
+    recordNamed(scan, repo.config, name);
+  }
+  for (const record of await readCurrent(() => configService.listArchivedRepositories())) {
+    recordArchived(scan.archived, record);
+  }
+}
+
+/** The newest copy of a config: a remote one from its server, since its file is an offline cache or a bare pointer. */
+async function newestCopy(name: string): Promise<RdcConfig> {
+  const file = await configFileStorage.load(name);
+  if (!hasRemoteConfig(file)) return file;
+  const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');
+  const { remoteTokenStorage } = await import('../../adapters/remote-token-storage.js');
+  const { getSecureStorage } = await import('../../utils/secure-storage.js');
+  const store = new RemoteConfigAdapter(file.remote, name, remoteTokenStorage, getSecureStorage());
+  return (await store.pull()).config;
+}
+
+const REPOSITORY_FIELD = /^\/resources(\/(repositories|deletedRepositories)(\/|$)|$)/;
+
+/** Whether a sealed config may hide repositories: it must list its sealed fields, and none may be a repository's. */
+function hidesRepositories(config: RdcConfig): boolean {
+  if (!isSealed(config) || config.resources?.repositories) return false;
+  const sealed = config.encryption?.encryptedFields;
+  return !sealed || Object.keys(sealed).some((pointer) => REPOSITORY_FIELD.test(pointer));
+}
+
+/** Read one config of this computer and record what it says. */
+async function scanConfig(scan: ConfigScanResult, name: string): Promise<void> {
+  const config = await newestCopy(name);
+  if (hidesRepositories(config)) throw new Error(t('services.prune.sealedRepositories'));
+  for (const family of Object.values(config.resources?.repositories ?? {})) {
+    for (const record of Object.values(family.tags)) recordNamed(scan, record, name);
+  }
+  for (const record of config.resources?.deletedRepositories ?? []) {
+    recordArchived(scan.archived, record);
+  }
+}
+
+/**
+ * Read every config again and collect the images they name or archived. The current config is read twice, from the
+ * process and from its newest copy: an image only one of the two names is kept as well.
+ *
+ * @throws when one of them cannot be read: it may name an image.
+ */
+async function scanConfigs(): Promise<ConfigScanResult> {
+  const current = configService.getCurrentName();
+  const scan: ConfigScanResult = {
+    guidSources: new Map(),
+    archived: new Map(),
+    lineages: new Set(),
+    configsRead: [current],
+  };
+  await scanCurrentConfig(scan, current);
+
+  // Inside an executor request the session config is the caller's whole universe, and the other config files on the executor's disk belong to other callers: reading them would cross tenants. So an image this config does not know may belong to one of them, and analyzePrune leaves it.
+  // A container holds its caller's config in the request alone; a daemon reads its enrolled file again.
+  if (currentRequestConfig()) return scan;
+
+  const unreadable: string[] = [];
+  // `list` drops the copies this process holds, so each `load` below reads the file.
+  const listed = await configFileStorage.list();
+  const others = currentRequestContext() ? [] : listed;
+  for (const name of new Set([current, ...others])) {
+    try {
+      await scanConfig(scan, name);
+      if (name !== current) scan.configsRead.push(name);
+    } catch (error) {
+      unreadable.push(`${name} (${messageOf(error)})`);
+    }
+  }
+  if (unreadable.length > 0) {
+    throw stateMismatch(
+      t('services.prune.unreadableConfigs', {
+        count: unreadable.length,
+        names: unreadable.join(', '),
       })
     );
   }
-}
-
-/** Scan the current config for repository GUIDs via configService. */
-async function scanCurrentConfig(
-  guidSources: Map<string, string[]>,
-  currentConfigName: string
-): Promise<void> {
-  for (const r of await readCurrent(() => configService.listRepositories())) {
-    const guid = r.config.repositoryGuid;
-    if (guid) addGuidSource(guidSources, guid, currentConfigName);
-  }
-}
-
-/** Add every repository GUID a non-current config names to the sources map. */
-function addConfigGuids(guidSources: Map<string, string[]>, config: RdcConfig, name: string): void {
-  const repos = config.resources?.repositories ?? {};
-  for (const family of Object.values(repos)) {
-    for (const record of Object.values(family.tags)) {
-      const guid = record.repositoryGuid;
-      if (guid) addGuidSource(guidSources, guid, name);
-    }
-  }
-}
-
-/** Scan a single non-current config file for repository GUIDs. */
-async function scanOtherConfig(
-  guidSources: Map<string, string[]>,
-  unreadableConfigs: string[],
-  archived: Map<string, Date>,
-  name: string
-): Promise<void> {
-  try {
-    const config = await configFileStorage.load(name);
-
-    // Check if config is encrypted and repos aren't readable
-    if (isSealed(config) && !config.resources?.repositories) {
-      unreadableConfigs.push(name);
-      return;
-    }
-
-    addConfigGuids(guidSources, config, name);
-    for (const record of config.resources?.deletedRepositories ?? []) {
-      recordArchived(archived, record);
-    }
-  } catch {
-    unreadableConfigs.push(name);
-  }
-}
-
-/**
- * Scan all config files and collect every referenced repository GUID and archive record.
- * Returns a map of GUID -> list of config names that reference it,
- * plus a list of configs that couldn't be fully read (encrypted without password).
- *
- * For the current config: uses configService (handles encryption + S3 transparently).
- * For other configs: reads raw JSON. If encrypted (has encryptedResources but no readable
- * repositories), marks as unreadable -- prune will refuse to delete unless --force.
- */
-async function collectAllConfigGuids(): Promise<ConfigScanResult> {
-  const guidSources = new Map<string, string[]>();
-  const unreadableConfigs: string[] = [];
-  const archived = await collectArchivedGuids();
-  const currentConfigName = configService.getCurrentName();
-
-  await scanCurrentConfig(guidSources, currentConfigName);
-
-  // Inside an executor request the session config is the caller's whole universe, and the other config files on the executor's disk belong to other callers: reading them would cross tenants. So an image this config does not know may belong to one of them, and analyzePrune leaves it (`hostedPrune`).
-  const configsRead = [currentConfigName];
-  const configNames = currentRequestContext() ? [] : await configFileStorage.list();
-  for (const name of configNames) {
-    if (name === currentConfigName) continue;
-    await scanOtherConfig(guidSources, unreadableConfigs, archived, name);
-    if (!unreadableConfigs.includes(name)) configsRead.push(name);
-  }
-
-  return { guidSources, archived, unreadableConfigs, configsRead };
-}
-
-/**
- * Collect archived repos with their deletedAt timestamps from the current config.
- */
-async function collectArchivedGuids(): Promise<Map<string, Date>> {
-  const archived = new Map<string, Date>();
-  for (const repo of await readCurrent(() => configService.listArchivedRepositories())) {
-    recordArchived(archived, repo);
-  }
-  return archived;
+  return scan;
 }
 
 /** Resolve the grace-day threshold from options or config. No flag shortens it in a hosted run. */
@@ -187,173 +190,79 @@ function resolveGraceDays(
 ): number {
   const configured = config?.defaults?.pruneGraceDays ?? DEFAULT_GRACE_DAYS;
   const asked = options.graceDays ?? configured;
+  if (![configured, asked].every((days) => Number.isFinite(days) && days >= 0)) {
+    throw stateMismatch(t('commands.machine.prune.badGraceDays'));
+  }
   return hosted ? Math.max(asked, configured) : asked;
 }
 
-/**
- * The verdicts of a hosted run. It reads one config, while the machine may hold images of other
- * configs and teams, so only an image this config archived itself, past its grace time, is an orphan.
- */
-function hostedPrune(
-  remoteGuids: string[],
-  scan: ConfigScanResult,
-  options: AnalyzeOptions,
-  cutoff: Date,
-  graceDays: number
-): PruneAnalysis {
-  const analysis: PruneAnalysis = {
-    orphaned: [],
-    protected: [],
-    configsRead: scan.configsRead,
-  };
-  let unknown = 0;
-  for (const guid of remoteGuids) {
-    if (!scan.guidSources.has(guid) && !scan.archived.has(guid)) {
-      analysis.protected.push({ guid, reason: NOT_KNOWN });
-      unknown += 1;
-      continue;
-    }
-    const { isOrphaned, ...candidate } = classifyGuid(
-      guid,
-      scan.guidSources,
-      scan.archived,
-      configService.getCurrentName(),
-      cutoff,
-      graceDays,
-      false,
-      false
-    );
-    if (isOrphaned) analysis.orphaned.push({ guid, reason: 'archived, grace period over' });
-    else analysis.protected.push(candidate);
-  }
-  if (unknown > 0 && !options.quietUnknown) {
-    outputService.warn(t('services.prune.unknownLeft', { count: unknown }));
-  }
-  return analysis;
-}
-
-/** The verdict on an image another config names. */
-function namedElsewhere(guid: string, sources: string[], canForce: boolean) {
-  const remedy = canForce
-    ? 'use --force to override'
-    : 'remove the entry from that config, then retry';
-  return { guid, reason: `exists in ${sources.join(', ')} (${remedy})`, isOrphaned: false };
-}
-
-/** Classify a single GUID as orphaned or protected. */
-function classifyGuid(
-  guid: string,
-  allConfigGuids: Map<string, string[]>,
-  archivedGuids: Map<string, Date>,
-  currentConfigName: string,
-  cutoff: Date,
+/** Why an archived image stays, or undefined once its grace time is over. A date in the future is not over. */
+function heldByGrace(
+  archivedAt: Date | null,
   graceDays: number,
-  force: boolean,
-  forceAvailable: boolean,
-  keepNamed = false
-): PruneCandidate & { isOrphaned: boolean } {
-  const sources = allConfigGuids.get(guid);
-
-  // Check 1: In current config?
-  if (sources?.includes(currentConfigName)) {
-    return { guid, reason: `active in ${currentConfigName}`, isOrphaned: false };
-  }
-
-  // Check 2: In another config?
-  if (sources && sources.length > 0 && (!force || keepNamed)) {
-    return namedElsewhere(guid, sources, forceAvailable && !keepNamed);
-  }
-
-  // Check 3: Recently archived (within grace period)?
-  const archivedAt = archivedGuids.get(guid);
-  if (archivedAt && archivedAt > cutoff && !force) {
-    const daysAgo = Math.floor((Date.now() - archivedAt.getTime()) / 86400000);
-    return {
-      guid,
-      reason: forceAvailable
-        ? `archived ${daysAgo}d ago (grace period: ${graceDays}d, use --force to override)`
-        : `archived ${daysAgo}d ago (grace period: ${graceDays}d, retry after it ends)`,
-      isOrphaned: false,
-    };
-  }
-
-  // Orphaned, safe to delete
-  return {
-    guid,
-    reason: sources?.length ? `forced (in ${sources.join(', ')})` : 'not in any config',
-    isOrphaned: true,
-  };
+  forceAvailable: boolean
+): string | undefined {
+  if (archivedAt === null) return 'archived without a readable date';
+  const age = Date.now() - archivedAt.getTime();
+  if (age >= graceDays * MS_PER_DAY) return undefined;
+  const daysAgo = Math.max(0, Math.floor(age / MS_PER_DAY));
+  const remedy = forceAvailable ? 'use --force to override' : 'retry after it ends';
+  return `archived ${daysAgo}d ago (grace period: ${graceDays}d, ${remedy})`;
 }
 
-/** Warn about the configs that could not be read. Whether that stops the run: always for `keepNamed`, else unless --force. */
-function stoppedByUnreadable(unreadable: string[], options: AnalyzeOptions): boolean {
-  if (unreadable.length === 0) return false;
-  outputService.warn(
-    t('services.prune.unreadableConfigs', {
-      count: unreadable.length,
-      names: unreadable.join(', '),
-    })
-  );
-  if (options.keepNamed) outputService.warn(t('services.prune.refusingUnknown'));
-  else if (options.force) return false;
-  else outputService.warn(t('services.prune.refusingPrune'));
-  return true;
+/** Why an image a config names stays, or undefined when none names it. */
+function heldByName(guid: string, scan: ConfigScanResult): string | undefined {
+  const current = configService.getCurrentName();
+  const sources = scan.guidSources.get(keyOf(guid)) ?? [];
+  if (sources.includes(current)) return `active in ${current}`;
+  if (sources.length > 0) {
+    return `exists in ${sources.join(', ')} (remove the entry from that config, then retry)`;
+  }
+  return scan.lineages.has(keyOf(guid)) ? 'grand lineage of a configured fork' : undefined;
 }
 
 /**
  * Analyze which remote GUIDs are orphaned vs protected.
  *
  * Safety model:
- * 1. In current config's active repos -> protected (keep)
- * 2. In another config's repos -> protected unless --force
- * 3. In any config's deletedRepositories within grace period -> protected unless --force
- * 4. Otherwise -> orphaned (delete)
+ * 1. In a config's active repos, or the grand of a configured fork -> protected, --force or not
+ * 2. In any config's deletedRepositories within grace period, or without a readable date -> protected unless --force
+ * 3. Otherwise -> orphaned (delete)
  *
- * `--prune-unknown` asks with `keepNamed`: rule 2 then holds whatever flag is given.
+ * A hosted run reads one config, while the machine may hold images of other configs and teams: there only an image this
+ * config archived itself, past its grace time, is an orphan, and `force` does not end that time.
  *
- * A hosted run follows `hostedPrune` instead. A current config that cannot be read is an error.
+ * @throws when a config cannot be read, `--force` or not.
  */
 export async function analyzePrune(
   remoteGuids: string[],
   options: AnalyzeOptions = {}
 ): Promise<PruneAnalysis> {
-  const config = await configService.getCurrent();
   const hosted = currentRequestContext() !== undefined;
-  const graceDays = resolveGraceDays(options, config, hosted);
-  const cutoff = new Date(Date.now() - graceDays * 86400000);
-  const currentConfigName = configService.getCurrentName();
+  const graceDays = resolveGraceDays(options, await configService.getCurrent(), hosted);
+  const force = !hosted && options.force === true;
+  const forceAvailable = !hosted && options.forceAvailable !== false;
+  const scan = await scanConfigs();
 
-  const scan = await collectAllConfigGuids();
-  if (hosted) return hostedPrune(remoteGuids, scan, options, cutoff, graceDays);
-  const { configsRead } = scan;
-  if (stoppedByUnreadable(scan.unreadableConfigs, options)) {
-    return { orphaned: [], protected: [], configsRead, refused: true };
-  }
+  const reasonToKeep = (guid: string): string | undefined => {
+    const archivedAt = scan.archived.get(keyOf(guid));
+    const named = heldByName(guid, scan);
+    if (named !== undefined) return named;
+    if (archivedAt === undefined) return hosted ? NOT_KNOWN : undefined;
+    return force ? undefined : heldByGrace(archivedAt, graceDays, forceAvailable);
+  };
 
-  const orphaned: PruneCandidate[] = [];
-  const protectedItems: PruneCandidate[] = [];
-
+  const analysis: PruneAnalysis = { orphaned: [], protected: [], configsRead: scan.configsRead };
   for (const guid of remoteGuids) {
-    const result = classifyGuid(
-      guid,
-      scan.guidSources,
-      scan.archived,
-      currentConfigName,
-      cutoff,
-      graceDays,
-      options.force ?? false,
-      options.forceAvailable ?? true,
-      options.keepNamed
-    );
-    const { isOrphaned, ...candidate } = result;
-    if (isOrphaned) {
-      orphaned.push(candidate);
-    } else {
-      protectedItems.push(candidate);
-    }
+    const reason = reasonToKeep(guid);
+    if (reason === undefined) analysis.orphaned.push({ guid, reason: 'not in any config' });
+    else analysis.protected.push({ guid, reason });
   }
-
-  return { orphaned, protected: protectedItems, configsRead };
+  const unknown = analysis.protected.filter((item) => item.reason === NOT_KNOWN).length;
+  if (unknown > 0 && !options.quietUnknown) {
+    outputService.warn(t('services.prune.unknownLeft', { count: unknown }));
+  }
+  return analysis;
 }
 
 /** Structured form of a prune analysis, folded into the single json/yaml document of `machine prune`. */
@@ -361,6 +270,10 @@ export interface PruneReport {
   dry_run: boolean;
   orphaned_repos: PruneCandidate[];
   protected_repos: PruneCandidate[];
+  /** The GUIDs the run deleted. */
+  deleted_repos: string[];
+  /** The orphans the run left, each with the reason. */
+  skipped_repos: PruneCandidate[];
 }
 
 /** Build the structured report of an analysis. */
@@ -372,6 +285,8 @@ export function buildPruneReport(
     dry_run: dryRun,
     orphaned_repos: analysis.orphaned,
     protected_repos: analysis.protected,
+    deleted_repos: [],
+    skipped_repos: [],
   };
 }
 

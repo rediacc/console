@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   others: {} as Record<string, unknown>,
   defaults: {} as { pruneGraceDays?: number },
   warn: vi.fn(),
+  pull: vi.fn(),
 }));
 
 vi.mock('../../config/config-resources.js', () => ({
@@ -25,9 +26,20 @@ vi.mock('../../config/config-resources.js', () => ({
 vi.mock('../../../adapters/config-file-storage.js', () => ({
   configFileStorage: {
     list: () => Promise.resolve(['dev', ...Object.keys(mocks.others)]),
-    load: (name: string) => Promise.resolve(mocks.others[name]),
+    load: (name: string) => Promise.resolve(mocks.others[name] ?? {}),
   },
 }));
+vi.mock('../../../adapters/remote-config-adapter.js', () => ({
+  RemoteConfigAdapter: class {
+    constructor(
+      _remote: unknown,
+      private readonly name: string
+    ) {}
+    pull = () => mocks.pull(this.name);
+  },
+}));
+vi.mock('../../../adapters/remote-token-storage.js', () => ({ remoteTokenStorage: {} }));
+vi.mock('../../../utils/secure-storage.js', () => ({ getSecureStorage: () => ({}) }));
 vi.mock('../../core/output.js', () => ({
   outputService: { info: vi.fn(), warn: mocks.warn, success: vi.fn() },
 }));
@@ -102,10 +114,59 @@ describe('control: a prune on a computer with several configs', () => {
     expect(guids((await analyzePrune(ALL)).orphaned)).toEqual([EXPIRED]);
     mocks.others = {};
     expect(guids((await analyzePrune(ALL)).orphaned)).toEqual([EXPIRED, FOREIGN]);
+    // --force ends the grace time.
     expect(guids((await analyzePrune(ALL, { force: true })).orphaned)).toEqual([
       EXPIRED,
       RECENT,
       FOREIGN,
     ]);
+  });
+});
+
+describe('what the configs of a computer say', () => {
+  const naming = (guid: string, extra = {}) => ({
+    resources: { repositories: { x: { tags: { latest: { repositoryGuid: guid, ...extra } } } } },
+  });
+  const remote = { remote: { apiUrl: 'https://eu.example', storeId: 's', configId: 'c' } };
+  const reasonOf = async (guid: string, options = {}) =>
+    (await analyzePrune([guid], options)).protected.at(0)?.reason;
+
+  it('a remote config is pulled: its cached file, or a bare pointer, does not decide', async () => {
+    mocks.others = { team: { ...remote, resources: { repositories: {} } }, bare: remote };
+    mocks.pull.mockImplementation((name: string) =>
+      Promise.resolve({ config: name === 'team' ? naming(FOREIGN) : {} })
+    );
+    expect(await reasonOf(FOREIGN)).toContain('exists in team');
+    mocks.pull.mockRejectedValue(new Error('offline'));
+    await expect(analyzePrune([FOREIGN], { force: true })).rejects.toThrow(/team \(offline\)/);
+  });
+
+  it('compares GUIDs without case, and keeps the grand of a configured fork', async () => {
+    mocks.others = { other: naming('AB-CD', { grandGuid: 'GRAND-1' }) };
+    expect(await reasonOf('ab-cd')).toContain('exists in other');
+    expect(await reasonOf('grand-1', { force: true })).toBe('grand lineage of a configured fork');
+  });
+
+  it('a delete date in the future is not expired', async () => {
+    mocks.archived = () => Promise.resolve([{ repositoryGuid: EXPIRED, deletedAt: daysAgo(-3) }]);
+    expect(await reasonOf(EXPIRED, { graceDays: 0 })).toContain('archived 0d ago');
+  });
+
+  it.each([-1, Number.NaN])('refuses a grace time of %s, configured or asked for', async (days) => {
+    await expect(analyzePrune(ALL, { graceDays: days })).rejects.toThrow('--grace-days');
+    mocks.defaults = { pruneGraceDays: days };
+    await expect(analyzePrune(ALL)).rejects.toThrow('--grace-days');
+  });
+
+  it('a sealed config that lists no sealed repository holds none; any other stops the run', async () => {
+    const sealed = (fields?: Record<string, unknown>) => ({
+      other: { encryption: { mode: 'keyring', encryptedFields: fields } },
+    });
+    mocks.others = sealed({ '/credentials/ssh/privateKey': {} });
+    expect(guids((await analyzePrune([FOREIGN])).orphaned)).toEqual([FOREIGN]);
+    for (const fields of [undefined, { '/resources/repositories/x/tags/latest/credential': {} }]) {
+      mocks.others = sealed(fields);
+      await expect(analyzePrune([FOREIGN])).rejects.toThrow(/sealed/);
+    }
   });
 });

@@ -2376,7 +2376,7 @@
         "at": "2026-12-07",
         "sourceHash": "589d2cac3a01da63ec66ac5410321e33bf42331eda6e88a10fcfea439c73cc09"
       },
-      "sourcesHash": "dd0b363717ecd18246a553bf329bf7986f9401fe4cd2b27ef0b9ee21dc9656b0"
+      "sourcesHash": "33e9993415847f6bde5fdeea35f44813d614cf6f12eb204771ffe46b3a840dd8"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
@@ -3083,7 +3083,7 @@
         "at": "2026-12-22",
         "sourceHash": "0c4792a70c42becc041600544635c43b5016ff82253574dafbfde4099a7746fe"
       },
-      "sourcesHash": "f6ef8e2cc00365b49f4c1dd4b7c1b2dd06b5731211944a6d2bbb4c10f830f707"
+      "sourcesHash": "8c3f06fa7a5b9d9143eb59b8e743e507d3cc713f5c08ad60800ce5ba2f6fc35a"
     },
     "repo delete": {
       "purpose": "Deletes a repository and its data.",
@@ -3110,7 +3110,7 @@
         "at": "2026-12-22",
         "sourceHash": "0c4792a70c42becc041600544635c43b5016ff82253574dafbfde4099a7746fe"
       },
-      "sourcesHash": "2ad5e4c94ccfbe934a1d4f5eeff4645f93e84cc7516bb36598d217d646ab5a88"
+      "sourcesHash": "4917269410548b568ef368acdb82f547a1f6a403e7a8104fa8ea7ed17a28b988"
     },
     "repo diff": {
       "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
@@ -3272,7 +3272,7 @@
         "at": "2026-12-07",
         "sourceHash": "c088b9c55986eddc4ea94efce5123b1e419b0a5c88eb75d0ee973b20901b58b3"
       },
-      "sourcesHash": "1949902db67c42ee35a09dcb3b29218ba78a35e78b8ca4df31c00cc61e153ced"
+      "sourcesHash": "e2de370c0d286161b652e41c28906ad4aa1a17b6c36d2f4cb8450f064def832c"
     },
     "repo freeze": {
       "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",

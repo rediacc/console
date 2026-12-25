@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '25b4f656eb45b955';
+export const CLI_CONTRACT_VERSION = 'f951d666361fa5e7';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "25b4f656eb45b955",
+  "version": "f951d666361fa5e7",
   "languages": [
     "en"
   ],
@@ -11044,7 +11044,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.prune.description",
-      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
+      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
       "summaryKey": "commands.machine.prune.descriptionShort",
       "summary": "Prune orphaned resources and stale snapshots",
       "severity": "destructive",
@@ -11062,7 +11062,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.dryRunOption",
-          "label": "Show what would be removed without making changes"
+          "label": "Show what would be removed. Nothing is deleted, on the machine or in the config"
         },
         {
           "flags": "--orphaned-repos",

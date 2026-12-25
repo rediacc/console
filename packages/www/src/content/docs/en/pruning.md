@@ -12,7 +12,7 @@ language: en
 
 # Pruning
 
-Pruning removes state that no longer matches a live resource. Two commands cover two scopes, and either runs without the other. Both apply changes by default, so run `--dry-run` first.
+Pruning removes state that no longer matches a live resource. Two commands cover two scopes, and either runs without the other. Both apply changes by default, so run `--dry-run` first. A dry run writes nothing, on the machine or in the config.
 
 | Command | Cleans |
 |---|---|
@@ -34,10 +34,14 @@ The base run cleans what deleted repositories leave behind: empty mount director
 
 Two opt-in flags also delete repository images. Both check first: a repository mounted or running on the machine is reported and skipped, and `--force-delete-mounted` overrides that.
 
-- `--orphaned-repos` is coarse. It deletes every image absent from all config files in `~/.config/rediacc/`, forks made by other tools included.
+- `--orphaned-repos` is coarse. It deletes every image that no config file in `~/.config/rediacc/` names, forks made by other tools included.
 - `--prune-unknown` is surgical, and the choice for routine cleanup. It deletes only images that are in none of those config files and carry no fork mark in the machine's state mirror.
 
-In the web console a run reads one config, so it deletes only images that config archived itself, past their grace period. The other images are listed and left.
+An image a config names is never deleted, and neither is the image a configured fork descends from. `--force` only ends the grace period of archived images. A config stored on the account server is read from there. A config that cannot be read refuses the run, with `--force` too, and the command exits non-zero.
+
+Right before each delete the machine and every config are read again. An image that was mounted, restored or registered meanwhile is skipped, and the run says why.
+
+In the web console a run reads one config and cannot read it again, so it lists the images that config archived itself and deletes none. Run the command with `rdc` on a computer to delete them.
 
 ### Phase 3: `--prune-unknown` (surgical)
 
@@ -48,7 +52,7 @@ rdc machine prune server-1 --prune-unknown
 
 Repositories created before the state mirror existed and not remounted since show as `unknown` in `rdc repo list -m`, whatever they are. Review the dry run before deleting.
 
-The run lists the GUID, size and age of each image and the configs it read. Configs on other computers are not among them, so an image one of those uses can be on the list. An image another config on this computer names is kept whatever flag is given. A config that cannot be read stops the run, with `--force` too.
+The run lists the GUID, size and age of each image and the configs it read. Configs on other computers are not among them, so an image one of those uses can be on the list.
 
 ## Config prune
 

@@ -10,35 +10,53 @@ const LIVE = '11111111-1111-4111-8111-111111111111';
 const EXPIRED = '22222222-2222-4222-8222-222222222222';
 const FOREIGN = '33333333-3333-4333-8333-333333333333';
 
+const OLDER = '44444444-4444-4444-8444-444444444444';
+
 const mocks = vi.hoisted(() => ({
+  images: [] as string[],
+  archived: [] as { repositoryGuid: string; deletedAt: string }[],
   deletes: [] as string[],
   jobs: 0,
+  format: 'table',
   others: {} as Record<string, unknown>,
+  /** What the machine reports of one image, by GUID. */
+  machine: {} as Record<string, Record<string, unknown>>,
+  /** What happens while a delete runs. */
+  afterDelete: () => undefined as void,
+  purged: 0,
   repos: () => Promise.resolve([] as unknown[]),
 }));
 
 vi.mock('../../../utils/errors.js', async (original) => ({
   ...(await original<typeof import('../../../utils/errors.js')>()),
-  getOutputFormat: () => 'table',
+  getOutputFormat: () => mocks.format,
   handleError: (error: unknown) => {
     throw error;
   },
 }));
 vi.mock('../../_validate.js', () => ({ assertMachineExists: () => Promise.resolve() }));
-vi.mock('../../../services/repo/orphan-repos.js', () => ({
-  deleteRepoImageByGuid: (_machine: string, guid: string) => {
-    mocks.deletes.push(guid);
-    return Promise.resolve({ success: true });
-  },
+vi.mock('../../../services/executor/executor-factory.js', () => ({
+  getExecutor: () => ({
+    execute: (call: { params: { repository: string } }) => {
+      mocks.deletes.push(call.params.repository);
+      mocks.afterDelete();
+      return Promise.resolve({ success: true });
+    },
+  }),
+}));
+vi.mock('../../../services/account/license-retire.js', () => ({
+  settleDeletedRepoLicense: () => Promise.resolve(),
 }));
 vi.mock('../../../services/machine/machine-status.js', () => ({
   fetchMachineStatus: () =>
     Promise.resolve({
-      repositories: [LIVE, EXPIRED, FOREIGN].map((name) => ({
+      repositories: mocks.images.map((name) => ({
         name,
         is_fork: false,
         size_human: '3G',
         modified_human: '9 days ago',
+        container_count: 0,
+        ...mocks.machine[name],
       })),
     }),
 }));
@@ -48,16 +66,20 @@ vi.mock('../../../services/config/config-resources.js', () => ({
     getCurrentName: () => 'dev',
     applyDefaults: () => Promise.resolve({}),
     listRepositories: () => mocks.repos(),
-    listArchivedRepositories: () =>
-      Promise.resolve([{ repositoryGuid: EXPIRED, deletedAt: '2020-01-01T00:00:00.000Z' }]),
-    purgeExpiredArchives: () => Promise.resolve([]),
+    listArchivedRepositories: () => Promise.resolve(mocks.archived),
+    purgeExpiredArchives: () => {
+      mocks.purged += 1;
+      return Promise.resolve([]);
+    },
   },
 }));
 vi.mock('../../../adapters/config-file-storage.js', () => ({
   configFileStorage: {
     list: () => Promise.resolve(['dev', ...Object.keys(mocks.others)]),
     load: (name: string) =>
-      mocks.others[name] ? Promise.resolve(mocks.others[name]) : Promise.reject(new Error('bad')),
+      name in mocks.others && mocks.others[name] === undefined
+        ? Promise.reject(new Error('bad'))
+        : Promise.resolve(mocks.others[name] ?? {}),
   },
 }));
 vi.mock('../../../remote/vscode/index.js', () => ({
@@ -66,7 +88,11 @@ vi.mock('../../../remote/vscode/index.js', () => ({
   removeSSHConfigEntry: () => undefined,
 }));
 
-import { createOutputState, runInRequestContext } from '../../../services/core/request-context.js';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../../../services/core/request-context.js';
 import { installJobDeps } from '../../__tests__/job-deps.js';
 import { registerPruneCommand } from '../prune.js';
 
@@ -75,7 +101,13 @@ let restore: () => void;
 beforeEach(() => {
   mocks.deletes = [];
   mocks.jobs = 0;
+  mocks.format = 'table';
+  mocks.images = [LIVE, EXPIRED, FOREIGN];
+  mocks.archived = [{ repositoryGuid: EXPIRED, deletedAt: '2020-01-01T00:00:00.000Z' }];
   mocks.others = {};
+  mocks.machine = {};
+  mocks.afterDelete = () => undefined;
+  mocks.purged = 0;
   mocks.repos = () => Promise.resolve([{ name: 'app', config: { repositoryGuid: LIVE } }]);
   restore = installJobDeps(() => {
     mocks.jobs += 1;
@@ -183,10 +215,10 @@ describe('machine prune --prune-unknown on a computer with several configs', () 
 
   it.each([[[]], [['--force']]])('a config that cannot be read stops it: %j', async (flags) => {
     mocks.others = { broken: undefined };
-    const text = await local('--prune-unknown', ...flags);
+    for (const form of ['--prune-unknown', '--orphaned-repos']) {
+      await expect(prune(form, ...flags)).rejects.toThrow(/Refused: .*broken \(bad\)/);
+    }
     expect(mocks.deletes).toEqual([]);
-    expect(text).toContain('broken');
-    expect(text).toContain('Nothing was deleted by --prune-unknown');
   });
 
   it('lists guid, size and age, and names the configs it has read', async () => {
@@ -197,12 +229,82 @@ describe('machine prune --prune-unknown on a computer with several configs', () 
     expect(mocks.deletes).toEqual([]);
   });
 
-  it('control: --force of --orphaned-repos still overrides another config', async () => {
+  it('--force of --orphaned-repos does not override another config either', async () => {
     mocks.others = { work: naming };
-    await prune('--orphaned-repos');
-    expect(mocks.deletes).toEqual([EXPIRED]);
-    mocks.deletes = [];
     await prune('--orphaned-repos', '--force');
-    expect(mocks.deletes).toEqual([EXPIRED, FOREIGN]);
+    expect(mocks.deletes).toEqual([EXPIRED]);
+  });
+});
+
+describe('right before each delete', () => {
+  const naming = {
+    resources: { repositories: { x: { tags: { latest: { repositoryGuid: FOREIGN } } } } },
+  };
+
+  it.each([
+    ['mounted', () => (mocks.machine = { [FOREIGN]: { mounted: true } }), 'mounted or running now'],
+    ['registered in a config', () => (mocks.others = { work: naming }), 'exists in work'],
+    ['in a config that broke', () => (mocks.others = { broken: undefined }), undefined],
+  ])('an image that is %s meanwhile stays', async (_what, happens, reason) => {
+    mocks.afterDelete = () => void happens();
+    if (reason === undefined) {
+      await expect(local('--orphaned-repos')).rejects.toThrow(/Refused/);
+    } else {
+      const text = await local('--orphaned-repos');
+      expect(text).toContain(`Skipping ${FOREIGN.slice(0, 8)}…: ${reason}`);
+    }
+    expect(mocks.deletes).toEqual([EXPIRED]);
+  });
+
+  it('a daemon reads its enrolled config again, which may name the image by then', async () => {
+    mocks.afterDelete = () => {
+      mocks.others = {
+        dev: {
+          resources: { repositories: { x: { tags: { latest: { repositoryGuid: OLDER } } } } },
+        },
+      };
+    };
+    mocks.archived.push({ repositoryGuid: OLDER, deletedAt: '2020-01-01T00:00:00.000Z' });
+    mocks.images.push(OLDER);
+    const text = await hosted('--orphaned-repos');
+    expect(mocks.deletes).toEqual([EXPIRED]);
+    expect(text).toContain(`Skipping ${OLDER.slice(0, 8)}…: active in dev`);
+  });
+
+  it('a hosted run that holds a sealed copy of its config deletes nothing and says why', async () => {
+    const context = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [] as string[],
+      config: createRequestConfigScope({} as never),
+    };
+    await runInRequestContext(context, () => prune('--orphaned-repos'));
+    expect(mocks.deletes).toEqual([]);
+    expect(context.stderr.join('\n').replace(/\s+/g, ' ')).toContain(
+      'cannot read the config again'
+    );
+  });
+});
+
+describe('the json document', () => {
+  it('holds what --prune-unknown deleted, and what it left with the reason', async () => {
+    mocks.format = 'json';
+    mocks.machine = { [FOREIGN]: { mounted: true } };
+    await prune('--prune-unknown');
+    const written = vi.mocked(process.stdout.write).mock.calls.map((call) => String(call[0]));
+    expect(JSON.parse(written.join('')).data).toMatchObject({
+      orphaned_repos: [{ guid: EXPIRED }, { guid: FOREIGN }],
+      deleted_repos: [EXPIRED],
+      skipped_repos: [{ guid: FOREIGN, reason: 'mounted or running' }],
+    });
+  });
+});
+
+describe('--dry-run', () => {
+  it('drops no archive record; a real run does', async () => {
+    await prune('--orphaned-repos', '--dry-run');
+    expect(mocks.purged).toBe(0);
+    await prune('--orphaned-repos');
+    expect(mocks.purged).toBe(1);
   });
 });

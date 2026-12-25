@@ -23,13 +23,14 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
     list: async () => [mocks.current, ...Object.keys(mocks.others)],
     load: (name: string) => {
       mocks.loaded.push(name);
-      return Promise.resolve(mocks.others[name]);
+      return Promise.resolve(mocks.others[name] ?? {});
     },
   },
 }));
 
 vi.mock('../core/request-context.js', () => ({
   currentRequestContext: () => (mocks.inRequest ? {} : undefined),
+  currentRequestConfig: () => undefined,
 }));
 
 vi.mock('../core/output.js', () => ({
@@ -67,16 +68,16 @@ describe('analyzePrune', () => {
     expect((await analyzePrune([ORPHAN])).orphaned.map((o) => o.guid)).toEqual([ORPHAN]);
   });
 
-  it('protects a GUID named by another config unless forced', async () => {
+  it('protects a GUID named by another config, forced or not', async () => {
     mocks.others = {
       rediacc: {
         resources: { repositories: { app: { tags: { latest: { repositoryGuid: ORPHAN } } } } },
       },
     };
     expect((await analyzePrune([ORPHAN])).protected[0]?.reason).toContain('exists in rediacc');
-    expect((await analyzePrune([ORPHAN], { force: true })).orphaned[0]?.reason).toBe(
-      'forced (in rediacc)'
-    );
+    const forced = await analyzePrune([ORPHAN], { force: true });
+    expect(forced.orphaned).toEqual([]);
+    expect(forced.protected[0]?.reason).toContain('exists in rediacc');
   });
 
   it('names no --force in reasons when the caller has no such option', async () => {
@@ -85,14 +86,15 @@ describe('analyzePrune', () => {
         resources: { repositories: { app: { tags: { latest: { repositoryGuid: ORPHAN } } } } },
       },
     };
-    const withForce = (await analyzePrune([ORPHAN])).protected[0]?.reason;
-    expect(withForce).toContain('--force');
+    // No caller can force a named image, so the reason never offers it.
+    expect((await analyzePrune([ORPHAN])).protected[0]?.reason).not.toContain('--force');
     const without = (await analyzePrune([ORPHAN], { forceAvailable: false })).protected[0]?.reason;
     expect(without).toContain('exists in eu-bench');
     expect(without).not.toContain('--force');
 
     mocks.others = {};
     mocks.archived = [{ repositoryGuid: ORPHAN, deletedAt: new Date().toISOString() }];
+    expect((await analyzePrune([ORPHAN])).protected[0]?.reason).toContain('--force');
     const archived = (await analyzePrune([ORPHAN], { forceAvailable: false })).protected[0]?.reason;
     expect(archived).toMatch(/^archived 0d ago/);
     expect(archived).not.toContain('--force');
@@ -100,11 +102,9 @@ describe('analyzePrune', () => {
 
   it('refuses to judge anything while a config is unreadable', async () => {
     mocks.others = { locked: { encryption: { mode: 'master-password' } } };
-    expect(await analyzePrune([ORPHAN])).toMatchObject({
-      orphaned: [],
-      protected: [],
-      refused: true,
-    });
+    for (const options of [{}, { force: true }]) {
+      await expect(analyzePrune([ORPHAN], options)).rejects.toThrow(/locked/);
+    }
   });
 });
 
@@ -141,12 +141,15 @@ describe('archive records of other configs', () => {
     expect((await analyzePrune([ORPHAN])).protected[0]?.reason).toMatch(/^archived 0d ago/);
   });
 
-  it('treat a GUID whose every deletedAt is unparseable as never archived', async () => {
+  it('keep an image whose every deletedAt is unparseable, until --force', async () => {
     mocks.archived = [{ repositoryGuid: ORPHAN, deletedAt: 'not-a-date' }];
     mocks.others = {
       rediacc: { resources: { deletedRepositories: [{ repositoryGuid: ORPHAN, deletedAt: 'x' }] } },
     };
-    expect((await analyzePrune([ORPHAN])).orphaned.map((o) => o.guid)).toEqual([ORPHAN]);
+    expect((await analyzePrune([ORPHAN])).protected[0]?.reason).toBe(
+      'archived without a readable date'
+    );
+    expect((await analyzePrune([ORPHAN], { force: true })).orphaned).toHaveLength(1);
   });
 
   it('are bypassed by --force', async () => {
@@ -178,7 +181,7 @@ describe('inside an executor request (review 219d0972.4)', () => {
     const result = await analyzePrune([ORPHAN]);
     expect(result.orphaned).toEqual([]);
     expect(result.protected).toEqual([{ guid: ORPHAN, reason: 'not known to this config' }]);
-    expect(mocks.loaded).toEqual([]);
+    expect(mocks.loaded).toEqual([mocks.current]);
   });
 
   it('still scans the session config', async () => {
@@ -199,6 +202,8 @@ describe('buildPruneReport', () => {
       dry_run: true,
       orphaned_repos: [{ guid: ORPHAN, reason: 'not in any config' }],
       protected_repos: [{ guid: KNOWN, reason: 'active in dev' }],
+      deleted_repos: [],
+      skipped_repos: [],
     });
   });
 });
