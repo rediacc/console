@@ -22,7 +22,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
+      "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
     }
   },
   "backup cancel": {
@@ -47,12 +47,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-09",
-      "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
+      "at": "2026-12-25",
+      "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
     }
   },
   "backup check": {
-    "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
+    "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
     "for": ["can the backup be opened", "test that a snapshot is restorable"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "verify this backup can be restored"
     ],
     "heldOut": [4],
-    "aiDescription": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
+    "aiDescription": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
     "cliOnly": null,
     "sources": [
       {
@@ -73,8 +73,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8d3fc439b6fcecc03cfc9692a7529b1276791da263af90c8f94e4a04a09e1c3f"
+      "at": "2026-12-25",
+      "sourceHash": "a4bba24884c38a6e64e372b9a2930df3176ac341c83c011741e9e4b1d93c32cf"
     }
   },
   "backup immutability show": {
@@ -99,8 +99,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "803227c34d2a8bf184056e3b53804e343b7eaf893508d651ba33a4a104d1ef8d"
+      "at": "2026-12-25",
+      "sourceHash": "aca4cb668901b9f2b6689a10988f5566e7c592aea3a0ff3ff1036bcd21885572"
     }
   },
   "backup list": {
@@ -126,11 +126,11 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
+      "sourceHash": "985bd637e727fadec8956721a5194efa6943e84bdae696277336e72ff309e0de"
     }
   },
   "backup manifests": {
-    "purpose": "Lists the backup snapshot manifests the server has recorded.",
+    "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
     "for": ["show backup manifests", "list snapshot manifests"],
     "notFor": [],
     "questions": [
@@ -141,7 +141,7 @@
       "list recorded backup snapshots"
     ],
     "heldOut": [4],
-    "aiDescription": "Lists the backup snapshot manifests the server has recorded.",
+    "aiDescription": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
     "cliOnly": null,
     "sources": [
       {
@@ -152,7 +152,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
+      "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
     }
   },
   "backup reconcile": {
@@ -208,7 +208,7 @@
     }
   },
   "backup restore": {
-    "purpose": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
+    "purpose": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
     "for": ["restore the backup", "bring a backup back as a repository"],
     "notFor": [],
     "questions": [
@@ -219,7 +219,7 @@
       "rebuild a repo from its backup"
     ],
     "heldOut": [4],
-    "aiDescription": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
+    "aiDescription": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
     "cliOnly": null,
     "sources": [
       {
@@ -230,7 +230,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
+      "sourceHash": "985bd637e727fadec8956721a5194efa6943e84bdae696277336e72ff309e0de"
     }
   },
   "backup retention preview": {
@@ -255,12 +255,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "9e13bfa367d4a778e3b984521e8f55c30c68eb7f88607147a460497782b48194"
+      "at": "2026-12-25",
+      "sourceHash": "bae5326fa2d97a5e6dc33302727279879aae48f820a822d42d4c5e1b139d5b74"
     }
   },
   "backup run": {
-    "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
+    "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
     "for": ["back up now", "run a backup immediately"],
     "notFor": [],
     "questions": [
@@ -271,7 +271,7 @@
       "make a backup before changing something"
     ],
     "heldOut": [4],
-    "aiDescription": "Runs a backup of a repository right now instead of waiting for its schedule.",
+    "aiDescription": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
     "cliOnly": null,
     "sources": [
       {
@@ -281,12 +281,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-09",
-      "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
+      "at": "2026-12-25",
+      "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
     }
   },
   "backup schedule": {
-    "purpose": "Deploys a machine's backup schedule to the machine.",
+    "purpose": "Deploys a machine's backup schedule; a fork only on request. With no enabled strategy bound it removes the timers, which an AI agent may not do on a real machine. dry_run previews.",
     "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
     "notFor": [],
     "questions": [
@@ -297,7 +297,7 @@
       "make backups run automatically"
     ],
     "heldOut": [4],
-    "aiDescription": "Deploys a machine's backup schedule to the machine.",
+    "aiDescription": "Deploys a machine's backup schedule; a fork only on request. With no enabled strategy bound it removes the timers, which an AI agent may not do on a real machine. dry_run previews.",
     "cliOnly": null,
     "sources": [
       {
@@ -307,8 +307,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-09",
-      "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
+      "at": "2026-12-25",
+      "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
     }
   },
   "backup snapshot": {
@@ -333,12 +333,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "16e49a1b664a52529a18fe883d2ec0c96dc0c7dc50916d018d34c0e3f75d925b"
+      "at": "2026-12-25",
+      "sourceHash": "d59a8701799e689b3d457a6121aa55edd63f67fcbca76c3ad05632b5bf6e8a3e"
     }
   },
   "backup status": {
-    "purpose": "Shows the backup status and the timer state on a remote machine.",
+    "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
     "for": ["are the backups running", "show backup status"],
     "notFor": [],
     "questions": [
@@ -349,7 +349,7 @@
       "what is the backup state on this machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the backup status and the timer state on a remote machine.",
+    "aiDescription": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
     "cliOnly": null,
     "sources": [
       {
@@ -359,12 +359,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-09",
-      "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
+      "at": "2026-12-25",
+      "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
     }
   },
   "backup strategy bind": {
-    "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
+    "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
     "for": ["attach a backup strategy to a machine", "use this strategy on that machine"],
     "notFor": [],
     "questions": [
@@ -375,7 +375,7 @@
       "make a machine follow a strategy"
     ],
     "heldOut": [4],
-    "aiDescription": "Binds a backup strategy to a machine so its schedule is deployed there.",
+    "aiDescription": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
     "cliOnly": null,
     "sources": [
       {
@@ -385,8 +385,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-24",
-      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
+      "at": "2026-12-25",
+      "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
     }
   },
   "backup strategy list": {
@@ -411,12 +411,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-24",
-      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
+      "at": "2026-12-25",
+      "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
     }
   },
   "backup strategy remove": {
-    "purpose": "Removes a backup strategy or one of its destinations.",
+    "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
     "for": ["delete a backup strategy", "remove a backup destination"],
     "notFor": [],
     "questions": [
@@ -427,7 +427,7 @@
       "remove where backups are sent"
     ],
     "heldOut": [4],
-    "aiDescription": "Removes a backup strategy or one of its destinations.",
+    "aiDescription": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
     "cliOnly": null,
     "sources": [
       {
@@ -437,12 +437,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-24",
-      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
+      "at": "2026-12-25",
+      "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
     }
   },
   "backup strategy set": {
-    "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
+    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
     "for": ["create a backup strategy", "change how often backups run"],
     "notFor": [],
     "questions": [
@@ -453,7 +453,7 @@
       "set the backup retention"
     ],
     "heldOut": [4],
-    "aiDescription": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
+    "aiDescription": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
     "cliOnly": null,
     "sources": [
       {
@@ -463,8 +463,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-24",
-      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
+      "at": "2026-12-25",
+      "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
     }
   },
   "backup strategy show": {
@@ -489,12 +489,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-24",
-      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
+      "at": "2026-12-25",
+      "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
     }
   },
   "backup strategy unbind": {
-    "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
+    "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
     "for": ["detach a strategy from a machine", "stop backups on this machine"],
     "notFor": [],
     "questions": [
@@ -505,7 +505,7 @@
       "machine should no longer use this strategy"
     ],
     "heldOut": [4],
-    "aiDescription": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
+    "aiDescription": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
     "cliOnly": null,
     "sources": [
       {
@@ -515,8 +515,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-24",
-      "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
+      "at": "2026-12-25",
+      "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
     }
   },
   "backup toc-key sync": {
@@ -541,8 +541,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "2fba3dbf02776d17ec586d74cba1182423232a9569555639303575cdce095105"
+      "at": "2026-12-25",
+      "sourceHash": "c69aefab9392a0ed8cf3ae3d4ade5668d126d399505466db37f8b45a787f8fc4"
     }
   },
   "backup undelete": {
@@ -567,8 +567,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "803227c34d2a8bf184056e3b53804e343b7eaf893508d651ba33a4a104d1ef8d"
+      "at": "2026-12-25",
+      "sourceHash": "aca4cb668901b9f2b6689a10988f5566e7c592aea3a0ff3ff1036bcd21885572"
     }
   },
   "backup usage": {
@@ -594,7 +594,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
+      "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
     }
   },
   "backup verify": {
@@ -620,7 +620,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
+      "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
     }
   }
 }

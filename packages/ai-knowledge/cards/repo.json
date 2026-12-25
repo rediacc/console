@@ -385,12 +385,12 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-22",
-      "sourceHash": "0c4792a70c42becc041600544635c43b5016ff82253574dafbfde4099a7746fe"
+      "at": "2026-12-25",
+      "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
     }
   },
   "repo delete": {
-    "purpose": "Deletes a repository and its data.",
+    "purpose": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
     "for": ["delete a repository", "remove a repo and its data"],
     "notFor": [],
     "questions": [
@@ -401,7 +401,7 @@
       "wipe a repo"
     ],
     "heldOut": [4],
-    "aiDescription": "Deletes a repository and its data.",
+    "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
     "cliOnly": null,
     "sources": [
       {
@@ -411,8 +411,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-22",
-      "sourceHash": "0c4792a70c42becc041600544635c43b5016ff82253574dafbfde4099a7746fe"
+      "at": "2026-12-25",
+      "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
     }
   },
   "repo diff": {
@@ -546,7 +546,7 @@
     }
   },
   "repo fork": {
-    "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity.",
+    "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
     "for": ["fork a repository", "make a copy of the repo to test"],
     "notFor": [],
     "questions": [
@@ -557,7 +557,7 @@
       "create a test fork"
     ],
     "heldOut": [4],
-    "aiDescription": "Forks a repository near instantly with copy on write, giving the fork a new identity.",
+    "aiDescription": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
     "cliOnly": null,
     "sources": [
       {
@@ -567,8 +567,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "c088b9c55986eddc4ea94efce5123b1e419b0a5c88eb75d0ee973b20901b58b3"
+      "at": "2026-12-25",
+      "sourceHash": "11ecd536e7a6426896a613975972de5ccda177c4628cbb4a38f056ced8b5f420"
     }
   },
   "repo freeze": {

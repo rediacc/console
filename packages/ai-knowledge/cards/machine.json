@@ -1,6 +1,6 @@
 {
   "machine access remove": {
-    "purpose": "Unbinds an access key from a machine.",
+    "purpose": "Unbinds an access key from a machine; the next machine access push removes it there. An AI agent is refused on a real machine.",
     "for": ["remove an access key from a machine", "unbind a key"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "stop this key reaching the machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Unbinds an access key from a machine.",
+    "aiDescription": "Unbinds an access key from a machine; the next machine access push removes it there. An AI agent is refused on a real machine.",
     "cliOnly": null,
     "sources": [
       {
@@ -21,12 +21,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
+      "at": "2026-12-25",
+      "sourceHash": "38e21fd63605d7e4ba30b954e408070fa209ab2f05e234d84b4c21ac1288efee"
     }
   },
   "machine access set": {
-    "purpose": "Binds an access key to a machine.",
+    "purpose": "Binds an access key to a machine; machine access push applies it. An AI agent is refused on a real machine.",
     "for": ["bind an access key to a machine", "give a key access to a machine"],
     "notFor": [],
     "questions": [
@@ -37,7 +37,7 @@
       "set machine access"
     ],
     "heldOut": [4],
-    "aiDescription": "Binds an access key to a machine.",
+    "aiDescription": "Binds an access key to a machine; machine access push applies it. An AI agent is refused on a real machine.",
     "cliOnly": null,
     "sources": [
       {
@@ -47,8 +47,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
+      "at": "2026-12-25",
+      "sourceHash": "38e21fd63605d7e4ba30b954e408070fa209ab2f05e234d84b4c21ac1288efee"
     }
   },
   "machine access show": {
@@ -73,8 +73,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
+      "at": "2026-12-25",
+      "sourceHash": "38e21fd63605d7e4ba30b954e408070fa209ab2f05e234d84b4c21ac1288efee"
     }
   },
   "machine add": {
@@ -203,8 +203,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "b4c90e1fc2b7d7c69770bf58d5ff0f975f0c047bda368eb5f76635cd9dd5d18b"
+      "at": "2026-12-25",
+      "sourceHash": "1158001774d0d8e39c0758843ed9cf72c78b9615fd1839547745fa1381e98e4f"
     }
   },
   "machine infra push": {
@@ -416,7 +416,7 @@
     }
   },
   "machine prune": {
-    "purpose": "Prunes orphaned resources and stale snapshots on a machine.",
+    "purpose": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
     "for": ["prune a machine", "clean orphaned resources"],
     "notFor": [],
     "questions": [
@@ -427,7 +427,7 @@
       "garbage collect a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Prunes orphaned resources and stale snapshots on a machine.",
+    "aiDescription": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
     "cliOnly": null,
     "sources": [
       {
@@ -437,8 +437,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "589d2cac3a01da63ec66ac5410321e33bf42331eda6e88a10fcfea439c73cc09"
+      "at": "2026-12-25",
+      "sourceHash": "125b45302ae90a2db7650b9e257ec6e9d0e12c7ec725f8a9e768b8fbb3fd3600"
     }
   },
   "machine remove": {
@@ -598,8 +598,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "7e66149cfa95277fd62885d8e967c5507d06afb849a58aecb4dfabbd7cd6eeeb"
+      "at": "2026-12-25",
+      "sourceHash": "ee7a3640b347b3b582cd61f5d11502c20b58278b63f78545bc892e62f00400a8"
     }
   }
 }

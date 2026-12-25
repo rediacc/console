@@ -1,6 +1,6 @@
 {
   "provider add": {
-    "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line.",
+    "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line. An AI agent and a served request may not set --source.",
     "for": ["add a cloud provider", "connect a provider"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "set up a provider for provisioning"
     ],
     "heldOut": [4],
-    "aiDescription": "Adds a cloud provider. Give the API token through --token-env or the hidden prompt, never as an argument.",
+    "aiDescription": "Adds a cloud provider. Give the API token through --token-env or the hidden prompt, never as an argument. An AI agent may not set source; it names a known one with provider.",
     "cliOnly": null,
     "sources": [
       {
@@ -21,8 +21,8 @@
     ],
     "review": {
       "by": "ck6-recheck",
-      "at": "2026-12-13",
-      "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
+      "at": "2026-12-25",
+      "sourceHash": "28d004df9a343907d1439f34cfdf34b2106d7936c6b89b77457888364ea7f717"
     }
   },
   "provider list": {
@@ -47,8 +47,8 @@
     ],
     "review": {
       "by": "ck6-recheck",
-      "at": "2026-12-13",
-      "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
+      "at": "2026-12-25",
+      "sourceHash": "28d004df9a343907d1439f34cfdf34b2106d7936c6b89b77457888364ea7f717"
     }
   },
   "provider remove": {
@@ -73,8 +73,8 @@
     ],
     "review": {
       "by": "ck6-recheck",
-      "at": "2026-12-13",
-      "sourceHash": "628c7e7aa76fdde3756784acf9c18e24dc00a4ff4583e0d2ba3363dd633d3230"
+      "at": "2026-12-25",
+      "sourceHash": "28d004df9a343907d1439f34cfdf34b2106d7936c6b89b77457888364ea7f717"
     }
   }
 }

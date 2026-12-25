@@ -21,8 +21,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "2087d92de7fe87701a7a5d82475cd6835a6eef6f1516cb4b363ad479332693f4"
+      "at": "2026-12-25",
+      "sourceHash": "fec63861d8cdeeb5f7a7cb633ba7a2d5582d1df90d4bf4e7ebfe3c4dda2cd55b"
     }
   },
   "config clear": {
@@ -32,7 +32,7 @@
     "questions": [
       "reset the defaults",
       "clear a default value",
-      "forget the default team",
+      "forget the default language",
       "remove all config defaults",
       "unset a default"
     ],
@@ -47,8 +47,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
+      "at": "2026-12-25",
+      "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
     }
   },
   "config field list": {
@@ -73,12 +73,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
+      "at": "2026-12-25",
+      "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
     }
   },
   "config field set": {
-    "purpose": "Writes a config value at a JSON Pointer.",
+    "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
     "for": ["set a config field", "write a value into the config"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "edit the config at a path"
     ],
     "heldOut": [4],
-    "aiDescription": "Writes a config value at a JSON Pointer.",
+    "aiDescription": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
     "cliOnly": null,
     "sources": [
       {
@@ -99,12 +99,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
+      "at": "2026-12-25",
+      "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
     }
   },
   "config field unset": {
-    "purpose": "Deletes a config value at a JSON Pointer.",
+    "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
     "for": ["delete a config field", "remove a value from the config"],
     "notFor": [],
     "questions": [
@@ -115,7 +115,7 @@
       "drop a value at a path"
     ],
     "heldOut": [4],
-    "aiDescription": "Deletes a config value at a JSON Pointer.",
+    "aiDescription": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
     "cliOnly": null,
     "sources": [
       {
@@ -125,12 +125,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ae60f7c145ddd7406e2345dbc203f5a077f4c3d2e4469b31aa9eaf7d689611c2"
+      "at": "2026-12-25",
+      "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
     }
   },
   "config prune": {
-    "purpose": "Sweeps stale leftovers out of the local config file.",
+    "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
     "for": ["clean up the config", "remove stale config entries"],
     "notFor": [],
     "questions": [
@@ -141,7 +141,7 @@
       "the config has junk in it"
     ],
     "heldOut": [4],
-    "aiDescription": "Sweeps stale leftovers out of the local config file.",
+    "aiDescription": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
     "cliOnly": null,
     "sources": [
       {
@@ -151,8 +151,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "1910b1f322c7134a632a34b099c91c374271d0924045484f47dfc72b2adf71b9"
+      "at": "2026-12-25",
+      "sourceHash": "f217e44b067cc30797fbb2f107706c488d2943d982022dd3384897b50dce87dc"
     }
   },
   "config reconcile": {
@@ -177,23 +177,23 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
+      "at": "2026-12-25",
+      "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
     }
   },
   "config set": {
-    "purpose": "Sets a default value such as the team, region or bridge.",
-    "for": ["set a default", "change the default team"],
+    "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
+    "for": ["set a default", "change the default datastore size"],
     "notFor": [],
     "questions": [
       "set a default",
-      "change the default team",
-      "set the default region",
-      "choose a default bridge",
+      "change the default datastore size",
+      "set the default language",
+      "set the prune grace days",
       "configure a default value"
     ],
     "heldOut": [4],
-    "aiDescription": "Sets a default value such as the team, region or bridge.",
+    "aiDescription": "Sets a default: the language, datastore size or prune grace period. Team, region, machine and bridge are not keys.",
     "cliOnly": null,
     "sources": [
       {
@@ -203,8 +203,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
+      "at": "2026-12-25",
+      "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
     }
   },
   "config show": {
@@ -229,8 +229,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6e00aec867880d24393df57f81fd5a27f7b94a434b66badb3e601a21148e816e"
+      "at": "2026-12-25",
+      "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
     }
   }
 }

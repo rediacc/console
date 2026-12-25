@@ -208,7 +208,7 @@
     },
     {
       "path": "backup check",
-      "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
+      "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
       "notFor": [],
       "signature": "<repo-ref> [--path <file>]",
       "example": "rdc backup check <repo-ref> [--path <file>]",
@@ -320,7 +320,7 @@
     },
     {
       "path": "backup manifests",
-      "purpose": "Lists the backup snapshot manifests the server has recorded.",
+      "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
       "notFor": [],
       "signature": "[repo-ref] [--limit <n>] [--before <cursor>]",
       "example": "rdc backup manifests [repo-ref] [--limit <n>] [--before <cursor>]",
@@ -397,7 +397,7 @@
     },
     {
       "path": "backup restore",
-      "purpose": "Turns a backup artifact into a live repository, optionally under a new name or on another machine.",
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
       "notFor": [],
       "signature": "<artifact-ref> [--machine <name>] [--datastore <name>]",
       "example": "rdc backup restore shop@backup-1 -m prod-1",
@@ -472,7 +472,7 @@
     },
     {
       "path": "backup run",
-      "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
+      "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
       "notFor": [],
       "signature": "[strategy] --machine <name> [--repo <name>]",
       "example": "rdc backup run [strategy] --machine <name> [--repo <name>]",
@@ -492,7 +492,7 @@
     },
     {
       "path": "backup schedule",
-      "purpose": "Deploys a machine's backup schedule to the machine.",
+      "purpose": "Deploys a machine's backup schedule; a fork only on request. With no enabled strategy bound it removes the timers, which an AI agent may not do on a real machine. dry_run previews.",
       "notFor": [],
       "signature": "--machine <name>",
       "example": "rdc backup schedule --machine <name>",
@@ -550,7 +550,7 @@
     },
     {
       "path": "backup status",
-      "purpose": "Shows the backup status and the timer state on a remote machine.",
+      "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
       "notFor": [],
       "signature": "[strategy] --machine <name>",
       "example": "rdc backup status [strategy] --machine <name>",
@@ -570,7 +570,7 @@
     },
     {
       "path": "backup strategy bind",
-      "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
+      "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
       "notFor": [],
       "signature": "<strategy> --machine <name>",
       "example": "rdc backup strategy bind <strategy> --machine <name>",
@@ -611,7 +611,7 @@
     },
     {
       "path": "backup strategy remove",
-      "purpose": "Removes a backup strategy or one of its destinations.",
+      "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
       "notFor": [],
       "signature": "<strategy> [--destination <name>]",
       "example": "rdc backup strategy remove <strategy> [--destination <name>]",
@@ -632,7 +632,7 @@
     },
     {
       "path": "backup strategy set",
-      "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
+      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
       "notFor": [],
       "signature": "<strategy> [--mode <mode>]",
       "example": "rdc backup strategy set nightly --cron \"0 3 * * *\" --mode hot",
@@ -673,7 +673,7 @@
     },
     {
       "path": "backup strategy unbind",
-      "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
+      "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
       "notFor": [],
       "signature": "<strategy> --machine <name>",
       "example": "rdc backup strategy unbind <strategy> --machine <name>",
@@ -1174,7 +1174,7 @@
         "clear a default value",
         "reset the defaults",
         "clear a default value",
-        "forget the default team",
+        "forget the default language",
         "remove all config defaults"
       ]
     },
@@ -1281,7 +1281,7 @@
     },
     {
       "path": "config field set",
-      "purpose": "Writes a config value at a JSON Pointer.",
+      "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
       "notFor": [],
       "signature": "--pointer <pointer> --new <value>",
       "example": "rdc config field set --pointer <pointer> --new <value>",
@@ -1303,7 +1303,7 @@
     },
     {
       "path": "config field unset",
-      "purpose": "Deletes a config value at a JSON Pointer.",
+      "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
       "notFor": [],
       "signature": "--pointer <pointer>",
       "example": "rdc config field unset --pointer <pointer>",
@@ -1415,7 +1415,7 @@
     },
     {
       "path": "config prune",
-      "purpose": "Sweeps stale leftovers out of the local config file.",
+      "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
       "notFor": [],
       "signature": "",
       "example": "rdc config prune",
@@ -1517,7 +1517,7 @@
     },
     {
       "path": "config set",
-      "purpose": "Sets a default value such as the team, region or bridge.",
+      "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
       "notFor": [],
       "signature": "<key> <value>",
       "example": "rdc config set <key> <value>",
@@ -1529,11 +1529,11 @@
       "terms": [
         "Set a default value (team, region, bridge)",
         "set a default",
-        "change the default team",
+        "change the default datastore size",
         "set a default",
-        "change the default team",
-        "set the default region",
-        "choose a default bridge"
+        "change the default datastore size",
+        "set the default language",
+        "set the prune grace days"
       ]
     },
     {
@@ -1601,7 +1601,7 @@
     },
     {
       "path": "datastore attach",
-      "purpose": "Attaches a datastore to a machine.",
+      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
       "notFor": [],
       "signature": "<datastore> --to <machine> [--writes <disposition>]",
       "example": "rdc datastore attach data-1 --to prod-1",
@@ -1641,7 +1641,7 @@
     },
     {
       "path": "datastore delete",
-      "purpose": "Destroys a datastore and everything in it.",
+      "purpose": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore delete <datastore>",
@@ -1661,7 +1661,7 @@
     },
     {
       "path": "datastore detach",
-      "purpose": "Detaches a datastore from the machine it is attached to.",
+      "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore detach <datastore>",
@@ -1681,7 +1681,7 @@
     },
     {
       "path": "datastore fork",
-      "purpose": "Forks a datastore copy on write, so the copy is near instant.",
+      "purpose": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
       "notFor": [],
       "signature": "<datastore> --tag <tag> [--attach-to <machine>] [--writes <disposition>]",
       "example": "rdc datastore fork data-1 --tag test",
@@ -1721,7 +1721,7 @@
     },
     {
       "path": "datastore resize",
-      "purpose": "Grows or shrinks a datastore.",
+      "purpose": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
       "notFor": [],
       "signature": "<datastore> --size <size>",
       "example": "rdc datastore resize <datastore> --size <size>",
@@ -2188,7 +2188,7 @@
     },
     {
       "path": "machine access remove",
-      "purpose": "Unbinds an access key from a machine.",
+      "purpose": "Unbinds an access key from a machine; the next machine access push removes it there. An AI agent is refused on a real machine.",
       "notFor": [],
       "signature": "<machine> --key <key>",
       "example": "rdc machine access remove <machine> --key <key>",
@@ -2209,7 +2209,7 @@
     },
     {
       "path": "machine access set",
-      "purpose": "Binds an access key to a machine.",
+      "purpose": "Binds an access key to a machine; machine access push applies it. An AI agent is refused on a real machine.",
       "notFor": [],
       "signature": "<machine> --key <key>",
       "example": "rdc machine access set <machine> --key <key>",
@@ -2548,7 +2548,7 @@
     },
     {
       "path": "machine prune",
-      "purpose": "Prunes orphaned resources and stale snapshots on a machine.",
+      "purpose": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
       "notFor": [],
       "signature": "<name> [--grace-days <days>]",
       "example": "rdc machine prune <name> [--grace-days <days>]",
@@ -3007,7 +3007,7 @@
     },
     {
       "path": "provider add",
-      "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line.",
+      "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line. An AI agent and a served request may not set --source.",
       "notFor": [],
       "signature": "<name> [--ssh-key-format <format>]",
       "example": "rdc provider add <name> [--ssh-key-format <format>]",
@@ -3492,7 +3492,7 @@
     },
     {
       "path": "repo delete",
-      "purpose": "Deletes a repository and its data.",
+      "purpose": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo delete shop",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "repo fork",
-      "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity.",
+      "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
       "notFor": [],
       "signature": "<ref> --tag <name>",
       "example": "rdc repo fork shop --tag test",

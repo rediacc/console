@@ -1,6 +1,6 @@
 {
   "datastore attach": {
-    "purpose": "Attaches a datastore to a machine.",
+    "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
     "for": ["attach a datastore", "connect a datastore to a machine"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "plug a datastore into a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Attaches a datastore to a machine.",
+    "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
     "cliOnly": null,
     "sources": [
       {
@@ -21,8 +21,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore create": {
@@ -47,12 +47,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore delete": {
-    "purpose": "Destroys a datastore and everything in it.",
+    "purpose": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
     "for": ["delete a datastore", "destroy a datastore and its data"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "this datastore is no longer needed"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys a datastore and everything in it.",
+    "aiDescription": "Destroys a datastore and its data. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed.",
     "cliOnly": null,
     "sources": [
       {
@@ -73,12 +73,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore detach": {
-    "purpose": "Detaches a datastore from the machine it is attached to.",
+    "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
     "for": ["detach a datastore", "disconnect a datastore"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "release a datastore"
     ],
     "heldOut": [4],
-    "aiDescription": "Detaches a datastore from the machine it is attached to.",
+    "aiDescription": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
     "cliOnly": null,
     "sources": [
       {
@@ -99,12 +99,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore fork": {
-    "purpose": "Forks a datastore copy on write, so the copy is near instant.",
+    "purpose": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
     "for": ["fork a datastore", "copy a datastore quickly"],
     "notFor": [],
     "questions": [
@@ -115,7 +115,7 @@
       "snapshot copy of a datastore"
     ],
     "heldOut": [4],
-    "aiDescription": "Forks a datastore copy on write, so the copy is near instant.",
+    "aiDescription": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
     "cliOnly": null,
     "sources": [
       {
@@ -125,8 +125,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore list": {
@@ -151,12 +151,12 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore resize": {
-    "purpose": "Grows or shrinks a datastore.",
+    "purpose": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
     "for": ["resize a datastore", "make a datastore bigger"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "change datastore size"
     ],
     "heldOut": [4],
-    "aiDescription": "Grows or shrinks a datastore.",
+    "aiDescription": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
     "cliOnly": null,
     "sources": [
       {
@@ -177,8 +177,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore snapshot create": {
@@ -203,8 +203,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore snapshot list": {
@@ -229,8 +229,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   },
   "datastore status": {
@@ -255,8 +255,8 @@
     ],
     "review": {
       "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
+      "at": "2026-12-25",
+      "sourceHash": "c1274dd847363ff93f4ae050cb218d4908914ff127cf8081704b82e690136ef6"
     }
   }
 }
