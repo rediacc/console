@@ -22,4 +22,4 @@ Body-Sig: 840ea139f4828e1f
 Anchor: in-diff
 Claim: The union `{ ...aiProviders, ...own }` resurrects a provider that an older build deleted from `ai.providers` while the `aiProviders` section still holds it, because that build keeps the unknown section unchanged; the cached file shows it again until the next pull. The old code dropped the section whenever `ai.providers` was non-empty, and no test covers a deletion made in the old build itself (the test covers only a deletion made elsewhere, cleared by the pull).
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 3c4de0d2651afcd74f959a9afd17f66f5ec30e2f | d778be9d 2026-12-25T11:47:44Z
