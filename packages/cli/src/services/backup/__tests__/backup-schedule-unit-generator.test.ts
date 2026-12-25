@@ -12,6 +12,7 @@ import type { ScheduleUnitSpec } from '../backup-schedule-targets.js';
 import {
   accountServerFlags,
   buildBackupCommands,
+  cronToOnCalendar,
   generateAlertServiceUnit,
   generateServiceUnit,
   isolateCommands,
@@ -250,5 +251,30 @@ describe('one snapshot command per enabled destination', () => {
 
   it('keeps a single command bare', () => {
     expect(isolateCommands(['one'])).toEqual(['one']);
+  });
+});
+
+describe('cronToOnCalendar', () => {
+  it.each([
+    // The plain forms keep their text, so their timers do not change.
+    ['0 3 * * *', '*-*-* 03:00:00'],
+    ['0 3 1 * *', '*-*-01 03:00:00'],
+    ['0 3 * * 0', 'Sun *-*-* 03:00:00'],
+    ['0 3 * * 1,3', 'Mon,Wed *-*-* 03:00:00'],
+    ['0 3 1,15 * *', '*-*-01,15 03:00:00'],
+    // systemd refuses `1-5`, `*/2` and month names, and such a timer never runs.
+    ['0 3 * * 1-5', 'Mon,Tue,Wed,Thu,Fri *-*-* 03:00:00'],
+    ['0 3 * * 5-7', 'Sun,Fri,Sat *-*-* 03:00:00'],
+    ['0 3 * * mon-wed', 'Mon,Tue,Wed *-*-* 03:00:00'],
+    ['0 3 1-3 * *', '*-*-01,02,03 03:00:00'],
+    ['0 3 */10 * *', '*-*-01,11,21,31 03:00:00'],
+    ['0 3 1 */6 *', '*-01,07-01 03:00:00'],
+    ['0 3 1 jan,jul *', '*-01,07-01 03:00:00'],
+    ['0 5,*/6 * * *', '*-*-* 05,00/6:00:00'],
+    // Two day fields: cron runs on either, and systemd on both, so each gets a line.
+    ['0 3 1 * 1', '*-*-01 03:00:00\nOnCalendar=Mon *-*-* 03:00:00'],
+    ['0 3 */2 * 1', 'Mon *-*-01,03,05,07,09,11,13,15,17,19,21,23,25,27,29,31 03:00:00'],
+  ])('%s', (cron, calendar) => {
+    expect(cronToOnCalendar(cron)).toBe(calendar);
   });
 });

@@ -81,12 +81,24 @@ function expandField(field: string, spec: FieldSpec): Set<number> {
   return out;
 }
 
-interface DayRule {
+export interface DayRule {
   months: Set<number>;
   doms: Set<number>;
   dows: Set<number>;
   domRestricted: boolean;
   dowRestricted: boolean;
+}
+
+/** The days that the last three fields of a cron select. Throws on a field that is no cron. */
+export function dayRuleOf(domF: string, monF: string, dowF: string): DayRule {
+  return {
+    months: expandField(monF, { min: 1, max: 12, names: MONTH_NAMES, nameBase: 1 }),
+    doms: expandField(domF, { min: 1, max: 31 }),
+    dows: new Set([...expandField(dowF, { min: 0, max: 7, names: DOW_NAMES })].map((d) => d % 7)),
+    // Vixie cron: a field that starts with a star (`*`, `*/2`) is unrestricted for the day-of-month/day-of-week rule.
+    domRestricted: !domF.startsWith('*'),
+    dowRestricted: !dowF.startsWith('*'),
+  };
 }
 
 function dayMatches(date: Date, rule: DayRule): boolean {
@@ -105,14 +117,7 @@ function cronFireTimes(cron: string, firstDay = 0, endDay = REFERENCE_DAYS): num
   const [minF, hourF, domF, monF, dowF] = fields;
   const minutes = [...expandField(minF, { min: 0, max: 59 })].sort((a, b) => a - b);
   const hours = [...expandField(hourF, { min: 0, max: 23 })].sort((a, b) => a - b);
-  const rule: DayRule = {
-    months: expandField(monF, { min: 1, max: 12, names: MONTH_NAMES, nameBase: 1 }),
-    doms: expandField(domF, { min: 1, max: 31 }),
-    dows: new Set([...expandField(dowF, { min: 0, max: 7, names: DOW_NAMES })].map((d) => d % 7)),
-    // Vixie cron: a field that starts with a star (`*`, `*/2`) is unrestricted for the day-of-month/day-of-week rule.
-    domRestricted: !domF.startsWith('*'),
-    dowRestricted: !dowF.startsWith('*'),
-  };
+  const rule = dayRuleOf(domF, monF, dowF);
   return fireTimes(rule, hours, minutes, firstDay, endDay);
 }
 
