@@ -92,7 +92,8 @@ const messageOf = (error: unknown): string =>
 
 /**
  * The VMs of the cluster that do not exist yet: the only ones `renet ops up` is given, beside the control VM. renet wipes
- * the disks of the Ceph VMs it sets up, so a Ceph that is partly there is refused.
+ * the disks of the Ceph VMs it sets up, so a Ceph that is partly there is refused. Where `group` is not proven a VM can
+ * exist all the same; KEEP_EXISTING, without which nothing is ever handed over, makes renet refuse it.
  */
 function newVms(
   clusterName: string,
@@ -119,9 +120,6 @@ function newVms(
   }
   const ceph = cephIds.filter((id) => wanted.includes(id));
   const missing = ceph.filter((id) => !group.vms.has(id));
-  if (missing.length > 0 && !group.proven) {
-    throw stateMismatch(t('commands.cluster.create.cephUnproven', { cluster: clusterName }));
-  }
   if (missing.length > 0 && missing.length < ceph.length) {
     const names = missing.map((id) => kvmDomain(topology, id)).join(', ');
     throw stateMismatch(t('commands.cluster.create.cephPartial', { cluster: clusterName, names }));

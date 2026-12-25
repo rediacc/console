@@ -243,14 +243,28 @@ describe('a KVM cluster on a backend that proves nothing', () => {
   it.each([
     ['none is listed', []],
     ['they are listed as not found', [21, 22].map((id) => ({ id, status: 'not found' }))],
-  ])('sets up no Ceph when %s', async (_what, reported) => {
-    h.reported = reported;
-    await expect(provisionKvmCluster('prod', cluster(1, 2))).rejects.toMatchObject({
-      exitCode: 12,
-      message: expect.stringMatching(/cannot prove.*would wipe them/),
-    });
-    expect(h.ups).toEqual([]);
-  });
+  ])(
+    'hands Ceph VMs over only with the promise to keep existing ones, when %s',
+    async (_what, reported) => {
+      h.reported = reported;
+      // renet finds one that exists after all, and ends its run before the first change.
+      h.upError = 'The VM rediacc-prod-21 exists and is not made anew';
+      await expect(provisionKvmCluster('prod', cluster(1, 2))).rejects.toThrow(
+        /rediacc-prod-21 exists/
+      );
+      // A renet that does not know the promise changes nothing either.
+      h.upError = 'Error: unknown flag: --keep-existing';
+      await expect(provisionKvmCluster('prod', cluster(1, 2))).rejects.toMatchObject({
+        exitCode: 12,
+        message: expect.stringMatching(/too old/),
+      });
+      // Control: a cluster with Ceph can be created here.
+      h.upError = '';
+      await provisionKvmCluster('prod', cluster(1, 2));
+      expect(booted()).toEqual(Array.from({ length: 3 }, () => ['11', '21 22']));
+      for (const { args } of h.ups) expect(args).toEqual(['up', '--keep-existing', '--parallel']);
+    }
+  );
 
   it('control: goes on without Ceph, or with one that exists, and takes a create for unfinished in no case', async () => {
     h.upError = 'killed';

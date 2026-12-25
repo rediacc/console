@@ -96,7 +96,8 @@ async function reportedGroup(topology: KvmTopology): Promise<KvmGroup> {
 /**
  * The VMs of the cluster that exist on this computer. libvirt is asked itself, and one that does not answer throws. For
  * the other backends the answer is renet's and `proven` is false: a hypervisor that does not answer looks like one
- * without VMs, so nothing may be destroyed or set up on the strength of a missing VM.
+ * without VMs, so nothing may be destroyed on the strength of a missing VM, and renet has to judge again before it sets
+ * one up.
  */
 export function kvmGroup(topology: KvmTopology): Promise<KvmGroup> {
   const libvirt = process.platform === 'linux' && (process.env.REDIACC_INFRA || 'kvm') === 'kvm';
