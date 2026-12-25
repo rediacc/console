@@ -1,10 +1,10 @@
 """Seal and open D1 exports from Python, through `scripts/ops/d1-export-seal.ts` (agent/plans/PLAN-d1-recovery-readiness.md Design 1-3, box DR2).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.export_seal --check-recipients [<recipients.json>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.export_seal --check-recipients [--allow-test] [<recipients.json>]
 
 The CLI is the one implementation of the RDX1 format (`packages/shared/src/backup/export-seal.ts`); this module only builds argv lists for it (no shell) and reads its exit codes: 0 done, 1 the sealed file is refused, 2 usage or input error, 3 any other failure. A private key goes to `open --key -` on stdin, so it never touches a file or an argv. Neither the key nor any plaintext reaches a log line: a failure carries the CLI's one stderr line, which by its own contract names only an error code and a reason.
 
-`--check-recipients` refuses (rc 1) a recipients file with fewer than two recipients or a fingerprint that does not match its key; the fingerprint is recomputed here (first 8 bytes of SHA-256 over the SPKI DER), not taken from the CLI.
+`--check-recipients` refuses (rc 1) a recipients file with fewer than two recipients or a fingerprint that does not match its key; the fingerprint is recomputed here (first 8 bytes of SHA-256 over the SPKI DER), not taken from the CLI. It also refuses the throwaway test keys, whose private halves are public, unless `--allow-test` is given; only a bench target may seal to them.
 """
 
 from __future__ import annotations
@@ -27,6 +27,8 @@ EXIT_INPUT = 2
 EXIT_OTHER = 3
 # The DER prefix of an X25519 SubjectPublicKeyInfo; the 32 raw key bytes follow it.
 SPKI_X25519_PREFIX = bytes.fromhex("302a300506032b656e032100")
+# The two keys of packages/shared/src/backup/__tests__/fixtures/export-seal/vector.json. Their private halves are public, so a file that lists one is a test file whether or not the entry says so.
+TEST_FINGERPRINTS = frozenset({"45cffceab73d867f", "8409d670f00bfd8f"})
 
 
 class SealError(Exception):
@@ -123,6 +125,19 @@ def check_recipients(path: pathlib.Path) -> list[str]:
     return problems
 
 
+def holds_test_keys(path: pathlib.Path) -> bool:
+    """True when an entry is marked `"test": true` or is one of the public test keys. An unreadable file answers False: `check_recipients` is what refuses it."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    entries = doc.get("recipients") if isinstance(doc, dict) else None
+    return isinstance(entries, list) and any(
+        isinstance(e, dict) and (e.get("test") is True or e.get("fingerprint") in TEST_FINGERPRINTS)
+        for e in entries
+    )
+
+
 def seal(
     src: pathlib.Path,
     dest: pathlib.Path,
@@ -165,14 +180,20 @@ def open_(src: pathlib.Path, dest: pathlib.Path, private_key_pem: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    allow_test = "--allow-test" in argv
+    argv = [a for a in argv if a != "--allow-test"]
     if not argv or argv[0] != "--check-recipients" or len(argv) > 2:
         print(
-            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.ops.export_seal --check-recipients [<recipients.json>]",
+            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.ops.export_seal --check-recipients [--allow-test] [<recipients.json>]",
             file=sys.stderr,
         )
         return 2
     path = pathlib.Path(argv[1]) if len(argv) == 2 else paths.repo_root() / RECIPIENTS_REL
     problems = check_recipients(path)
+    if not allow_test and holds_test_keys(path):
+        problems.append(
+            "it lists a test key whose private half is public; only a bench target may seal to it (--allow-test)"
+        )
     for p in problems:
         print("x %s" % p, file=sys.stderr)
     if problems:

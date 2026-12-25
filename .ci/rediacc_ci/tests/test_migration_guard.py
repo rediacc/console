@@ -224,7 +224,7 @@ def test_deploy_refuses_a_destructive_migration_when_the_export_is_not_uploaded(
     events, tmp_path = deploy
     target = _target(tmp_path / "workers" / "account", bench=False)
     monkeypatch.setattr(port, "company_from_args", lambda _root, _args: target)
-    monkeypatch.setattr(port, "_test_recipients", lambda _p: False)
+    monkeypatch.setattr(port.export_seal, "holds_test_keys", lambda _p: False)
     monkeypatch.setattr(backup_d1, "export_sealed", _fake_export([], uploaded=False))
     assert port.main(ARGV) == 1
     assert not _applied(events)
@@ -252,7 +252,7 @@ def test_deploy_refuses_when_the_export_fails(deploy, monkeypatch) -> None:
 def test_deploy_refuses_test_recipients_off_bench(deploy, monkeypatch) -> None:
     events, tmp_path = deploy
     calls: list = []
-    monkeypatch.setattr(port, "_test_recipients", lambda _p: True)
+    monkeypatch.setattr(port.export_seal, "holds_test_keys", lambda _p: True)
     target = _target(tmp_path / "workers" / "account", bench=False)
     monkeypatch.setattr(port, "company_from_args", lambda _root, _args: target)
     monkeypatch.setattr(backup_d1, "export_sealed", _fake_export(calls))

@@ -431,18 +431,6 @@ def migration_refused(
     return False
 
 
-def _test_recipients(path: pathlib.Path) -> bool:
-    """True when the recipients file marks any entry `"test": true` (throwaway keys whose private halves are public)."""
-    try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
-    entries = doc.get("recipients") if isinstance(doc, dict) else None
-    return isinstance(entries, list) and any(
-        isinstance(e, dict) and e.get("test") is True for e in entries
-    )
-
-
 def _report(verdict: migration_guard.Verdict, shown: typing.Callable[[str], str]) -> None:
     for line in verdict.lines:
         if line.startswith("x "):
@@ -505,7 +493,7 @@ def export_refused(
         )
         return False
     root = common.repo_root()
-    if not bench and _test_recipients(root / export_seal.RECIPIENTS_REL):
+    if not bench and export_seal.holds_test_keys(root / export_seal.RECIPIENTS_REL):
         log.error(
             shown(
                 "export guard: %s holds test recipients, which only a bench target may seal to; destructive %s needs the real keys"

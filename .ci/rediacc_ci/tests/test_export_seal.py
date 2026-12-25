@@ -7,6 +7,8 @@ with a fake wrangler export and a fake upload.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import pathlib
 import stat
@@ -33,7 +35,39 @@ def test_committed_recipients_are_test_keys_and_check_clean() -> None:
     assert len(doc["recipients"]) >= 2
     assert all(r.get("test") is True for r in doc["recipients"])
     assert export_seal.check_recipients(RECIPIENTS) == []
-    assert export_seal.main(["--check-recipients", str(RECIPIENTS)]) == 0
+    assert export_seal.main(["--check-recipients", "--allow-test", str(RECIPIENTS)]) == 0
+
+
+def test_check_recipients_refuses_the_public_test_keys(capsys: pytest.CaptureFixture[str]) -> None:
+    assert export_seal.main(["--check-recipients", str(RECIPIENTS)]) == 1
+    assert "test key" in capsys.readouterr().err
+
+
+def test_a_public_test_key_is_known_without_its_mark(tmp_path: pathlib.Path) -> None:
+    doc = json.loads(RECIPIENTS.read_text())
+    for r in doc["recipients"]:
+        del r["test"]
+    path = tmp_path / "unmarked.json"
+    path.write_text(json.dumps(doc))
+    assert export_seal.holds_test_keys(path)
+    assert export_seal.main(["--check-recipients", str(path)]) == 1
+
+
+def test_real_recipients_are_no_test_keys(tmp_path: pathlib.Path) -> None:
+    doc: dict[str, list[dict[str, str]]] = {"recipients": []}
+    for i in range(2):
+        der = export_seal.SPKI_X25519_PREFIX + bytes([i + 1]) * 32
+        doc["recipients"].append(
+            {
+                "name": "real-%d" % i,
+                "spki": base64.b64encode(der).decode(),
+                "fingerprint": hashlib.sha256(der).hexdigest()[:16],
+            }
+        )
+    path = tmp_path / "real.json"
+    path.write_text(json.dumps(doc))
+    assert not export_seal.holds_test_keys(path)
+    assert export_seal.main(["--check-recipients", str(path)]) == 0
 
 
 def test_check_recipients_refuses_one_recipient(tmp_path: pathlib.Path) -> None:
