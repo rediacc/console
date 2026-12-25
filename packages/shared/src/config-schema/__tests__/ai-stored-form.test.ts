@@ -230,7 +230,7 @@ describe('a build that does not know the present form', () => {
     return { ...fromFullConfig(known as FullConfig), aiProviders } as unknown as RdcConfig;
   };
 
-  it('parses the config, shows no providers, and leaves out their commitments when it writes', async () => {
+  it('parses the config, shows no providers, and knows none of their commitments when it writes', async () => {
     const stored = await push(configWith({ providers, default: 'own' }));
     const seen = readByOldBuild(await open(stored));
     expect(seen.ai).toEqual({ default: 'own', providers: {} });
@@ -242,16 +242,48 @@ describe('a build that does not know the present form', () => {
     expect(lost).toHaveLength(3);
   });
 
-  it('its cached file opens with the providers, and a leftover of it never comes back', async () => {
+  it('its cached file opens with the providers of both places, its own first', async () => {
     const cached = readByOldBuild(
       await open(await push(configWith({ providers, default: 'own' })))
     );
     expect(normalizeV3Document(cached).ai).toEqual({ providers, default: 'own' });
-    // The document has providers of its own, or the last one was deleted: the key is only left over.
-    const left = { ...configWith({ providers: { own: providers.own } }), aiProviders: providers };
-    expect(normalizeV3Document(left)).toEqual(configWith({ providers: { own: providers.own } }));
+    // A person added one and changed one in that build: nothing that stands only in one place is lost.
+    const added = { ...providers.own, key: 'key-added-there' };
+    const changed = { ...providers.own, key: 'key-changed-there' };
+    const both = { ...cached, ai: { default: 'own', providers: { added, own: changed } } };
+    expect(normalizeV3Document(both).ai).toEqual({
+      default: 'own',
+      providers: { ...providers, added, own: changed },
+    });
+  });
+
+  it('a section left in a document is never written', async () => {
     const deleted = { ...configWith({ providers: {} }), aiProviders: providers } as RdcConfig;
-    expect(fromFullConfig(await open(await push(deleted))).ai).toEqual({ providers: {} });
+    const saved = await open(await push(deleted));
+    expect(storedLeavesOf(saved).filter((leaf) => leaf.startsWith('/aiProviders'))).toEqual([]);
+    expect(fromFullConfig(saved).ai).toEqual({ providers: {} });
+  });
+
+  it('mixed with other names holds the providers of both', () => {
+    const full = toFullConfig(configWith({ providers }), { version: 2, sdkEpoch: 1 });
+    const mixed = { ...full, ai: { providers: { extra: providers.own } } } as FullConfig;
+    expect(fromFullConfig(mixed).ai).toEqual({ providers: { ...providers, extra: providers.own } });
+  });
+
+  it('stores nothing but the empty record beside providers without a default, and for none at all', () => {
+    const sectionsOf = (ai: unknown) => {
+      const { ai: root, aiProviders } = toFullConfig(configWith(ai), {
+        version: 2,
+        sdkEpoch: 1,
+      }) as FullConfig & { aiProviders?: unknown };
+      return { root, aiProviders };
+    };
+    expect(sectionsOf({ providers })).toEqual({ root: { providers: {} }, aiProviders: providers });
+    expect(sectionsOf({ providers: {} })).toEqual({
+      root: { providers: {} },
+      aiProviders: undefined,
+    });
+    expect(sectionsOf(undefined)).toEqual({ root: undefined, aiProviders: undefined });
   });
 
   it('writes the older form beside the present one, which is known as mixed and settled by a save', async () => {

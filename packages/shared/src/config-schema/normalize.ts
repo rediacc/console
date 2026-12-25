@@ -16,16 +16,17 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 
 /**
  * A build from before the present stored form of the AI providers (payload.ts) keeps their section as an unknown
- * key of the document it caches, beside an empty `ai.providers`. They belong into `ai`; where `ai` holds some of its
- * own, the key is only left over.
+ * key of the document it caches, beside the `ai.providers` it knows: empty, or with what a person added there. Both
+ * belong together, and of two entries of one name the one that build wrote counts, as `decodeAi` has it. Like every
+ * cached value they hold until the next pull, whose `ai` replaces them (remote-cache.ts `overlayDeviceLocal`).
  */
 function withoutProviderSection(doc: Record<string, unknown>): Record<string, unknown> {
   if (!('aiProviders' in doc)) return doc;
   const { aiProviders, ...rest } = doc;
+  if (!isPlainObject(aiProviders) || Object.keys(aiProviders).length === 0) return rest;
   const ai = isPlainObject(rest.ai) ? rest.ai : {};
-  const own = isPlainObject(ai.providers) ? Object.keys(ai.providers).length : 0;
-  if (own > 0 || !isPlainObject(aiProviders) || Object.keys(aiProviders).length === 0) return rest;
-  return { ...rest, ai: { ...ai, providers: aiProviders } };
+  const own = isPlainObject(ai.providers) ? ai.providers : {};
+  return { ...rest, ai: { ...ai, providers: { ...aiProviders, ...own } } };
 }
 
 export function normalizeV3Document<T>(raw: T): T {

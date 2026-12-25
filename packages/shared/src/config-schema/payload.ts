@@ -31,6 +31,7 @@ import {
   splitLeaves,
   unwrapConfigKey,
 } from '../config-crypto/index.js';
+import { omitKey } from '../utils/omit-key.js';
 import { type RdcConfig, RdcConfigSchema } from './schemas.js';
 import { DEVICE_LOCAL_POINTERS } from './sensitivity.js';
 import { getByPointer, pathsToCommit } from './walker.js';
@@ -149,7 +150,7 @@ const entriesOf = (value: unknown): number =>
  * build without this form left there (normalize.ts) is not written, so a deleted provider does not come back.
  */
 function encodeAi(synced: Record<string, unknown>): Record<string, unknown> {
-  const { ai, [AI_PROVIDERS_SECTION]: _stray, ...others } = synced;
+  const { ai, ...others } = omitKey(synced, AI_PROVIDERS_SECTION) as Record<string, unknown>;
   if (ai === undefined) return others;
   if (!isPlainObject(ai) || entriesOf(ai.providers) === 0) return { ...others, ai };
   return { ...others, ai: { ...ai, providers: {} }, [AI_PROVIDERS_SECTION]: ai.providers };
@@ -165,8 +166,8 @@ function decodeAi(ai: unknown, providers: unknown): Record<string, unknown> {
 
 /**
  * How a stored blob holds its AI providers: `each` as a leaf of its own (or none at all), all `together`, or
- * `mixed`, when a build without the present form wrote its own beside them. The document then follows the leaf
- * that holds them together, the last one written.
+ * `mixed`, when a build without the present form wrote its own beside them. The document then holds the providers of
+ * both, and for a name in both the one of the leaf that holds them together, the last one written.
  */
 export type AiStoredForm = 'each' | 'together' | 'mixed';
 
