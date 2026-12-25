@@ -63,14 +63,16 @@ def test_accept_body_refuses_a_status_without_the_pieces(status: dict) -> None:
 
 
 def test_every_caller_of_the_route_sends_the_digest() -> None:
-    """The sweep: a Python file that posts to terms/accept names the digest field or the helper that builds it."""
+    """The sweep: a Python file that posts to terms/accept, or writes the body of a checkbox acceptance whatever it calls the route, names the digest field or the helper that builds it."""
     root = pathlib.Path(paths.repo_root()) / ".ci" / "rediacc_ci"
     stale = []
     for path in root.rglob("*.py"):
         if "tests" in path.parts or path.name == "terms_notice.py":
             continue
         text = path.read_text(encoding="utf-8")
-        posts = list(re.finditer(r'(?<!#)(?:["\']|= )[^\n]*terms/accept"', text))
+        posts = list(
+            re.finditer(r'(?<!#)(?:["\']|= )[^\n]*terms/accept"|"method": "web-checkbox"', text)
+        )
         if posts and not ("shownNoticeSha256" in text or "accept_body" in text):
             stale.append(str(path.relative_to(root)))
     assert stale == []

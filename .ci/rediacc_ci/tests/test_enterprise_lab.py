@@ -21,7 +21,7 @@ from typing import cast
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.core import https
+from rediacc_ci.core import https, terms_notice
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.deploy import deploy_signer
 from rediacc_ci.enterprise import cli, lab, onboarding, proof, registry
@@ -1549,6 +1549,7 @@ class AccountV6:
         rival=False,
         early_rival=False,
         terms_accepted=False,
+        consent_variant="US",
         accept_status=201,
         step_up="confirm",
         step_up_status=200,
@@ -1558,6 +1559,7 @@ class AccountV6:
         self.step_up_status = step_up_status
         # A fresh owner has never accepted the Terms, and every gated route answers 403 until it does (private/account/src/middleware/terms.ts).
         self.terms_accepted = terms_accepted
+        self.consent_variant = consent_variant
         self.accept_status = accept_status
         self.early_rival = early_rival
         self.link = link
@@ -1634,7 +1636,11 @@ class AccountV6:
         if path == lab.TERMS_PATH:
             if headers.get("Cookie") != "access_token=sess-a":
                 return lab.HttpAnswer(401)
-            status = {"satisfied": self.terms_accepted, "current": TERMS_CURRENT}
+            status = {
+                "satisfied": self.terms_accepted,
+                "current": TERMS_CURRENT,
+                "consentVariant": self.consent_variant,
+            }
             return lab.HttpAnswer(200, (), json.dumps(status).encode())
         if path == lab.TERMS_ACCEPT_PATH:
             if headers.get("Cookie") != "access_token=sess-a":
@@ -1642,6 +1648,11 @@ class AccountV6:
             if self.accept_status != 201:
                 refusal = {"error": "no", "code": "TERMS_VERSION_MISMATCH"}
                 return lab.HttpAnswer(self.accept_status, (), json.dumps(refusal).encode())
+            # The route's rule (private/account/src/services/terms.service.ts `prepare`): the digest of the notice shown is asked for, and it is the one of the variant the server named.
+            shown = doc.pop("shownNoticeSha256", None)
+            if shown != terms_notice.shown_notice_sha256(self.consent_variant):
+                refusal = {"error": "no", "code": "TERMS_ACCEPTANCE_INVALID"}
+                return lab.HttpAnswer(400, (), json.dumps(refusal).encode())
             assert doc == {**TERMS_CURRENT, "locale": "en", "method": "web-checkbox"}, doc
             self.terms_accepted = True
             accepted = {"accepted": True, "version": TERMS_CURRENT["version"]}
@@ -1730,6 +1741,22 @@ def test_the_owner_sign_in_accepts_the_terms_so_a_token_can_be_minted():
         lab.TERMS_ACCEPT_PATH,
         lab.TOKENS_PATH,
     ]
+
+
+@pytest.mark.parametrize("variant", ["US", "DEFAULT"])
+def test_the_acceptance_names_the_notice_of_the_variant_the_server_resolved(variant):
+    """2026-12-25 on bench: without the digest of the notice shown, `accepting the Terms answered HTTP 400 (TERMS_ACCEPTANCE_INVALID)`, and no owner of a lab company could sign in."""
+    acct = AccountV6(consent_variant=variant)
+    assert session_v6(acct) == "sess-a"
+    assert acct.terms_accepted
+
+
+@pytest.mark.parametrize("variant", ["", None])
+def test_a_status_that_names_no_notice_variant_is_a_lab_error(variant):
+    acct = AccountV6(consent_variant=variant)
+    with pytest.raises(proof.LabError, match="names no consentVariant"):
+        session_v6(acct)
+    assert not acct.terms_accepted
 
 
 def test_an_owner_who_accepted_the_terms_is_not_asked_again():

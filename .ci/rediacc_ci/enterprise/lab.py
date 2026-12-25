@@ -31,7 +31,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
-from rediacc_ci.core import gh_retry, https, wrangler
+from rediacc_ci.core import gh_retry, https, terms_notice, wrangler
 from rediacc_ci.deploy import console_executor, deploy_proxy
 from rediacc_ci.enterprise import (
     cli,
@@ -1606,15 +1606,10 @@ def accept_terms(company: str, host: str, cookie: str, *, call: Call = http_call
         )
     if status["satisfied"]:
         return False
-    current = status.get("current")
-    if not isinstance(current, dict) or not current.get("version") or not current.get("sha256"):
-        raise proof.LabError("company %s: the Terms status names no current version" % company)
-    body = {
-        "version": current["version"],
-        "sha256": current["sha256"],
-        "locale": "en",
-        "method": "web-checkbox",
-    }
+    try:
+        body = terms_notice.accept_body(status)
+    except ValueError as exc:
+        raise proof.LabError("company %s: %s" % (company, exc)) from None
     answer = call(
         "POST",
         "https://%s%s" % (host, TERMS_ACCEPT_PATH),
