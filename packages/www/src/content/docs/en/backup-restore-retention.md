@@ -8,10 +8,6 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: en
-proofs:
-  - id: after-delete
-    ref: packages/cli/src/commands/repo-delete-backups-left.ts#sayWhatStays
-    hash: 1c8bd9b3b4f4
 ---
 
 # Backup Retention and Storage
@@ -30,10 +26,10 @@ rdc backup retention set my-app --stream <stream-id> --keep-last 3
 rdc backup retention clear my-app
 ```
 
-1. Read the policy in force and where it comes from with `rdc backup retention my-app`. Without a name, the command lists only the policies that were set, with an app and its forks in one line.
+1. Read the policy in force and where it comes from with `rdc backup retention my-app`.
 2. Run `preview` to see what the next sweep would delete and the space it frees. Nothing is deleted.
 3. Run `set` with at least one rule. `set` replaces every rule, so pass the whole policy each time, and `set` without rules is refused.
-4. Run `clear` to return to the default. The default applies then, and it deletes older backups too. With a delayed-deletion window the change can take effect later.
+4. Run `clear` to return to the default. It never means keep nothing, and never keep everything.
 
 | Rule | Keeps |
 |------|-------|
@@ -42,24 +38,9 @@ rdc backup retention clear my-app
 | `--keep-within <duration>` | Every snapshot within that span of the stream's newest one, such as `24h` |
 | `--stream <id>` | Applies the policy to one stream |
 
-A strategy can carry the policy for its repositories: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, and `--retention none` removes it. It goes to the apps that the strategy itself covers. A strategy that covers only a fork sets no policy, because a fork shares the history of its app. For the same reason, a policy on an app also removes old backups of its forks.
-
-When two strategies with different policies cover the same app, neither is sent, and `rdc backup schedule` names both. Give them the same `--retention`, leave the app out of one, or set a policy for the app itself with `retention set`. A policy that is already in force stays until then, and `rdc backup retention clear my-app` returns to the default.
-
-Snapshots passing their checks are also protected, see [Verify and repair](/en/docs/backup-restore-verify).
+A strategy can carry the policy for its repositories: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, and `--retention none` removes it. Snapshots passing their checks are also protected, see [Verify and repair](/en/docs/backup-restore-verify).
 
 A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`, and data only it used is freed by the next garbage collection. A snapshot of a fork is refused under the name of its app, so name the fork, as `my-app:test`. When the repository of a snapshot is not in the config any more, a person deletes it at a terminal and types its id. The same goes for `rdc backup purge --lineage <id>` when only forks of the app are left.
-
-## After a repository is deleted
-
-<!-- proof: after-delete -->
-
-| Deleted | Its cloud backups |
-|---------|-------------------|
-| An app | The newest snapshots are kept for 90 days, then they expire. `rdc repo delete my-app --purge-backups` deletes them at once |
-| A fork | They stay and count against the plan quota until they are deleted |
-
-The snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them at once, together with every backup of the app.
 
 ## Delayed destruction
 

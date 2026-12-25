@@ -1,6 +1,6 @@
 ---
 title: "Verify and Repair Backups"
-description: "Check that snapshots restore, prove the disk key, repair damaged chunks, salvage what remains and read failure alerts."
+description: "Check that snapshots restore, prove the passphrase, repair damaged chunks, salvage what remains and read failure alerts."
 category: "Guides"
 tags:
   - backup
@@ -18,7 +18,7 @@ A snapshot that uploaded is not yet a snapshot that restores. Each snapshot carr
 |-------|--------|--------|
 | `unverified` | Every new snapshot | Nothing yet |
 | `verified` | The spot check after a run, `--deep`, or a clean `--store` pass | Anchor or stored chunks match their hashes |
-| `proven` | `rdc backup check` or `--restore-test` | The disk key opens real content |
+| `proven` | `rdc backup check` or `--restore-test` | The passphrase opens real content |
 | `failed` | Any check that found a problem | Not to be relied on |
 
 A `failed` snapshot stays failed until a check that read the same data passes. Retention also keeps the newest `verified` and newest `proven` snapshot of each stream, and deleting either is refused.
@@ -35,9 +35,9 @@ rdc backup check my-app
 - `--deep` re-hashes every cell on the machine.
 - `--store` has the server re-hash every stored chunk and name any missing or corrupt one. It covers the repository with its forks and its copies on other machines, because they share chunks.
 - `--restore-test` restores the anchor's snapshot under a throwaway name from the store, compares it and deletes the copy. `--restore-to <machine>` runs it elsewhere when the source lacks free space.
-- `rdc backup check` takes the newest snapshot of this repository from its machine, opens its listing with the disk key and restores one file to a scratch directory. Check a fork as `name:tag`. `--path <file>` picks the file. A snapshot without a stored listing is not `proven`.
+- `rdc backup check` takes the newest snapshot of this repository from its machine, opens its listing with the passphrase and restores one file to a scratch directory. Check a fork as `name:tag`. `--path <file>` picks the file. A snapshot without a stored listing is not `proven`.
 
-The first three cannot be combined. Scheduled units hold no disk key, so `check` and `--restore-test` run from the CLI. Monthly and quarterly are a reasonable cadence.
+The first three cannot be combined. Scheduled units hold no passphrase, so `check` and `--restore-test` run from the CLI. Monthly and quarterly are a reasonable cadence.
 
 ## Scheduled verification
 

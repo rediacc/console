@@ -22,7 +22,7 @@ When Claude Code, Cursor, Gemini CLI, Copilot CLI or a similar assistant drives 
 - **Refused, no override:** `config edit` in any form, `config field rotate`, restoring the backup of a config, and `vault disable`. So is changing the policy, the account server, the link to the config store, the address of an AI provider, the source of a cloud provider module, or the path of the program that rdc installs on machines. A human does these at a terminal.
 - **Refused without an opt-in:** changing a grand (production) repository, changing who may log in to a machine (`config access`, `machine access`), and cluster or datastore lifecycle operations.
 
-Every refusal is written to the [audit log](/en/docs/ai-agents-safety-audit). Whole-document config edits have no agent path, because the config carries every repository's disk key.
+Every refusal is written to the [audit log](/en/docs/ai-agents-safety-audit). Whole-document config edits have no agent path, because the config carries every repository's encryption credential.
 
 ## How agents are detected
 

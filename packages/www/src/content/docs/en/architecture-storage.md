@@ -16,11 +16,11 @@ On both storage backends, each repository is encrypted at rest with its own key,
 
 Repositories are stored on the server's datastore (default `/mnt/rediacc`). Each repository:
 
-1. Has a randomly generated passphrase, called the disk key.
+1. Has a randomly generated encryption passphrase, called the credential.
 2. Is encrypted as a whole: application data, Docker images and volumes alike.
-3. Is unlocked only while it is mounted, and only with its disk key.
+3. Is unlocked only while it is mounted, and only with its credential.
 
-The disk key is stored in the CLI config and **never** on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
+The credential is stored in the CLI config and **never** on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
 
 ## Storage backends
 
