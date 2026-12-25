@@ -33,6 +33,8 @@ interface Read {
 
 /** The most outputs remembered of one conversation, the most of each, and the most conversations. */
 const READS_MAX = 40;
+/** The most characters of all conversations together; past it the conversations read longest ago are forgotten. */
+const TOTAL_MAX = 32_000_000;
 const TEXT_MAX = 200_000;
 const TALKS_MAX = 512;
 
@@ -40,6 +42,14 @@ const TALKS_MAX = 512;
 const PIECE_MIN = 12;
 
 const reads = new Map<string, Read[]>();
+
+const sizeOf = (kept: readonly Read[]): number =>
+  kept.reduce((sum, { text }) => sum + text.length, 0);
+
+/** How many characters are remembered, over all conversations. */
+export function charactersKept(): number {
+  return [...reads.values()].reduce((sum, kept) => sum + sizeOf(kept), 0);
+}
 
 /** Forget everything read (tests). */
 export function clearReads(): void {
@@ -145,8 +155,15 @@ export function rememberRead(call: GuardCall, printed: string): void {
   const named = typeof file === 'string' && file !== '' ? { file: file.slice(0, 256) } : {};
   reads.delete(talk);
   reads.set(talk, [...before, { source: { command, ...named }, text }].slice(-READS_MAX));
-  for (const oldest of reads.keys()) {
-    if (reads.size <= TALKS_MAX) break;
+  forgetOldest();
+}
+
+/** Forgets the conversations read longest ago until both bounds hold. */
+function forgetOldest(): void {
+  let characters = charactersKept();
+  for (const [oldest, kept] of reads) {
+    if (reads.size <= TALKS_MAX && characters <= TOTAL_MAX) return;
+    characters -= sizeOf(kept);
     reads.delete(oldest);
   }
 }

@@ -9,6 +9,7 @@
  * config slices open and is never narrowed. A failure inside the redactor throws a fixed message
  * with no cause, so no value rides an error.
  */
+import type { AiConfig } from '@rediacc/shared/ai';
 import { type RdcConfig, walkSensitive } from '@rediacc/shared/config-schema';
 import { stripFingerprintSuffix } from '../../schema/fingerprint.js';
 import { PlaceholderMap } from '../ai/secret-placeholders.js';
@@ -57,8 +58,8 @@ function stringsIn(value: unknown): string[] {
  * `known` does not hold yet, labelled by its pointer. Read from the table, so a new secret field is masked from
  * the day it is registered, and the schema check refuses a field with no entry.
  */
-function restOfTable(config: RdcConfig, known: readonly KnownSecret[]): KnownSecret[] {
-  const seen = new Set(known.map(({ value }) => value));
+function restOfTable(config: object, known: readonly KnownSecret[]): KnownSecret[] {
+  const seen = new Set(known.map(({ value }) => value.trim()));
   const found: KnownSecret[] = [];
   for (const { pointer: at, value, meta } of walkSensitive(config)) {
     if (meta.kind !== 'secret' && meta.kind !== 'credential') continue;
@@ -88,6 +89,11 @@ export function secretsOfConfig(config: RdcConfig): KnownSecret[] {
     }
   }
   return [...found, ...restOfTable(config, found)];
+}
+
+/** The keys and header values of the AI providers of one config, which a turn on another config may use. */
+export function secretsOfProviders(ai: AiConfig | undefined): KnownSecret[] {
+  return ai ? restOfTable({ ai }, []) : [];
 }
 
 /** The names of every registered repo secret of a config. */

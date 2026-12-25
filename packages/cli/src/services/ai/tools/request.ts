@@ -32,7 +32,7 @@ export const VIEW_SWITCHES: Readonly<Record<string, Readonly<Record<string, true
       .map(([name, view]) => [name, view.switches])
   );
 
-/** The fields of a tool as the chat offers them: without the ones only the MCP servers take. */
+/** The fields of a tool as the chat offers them: without `confirm`, which only the MCP servers take. */
 function chatFieldsOf(spec: AiToolSpec): string[] {
   return Object.keys(spec.inputSchema.properties ?? {}).filter((name) => name !== 'confirm');
 }

@@ -1033,6 +1033,35 @@ describe('POST /v1/ai/chat on a Rediacc tier profile', () => {
     expect(judgeAnswer.doGenerateCalls).toHaveLength(1);
   });
 
+  it('masks the provider keys of the shared config too, which a turn on a team config may use', async () => {
+    const withKey = (model: string, key: string): AiConfig => ({
+      providers: { main: { ...profileOf(model), key } },
+      default: 'main',
+    });
+    const nets: ProviderModelOptions['secretNet'][] = [];
+    const response = await chat(
+      app(fleetConfig(), {
+        chat: {
+          aiConfigs: () =>
+            Promise.resolve({
+              team: withKey('own', 'zebra-lantern-team-0042'),
+              shared: withKey('ours', 'zebra-lantern-shared-0043'),
+            }),
+          createModel: (_profile, options) => {
+            nets.push(options?.secretNet);
+            return new MockLanguageModelV4({ doStream: [textStep('hi')] });
+          },
+        },
+      })
+    );
+    await response.text();
+    const masked = (nets[0] as SessionRedactor).redact(
+      'team zebra-lantern-team-0042, shared zebra-lantern-shared-0043, public zebra-lantern'
+    );
+    expect(masked).not.toMatch(/team-0042|shared-0043/);
+    expect(masked).toContain('public zebra-lantern');
+  });
+
   it('builds the model with the caller and the conversation as the billing ids', async () => {
     const seen: (ProviderModelOptions | undefined)[] = [];
     const mock = new MockLanguageModelV4({ doStream: [textStep('hi')] });

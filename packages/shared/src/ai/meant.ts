@@ -20,10 +20,9 @@ export function fieldsInstead(name: string, fields: readonly string[]): string {
   const same = fields.find((field) => plain(field) === plain(name));
   if (same !== undefined) return `; its name is ${same}`;
   const close = nearest(name, fields);
-  return `${close === undefined ? '' : `; did you mean ${close}?`} Its fields: ${listed(fields)}`.replace(
-    /^ Its/,
-    '; its'
-  );
+  return close === undefined
+    ? `; its fields: ${listed(fields)}`
+    : `; did you mean ${close}? Its fields: ${listed(fields)}`;
 }
 
 /** Said after "is not a command": the commands beside it, else the closest one; empty when nothing is near. */

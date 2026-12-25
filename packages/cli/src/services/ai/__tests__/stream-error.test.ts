@@ -5,7 +5,9 @@
  */
 import { createAnthropic } from '@ai-sdk/anthropic';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
-import { expect, it, vi } from 'vitest';
+import { APICallError, type LanguageModel } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { runAiTurn } from '../loop.js';
 import type { AiModelCall } from '../usage.js';
 
@@ -35,17 +37,28 @@ const END =
   }) +
   event('message_stop', {});
 
-async function turn(body: string) {
-  // The SDK logs a stream error by itself; the test reads it from the events.
+// The SDK logs a stream error by itself; the tests read it from the events.
+beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  const events: AiEvent[] = [];
-  const calls: AiModelCall[] = [];
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function turn(body: string) {
   const answer = () =>
     Promise.resolve(
       new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } })
     );
+  return told(createAnthropic({ apiKey: 'test', fetch: answer })('claude-sonnet-5-6'));
+}
+
+/** What a turn on `model` tells the page and the usage report. */
+async function told(model: LanguageModel) {
+  const events: AiEvent[] = [];
+  const calls: AiModelCall[] = [];
   await runAiTurn({
-    model: createAnthropic({ apiKey: 'test', fetch: answer })('claude-sonnet-5-6'),
+    model,
     tools: {},
     messages: [{ role: 'user', content: 'hello' }],
     emit: (e) => events.push(e),
@@ -53,7 +66,7 @@ async function turn(body: string) {
     onModelCall: (call) => calls.push(call),
   });
   const said = events.flatMap((e) => (e.type === 'error' ? [e.message] : []));
-  return { types: events.map((e) => e.type), calls: calls.map((c) => c.outcome), said };
+  return { events, types: events.map((e) => e.type), calls: calls.map((c) => c.outcome), said };
 }
 
 it('ends a turn with the error of its stream, so half an answer is not taken for a whole one', async () => {
@@ -72,6 +85,38 @@ it('says in plain words that the answer broke off when the stream just ends', as
   expect(said).toEqual(['The connection to the AI provider broke off during the answer.']);
   expect(types).not.toContain('finish');
   expect(calls).toEqual(['error']);
+});
+
+it.each([
+  [200, 'The connection to the AI provider broke off during the answer.'],
+  [429, 'The AI provider answered 429: read failed'],
+])(
+  'a call that fails with status %s says so, with the code of a provider error',
+  async (statusCode, message) => {
+    const failure = new APICallError({
+      message: 'read failed',
+      url: 'https://llm.example.com',
+      requestBodyValues: {},
+      statusCode,
+      isRetryable: false,
+    });
+    const { events } = await told(
+      new MockLanguageModelV4({ doStream: () => Promise.reject(failure) })
+    );
+    expect(events.filter((e) => e.type === 'error')).toEqual([
+      { type: 'error', message, code: 'AI_PROVIDER_ERROR' },
+    ]);
+  }
+);
+
+it('says that no answer came when the stream ends before the first word, and not that one broke off', async () => {
+  const begun = START.slice(0, START.indexOf('event: content_block_delta'));
+  for (const body of [begun, '']) {
+    const { types, calls, said } = await turn(body);
+    expect(said).toEqual(['The AI provider ended its answer before the first word.']);
+    expect(types).not.toContain('finish');
+    expect(calls).toEqual(['error']);
+  }
 });
 
 it('control: a whole answer finishes, and its call is told once as a success', async () => {

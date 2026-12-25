@@ -45,9 +45,15 @@ type StreamPart = { type: string; [key: string]: unknown };
 /** Said when the provider began to answer and the answer could not be read to its end. */
 const BROKE_OFF = 'The connection to the AI provider broke off during the answer.';
 
-/** Whether an answer began and stopped with no word of the provider: its connection broke, or its stream just ended. */
+/** Said when the provider took the request and its answer ended before the first word. */
+const NO_ANSWER = 'The AI provider ended its answer before the first word.';
+
+/** The stream ended after some text with no last word of the provider; the SDK reports no error for it. */
+class BrokeOffError extends Error {}
+
+/** Whether an answer began and could not be read to its end: its stream just ended, or its connection broke. */
 function brokeOff(error: unknown): boolean {
-  if (NoOutputGeneratedError.isInstance(error)) return true;
+  if (error instanceof BrokeOffError) return true;
   if (!APICallError.isInstance(error)) return false;
   const { statusCode = 0 } = error;
   return statusCode >= 200 && statusCode < 300;
@@ -58,6 +64,9 @@ function errorEvent(error: unknown): AiEvent {
   if (refusal) return refusal;
   if (brokeOff(error)) {
     return { type: 'error', message: BROKE_OFF, code: AI_PROVIDER_ERROR };
+  }
+  if (NoOutputGeneratedError.isInstance(error)) {
+    return { type: 'error', message: NO_ANSWER, code: AI_PROVIDER_ERROR };
   }
   if (APICallError.isInstance(error)) {
     return {
@@ -107,6 +116,10 @@ export class TurnFold {
   steps = 0;
   lastStepReason = '';
   aborted = false;
+  /**
+   * Whether the turn ended in an error the page was told, so no `finish` follows. Not `= false`: the linter then
+   * takes it for a constant where the end of the turn reads it.
+   */
   failed: boolean | undefined;
   /** Whether the provider reported an error inside the step in flight. */
   private stepFailed: boolean | undefined;
@@ -278,7 +291,7 @@ export class TurnFold {
     if (this.stepFailed) return;
     // A stream that ends with no last word of the provider: half an answer, reported as no error by the SDK.
     if (part.finishReason === 'interrupted') {
-      this.streamError(new NoOutputGeneratedError({ message: BROKE_OFF }), part);
+      this.streamError(this.stepSpoke ? new BrokeOffError() : new NoOutputGeneratedError(), part);
       return;
     }
     this.cutOff = String(part.finishReason) === 'length' && this.stepSpoke !== true;
