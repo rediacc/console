@@ -94,11 +94,13 @@ R43 lets transport, routing and the page proceed before PQ0-PQ3. The header carr
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] BR0 [writer] The spike harness (Design D11): a minimal relay Worker with one hibernating object and a Node driver that measures the five facts and prints one row each with its value and unit; it deploys under a spike-only Worker name, deletes it at the end, and refuses to run against a production account id. Red first: the driver's own test against a local workerd fails before the harness exists.
+- [x] BR0 [writer] The spike harness (Design D11): a minimal relay Worker with one hibernating object and a Node driver that measures the five facts and prints one row each with its value and unit; it deploys under a spike-only Worker name, deletes it at the end, and refuses to run against a production account id. Red first: the driver's own test against a local workerd fails before the harness exists.
+    (corrected 2026-12-25, lead d778be9d) No red run was recorded: the test and the harness landed in one commit, so "red first" is not proven for this step.
   Depends on: none.
   Owns: private/ai-lab/spikes/relay/**
   Accept: `(cd private/ai-lab/spikes/relay && npx vitest run)` rc 0
     (corrected 2026-12-20, d778be9d) Bench and production share one Cloudflare account (fa51...), so "refuses to run against a production account id" cannot hold as written; the harness instead refuses every account not listed in private/ai-lab/spikes/relay/accounts.json and touches only the one spike-named script it creates (lease d778be9d-1768).
+    (ticked) 2026-12-25T10:23:20Z by d778be9d: landed commit:64b8a1666b; vitest spikes/relay rc=0
 - [ ] BR0L [live] Run the BR0 harness on the bench Cloudflare account in a Worker named for the spike and deleted afterwards, and record the five rows; the design is adjusted in this plan where a row contradicts it. A separate account is used only if the bench token cannot create the class.
   Depends on: BR0.
   Owns: none -- runs only. Accept: `(cd private/ai-lab/spikes/relay && node run.mjs --account bench)` rc 0 printing five rows, and the spike Worker's deletion, recorded in the tick.

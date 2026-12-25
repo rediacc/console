@@ -60,7 +60,11 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
 - [x] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PC1-PC5 land.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T20:42:43Z by d778be9d: live-proof lp-f9811fbf7f9c VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
-- [ ] PC-L1 [live] eu bench: the pricing page computes a free-Professional, a Business and a 120-licence Custom estimate; the Custom quote PDF downloads with the disclaimer and a 30-day validity; with the partner consent the bench test partner receives a registered deal; the page source carries no Enterprise price in structured data.
+- [x] PC-L1 [live] eu bench: the pricing page computes a free-Professional, a Business and a 120-licence Custom estimate; the Custom quote PDF downloads with the disclaimer and a 30-day validity; with the partner consent the bench test partner receives a registered deal; the page source carries no Enterprise price in structured data.
+    (corrected 2026-12-25, lead d778be9d) Proven in two runs, not one: the page and the quote on 2026-12-25, the partner's deal on 2026-12-18.
   Accept: the transcripts, the quote number and the deal number recorded under `## Outcome`
+    (ticked) 2026-12-25T10:23:24Z by d778be9d: bench eu: three estimates and quote PQ-20261225-D5DPYPJG on 2026-12-25 rc=0, deal DR-2026-0001 received by the partner on 2026-12-18; transcript log=.ci/cache/pause/d778be9d/drills/1121-1-20261225T0835Z-evidence-bench.md
 
 ## Outcome
+
+PC-L1, eu bench. 2026-12-25: the page computed free Professional ($0), Business (3 licenses, $2,100 a year) and 120 licenses (about $102,600 a year); quote PQ-20261225-D5DPYPJG, PDF with the non-binding notice, valid 30 days to 2027-01-24; no Enterprise price in the structured data. 2026-12-18: with the partner consent the bench test partner received deal DR-2026-0001. Limits: no deal was made on 2026-12-25, because the test partner is no longer listed; the page's security check was replaced by a stub in the headless browser; the website was the build of 2026-12-22. Transcript: .ci/cache/pause/d778be9d/drills/1121-1-20261225T0835Z-evidence-bench.md.

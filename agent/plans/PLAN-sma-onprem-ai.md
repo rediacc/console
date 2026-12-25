@@ -156,11 +156,13 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] OP15 [writer] The twelve locales of this plan's new CLI keys through the naturalization pipeline (docs/i18n/CONVENTIONS.md), in this plan's PR (L1 b): stable strings, not tuning surfaces (R7), and R2 forbids merging them half-translated. The two docs pages are written by PLAN-sma-content-translation CT18 and translated by its wave CT11 (L1 c).
+- [x] OP15 [writer] The twelve locales of this plan's new CLI keys through the naturalization pipeline (docs/i18n/CONVENTIONS.md), in this plan's PR (L1 b): stable strings, not tuning surfaces (R7), and R2 forbids merging them half-translated. The two docs pages are written by PLAN-sma-content-translation CT18 and translated by its wave CT11 (L1 c).
+    (corrected 2026-12-25, lead d778be9d) Superseded: rdc is English only since dece30a325, so there is nothing to translate here. The two docs pages stay with CT18 and CT11 of PLAN-sma-content-translation.md.
   (corrected 2026-12-06, review round 3, blocker 5) OP14, the English on-prem docs pages, moved to PLAN-sma-content-translation.md as CT18, ahead of the translation wave CT11 that translates them; no box of this plan depended on OP14. The lead repoints any reference to CT18's signature once that box exists.
   Depends on: OP6, OP12.
   Owns: packages/cli/src/i18n/locales/*/cli.json
   Accept: the retired i18n aggregate check rc 0
+    (ticked) 2026-12-25T10:23:41Z by d778be9d: closed as superseded: rdc is English only since commit:dece30a325
 
 - [x] OP16 [lead] Coordinate: one worklist item for the owner of PLAN-post-quantum.md to list the AI catalog signature among its ML-DSA-65 sites (S6), with the catalog's `alg` field as the cutover point, and one for the owner of PLAN-console-ai-providers.md to add a correction line releasing packages/shared/src/ai/presets.ts and profile.ts to shared landing C.
   Depends on: none.

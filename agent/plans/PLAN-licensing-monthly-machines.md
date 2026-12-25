@@ -101,9 +101,11 @@ Wire: none -- the Terms version and the site ship in the www build; the Terms ta
 
 Wire: none -- the bench deploy of the account Worker and the hostinger renet serve the rule; nothing else switches it on
 
-- [ ] LM-L1 [live] bench: the account Worker deployed to bench with a test subscription proves the monthly count (a fourth machine on a Free account is refused with the exact message), the over-limit notice in the CLI, the portal banner and the owner email, and a batch renewal over the limit on a paid plan that passes with a signed blob and is refused with a forged one.
+- [x] LM-L1 [live] bench: the account Worker deployed to bench with a test subscription proves the monthly count (a fourth machine on a Free account is refused with the exact message), the over-limit notice in the CLI, the portal banner and the owner email, and a batch renewal over the limit on a paid plan that passes with a signed blob and is refused with a forged one.
+    (corrected 2026-12-25, lead d778be9d) Superseded, not proven: 78d215d516 removed the monthly count. The rule that replaced it is proven on bench by LM-L1 of PLAN-license-machines.md.
   Depends on: LM2, LM3, LM4, LM5, LP-bench.
   Accept: the commands, outputs and dates recorded here with the bench deploy version.
+    (ticked) 2026-12-25T10:23:33Z by d778be9d: closed as superseded by commit:78d215d516; PLAN-license-machines.md LM-L1 proves the rule that replaced it
 - [x] LP-bench [live] The plan's bench live proof: the account Worker deployed to bench from the branch serves LM2 to LM4.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy

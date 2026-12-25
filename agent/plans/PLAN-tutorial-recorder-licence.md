@@ -50,7 +50,9 @@ Items 5-7 describe the bench route the 2026-12-01 redesign dropped, and item 8's
 
 ## Boxes
 
-- [ ] R1 [live] Reproduce today's failure on the fleet with one tutorial and no token. Accept: the run's exit status and the quoted failing line in the tick evidence. (Observed 2026-12-01: `./run.sh www tutorials record tutorial-monitoring --force --keep-vms` stopped at `rdc repo create my-app` with "Not logged in ... rdc auth login --token <token> or set REDIACC_TOKEN".)
+- [x] R1 [live] Reproduce today's failure on the fleet with one tutorial and no token. Accept: the run's exit status and the quoted failing line in the tick evidence. (Observed 2026-12-01: `./run.sh www tutorials record tutorial-monitoring --force --keep-vms` stopped at `rdc repo create my-app` with "Not logged in ... rdc auth login --token <token> or set REDIACC_TOKEN".)
+    (corrected 2026-12-25, lead d778be9d) Superseded: the recorder mints its own token since W1, so the failure no longer occurs. The failing line of 2026-12-01 is quoted above; its exit status was not recorded.
+    (ticked) 2026-12-25T10:23:37Z by d778be9d: closed as superseded: the recorder mints its own token since W1 (.ci/media/tutorials.sh:72), so the failure without a token cannot be reproduced
 - [x] W1 [writer] `_tutorial_licence_env` in `.ci/media/tutorials.sh` reusing `vm_check.DrillAccount.mint`, the 0600 file, the bridge copy over stdin, its deletion on success and failure, and the hard failure in `tutorial-licence.sh` under `TUTORIAL_LICENCE_REQUIRED=1`. Accept: `npm run check:ci-shell-format` rc 0, `shellcheck -S warning .ci/media/tutorials.sh .ci/tutorials/lib/tutorial-licence.sh` rc 0, and `TUTORIAL_LICENCE_REQUIRED=1 bash -c '. .ci/tutorials/lib/tutorial-licence.sh'` exits 1 with no token set.
     (ticked) 2026-12-03T12:54:11Z by d778be9d: W1 present: _tutorial_licence_env at .ci/media/tutorials.sh:72 with the EXIT-trap cleanup; shellcheck rc 0, the required-token check exits 1 as specified
 - [x] W2 [writer] The recorder provisions without Ceph (`PROVISION_CEPH_CLUSTER=false`). Accept: a record run on the running six-VM fleet passes the provision step.

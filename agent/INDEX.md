@@ -467,7 +467,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-account-api-health.md` | approved | 96 | 2 | 10 | 24027 |
 | `agent/plans/PLAN-account-deadline-jobs.md` | approved | 37 | 3 | 2 | 3560 |
 | `agent/plans/PLAN-account-notices.md` | approved | 161 | 0 | 17 | 44392 |
-| `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 442 | 1 | 14 | 65702 |
+| `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 444 | 0 | 15 | 66085 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
 | `agent/plans/PLAN-add-js-extensions-shared.md` | compacted | 50 | 0 | 0 | 4285 |
 | `agent/plans/PLAN-advisory-watch.md` | approved | 173 | 6 | 3 | 17400 |
@@ -573,7 +573,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 130 | 0 | 14 | 26707 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 142 | 1 | 15 | 36420 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32263 |
-| `agent/plans/PLAN-free-tier-org-binding.md` | approved | 101 | 9 | 7 | 15045 |
+| `agent/plans/PLAN-free-tier-org-binding.md` | approved | 103 | 8 | 8 | 15472 |
 | `agent/plans/PLAN-fu-apply.md` | approved | 85 | 11 | 3 | 11552 |
 | `agent/plans/PLAN-fu-approvals.md` | approved | 77 | 8 | 3 | 9933 |
 | `agent/plans/PLAN-fu-cluster-apply.md` | approved | 50 | 3 | 2 | 4161 |
@@ -611,8 +611,8 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-landing-page-video-start.md` | approved | 43 | 4 | 2 | 5879 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
-| `agent/plans/PLAN-license-machines.md` | approved | 509 | 13 | 10 | 78630 |
-| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 120 | 2 | 10 | 31114 |
+| `agent/plans/PLAN-license-machines.md` | approved | 515 | 8 | 15 | 79793 |
+| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 122 | 1 | 11 | 31455 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
@@ -644,7 +644,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 61 | 1 | 6 | 9836 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12387 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 66 | 0 | 5 | 8216 |
-| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11116 |
+| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 70 | 0 | 7 | 12186 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 232 | 2 | 26 | 49694 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
@@ -705,15 +705,15 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42729 |
 | `agent/plans/PLAN-site-entry-points.md` | approved | 166 | 0 | 11 | 24807 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
-| `agent/plans/PLAN-sma-byo-relay.md` | approved | 227 | 20 | 3 | 45448 |
+| `agent/plans/PLAN-sma-byo-relay.md` | approved | 229 | 19 | 4 | 45704 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 154 | 11 | 9 | 37062 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 172 | 9 | 13 | 41437 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 162 | 10 | 10 | 32485 |
-| `agent/plans/PLAN-sma-executor-cost.md` | approved | 172 | 15 | 9 | 37917 |
+| `agent/plans/PLAN-sma-executor-cost.md` | approved | 175 | 14 | 10 | 38525 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 124 | 1 | 11 | 26727 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 121 | 10 | 3 | 26726 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 212 | 13 | 13 | 45772 |
-| `agent/plans/PLAN-sma-onprem-ai.md` | approved | 200 | 9 | 10 | 34970 |
+| `agent/plans/PLAN-sma-onprem-ai.md` | approved | 202 | 8 | 11 | 35293 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 117 | 5 | 6 | 22040 |
 | `agent/plans/PLAN-sma-security-first.md` | approved | 91 | 0 | 10 | 17212 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
@@ -729,7 +729,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261223.md` | ready | 209 | 6 | 2 | 20973 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 208 | 2 | 7 | 26610 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
-| `agent/plans/PLAN-stripe-removal.md` | active | 41 | 3 | 2 | 5109 |
+| `agent/plans/PLAN-stripe-removal.md` | active | 42 | 2 | 3 | 5272 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
 | `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30509 |
@@ -739,7 +739,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tick-tracking.md` | approved | 271 | 2 | 13 | 38278 |
 | `agent/plans/PLAN-tooling-code-reduction.md` | approved | 143 | 1 | 14 | 39915 |
 | `agent/plans/PLAN-tooling-speed.md` | approved | 99 | 1 | 7 | 18544 |
-| `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 18225 |
+| `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 91 | 3 | 14 | 18629 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 63 | 6 | 1 | 11445 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 372 | 2 | 42 | 79120 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |

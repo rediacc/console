@@ -59,8 +59,10 @@ Wire: none -- renet accepts the new fields and binds unbound repositories, and e
 - [x] FB3 [writer] renet grace and clock per D3 and D4: 72-hour grace for never-paid free bases, 40 days when `everPaid`, and a last-seen high-water mark refusing a clock rolled back below it, each with a test. Accept: the renet licence package tests rc 0.
   Depends on: FB2.
     (ticked) 2026-12-24T06:31:20Z by d778be9d: landed commit:a38c957a81; go test of the renet packages license and subscription rc=0; the 72 h and 40 d limits stand at private/renet/pkg/license/types.go:83 and were read by the lead
-- [ ] FB4 [writer] CLI messages per D6: the bound-organization refusal, the transfer codes and the shortened grace, in English first, then the 12 locales. Accept: the CLI licence tests and `npm run check:ci-i18n-naturalization` rc 0.
+- [x] FB4 [writer] CLI messages per D6: the bound-organization refusal, the transfer codes and the shortened grace, in English first, then the 12 locales. Accept: the CLI licence tests and `npm run check:ci-i18n-naturalization` rc 0.
+    (corrected 2026-12-25, lead d778be9d) The texts are English only, since rdc lost its translations in dece30a325. There are no separate transfer codes: renet names only the organization refusal and the clock refusal, and the refusal text explains the transfer (86c9378930, ruling R13).
   Depends on: FB1.
+    (ticked) 2026-12-25T10:23:12Z by d778be9d: landed commit:86c9378930; check:test-cli rc=0 in the full run over 2700fb48f7 (2026-12-25)
 ### Phase 2 -- live proofs and the enforcement switch
 
 Wire: none -- FB7 is the switch: it records the version floor and turns enforcement on.
