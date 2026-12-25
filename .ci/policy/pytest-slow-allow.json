@@ -71,10 +71,6 @@
       "reason": "baseline 2026-11-17: 35.6 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.gates.test_gate_incremental_receipt::test_defhash_and_fileshash_equal_ts",
-      "reason": "baseline 2026-11-17: 22.8 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.gates.test_gate_pin_cli::test_each_mutant_is_red[first-eligible]",
       "reason": "baseline 2026-11-17: 18.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -181,10 +177,6 @@
     {
       "test": ".ci.rediacc_ci.tests.test_canonical_sys_path_hop::test_the_floor_holds_every_known_hop_is_still_found",
       "reason": "baseline 2026-11-17: 24.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".ci.rediacc_ci.tests.test_dev_worktree_lease::test_pin_commit_moves_it_and_main_and_another_lease_see_it",
-      "reason": "baseline 2026-11-17: 16.5 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
       "test": ".ci.rediacc_ci.tests.test_housekeeping_cleanup_versions::test_delta_phase_10_lists_every_page_before_the_first_delete",
@@ -311,10 +303,6 @@
       "reason": "baseline 2026-11-17: 167.5 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.test_quality_label_inventory::test_port_matches_the_twins_recorded_output[a failed live-JSON fetch over the real GitHub API path refuses, not skips]",
-      "reason": "baseline 2026-11-17: 20.2 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.test_quality_prose_style::test_reflow_comments_preserves_the_ast_of_every_tracked_python_file",
       "reason": "baseline 2026-11-17: 157.3 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -353,10 +341,6 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_gen_docs::test_case_against_the_real_hook[case_stale_inputs]",
       "reason": "baseline 2026-11-17: 48.1 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_githook_gen_docs::test_case_fails_against_an_always_allow_hook[case_partial]",
-      "reason": "baseline 2026-11-17: 13.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-cli-contract]",
@@ -499,10 +483,6 @@
       "reason": "baseline 2026-11-17: 106.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".claude.rediacc_hooks.tests.test_settings_collapse::test_stale_index_is_pinned_out_of_the_verdict_env",
-      "reason": "baseline 2026-11-17: 29.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".claude.rediacc_hooks.tests.test_settings_collapse::test_verdict_set_is_unchanged[pre-bash-00]",
       "reason": "baseline 2026-11-17: 48.9 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -597,6 +577,10 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-gates-lock]",
       "reason": "measured 2026-11-28: 10.0 s of CPU in ci:quick 49, judged on CPU time since c7371be66c (K4), so this is the test's own work, not load; drop the entry once it runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landclaim.py]",
+      "reason": "2026-12-25: 45 cases side by side, each against the real worklist program started two or three times: 3.4 s wall, 12 to 14 s CPU summed over the cores; drop the entry once the suite runs under 10 s CPU"
     }
   ]
 }
