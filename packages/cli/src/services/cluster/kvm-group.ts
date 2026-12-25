@@ -4,7 +4,8 @@
  */
 
 import { execFile } from 'node:child_process';
-import { rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { buildGroupEnv, OpsManager } from '@rediacc/provisioning';
@@ -110,6 +111,23 @@ const markFolder = (topology: KvmTopology): string =>
 /** Note on this computer which config creates the VMs. Written before the first one. */
 export function markKvmGroup(topology: KvmTopology, configId: string): Promise<void> {
   return recordStateOwner(markFolder(topology), configId);
+}
+
+/** In the mark folder once every VM of the first create was up, right before the machines enter the config. */
+const FINISHED = 'finished';
+
+/** Note that the VMs are about to be recorded as machines, so that repositories may be placed on them. */
+export async function noteKvmFinished(topology: KvmTopology): Promise<void> {
+  await writeFile(join(markFolder(topology), FINISHED), '');
+}
+
+/**
+ * Whether this config made the VMs and its create never got as far as recording them: no repository was ever placed on
+ * one. A machine that was recorded and then taken out of the config does not count.
+ */
+export async function neverRecorded(topology: KvmTopology, configId: string): Promise<boolean> {
+  const folder = markFolder(topology);
+  return (await stateOwner(folder)) === configId && !existsSync(join(folder, FINISHED));
 }
 
 export async function unmarkKvmGroup(topology: KvmTopology): Promise<void> {

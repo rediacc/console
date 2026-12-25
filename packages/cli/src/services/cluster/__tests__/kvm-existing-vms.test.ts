@@ -76,7 +76,9 @@ vi.mock('../../config/config-resources.js', () => ({
 }));
 vi.mock('../../core/output.js', () => ({ outputService: { info: vi.fn() } }));
 
+import { neverRecorded } from '../kvm-group.js';
 import { provisionKvmCluster } from '../kvm-provisioner.js';
+import { resolveKvmTopology } from '../kvm-topology.js';
 
 const cluster = (workers: number, ceph = 0): ClusterConfig => ({
   provider: 'kvm',
@@ -138,6 +140,26 @@ describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () =>
     await refused(/rediacc-prod-12.*sudo virsh start/);
     h.domains = { ...running(11, 12), 'rediacc-prod-1': [false, 'net12'] };
     await refused(/rediacc-prod-1 of/);
+  });
+
+  it('counts as never recorded until every VM of the first create was up', async () => {
+    const unrecorded = (id: string) =>
+      neverRecorded(resolveKvmTopology('prod', cluster(1), h.ids), id);
+    await expect(unrecorded('mine')).resolves.toBe(false);
+    h.upError = 'killed';
+    await expect(provisionKvmCluster('prod', cluster(1))).rejects.toThrow(/killed/);
+    await expect(unrecorded('mine')).resolves.toBe(true);
+    await expect(unrecorded('theirs')).resolves.toBe(false);
+    h.upError = '';
+    h.domains = running(1);
+    await provisionKvmCluster('prod', cluster(1));
+    await expect(unrecorded('mine')).resolves.toBe(false);
+    // A pool that fails to grow later changes nothing about that.
+    h.domains = running(1, 11);
+    h.upError = 'killed';
+    const growth = provisionKvmCluster('prod', cluster(2), { pool: 'w', above: 1 });
+    await expect(growth).rejects.toThrow(/killed/);
+    await expect(unrecorded('mine')).resolves.toBe(false);
   });
 
   it('is refused by a renet too old to promise that it keeps what exists', async () => {

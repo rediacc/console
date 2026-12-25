@@ -14,7 +14,7 @@ import { assertImagesNamed, type DestroyRefusal } from '../repo/orphan-repos.js'
 import { TofuExecutor } from '../tofu/executor.js';
 import { isKvmProvider } from '../tofu/provider-resolver.js';
 import { stateResources } from '../tofu/state-owner.js';
-import { foreignVms, type KvmGroup, kvmDomain, kvmGroup } from './kvm-group.js';
+import { foreignVms, type KvmGroup, kvmDomain, kvmGroup, neverRecorded } from './kvm-group.js';
 import { type KvmTopology, resolveKvmTopology } from './kvm-topology.js';
 
 const messageOf = (error: unknown): string =>
@@ -144,6 +144,8 @@ interface CheckedPlan {
   addresses: Map<string, string>;
   /** The advice for a machine that cannot be listed because its server is gone. */
   ifGone: (machine: string) => string | undefined;
+  /** This config made the servers and never recorded them: they are in no config, and nothing was placed on them. */
+  neverRecorded?: boolean;
 }
 
 const NOTHING_BUILT: CheckedPlan = {
@@ -215,6 +217,7 @@ async function kvmPlan(
       gone: topology.members.filter((m) => !present.includes(m)).map(nameOf),
     },
     addresses: new Map(present.map((m) => [nameOf(m), m.ip])),
+    neverRecorded: !isBuilt && (await neverRecorded(topology, config.id)),
     ifGone: (machine) =>
       lost.includes(machine)
         ? t('commands.cluster.destroy.cephLeft', {
@@ -263,17 +266,22 @@ export async function assertDestroysOwnCluster(
   );
   const built = declared.filter((name) => recorded.has(name));
 
-  const { plan, addresses, ifGone } = isKvmProvider(cluster.provider)
+  const {
+    plan,
+    addresses,
+    ifGone,
+    neverRecorded: unrecorded,
+  } = isKvmProvider(cluster.provider)
     ? await kvmPlan(clusterName, cluster, built.length > 0)
     : await cloudPlan(clusterName, options.folder, built);
   if (!plan.teardown) return plan;
-  assertOwnServers(clusterName, addresses, recorded);
+  if (!unrecorded) assertOwnServers(clusterName, addresses, recorded);
 
   const joined = machines
     .filter((m) => m.config.cluster?.cluster === clusterName)
     .map((m) => m.name);
   const listed = new Set([...plan.servers, ...built, ...joined]);
-  for (const name of plan.gone) listed.delete(name);
+  for (const name of unrecorded ? plan.servers : plan.gone) listed.delete(name);
   await assertMachinesSafe(clusterName, cluster, [...listed], {
     debug: options.debug,
     ifGone,

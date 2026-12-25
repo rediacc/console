@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   vms: undefined as Record<number, string> | undefined,
   proven: true,
   snapshots: {} as Record<number, string[]>,
+  neverRecorded: false,
   owner: undefined as string | undefined,
   answer: false,
   asked: [] as string[],
@@ -43,6 +44,7 @@ vi.mock('../../tofu/state-owner.js', () => ({
 vi.mock('../kvm-group.js', async (original) => ({
   kvmDomain: (await original<typeof import('../kvm-group.js')>()).kvmDomain,
   foreignVms: (await original<typeof import('../kvm-group.js')>()).foreignVms,
+  neverRecorded: () => Promise.resolve(h.neverRecorded),
   kvmGroup: () =>
     h.vms === undefined
       ? Promise.reject(new Error('failed to connect to the hypervisor'))
@@ -173,6 +175,7 @@ beforeEach(() => {
     vms: { 1: 'n', 11: 'n', 12: 'n' },
     proven: true,
     snapshots: {},
+    neverRecorded: false,
     owner: undefined,
     answer: false,
     asked: [],
@@ -324,6 +327,28 @@ describe('cluster destroy on kvm is refused', () => {
     delete h.machines.joined;
     await destroyCluster('prod');
     expect(h.touched).toContain('record prod');
+  });
+});
+
+describe('cluster destroy on kvm of a create that never finished', () => {
+  // `cluster create` refuses a Ceph of which only some VMs exist, and names this command.
+  const unfinished = { vms: { 1: 'n', 11: 'n' }, machines: {}, images: {}, neverRecorded: true };
+
+  it('removes the VMs, which no config has and nothing was placed on', async () => {
+    Object.assign(h, unfinished, { answer: true });
+    await destroyCluster('prod');
+    expect(h.touched).toContain('servers');
+    expect(h.listed).toEqual([]);
+  });
+
+  it('is refused once a machine of it was recorded, or when another config made them', async () => {
+    Object.assign(h, unfinished, { neverRecorded: false });
+    await refused(/not in this config/);
+    Object.assign(h, { neverRecorded: true, owner: 'theirs' });
+    await refused(/another config/);
+    // A recorded member is checked like any other.
+    Object.assign(h, { owner: 'mine', machines: { 'prod-w-1': { ip: '10.0.0.11' } } });
+    await refused(/no route to host/);
   });
 });
 

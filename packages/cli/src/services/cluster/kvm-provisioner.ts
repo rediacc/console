@@ -24,6 +24,7 @@ import {
   kvmDomain,
   kvmGroup,
   markKvmGroup,
+  noteKvmFinished,
   opsManagerFor,
   unmarkKvmGroup,
 } from './kvm-group.js';
@@ -209,6 +210,7 @@ export async function provisionKvmCluster(
     );
   }
 
+  await noteKvmFinished(topology);
   return {
     members: topology.members.map((m) => ({ pool: m.pool, index: m.index, ip: m.ip })),
     kvm: topology.kvm,
