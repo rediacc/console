@@ -58,6 +58,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { assertMachineExists } from './_validate.js';
 import { ensureDns, postRepoUpTasks } from './repo-batch-utils.js';
+import { knownRepoKeys } from './repo-create-delete.js';
 import { type ForkKeyState, registerFork, rollbackFork } from './repo-fork-registration.js';
 import {
   createForkEventHandler,
@@ -463,10 +464,7 @@ export async function handleForkAction(
 
     await assertMachineExists(options.machine);
     // Before any config write: a fork whose slug equals another repo's would share its replica set and datastore fork tag.
-    assertNoSlugCollision(
-      repoDisplayKey(forkKey),
-      (await configService.listRepositories()).map((repo) => repoDisplayKey(repo.name))
-    );
+    assertNoSlugCollision(repoDisplayKey(forkKey), await knownRepoKeys());
 
     const { repositoryGuid, networkId, reattached } = await registerFork(
       parent,
