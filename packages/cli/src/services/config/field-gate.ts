@@ -187,6 +187,8 @@ export function assertAgentMayReplace(
   // The counters of the document change with every version of it and are nobody's choice.
   const { schemaVersion, version } = before;
   assertPersonOnly(before, { ...after, schemaVersion, version });
+  // A value may be added by an import, but not the word that a repository is a fork, under whichever name.
+  assertLineageByPerson(before, after, '/resources/repositories');
   const refused = changedValues(before, after, '')
     .filter((entry) => metaForPointer(entry.pointer)?.kind !== 'public')
     .filter((entry) => !adds || entry.previousValue !== undefined)

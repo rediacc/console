@@ -62,7 +62,8 @@ const CASES = TEMPLATES.map((template) => {
     leaf,
     above,
     personOnly,
-    mayAdd: !personOnly || perEntry === 'once-set',
+    // `grandGuid` says that a repository is a fork.
+    mayAdd: (!personOnly && !leaf.endsWith('/grandGuid')) || perEntry === 'once-set',
     guarded: known || personOnly,
     before: withValueAt(EMPTY, leaf, OLD),
     after: withValueAt(EMPTY, leaf, NEW),

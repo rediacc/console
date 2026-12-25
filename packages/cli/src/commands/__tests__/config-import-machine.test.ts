@@ -53,10 +53,11 @@ const out = vi.hoisted(() => ({
   warn: vi.fn(),
   error: vi.fn(),
 }));
-// These cases are a person's; what an agent is refused is in services/config/__tests__/config-writers-agent.test.ts.
+// A person runs these cases, unless one says otherwise.
+const who = vi.hoisted(() => ({ agent: false }));
 vi.mock('../../utils/agent-guard.js', async (actual) => ({
   ...(await actual<typeof import('../../utils/agent-guard.js')>()),
-  isAgentEnvironment: () => false,
+  isAgentEnvironment: () => who.agent,
 }));
 vi.mock('../../services/core/output.js', () => ({ outputService: out }));
 vi.mock('../../utils/errors.js', async (importOriginal) => ({
@@ -196,6 +197,7 @@ async function refusal(
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  who.agent = false;
   sync.passThrough = true;
   sync.calls = [];
   await seed(SRC, sourceResources());
@@ -516,5 +518,51 @@ describe('config import-machine grand pointer', () => {
     await seed(DST, ordinary('c1'));
     await refusal(['hostinger', '--from', SRC]);
     expect(report().rows.find((r) => r.name === COMMIT)?.reason).toBe('grand-differs');
+  });
+});
+
+describe('config import-machine and what counts as a fork, for an agent', () => {
+  const latest = { repositoryGuid: GUID_OPS, credential: CRED_OPS };
+  const marked = { ...latest, grandGuid: GUID_OTHER };
+  const family = (record: object) => ({
+    placement: { machine: 'hostinger' },
+    grand: 'latest',
+    tags: { latest: record },
+  });
+  const machines = { hostinger: { ip: '192.0.2.10', user: 'deploy' } };
+  const configWith = (repositories: object) => ({ machines, repositories }) as unknown as Res;
+
+  it('a record that is there is never changed, for nobody', async () => {
+    await seed(DST, configWith({ ops: family(latest) }));
+    await seed(SRC, configWith({ ops: family(marked) }));
+    for (const agent of [true, false]) {
+      who.agent = agent;
+      const before = raw(DST);
+      expect((await refusal(['hostinger', '--from', SRC])).message).toBeTruthy();
+      expect(status('ops:latest', 'tag')).toBe('refused');
+      expect(raw(DST)).toBe(before);
+    }
+  });
+
+  it.each([
+    ['a second name for a repository that is there', { ops: family(latest) }],
+    ['a repository that this config does not know', {}],
+  ])('%s does not come in as a fork', async (_what, there) => {
+    await seed(DST, configWith(there));
+    await seed(SRC, configWith({ other: family(marked) }));
+    who.agent = true;
+    const before = raw(DST);
+    await expect(run(['hostinger', '--from', SRC])).rejects.toThrow('rdc repo fork');
+    expect(raw(DST)).toBe(before);
+    who.agent = false;
+    await run(['hostinger', '--from', SRC]);
+    expect(status('other', 'repository')).toBe('added');
+  });
+
+  it('an original comes in as before', async () => {
+    await seed(SRC, configWith({ ops: family(latest) }));
+    who.agent = true;
+    await run(['hostinger', '--from', SRC]);
+    expect(status('ops', 'repository')).toBe('added');
   });
 });
