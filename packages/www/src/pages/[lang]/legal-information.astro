@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { createTranslator } from '../../i18n/utils';
+import { createTranslator, legalLanguage } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
 import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
@@ -9,6 +9,7 @@ import {
   CONTACT_EMAIL,
   SITE_URL
 } from '../../config/constants';
+import { registerEntryUrlOf } from '../../utils/register-entry';
 import '../../styles/legal-page.css';
 
 export const getStaticPaths = getLanguagePaths;
@@ -16,22 +17,33 @@ export const getStaticPaths = getLanguagePaths;
 const { lang } = Astro.params as { lang: Language };
 const { t } = createTranslator(lang);
 
-// The Estonian register's page for this company, built from the projected entity.
-const registerEntryUrl = `https://ariregister.rik.ee/eng/company/${LEGAL_ENTITY.registryCode}/${encodeURIComponent(LEGAL_ENTITY.legalName.replace(/\s+/g, '-'))}`;
+// A value the company record leaves out has no row.
+const registerEntryUrl = registerEntryUrlOf(LEGAL_ENTITY);
+
+// Legal texts by the country of the company record (seller-texts.ts): own texts replace this page's catalog text and add rows.
+// Loaded on demand: a static import moves the order of this page's stylesheets.
+const { ownCompanyDetails } = await import('../../lib/own-company-details');
+const textLang = legalLanguage('pages.legalInformation', lang);
+const own = ownCompanyDetails(textLang);
+// The text names the Estonian body, so it stands only while the company is Estonian; other texts have a row of their own.
+const disputeBody = !own && LEGAL_ENTITY.countryCode === 'EE';
+const text = (key: string, params?: Record<string, string>) =>
+  own ? own.text(key.slice('pages.legalInformation.'.length)) : t(key, params);
 ---
 
 <BaseLayout
   lang={lang}
-  title={t('pages.legalInformation.meta.title', { companyName: LEGAL_ENTITY.legalName })}
-  description={t('pages.legalInformation.meta.description')}
-  keywords={t('pages.legalInformation.meta.keywords')}
+  title={text('pages.legalInformation.meta.title', { companyName: LEGAL_ENTITY.legalName })}
+  description={text('pages.legalInformation.meta.description')}
+  keywords={text('pages.legalInformation.meta.keywords')}
   ogType="website"
 >
-  <article class="legal-page">
+  <article class="legal-page" lang={textLang === lang ? undefined : textLang} dir={textLang === lang ? undefined : 'ltr'}>
     <section class="legal-hero">
       <div class="legal-hero-content">
-        <h1>{t('pages.legalInformation.hero.title')}</h1>
-        <p class="effective-date">{t('pages.legalInformation.hero.subtitle')}</p>
+        <h1>{text('pages.legalInformation.hero.title')}</h1>
+        <p class="effective-date">{text('pages.legalInformation.hero.subtitle')}</p>
+        {textLang !== lang && <p class="legal-only-english" lang={lang} dir="auto">{t('legal.onlyEnglish')}</p>}
       </div>
     </section>
 
@@ -39,46 +51,66 @@ const registerEntryUrl = `https://ariregister.rik.ee/eng/company/${LEGAL_ENTITY.
       <div class="legal-layout legal-layout-single" style="grid-template-columns: 1fr;">
         <div class="legal-body legal-body-single">
           <section id="company-details">
-            <h2>{t('pages.legalInformation.sections.companyDetails.title')}</h2>
+            <h2>{text('pages.legalInformation.sections.companyDetails.title')}</h2>
             <p class="legal-lead">
-              {t('pages.legalInformation.sections.companyDetails.lead')}
+              {text('pages.legalInformation.sections.companyDetails.lead')}
             </p>
 
             <div class="legal-card">
               <dl class="legal-details">
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.legalName')}</dt>
-                <dd>{t('pages.legalInformation.sections.companyDetails.values.legalName', { companyName: LEGAL_ENTITY.legalName })}</dd>
+                <dt>{text('pages.legalInformation.sections.companyDetails.labels.legalName')}</dt>
+                <dd>{text('pages.legalInformation.sections.companyDetails.values.legalName', { companyName: LEGAL_ENTITY.legalName })}</dd>
 
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.registryCode')}</dt>
-                <dd>{LEGAL_ENTITY.registryCode}</dd>
+                {LEGAL_ENTITY.registryCode && (
+                  <>
+                    <dt>{text('pages.legalInformation.sections.companyDetails.labels.registryCode')}</dt>
+                    <dd>{LEGAL_ENTITY.registryCode}</dd>
+                  </>
+                )}
 
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.register')}</dt>
+                <dt>{text('pages.legalInformation.sections.companyDetails.labels.register')}</dt>
                 <dd>{LEGAL_ENTITY.registerName}</dd>
 
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.registeredOffice')}</dt>
-                <dd>{COMPANY_REGISTERED_ADDRESS}</dd>
+                <dt>{text('pages.legalInformation.sections.companyDetails.labels.registeredOffice')}</dt>
+                <dd>{own?.address ?? COMPANY_REGISTERED_ADDRESS}</dd>
 
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.vatNumber')}</dt>
-                <dd>{LEGAL_ENTITY.vatNumber}</dd>
+                {LEGAL_ENTITY.vatNumber && (
+                  <>
+                    <dt>{text('pages.legalInformation.sections.companyDetails.labels.vatNumber')}</dt>
+                    <dd>{LEGAL_ENTITY.vatNumber}</dd>
+                  </>
+                )}
 
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.email')}</dt>
+                <dt>{text('pages.legalInformation.sections.companyDetails.labels.email')}</dt>
                 <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
 
-                <dt>{t('pages.legalInformation.sections.companyDetails.labels.website')}</dt>
-                <dd><a href={SITE_URL}>{SITE_URL}</a></dd>
+                <dt>{text('pages.legalInformation.sections.companyDetails.labels.website')}</dt>
+                <dd><a href={SITE_URL}>{SITE_URL}</a></dd>{own?.rows.map(({ label, value }) => (
+                  <>
+                    <dt>{label}</dt>
+                    <dd set:html={value} />
+                  </>
+                ))}{disputeBody && (
+                  <>
+                    <dt>{t('pages.legalInformation.sections.companyDetails.consumerDisputes.label')}</dt>
+                    <dd set:html={t('pages.legalInformation.sections.companyDetails.consumerDisputes.value')} />
+                  </>
+                )}
               </dl>
-            </div>
+            </div>{own?.notes.map((note) => <p class="legal-note">{note}</p>)}
 
-            <p class="legal-note">
-              {t('pages.legalInformation.sections.companyDetails.registerEntryPrefix')}
-              <a
-                href={registerEntryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('pages.legalInformation.sections.companyDetails.registerEntryLink')}
-              </a>
-            </p>
+            {registerEntryUrl && (
+              <p class="legal-note">
+                {text('pages.legalInformation.sections.companyDetails.registerEntryPrefix')}
+                <a
+                  href={registerEntryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {text('pages.legalInformation.sections.companyDetails.registerEntryLink')}
+                </a>
+              </p>
+            )}
           </section>
         </div>
       </div>

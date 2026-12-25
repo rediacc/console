@@ -1,0 +1,563 @@
+Pakalpojumu sniegšanas noteikumi
+Spēkā stāšanās datums: 2027. gada 28. janvāris
+
+1. Definīcijas
+
+Visos šajos Pakalpojumu sniegšanas noteikumos ir spēkā šādas definīcijas:
+
+- „Konts” ir lietotāja konts, kas izveidots, lai piekļūtu Platformai un pārvaldītu Abonementu.
+- „Pilnvarotais lietotājs” ir jebkura fiziska persona, kam Konta ietvaros piešķirta piekļuve Pakalpojumiem, tostarp komandas locekļi, darbinieki un līgumdarbinieki, kas rīkojas Klienta vārdā.
+- „Darba laiks” ir no 9.00 līdz 17.00 darba dienās pēc vietējā laika Rediacc juridiskajā adresē (Centrāleiropas vai Austrumeiropas laiks, norādīts piedāvājumā). Darba dienas ir no pirmdienas līdz piektdienai, izņemot svētku dienas šajā vietā. Tas attiecas arī uz pārējiem mūsu līguma dokumentiem.
+- „CLI” ir Rediacc komandrindas saskarne (rdc).
+- „Konfigurācija” ir konfigurācijas faili darbstacijā, kuros ir Ierīču savienojuma dati, šifrēšanas piekļuves dati un citi darbības iestatījumi.
+- „Klients” vai „jūs” ir fiziska persona, kas pieņem šos Noteikumus, vai, ja šī persona tos pieņem organizācijas vārdā, attiecīgā organizācija.
+- „Klienta dati” ir jebkādi dati, saturs, faili, konteineri, konfigurācijas un lietotnes, kas, izmantojot Pakalpojumus, izvietoti, glabāti vai apstrādāti Ierīcēs. Klienta dati neietver Konta informāciju un Telemetrijas datus.
+- „Dokumentācija” ir lietotāju rokasgrāmatas un uzziņu materiāli, kas publicēti vietnē www.rediacc.com <https://www.rediacc.com/>.
+- „Free licence” ir repozitorija licence, ko jebkura Ierīce var iegūt ar CLI bez Konta, kā aprakstīts 6.1. sadaļā.
+- „Ierīce” ir serveris vai virtuālā mašīna, kas pieder Klientam vai ko Klients kontrolē un kurā ir instalēts Renet Agent.
+- „Lokālā programmatūra” ir Klienta infrastruktūrā instalētā programmatūra, tostarp CLI, Renet Agent un, ja to darbināt paši, kontu serveris (8.1. sadaļa).
+- „Pasūtījuma veidlapa” ir Enterprise Abonementa pasūtījuma dokuments, kurā ir atsauce uz šiem Noteikumiem.
+- „Platforma” ir Rediacc konta portāls, tā API un jebkādi pakalpojumi, ko Rediacc mitina savā infrastruktūrā.
+- „Renet Agent” ir Rediacc servera puses aģents, kas darbojas Ierīcēs, lai pārvaldītu šifrētu krātuvi, konteineru orķestrēšanu un infrastruktūras darbības.
+- „Repozitorijs” ir Renet Agent pārvaldīts izolēts lietotnes izvietojums, ko veido šifrēts diska attēls, atsevišķs Docker dēmons un saistītie konteineri.
+- „Pakalpojumi” ir Lokālā programmatūra, Platforma, Dokumentācija un jebkādi saistītie Rediacc sniegtie pakalpojumi, visi kopā.
+- „Abonements” ir Kontam izvēlētais plāns (Free (iepriekš Community), Professional, Business vai Enterprise), kas nosaka piekļuvi funkcijām un resursu ierobežojumus.
+- „Telemetrijas dati” ir lietošanas dati, ko Pakalpojumi vāc, kā aprakstīts Telemetrijas politikā <https://www.rediacc.com/lv/telemetry-policy>.
+- „MI asistents” ir asistents, kas aprakstīts 12. sadaļā.
+- „Rediacc AI” ir MI asistenta izmantošana ar modeli, ko izvēlas Rediacc un par ko maksā ar Rediacc kredītiem.
+
+2. Līgums un pieņemšana
+
+Šie Pakalpojumu sniegšanas noteikumi („Noteikumi”) ir juridiski saistoša vienošanās starp jums un Rediacc. Jūs pieņemat šos Noteikumus ar skaidri izteiktu darbību: atzīmējot pieņemšanas izvēles rūtiņu, kad izveidojat Kontu vai nākamreiz to izmantojat, atbildot apstiprinoši uz CLI aicinājumu pieņemt Noteikumus vai, kad CLI darbojas bez uzraudzības, norādot --accept-terms vai iestatot RDC_ACCEPT_TERMS=1. Katru pieņemšanu reģistrē kopā ar šo Noteikumu versiju, laiku un izmantoto veidu.
+
+Ja pieņemat šos Noteikumus organizācijas vārdā, jūs apliecināt, ka jums ir pilnvaras uzņemties saistības šīs organizācijas vārdā, un tad „jūs” un „Klients” nozīmē šo organizāciju. Ja jums šādu pilnvaru nav vai nepiekrītat šiem Noteikumiem, nepieņemiet tos un neizmantojiet Pakalpojumus.
+
+Šo Noteikumu daļa ir šādi dokumenti: Pieļaujamās lietošanas politika <https://www.rediacc.com/lv/acceptable-use-policy>, Naudas atmaksas politika <https://www.rediacc.com/lv/refund-policy>, uzņēmumu klientiem Datu apstrādes līgums <https://www.rediacc.com/lv/data-processing-agreement>, maksas Abonementiem Pakalpojuma līmeņa līgums <https://www.rediacc.com/lv/service-level-agreement>, bet Enterprise klientiem Enterprise programmatūras licence <https://www.rediacc.com/lv/enterprise-license> un Pasūtījuma veidlapa. Privātuma politika <https://www.rediacc.com/lv/privacy-policy> un Telemetrijas politika <https://www.rediacc.com/lv/telemetry-policy> izskaidro, kā apstrādā personas datus un Telemetrijas datus.
+
+Šie Noteikumi ir sagatavoti angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. Ja tulkojums atšķiras no versijas angļu valodā, noteicošā ir versija angļu valodā. Ja esat patērētājs un šos Noteikumus pieņēmāt lapā vai uzvednē, kas bija citā valodā, jūs varat paļauties uz šo tulkojumu, kur tas jums ir labvēlīgāks. Noteikumam, ka noteicošā ir versija angļu valodā, ir viens izņēmums: ja jūsu valsts likums kādam tekstam prasa savas valsts valodu, šim tekstam noteicošā ir versija šajā valodā. Tas galvenokārt attiecas uz informāciju par jūsu pasūtījumu un par jūsu atteikuma tiesībām. Pasūtījuma lapā ir norādīts, kura versija ir noteicošā.
+
+3. Puses un programmatūras īpašumtiesības
+
+Pakalpojumus sniedz Rediacc OÜ, sabiedrība, kas reģistrēta valstī: Igaunija, reģistrā: Estonian Commercial Register (Äriregister), ar reģistra kodu 17363830, PVN reģistrācijas numurs EE102920091, juridiskā adrese: Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 („Rediacc”, „mēs” vai „mūsu”).
+
+Rediacc un tā licenču devējiem pieder Pakalpojumi un tajos ietvertā programmatūra vai ir tiesības tos licencēt. Rediacc saskaņā ar šiem Noteikumiem jums izsniedz Lokālās programmatūras licenci un piešķir piekļuvi Platformai.
+
+4. Prasības lietotājiem
+
+Lai pieņemtu šos Noteikumus vai izmantotu Pakalpojumus, jūsu vecumam jābūt vismaz 18 gadiem un jums jāspēj noslēgt saistošu līgumu. Pakalpojumi nav adresēti personām, kas jaunākas par 18 gadiem. Pieņemot šos Noteikumus, jūs apstiprināt, ka atbilstat šīm prasībām un ka 22. sadaļā minētie tiesību akti jums neliedz saņemt Pakalpojumus.
+
+Professional un Business Abonementus, ko pasūta konta portālā, kopā ar tiem pasūtītajām lielu ierīču caurlaidēm piedāvā uzņēmumiem un patērētājiem. Mūsu lapā Pieejamība <https://www.rediacc.com/lv/availability> attiecībā uz jūsu valsti ir parādīts, kurus maksas plānus var pasūtīt uzņēmumi un patērētāji un kur mēs pārdodam tikai ar individuālu piedāvājumu vai uzņēmumiem tikai ar tālākpārdevēja starpniecību. Ja tur rakstīts „Vēl nav”, mēs šo plānu tur vēl nepiedāvājam. Noteicošais ir tas, kas tur parādīts jūsu pasūtījuma dienā. Šī lapa ir informācija, nevis piedāvājums, un tās izmaiņas neietekmē spēkā esošu līgumu. Apvienotajā Karalistē un Turcijā Konts ir paredzēts tikai darba vajadzībām, uzņēmumiem un pašnodarbinātām personām; Free licence bez Konta tur ir pieejama ikvienam. Visus pārējos maksas pakalpojumus piedāvā tikai uzņēmumiem: Enterprise Abonementus, visu, ko pārdod ar cenu piedāvājumu vai Pasūtījuma veidlapu, Rediacc AI kredītus, profesionālos pakalpojumus un Enterprise testa licenci. Publiskas iestādes un citas organizācijas, kas nav patērētāji, šeit uzskata par uzņēmumiem. Katrā pasūtījumā konta portālā mēs jautājam, vai pasūtāt kā uzņēmums vai kā patērētājs, un saglabājam jūsu atbildi. Ja šie Noteikumi patērētājiem paredz īpašu noteikumu, tas ir pateikts; šo Noteikumu beigās daļā „Īpaši noteikumi patērētājiem” ir apkopoti noteikumi par maksas Abonementiem.
+
+Pēc izbeigšanas svarīga iemesla dēļ. Ja Rediacc ir izbeidzis līgumu ar jums svarīga iemesla dēļ saskaņā ar 21. sadaļas 4. punktu, jums ir vajadzīga mūsu piekrišana teksta formā, pirms atkal atverat Kontu vai iegūstat licenci. Tas ir spēkā trīs (3) gadus pēc izbeigšanas, un tas ir norādīts mūsu paziņojumā par izbeigšanu. Tas attiecas arī uz uzņēmumu, ko jūs kontrolējat, un uz ikvienu, kas rīkojas jūsu labā, lai apietu šo noteikumu. Tas neattiecas uz jūsu kolēģiem, jūsu ģimeni vai jūsu uzņēmuma vēlāku īpašnieku tikai tāpēc, ka viņi jūs pazīst. Licences, kas jums vajadzīgas, lai saskaņā ar 21. sadaļu atjaunotu savus datus, joprojām ir iespējamas. Par jūsu lūgumu lemj cilvēks un norāda jums iemeslu. Noteikums izbeidzas agrāk, ja izbeigšana bija nepamatota, ja iemesls ir novērsts vai ja jūs pierādāt, ka tas neatkārtosies. Ja atverat Kontu bez šīs piekrišanas, Rediacc drīkst izbeigt jauno līgumu bez termiņa pārkāpuma novēršanai ar paziņojumu saskaņā ar 21. sadaļu, un atmaksā neizmantoto maksu.
+
+5. Pakalpojumu apraksts
+
+Rediacc nodrošina infrastruktūras automatizācijas platformu pašu uzturētu serveru vižu pārvaldībai. Pakalpojumus veido:
+
+- Lokālā programmatūra: CLI (rdc) un Renet Agent, kas instalēti darbstacijās un Ierīcēs, lai orķestrētu šifrētus, izolētus konteineru izvietojumus
+- Platforma: konta portāls un API licenču izsniegšanai, abonementu pārvaldībai, komandas sadarbībai, šifrētai konfigurāciju glabāšanai un, ja pieejama, Rediacc mitinātai rezerves kopiju krātuvei
+- Profesionālie pakalpojumi: izvēles konsultācijas, palīdzība migrācijā un atbalsts ieviešanā, uz ko attiecas atsevišķi pakalpojumu līgumi
+
+Pieejamās funkcijas, resursu ierobežojumi un iespējas ir atkarīgas no jūsu Abonementa vai licences. Funkciju apraksti vietnē un Dokumentācijā raksturo katra plāna paredzētās iespējas un nav saistošas veiktspējas garantijas, izņemot to, ko maksas Abonementiem paredz Pakalpojuma līmeņa līgums.
+
+6. Plāni
+
+Pakalpojumus piedāvā šādos plānos. Katra plāna pašreizējie ierobežojumi ir publicēti cenu lapā.
+
+6.1. Free licence
+
+Jebkura Ierīce ar CLI var iegūt Repozitorija Free licenci bez Konta. Free licence aptver vienu Repozitoriju līdz 3 GB, ir derīga 48 stundas, un to var bez maksas pagarināt. Tajā nav ietverta Rediacc mitināta rezerves kopiju krātuve. Lai novērstu ļaunprātīgu izmantošanu, izsniegšana ir ierobežota katrai Ierīcei un katrai tīkla adresei. Free licenci nodrošina saskaņā ar 10. sadaļu, un tai nav ne garantijas, ne pakalpojuma saistību.
+
+6.2. Plāns Free
+
+Free ir reģistrēta Konta bezmaksas plāns. Tas nodrošina tam publicētās funkcijas un ierobežojumus, tikai kopienas atbalstu un nekādas pakalpojuma saistības. Kad maksas Abonements beidzas, Konts atgriežas plānā Free.
+
+Katrai personai un katrai organizācijai kopā ar tās saistītajiem uzņēmumiem drīkst būt viens Konts plānā Free vai ar bezmaksas Professional Abonementu saskaņā ar 6.6. sadaļu („Bezmaksas konts”), ja vien Rediacc rakstveidā nevienojas citādi. Organizācijas kolēģi pievienojas šīs organizācijas Kontam. Repozitorijs pieder Kontam, kas tam pirmais izsniedza licenci, un to nedrīkst pārvietot no viena Bezmaksas konta uz citu; Konts ar maksas Abonementu drīkst pārņemt Repozitoriju tikai ar tā Konta apstiprinājumu, kuram tas pieder.
+
+Ir aizliegts atvērt vai izmantot vairākus Bezmaksas kontus, lai pārsniegtu plāna ierobežojumus, kā arī mainīt, klonēt vai imitēt Ierīces identifikatoru, lai apietu ierobežojumu. Ja Rediacc pamatoti konstatē šādu izmantošanu, tas drīkst uzskatīt attiecīgos Kontus par vienu Kontu ar vienu ierobežojumu kopumu, atteikt tiem jaunas licences vai izrakstīt rēķinu par tā plāna kataloga cenu, kura ierobežojumi izmantoti, ne vairāk kā par divdesmit četriem (24) mēnešiem pirms sava paziņojuma. Pirms rēķina izrakstīšanas Rediacc nosūta paziņojumu pa e-pastu, un Klients drīkst atbildēt. Rēķinu Klientam izraksta tikai tad, ja viņš ir vainojams. Klients drīkst pierādīt, ka ir izmantojis mazāk vai neko, un tad ir parādā tikai to. Rēķina izrakstīšana saskaņā ar šo rindkopu nekad neattiecas uz patērētāju.
+
+6.3. Professional un Business
+
+Professional un Business Abonementus iegādājas konta portālā. Tie ietver tiem publicētās funkcijas, ierobežojumus un atbalstu, kā arī Pakalpojuma līmeņa līgumu. Business vienmēr ir maksas plāns. Professional ir maksas plāns, izņemot gadījumu, kad to saņem Atbilstīgā organizācija: tai saskaņā ar 6.6. sadaļu kataloga cena nav jāmaksā.
+
+6.4. Enterprise
+
+Enterprise Abonementus pārdod ar Rediacc partneru starpniecību vai tieši, ar Pasūtījuma veidlapu. Uz Enterprise Abonementu attiecas šie Noteikumi, Enterprise programmatūras licence un Pasūtījuma veidlapa. Pasūtījuma veidlapā nosaka Ierīču skaitu, ko aptver Abonements, un tajā var noteikt citu jauno Ierīču skaitu 6.5. sadaļas vajadzībām; ja skaits nav saskaņots, Abonements aptver divsimt (200) Ierīces.
+
+6.5. Ierīces, klasteri un mezgli
+
+„Klasteris” ir divas vai vairākas Ierīces, ko, izmantojot Pakalpojumus, darbina kopā kā vienotu krātuves vai skaitļošanas resursu kopumu. „Mezgls” ir viena Ierīce, kas ir Klastera dalībniece. Mezgls visos šo Noteikumu nolūkos ir Ierīce: piecu Mezglu Klasteris skaitās kā piecas Ierīces. Klasterus neapvieno, un par tiem nav atlaides.
+
+Ierīču skaits. Katra licence aptver līdz piecām (5) Ierīcēm vienlaikus. Plāns Free aptver divas (2) Ierīces, bet bezmaksas Professional aptver trīs (3). Skaits, ko aptver jūsu Abonements, ir reģistrēts Abonementā, un mēs to parādām, pirms jūs pasūtāt. Publicētie plānu rādītāji par Ierīču skaitu, lielāko Repozitorija izmēru, serveru uzstādīšanām mēnesī un Rediacc mitināto rezerves kopiju krātuvi ir standarta noklusējuma vērtības; Pasūtījuma veidlapā vai partnera līgumā saskaņota vērtība attiecīgajam Abonementam aizstāj noklusējumu, un Enterprise Pasūtījuma veidlapā jebkuru no tām var noteikt augstāku. Klasteru veidošana ir pieejama tikai saskaņā ar Enterprise un partneru līgumiem.
+
+Ko ieskaita. Ierīci ieskaita no astotās dienas pēc tam, kad kādam Repozitorijam tajā pirmo reizi izsniegta licence, un tik ilgi, kamēr kādam Repozitorijam tajā ir licence, kuras pagarināšanas datums nav pagājis. Pirmās septiņas (7) dienas Ierīce ir jauna un netiek ieskaitīta. Jums vienlaikus drīkst būt tik jaunu Ierīču, cik aptver jūsu Abonements, un ne vairāk kā simts (100), ja vien Pasūtījuma veidlapā nav noteikts citādi. Mēs drīkstam atteikt vēl vienu jaunu Ierīci, līdz jūs kādu noņemat vai kāda vairs nav jauna. Šis ierobežojums neattiecas uz jūsu pašu datu atjaunošanu. Ierīces skaita kontu serveris, kas izsniedz licences. Infrastruktūras izbūvi vien, tostarp Klastera izveidi un Mezglu pievienošanu tam, neieskaita. Ierīce, kas pārvietota uz citu aparatūru, paliek tā pati Ierīce, kamēr tās licences pēc pārvietošanas joprojām tiek pieņemtas. Ierīce, kurā operētājsistēma instalēta no jauna, ir jauna Ierīce.
+
+Ierīces noņemšana. Konta īpašnieks vai administrators var jebkurā laikā noņemt Ierīci, un tas, kurš pievienoja jaunu Ierīci, var to noņemt tās pirmajās septiņās (7) dienās. No noņemšanas brīža Ierīci vairs neieskaita. Repozitoriji tajā turpina darboties, to licences joprojām tiek pagarinātas, un rezerves kopiju veidošana un jūsu pašu datu atjaunošana turpinās. Mēs neatsakām nevienu licences pagarināšanu Ierīču skaita dēļ vai tāpēc, ka Ierīce ir noņemta; pārējie noteikumi par pagarināšanu paliek nemainīgi. Tikai jauni darbi šajā Ierīcē ir atlikti, līdz pagājušas septiņas (7) dienas pēc tās noņemšanas. Ja Ierīce tad joprojām tiek lietota, tā atgriežas pati un atkal tiek ieskaitīta. Noņemšanu varat atsaukt divdesmit četru (24) stundu laikā.
+
+Vairāk Ierīču, nekā aptvertas. Ja tiek ieskaitīts vairāk Ierīču, nekā aptver jūsu Abonements, papildu Ierīces ir pēdējās pievienotās, ja vien jūs neizvēlaties citas. Ierīču skaits mums nekad nav iemesls apturēt darbojošos Repozitorijus, restartēšanu, licenču pagarināšanu vai rezerves kopiju veidošanu, vai jūsu pašu datu atjaunošanu un lejupielādi. Mēs pa e-pastu jums paziņojam, kuras Ierīces ir papildu Ierīces un no kuras dienas jauni darbi būs atlikti visās Ierīcēs. Mēs drīkstam atteikt jaunus Repozitorijus, kopijas, pārvietošanu uz Ierīci un testa atjaunošanu: papildu Ierīcēs uzreiz un visās Ierīcēs no trīsdesmit (30) dienām pēc šīs e-pasta vēstules. Pirms šīs dienas mēs jums atgādinām. Repozitorija pārvietošana uz Ierīci, kas jau ir aptverta, vienmēr ir iespējama, arī pēc šīs dienas. Tas beidzas, tiklīdz noņemat pietiekami daudz Ierīču vai pievienojat licences. Par papildu Ierīcēm, kuras jūs nepasūtījāt, mēs neko neprasām maksāt. Tas pats attiecas uz gadījumu, kad jūsu Abonements aptver mazāk Ierīču nekā iepriekš.
+
+Ja uzskatāt, ka skaits ir nepareizs, pasakiet mums. Cilvēks to pārbauda, un, kamēr mūsu atbilde nav saņemta, trīsdesmit (30) dienu termiņš netek un mēs attiecīgās Ierīces dēļ neko neatsakām.
+
+Ja samaksājāt par periodu, pirms šī sadaļa uz jums attiecās pirmo reizi, agrākie ierobežojumi paliek spēkā līdz šī perioda beigām visur, kur tie jums ir izdevīgāki.
+
+6.6. Professional bez maksas Atbilstīgām organizācijām
+
+„Atbilstīgā organizācija” ir fiziska persona, nekomerciāls projekts, izglītības iestāde, atvērtā koda projekts vai organizācija, kas nav valsts iestāde un kurai kopā ar tās saistītajiem uzņēmumiem ir mazāk nekā piecdesmit (50) darbinieku (pilnslodzes ekvivalentā, ieskaitot līgumdarbiniekus) un pēdējos divpadsmit (12) mēnešos ir bijis mazāk nekā 500 000 USD ieņēmumu un piesaistītā ārējā finansējuma kopā.
+
+Atbilstībai piesakās un to apliecina konta portālā. Rediacc izskata katru pieteikumu un atbild divdesmit četru (24) stundu laikā. Pieteikuma pieņemšana neapstiprina, ka Klients ir Atbilstīgā organizācija. Professional paliek bez maksas, kamēr Klients joprojām ir Atbilstīgā organizācija. Apliecinājumu atjauno ik pēc divpadsmit (12) mēnešiem ar jaunu pieteikumu. Kad Klients vairs nav Atbilstīgā organizācija, Klients par to paziņo Rediacc uz sales@rediacc.com <mailto:sales@rediacc.com> un pāriet uz maksas plānu. Vienai personai un vienai organizācijai kopā ar tās saistītajiem uzņēmumiem ir pieejams viens bezmaksas Professional Abonements; kolēģi pievienojas organizācijas Kontam, savukārt izglītības un atvērtā koda projekti drīkst pieteikties par katru projektu atsevišķi. Pieņemts pieteikums var sākties ar vienu (1) aptvertu Ierīci; skaits četrpadsmit (14) dienu laikā pieaug līdz publicētajam. Kad apliecinājuma termiņš beidzas vai to atsauc, Konts atgriežas plānā Free, un darbojošies Repozitoriji turpina darboties.
+
+Rediacc drīkst pārbaudīt organizācijas apliecinājumu ne biežāk kā reizi jebkurā divpadsmit (12) mēnešu periodā, brīdinot piecpadsmit (15) dienas iepriekš rakstveidā un prasot samērīgus dokumentus, kas to apliecina. Organizācija drīkst atbildēt, pirms Rediacc fiksē konstatējumu. Šī sadaļa nepārceļ uz Klientu nekādu pierādīšanas pienākumu, ko likums uzliek Rediacc. Ja dokumentēti fakti, kurus Rediacc nosauc, norāda uz tīši nepatiesu apgalvojumu, Rediacc drīkst šos dokumentus prasīt vēlreiz ārpus šī ikgadējā ritma, ar tādu pašu piecpadsmit (15) dienu brīdinājumu. Uz pamatotu lūgumu tas šo termiņu pagarina.
+
+Ja pārbaude parāda, ka organizācija nebija Atbilstīgā organizācija, Rediacc drīkst atsaukt bezmaksas Professional Abonementu. Ja organizācija ir vainojama nepatiesā apgalvojumā vai tajā, ka nav mums paziņojusi par izmaiņām, Rediacc drīkst arī izrakstīt rēķinu par Professional kataloga cenu par periodu, kurā tā neatbilda, bet ne vairāk kā par divdesmit četriem (24) mēnešiem pirms paziņojuma par pārbaudi. Organizācija drīkst pierādīt, ka Rediacc nav cietis zaudējumus vai tie ir mazāki, un tad ir parādā tikai tos. Ja tā Rediacc maldinājusi tīši, saglabājas citi likumā paredzētie prasījumi. Pārbaudes un rēķinu izrakstīšana par pagājušu periodu attiecas tikai uz organizācijām un nekad uz patērētāju. Fiziska persona, kurai bezmaksas Professional Abonements ir nolūkiem, kas nav saistīti ar tās komercdarbību, uzņēmējdarbību vai profesiju, ir patērētājs, un šīs pārbaudes un rēķinu izrakstīšana par pagājušu periodu uz šo personu nekad neattiecas.
+
+7. Maksa, nodokļi, pagarināšana un naudas atmaksa
+
+7.1. Maksa un norēķini
+
+Maksas Abonementus noformē ar Rediacc vai pilnvarotu partneri, un par tiem izraksta rēķinu. Maksas plāniem nav bezmaksas izmēģinājuma versijas; plāns Free ir pieejams bez maksas. Rēķinus mēs nosūtām elektroniski, pa e-pastu vai konta portālā. Jūs vienmēr saņemat versiju, ko varat izlasīt, PDF formātā. Uzņēmums var saņemt arī failu ar strukturētiem datiem. Veicot pasūtījumu, jūs piekrītat elektroniskiem rēķiniem. Uzņēmums, kuram rēķinā vajadzīgs tā pasūtījuma numurs vai cita atsauce, to mums paziņo pirms pasūtīšanas. Ja mēs atmaksājam naudu, jūs saņemat kredītrēķinu.
+
+Par maksas Abonementiem rēķinu izraksta avansā reizi mēnesī vai reizi gadā. Par gada Abonementiem rēķinu izraksta pēc cenu lapā publicētās gada cenas, kas ir zemāka par divpadsmit (12) ikmēneša maksājumiem. Jūs maksājat valūtā, ko mēs pasūtīšanas brīdī piedāvājam jūsu norēķinu valstij. Pasūtījuma lapā tā ir parādīta. Eiropas Ekonomikas zonā jūs vienmēr varat maksāt eiro. Jūsu Abonements saglabā savu valūtu, arī kad to pagarina, ja vien jūs un mēs par vēlāku periodu nevienojamies par citu. Pasūtījuma veidlapā vai partnera piedāvājumā var būt norādīta cita valūta. Daži maksāšanas veidi ir iespējami tikai ar gada norēķiniem; pasūtījuma lapā tas jums ir pateikts, pirms pasūtāt. Enterprise maksu nosaka Pasūtījuma veidlapā.
+
+Rediacc drīkst mainīt savas cenas. Jauna cena stājas spēkā tikai norēķinu perioda sākumā, nekad pašreizējā periodā, un tikai tad, ja Rediacc to jums ir nosaucis pa e-pastu vismaz trīsdesmit (30) dienas pirms šī perioda ikmēneša Abonementam vai sešdesmit (60) dienas pirms šī perioda gada Abonementam. Jūs drīkstat uzteikt Abonementu, pirms tā stājas spēkā.
+
+Ja apmaksātā periodā pievienojat licences vai pārejat uz augstāku plānu, jums izraksta rēķinu par starpību par šajā periodā atlikušajām dienām. Perioda beigu datums nemainās. Ja šis rēķins paliek neapmaksāts, izmaiņu atceļ un apmaksātais periods turpinās. Rediacc tad rēķinu anulē un izraksta rēķinu tikai par dienām, kurās izmaiņa bija aktīva.
+
+Pasūtījumi no valsts, kurā mums vispirms jāreģistrējas. Dažās valstīs mums jāreģistrējas nodokļu iestādē, pirms drīkstam jums veikt piegādi. Par to mēs jums pasakām, pirms pasūtāt. Tad vispirms apstiprinām tikai to, ka jūsu pasūtījums ir saņemts; tā vēl nav pieņemšana. Līgums tiek noslēgts, un Abonements un patērētāja atteikuma tiesību termiņš sākas dienā, kad mēs pieņemam jūsu pasūtījumu pa e-pastu. Līdz tam jūs neko neesat parādā un varat jebkurā laikā atsaukt pasūtījumu, nosūtot e-pastu uz contact@rediacc.com <mailto:contact@rediacc.com>, neminot iemeslu. Ja trīsdesmit (30) dienu laikā neesam to pieņēmuši, tas izbeidzas pats.
+
+Piedāvājumi uzņēmumiem. Ja konta portālā uzņēmums var lejupielādēt piedāvājumu, tā cenas par licenci mēs pasūtījumam portālā saglabājam līdz piedāvājumā nosauktajai dienai. Ja pasūtījuma dienā mūsu cena ir zemāka, ir spēkā zemākā cena. Piedāvājums sola tikai šīs cenas. Līgumu noslēdz ar jūsu pasūtījumu un mūsu pieņemšanu, un mēs joprojām drīkstam pasūtījumu noraidīt.
+
+Rediacc AI kredīti. Kredītus mēs piedāvājam tikai uzņēmumiem ar Enterprise Abonementu. Tos pievienojam jūsu kontam pēc jūsu maksājuma. Tie ir derīgi divpadsmit (12) mēnešus, ja vien jūsu rēķinā nav nosaukts cits termiņš, un ne ilgāk kā līdz jūsu Enterprise Abonementa beigām. Lūdzu, pērciet tikai tik daudz kredītu, cik jums vajag: par neizmantotiem kredītiem mēs parasti naudu neatmaksājam. Naudu par kredītiem, par kuriem samaksājāt un kuri nav izmantoti, mēs atmaksājam tikai tad, ja (a) mēs pārtraucam Rediacc AI, (b) mēs izbeidzam jūsu Enterprise Abonementu un tas nav noticis jūsu vainas dēļ, (c) jūs to izbeidzat svarīga iemesla dēļ, ko esam radījuši mēs, piemēram, būtiska pārkāpuma dēļ, ko neesam laikus novērsuši, (d) tas beidzas tāpēc, ka jūs nepiekrītat mūsu veiktai izmaiņai, kuras dēļ šie Noteikumi vai Datu apstrādes līgums ļauj jums to izbeigt (līguma pāriešana citam uzņēmumam, jauns Apakšapstrādātājs vai jauni Noteikumi), vai (e) to prasa tiesību akti. Šajos gadījumos mēs naudu atmaksājam bez pieprasījuma. Visos pārējos gadījumos atmaksas nav, piemēram, ja jūs slēdzat savu Kontu, nepagarināt savu Enterprise Abonementu vai atsaucat mūsu teksta par Rediacc AI pieņemšanu. Par kredītiem, ko piešķīrām jums bez maksas, mēs naudu nekad neatmaksājam. Rediacc AI darbojas tikai pēc tam, kad jūsu organizācijas īpašnieks vai administrators konta portālā vai Pasūtījuma veidlapā ir pieņēmis mūsu tekstu par Rediacc AI. Ja jūs šo pieņemšanu atsaucat, jūsu kredīti saglabājas līdz to derīguma termiņa beigām, un pēc jaunas pieņemšanas jūs tos atkal varat izmantot.
+
+7.2. Nodokļi
+
+Uzņēmumiem visa maksa ir norādīta bez nodokļiem. Patērētājiem pasūtījumā parādītā cena ir kopējā cena. Tajā ietverts viņu valsts pievienotās vērtības nodoklis vai tam līdzīgs nodoklis, ja tāds ir maksājams. Uzņēmums ir atbildīgs par visiem nodokļiem, nodevām un citiem obligātajiem maksājumiem, ko uzliek tā Abonementam, izņemot nodokļus par Rediacc neto ienākumiem. Ja to prasa likums, Rediacc iekasē un pārskaita nodokļus (tostarp ES PVN), un rēķinā tie ir norādīti atsevišķi. Uzņēmumam ārpus Eiropas Savienības rēķinu izraksta bez PVN, ja vien tā valsts vai štata likums neliek mums tur iekasēt nodokli. Pasūtījumā šāds nodoklis ir parādīts, pirms noklikšķināt.
+
+Nodoklis, kas jums jāietur. Šī rindkopa attiecas tikai uz uzņēmumiem. Cena ir summa, kurai jānonāk pie mums. Ja jūsu valsts likums liek no maksājuma ieturēt nodokli par mūsu ienākumiem, jūs šo nodokli maksājat papildus, lai mēs saņemtu pilnu cenu. Citādi ir tad, ja pirms maksājuma nosūtāt mums veidlapu, ar kuru no nodokļa var izvairīties vai to samazināt. Tad mēs aizpildām savu daļu, un tas, kas jums joprojām jāietur, skaitās samaksāts, tiklīdz nosūtāt mums nodokļa apliecinājumu.
+
+Bankas komisijas. Ja maksājat no valsts ārpus Eiropas Ekonomikas zonas, jūs sedzat komisijas maksas, ko bankas ņem par starptautisko pārskaitījumu. Lūdzu, izvēlieties variantu, kurā visas komisijas maksā sūtītājs. Par to mēs jums pasakām, pirms pasūtāt. Ja esat patērētājs Eiropas Ekonomikas zonā un kāda starpniekbanka no jūsu maksājuma ietur komisiju līdz 25 eiro vai tādas pašas vērtības jūsu valūtā, starpību mēs no jums neprasām.
+
+7.3. Termiņš un pagarināšana
+
+Maksas Abonementus, līdz jūs tos uzsakāt, katra norēķinu perioda beigās pagarina uz tādu pašu periodu un tobrīd esošo licenču skaitu par tobrīd spēkā esošo cenu. Rediacc izraksta pagarinājuma rēķinu pirms perioda beigām. Patērētāja gada Abonements beidzas pēc gada un pats netiek pagarināts. Arī Abonements, ko iegādājāties ar tālākpārdevēja starpniecību vai ar individuālu piedāvājumu, beidzas līdz ar apmaksāto laiku un pats netiek pagarināts, ja vien piedāvājumā vai Pasūtījuma veidlapā nav noteikts citādi. Pagarinājuma rēķina apmaksas termiņš ir apmaksātā perioda pēdējā diena. Par katru pagarinājumu izraksta rēķinu; Rediacc neglabā maksāšanas līdzekli un neiekasē naudu automātiski. Uzteikt varat jebkurā laikā konta portālā, bez pierakstīšanās mūsu lapā Uzteikt līgumus šeit <https://www.rediacc.com/lv/cancel-contract> vai rakstot uz contact@rediacc.com <mailto:contact@rediacc.com>. Uzteikums aptur nākamo pagarināšanu; maksas funkcijas ir pieejamas līdz pašreizējā norēķinu perioda beigām. Rediacc atgādina jums pa e-pastu sešdesmit (60) un trīsdesmit (30) dienas pirms uzņēmuma gada Abonementa pagarināšanas, norādot cenu un to, kā uzteikt. Patērētājs saņem atgādinājumu vismaz trīsdesmit (30) dienas pirms gada Abonementa beigām un tad var pasūtīt no jauna.
+
+7.4. Naudas atmaksa
+
+Par nepilniem norēķinu periodiem proporcionālu naudas atmaksu neveic, izņemot gadījumus, kad to jums piešķir šie Noteikumi vai Naudas atmaksas politika <https://www.rediacc.com/lv/refund-policy> vai kad to prasa tiesību akti. Naudu atmaksā uz kontu, no kura saņemts maksājums, kā noteikts Naudas atmaksas politikas 5. sadaļā. Mēs atmaksājam rēķina valūtā un sedzam savas bankas izmaksas.
+
+7.5. Licenču validācija un neapmaksāti rēķini
+
+Lokālā programmatūra pārbauda savas licences jūsu Ierīcē. Lai tās izsniegtu un pagarinātu, tā sazinās ar kontu serveri. Instalēta licence darbojas bez savienojuma ar Platformu līdz tajā norādītajam derīguma termiņa beigu datumam. Jaunām un pagarinātām licencēm vajadzīgs savienojums. Ja rēķins joprojām nav apmaksāts septiņas (7) dienas pēc tā apmaksas termiņa, Abonements vai izmaiņa, par ko tas izrakstīts, izbeidzas, un Konts atgriežas plānā, par kuru jau iepriekš samaksājāt, vai citādi plānā Free. Pirms tam mēs jums atgādinām pa e-pastu. Pēc maksas Abonementa beigām licences izsniedzam tikai saskaņā ar plāna Free noteikumiem. Darbojošies Repozitoriji turpina darboties.
+
+Ja jūsu uzņēmums pērk ar tālākpārdevēja starpniecību. Jūsu licencei sākumā var būt beigu datums, kas ir pirms jūsu iegādātā termiņa beigām. Mēs jums to pasakām pa e-pastu, pirms pieņemam tālākpārdevēja pasūtījumu. Licence iegūst pilnu termiņu, kad tālākpārdevējs ir apmaksājis mūsu pirmo rēķinu vai kad jūs mums parādāt, ka maksājums tālākpārdevējam ir veikts. Ja to parādāt tikai pēc tam, kad licence ir beigusies, mēs licenci atdodam, ja vien jums līdz tam nav cita plāna. Pirms licence beidzas priekšlaikus, mēs jūs brīdinām pa e-pastu. Kamēr ir spēkā agrākais beigu datums, jūs nevarat portālā pasūtīt citu plānu vai papildu licences, un mēs nepieņemam šādu pasūtījumu no cita tālākpārdevēja. Tas beidzas vēlākais tad, kad beidzas licence. Ja citu plānu vai papildu licences vajag agrāk, rakstiet mums. Ja tālākpārdevējs neapmaksā kādu vēlāku mūsu rēķinu un arī no jums tālākpārdevējs nav saņēmis samaksu, mēs pēc brīdinājuma varam izbeigt licenci.
+
+Jauna uzņēmuma pirmā licence. Pirmā licence uzņēmumam, kas konta portālā pasūta gadu un nekad nav apmaksājis nevienu mūsu rēķinu, ne pats, ne ar tālākpārdevēja starpniecību, sākas ar agrāku beigu datumu. Šo datumu nosaucam pirms pasūtījuma. Tas aizstāj iepriekš minētās septiņas (7) dienas. Maksājums licencei piešķir pilnu termiņu no pirmās dienas. Licence beidzas priekšlaikus tikai pēc tam, kad esam jūs brīdinājuši pa e-pastu un pēc šī brīdinājuma ir pagājušas vismaz septiņas (7) dienas.
+
+7.6. Neapmaksātas summas un priekšlaicīga izbeigšana
+
+Jauni pasūtījumi. Kamēr kāda summa, kurai pienācis termiņš, nav samaksāta un jums nav tiesību to aizturēt, Rediacc drīkst atteikt jaunus maksas pasūtījumus un pāreju uz augstāku plānu vai sākt tos tikai ar to apmaksu. Ja jūsu pēdējais pasūtījums beidzās neapmaksāts un kopš tā laika neko mums nesamaksājāt, jauns pasūtījums sākas tikai ar tā apmaksu. Tas neietekmē spēkā esošu līgumu vai plānu Free.
+
+Atsaukti maksājumi. Ja maksājums tiek atsaukts, lai gan jums uz to nebija tiesību, jūs šo summu esat parādā no jauna. Rediacc vispirms jums pajautā iemeslu. Ja to norādāt, cilvēks to pārbauda un atbild, pirms kaut kas tiek apturēts. Pēc tam Rediacc nosūta jums rēķinu vēlreiz ar jaunu apmaksas termiņu vismaz četrpadsmit (14) dienas uz priekšu. Ja arī pēc tam tas nav apmaksāts, no jaunā apmaksas termiņa piemēro 7.5. sadaļu. Ja esat uzņēmums un tas noticis jūsu vainas dēļ, jūs samaksājat arī komisiju, ko mums par to iekasēja banka. Tas neattiecas uz gadījumu, kad izmantojāt tiesības atteikties no pasūtījuma, vai tiktāl, ciktāl likums ļauj jums samazināt vai aizturēt cenu.
+
+Izbeigšana pārkāpuma dēļ. Ja Rediacc izbeidz maksas Abonementu jūsu pārkāpuma dēļ, jūs esat parādā maksu līdz izbeigšanas brīdim. Rediacc atmaksā to, ko samaksājāt par laiku pēc izbeigšanas, atskaitot neapstrīdētas summas, ko joprojām esat parādā. Maksai par atlikušo termiņu samaksas termiņš pats no sevis neiestājas. Ja tas noticis jūsu vainas dēļ, saglabājas prasījumi par zaudējumu atlīdzību, ko likums paredz priekšlaicīgas izbeigšanas dēļ. Ja jūs izbeidzat Abonementu Rediacc pārkāpuma dēļ, Rediacc atmaksā to, ko samaksājāt par laiku pēc izbeigšanas, un jūsu prasījumi par zaudējumu atlīdzību saglabājas.
+
+8. Programmatūras licence
+
+8.1. Licences piešķiršana
+
+Ievērojot šos Noteikumus, Rediacc jums piešķir ierobežotu, neekskluzīvu, nenododamu licenci bez tiesībām izsniegt apakšlicences. Tā beidzas tikai tā, kā noteikts šajos Noteikumos. Tā ļauj instalēt un izmantot Lokālo programmatūru Ierīcēs un darbstacijās, kuras jūs kontrolējat, vienīgi jūsu iekšējiem darījumdarbības vai personīgiem nolūkiem, jūsu Abonementa vai Free licences ierobežojumos un tik ilgi, kamēr Abonements vai Free licence ir spēkā.
+
+Katrā plānā ar Kontu šī licence aptver arī kontu serveri, kas jūsu pašu infrastruktūrā izpilda Platformas funkcijas. Jūs drīkstat to darbināt sev un saviem saistītajiem uzņēmumiem. Jūs nedrīkstat to darbināt citiem vai piedāvāt kā mitinātu vai pārvaldītu pakalpojumu. Ja vien Pasūtījuma veidlapā nav noteikts citādi, katram Abonementam vienlaikus drīkst darboties viens šāds serveris; jūs drīkstat to pārvietot uz citu aparatūru. Abonementa ierobežojumi šim serverim un Platformai kopā ir spēkā vienu reizi.
+
+Kontu serveris izsniedz licences ar sertifikātu, ko paraksta Rediacc. Sertifikāts ir derīgs tajā norādīto laiku. Līdz Abonementa beigām Rediacc bez papildu maksas izsniedz nākamo sertifikātu, kad to pieprasa serveris vai jūs. Darbības apturēšanas laikā 21. sadaļa nosaka, kuru sertifikātu vēl varat saņemt. Dokumentācijā aprakstīts, kā tas darbojas ar savienojumu ar Rediacc un bez tā. Kad sertifikāta termiņš ir beidzies, Ierīces no šī servera nepieņem ne jaunas, ne pagarinātas licences. Arī ar šo sertifikātu agrāk izsniegtās licences vairs neļauj veidot rezerves kopijas, kopijas vai mainīt izmēru, kamēr nav jauna sertifikāta. Repozitorijus, kas jau ir jūsu Ierīcēs, joprojām var palaist, darbināt un apturēt, un Ierīce var iegūt Free licences 6.1. sadaļas ierobežojumos.
+
+Šo serveri darbināt jūs. Jūs izlemjat, kam ir piekļuve tam, un esat atbildīgs par tā drošību, tā rezerves kopijām un tajā esošajiem datiem, kā arī par Rediacc nodrošināto atjauninājumu instalēšanu. Serveris neprasa tā lietotājiem pieņemt šos Noteikumus; jūs tos pieņemat attiecībā uz tā lietošanu un nodrošināt, ka tā lietotāji tos ievēro. Uz programmatūras trūkumiem attiecas 18. un 19. sadaļa tāpat kā uz pārējo Lokālo programmatūru. Pēc Abonementa beigām jūs drīkstat turpināt darbināt serveri, lai lasītu un eksportētu tā datus.
+
+Būtisks pienākums. Jūs un cilvēki, kas strādā jūsu labā, nedrīkstat tīši apiet, izslēgt vai viltot licences pārbaudi. Stingra šā pienākuma ievērošana ir nosacījums mūsu saistību turpmākai izpildei: ja tas tiek pārkāpts, Rediacc drīkst izbeigt licenci bez termiņa pārkāpuma novēršanai, nosūtot paziņojumu saskaņā ar 21. sadaļu. Licence neizbeidzas pati no sevis. Tas, ko likums jums atļauj neatkarīgi no līguma, un programmatūras vai Rediacc kļūda nav šā pienākuma pārkāpums.
+
+8.2. Pirmkods
+
+Ja Rediacc publicē Pakalpojumu pirmkodu, šis pirmkods ir pieejams saskaņā ar Rediacc Source License (RSL) 1.0, kas atļauj to skatīt un pētīt tikai izglītības, pētniecības un nekomerciālos nolūkos. RSL nepiešķir nekādas tiesības programmatūru darbināt, pārveidot vai izplatīt; tiesības darbināt Lokālo programmatūru izriet tikai no 8.1. sadaļas.
+
+8.3. Instalēšana un piekļuve Ierīcēm
+
+Renet Agent Ierīcēs darbojas ar paaugstinātām (root) privilēģijām, lai pārvaldītu šifrētus sējumus, konteineru izpildvides un sistēmas pakalpojumus. Rediacc attālināti piekļūst jūsu Ierīcēm tikai tad, ja jūs to lūdzat atbalsta vai jūsu pasūtīta pakalpojuma vajadzībām, vai tad, kad jūs, jūsu automatizācija vai jūsu palaistais MI asistents izpilda komandu, izmantojot tīmekļa konsoli vai citu Platformas mitinātu komandu pakalpojumu.
+
+8.4. Ierobežojumi
+
+Izņemot to, ko šie Noteikumi nepārprotami atļauj, jūs nedrīkstat un nedrīkstat atļaut nevienam citam:
+
+- veikt reverso inženieriju, dekompilēt, dizasamblēt vai citādi mēģināt iegūt jebkuras nepublicētas Lokālās programmatūras komponentes pirmkodu, izņemot tādā apmērā, kādā piemērojamie tiesību akti to nepārprotami atļauj neatkarīgi no šā ierobežojuma
+- kopēt, pārveidot, tālāk izplatīt, apakšlicencēt, iznomāt, izīrēt, aizdot vai pārdot Lokālo programmatūru vai darīt to pieejamu trešajai personai, izņemot drošības kopiju un kopijas, kas nepieciešamas tās atļautajai lietošanai
+- noņemt, mainīt vai aizsegt jebkādu Pakalpojumos ietvertu paziņojumu par īpašumtiesībām
+- kopēt mūsu kodu, dizainu vai tekstus vai izmantot mūsu Konfidenciālo informāciju, lai izveidotu konkurējošu produktu vai pakalpojumu
+- apiet vai atslēgt jebkādu Pakalpojumu licences validāciju, Ierīču skaita ierobežojumu, pieprasījumu biežuma ierobežojumu vai drošības mehānismu vai iegūt Free licences tādā veidā, kas paredzēts, lai apietu to ierobežojumus
+- izmantot Pakalpojumus, pārkāpjot Pieļaujamās lietošanas politiku vai jebkuru tiesību aktu
+
+8.5. Lietošana bez vajadzīgās licences (tikai uzņēmumiem)
+
+Ja esat uzņēmums un lietojat Lokālo programmatūru bez licences, kas šai lietošanai vajadzīga, piemēram, ar tīši mainītu licences pārbaudi, citu labā bez tiesībām to darīt vai plašāk, nekā 21. sadaļa atļauj pēc izbeigšanas, un tā ir jūsu vaina, jums jāatlīdzina zaudējumi vismaz šīs licences cenas apmērā par faktisko lietošanas apjomu un laiku. Tā ir cena, par kuru esam vienojušies par šādu licenci, vai, ja ne par kādu neesam vienojušies, cena mūsu cenrādī lietošanas laikā par mazāko plānu, kas šo lietošanu aptver, rēķinot pa mēnešiem, par katru mēnesi vienu divpadsmito daļu no gada cenas. Mēs neatskatāmies tālāk par trīsdesmit sešiem (36) mēnešiem pirms mūsu paziņojuma, ja vien lietošana nav bijusi tīša. Jūs varat pierādīt, ka mums zaudējumu nebija vai tie bija mazāki; tad jums jāatlīdzina tikai tie. Mēs varam pierādīt, ka mūsu zaudējumi bija lielāki.
+
+Rediacc jāpierāda lietošana un tās apjoms. To pašu lietošanu ņem vērā tikai vienu reizi: tas, ko par to samaksājāt vai par ko mēs saskaņā ar 6.2. vai 6.6. sadaļu esam izrakstījuši rēķinu, tiek atskaitīts. Šāda lietošana nav: palaišana, darbināšana un apturēšana, kā to atļauj 21. sadaļa; vairāk Ierīču, nekā aptver jūsu Abonements (6.5. sadaļa), ja vien skaits vai Ierīces identifikators nav tīši viltots; lietošana, kamēr tiek izskatīts jūsu iebildums vai tiesas lieta par izbeigšanu, ja iebildāt labticīgi; un programmatūras vai Rediacc kļūda.
+
+9. Piekļuve Platformai
+
+Ievērojot šos Noteikumus, Rediacc piešķir jums ierobežotas, neekskluzīvas un tālāk nenododamas tiesības piekļūt Platformai un to lietot jūsu Abonementa laikā. Jūs varat piešķirt piekļuvi Pilnvarotajiem lietotājiem un atbildat par to, lai viņi ievērotu šos Noteikumus.
+
+Jūs atbildat par Konta piekļuves datu, API pilnvaru, piekļuves atslēgu un atkopšanas kodu drošu glabāšanu, par visām darbībām jūsu Kontā (MI asistentam piemēro 12. sadaļu) un par to, lai par jebkādām aizdomām par nesankcionētu piekļuvi nekavējoties paziņotu uz contact@rediacc.com <mailto:contact@rediacc.com>. Rediacc drīkst slēgt Kontu plānā Free, kurā divdesmit četrus (24) mēnešus nav bijis aktivitātes. Aktivitāte ir pierakstīšanās, API pilnvaras izmantošana, Ierīces sazināšanās ar Platformu, licences izsniegšana vai pagarināšana vai rezerves kopijas izveide. Vispirms Rediacc vismaz trīsdesmit (30) dienas iepriekš pa e-pastu brīdina Konta īpašnieku, un jebkāda aktivitāte vai lūgums saglabāt Kontu šajā laikā aptur slēgšanu. Kontu ar maksas Abonementu, neapmaksātu rēķinu vai pie Rediacc glabātiem rezerves kopiju datiem neaktivitātes dēļ neslēdz. Slēgtu Kontu var atjaunot trīsdesmit (30) dienu laikā, un pēc tam to dzēš saskaņā ar 21. sadaļu.
+
+Rediacc drīkst pārveidot, atjaunināt vai pārtraukt nodrošināt Platformas funkcijas. Kad tas ir praktiski iespējams, Rediacc par būtiskām izmaiņām paziņo iepriekš, un pārveidojums apmaksātā norēķinu periodā būtiski nesamazinās maksas Abonementa pamatfunkcionalitāti. Izņemot Pakalpojuma līmeņa līgumu maksas Abonementiem, Rediacc negarantē nepārtrauktu piekļuvi.
+
+10. Free licence, plāni Free, eksperimentālas funkcijas un agrīnā piekļuve
+
+Free licence, plāns Free un jebkura funkcija, kas apzīmēta kā „eksperimentāla”, „beta” vai „priekšskatījuma” (kopā „Bezmaksas pakalpojumi”), tiek nodrošināti izvērtēšanai un personiskai vai iekšējai lietošanai. Bezmaksas pakalpojumi var būt nepilnīgi, nestabili vai ierobežoti, un tie var mainīties, kā aprakstīts šajā sadaļā.
+
+BEZMAKSAS PAKALPOJUMI TIEK NODROŠINĀTI „TĀDI, KĀDI TIE IR”, BEZ JEBKĀDA VEIDA GARANTIJĀM UN BEZ JEBKĀDĀM PAKALPOJUMA SAISTĪBĀM. Ievērojot nākamo rindkopu, Rediacc jebkurā laikā drīkst pārveidot, ierobežot vai pārtraukt jebkuru Bezmaksas pakalpojumu. Kā Rediacc izbeidz jūsu līgumu par plānu Free, noteikts 21. sadaļā.
+
+Ja esat patērētājs, Rediacc maina Bezmaksas pakalpojumu vai bezmaksas Professional Abonementu saskaņā ar 6.6. sadaļu tikai pamatota iemesla dēļ, piemēram, drošības, juridiskas prasības vai Pakalpojumu izmaiņu dēļ, bez maksas jums, un par izmaiņu paziņo jums iepriekš. Ja izmaiņa negatīvi ietekmē jūsu piekļuvi pakalpojumam vai tā lietošanu un šī ietekme nav tikai maznozīmīga, Rediacc vismaz trīsdesmit (30) dienas pirms tās spēkā stāšanās paziņo jums pa e-pastu, un jūs varat bez maksas izbeigt līgumu trīsdesmit (30) dienu laikā pēc šā paziņojuma vai pēc izmaiņas, atkarībā no tā, kas notiek vēlāk.
+
+„Agrīnās piekļuves funkcija” ir maksas Abonementa funkcija, ko Rediacc pirms tās vispārējās izlaišanas piedāvā Klientam, kurš par to parakstījis agrīnās piekļuves papildinājumu. Agrīnās piekļuves funkcija nav Bezmaksas pakalpojums: šie Noteikumi, tostarp 19. sadaļa, attiecas uz to tāpat kā uz pārējo maksas Abonementu. Papildinājumā nosaukta funkcija, norādīts, kā Klients pārtrauc to lietot (ko Klients var darīt jebkurā laikā), un fiksēti visi par to saskaņotie noteikumi; ja papildinājums ir pretrunā ar šiem Noteikumiem, attiecībā uz šo funkciju noteicošais ir papildinājums. Rediacc drīkst mainīt vai atsaukt Agrīnās piekļuves funkciju pirms tās vispārējās izlaišanas, paziņojot vismaz četrpadsmit (14) dienas iepriekš, vai nekavējoties, ja to prasa drošība vai likums. Pakalpojuma līmeņa līgums neaptver Agrīnās piekļuves funkciju, ja vien tas nav noteikts papildinājumā.
+
+11. Pieļaujamā lietošana
+
+Pakalpojumu lietošanai jāatbilst Pieļaujamās lietošanas politikai <https://www.rediacc.com/lv/acceptable-use-policy>, kas ir šo Noteikumu daļa. Jūs atbildat par saturu un lietotnēm, kas izvietotas jūsu Ierīcēs, un par savu Pilnvaroto lietotāju rīcību.
+
+Kaitējums Rediacc (tikai uzņēmumiem). Ja esat uzņēmums, pārkāpjat 8.4. sadaļu vai Pieļaujamās lietošanas politiku un tā ir jūsu vaina, jūs atlīdzināt Rediacc zaudējumus, ko paredz likums. Tajos ietilpst saprātīgas izmaksas kaitējuma atklāšanai, apturēšanai un novēršanai, arī mūsu pašu darba stundas, ko varam pierādīt. Jūs nemaksājat tiktāl, ciktāl kaitējumu radījuši Pakalpojumi, tostarp MI asistents un Rediacc izvēlēts pakalpojumu sniedzējs. Jūs nemaksājat arī par tā rīcību, kurš bez jūsu vainas iekļuvis jūsu Kontā, vai par drošības pētījumiem, kas atbilst Pieļaujamās lietošanas politikai. Vieglas neuzmanības gadījumā jūs maksājat ne vairāk kā summu, ko 19.3. sadaļa nosaka Rediacc; šis ierobežojums neattiecas uz nesamaksātām maksām un uz cenu par lietošanu bez vajadzīgās licences.
+
+12. Jūsu serveri, aģenti, automatizācija un MI asistents
+
+Jūs atbildat par:
+
+- savu Ierīču drošību, darbību un uzturēšanu, tostarp SSH piekļuvi, ugunsmūriem, operētājsistēmas atjauninājumiem un fizisko drošību
+- katru skriptu, CI konveijeru, savu MI aģentu un citu automatizāciju, kas darbina CLI vai izsauc Platformu ar jūsu piekļuves datiem vai jūsu Ierīcēs, un par to, ko tā dara, izņemot tiktāl, ciktāl Pakalpojumi nedarbojās tā, kā prasa šie Noteikumi vai likums. Uz turpmāk aprakstīto MI asistentu attiecas atsevišķi noteikumi
+- pieņemšanu, ko veic automatizācija: ja izmantots --accept-terms vai RDC_ACCEPT_TERMS=1, šie Noteikumi ir saistoši tam, kurš šo automatizāciju darbina, un uzskata, ka persona vai organizācija, kas to konfigurējusi, tos ir pieņēmusi
+- visas jūsu infrastruktūrā izvietotās trešo personu programmatūras licenču ievērošanu
+
+„Uzturēšanas politika” ir jūsu organizācijas administratora parakstīta kārtula, saskaņā ar kuru Renet Agent kārtulā nosauktajiem Repozitorijiem piemēro attēlu atjauninājumus kārtulā noteiktajā laika logā un ar tajā noteikto maksimālo pauzi, un cilvēkam nav jāapstiprina katra izpilde. Ja jūsu plānā tā ir iekļauta, Uzturēšanas politika ir izslēgta, līdz jūs to izveidojat, un jūs jebkurā laikā varat to apturēt, mainīt vai atsaukt un atlikt atsevišķu izpildi. Soli, ko Pakalpojumi klasificē kā tādu, kas spēj dzēst datus, Uzturēšanas politika nekad neaptver, un tas vienmēr gaida cilvēka apstiprinājumu. Uzturēšanas politikas tiek piedāvātas Klientiem, kas darbojas savas komercdarbības, uzņēmējdarbības vai profesijas ietvaros, un, to izveidojot, jūs apliecināt, ka rīkojaties šādā statusā.
+
+Uzturēšanas politika ir automatizācija, ko jūs konfigurējat saskaņā ar šo 12. sadaļu, un, ja piemēro Datu apstrādes līgumu, jūsu dokumentēts norādījums Rediacc. Jūs izlemjat, ko tā aptver un kad tā darbojas, un atbildat par šīm izvēlēm un par trešo personu attēliem, ko tā piemēro (16. sadaļa). Rediacc atbildība par Lokālo programmatūru, kas to izpilda, ir noteikta 18. un 19. sadaļā.
+
+Pirms izpilde saskaņā ar Uzturēšanas politiku maina Repozitoriju, Renet Agent atjauninājumu izmēģina uz Repozitorija kopijas un reģistrē atkopšanas punktu. Ja izpilde neiztur pārbaudes, pirms Repozitorijs atkal tiek atvērts, Renet Agent atgriež Repozitoriju šajā atkopšanas punktā. Kad Repozitorijs ir atkal atvērts, atgriešanās atkopšanas punktā ir cilvēka lēmums, jo tā atmet to, kas ierakstīts pēc šā punkta. Atkopšanas punkts neatceļ sekas ārpus Repozitorija, piemēram, nosūtītas ziņas vai izsaukumus citām sistēmām, un atjauninājums, kas iztur pārbaudes, joprojām var būt kļūdains. Šos mehānismus apraksta Dokumentācija. Ne Dokumentācija, ne šie Noteikumi nesola, ka atjauninājums vai atgriešanās atkopšanas punktā notiek bez zudumiem, un piemēro 18. sadaļu.
+
+Kas ir MI asistents. „MI asistents” ir tērzēšana, ko Rediacc portāls rāda kā „Asistents”, neatkarīgi no tā, vai portālu mitina Rediacc vai jūs to darbināt savā serverī. Tajā MI modelis jums atbild un piedāvā vai izpilda komandas. To atver poga „Labot ar MI”. Tas ir Pakalpojumu daļa, nevis jūsu paša automatizācija. MI aģents, ko darbināt paši, piemēram, izmantojot CLI vai attālo MCP, nav MI asistents.
+
+Jūs izlemjat. Jūs izlemjat, vai palaist MI asistentu, kādam uzdevumam, ar kuru no jums pieejamajiem modeļiem un kurus soļus apstiprināt. Jūs atbildat par šiem lēmumiem.
+
+Kur beidzas jūsu atbildība. Jūs neatbildat par sekām tiktāl, ciktāl tās rodas tāpēc, ka Pakalpojumi nedarbojas tā, kā prasa šie Noteikumi vai likums, vai no Rediacc vai Rediacc piesaistītas personas pienākuma pārkāpuma. Jūsu apstiprinājums ļauj izpildīt parādīto soli. Tā nav atteikšanās no tiesībām un nav apliecinājums, ka jūs visu pārbaudījāt. Vai jūsu paša lēmums vai trūkstoša rezerves kopija samazina prasījumu, nosaka likums. Nekas šajā 12. sadaļā nemaina to, kam kas jāpierāda. Ja esat organizācija, jūs atbildat par Pilnvarotajiem lietotājiem, kuriem ļaujat lietot MI asistentu. Šie Noteikumi neuzliek darbiniekam personisku atbildību pret Rediacc.
+
+MI var kļūdīties. MI asistents ir MI, nevis cilvēks. Tas var jūs pārprast, izvēlēties nepareizu soli, apstāties pusceļā vai ziņot kaut ko, kas neatbilst patiesībai, pat ja tas izklausās pārliecināts. Rezultāts ir atkarīgs arī no modeļa. Pirms paļaujaties uz atbildi, pārbaudiet to. Rediacc nesola, ka atbilde ir pareiza vai ka solis dos vēlamo rezultātu.
+
+Teksts var vadīt MI. Failā, žurnālā vai tīmekļa lapā, ko lasa MI asistents, var būt slēpti norādījumi. MI asistents tad var mēģināt izpildīt komandu, ko jūs neprasījāt, piemēram, tādu, kas nosūta datus uz āru. Neviena pārbaude neatrod visus šādus norādījumus. Esiet uzmanīgi ar citu cilvēku saturu, īpaši tad, ja ļaujat MI asistentam strādāt, nejautājot.
+
+Jautājumi pirms soļa. Pirms dažiem soļiem MI asistents jums jautā. Citi soļi tiek izpildīti bez jautājuma. Statusu, žurnālus un failus tas lasa, nejautājot. Tas apraksta, kā tas darbojas. Tas nav solījums, ka tas jautās pirms konkrēta soļa.
+
+Čaulas komandas. Rediacc nepārbauda, ko dara čaulas komanda. Tā var mainīt vai dzēst visus tā Repozitorija datus, kurā tā darbojas, iedarboties uz citām sistēmām, kurām šis Repozitorijs var piekļūt, piemēram, datubāzi vai pasta serveri, un nosūtīt datus ārā. Pirms apstiprināšanas izlasiet, kas ir parādīts. Ja kāds solis jums nav skaidrs, noraidiet to vai pajautājiet kādam, kas zina.
+
+Glabājiet rezerves kopiju. MI asistents pirms izmaiņas pats neveido rezerves kopiju. Glabājiet aktuālu rezerves kopiju, kā noteikts 13. sadaļā. Mēs iesakām to glabāt citā vietā un pārbaudīt. Paši pārbaudiet, vai jūsu rezerves kopēšana darbojas un kopijas var atjaunot. Šajā jautājumā nepaļaujieties uz MI asistenta atbildi. Rezerves kopija neatceļ sekas ārpus Repozitorija, piemēram, nosūtītas ziņas vai tālāk nodotus datus. Ja apturat tērzēšanu, jau sākta komanda var turpināt darboties. Ja ar MI asistenta palīdzību īrējat serveri, jūs to īrējat no mitināšanas uzņēmuma, kurā jums ir konts. Šis uzņēmums iekasē no jums maksu, līdz jūs īri izbeidzat. Rediacc par to maksu neiekasē.
+
+Modelis: jūsu pakalpojumu sniedzējs. Ja jūs vai jūsu organizācija ievada modeļa pakalpojumu sniedzēja atslēgu vai adresi, šo pakalpojumu sniedzēju izvēlaties jūs. Līgums ar to pieder tam, kura rīcībā ir atslēga, nevis Rediacc. Jūsu organizācija izlemj, kurš drīkst ievadīt pakalpojumu sniedzēju. Jūs uzdodat Rediacc nosūtīt tam tērzēšanu un komandu rezultātus. Rediacc neatbild par šo pakalpojumu sniedzēju, tā modeli vai cenām.
+
+Modelis: Rediacc AI. Ja izmantojat Rediacc kredītus, pakalpojumu sniedzēju izvēlas Rediacc, un līgums ar to ir Rediacc. Šis pakalpojumu sniedzējs ir nosaukts Datu apstrādes līgumā. Tas atļauj izmantot savus modeļus tikai noteiktās valstīs. Tekstā par Rediacc AI, ko jūsu organizācija pieņem, ir saite uz sarakstu un noteikts, kas drīkst lietot Rediacc AI. Rediacc atbild par šo pakalpojumu sniedzēju kā par savu rīcību 19. sadaļas ietvaros. Nepareiza atbilde pati par sevi nav pārkāpums.
+
+Modelis: jūsu serveris. Ja darbināt savu Rediacc kontu serveri un arī modelis darbojas jūsu serveros, tērzēšana notiek jūsu serveros, un Rediacc to nesaņem. Ja lietojat Rediacc mitināto portālu ar modeli savā adresē, tērzēšana ceļā uz jūsu modeli iet caur Rediacc pakalpojumu. Abos gadījumos jūs atbildat par modeli, ko instalējat.
+
+Par ko atbild Rediacc. Rediacc nodrošina MI asistentu, kā to prasa šie Noteikumi un likums. Rediacc atbild par savu programmatūru, par soļa attēlošanu un par parādītās komandas izpildi. Ja ekrānā redzams kas cits, nekā tiek izpildīts, Pakalpojumi nav darbojušies, kā solīts, un tas nav bijis jūsu lēmums. Nekas cits šajos Noteikumos vai tiem piederošajos dokumentos neatceļ šo rindkopu. Uzņēmumiem 19. sadaļa joprojām ierobežo summu. 19.5. sadaļā minētā atbildība nav ierobežota.
+
+Tas neuzrauga jūsu sistēmas. MI asistents sāk darboties, kad cilvēks to palaiž vai tam raksta. Pēc tam tas var veikt vairākus soļus. Rediacc nesola MI, kas pats uzraudzītu, labotu vai aizsargātu jūsu sistēmas. MI asistents neaizstāj jūsu uzraudzību, rezerves kopijas vai cilvēkus, kas rūpējas par jūsu sistēmām.
+
+13. Klienta dati, šifrēšana un rezerves kopijas
+
+Jūsu Klienta dati pieder jums. Dati jūsu Repozitorijos paliek Ierīcēs, kuras kontrolējat, šifrēti ar jūsu pašu piekļuves datiem. Kopijas tās atstāj tikai tad, kad izmantojat funkciju, kas tās nosūta, piemēram, mitinātās rezerves kopijas, ko glabājam šifrētas, vai tīkla kriminālistiku. Rediacc nepiekļūst Klienta datiem, tos neizmanto un nekopīgo, izņemot tiktāl, ciktāl tas noteikti nepieciešams jūsu pieprasīto Pakalpojumu sniegšanai. Kad Rediacc mitinātajā portālā lietojat MI asistentu, tīmekļa konsoli, attālo MCP vai citu mitinātu komandu pakalpojumu, Rediacc, kamēr tie darbojas, lasāmā veidā apstrādā tērzēšanu, komandu, piekļuves datus, kā tie aprakstīti nākamajā rindkopā, un rezultātu un daļu no tā uz laiku saglabā. Ja darbināt savu kontu serveri, tas notiek jūsu serverī, un Rediacc nesaņem nevienu lasāmu jūsu konfigurācijas atslēgu vai noslēpumu. Privātuma politikā <https://www.rediacc.com/lv/privacy-policy> un klientiem, kas ir uzņēmumi, Datu apstrādes līgumā <https://www.rediacc.com/lv/data-processing-agreement> norādīts, kas tiek nosūtīts un saglabāts, kam tas nonāk un cik ilgi tiek glabāts.
+
+Lokālā programmatūra Repozitoriju datiem izmanto LUKS pilna diska šifrēšanu. Šifrētā konfigurāciju krātuve un Rediacc mitinātās rezerves kopijas ir šifrētas ar atslēgām, ko Rediacc neglabā lasāmā veidā. Ja Rediacc mitinātajā portālā lietojat tīmekļa konsoli, MI asistentu, attālo MCP vai citu mitinātu komandu pakalpojumu, šis pakalpojums komandas izpildei darba atmiņā atver jūsu konfigurācijas daļas un atmet tās, kad komanda beidzas: ierīces un repozitorijus, ar kuriem komanda strādā, vienmēr SSH atslēgu un vispārīgos iestatījumus, bet dažām komandām visu konfigurāciju. Attālajam MCP un ieplānotajām izpildēm tas atver ierīces un repozitorijus, ko esat tām apstiprinājis, kopā ar SSH atslēgu un vispārīgajiem iestatījumiem, un var tos paturēt darba atmiņā, līdz šis apstiprinājums beidzas, attālajam MCP arī starp izsaukumiem. Ieplānota izpilde, kas ir sākta, var turpināties pēc sava laika loga, ja tā izvēlas cilvēks, kurš logu atvēra, bet ne pēc tam, kad apstiprinājuma termiņš ir beidzies. MI asistents ir atšķirīgs: kamēr tas strādā pie atbildes, pakalpojums darba atmiņā atver visu konfigurāciju, ar kuru strādā tērzēšana, ieskaitot piekļuves datus un jūsu atslēgas. No modeļu sniedzēju atslēgām tas atver tikai to, ko izmanto tērzēšana, ja tāda ir. Tas atmet konfigurāciju, kad ir beigusies atbilde un visi darbi vai fona uzdevumi, ko tā sākusi. Dažas komandas savienošanās laikā ieraksta vienu SSH atslēgu pagaidu failā un pēc tam to izdzēš. Izņemot šo failu, Rediacc neglabā jūsu atslēgas lasāmā veidā un nevar tās atiestatīt vai atgūt. Ja zaudējat šifrēšanas piekļuves datus, galveno paroli, piekļuves atslēgas un atkopšanas kodus, jūs zaudējat datus, ko tie aizsargā, un Rediacc tos nevar atjaunot.
+
+Par rezerves kopijām atbildat jūs. Jūs atbildat par savu Klienta datu un Konfigurācijas aktuālu rezerves kopiju glabāšanu neatkarīgi no tā, vai izmantojat Rediacc mitinātu rezerves kopiju krātuvi. Rediacc mitinātā rezerves kopiju krātuve, ja tā ir iekļauta jūsu plānā, ir rīks, kas palīdz to darīt, nevis garantija, ka datus varēs atjaunot.
+
+Trīsdesmit (30) dienas pēc Konta izbeigšanas Rediacc pēc pieprasījuma nodrošina Konta datu kopiju; pēc tam šos datus dzēš no aktīvajām sistēmām. Izbeigšana neietekmē Klienta datus jūsu Ierīcēs.
+
+Pakalpojumu sniedzēja maiņa un aiziešana. Tiktāl, ciktāl Platforma ir datu apstrādes pakalpojums Regulas (ES) 2023/2854 izpratnē (mitinātā konfigurāciju krātuve un mitinātā rezerves kopiju krātuve), piemēro turpmāko.
+
+(a) Jūs jebkurā laikā teksta formā varat prasīt pāreju pie cita pakalpojumu sniedzēja vai uz savu infrastruktūru vai savu datu izdzēšanu. Paziņošanas termiņš ir ne ilgāks par diviem mēnešiem. Jūs varat izvēlēties īsāku.
+
+(b) Pēc paziņošanas termiņa sākas pārejas periods, kas nepārsniedz trīsdesmit (30) dienas. Tā laikā līgums turpinās, mēs turpinām sniegt Pakalpojumus, sniedzam jums un jūsu nosauktām trešajām personām saprātīgu palīdzību un vajadzīgo informāciju, informējam par mums zināmiem nepārtrauktības riskiem un uzturam datu drošību. Ja trīsdesmit dienas tehniski nav iespējamas, mēs četrpadsmit (14) darba dienu laikā no jūsu pieprasījuma jums par to paziņojam, norādām iemeslus un nosaucam citu periodu, kas nepārsniedz septiņus mēnešus. Jūs varat vienu reizi pagarināt pārejas periodu par laiku, ko uzskatāt par piemērotu.
+
+(c) Eksportējami dati ir jūsu Konta dati (organizācija, dalībnieki un lomas, reģistrētās Ierīces un Repozitoriji, licenču ieraksti, rēķini), jūsu saglabātā konfigurācija un jūsu mitinātās rezerves kopijas, pēdējās divas kā šifrēti faili, kādus tos saglabājāt. Mēs tos nodrošinām strukturētā, plaši izmantotā un mašīnlasāmā formātā. Dati par mūsu pakalpojuma iekšējo darbību, piemēram, infrastruktūras žurnāli un ieraksti drošības un ļaunprātīgas izmantošanas novēršanas vajadzībām, nav eksportējami.
+
+(d) Pēc pārejas perioda jums ir vismaz trīsdesmit (30) dienas, lai datus izgūtu. Pēc tam mēs izdzēšam visus eksportējamos datus un digitālos aktīvus, izņemot ierakstus, ko likums mums liek glabāt. Ja paturat savu Kontu, mēs Konta datus izdzēšam tikai pēc Konta slēgšanas, kā noteikts 21. sadaļā.
+
+(e) Līgums par mitināto konfigurāciju krātuvi un mitināto rezerves kopiju krātuvi beidzas, kad pāreja ir pabeigta, vai paziņošanas termiņa beigās, ja prasījāt tikai izdzēšanu. Beigas mēs jums apstiprinām. Ja šī krātuve ir maksas Abonementa daļa, pārējais Abonements turpinās bez izmaiņām. Par laiku no krātuves izbeigšanas līdz jau apmaksātā laika beigām mēs par katru mitinātās rezerves kopiju krātuves GB, ko ietver jūsu plāns vai Pasūtījuma veidlapa, mēnesī atmaksājam 2 ASV centus vai, ja maksājat eiro, 2 eiro centus, vai citā valūtā summu, kas tajā atbilst 2 ASV centiem pēc mūsu cenrāža kursa, noapaļotu uz augšu līdz nākamajam centam vai, ja valūta ir Ungārijas forints, līdz nākamajam forintam. Tam pieskaitām pievienotās vērtības nodokli, ko samaksājāt par šo summu. Nepilnu mēnesi rēķinām pa dienām, un atmaksājam ne vairāk kā maksu, ko samaksājāt par šo laiku. Viens TB ir 1024 GB. Par krātuves priekšlaicīgu izbeigšanu līgumsodu neprasām. Pēc tam jūsu plāna cena ir par tādu pašu summu zemāka tik ilgi, kamēr krātuve ir izslēgta, arī tad, kad Abonements tiek pagarināts vai mainīts. Krātuvi jūs varat atkal ieslēgt jebkurā laikā. Tad no nākamā norēķinu perioda tā ir iekļauta par parasto cenu.
+
+(f) Par pāreju mēs neiekasējam neko.
+
+(g) Lokālā programmatūra darbojas un jūsu Klienta dati atrodas jūsu pašu Ierīcēs. Pāreja tos neietekmē.
+
+(h) Lapā Datu reģioni <https://www.rediacc.com/lv/docs/data-regions> norādīts, kādiem tiesību aktiem pakļauta šīs krātuves infrastruktūra, kā mēs aizsargājam nepersondatus pret ārvalstu iestāžu piekļuvi un kā veikt pāreju, ieskaitot datu formātus un zināmos ierobežojumus.
+
+14. Privātums, datu apstrāde un telemetrija
+
+Personas datus apstrādā, kā aprakstīts Privātuma politikā <https://www.rediacc.com/lv/privacy-policy>. Ja lietojat Pakalpojumus kā uzņēmums un Rediacc apstrādā personas datus jūsu vārdā, piemēro Datu apstrādes līgumu <https://www.rediacc.com/lv/data-processing-agreement>, un tas ir šo Noteikumu daļa.
+
+Lokālā programmatūra un Platforma vāc Telemetrijas datus, kā aprakstīts Telemetrijas politikā <https://www.rediacc.com/lv/telemetry-policy>, kurā izskaidrots, ko katrs produkts vāc un kur tas vispirms jums jautā. CI vidēs telemetrija tiek automātiski izslēgta.
+
+15. Intelektuālais īpašums un atsauksmes
+
+Rediacc un tā licenču devējiem pieder vai ir tiesības licencēt Pakalpojumus, tostarp Lokālo programmatūru, Platformu, Dokumentāciju, API, dizainu un visu Rediacc nodrošināto saturu, kopā ar visām intelektuālā īpašuma tiesībām uz tiem. Izņemot šajos Noteikumos nepārprotami piešķirtās licences, netiek piešķirtas nekādas tiesības vai licences, ne klusējot, ne citādi.
+
+Jūs saglabājat visas tiesības uz saviem Klienta datiem un jūsu radīto saturu un lietotnēm. Jūs piešķirat Rediacc ierobežotu, visā pasaulē spēkā esošu bezatlīdzības licenci mitināt, apstrādāt un attēlot jūsu Konta informāciju tikai nolūkā sniegt jums Pakalpojumus; šī licence beidzas, kad jūsu Konts tiek dzēsts.
+
+Jūs varat, bet jums nav pienākuma, sniegt Rediacc atsauksmes vai ierosinājumus par Pakalpojumiem („Atsauksmes”). Atsauksmes tiek sniegtas „TĀDAS, KĀDAS TĀS IR”, un Rediacc drīkst tās brīvi izmantot bez ierobežojumiem un saistībām. Rediacc drīkst arī izmantot lietošanas datus un Telemetrijas datus anonimizētā, apkopotā veidā, lai darbinātu, uzlabotu un aizsargātu Pakalpojumus; šādi dati neidentificē ne jūs, ne kādu fizisku personu.
+
+16. Trešo personu komponentes
+
+Lokālā programmatūra ietver vai instalē trešo personu atvērtā pirmkoda komponentes, piemēram, Docker, konteineru izpildvides un krātuvju sinhronizācijas rīkus. Uz šīm komponentēm attiecas to pašu licences, kuras uzskaita rdc legal credits --licenses, un tās tiek nodrošinātas „TĀDAS, KĀDAS TĀS IR”, bez Rediacc garantijas. Rediacc neatbild par trešo personu pakalpojumiem, ko jūs izvēlaties savienot ar Pakalpojumiem.
+
+Konteineru attēlus un citu programmatūru, ko izvietojat Repozitorijā, tostarp attēlus, ko piemēro Uzturēšanas politika, publicē trešās personas vai jūs. Rediacc tos nepublicē, nepārskata un par tiem nedod garantiju, un to publicētāji nerīkojas Rediacc vārdā.
+
+Lokālās programmatūras lokālā MI funkcija, ja to instalējat, ietver NVIDIA CUDA izpildlaika bibliotēkas, kas nav atvērtā pirmkoda. NVIDIA Corporation tās licencē saskaņā ar NVIDIA Deep Learning Container License, kas paliek konteinera attēlā kā /NGC-DL-CONTAINER-LICENSE. Šīs bibliotēkas jūs drīkstat lietot tikai kā Lokālās programmatūras daļu, tikai sistēmās ar NVIDIA GPU un ne kā atsevišķu produktu. Jūs nedrīkstat tās atsevišķi tālāk izplatīt, pārveidot, dekompilēt vai veikt to reverso inženieriju, kā arī noņemt vai mainīt NVIDIA paziņojumus vai tās licences failu. NVIDIA un tās licenču devēji patur visas tiesības uz šīm bibliotēkām un nodrošina tās „TĀDAS, KĀDAS TĀS IR”, bez garantijas un, ciktāl likums to atļauj, bez atbildības pret jums. Uz to lietošanu attiecas šie Noteikumi, kas jāinterpretē tā, lai tie aizsargātu NVIDIA vismaz tādā apmērā, kā prasa NVIDIA licence, un, ja šī licence attiecībā uz šīm bibliotēkām ir stingrāka par šiem Noteikumiem, noteicošā ir tā. NVIDIA neapstiprina un neatbalsta Pakalpojumus.
+
+17. Konfidencialitāte
+
+„Konfidenciāla informācija” ir nepubliska informācija, ko viena puse izpauž otrai un kas ir atzīmēta kā konfidenciāla vai ko pamatoti vajadzētu saprast kā konfidenciālu, tostarp nepubliskas cenas, Pasūtījuma veidlapas un drošības informācija. Tā neietver informāciju, kas ir vai kļūst publiska bez saņēmēja vainas, ko saņēmējs jau zināja vai izstrādāja neatkarīgi vai ko tas likumīgi saņēmis no trešās personas bez konfidencialitātes pienākuma.
+
+Saņēmējs izmantos izpaudēja Konfidenciālo informāciju tikai šajos Noteikumos paredzēto saistību izpildei, aizsargās to vismaz ar saprātīgu rūpību un izpaudīs to tikai saviem darbiniekiem, līgumdarbiniekiem un konsultantiem, kuriem tā jāzina un kuriem ir līdzīgi pienākumi, vai tad, kad to prasa likums, pēc paziņošanas, ja likums to atļauj.
+
+18. Atruna par garantijām
+
+CIKTĀL TO MAKSIMĀLI ATĻAUJ PIEMĒROJAMIE TIESĪBU AKTI, PAKALPOJUMI TIEK NODROŠINĀTI „TĀDI, KĀDI TIE IR” UN „PĒC PIEEJAMĪBAS”. REDIACC UN TĀ LICENČU DEVĒJI IZSLĒDZ VISAS GARANTIJAS UN NOSACĪJUMUS, GAN TIEŠUS, GAN NETIEŠUS, GAN TIESĪBU AKTOS NOTEIKTUS, TOSTARP JEBKĀDAS NETIEŠAS GARANTIJAS PAR PIEMĒROTĪBU PĀRDOŠANAI, PIEMĒROTĪBU KONKRĒTAM MĒRĶIM, ĪPAŠUMTIESĪBĀM UN TIESĪBU NEPĀRKĀPŠANU, UN JEBKĀDAS GARANTIJAS, KAS IZRIET NO DARĪJUMU PRAKSES VAI TIRDZNIECĪBAS PARAŽĀM.
+
+NEIEROBEŽOJOT IEPRIEKŠ MINĒTO, REDIACC NEGARANTĒ, KA: (A) PAKALPOJUMI ATBILDĪS JŪSU PRASĪBĀM; (B) PAKALPOJUMI BŪS NEPĀRTRAUKTI, SAVLAICĪGI, DROŠI VAI BEZ KĻŪDĀM; (C) JEBKĀDI DATI TIKS SAGLABĀTI VAI TOS VARĒS ATJAUNOT; VAI (D) JEBKĀDS TRŪKUMS TIKS NOVĒRSTS.
+
+JŪS APZINĀTIES, KA LOKĀLĀ PROGRAMMATŪRA JŪSU IERĪCĒS DARBOJAS AR PAAUGSTINĀTĀM PRIVILĒĢIJĀM UN KA JŪS UZŅEMATIES VISUS RISKUS, KAS SAISTĪTI AR TĀS INSTALĒŠANU UN DARBĪBU JŪSU INFRASTRUKTŪRĀ.
+
+Dažās jurisdikcijās noteiktu garantiju izslēgšana nav atļauta. Jūs saglabājat tiesības, ko jums piešķir jūsu valsts likums un ko ar līgumu nevar izslēgt. Tas attiecas uz patērētājiem un, ja šis likums tā nosaka, arī uz uzņēmumiem.
+
+Ja esat patērētājs, šīs sadaļas pirmās trīs rindkopas uz jums neattiecas. Arī 6.1., 10. un 16. sadaļā teiktais par nodrošināšanu „tādu, kāds tas ir” un par garantijas neesamību uz jums neattiecas, ciktāl runa ir par mūsu pašu Pakalpojumiem. To vietā piemēro tiesības, ko likums jums piešķir attiecībā uz digitāliem produktiem.
+
+19. Atbildības ierobežojums
+
+19.1. Izslēgtie zaudējumi
+
+CIKTĀL TO MAKSIMĀLI ATĻAUJ PIEMĒROJAMIE TIESĪBU AKTI, REDIACC, TĀ LICENČU DEVĒJI, SAISTĪTIE UZŅĒMUMI, AMATPERSONAS, VALDES LOCEKĻI, DARBINIEKI VAI PĀRSTĀVJI NEKĀDĀ GADĪJUMĀ NEATBILD PAR JEBKĀDIEM NETIEŠIEM, NEJAUŠIEM, ĪPAŠIEM, IZRIETOŠIEM VAI SODA RAKSTURA ZAUDĒJUMIEM VAI PAR JEBKĀDU PEĻŅAS, IEŅĒMUMU, LIETOŠANAS IESPĒJU VAI NEMATERIĀLĀS VĒRTĪBAS (REPUTĀCIJAS) ZUDUMU, KAS IZRIET NO ŠIEM NOTEIKUMIEM VAI PAKALPOJUMIEM VAI IR SAISTĪTS AR TIEM, NEATKARĪGI NO ATBILDĪBAS PAMATA UN PAT TAD, JA IR BIJIS PAZIŅOTS PAR ŠĀDU ZAUDĒJUMU IESPĒJAMĪBU. UZ DATU ZUDUMU VAI BOJĀJUMU ATTIECAS 19.2. SADAĻA, NEVIS ŠĪ 19.1. SADAĻA.
+
+19.2. Datu zudums
+
+JA REDIACC IR ATBILDĪGS PAR KLIENTA DATU VAI KONTA DATU ZUDUMU VAI BOJĀJUMU, TĀ ATBILDĪBA IR IEROBEŽOTA LĪDZ SAPRĀTĪGĀM UN DOKUMENTĒTĀM ŠO DATU ATJAUNOŠANAS IZMAKSĀM, NEPĀRSNIEDZOT IZMAKSAS, KĀDAS BŪTU PRASĪJUSI TO ATJAUNOŠANA, JA BŪTU GLABĀTAS 13. SADAĻĀ APRAKSTĪTĀS REZERVES KOPIJAS. ŠĪS IZMAKSAS IESKAITA 19.3. SADAĻĀ NOTEIKTAJĀ IEROBEŽOJUMĀ VAI, JA PIEMĒRO 19.4. SADAĻU, 19.4. SADAĻĀ NOTEIKTAJĀ IEROBEŽOJUMĀ.
+
+19.3. Atbildības ierobežojuma apmērs
+
+CIKTĀL TO MAKSIMĀLI ATĻAUJ PIEMĒROJAMIE TIESĪBU AKTI, REDIACC KOPĒJĀ UZKRĀTĀ ATBILDĪBA PAR VISIEM PRASĪJUMIEM, KAS IZRIET NO ŠIEM NOTEIKUMIEM VAI PAKALPOJUMIEM VAI IR AR TIEM SAISTĪTI, NEPĀRSNIEDZ LIELĀKO NO ŠĀDĀM SUMMĀM: (A) MAKSAS, KAS PAR JŪSU ABONEMENTU SAMAKSĀTAS VAI MAKSĀJAMAS REDIACC VAI PILNVAROTAM PARTNERIM PAR DIVPADSMIT (12) MĒNEŠIEM PIRMS NOTIKUMA, KAS IR PRASĪJUMA PAMATĀ; UN (B) VIENS TŪKSTOTIS ASV DOLĀRU (1000 USD). JA PAR ŠO PERIODU MAKSAS NETIKA SAMAKSĀTAS UN NEBIJA MAKSĀJAMAS, IEROBEŽOJUMS IR VIENS SIMTS ASV DOLĀRU (100 USD). ŠIS IEROBEŽOJUMS NEATTIECAS UZ PRIVĀTPERSONĀM (PATĒRĒTĀJIEM).
+
+19.4. Augstāks ierobežojums datu aizsardzības un drošības pārkāpumiem
+
+PRASĪJUMIEM, KAS IZRIET NO TĀ, KA REDIACC PĀRKĀPIS SAVUS PIENĀKUMUS SASKAŅĀ AR DATU APSTRĀDES LĪGUMU VAI DATU AIZSARDZĪBAS TIESĪBU AKTIEM, VAI NO PLATFORMAS DROŠĪBAS PĀRKĀPUMA, KO IZRAISĪJIS REDIACC UN KAS NOVEDIS PIE NESANKCIONĒTAS PIEKĻUVES DATIEM, KURUS REDIACC GLABĀ JUMS, VAI TO IZPAUŠANAS, IEROBEŽOJUMS IR 19.3. SADAĻĀ NOTEIKTĀ SUMMA, REIZINĀTA AR TRĪS (3). 19.3. UN 19.4. SADAĻĀ NOTEIKTIE IEROBEŽOJUMI NETIEK SASKAITĪTI: REDIACC KOPĒJĀ UZKRĀTĀ ATBILDĪBA PAR VISIEM PRASĪJUMIEM NEKAD NEPĀRSNIEDZ SUMMU, KO NOSAKA ŠĪ 19.4. SADAĻA.
+
+19.5. Neierobežotā atbildība
+
+NEKAS ŠAJOS NOTEIKUMOS NEIZSLĒDZ UN NEIEROBEŽO: (A) ATBILDĪBU PAR NĀVI VAI MIESAS BOJĀJUMIEM, KAS RADUŠIES NEUZMANĪBAS DĒĻ; (B) ATBILDĪBU PAR KRĀPŠANU VAI KRĀPNIECISKU MALDINĀŠANU; (C) ATBILDĪBU PAR TĪŠU PĀRKĀPUMU VAI RUPJU NEUZMANĪBU; (D) TĀDU ATBILDĪBU SASKAŅĀ AR TIESĪBU AKTIEM PAR ATBILDĪBU PAR DEFEKTĪVIEM PRODUKTIEM, KURU NEVAR IZSLĒGT VAI IEROBEŽOT AR LĪGUMU; VAI (E) JEBKĀDU CITU ATBILDĪBU, KO SASKAŅĀ AR PIEMĒROJAMAJIEM TIESĪBU AKTIEM NEVAR IZSLĒGT VAI IEROBEŽOT.
+
+19.6. Kā piemēro šos ierobežojumus
+
+Pakalpojumu cenās ir ņemti vērā šajā 19. sadaļā noteiktie ierobežojumi. Enterprise Abonementam summa, ko Enterprise programmatūras licence vai Pasūtījuma veidlapa nosaka kā atbildības ierobežojumu, aizstāj 19.3. sadaļā noteikto summu, un uz šo summu attiecas 19.4. sadaļa, ja vien Pasūtījuma veidlapā nav noteikts citādi.
+
+Ja esat patērētājs, 19.3. un 19.4. sadaļa un 19.2. sadaļas pēdējais teikums uz jums neattiecas. Pārējais 19.1. un 19.2. sadaļā noteiktais piemērojams tikai tiktāl, ciktāl to atļauj jūsu dzīvesvietas valsts imperatīvās tiesību normas, un jūs saglabājat visas tiesības, ko šīs normas jums piešķir un ko ar līgumu nevar ierobežot.
+
+20. Zaudējumu atlīdzināšana
+
+20.1. No jūsu puses
+
+Jūs atlīdzināsiet zaudējumus Rediacc un tā licenču devējiem, amatpersonām, valdes locekļiem, darbiniekiem un pārstāvjiem, aizstāvēsiet un pasargāsiet viņus no jebkura trešās personas prasījuma un no tā izrietošajiem zaudējumiem, kaitējuma un izdevumiem (tostarp saprātīgiem juridiskajiem izdevumiem), kas rodas no: (a) jūsu Klienta datiem vai jūsu Ierīcēs izvietotā satura un lietotnēm; (b) Pakalpojumu lietošanas, pārkāpjot šos Noteikumus vai Pieļaujamās lietošanas politiku; (c) jūsu pašu automatizācijas, kas darbojas ar jūsu piekļuves datiem vai jūsu Ierīcēs, tostarp Uzturēšanas politikas; vai (d) jūsu izdarīta jebkura tiesību akta vai trešās personas tiesību pārkāpuma. Šī rindkopa neattiecas uz patērētājiem. Visiem pārējiem tā piemērojama tikai tiktāl, ciktāl prasījums radies jūsu vai jūsu lietotāju vainas dēļ, un nepiemēro tiktāl, ciktāl to izraisījuši Pakalpojumi, tostarp MI asistents un Rediacc izvēlēts pakalpojumu sniedzējs.
+
+20.2. No Rediacc puses
+
+Maksas Abonementiem Rediacc aizstāvēs jūs pret jebkuru trešās personas prasījumu, ka Lokālā programmatūra vai Platforma, kā to nodrošina Rediacc, pārkāpj šīs trešās personas intelektuālā īpašuma tiesības, un samaksās zaudējumu atlīdzību, kas galīgi piespriesta vai par ko panākta vienošanās izlīgumā, ja jūs: (a) nekavējoties paziņojat Rediacc par prasījumu; (b) nododat Rediacc vienpersonisku kontroli pār aizstāvību un izlīgumu; un (c) par Rediacc līdzekļiem saprātīgi sadarbojaties.
+
+Ja Pakalpojumi kļūst vai, pēc Rediacc ieskata, visticamāk, kļūs par šāda prasījuma priekšmetu, Rediacc drīkst: (i) iegūt jums tiesības turpināt tos lietot; (ii) pārveidot vai aizstāt attiecīgo komponenti tā, lai tā nepārkāptu tiesības; vai (iii) ja neviens no šiem risinājumiem nav komerciāli īstenojams, izbeigt attiecīgo Abonementu un atmaksāt visu iepriekš samaksāto, neizlietoto maksu.
+
+Saskaņā ar šo sadaļu Rediacc nav pienākumu attiecībā uz prasījumiem, kas izriet no jūsu veiktiem pārveidojumiem, apvienošanas ar programmatūru vai datiem, ko nav nodrošinājis Rediacc, Bezmaksas pakalpojumiem vai lietošanas, pārkāpjot šos Noteikumus. Šī sadaļa nosaka visu Rediacc atbildību par tiesību pārkāpuma prasījumiem.
+
+21. Termiņš, apturēšana un izbeigšana
+
+Šie Noteikumi ir spēkā no brīža, kad pirmo reizi tos pieņemat, līdz jūsu Konts ir slēgts un jūs pārtraucat lietot Pakalpojumus. Jūs jebkurā laikā varat uzteikt savu Abonementu un slēgt savu Kontu konta portālā vai rakstot uz contact@rediacc.com <mailto:contact@rediacc.com>.
+
+Rediacc drīkst daļēji vai pilnībā apturēt Pakalpojumus, ja: (a) Rediacc jums izrakstīta rēķina apmaksa ir kavēta vairāk nekā trīsdesmit (30) dienas un Abonements vai izmaiņa, par ko tas izrakstīts, jau neizbeidzas saskaņā ar 7.5. sadaļu; (b) dokumentēti fakti liecina par 8.4. sadaļas, 22. sadaļas vai Pieļaujamās lietošanas politikas pārkāpumu, kas nav tikai maznozīmīgs un kas turpinās vai, visticamāk, atkārtosies, vai liecina, ka jūsu veiktā lietošana apdraud Rediacc, Pakalpojumu vai citu drošību; vai (c) to prasa likums. Summas apmaksa nav kavēta, kamēr jums ir tiesības to aizturēt. Ja teksta formā to apstrīdat ar saprotamiem iemesliem, Rediacc tās dēļ neaptur Pakalpojumus, kamēr nav pagājušas četrpadsmit (14) dienas pēc tā atbildes. Rediacc neaptur Pakalpojumus, ja trūkst mazāk par desmit procentiem (10 %) no rēķina. Apturēšana aptver tikai nepieciešamo. Saskaņā ar (a) tas ir tikai pakalpojums, par kuru izrakstīts rēķins. Saskaņā ar (b) tas ir tikai MI asistents vai tikai komandas no tīmekļa konsoles, ja ar to pietiek. Pretējā gadījumā tā aptver arī jaunu licenču izsniegšanu un jaunas rezerves kopijas Rediacc mitinātā krātuvē, un vairāk tikai tad, ja ar to nepietiek. Par katru apturēšanu saskaņā ar (a) vai (b) izlemj cilvēks. Rediacc atceļ apturēšanu bez kavēšanās, kad iemesls ir novērsts. Tehniskie ierobežojumi, kas attiecas uz visiem, un neapmaksāta Abonementa izbeigšanās saskaņā ar 7.5. sadaļu nav apturēšana.
+
+Jebkura puse drīkst izbeigt šos Noteikumus būtiska pārkāpuma dēļ, ko otra puse nav novērsusi trīsdesmit (30) dienu laikā pēc paziņojuma teksta formā. Jebkura puse drīkst izbeigt tos svarīga iemesla dēļ, nedodot laiku pārkāpuma novēršanai; ja tā dara Rediacc, joprojām piemēro turpmāko 1. punktu. Svarīgs iemesls pastāv, ja, izsverot abu pušu intereses, no puses nevar prasīt, lai tā gaidītu pārkāpuma novēršanu vai apmaksātā perioda beigas. Izbeigšanai nepieciešama teksta forma. Ja izbeidz Rediacc, tas nosauc faktus un iemeslu. Ja jūs izbeidzat svarīga iemesla dēļ, Rediacc pēc pieprasījuma paziņo, vai to atzīst. Rediacc drīkst izbeigt jūsu līgumu par plānu Free, teksta formā paziņojot vismaz trīsdesmit (30) dienas iepriekš; patērētājiem piemēro arī 10. sadaļu. Ja Rediacc to izbeidz pārkāpuma dēļ, piemēro šīs sadaļas beigās esošo 1.–4. punktu.
+
+Izbeigšanas gadījumā:
+
+- jūsu Lokālās programmatūras licence un jūsu piekļuve Platformas maksas funkcijām beidzas pašreizējā norēķinu perioda beigās vai, ja Rediacc izbeidz pārkāpuma dēļ, dienā, kas norādīta tā paziņojumā, vai, ja jūs izbeidzat pārkāpuma dēļ, jūsu norādītajā dienā. Pēc tam jūs joprojām drīkstat lietot instalēto programmatūru, lai palaistu, darbinātu, apturētu un dzēstu Repozitorijus, kas jau atrodas jūsu Ierīcēs, lai izkopētu savus datus, atjaunotu savas rezerves kopijas un pārvietotu Repozitoriju uz citu Ierīci, ja vecā ir salūzusi. Tas ir bez maksas, un tam nav beigu datuma. Funkcija, kurai vajadzīga derīga licence, darbojas līdz šajā licencē norādītajam datumam. Šī atļauja neaptver programmatūru, kuras licences pārbaude tīši mainīta. Rediacc attālināti neizslēdz darbojošos Repozitorijus
+- Klienta dati jūsu Ierīcēs paliek jūsu kontrolē; izbeigšana nedod Rediacc tiesības tiem piekļūt vai tos dzēst
+- Konta datus trīsdesmit (30) dienas glabā eksportēšanai, pēc tam dzēš no aktīvajām sistēmām, izņemot ierakstus, kas Rediacc jāglabā saskaņā ar likumu vai Privātuma politiku
+- 1., 3., 4., 6.2., 6.6., 7., 8.4., 8.5., 10.–13., 15. un 17.–27. sadaļa paliek spēkā, ciktāl tām vēl ir nozīme. Prasījumi par laiku pirms izbeigšanas saglabājas
+- pie Rediacc glabātās rezerves kopijas var lejupielādēt un atjaunot, arī citā Ierīcē, vismaz trīsdesmit (30) dienas pēc izbeigšanas, arī tad, ja izbeidz Rediacc. Mūsu paziņojumā norādīta dzēšanas diena, un pirms tās mēs divas reizes atgādinām jums pa e-pastu. Ja iebilstat pret izbeigšanu, turpmākais 3. punkts šo laiku pagarina. Garāki termiņi, kas noteikti 13. sadaļā, paliek spēkā
+
+(1) Vispirms brīdinājums. Pirms apturēšanas vai izbeigšanas pārkāpuma dēļ Rediacc raksta uz Konta e-pasta adresi, visiem Konta īpašniekiem un administratoriem un, ja mums tāda ir norādīta, uz norēķinu e-pasta adresi. Ziņā nosaukti fakti, attiecīgā sadaļa, kas tiks apturēts un kad, un ko jūs varat darīt. Tad jums ir vismaz septiņas (7) dienas, lai atrisinātu jautājumu vai atbildētu, un četrpadsmit (14) dienas, ja esat patērētājs. Rediacc drīkst apturēt bez šā brīdinājuma tikai trijos gadījumos: ja gaidīšana radītu nopietnu kaitējumu Pakalpojumiem vai citiem, jo īpaši 4. punkta (b) un (f) gadījumos; ja kāds ir tīši viltojis vai izslēdzis licences pārbaudi; vai ja to prasa likums. Tad jūs saņemat ziņu vēlākais tad, kad sākas apturēšana, ja vien likums to neaizliedz. Arī šajos gadījumos Rediacc izbeidz līgumu tikai pēc tam, kad jums bijušas septiņas (7) vai četrpadsmit (14) dienas atbildei, ja vien likums neprasa izbeigt agrāk. Ja Rediacc tikai atsaka jaunas licences Bezmaksas kontiem saskaņā ar 6.2. sadaļu, brīdinājums nav vajadzīgs. Iemeslu jūs saņemat tajā pašā dienā; patērētājiem 10. sadaļa paliek spēkā.
+
+(2) Kas turpinās. Apturēšanas laikā darbojošies Repozitoriji turpina darboties, un jūs varat tos palaist, darbināt un apturēt. Jau instalētās licences paliek derīgas līdz tajās norādītajam datumam. Ja darbināt savu kontu serveri, tām vajadzīgs arī tā sertifikāts. Tāpēc Rediacc, sākoties apturēšanai, nodrošina, ka varat iegūt sertifikātu, kas derīgs vēl vismaz trīsdesmit (30) dienas, ja vien šis serveris nav daļa no apdraudējuma. Jūs varat pierakstīties, samaksāt, mums atbildēt, lejupielādēt savu saglabāto konfigurāciju un lejupielādēt pie Rediacc glabātās rezerves kopijas vai tās atjaunot, arī citā Ierīcē. Rediacc nevienu no šīm rezerves kopijām apturēšanas dēļ nedzēš. Jaunas rezerves kopijas Rediacc mitinātā krātuvē var tikt apturētas. Rezerves kopēšana uz jūsu pašu krātuvi turpinās vismaz trīsdesmit (30) dienas pēc apturēšanas sākuma vai līdz līguma beigām, ja tās ir agrāk, ja vien šīs kopijas nav daļa no apdraudējuma. Ziņā norādīts, kas tiek apturēts un kad, lai jūs varētu iestatīt citu rezerves kopēšanu. Rediacc naudas dēļ nekad neierobežo jūsu piekļuvi jūsu pašu datiem. Šo piekļuvi tas ierobežo tikai tāda satura dēļ, kas pats ir nelikumīgs vai kas nes uzbrukumu, un tikai tik ilgi, kamēr tas turpinās, vai tad, ja to prasa likums.
+
+(3) Ja jūs iebilstat. Jūs varat pa e-pastu uz contact@rediacc.com <mailto:contact@rediacc.com> iebilst pret apturēšanu, pret satura noņemšanu, pret atteikumu izsniegt jaunas licences saskaņā ar 6.2. sadaļu, pret izbeigšanu pārkāpuma dēļ un pret rēķinu saskaņā ar 6.2., 6.6. vai 8.5. sadaļu. Cilvēks vēlreiz pārbauda faktus un piecu (5) darba dienu laikā sniedz pamatotu atbildi. Ja jūs to pašu iebildumu nosūtāt vēlreiz bez jauniem faktiem, mēs drīkstam atsaukties uz savu pirmo atbildi. Kamēr jūsu iebildums pret izbeigšanu nav izskatīts, trīsdesmit (30) dienas pēc mūsu atbildes un kamēr par to notiek tiesvedība, Rediacc izbeigšanas dēļ nedzēš nevienu jūsu rezerves kopiju un nekādus jūsu Konta datus. Ja jūs savu Kontu slēdzat paši, mēs tā datus tik un tā dzēšam, kā jūs lūdzāt. Ja mēs esam kļūdījušies, mēs atjaunojam līgumu tādu, kāds tas bija, pieskaitām zaudētās dienas jūsu apmaksātajam periodam, anulējam rēķinu un dzēšam ierakstu par svarīgu iemeslu (Privātuma politikas 5. sadaļa). Pasūtījums, kas līguma beigās vēl nebija apmaksāts, netiek atjaunots; jūs varat to iesniegt vēlreiz. Pārējās jūsu tiesības un tiesības vērsties tiesā saglabājas.
+
+(4) Svarīgi iemesli. Svarīgs iemesls Rediacc parasti ir tas, ka jūs vai jūsu Pilnvarotie lietotāji tīši izdarāt kādu no šīm darbībām:
+(a) viltojat licences pārbaudi vai Ierīces identifikatoru, izslēdzat pārbaudi vai lietojat vai nododat tālāk programmatūru, kas šādi izmainīta;
+(b) uzbrūkat Pakalpojumiem vai izmantojat Pakalpojumus, tostarp MI asistentu, lai uzbruktu citiem, vai izmantojat tos ļaunprogrammatūrai, pikšķerēšanai vai citam smagam noziegumam;
+(c) maldināt Rediacc par to, kas jūs esat, par savu atrašanās vietu, par savu Ierīču skaitu vai par faktiem, no kuriem atkarīgs bezmaksas vai lētāks plāns, vai arī veicat pasūtījumu vai atsaucat maksājumu, abos gadījumos ar nolūku nemaksāt;
+(d) bez tiesībām to darīt pārdodat, iznomājat vai nododat tālāk licences vai darbināt Pakalpojumus citiem;
+(e) pārkāpjat 22. sadaļu vai sniedzat par to nepatiesu apgalvojumu;
+(f) draudat mūsu darbiniekiem ar vardarbību vai citu smagu kaitējumu vai pēc brīdinājuma turpināt uzmākties viņiem.
+Atsevišķa lietotāja rīcība ir svarīgs iemesls tikai tad, ja jūsu vadība par to zināja vai ja jūs pēc mūsu paziņojuma to nekavējoties neizbeidzat. Rediacc izvērtē katra gadījuma apstākļus. Citi likumā paredzētie svarīgie iemesli saglabājas. Svarīgs iemesls nav šādi gadījumi: kļūda, piekļuve, kas nozagta bez jūsu vainas, tikai tas, ka ir vairāki Bezmaksas konti (6.2. sadaļa), vairāk Ierīču, nekā aptver jūsu Abonements (6.5. sadaļa), drošības pētījumi, kas atbilst Pieļaujamās lietošanas politikai, sūdzība, kritika, atsauksme vai tiesisks prasījums.
+
+22. Eksporta kontrole un sankcijas
+
+Lokālajā programmatūrā ir šifrēšana, kas izmanto publicētus standarta algoritmus. Pēc mūsu pašu novērtējuma tā atbilst Regulas (ES) 2021/821 I pielikuma 5. kategorijas 2. daļas 3. piezīmes („Piezīme par kriptogrāfiju”, masveida tirgus preces) nosacījumiem, tāpēc minētā pielikuma pozīcijas 5D002 kontrole uz to neattiecas. Ciktāl piemērojami ASV Eksporta administrēšanas noteikumi (Export Administration Regulations), atbilstošā klase ir ECCN 5D992.c. Abi ir mūsu pašu novērtējums, nevis iestādes lēmums. Sankcijas, galalietojuma noteikumi un jūsu valsts importa noteikumi joprojām var būt piemērojami.
+
+Slēgtās vietas. Eiropas Savienības tiesību akti mums aizliedz pārdot, piegādāt vai licencēt Pakalpojumus un Lokālo programmatūru, kā arī sniegt ar tiem saistītus pakalpojumus personām un organizācijām noteiktās vietās. Pašlaik tās ir Krievija, Baltkrievija un Ziemeļkoreja. Aktuālais saraksts ir mūsu dokumentācijā <https://www.rediacc.com/lv/docs/installation>. Tas attiecas uz visiem plāniem, arī uz bezmaksas kontiem, bezmaksas licencēm, lejupielādēm, atjauninājumiem un atbalstu.
+
+Jūs nedrīkstat instalēt vai lietot Lokālo programmatūru ierīcēs, kas atrodas slēgtā vietā, un nedrīkstat to nodot nevienam, kas tur atrodas, vai lietošanai tur. Mēs neko nesniedzam personām un organizācijām, kas ir iekļautas Eiropas Savienības vai Apvienoto Nāciju Organizācijas sankciju sarakstā vai kas pieder šādai personai vai ir tās kontrolē. Jūs nedrīkstat izmantot Pakalpojumus galalietojumam, ko šie tiesību akti aizliedz, tostarp masu iznīcināšanas ieročiem. Jūs ievērojat arī citu valstu eksporta tiesību aktus, ciktāl tie uz jums attiecas un Eiropas Savienības vai tās dalībvalstu tiesību akti to neaizliedz.
+
+Mēs to pārbaudām pēc jūsu tīkla adreses valsts un pēc tā, ko jūs mums sakāt. Mēs drīkstam atteikt vai pārtraukt Pakalpojumus, ciktāl to prasa tiesību akti. Ja mēs kļūdāmies, piemēram, tāpēc, ka jūs ceļojat vai izmantojat VPN, rakstiet uz contact@rediacc.com <mailto:contact@rediacc.com>, un mēs to izskatīsim.
+
+23. Sūdzības par autortiesībām (DMCA)
+
+Rediacc ievēro intelektuālā īpašuma tiesības un reaģē uz paziņojumiem par iespējamiem pārkāpumiem saskaņā ar ASV Digitālās tūkstošgades autortiesību aktu (US Digital Millennium Copyright Act, 17 U.S.C. 512) un ES Digitālo pakalpojumu aktu. Paziņojumus sūtiet uz contact@rediacc.com <mailto:contact@rediacc.com> ar tēmu „Copyright notice”. Paziņojumā jābūt:
+
+- autortiesību īpašnieka vai viņa vārdā rīkoties pilnvarotas personas fiziskam vai elektroniskam parakstam
+- norādei uz ar autortiesībām aizsargāto darbu, uz kuru tiesības, kā apgalvots, ir pārkāptas
+- materiāla norādei, par kuru tiek apgalvots, ka tas pārkāpj tiesības, un informācijai, kas ir pietiekama, lai to atrastu
+- jūsu kontaktinformācijai, tostarp e-pasta adresei
+- apliecinājumam, ka jūs labā ticībā uzskatāt, ka izmantošanu nav atļāvis autortiesību īpašnieks, tā pārstāvis vai likums
+- apliecinājumam, ko sniedz, apzinoties atbildību par nepatiesu liecību, ka paziņojumā sniegtā informācija ir precīza un ka jums ir pilnvaras rīkoties īpašnieka vārdā
+
+Persona, kuras materiāls ir noņemts, var uz to pašu adresi nosūtīt pretpaziņojumu ar informāciju, ko prasa 17 U.S.C. 512(g)(3). Rediacc attiecīgos apstākļos slēdz atkārtotu pārkāpēju Kontus. Tā kā Repozitoriji darbojas Ierīcēs, kuras Rediacc nekontrolē, Rediacc, iespējams, nevar tur materiālu noņemt tieši un tā vietā drīkst pārsūtīt paziņojumu Klientam un rīkoties saskaņā ar 21. sadaļu.
+
+24. Izmaiņas šajos Noteikumos
+
+Rediacc drīkst atjaunināt šos Noteikumus. Katru versiju publicē ar tās versijas identifikatoru, spēkā stāšanās datumu un kontrolsummu, un iepriekšējās versijas joprojām ir pieejamas arhīvā, uz kuru ir saite šajā lapā.
+
+Par būtiskām izmaiņām Rediacc paziņo jums pa e-pastu uz Konta adresi un tīmekļa vietnē vismaz trīsdesmit (30) dienas pirms to stāšanās spēkā. Ja jūsu organizācijai ir savs Rediacc kontu serveris, būtiskas izmaiņas tās lietotājiem stājas spēkā minētajā datumā vai trīsdesmit (30) dienas pēc tam, kad šis serveris ir nosūtījis e-pastu, atkarībā no tā, kas ir vēlāk. Būtiskas izmaiņas jums ir saistošas tikai tad, kad jūs tās pieņemat ar skaidri izteiktu darbību, kas aprakstīta 2. sadaļā. Kamēr jūs tās nepieņemat, jūsu līgums turpinās pēc versijas, ko pieņēmāt, un Rediacc nodrošina maksas Abonementu līdz tā perioda beigām, par kuru samaksājāt. Nākamajam periodam jums šīs izmaiņas ir jāpieņem: Rediacc pirms tam nesūta pagarinājuma rēķinu, un, ja tās nepieņemat, Abonements beidzas līdz ar apmaksāto periodu. Ja Rediacc par izmaiņām jums paziņoja mazāk nekā trīsdesmit (30) dienas (ikmēneša Abonements) vai sešdesmit (60) dienas (gada Abonements) pirms šīm beigām, Abonements vēl vienu reizi tiek pagarināts pēc versijas, ko pieņēmāt. Plānā Free turpmāka lietošana no izmaiņu spēkā stāšanās dienas var būt atkarīga no tā, vai jūs tās pieņemat. Ja jūs tās nepieņemat, jūs varat pārtraukt lietot Pakalpojumus un uzteikt savu Abonementu.
+
+Izmaiņas, kas nav būtiskas, piemēram, labojums vai precizējums, kas nemazina jūsu tiesības, stājas spēkā ar publicēšanas brīdi.
+
+25. Piemērojamie tiesību akti un tiesas
+
+Šos Noteikumus un visus strīdus, kas izriet no tiem vai ir ar tiem saistīti, reglamentē Igaunijas Republikas tiesību akti, izņemot tās kolīziju normas un Apvienoto Nāciju Organizācijas Konvenciju par starptautiskajiem preču pirkuma-pārdevuma līgumiem. Ievērojot 26. sadaļu, ekskluzīvā piekritība ir Harju apriņķa tiesai (Harju Maakohus) Tallinā, Igaunijā. Šī tiesas izvēle neattiecas uz patērētājiem. 26.2. sadaļā noteikts, kādi tiesību akti piemērojami 26. sadaļai.
+
+Ja jūs esat patērētājs, šī tiesību aktu izvēle neatņem jums aizsardzību, ko sniedz jūsu dzīvesvietas valsts imperatīvās tiesību normas. Ar patērētājiem vienošanās par tiesu netiek slēgta: strīdu izšķir tiesību aktos noteiktās tiesas. Patērētājs Eiropas Savienībā var celt prasību tiesā savā dzīvesvietā, un prasību pret viņu var celt tikai tur. Tas pats attiecas uz patērētāju jebkurā citā valstī, izņemot Amerikas Savienotās Valstis. Lietotājiem Amerikas Savienotajās Valstīs piemēro 26. sadaļu.
+
+Ja jūs esat patērētājs un mēs nevaram atrisināt strīdu ar jums, jūs varat vērsties Patērētāju strīdu komisijā (Tarbijavaidluste komisjon) pie Igaunijas Patērētāju tiesību aizsardzības un tehniskās uzraudzības iestādes: Endla 10a, 10122 Tallinn, Igaunija, e-pasts avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, tālrunis +372 620 1707, tīmekļa vietne www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. Šī procedūra jums ir bez maksas. Procedūras noteikumus varat izlasīt Komisijas tīmekļa vietnē <https://www.ttja.ee/en/about-consumer-disputes-committee> un Igaunijas Patērētāju aizsardzības likumā (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS>. Jūsu tiesības vērsties tiesā saglabājas.
+
+Jebkura puse drīkst lūgt jebkurā kompetentā tiesā aizlieguma vai citu taisnīguma aizsardzības līdzekli (equitable relief), lai novērstu notiekošu vai draudošu intelektuālā īpašuma tiesību aizskārumu vai konfidencialitātes pārkāpumu.
+
+26. Šķīrējtiesa un atteikšanās no kolektīvās prasības lietotājiem Amerikas Savienotajās Valstīs
+
+Šī sadaļa ir piemērojama tikai tad, ja jūs dzīvojat Amerikas Savienotajās Valstīs vai ja tur atrodas jūsu organizācijas galvenā uzņēmējdarbības vieta. Tā nosaka, ka strīdi jāizšķir individuālā, saistošā šķīrējtiesā, un ar to atsakās no tiesībām uz zvērināto tiesu un no dalības kolektīvā prasībā. Lūdzu, izlasiet to uzmanīgi. Tā neattiecas uz lietotājiem Eiropas Savienībā vai citur ārpus Amerikas Savienotajām Valstīm. Tā neattiecas arī uz līgumu, ko jūs noslēdzāt kā patērētājs, dzīvojot ārpus Amerikas Savienotajām Valstīm.
+
+26.1. Vispirms neformāls risinājums
+
+Pirms šķīrējtiesas procesa vai maza apmēra prasības lietas uzsākšanas pusei, kurai ir strīds, jānosūta otrai pusei rakstisks paziņojums, kurā aprakstīts strīds un prasītais aizsardzības līdzeklis (Rediacc uz contact@rediacc.com <mailto:contact@rediacc.com>; jums uz jūsu Konta e-pastu). Puses labticīgi cenšas atrisināt strīdu neformāli sešdesmit (60) dienas pēc paziņojuma saņemšanas, tostarp pēc jebkuras puses lūguma individuālā zvanā. Noilguma termiņi šajā laikā ir apturēti.
+
+26.2. Vienošanās par šķīrējtiesu
+
+Jebkuru strīdu, prasību vai domstarpību starp jums un Rediacc, kas izriet no šiem Noteikumiem vai Pakalpojumiem vai ir ar tiem saistīta un netiek atrisināta neformāli, izšķir saistošā individuālā šķīrējtiesā, ko administrē Amerikas Šķīrējtiesu asociācija (American Arbitration Association, „AAA”) saskaņā ar tās Patērētāju šķīrējtiesas reglamentu (Consumer Arbitration Rules; ja jūs Pakalpojumus lietojat galvenokārt personīgām vai mājsaimniecības vajadzībām) vai tās Komerciālās šķīrējtiesas reglamentu (Commercial Arbitration Rules; visos citos gadījumos), ar šajā sadaļā noteiktajām izmaiņām. Ja pret Rediacc tiek iesniegti divdesmit pieci (25) vai vairāk līdzīgi pieteikumi un tos iesniedz vieni un tie paši vai saskaņoti rīkojušies advokāti vai tie iesniegti ar viņu palīdzību, piemēro arī AAA Masveida šķīrējtiesas papildu noteikumus (Mass Arbitration Supplementary Rules). AAA noteikumi ir pieejami www.adr.org <https://www.adr.org/>.
+
+Visus jautājumus par to, vai strīds ir izskatāms šķīrējtiesā, izlemj šķīrējtiesnesis, nevis tiesa, izņemot to, ka jautājumus par 26.4. un 26.7. sadaļu izlemj tiesa. Šķīrējtiesas process notiek videokonferencē vai apgabalā (county), kurā jūs dzīvojat, ja vien puses nevienojas citādi. Šķīrējtiesnesis var piešķirt tādu pašu individuālu aizsardzības līdzekli, kādu varētu piešķirt tiesa, bet tikai par labu tai atsevišķajai pusei, kura to prasa, un tikai tādā apmērā, kāds vajadzīgs šīs puses individuālajai prasībai. Šo sadaļu, tostarp to, vai tā ir spēkā un kā to iztulko un izpilda, reglamentē ASV Federālais šķīrējtiesas likums (Federal Arbitration Act). Ja minētais likums kādu jautājumu atstāj citu tiesību aktu ziņā, piemēro tā ASV štata, federālā apgabala vai teritorijas tiesību aktus, kurā brīdī, kad lieta tiek ierosināta, jūs dzīvojat vai atrodas jūsu organizācijas galvenā uzņēmējdarbības vieta. Šķīrējtiesas vieta ir tur. Šai sadaļai Igaunijas tiesību aktus nepiemēro; pārējai šo Noteikumu daļai paliek spēkā 25. sadaļā norādītie tiesību akti.
+
+26.3. Maksas
+
+AAA pieteikuma iesniegšanas, administrēšanas un šķīrējtiesnešu maksas sedz saskaņā ar AAA noteikumiem. Par individuālu patērētāja prasību, kuras apmērs ir 10 000 USD vai mazāk, Rediacc sedz šīs maksas, ja vien šķīrējtiesnesis neatzīst, ka prasība ir acīmredzami nepamatota vai celta nepienācīgā nolūkā. Šis solījums neattiecas uz pieteikumiem, kuriem piemēro Masveida šķīrējtiesas papildu noteikumus; tajos katra puse maksā savu daļu saskaņā ar AAA noteikumiem.
+
+Ja AAA atsakās izskatīt lietu vai to izbeidz, prasību var celt tiesā saskaņā ar 25. sadaļu. 26.4. un 26.7. sadaļa arī tad paliek piemērojama.
+
+26.4. Atteikšanās no kolektīvās prasības un zvērināto tiesas
+
+GAN JŪS, GAN REDIACC ATSAKĀS NO TIESĪBĀM UZ ZVĒRINĀTO TIESU UN PIEKRĪT, KA STRĪDUS IZŠĶIR TIKAI INDIVIDUĀLI, NEVIS KĀ PRASĪTĀJS VAI GRUPAS DALĪBNIEKS JEBKĀDĀ GRUPAS, KOLEKTĪVĀ, APVIENOTĀ VAI PĀRSTĀVĪBAS TIESVEDĪBĀ. Šķīrējtiesnesis nedrīkst apvienot vairāk nekā vienas personas prasības, izņemot administrēšanas vajadzībām, kā to paredz Masveida šķīrējtiesas papildu noteikumi. Ja strīdu izšķir tiesa, atteikšanās no zvērināto tiesas ir piemērojama tikai tad, ja to pieļauj šīs tiesas tiesību akti.
+
+26.5. Izņēmums maza apmēra prasībām
+
+Jebkura puse šķīrējtiesas vietā var celt individuālu prasību maza apmēra prasību tiesā apgabalā (county), kurā jūs dzīvojat, vai citā tiesā, kam ir piekritīgas maza apmēra prasības, ja vien prasība paliek šajā tiesā un tiek uzturēta tikai individuāli.
+
+26.6. Tiesības atteikties no šķīrējtiesas
+
+Jūs varat atteikties no šīs vienošanās par šķīrējtiesu, trīsdesmit (30) dienu laikā pēc tam, kad pirmo reizi pieņemat šos Noteikumus, nosūtot e-pastu uz contact@rediacc.com <mailto:contact@rediacc.com> ar tēmu „Arbitration opt out”, norādot savu vārdu, sava Konta e-pastu (vai, ja jums ir Free licence, Ierīces identifikatoru, ko parāda rdc legal) un to, ka atsakāties no šķīrējtiesas. Šāda atteikšanās neietekmē nevienu citu šo Noteikumu daļu. Ja jūs atsakāties, jūsu strīdiem piemēro 25. sadaļu.
+
+Ja Rediacc šajā sadaļā izdara būtiskas izmaiņas, jūs varat tās noraidīt, trīsdesmit (30) dienu laikā pēc izmaiņu stāšanās spēkā nosūtot to pašu paziņojumu; šādā gadījumā turpina piemērot tās šīs sadaļas versiju, ko pieņēmāt pēdējo.
+
+26.7. Nodalāmība
+
+Ja 26.4. sadaļā paredzēto atteikšanos no kolektīvās prasības attiecībā uz kādu konkrētu prasību vai prasīto aizsardzības līdzekli atzīst par neizpildāmu, šo prasību vai līdzekli nodala un to pēc visu pārējo prasību izskatīšanas šķīrējtiesā izlemj tiesa saskaņā ar 25. sadaļu, nevis šķīrējtiesa. Ja no prasības par publisku aizlieguma līdzekli (public injunctive relief) saskaņā ar piemērojamiem tiesību aktiem (tostarp lietu McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017)) nevar atteikties vai to nevar nodot šķīrējtiesai, šo prasību nodala, aptur līdz individuālo prasību izskatīšanai šķīrējtiesā, un to izlemj tiesa. Pārējā šīs sadaļas daļa paliek spēkā.
+
+27. Vispārīgie noteikumi
+
+- Visa vienošanās. Šie Noteikumi kopā ar 2. sadaļā uzskaitītajiem dokumentiem un jebkuru Pasūtījuma veidlapu ir visa vienošanās starp jums un Rediacc par Pakalpojumiem, un tie aizstāj jebkuru iepriekšēju vienošanos par šo priekšmetu. Ja Pasūtījuma veidlapa ir pretrunā ar šiem Noteikumiem, attiecīgajam Abonementam noteicošā ir Pasūtījuma veidlapa.
+- Līguma nodošana. (1) Jūs nedrīkstat nodot šos Noteikumus citai personai bez Rediacc iepriekšējas rakstiskas piekrišanas.
+(2) Mēs drīkstam nodot šo līgumu kopumā uzņēmumam, kas pārņem no mums Rediacc uzņēmējdarbību, vai mūsu grupas uzņēmumam, kas pārņem mūsu līgumus ar klientiem jūsu valstī. Mēs jums to paziņojam vismaz sešdesmit (60) dienas iepriekš teksta formā, norādot šī uzņēmuma nosaukumu, adresi un ierakstu reģistrā, kā arī nodošanas datumu. Ja jūs teksta formā iebilstat pirms šī datuma, līgums netiek nodots; tad mēs drīkstam to izbeigt ar spēku no nodošanas datuma, un šādā gadījumā mēs atmaksājam maksu, kas samaksāta par laiku pēc tam. Arī jūs varat izbeigt līgumu teksta formā bez uzteikuma termiņa līdz sešdesmit (60) dienām pēc nodošanas, un mēs atmaksājam maksu, kas samaksāta par laiku pēc izbeigšanas.
+(3) Jaunais uzņēmums pārņem visus pienākumus. Mēs līdztekus tam paliekam atbildīgi par pienākumiem, kas radušies pirms nodošanas. Pati nodošana līgumā neko nemaina: cena, termiņš, piemērojamie tiesību akti un tiesas paliek tie paši.
+- Nepārvarama vara. Neviena puse nav atbildīga par izpildes kavējumu vai neizpildi, ko izraisījuši notikumi, kas ir ārpus tās saprātīgas kontroles; tas neattiecas uz maksāšanas pienākumiem.
+- Paziņojumi. Rediacc sūta paziņojumus uz Konta e-pastu vai ar konta portāla starpniecību. Paziņojumi, kas adresēti Rediacc, jāsūta uz contact@rediacc.com <mailto:contact@rediacc.com>.
+- Līguma slēgšana elektroniski. Jūs piekrītat, ka pieņemšana ar skaidri izteiktu elektronisku darbību, tostarp ar jūsu konfigurētu automatizāciju, ir derīgs paraksts un ka elektroniski pieņemšanas ieraksti ir pieļaujami pierādījumi.
+- Nodalāmība un tiesību neizmantošana. Ja kādu noteikumu atzīst par neizpildāmu, to izpilda maksimāli pieļaujamajā apmērā, un pārējie šie Noteikumi paliek spēkā. Ja kāds noteikums netiek piemērots, tā nav atteikšanās no tiesībām.
+- Neatkarīgas puses. Puses ir neatkarīgi līgumslēdzēji. Nekas šajos Noteikumos nerada personālsabiedrību, pārstāvniecības vai darba attiecības, un nav trešo personu, kam būtu tiesības no šī līguma.
+
+28. Šo Noteikumu avots
+
+Daļa šo Noteikumu ir pielāgota no Common Paper Terms of Service un Common Paper Cloud Service Agreement Standard Terms Version 2.1 (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>), ko publicējis Common Paper, Inc. saskaņā ar licenci Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksts ir mainīts: tas ir pārstrukturēts, apvienots ar Pakalpojumiem izstrādātiem noteikumiem (tostarp šķīrējtiesas, eksporta, autortiesību un pieņemšanas sadaļām) un pielāgots Pakalpojumiem. Common Paper, Inc. neapstiprina un neatbalsta šos Noteikumus.
+
+Īpaši noteikumi patērētājiem
+
+Šī daļa attiecas uz jums, ja jūs esat patērētājs, proti, fiziska persona, kas slēdz līgumu nolūkos, kuri galvenokārt nav saistīti ar tās komercdarbību, uzņēmējdarbību vai profesiju. Tai ir priekšroka pār numurētajām sadaļām.
+
+(1) Pasūtījums un cena. Maksas Abonementu jūs pasūtāt ar pogu „Pasūtījums ar pienākumu maksāt”. Tieši pirms tam mēs jums parādām plānu, licenču skaitu, norēķinu periodu, kopējo cenu ar pievienotās vērtības nodokli par katru norēķinu periodu un mēnesī, līguma termiņu un to, kā to uzteikt. Šajā cenā ir iekļauts jūsu valsts pievienotās vērtības nodoklis vai līdzīgs nodoklis, ja tāds ir jāmaksā. Tā ir valūtā, kas norādīta pasūtījuma lapā, un rēķinu jūs apmaksājat ar bankas pārskaitījumu šajā valūtā. Ja tiesību akti maina pievienotās vērtības nodokļa likmi, kopējā cena no nākamā norēķinu perioda palielinās vai samazinās par starpību; to parāda rēķins par šo periodu, ko jūs saņemat pirms perioda sākuma.
+
+(2) Līguma termiņš. Ikmēneša Abonements tiek pagarināts mēnesi pa mēnesim. Jūs varat to uzteikt jebkurā laikā ar spēku no kārtējā norēķinu mēneša beigām. Gada Abonements darbojas vienu gadu un tad beidzas. Tas netiek pagarināts automātiski. Mēs jums atgādinām pa e-pastu vismaz trīsdesmit (30) dienas pirms tā beigām, un tad jūs varat pasūtīt vēlreiz.
+
+(3) Uzteikšana un atteikšanās no līguma. Jūs varat uzteikt līgumu konta portālā, teksta formā uz contact@rediacc.com <mailto:contact@rediacc.com> vai bez pierakstīšanās ar pogu „Uzteikt līgumus šeit” mūsu tīmekļa vietnē. Uzteikuma saņemšanu ar portāla vai pogas starpniecību mēs nekavējoties apstiprinām pa e-pastu, norādot datumu un laiku, kad tas pie mums pienāca, bet jebkura cita uzteikuma saņemšanu apstiprinām bez nepamatotas kavēšanās. Mēs jums arī paziņojam pa e-pastu dienu, kurā Abonements beidzas. No katra maksas Abonementa pasūtījuma jūs varat atteikties četrpadsmit (14) dienu laikā, neminot iemeslu, arī no augstāka plāna vai papildu licenču pasūtījuma, piemēram, ar pogu „Atteikties no līguma” mūsu tīmekļa vietnē; piemēro šo Noteikumu beigās ievietoto informāciju. Mēs sākam izpildi uzreiz pēc jūsu pasūtījuma. Tikai tad, ja pasūtīšanas brīdī jūs mums nepārprotami lūdzāt sākt pirms atteikuma tiesību termiņa beigām, jūs maksājat par dienām līdz jūsu atteikumam, proti, tādu kopējās cenas daļu, kādu šīs dienas veido no norēķinu perioda. Citādi par šo laiku jūs neko nemaksājat. Pēc atteikuma jūsu Kontam ir tāds plāns, kāds tam bija pirms pasūtījuma, un plāns, par kuru jūs jau samaksājāt, turpinās tā, it kā izmaiņu pasūtījuma nebūtu bijis. Ja pēdējo trīs (3) gadu laikā jūs atteicāties no kāda pasūtījuma, ja kāds mūsu rēķina apmaksa ir kavēta vai ja jūsu pēdējais pasūtījums beidzās neapmaksāts un kopš tā laika neko mums nesamaksājāt, jūsu nākamais plāns sākas, kad jūsu maksājums ir pienācis. Jūsu atteikuma tiesības saglabājas. Atteikuma tiesības ir spēkā neatkarīgi no tā, kurā valstī jūs dzīvojat. Ja jūsu valsts tiesību akti jums dod ilgāku termiņu vai vairāk tiesību, jums ir arī tās.
+
+(4) Jūsu tiesības saskaņā ar likumu. Tiesības, ko jums piešķir jūsu valsts patērētāju tiesību akti, saglabājas, jo īpaši, ja digitālais produkts neatbilst līguma noteikumiem, kā arī attiecībā uz digitālā produkta atjauninājumiem un izmaiņām. Neviena šo Noteikumu sadaļa tās neatņem.
+
+(5) Naudas atmaksa. Ja jūs atsakāties no pasūtījuma, mēs atmaksājam visu, ko jūs par to samaksājāt, atskaitot tikai to, ko esat parādā saskaņā ar 3. punktu. Ja jūs trūkuma vai izmaiņu dēļ samazināt cenu vai izbeidzat līgumu, mēs atmaksājam to, ko samaksājāt par laiku pēc beigām, un to, ko pārmaksājāt par laiku, kurā digitālajam produktam bija trūkumi. Mēs samaksājam četrpadsmit (14) dienu laikā pēc tam, kad jūsu paziņojums pie mums pienāk, ar bankas pārskaitījumu un bez maksas.
+
+(6) Kas nav paredzēts patērētājiem. Uzturēšanas politikas (12. sadaļa), Enterprise Abonementi, Enterprise testa licence, Rediacc AI kredīti un profesionālie pakalpojumi tiek piedāvāti tikai uzņēmumiem; arī to mēs jums pasakām pirms pasūtīšanas.
+
+(7) MI asistents. 12. sadaļa uz jums attiecas ar šādām atšķirībām. Ja jūs apstiprināt soli, jūs par to atbildat tikai tiktāl, ciktāl ekrāns jums skaidriem vārdiem pateica, ka dati var tikt mainīti vai zaudēti. Jums saglabājas visas likumā noteiktās tiesības. Tās ietver trūkumu novēršanu bez maksas, zemāku cenu, līguma izbeigšanu, atjauninājumus, ko prasa likums, un, ja likums to paredz, zaudējumu atlīdzību, piemēram, par zaudētiem datiem.
+
+(8) Nav automātiskas rezerves kopijas. MI asistents pats neizveido rezerves kopiju pirms izmaiņām. Kad jūs pasūtāt plānu, kurā tas ir iekļauts, mēs to jums pasakām atsevišķi un lūdzam jūsu atsevišķu piekrišanu.
+
+(9) Ja jūs pārkāpjat līgumu. Pirms apturēšanas vai izbeigšanas mēs jūs brīdinām un uzklausām, izņemot 21. sadaļā minētos gadījumus. Ja mēs izbeidzam maksas Abonementu, mēs četrpadsmit (14) dienu laikā atmaksājam maksu par laiku pēc beigām. Mēs atskaitām tikai to, ko jūs mums neapšaubāmi esat parādā vai ko ir nospriedusi tiesa. 8.5. sadaļa uz jums neattiecas, un par bezmaksas plāna lietošanu mēs jums nekad neizrakstām rēķinu vēlāk. Attiecībā uz zaudējumu atlīdzību un citām naudas prasībām pārkāpuma dēļ mums ir tikai tās tiesības, ko mums dod likums. Piemēro 21. sadaļu ar tajā patērētājiem noteiktajiem garākajiem termiņiem.
+
+Patērētāju atteikuma tiesības
+
+Norādījumi par atteikumu
+
+Atteikuma tiesības
+
+Jums ir tiesības 14 dienu laikā atteikties no šā līguma, neminot iemeslu.
+
+Atteikuma tiesību izmantošanas termiņš beigsies pēc 14 dienām, sākot no līguma noslēgšanas dienas.
+
+Lai izmantotu atteikuma tiesības, jums ar nepārprotamu paziņojumu (piemēram, pa pastu nosūtītu vēstuli vai e-pastu) mūs (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, e-pasts contact@rediacc.com <mailto:contact@rediacc.com>) ir jāinformē par lēmumu atteikties no šā līguma. Jūs varat izmantot pievienoto atteikuma veidlapas paraugu, bet tas nav obligāti. Atteikuma tiesības varat izmantot arī tiešsaistē: www.rediacc.com/lv/withdraw-contract <https://www.rediacc.com/lv/withdraw-contract>. Ja izmantojat šo tiešsaistes funkciju, mēs jums bez nepamatotas kavēšanās nosūtīsim apstiprinājumu par atteikuma saņemšanu pastāvīgā informācijas nesējā (piemēram, e-pastā), norādot tā saturu un iesniegšanas datumu un laiku.
+
+Lai atteikuma tiesību termiņš būtu ievērots, pietiek, ja savu paziņojumu par atteikuma tiesību izmantošanu nosūtīsiet pirms atteikuma tiesību termiņa beigām.
+
+Atteikuma radītās sekas
+
+Ja jūs atteiksieties no šā līguma, mēs jums atmaksāsim visus no jums saņemtos maksājumus, tostarp piegādes izmaksas (izņemot papildu izmaksas, kas radušās tādēļ, ka jūs esat izvēlējies piegādes veidu, kas nav mūsu piedāvātais vislētākais standarta piegādes veids), bez nepamatotas kavēšanās un jebkurā gadījumā ne vēlāk kā 14 dienu laikā no dienas, kad mēs tikām informēti par jūsu lēmumu atteikties no šā līguma. Atmaksāšana tiks veikta, izmantojot tādu pašu maksāšanas līdzekli, kādu jūs izmantojāt sākotnējam darījumam, ja vien neesat skaidri paudis piekrišanu to darīt citādi. Jebkurā gadījumā no jums saistībā ar šādu atmaksāšanu netiks iekasēta nekāda maksa.
+
+Ja jūs esat pieprasījis sākt pakalpojumu sniegšanu atteikuma termiņa laikā, jūs maksāsiet mums samērīgu summu, kura attiecībā pret pilnu līguma izpildi ir proporcionāla izpildītajai līguma daļai, līdz brīdim, kad jūs mums paziņojāt par atteikšanos no šā līguma.
+
+Atteikuma veidlapa (paraugs)
+
+(aizpildiet un nosūtiet šo veidlapu tikai tad, ja vēlaties atteikties no līguma)
+
+- Adresāts: Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>:
+- Es/mēs (*) paziņoju/paziņojam (*), ka es/mēs (*) vēlos/vēlamies (*) atteikties no līguma, ko esmu/esam (*) noslēdzis/noslēguši (*) par šādu preču iegādi (*)/šāda pakalpojuma sniegšanu (*),
+- Pasūtīšanas datums (*)/saņemšanas datums (*),
+- Patērētāja(-u) vārds(-i) un uzvārds(-i),
+- Patērētāja(-u) adrese,
+- Patērētāja(-u) paraksts(-i) (tikai tad, ja šo veidlapu nosūta uz papīra),
+- Datums
+
+(*) Nevajadzīgo svītrot.
+
+Iepriekš sniegtajā informācijā un veidlapā ir izmantots oficiālais parauga teksts. Tie attiecas uz katru līgumu, ko jūs ar mums noslēdzat kā patērētājs: Kontu plānā Free, bezmaksas Professional Abonementu un katru maksas Abonementa pasūtījumu. Maksas Abonementam informācijas pēdējo teikumu piemēro tikai tad, ja pasūtīšanas brīdī jūs mums nepārprotami lūdzāt sākt pirms atteikuma tiesību termiņa beigām. Par bezmaksas līgumiem nav jāmaksā, tāpēc, ja jūs no tiem atsakāties, jūs mums neesat parādā nekādu summu.
+
+Jautājumi?
+
+Ja jums ir jautājumi par šiem Pakalpojumu sniegšanas noteikumiem, sazinieties ar mums: contact@rediacc.com <mailto:contact@rediacc.com>.

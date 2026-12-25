@@ -1,0 +1,166 @@
+Our Privacy Commitment
+Effective Date: January 22, 2027
+
+1. Introduction
+
+Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 ("Rediacc", "we", "us" or "our"), operates the website www.rediacc.com <https://www.rediacc.com/> and the Rediacc infrastructure automation platform and is the controller of your data, unless this policy names somebody else. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services.
+
+We are committed to protecting your privacy and handling your data transparently. If you do not agree with the terms of this Privacy Policy, please discontinue use of our website and services.
+
+2. Information We Collect
+
+We collect minimal information necessary to provide our services. The categories of data we collect depend on how you interact with us.
+
+2.1 Contact Form Data
+
+When you submit our contact form, we collect your name, email address, subject of inquiry, message content, language and the form you used. We store the message in our database and send it to our email address, so that we can answer you. The legal basis is GDPR Article 6(1)(b) if you ask about a contract with us, and otherwise our interest in answering you (Article 6(1)(f)).
+
+2.2 Account Data
+
+When you create a Rediacc account to use our platform, we collect your name, email address and organization name. When you order a paid plan, we also collect whether you order as a business or as a consumer, and billing information: name or legal name, billing address, billing email address and, if you give one, your VAT number. We check EU VAT numbers with VIES, a service of the European Commission. Paid plans are invoiced and paid by bank transfer; we do not ask for or store card details. Where the VAT of another EU country applies to your order, we also keep which country your billing address, the bank account you pay from and the IP address of your order point to. We keep only the countries, and tax law obliges us to keep them for ten years. Because the law closes some countries to our software (Section 22 of the Terms of Service), we keep, when you open an account, receive a Free license or enter a billing address, the version of the Terms and of the statement about your place that was shown, the time, the country of your network address as two letters, and the country you gave. This proves that we asked (Article 6(1)(f) GDPR). We delete it at the end of the fifth calendar year after the account has ended, and for a Free license after it was issued. When we refuse a country, we only count the refusal by day and country.
+
+If you use the cancellation form or the withdrawal form on our website, we process the name, the contract details and the email address you enter to carry out and confirm your declaration (GDPR Article 6(1)(b) and (c)), and keep them with the contract records. If you order as a consumer, we compare your name, your billing address, and the country and a checksum of the bank account you pay from with withdrawals of the last three years. If they show that you withdrew from an order before, your next plan starts when your payment arrives; if it is unclear, a person decides. The legal basis is our legitimate interest in not providing a service again and again without payment (Article 6(1)(f)). Somebody else may pay for you, for example a parent company, an accountant or a family member. When we record a payment, we can note the name of the payer, the reason, the last four digits of the account and a checksum of its number, as far as our bank shows them. We need this to assign the payment, to send a refund back to the account it came from, and to notice misuse, for example one account that pays for several customers (GDPR Article 6(1)(b) and (f)). Only our administrators can see it, and we do not keep the whole account number for this.
+
+With the account we also store when it first signed in and, when the sign-up started from a link that carried them, the campaign source, medium and name of that link (its utm_source, utm_medium and utm_campaign parameters). We use them only to count, in aggregate, how many sign-ups verify their email and start using the platform and which campaigns bring them. They are stored as part of the account data and deleted with it, at the time section 5 gives for account data.
+
+The legal basis is our contract with you (GDPR Article 6(1)(b)) or, if you act for a company, our interest in working with it (Article 6(1)(f)); for invoices and tax records our legal duties (Article 6(1)(c)); and for the campaign data our interest in knowing which campaigns work (Article 6(1)(f)).
+
+License checks: When a license for an application is issued or renewed, the On-Premise Software sends us a code for the machine (a hash of its hardware ID, its system ID and its network card addresses), the number of its CPUs, the IDs of the application, and the time. We do not store the IP address. With the machine code we store when the first and the last license were requested, who added the machine, whether, when and by whom it was removed, and a name if you give it one. We need these data to issue the license, to count the machines that your plan covers and to prevent abuse. The legal basis is our contract with you or, if your organization is our customer, our interest in checking the agreed number (GDPR Article 6(1)(b) and (f)). Without these data we cannot issue a license. We delete the machine code and what we store with it thirteen (13) months after the last activity of the machine, and license entries in the activity log after 400 days. If an account server on your own infrastructure issues the licenses, it keeps these data and we do not receive them. You can object at any time to processing that rests on our interest, for reasons arising from your particular situation, by email to contact@rediacc.com <mailto:contact@rediacc.com>.
+
+2.3 Analytics Data
+
+We count visits with the software Plausible Analytics <https://plausible.io/>, which we run ourselves on a server in the European Union; Hostinger provides it as our processor. It sets no cookies. It records page views, the page you came from, campaign parameters, browser, operating system, device type, country, how far and how long a page is read, and clicks. To count visitors, it makes a code from your IP address and browser with a key that changes every day. It does not store the IP address, and we cannot recognise you on another day. The legal basis is our interest in improving the website (GDPR Article 6(1)(f)).
+
+Cloudflare Web Analytics (Real User Monitoring) measures how fast our pages load and react. It runs on every visit, and we do not ask you first. The provider is Cloudflare, Inc., United States, our processor. Cloudflare adds a script from static.cloudflareinsights.com to every page. The script reads from your browser how long the page took to load and react, how much memory it uses, the address of the page and the page you came from, and it makes a random number for this one page view. It sets no cookies and stores nothing on your device. Cloudflare receives your IP address with the data and does not store it. The data is available for 6 months. It can also be processed in the United States; the transfer rests on the EU-US Data Privacy Framework or on the Standard Contractual Clauses of the European Commission. The legal basis is our legitimate interest in a fast and working website (GDPR Article 6(1)(f)).
+
+You can object to this measurement (GDPR Article 21). We have no switch for it: “Cookie settings”, Global Privacy Control and Do Not Track do not stop it. What works is to block static.cloudflareinsights.com in your browser, for example with a content blocker, or to turn off JavaScript for our website. You can also write to contact@rediacc.com <mailto:contact@rediacc.com>. We cannot find or delete the data of a single visitor, because nothing in it tells us who you are.
+
+2.4 Cookies
+
+We store cookies and similar entries in your browser, for example for your language (rediacc_lang), for display settings and to keep you signed in to your account. We do not use them to follow you across websites. The list, with the purpose and the duration, is in our Cookie Policy <https://www.rediacc.com/en/cookie-policy>.
+
+Tools of other providers that count visits or measure our advertisements run only with your consent. As long as you see no “Cookie settings” at the bottom of our website, we use none. The one exception is Cloudflare Web Analytics (Section 2.3). If you agree, the providers named in the Cookie Policy receive the page you opened, the time, technical data of your browser and identifiers stored on your device; for some tools also your IP address. They can process the data in the United States as well (see Section 8). The Cookie Policy names the purpose and the storage time of each tool. The legal basis is your consent (GDPR Article 6(1)(a) and Article 5(3) of the ePrivacy Directive). You can withdraw it at any time with “Cookie settings”; what happened before stays lawful.
+
+2.5 Product Telemetry Data
+
+Our CLI and our Renet Agent can send usage telemetry from your computers and servers. They do so only after you have agreed: each person for their own computer, and the owner of the organization for its servers. When our hosted console runs commands, we record on our own systems the command name, option names, duration, result, cleaned error messages and the ID of your organization. Telemetry contains no names, no email addresses and no passwords; an error message can still contain something our filter did not recognize. Our website and account service also record technical data on each request, such as the path, the result, the duration and the city and region, taken from Cloudflare's edge. This is kept for 7 days, or for 40 days if the request ended in an error. We need it to run the service, so it has no switch.
+
+On your devices and servers the legal basis is your consent (GDPR Article 6(1)(a); in Germany also section 25(1) TDDDG), which you can withdraw at any time. For the hosted console and our account service it is our contract with you and our legitimate interest in a secure and working service (Article 6(1)(b) and (f)). From the records of the hosted console we also make totals without names and IDs to improve the product; the owner of the organization can switch this off. We keep an organization's answer, with the version of the text, the time and who gave it, until three full calendar years after it ended, so that we can prove it. For complete details, see our Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>.
+
+Your own account server. If you run the account server on your own infrastructure, you alone are the controller of the data on it. We have no access to it and are not your processor. Only this reaches us: (a) when the server renews its certificate, the ID of the subscription, the public key of the server, the number of licenses it has issued and a checksum of its license log, and with a renewal by file also the period and the ID of the current certificate, but no names and no number of machines; (b) the IP address of the server when it connects to us, for example to renew or to fetch our security advisories, which it does every hour by default; (c) before a certificate is installed, each request for a free license, with technical IDs of the machine, the repository and its storage and the acceptance of the Terms; (d) only if you switch on the relay for push messages, the message and the token of the device. The server sends us no telemetry. The CLI and the Renet Agent send none either while the CLI is connected to such a server, unless you set the server up for it. We use these data to issue the certificates and licenses and to notice a certificate that is used twice (GDPR Article 6(1)(b) and (f)).
+
+2.6 Free License Requests
+
+When a machine asks for a Free license without an account, we store a keyed hash of the requesting IP address (the whole IPv4 address, or the /64 prefix of an IPv6 address), never the address itself, and only in the per-address counter, where it is deleted after 72 hours. The license record holds the machine and repository identifiers the request carries and no IP data. The legal basis is our legitimate interest in preventing abuse of a free service.
+
+2.7 Acceptance Records
+
+When the Terms of Service are accepted, we keep a record of the acceptance as evidence of the contract: the document and its version, the checksum of the accepted text, the exact consent wording shown and its language, the method used (portal checkbox, CLI prompt or unattended CLI flag) and the time. For an account, the record also holds the IP address and user agent of the request and the country it came from.
+
+For a Free license accepted without an account, the record holds the machine-based identifier the license already uses, a keyed hash of the client machine identifier, the CLI version and the user agent of the request, and no IP address or other network data.
+
+The legal bases are the performance of the contract (GDPR Article 6(1)(b)) and compliance with our legal obligations and the establishment, exercise or defence of legal claims (GDPR Article 6(1)(c) and (f)). When an account is deleted, we replace the account in the record by a keyed hash of the email address, so that we can find the record again only if that address is given to us.
+
+2.8 Campaign Code Redemptions
+
+When an account redeems a campaign code, we keep with the redemption a keyed hash of the requesting IP address (the whole IPv4 address, or the /64 prefix of an IPv6 address), never the address itself, and use it only to limit how many redemptions of a campaign come from one network address. The hash is deleted 12 months after the campaign ends. The legal basis is our legitimate interest in preventing fraud (GDPR Article 6(1)(f)).
+
+2.9 Pricing Quotes and Partner Offers
+
+When you request a quote from our pricing calculator, we store the calculator inputs and the quote. Your email address, name, company and country are stored with it only when you ask us to email you the quote, or when you tick the box to get an offer from a partner or from Rediacc. If you do not name your country, we take it from your network address; we do not store the address with the quote. If you came through a partner's link, we also store that partner's code with the quote.
+
+We pass the request to a certified Rediacc partner only after we have named that partner to you by email and you have said yes on the page behind the button in that email. Until then the partner does not learn of your request. We then open a registered deal for that partner. If you do not choose the partner, if no such partner serves your country, if you came through a partner's link, or if we already have a record of your company, Rediacc uses your details to send you an offer itself. The partner receives your company name, your email address and its domain, your name if you gave it, and the number, plan and value of the quote, or its sizes when the price is on request, so that it can send you an offer by email. On request we tell you which partner received them. The partner receives these details as an independent controller and handles them under its own privacy policy. When Rediacc answers itself, a copy of the request with your contact details, company, country and the sizes and value of the quote is stored with our contact messages and sent to our contact email address.
+
+We keep a record of your consent: whether you ticked the box and when, the version and checksum of the wording, the partner you chose and when, and the dates of the emails sent on it. The legal basis for emailing you the quote you asked for is your request (GDPR Article 6(1)(b)). The legal basis for an offer by email and for sharing your details with the partner you chose is your consent (Article 6(1)(a)). The legal basis for storing a partner's code is our interest and that partner's interest in knowing who introduced you (GDPR Article 6(1)(f)). You can withdraw your consent at any time by contacting us; a withdrawal does not undo sharing or an offer that already took place.
+
+3. How We Use Your Information
+
+We use the information we collect for the following purposes:
+
+- To respond to your inquiries submitted through the contact form
+- To provide, operate, and maintain the Rediacc platform
+- To process transactions and send related billing information
+- To send service-related communications (e.g., security updates, maintenance notices)
+- To understand website usage patterns through aggregated, anonymous analytics
+- To diagnose errors, improve product performance, and guide product development through usage telemetry (see our Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>)
+- To prepare a pricing quote you request, email it to you and, with your consent, send you an offer ourselves or pass the request to the certified partner you chose
+- To comply with legal obligations and enforce our Terms of Service
+- To assess an application for Professional, free for Eligible Organizations, against the conditions of that price, and to prevent fraud, using the answers, evidence and attestations given in the application, the account email domain and a hash of the IP address it was sent from
+
+4. Data Sharing and Third Parties
+
+We do not sell, trade, or rent your personal data to third parties. We may share information with:
+
+- Service providers (subprocessors) who host and operate our platform and deliver email, bound by contractual obligations to protect your data. The current list, with each provider's role and location, is in our Data Processing Agreement <https://www.rediacc.com/en/data-processing-agreement>
+- Plausible Analytics for cookieless, anonymized website analytics (no personal data is shared)
+- Telemetry processing for product usage data, which is sent to our own telemetry endpoint in the European Union for aggregation and analysis. The endpoint runs on virtual servers provided by Hostinger, which hosts the data for us as our processor, listed in our Data Processing Agreement <https://www.rediacc.com/en/data-processing-agreement>, and does not use it for its own purposes. We do not sell telemetry data or share it with anyone else (see our Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>)
+- Law enforcement if required by law, regulation, or valid legal process
+- Tax offices of other countries, if you order from a country where we must pay value added tax or a similar tax. We report our sales there, as a rule only as totals. If the tax office asks for proof, it can also receive your name, your address, your invoices and the countries that we keep to show where you live. The legal basis is our interest in meeting our tax duties (GDPR Article 6(1)(f))
+- The model provider you connect, at your direction, when you use an AI agent through remote MCP: tool output returned to the agent goes to that provider, which processes it under your own agreement with it. That provider is not our processor or subprocessor, because Rediacc neither selects it nor instructs it. Some connectors, such as the Claude API MCP connector, are not eligible for zero data retention
+- One certified Rediacc partner, only if you chose it in our email about your pricing quote: the partner receives your company name, your email address, your name if you gave it, and the details of the quote (see section 2.9)
+- Providers of statistics and advertising tools, only with your consent on our website (see section 2.4)
+
+5. Data Retention
+
+Contact form messages are kept in our database and in our email system for as long as necessary to respond to your inquiry and maintain correspondence records. Account data is retained for the duration of your active account plus 30 days after account deletion to allow for recovery. Invoices and booking records, the record of each order, withdrawal and cancellation, and the result of the check of your VAT number are kept for seven years from the end of the financial year (section 12 of the Estonian Accounting Act, section 36 of the Estonian Value-Added Tax Act). For a contract that runs longer, the period starts after the contract has ended. The note of who paid an invoice is deleted at the end of the third calendar year after the payment was recorded.
+
+Plausible analytics data is aggregated and does not contain personal data, so data retention policies do not apply to it.
+
+Product telemetry: Traces are kept for 7 days, profiles and ordinary log lines for 14 days, and traces and log lines about errors for 40 days. Metrics, which are totals, are kept for up to 3 months. For details, see our Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>.
+
+Acceptance records of an account are kept for the life of the account plus three (3) years, which is the general limitation period for contractual claims under Estonian law. Acceptance records of a Free license are kept for three (3) years from acceptance. The proof of our emails about new terms or prices and of consents to unattended operation is kept for as long as the acceptance records of an account. All of this is then deleted automatically.
+
+Keyed IP address hashes kept with campaign code redemptions are deleted 12 months after the campaign ends.
+
+Pricing quotes, with any contact details, partner's code and the consent record stored with them, are deleted 180 days after the quote. Only the bare proof of your consent (your email address, the time, the wording you agreed to, the partner you chose and the dates of the emails sent on it) is kept until the end of the third calendar year after the quote, so that we can show the consent if somebody questions it (GDPR Article 6(1)(f), Article 7(1)). When Rediacc answers a request itself, the copy stored with our contact messages is deleted after 180 days too; the copy sent to our contact email address is kept like a contact form message. A registered deal opened for a partner stays in our partner records as the record of that deal, and on request we delete the contact details in it.
+
+Applications for Professional, free for Eligible Organizations, are deleted 12 months after the decision when rejected or withdrawn. An approved application is kept with the attestation it created, and both are deleted 36 months after the attestation ends.
+
+An account on a Free plan with no activity for twenty-four (24) months is closed after at least thirty (30) days' notice by email and deleted thirty (30) days after closure. Accounts whose email address was never confirmed are deleted thirty (30) days after sign-up. Billing records and acceptance records are kept for the periods stated in this section.
+
+When an account is deleted, one-way hashes of its repository identifiers, of the company name, company domain and email address used for free Professional applications, and of its campaign code redemptions are kept for twenty-four (24) months and then deleted. They do not contain the values themselves and are used only to stop a deleted account from reopening a no-charge offer or moving a repository between no-charge accounts. Findings of the checks that link no-charge accounts to one another, which compare keyed hashes of network addresses, machine identifiers and email addresses, are reviewed by a person and deleted twenty-four (24) months after they were last seen.
+
+Backups that still contain data you asked us to erase expire within 90 days, and we never restore that data to your account or use it again.
+
+6. Your Rights
+
+Depending on your jurisdiction, you may have the following rights regarding your personal data:
+
+- Access: Request a copy of the personal data we hold about you
+- Correction: Request correction of inaccurate or incomplete data
+- Deletion: Request deletion of your personal data
+- Portability: Request a machine-readable copy of your data
+- Objection: Object to the processing of your data for specific purposes
+- Restriction: Request that we restrict processing of your data
+- Opt-out of telemetry: Disable product telemetry at any time using the mechanisms described in our Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>
+- Complaint: Lodge a complaint with the Estonian Data Protection Inspectorate (Andmekaitse Inspektsioon <https://www.aki.ee/>) or your local supervisory authority
+
+To exercise any of these rights, contact us at contact@rediacc.com <mailto:contact@rediacc.com>. We will respond within 30 days.
+
+The owner of an account can also close the account and delete its data in the account portal, under Settings. A closed account can be restored for thirty (30) days and is then deleted, except the records that we keep for longer under Section 5.
+
+7. Data Security
+
+We implement industry-standard security measures to protect your data, including encryption in transit (TLS 1.2+), encryption at rest, access controls, and regular security audits. However, no method of electronic storage or transmission is 100% secure, and we cannot guarantee absolute security.
+
+8. International Data Transfers
+
+Your information may be transferred to and processed in countries other than your country of residence. These countries may have different data protection laws. When we transfer data internationally, we ensure appropriate safeguards are in place, including Standard Contractual Clauses where applicable. Write to us if you want a copy of these clauses.
+
+In the Europe region, the storage for configurations, backups and the audit log is under the EU jurisdiction of Cloudflare, which keeps these data in the European Union. For the account database we have only given Cloudflare a preferred location in Eastern Europe. Cloudflare does not guarantee it, so account data can also be stored elsewhere. Cloudflare is a company in the United States, and authorities there can order it to hand over data. Data Regions <https://www.rediacc.com/en/docs/data-regions> lists the storage of each region.
+
+If you live outside the European Economic Area, you send your data to us directly, and we process them as this policy describes. For an order on which tax of a country outside the European Union is due, we keep the same proof of your country as for the VAT of another EU country (section 2.2). A tax office in your country receives data about you only in a single case, when it asks for proof (section 4). If the European Commission has not recognised the data protection of that country, we rely on GDPR Article 49(1)(e), because we must be able to answer the claims of that office. Rights that the data protection law of your country gives you remain, and you can also complain to the authority there.
+
+We do not aim our services at private people in the United Kingdom and Turkey; an account there is only for work use. We have no representative in these two countries. Please write to us directly: contact@rediacc.com <mailto:contact@rediacc.com>.
+
+9. Children's Privacy
+
+Our services are intended for people who are at least 18 years old and are not directed to children. We do not knowingly collect personal data from anyone under 18. If we become aware that we have collected such data, we will delete it promptly.
+
+10. Changes to This Policy
+
+We may update this Privacy Policy from time to time. Changes are posted on this page with an updated effective date, and material changes are also notified by email to account holders at least thirty (30) days before they take effect. Changes to how acceptance of the Terms of Service works follow the change procedure in the Terms of Service <https://www.rediacc.com/en/terms-of-service>.
+
+Questions?
+
+If you have questions about this Privacy Policy or our data practices, contact us at contact@rediacc.com <mailto:contact@rediacc.com>.

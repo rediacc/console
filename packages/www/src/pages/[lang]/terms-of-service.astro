@@ -1,17 +1,20 @@
 ---
 import LegalDocument from '../../components/LegalDocument.astro';
 import { getLanguagePaths } from '../../i18n/language-utils';
-import { termsAt } from '@rediacc/shared/legal';
+import { termsAt, textOfVersion } from '@rediacc/shared/legal';
 import type { Language } from '../../i18n/types';
 
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.params as { lang: Language };
 
-// The version line is the manifest's newest declared version, so the page, the archive and
-// the hash a user accepts are one value (check:ci-terms-version, check 6).
+// The version line is the manifest's newest public version, so the archive and the hash a user
+// accepts are one value (check:ci-terms-version, check 6). No release serves the text of a draft:
+// rediacc_ci.release.legal_notice refuses a material version without a release day.
 const { latest } = termsAt(new Date());
-const archiveName = latest.archiveUrl.slice(latest.archiveUrl.lastIndexOf('/') + 1);
+const fileOf = (url: string) => url.slice(url.lastIndexOf('/') + 1);
+// Where a law asks for this language, an order rests on this text.
+const translated = lang === 'en' ? null : textOfVersion(latest, lang);
 
 const related = [
   { page: 'privacy-policy', labelKey: 'footer.legalLinks.privacyPolicy' },
@@ -24,7 +27,14 @@ const related = [
 <LegalDocument lang={lang} pageKey="pages.termsOfService" related={related}>
   <p class="legal-version" slot="hero-extra" dir="ltr">
     Version {latest.version} &middot; SHA-256 <code>{latest.sha256}</code>
-    &middot; <a href={latest.archiveUrl}>{archiveName}</a>
+    &middot; <a href={latest.archiveUrl}>{fileOf(latest.archiveUrl)}</a>
+    {
+      translated && (
+        <Fragment>
+          &middot; <a href={translated.archiveUrl}>{fileOf(translated.archiveUrl)}</a>
+        </Fragment>
+      )
+    }
   </p>
 </LegalDocument>
 

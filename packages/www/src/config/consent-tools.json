@@ -1,0 +1,15 @@
+{
+  "$comment": [
+    "The tools that need the visitor's consent, and whether each is on. The website and the tag manager script (.ci/rediacc_ci/ops/zaraz_config.py) both read this list.",
+    "`on` puts the tool into the consent window, the texts and the Content-Security-Policy of every build. No identifier belongs here: those stay in OpenBao and reach only the script.",
+    "`category` is what the visitor is asked for: statistics or advertising. `code` is one letter in the stored answer; never reuse one. A tool switched on asks every visitor again by itself.",
+    "`version` is the version of the question. Raise it when its meaning changes: everybody is asked again."
+  ],
+  "version": 1,
+  "tools": {
+    "ga4": { "on": true, "category": "statistics", "code": "g" },
+    "googleAds": { "on": true, "category": "advertising", "code": "a" },
+    "linkedin": { "on": true, "category": "advertising", "code": "l" },
+    "meta": { "on": true, "category": "advertising", "code": "m" }
+  }
+}

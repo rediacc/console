@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { LEGAL_PAGES } from '../../lib/legal-pages';
+import type { Language } from '../types';
+import { legalLanguage } from '../utils';
 
 const dir = fileURLToPath(new URL('../translations/', import.meta.url));
 const MAX_DESCRIPTION = 160;
@@ -18,7 +20,9 @@ type Catalog = {
 const locales = fs
   .readdirSync(dir)
   .filter((f) => f.endsWith('.json') && !f.startsWith('.'))
-  .map((f) => f.replace('.json', ''));
+  .map((f) => f.replace('.json', ''))
+  // A language without legal texts shows the English ones.
+  .filter((lang) => legalLanguage('pages.termsOfService', lang as Language) === lang);
 
 describe('legal page meta', () => {
   it('finds the locale catalogs', () => {

@@ -1,0 +1,563 @@
+Terms of Service
+Effective Date: January 28, 2027
+
+1. Definitions
+
+The following definitions apply throughout these Terms of Service:
+
+- "Account" means the user account created to access the Platform and manage a Subscription.
+- "Authorized User" means any individual granted access to the Services under an Account, including team members, employees and contractors acting on the Customer's behalf.
+- "Business hours" are 9:00 to 17:00 on business days, in the local time of Rediacc's seat (Central or Eastern European time, shown on the offer). Business days are Monday to Friday, except public holidays at that seat. This also applies to the other documents of our contract.
+- "CLI" means the Rediacc command-line interface (rdc).
+- "Configuration" means the configuration files on a workstation that contain Machine connection details, encryption credentials and other operational settings.
+- "Customer" or "you" means the individual who accepts these Terms or, where that individual accepts on behalf of an organization, that organization.
+- "Customer Data" means any data, content, files, containers, configurations and applications deployed, stored or processed on Machines using the Services. Customer Data does not include Account information or Telemetry Data.
+- "Documentation" means the user guides and reference material published at www.rediacc.com <https://www.rediacc.com/>.
+- "Free license" means a repository license that any Machine may obtain through the CLI without an Account, as described in Section 6.1.
+- "Machine" means a server or virtual machine owned or controlled by the Customer on which the Renet Agent is installed.
+- "On-Premise Software" means the software installed on the Customer's infrastructure, including the CLI, the Renet Agent and, if you run it yourself, the account server (Section 8.1).
+- "Order Form" means an ordering document for an Enterprise Subscription that references these Terms.
+- "Platform" means the Rediacc account portal, its API and any services Rediacc hosts on its own infrastructure.
+- "Renet Agent" means the Rediacc server-side agent that runs on Machines to manage encrypted storage, container orchestration and infrastructure operations.
+- "Repository" means an isolated application deployment managed by the Renet Agent, consisting of an encrypted disk image, a dedicated Docker daemon and associated containers.
+- "Services" means, collectively, the On-Premise Software, the Platform, the Documentation and any related services provided by Rediacc.
+- "Subscription" means the plan selected for an Account (Free (formerly Community), Professional, Business or Enterprise), which determines access to features and resource limits.
+- "Telemetry Data" means usage data collected by the Services as described in the Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>.
+- "AI Assistant" means the assistant that Section 12 describes.
+- "Rediacc AI" means the use of the AI Assistant with a model that Rediacc chooses and that is paid with credits of Rediacc.
+
+2. Agreement and Acceptance
+
+These Terms of Service ("Terms") are a legally binding agreement between you and Rediacc. You accept these Terms by an express act: ticking the acceptance box when you create or next use an Account, answering yes to the acceptance prompt of the CLI, or passing --accept-terms or setting RDC_ACCEPT_TERMS=1 when the CLI runs unattended. Each acceptance is recorded with the version of these Terms, the time and the method used.
+
+If you accept these Terms on behalf of an organization, you represent that you have the authority to bind that organization, and "you" and "Customer" then mean that organization. If you do not have that authority, or do not agree to these Terms, do not accept them and do not use the Services.
+
+The following documents form part of these Terms: the Acceptable Use Policy <https://www.rediacc.com/en/acceptable-use-policy>, the Refund Policy <https://www.rediacc.com/en/refund-policy>, for business customers the Data Processing Agreement <https://www.rediacc.com/en/data-processing-agreement>, for paid Subscriptions the Service Level Agreement <https://www.rediacc.com/en/service-level-agreement>, and for Enterprise customers the Enterprise Software License <https://www.rediacc.com/en/enterprise-license> and the Order Form. The Privacy Policy <https://www.rediacc.com/en/privacy-policy> and the Telemetry Policy <https://www.rediacc.com/en/telemetry-policy> explain how personal data and Telemetry Data are handled.
+
+These Terms are written in English. Translations are provided for convenience only. If a translation differs from the English version, the English version governs. If you are a consumer and accepted these Terms on a page or in a prompt shown in another language, you may rely on that translation where it is more favorable to you. There is one exception to the rule that the English version governs: if the law of your country asks for its own language for a text, the version in that language counts for that text. This applies above all to the information about your order and about your right of withdrawal. The order page shows which version counts.
+
+3. The Parties and Ownership of the Software
+
+The Services are provided by Rediacc OÜ, a company registered in Estonia in the Estonian Commercial Register (Äriregister) under registry code 17363830, VAT number EE102920091, with its registered address at Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 ("Rediacc", "we", "us" or "our").
+
+Rediacc and its licensors own, or have the right to license, the Services and the software they include. Rediacc licenses the On-Premise Software and grants access to the Platform to you under these Terms.
+
+4. Eligibility
+
+You must be at least 18 years old and able to enter into a binding contract to accept these Terms or use the Services. The Services are not directed to anyone under 18. By accepting these Terms, you confirm that you meet these requirements and that you are not barred from receiving the Services under the laws described in Section 22.
+
+Professional and Business Subscriptions that are ordered in the account portal, with the large-machine passes ordered with them, are offered to businesses and to consumers. Our page Availability <https://www.rediacc.com/en/availability> shows for your country which paid plans companies and consumers can order, and where we sell only by personal offer or, to businesses, only through a reseller. Where it says "Not yet", we do not offer that plan there yet. What it shows on the day of your order counts. The page is information and not an offer, and a change of it does not affect a running contract. In the United Kingdom and Turkey, an Account is only for work use, by companies and self-employed people; the Free license without an Account is open to everybody there. All other paid services are offered only to businesses: Enterprise Subscriptions, everything sold by a quote or an Order Form, credits for Rediacc AI, professional services and the Enterprise test license. Public bodies and other organizations that are not consumers count as businesses here. At each order in the account portal we ask whether you order as a business or as a consumer, and we store your answer. Where these Terms give consumers a special rule, they say so; the part "Special rules for consumers" at the end of these Terms brings the rules for paid Subscriptions together.
+
+After an end for a serious reason. If Rediacc ended a contract with you for a serious reason under Section 21(4), you need our consent in text form before you open an Account or obtain a license again. This applies for three (3) years after the end, and our notice of the end says so. It also applies to a company that you control and to anybody who acts for you to get around this rule. It does not apply to your colleagues, your family or a later owner of your company only because they know you. Licenses that you need to restore your own data under Section 21 stay possible. A person decides on your request and gives you the reason. The rule ends earlier if the end was wrong, if the reason has been repaired, or if you show that it will not happen again. If you open an Account without this consent, Rediacc may end the new contract without a time to repair, by a message under Section 21, and refunds the unused fee.
+
+5. Description of Services
+
+Rediacc provides an infrastructure automation platform for managing self-hosted server environments. The Services consist of:
+
+- On-Premise Software: the CLI (rdc) and the Renet Agent, installed on workstations and Machines to orchestrate encrypted, isolated container deployments
+- Platform: the account portal and API for license issuance, subscription management, team collaboration, encrypted configuration storage and, where available, backup storage hosted by Rediacc
+- Professional Services: optional consulting, migration assistance and implementation support, subject to separate service agreements
+
+The features, resource limits and capabilities available depend on the Subscription or license held. Feature descriptions on the website and in the Documentation describe the intended functionality of each plan and are not binding performance guarantees, except as the Service Level Agreement provides for paid Subscriptions.
+
+6. Plans
+
+The Services are offered under the following plans. The current limits of each plan are published on the pricing page.
+
+6.1 Free License
+
+Any Machine may obtain a Free license for a Repository through the CLI without an Account. A Free license covers one Repository of up to 3 GB, is valid for 48 hours and may be renewed at no cost. It includes no backup storage hosted by Rediacc. Issuance is limited per Machine and per network address to prevent abuse. A Free license is provided under Section 10 and carries no warranty and no service commitment.
+
+6.2 Free Plan
+
+Free is the no-charge plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to the Free plan when a paid Subscription ends.
+
+Each person, and each organization together with its affiliates, may hold one Account on the Free plan or with the free Professional Subscription under Section 6.6 (a "No-Charge Account"), unless Rediacc agrees otherwise in writing. Colleagues in an organization join that organization's Account. A Repository belongs to the Account that first licensed it and may not be moved from one No-Charge Account to another; an Account with a paid Subscription may take over a Repository only with the approval of the Account that holds it.
+
+Opening or using several No-Charge Accounts to exceed the limits of a plan is prohibited, and so is altering, cloning or imitating a Machine identifier to evade a limit. Where Rediacc reasonably finds such use, it may treat the Accounts concerned as one Account under one set of limits, refuse them new licenses, or invoice the list price of the plan whose limits were used, for no more than the twenty-four (24) months before its notice. Rediacc gives notice by email before invoicing, and the Customer may respond. The Customer is invoiced only if it is to blame. It may show that it used less or nothing, and then owes only that. Invoicing under this paragraph never applies to a consumer.
+
+6.3 Professional and Business
+
+Professional and Business Subscriptions are purchased through the account portal. They include the features, limits and support published for them, and the Service Level Agreement. Business is always paid. Professional is paid, except for an Eligible Organization, which receives it with the list price waived under Section 6.6.
+
+6.4 Enterprise
+
+Enterprise Subscriptions are sold through Rediacc's partners, or directly, on an Order Form. An Enterprise Subscription is governed by these Terms, the Enterprise Software License and the Order Form. The Order Form sets the number of Machines that the Subscription covers, and may set another number of new Machines for Section 6.5; where no number is agreed, the Subscription covers two hundred (200) Machines.
+
+6.5 Machines, Clusters and Nodes
+
+A "Cluster" means two or more Machines operated together as a single pool of storage or compute using the Services. A "Node" means one Machine that is a member of a Cluster. A Node is a Machine for all purposes under these Terms: a Cluster of five Nodes counts as five Machines. Clusters are not pooled or discounted.
+
+Number of Machines. Each license covers up to five (5) Machines at the same time. The Free plan covers two (2) Machines, and Professional at no charge covers three (3). The number that your Subscription covers is recorded on it, and we show it before you order. The published plan figures for the number of Machines, the largest Repository size, the server setups per month and the backup storage hosted by Rediacc are the standard defaults; a figure agreed in an Order Form or partner agreement replaces the default for that Subscription, and an Enterprise Order Form may set any of them higher. Clustering is available under Enterprise and partner agreements only.
+
+What counts. A Machine counts from the eighth day after a license was first issued for a Repository on it, and for as long as a Repository on it holds a license whose renewal date has not passed. During its first seven (7) days a Machine is new and does not count. You may have as many new Machines at the same time as your Subscription covers, and at most one hundred (100), unless an Order Form states otherwise. We may refuse a further new Machine until you remove one or one is no longer new. This limit does not apply to restoring your own data. The account server that issues the licenses counts the Machines. Building infrastructure alone, including creating a Cluster and joining Nodes to it, does not count. A Machine moved to different hardware remains the same Machine while its licenses continue to be accepted after the move. A Machine whose operating system is installed again is a new Machine.
+
+Removing a Machine. An owner or administrator of the Account can remove a Machine at any time, and whoever added a new Machine can remove it during its first seven (7) days. From its removal the Machine no longer counts. Repositories on it keep running, their licenses keep renewing, and backups and the restoring of your own data go on. We refuse no license renewal because of the number of Machines or because a Machine was removed; the other rules on renewals stay as they are. Only new work on the Machine waits until seven (7) days after its removal. If the Machine is still in use then, it returns by itself and counts again. You can undo the removal within twenty-four (24) hours.
+
+More Machines than covered. If more Machines count than your Subscription covers, the Machines added last are the additional ones, unless you choose others. The number of Machines is never a reason for us to stop running Repositories, restarts, license renewals or backups, or the restoring and downloading of your own data. We tell you by email which Machines are additional, and on which day new work will wait on all Machines. We may refuse new Repositories, copies, moves to a Machine and test restores: on the additional Machines at once, and on all Machines from thirty (30) days after that email. We remind you before that day. Moving a Repository to a Machine that is already covered is always possible, also after that day. This ends as soon as you remove enough Machines or add licenses. We charge nothing for additional Machines that you have not ordered. The same applies when your Subscription covers fewer Machines than before.
+
+If you think the count is wrong, tell us. A person checks it, and until you have our answer the thirty (30) days do not run and we refuse nothing because of the Machine in question.
+
+If you paid for a period before this Section first applied to you, the earlier limits remain in force until the end of that period wherever they are better for you.
+
+6.6 Professional, Free for Eligible Organizations
+
+An "Eligible Organization" is an individual, a non-commercial project, an educational institution, an open-source project, or an organization that is not a government body and that, together with its affiliates, has fewer than fifty (50) staff (full-time equivalent, contractors included) and, in the last twelve (12) months, less than USD 500,000 of revenue plus outside funding raised.
+
+Eligibility is applied for and attested in the account portal. Rediacc reviews each application and answers within twenty-four (24) hours. Acceptance does not confirm that the Customer is an Eligible Organization. Professional stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months through a new application. When the Customer stops being an Eligible Organization, the Customer notifies Rediacc at sales@rediacc.com <mailto:sales@rediacc.com> and moves to a paid plan. One free Professional Subscription is available per person and per organization together with its affiliates; colleagues join the organization's Account, while education and open-source projects may apply per project. An accepted application may start with one (1) covered Machine; the number rises to the published figure within fourteen (14) days. When an attestation lapses or is revoked, the Account returns to the Free plan, and running Repositories keep working.
+
+Rediacc may audit the attestation of an organization at most once in any twelve (12) months, on fifteen (15) days' written notice, by asking for reasonable documents that support it. The organization may respond before Rediacc records a finding. This Section does not shift to the Customer any burden of proof that the law places on Rediacc. If documented facts, which Rediacc names, point to a false statement on purpose, Rediacc may ask for these documents once more outside this yearly rhythm, with the same fifteen (15) days' notice. It extends this time on a request with a good reason.
+
+If an audit shows that an organization was not an Eligible Organization, Rediacc may revoke the free Professional Subscription. If the organization is to blame for a false statement or for not telling us about a change, Rediacc may also invoice the Professional list price for the period in which it was not eligible, for no more than the twenty-four (24) months before the audit notice. The organization may show that Rediacc had no damage or a lower one, and then owes only that. If it deceived Rediacc on purpose, further claims under the law remain. Audits and back-billing apply to organizations only and never to a consumer. An individual who holds the free Professional Subscription for purposes outside their trade, business or profession is a consumer, and these audits and back-billing never apply to that individual.
+
+7. Fees, Taxes, Renewal and Refunds
+
+7.1 Fees and Billing
+
+Paid Subscriptions are arranged with Rediacc or an authorized partner and are invoiced. There is no free trial of a paid plan; the Free plan is available without payment. We send invoices electronically, by email or in the account portal. You always get a version that you can read, as a PDF. A business can also get a file with structured data. With your order you agree to electronic invoices. A business that needs its order number or another reference on the invoice gives it to us before it orders. If we pay money back, you get a credit note.
+
+Paid Subscriptions are invoiced monthly or annually in advance. Annual Subscriptions are billed at the annual price published on the pricing page, which is lower than twelve (12) monthly payments. You pay in a currency that we offer for your billing country when you order. The order page shows it. In the European Economic Area you can always pay in euros. Your Subscription keeps its currency, also when it renews, unless you and we agree on another one for a later period. An Order Form or a partner offer can name another currency. Some ways to pay are possible only with annual billing; the order page tells you this before you order. Enterprise fees are set in the Order Form.
+
+Rediacc may change its prices. A new price takes effect only at the start of a billing period, never during the current one, and only if Rediacc named it to you by email at least thirty (30) days before that period of a monthly Subscription, or sixty (60) days before that period of an annual Subscription. You may cancel before it takes effect.
+
+If you add licenses or move to a higher plan during a paid period, you are invoiced the difference for the days left in that period. The period's end date does not change. If that invoice stays unpaid, the change is reversed and the paid period continues. Rediacc then cancels the invoice and invoices only the days for which the change was active.
+
+Orders from a country in which we must register first. In some countries we must register with the tax office before we may supply you. We tell you so before you order. We then first confirm only that your order has arrived; this is not yet an acceptance. The contract is made, and the Subscription and the withdrawal period of a consumer start, on the day on which we accept your order by email. Until then you owe nothing, and you can take your order back at any time by email to contact@rediacc.com <mailto:contact@rediacc.com>, without giving a reason. If we have not accepted it within thirty (30) days, it ends by itself.
+
+Offers for businesses. Where the account portal lets a business download an offer, we keep its prices per license for an order in the portal until the day that the offer names. If our price is lower on the day of the order, the lower price counts. The offer promises only these prices. The contract is made with your order and our acceptance, and we may still refuse the order.
+
+Credits for Rediacc AI. We offer credits only to businesses with an Enterprise Subscription. We add them to your account after your payment. They are valid for twelve (12) months, unless your invoice names another time, and at most until your Enterprise Subscription ends. Please buy only as many credits as you need: as a rule, we do not refund unused credits. We refund credits that you paid for and have not used only if (a) we stop Rediacc AI, (b) we end your Enterprise Subscription and you are not at fault, (c) you end it for a serious reason that we caused, for example a material breach that we did not cure in time, (d) it ends because you do not agree to a change by us for which these Terms or the Data Processing Agreement let you end it (a move of the contract to another company, a new Subprocessor or new Terms), or (e) the law requires it. In these cases we refund them without a request. In all other cases there is no refund, for example if you close your Account, do not renew your Enterprise Subscription or withdraw your acceptance of our text on Rediacc AI. We never refund credits that we gave you without payment. Rediacc AI works only after an owner or administrator of your organization has accepted our text on Rediacc AI in the account portal or on the Order Form. If you withdraw this acceptance, your credits stay until they expire, and you can use them again after a new acceptance.
+
+7.2 Taxes
+
+For businesses, all fees are exclusive of taxes. For consumers, the price shown at the order is the total price. It includes the value added tax or similar tax of their country, where one is due. A business is responsible for all taxes, duties and levies imposed on its Subscription, excluding taxes on Rediacc's net income. Where the law requires, Rediacc collects and remits taxes (including EU VAT), and they are itemized on the invoice. A business outside the European Union is invoiced without VAT, unless the law of its country or state makes us charge a tax there. The order shows such a tax before you click.
+
+Tax that you must keep back. This paragraph applies to businesses only. The price is the amount that must reach us. If the law of your country makes you keep back tax on our income from a payment, you pay that tax in addition, so that we receive the full price. This is different if you send us, before the payment, the form with which the tax can be avoided or lowered. We then fill in our part, and what you must still keep back counts as paid once you send us the tax certificate.
+
+Bank fees. If you pay from a country outside the European Economic Area, you bear the fees that banks take for the international transfer. Please choose the option in which the sender pays all fees. We tell you this before you order. If you are a consumer in the European Economic Area and a bank on the way takes a fee of up to 25 euros, or the same worth in your currency, from your payment, we do not ask you for the difference.
+
+7.3 Term and Renewal
+
+Paid Subscriptions renew at the end of each billing period until you cancel, for the same period and the number of licenses then held, at the then-current price. Rediacc issues the renewal invoice before the period ends. An annual Subscription of a consumer ends after its year and does not renew by itself. A Subscription that you bought through a reseller or by a personal offer also ends with its paid time and does not renew by itself, unless the offer or the Order Form says otherwise. The renewal invoice is due on the last day of the paid period. Each renewal is invoiced; Rediacc does not store a payment method and does not charge one automatically. You can cancel at any time in the account portal, without signing in on the page Cancel contracts here <https://www.rediacc.com/en/cancel-contract>, or by writing to contact@rediacc.com <mailto:contact@rediacc.com>. Cancellation stops the next renewal; paid features remain available until the end of the current billing period. Rediacc reminds you by email sixty (60) and thirty (30) days before an annual Subscription of a business renews, with the price and how to cancel. A consumer gets a reminder at least thirty (30) days before an annual Subscription ends and can then order again.
+
+7.4 Refunds
+
+No prorated refunds are issued for partial billing periods, except where these Terms or the Refund Policy <https://www.rediacc.com/en/refund-policy> give you one, or the law requires it. Refunds go to the account from which the payment came, as Section 5 of the Refund Policy says. We refund in the currency of the invoice, and we pay the costs of our own bank.
+
+7.5 License Validation and Unpaid Invoices
+
+The On-Premise Software checks its licenses on your Machine. To issue and renew them, it contacts the account server. An installed license works without a connection to the Platform until the expiry date stated in it. New and renewed licenses need a connection. If an invoice is still unpaid seven (7) days after its due date, the Subscription or the change it was issued for ends, and the Account returns to the plan you had already paid for, or otherwise to the Free plan. We remind you by email before that. After a paid Subscription has ended, we issue licenses only under the rules of the Free plan. Running Repositories keep working.
+
+If your business buys through a reseller. Your license can first have an end date before the end of the time that you bought. We tell you this by email before we accept the order of the reseller. The license gets its full time when the reseller has paid our first invoice, or when you show us that you have paid the reseller. If you show it only after the license has ended, we give the license back, unless you have another plan by then. We warn you by email before the license ends early. While the earlier end date applies, you cannot order another plan or more licenses in the portal, and we accept no such order from another reseller. This ends at the latest when the license ends. Write to us if you need another plan or more licenses sooner. If the reseller does not pay a later invoice of ours and you have not paid the reseller either, we can end the license after a warning.
+
+First license of a new business. The first license of a business that orders a year in the account portal and has never paid an invoice to us, itself or through a reseller, starts with an earlier end date. We name this date before the order. It takes the place of the seven (7) days above. The payment gives the license its full time from the first day. The license ends early only after we have warned you by email and at least seven (7) days have passed since that warning.
+
+7.6 Unpaid Amounts and Early End
+
+New orders. As long as a due amount is unpaid and you have no right to hold it back, Rediacc may refuse new paid orders and changes to a higher plan, or start them only with their payment. If your last order ended unpaid and you have paid us nothing since, a new order starts only with its payment. This does not affect a running contract or the Free plan.
+
+Payments called back. If a payment is called back although you had no right to it, you owe the amount again. Rediacc first asks you for the reason. If you give a reason, a person checks it and answers before anything stops. Rediacc then sends you the invoice again with a new due date at least fourteen (14) days ahead. If it is still unpaid after that, Section 7.5 applies from the new due date. If you are a business and to blame, you also pay the fee that a bank charged us for it. This does not apply if you have withdrawn from the order, or as far as the law lets you reduce or hold back the price.
+
+End because of a breach. If Rediacc terminates a paid Subscription because of your breach, you owe the fees until the end. Rediacc refunds what you paid for the time after the end, less undisputed amounts that you still owe. The fees for the rest of a term do not become due by themselves. If you are to blame, the claims for damages that the law gives because of the early end remain. If you terminate because of a breach by Rediacc, Rediacc refunds what you paid for the time after the end, and your claims for damages remain.
+
+8. Software License
+
+8.1 License Grant
+
+Subject to these Terms, Rediacc grants you a limited, non-exclusive, non-transferable and non-sublicensable license, which ends only as these Terms say, to install and use the On-Premise Software on Machines and workstations you control, solely for your internal business or personal purposes, within the limits of your Subscription or Free license and for as long as it remains in effect.
+
+On every plan with an Account, this license also covers the account server, which runs functions of the Platform on your own infrastructure. You may run it for yourself and your affiliates. You may not run it for others or offer it as a hosted or managed service. Unless an Order Form states otherwise, one such server may be in operation for each Subscription at a time; you may move it to other hardware. The limits of the Subscription apply once, to this server and the Platform together.
+
+The account server issues licenses under a certificate that Rediacc signs. The certificate is valid for the period shown in it. Until the Subscription ends, Rediacc issues the next certificate at no extra charge when the server or you ask for it. During a suspension, Section 21 says which certificate you can still get. The Documentation describes how this works with and without a connection to Rediacc. Once the certificate has lapsed, Machines accept no new or renewed licenses from this server. Licenses issued earlier under that certificate also no longer allow backups, copies or changes of size until a new certificate is in place. Repositories already on your Machines can still be started, run and stopped, and a Machine can obtain Free licenses within the limits of Section 6.1.
+
+You operate this server. You decide who has access to it, and you are responsible for its security, its backups and the data on it, and for installing the updates that Rediacc provides. The server does not ask its users to accept these Terms; you accept them for its use and make sure that its users keep to them. For defects of the software, Sections 18 and 19 apply as for the rest of the On-Premise Software. After the Subscription ends, you may keep the server running to read and export its data.
+
+Essential duty. You and the people who work for you must not get around, switch off or falsify the license check on purpose. Strict keeping of this duty is a condition for our continued performance: if it is broken, Rediacc may end the license without a time to repair, by a message under Section 21. The license does not end by itself. What the law allows you despite a contract, and an error of the software or of Rediacc, are not a breach of this duty.
+
+8.2 Source Code
+
+Where Rediacc publishes source code of the Services, that source code is made available under the Rediacc Source License (RSL) 1.0, which permits viewing and study for educational, research and non-commercial purposes only. The RSL does not grant any right to run, modify or distribute the software; the right to run the On-Premise Software comes from Section 8.1 only.
+
+8.3 Installation and Machine Access
+
+The Renet Agent runs with elevated (root) privileges on Machines to manage encrypted volumes, container runtimes and system services. Rediacc accesses your Machines remotely only when you ask for it for support or for a service you ordered, or when you, your automation or the AI Assistant that you started run a command through the web console or another hosted command service of the Platform.
+
+8.4 Restrictions
+
+Except as these Terms expressly permit, you will not, and will not allow anyone else to:
+
+- reverse engineer, decompile, disassemble or otherwise attempt to derive the source code of any non-published component of the On-Premise Software, except to the extent the applicable law expressly permits it despite this restriction
+- copy, modify, redistribute, sublicense, rent, lease, lend or sell the On-Premise Software, or make it available to a third party, except for a safety copy and the copies that its permitted use needs
+- remove, alter or obscure any proprietary notice on the Services
+- copy our code, designs or texts, or use our Confidential Information, to build a competing product or service
+- circumvent or disable any license validation, Machine limit, rate limit or security mechanism of the Services, or obtain Free licenses in a way designed to evade their limits
+- use the Services in breach of the Acceptable Use Policy or any law
+
+8.5 Use Without the Needed License (Businesses Only)
+
+If you are a business and use the On-Premise Software without the license that this use needs, for example with a license check that was changed on purpose, for others without a right, or beyond what Section 21 allows after the end, and you are to blame, you owe damages of at least the price of that license for the real extent and time of the use. This is the price that we agreed for such a license or, if we agreed none, the price on our price list at the time of the use for the smallest plan that covers it, counted by month, with one twelfth of the yearly price for each month. We go back no more than thirty-six (36) months before our notice, unless the use was on purpose. You may show that we had no damage or a lower one; then you owe only that. We may show that our damage was higher.
+
+Rediacc must prove the use and its extent. The same use counts only once: what you paid for it, or what we invoiced for it under Section 6.2 or 6.6, is taken off. The following is not such a use: starting, running and stopping as Section 21 allows; more Machines than your Subscription covers (Section 6.5), unless the count or a Machine identifier was falsified on purpose; use while your objection or a court case about the end is open, if you objected in good faith; and an error of the software or of Rediacc.
+
+9. Platform Access
+
+Subject to these Terms, Rediacc grants you a limited, non-exclusive, non-transferable right to access and use the Platform during your Subscription. You may grant access to Authorized Users and are responsible for their compliance with these Terms.
+
+You are responsible for keeping Account credentials, API tokens, passkeys and recovery codes secure, for all activity under your Account (for the AI Assistant, Section 12 applies), and for notifying contact@rediacc.com <mailto:contact@rediacc.com> promptly of any suspected unauthorized access. Rediacc may close an Account on a Free plan that has had no activity for twenty-four (24) months. Activity means a sign-in, the use of an API token, a Machine contacting the Platform, a license being issued or renewed, or a backup. Rediacc first gives at least thirty (30) days' notice by email to the Account owner, and any activity or a request to keep the Account in that time stops the closure. An Account with a paid Subscription, an unpaid invoice or backup data stored with Rediacc is not closed for inactivity. A closed Account can be restored for thirty (30) days and is then deleted under Section 21.
+
+Rediacc may modify, update or discontinue features of the Platform. Where practical, Rediacc gives advance notice of material changes, and a modification will not materially reduce the core functionality of a paid Subscription during a paid billing period. Apart from the Service Level Agreement for paid Subscriptions, Rediacc does not guarantee uninterrupted access.
+
+10. Free License, Free Plans, Experimental Features and Early Access
+
+The Free license, the Free plan, and any feature designated as "experimental", "beta" or "preview" (together, "No-Charge Services") are provided for evaluation and personal or internal use. No-Charge Services may be incomplete, unstable or limited, and may change as described in this Section.
+
+NO-CHARGE SERVICES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND AND WITHOUT ANY SERVICE COMMITMENT. Subject to the next paragraph, Rediacc may modify, limit or discontinue any No-Charge Service at any time. How Rediacc ends your own contract for the Free plan stands in Section 21.
+
+If you are a consumer, Rediacc changes a No-Charge Service or a free Professional Subscription under Section 6.6 only for a valid reason, such as security, a legal requirement or a change to the Services, at no cost to you, and tells you about the change in advance. Where the change negatively affects your access to or use of the service more than in a minor way, Rediacc tells you by email at least thirty (30) days before it takes effect, and you may end the contract free of charge within thirty (30) days after that notice or after the change, whichever is later.
+
+An "Early Access Feature" is a feature of a paid Subscription that Rediacc offers before its general release to a Customer that has signed an early-access addendum for it. An Early Access Feature is not a No-Charge Service: these Terms, including Section 19, apply to it as they apply to the rest of the paid Subscription. The addendum names the feature, states how the Customer stops using it, which the Customer may do at any time, and records any term agreed for it; where the addendum conflicts with these Terms, the addendum governs for that feature. Rediacc may change or withdraw an Early Access Feature before its general release with at least fourteen (14) days' notice, or at once where security or the law requires it. The Service Level Agreement does not cover an Early Access Feature unless the addendum says so.
+
+11. Acceptable Use
+
+Your use of the Services must comply with the Acceptable Use Policy <https://www.rediacc.com/en/acceptable-use-policy>, which forms part of these Terms. You are responsible for the content and applications deployed on your Machines and for the conduct of your Authorized Users.
+
+Damage to Rediacc (businesses only). If you are a business, break Section 8.4 or the Acceptable Use Policy and are to blame, you pay Rediacc the damage that the law provides. This includes the reasonable cost to find, stop and repair the damage, also our own hours of work that we can show. You do not pay as far as the Services, including the AI Assistant and a provider that Rediacc chose, caused the damage. You also do not pay for acts of somebody who got into your Account without your fault, or for security research that follows the Acceptable Use Policy. For slight negligence you pay no more than the amount that Section 19.3 sets for Rediacc; this limit does not apply to unpaid fees and to the price for use without the needed license.
+
+12. Your Servers, Agents, Automation and the AI Assistant
+
+You are responsible for:
+
+- the security, operation and maintenance of your Machines, including SSH access, firewalls, operating system updates and physical security
+- every script, CI pipeline, AI agent of your own and other automation that runs the CLI or calls the Platform with your credentials or on your Machines, and for what it does, except as far as the Services did not work as these Terms or the law require. The AI Assistant described below has its own rules
+- acceptances given by automation: when --accept-terms or RDC_ACCEPT_TERMS=1 is used, these Terms bind whoever runs that automation, and the person or organization that configured it is treated as having accepted them
+- compliance with the licenses of any third-party software deployed on your infrastructure
+
+A "Maintenance Policy" is a rule, signed by an administrator of your organization, under which the Renet Agent applies image updates to the Repositories the rule names, inside the time window and the maximum pause the rule sets, without a person approving each run. Where your plan includes it, a Maintenance Policy is off until you create one, and you may pause, change or revoke it at any time and postpone a single run. A step that the Services classify as able to delete data is never covered by a Maintenance Policy and always waits for a person's approval. Maintenance Policies are offered to Customers acting in the course of a trade, business or profession, and by creating one you confirm that you act in that capacity.
+
+A Maintenance Policy is automation that you configure under this Section 12 and, where the Data Processing Agreement applies, your documented instruction to Rediacc. You decide what it covers and when it runs, and you are responsible for those choices and for the third-party images it applies (Section 16). Rediacc's responsibility for the On-Premise Software that carries it out is as set out in Sections 18 and 19.
+
+Before a run under a Maintenance Policy changes a Repository, the Renet Agent rehearses the update on a copy of the Repository and records a recovery point. If the run fails its checks before the Repository reopens, the Renet Agent returns the Repository to that recovery point. Once the Repository has reopened, returning to the recovery point is a decision for a person, because it discards what was written after that point. A recovery point does not undo effects outside the Repository, such as messages sent or calls made to other systems, and an update that passes its checks may still be faulty. The Documentation describes these mechanisms. Neither the Documentation nor these Terms promise that an update, or a return to a recovery point, takes place without loss, and Section 18 applies.
+
+What the AI Assistant is. The "AI Assistant" is the chat that the Rediacc portal shows as "Assistant", whether Rediacc hosts the portal or you run it on your own server. In it an AI model answers you and proposes or runs commands. The button "Fix with AI" opens it. It is part of the Services and not automation of your own. An AI agent that you run yourself, for example through the CLI or remote MCP, is not the AI Assistant.
+
+You decide. You decide whether to start the AI Assistant, for which task, with which of the models open to you, and which steps you approve. You are responsible for these decisions.
+
+Where your responsibility ends. You are not responsible for an effect as far as it comes from the Services not working as these Terms or the law require, or from a breach of duty by Rediacc or by somebody whom Rediacc uses. Your approval lets the step that is shown run. It is not a waiver and not a statement that you checked everything. Whether your own decision or a missing backup lowers a claim is decided by the law. Nothing in this Section 12 changes who must prove what. If you are an organization, you answer for the Authorized Users whom you let use the AI Assistant. These Terms do not make an employee personally liable to Rediacc.
+
+An AI can be wrong. The AI Assistant is an AI, not a person. It can misunderstand you, choose a wrong step, stop halfway or report something that is not so, even when it sounds sure. The result also depends on the model. Check an answer before you rely on it. Rediacc does not promise that an answer is right or that a step brings the result you want.
+
+Text can steer the AI. A file, a log or a web page that the AI Assistant reads can contain hidden instructions. The AI Assistant can then try to run a command that you did not ask for, for example one that sends data out. No check finds all of these instructions. Be careful with content from other people, above all if you let the AI Assistant work without asking.
+
+Questions before a step. The AI Assistant asks you before some steps. Other steps run without a question. It reads status, logs and files without asking. This describes how it works. It is not a promise that it asks before a certain step.
+
+Shell commands. Rediacc does not check what a shell command does. It can change or delete all data of the Repository in which it runs, act on other systems that this Repository can reach, for example a database or a mail server, and send data out. Read what is shown before you approve it. If a step is not clear to you, refuse it or ask somebody who knows.
+
+Keep a backup. The AI Assistant does not make a backup by itself before a change. Keep a current backup as Section 13 says. We advise you to keep it in another place and to test it. Check yourself whether your backups run and can be restored. Do not rely on an answer of the AI Assistant about this. A backup does not undo effects outside the Repository, such as messages sent or data passed on. If you stop the chat, a command that has already started may keep running. If you rent a server through the AI Assistant, you rent it from the hosting company where you have an account. That company charges you until you end it. Rediacc does not charge for it.
+
+The model: your own provider. If you or your organization enter the key or the address of a model provider, you choose that provider. The contract with it belongs to whoever holds the key, not to Rediacc. Your organization decides who may enter a provider. You instruct Rediacc to send it the chat and the results of commands. Rediacc is not responsible for that provider, its model or its prices.
+
+The model: Rediacc AI. If you use credits of Rediacc, Rediacc chooses the provider and has the contract with it. The Data Processing Agreement names this provider. It allows its models only in certain countries. The text on Rediacc AI that your organization accepts links to the list and says who may use Rediacc AI. Rediacc answers for this provider as for its own acts, within Section 19. A wrong answer alone is not a breach.
+
+The model: your own server. If you run your own Rediacc account server and the model runs on your servers too, the chat runs on your servers, and Rediacc does not receive it. If you use the portal that Rediacc hosts with a model at your own address, the chat passes through the service of Rediacc on the way to your model. In both cases you are responsible for a model that you install.
+
+What stays with Rediacc. Rediacc provides the AI Assistant as these Terms and the law require. Rediacc is responsible for its own software, for the display of a step and for the running of the command that was shown. If the screen shows something else than what runs, the Services did not work as promised, and this was not your decision. Nothing else in these Terms or in the documents that belong to them takes this paragraph back. For a business, Section 19 still limits the amount. The liability named in Section 19.5 is not limited.
+
+It does not watch your systems. The AI Assistant starts when a person starts it or writes to it. After that it can take several steps. Rediacc does not promise an AI that watches, repairs or protects your systems on its own. The AI Assistant does not replace your monitoring, your backups or the people who look after your systems.
+
+13. Customer Data, Encryption and Backups
+
+You own your Customer Data. The data in your Repositories stays on Machines you control, encrypted with your own credentials. Copies leave them only when you use a function that sends them, for example hosted backups, which we store encrypted, or network forensics. Rediacc does not access, use or share Customer Data except as strictly necessary to provide the Services you request. When you use the AI Assistant, the web console, remote MCP or another hosted command service on the portal that Rediacc hosts, Rediacc processes the chat, the command, access data as the next paragraph describes it, and the result in readable form while it works, and stores a part of this for a time. If you run your own account server, this happens on your server, and Rediacc receives no readable keys or secrets of your configuration. The Privacy Policy <https://www.rediacc.com/en/privacy-policy> and, for business customers, the Data Processing Agreement <https://www.rediacc.com/en/data-processing-agreement> say what is sent and stored, to whom it goes, and how long it is kept.
+
+The On-Premise Software uses LUKS full-disk encryption for Repository data. Encrypted configuration storage and backups hosted by Rediacc are encrypted with keys that Rediacc does not store in readable form. If you use the web console, the AI Assistant, remote MCP or another hosted command service on the portal that Rediacc hosts, that service opens parts of your configuration in working memory to run a command and drops them when the command ends: the machines and repositories that the command works with, always the SSH key and the general settings, and for some commands the whole configuration. For remote MCP and scheduled runs, it opens the machines and repositories that you approved for them, with the SSH key and the general settings, and can keep them in working memory until this approval ends, for remote MCP also between calls. A scheduled run that has started can go on after its time window if the person who opened the window chooses this, but not after the approval has expired. The AI Assistant is different: while it works on an answer, the service opens the whole configuration that the chat works with in working memory, including access data and your keys. Of the keys of model providers it opens only the one that the chat uses, if any. It drops the configuration when the answer and every job or background task that it started have ended. Some commands write one SSH key into a temporary file while they connect and delete it afterwards. Apart from this file, Rediacc does not store your keys in readable form, and it cannot reset or recover them. Losing your encryption credentials, master password, passkeys and recovery codes means losing the data they protect, and Rediacc cannot restore it.
+
+Backups are your responsibility. You are responsible for keeping current backups of your Customer Data and your Configuration, whether or not you use backup storage hosted by Rediacc. Backup storage hosted by Rediacc, where included in your plan, is a tool to help you do so and not a guarantee that data can be restored.
+
+For thirty (30) days after the termination of an Account, Rediacc provides a copy of the Account data on request; the data is then deleted from active systems. Customer Data on your Machines is unaffected by termination.
+
+Switching and exit. As far as the Platform is a data processing service under Regulation (EU) 2023/2854 (the hosted configuration storage and the hosted backup storage), the following applies.
+
+(a) You may ask at any time in text form to switch to another provider or to your own infrastructure, or to have your data erased. The notice period is at most two months. You may choose a shorter one.
+
+(b) After the notice period a transition period of at most thirty (30) days begins. During it the contract continues, we keep providing the Services, give you and third parties you name reasonable help and the information you need, tell you of known risks to continuity and keep the data secure. If thirty days are technically not possible, we tell you within fourteen (14) working days of your request, give the reasons and name another period of at most seven months. You may extend the transition period once by a period that you consider suitable.
+
+(c) Exportable data are your Account data (organization, members and roles, registered Machines and Repositories, license records, invoices), your stored configuration and your hosted backups, the last two as the encrypted files you stored. We provide them in a structured, commonly used and machine-readable format. Data about the inner working of our service, such as infrastructure logs and records for security and abuse prevention, are not exportable.
+
+(d) After the transition period you have at least thirty (30) days to retrieve the data. Then we erase all exportable data and digital assets, except records that the law makes us keep. If you keep your Account, we erase the Account data only after the Account is closed, as Section 21 says.
+
+(e) The contract for the hosted configuration storage and the hosted backup storage ends when the switch is complete, or at the end of the notice period if you asked only for erasure. We confirm the end to you. If this storage is part of a paid Subscription, the rest of the Subscription continues unchanged. For the time from the end of the storage to the end of the time you have already paid for, we refund 2 US cents, or 2 euro cents if you pay in euros, or in another currency the amount that 2 US cents are worth there at the rate of our price list, rounded up to the next cent or, in Hungarian forint, to the next forint, plus the value added tax you paid on this amount, per month for each GB of hosted backup storage that your plan or Order Form includes, parts of a month by the day, and at most the fee you paid for that time. One TB is 1,024 GB. We charge no penalty for ending the storage early. After that, the price of your plan is lower by the same amount for as long as the storage stays off, also when the Subscription renews or changes. You can switch the storage on again at any time. It is then included at the normal price from the next billing period.
+
+(f) We charge nothing for switching.
+
+(g) The On-Premise Software and your Customer Data run on your own Machines. A switch does not affect them.
+
+(h) The page Data Regions <https://www.rediacc.com/en/docs/data-regions> says which law the infrastructure of this storage is subject to, how we protect non-personal data against access by foreign authorities, and how to switch, with the data formats and known limits.
+
+14. Privacy, Data Processing and Telemetry
+
+Personal data is handled as described in the Privacy Policy <https://www.rediacc.com/en/privacy-policy>. Where you use the Services as a business and Rediacc processes personal data on your behalf, the Data Processing Agreement <https://www.rediacc.com/en/data-processing-agreement> applies and forms part of these Terms.
+
+The On-Premise Software and the Platform collect Telemetry Data as described in the Telemetry Policy <https://www.rediacc.com/en/telemetry-policy>, which explains what each product collects and where it asks you first. Telemetry is disabled automatically in CI environments.
+
+15. Intellectual Property and Feedback
+
+Rediacc and its licensors own, or have the right to license, the Services, including the On-Premise Software, the Platform, the Documentation, the APIs, designs and all content Rediacc provides, together with all intellectual property rights in them. Except for the licenses expressly granted in these Terms, no right or license is granted, by implication or otherwise.
+
+You retain all rights in your Customer Data and in the content and applications you create. You grant Rediacc a limited, worldwide, royalty-free license to host, process and display your Account information solely to provide the Services to you; this license ends when your Account is deleted.
+
+You may, but are not required to, give Rediacc feedback or suggestions about the Services ("Feedback"). Feedback is given "AS IS", and Rediacc may use it freely without restriction or obligation. Rediacc may also use usage data and Telemetry Data in anonymized, aggregated form to operate, improve and secure the Services; such data does not identify you or any individual.
+
+16. Third-Party Components
+
+The On-Premise Software includes or installs third-party open-source components, such as Docker, container runtimes and storage synchronization tools. These components are governed by their own licenses, listed by rdc legal credits --licenses, and are provided "AS IS" without warranty from Rediacc. Rediacc is not responsible for third-party services you choose to connect to the Services.
+
+Container images and other software that you deploy in a Repository, including the images a Maintenance Policy applies, are published by third parties or by you. Rediacc does not publish, review or warrant them, and their publishers do not act for Rediacc.
+
+The on-premise AI feature of the On-Premise Software, where you install it, includes NVIDIA CUDA runtime libraries that are not open source. NVIDIA Corporation licenses them under the NVIDIA Deep Learning Container License, which stays in the container image as /NGC-DL-CONTAINER-LICENSE. You may use these libraries only as part of the On-Premise Software, only on systems with NVIDIA GPUs, and not as a separate product. You may not redistribute them separately, modify, decompile or reverse engineer them, or remove or alter NVIDIA's notices or its license file. NVIDIA and its licensors keep all rights in these libraries and provide them "AS IS", without warranty and, to the extent the law allows, without liability to you. Your use of them is subject to these Terms, which are to be read as protecting NVIDIA at least as far as the NVIDIA license requires, and where that license is stricter than these Terms for these libraries, it governs. NVIDIA does not endorse the Services.
+
+17. Confidentiality
+
+"Confidential Information" means non-public information disclosed by one party to the other that is marked confidential or should reasonably be understood as confidential, including non-public pricing, Order Forms and security information. It does not include information that is or becomes public through no fault of the recipient, that the recipient already knew or independently developed, or that it lawfully received from a third party without a duty of confidentiality.
+
+The recipient will use the discloser's Confidential Information only to perform under these Terms, will protect it with at least reasonable care, and will disclose it only to its employees, contractors and advisers who need to know it and are bound by similar obligations, or where the law requires, after giving notice where legally permitted.
+
+18. Disclaimer of Warranties
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE". REDIACC AND ITS LICENSORS DISCLAIM ALL WARRANTIES AND CONDITIONS, WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING ANY IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT, AND ANY WARRANTY ARISING FROM COURSE OF DEALING OR USAGE OF TRADE.
+
+WITHOUT LIMITING THE FOREGOING, REDIACC DOES NOT WARRANT THAT: (A) THE SERVICES WILL MEET YOUR REQUIREMENTS; (B) THE SERVICES WILL BE UNINTERRUPTED, TIMELY, SECURE OR ERROR-FREE; (C) ANY DATA WILL BE PRESERVED OR CAN BE RESTORED; OR (D) ANY DEFECT WILL BE CORRECTED.
+
+YOU ACKNOWLEDGE THAT THE ON-PREMISE SOFTWARE RUNS WITH ELEVATED PRIVILEGES ON YOUR MACHINES AND THAT YOU ASSUME ALL RISKS OF ITS INSTALLATION AND OPERATION ON YOUR INFRASTRUCTURE.
+
+Some jurisdictions do not allow the exclusion of certain warranties. You keep the rights that the law of your country gives you and that cannot be excluded by contract. This is true for consumers and, where that law says so, also for businesses.
+
+If you are a consumer, the first three paragraphs of this Section do not apply to you. What Sections 6.1, 10 and 16 say about "as is" and about no warranty does not apply to you either, as far as our own Services are concerned. The rights that the law gives you for digital products apply instead.
+
+19. Limitation of Liability
+
+19.1 Excluded Damages
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT WILL REDIACC, ITS LICENSORS, AFFILIATES, OFFICERS, DIRECTORS, EMPLOYEES OR AGENTS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, USE OR GOODWILL, ARISING OUT OF OR IN CONNECTION WITH THESE TERMS OR THE SERVICES, WHATEVER THE THEORY OF LIABILITY AND EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. LOSS OF OR DAMAGE TO DATA IS GOVERNED BY SECTION 19.2 AND NOT BY THIS SECTION 19.1.
+
+19.2 Loss of Data
+
+WHERE REDIACC IS LIABLE FOR THE LOSS OF OR DAMAGE TO CUSTOMER DATA OR ACCOUNT DATA, ITS LIABILITY IS LIMITED TO THE REASONABLE AND DOCUMENTED COST OF RESTORING THAT DATA, UP TO THE COST THAT RESTORING IT WOULD HAVE TAKEN HAD THE BACKUPS DESCRIBED IN SECTION 13 BEEN KEPT. THAT COST COUNTS TOWARD THE LIMIT IN SECTION 19.3 OR, WHERE SECTION 19.4 APPLIES, THE LIMIT IN SECTION 19.4.
+
+19.3 Limit of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, REDIACC'S TOTAL CUMULATIVE LIABILITY FOR ALL CLAIMS ARISING OUT OF OR RELATED TO THESE TERMS OR THE SERVICES WILL NOT EXCEED THE GREATER OF: (A) THE FEES PAID OR PAYABLE FOR YOUR SUBSCRIPTION, TO REDIACC OR TO AN AUTHORIZED PARTNER, FOR THE TWELVE (12) MONTHS BEFORE THE EVENT GIVING RISE TO THE CLAIM; AND (B) ONE THOUSAND US DOLLARS (USD 1,000). IF NO FEES WERE PAID OR PAYABLE FOR THAT PERIOD, THE LIMIT IS ONE HUNDRED US DOLLARS (USD 100). THIS LIMIT DOES NOT APPLY TO PRIVATE PERSONS (CONSUMERS).
+
+19.4 Higher Limit for Data Protection and Security Breaches
+
+FOR CLAIMS ARISING FROM REDIACC'S BREACH OF ITS OBLIGATIONS UNDER THE DATA PROCESSING AGREEMENT OR UNDER DATA PROTECTION LAW, OR FROM A BREACH OF THE SECURITY OF THE PLATFORM THAT REDIACC CAUSED AND THAT LED TO UNAUTHORIZED ACCESS TO, OR DISCLOSURE OF, DATA THAT REDIACC HOLDS FOR YOU, THE LIMIT IS THREE (3) TIMES THE AMOUNT THAT SECTION 19.3 SETS. THE LIMITS IN SECTIONS 19.3 AND 19.4 ARE NOT ADDED TOGETHER: REDIACC'S TOTAL CUMULATIVE LIABILITY FOR ALL CLAIMS NEVER EXCEEDS THE AMOUNT THAT THIS SECTION 19.4 SETS.
+
+19.5 Liability That Is Not Limited
+
+NOTHING IN THESE TERMS EXCLUDES OR LIMITS: (A) LIABILITY FOR DEATH OR PERSONAL INJURY CAUSED BY NEGLIGENCE; (B) LIABILITY FOR FRAUD OR FRAUDULENT MISREPRESENTATION; (C) LIABILITY FOR INTENTIONAL MISCONDUCT OR GROSS NEGLIGENCE; (D) LIABILITY UNDER PRODUCT LIABILITY LAW THAT CANNOT BE EXCLUDED OR LIMITED BY CONTRACT; OR (E) ANY OTHER LIABILITY THAT CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW.
+
+19.6 How These Limits Apply
+
+The prices of the Services reflect the limits in this Section 19. For an Enterprise Subscription, the amount that the Enterprise Software License or the Order Form sets as the limit of liability takes the place of the amount in Section 19.3, and Section 19.4 applies to that amount unless the Order Form says otherwise.
+
+If you are a consumer, Sections 19.3 and 19.4 and the last sentence of Section 19.2 do not apply to you. The rest of Sections 19.1 and 19.2 applies only to the extent that the mandatory law of your country of residence allows, and you keep every right that law gives you and that cannot be limited by contract.
+
+20. Indemnification
+
+20.1 By You
+
+You will indemnify, defend and hold harmless Rediacc and its licensors, officers, directors, employees and agents from any third-party claim, and the resulting damages, losses and expenses (including reasonable legal fees), arising from: (a) your Customer Data or the content and applications deployed on your Machines; (b) your use of the Services in breach of these Terms or the Acceptable Use Policy; (c) automation of your own that runs with your credentials or on your Machines, including a Maintenance Policy; or (d) your violation of any law or third-party right. This paragraph does not apply to consumers. For everybody else it applies only as far as you or your users are to blame for the claim, and not as far as the Services, including the AI Assistant and a provider that Rediacc chose, caused it.
+
+20.2 By Rediacc
+
+For paid Subscriptions, Rediacc will defend you against any third-party claim that the On-Premise Software or the Platform, as provided by Rediacc, infringes that third party's intellectual property right, and will pay the damages finally awarded or agreed in settlement, provided that you: (a) promptly notify Rediacc of the claim; (b) give Rediacc sole control of the defense and settlement; and (c) provide reasonable cooperation at Rediacc's expense.
+
+If the Services become, or in Rediacc's opinion are likely to become, the subject of such a claim, Rediacc may: (i) procure the right for you to continue using them; (ii) modify or replace the affected component so that it does not infringe; or (iii) if neither is commercially practicable, terminate the affected Subscription and refund any prepaid, unused fees.
+
+Rediacc has no obligation under this section for claims arising from modifications you made, combination with software or data not provided by Rediacc, No-Charge Services, or use in breach of these Terms. This section states Rediacc's entire liability for infringement claims.
+
+21. Term, Suspension and Termination
+
+These Terms apply from your first acceptance until your Account is closed and you stop using the Services. You may cancel your Subscription and close your Account at any time in the account portal or by writing to contact@rediacc.com <mailto:contact@rediacc.com>.
+
+Rediacc may suspend the Services in part or as a whole where: (a) an invoice of Rediacc to you is more than thirty (30) days overdue and the Subscription or the change that it was issued for does not already end under Section 7.5; (b) documented facts show a breach of Section 8.4, Section 22 or the Acceptable Use Policy that is more than minor and that goes on or is likely to happen again, or show that your use endangers the security of Rediacc, the Services or others; or (c) the law requires it. An amount is not overdue as long as you have a right to hold it back. If you dispute it in text form with understandable reasons, Rediacc does not suspend because of it until fourteen (14) days after its answer. Rediacc does not suspend if less than ten percent (10%) of an invoice is missing. A suspension covers only what is needed. Under (a) this is only the service that the invoice is for. Under (b) it is only the AI Assistant or only commands from the web console where that is enough. Otherwise it is also the issue of new licenses and new backups to storage hosted by Rediacc, and more only if that is not enough. A person decides on each suspension under (a) or (b). Rediacc lifts it without delay once the cause is resolved. Technical limits that apply to everybody, and the end of an unpaid Subscription under Section 7.5, are not a suspension.
+
+Either party may terminate these Terms for a material breach that the other party has not cured within thirty (30) days of a notice in text form. Either party may terminate for a serious reason without giving time for a cure; if Rediacc does so, paragraph (1) below still applies. A serious reason exists if, after weighing the interests of both sides, a party cannot be expected to wait for a cure or for the end of the paid period. A termination needs text form. If Rediacc terminates, it names the facts and the reason. If you terminate for a serious reason, Rediacc tells you on request whether it accepts this reason. Rediacc may end your contract for the Free plan with at least thirty (30) days' notice in text form; for consumers Section 10 applies as well. If Rediacc ends it because of a breach, paragraphs (1) to (4) at the end of this Section apply.
+
+On termination:
+
+- your license to the On-Premise Software and your access to the paid functions of the Platform end at the end of the current billing period, or, if Rediacc terminates for breach, on the day that its notice names, or, if you terminate for breach, on the day that you name. After that you may still use the installed software to start, run, stop and delete the Repositories that are already on your Machines, to copy your data out, to restore your own backups, and to move a Repository to another Machine if the old one is broken. This is free of charge and has no end date. A function that needs a valid license works until the date in that license. This permission does not cover software whose license check was changed on purpose. Rediacc does not switch off running Repositories from afar
+- Customer Data on your Machines stays under your control; the end gives Rediacc no right to access or delete it
+- Account data is kept for thirty (30) days for export, then deleted from active systems, except records Rediacc must keep by law or under the Privacy Policy
+- Sections 1, 3, 4, 6.2, 6.6, 7, 8.4, 8.5, 10 to 13, 15 and 17 to 27 survive as far as they still matter. Claims from the time before the end remain
+- backups stored with Rediacc can be downloaded and restored, also to another Machine, for at least thirty (30) days after the end, also if Rediacc terminates. Our notice names the day of deletion, and we remind you by email twice before it. If you object to the termination, paragraph (3) below makes this time longer. Longer periods in Section 13 remain
+
+(1) Warning first. Before a suspension or a termination for breach, Rediacc writes to the Account email, to all owners and administrators of the Account and, if you gave us one, to the billing email address. The message names the facts, the Section concerned, what will stop and when, and what you can do. You then have at least seven (7) days to solve the matter or to answer, and fourteen (14) days if you are a consumer. Rediacc may suspend without this warning only in three cases: waiting would cause serious harm to the Services or to others, in particular in the cases of paragraph (4)(b) and (f); somebody falsified or switched off the license check on purpose; or the law requires it. You then get the message at the latest when the suspension starts, unless the law forbids it. Also in these cases Rediacc ends the contract only after you had the seven (7) or fourteen (14) days to answer, unless the law requires an earlier end. If Rediacc only refuses new licenses to No-Charge Accounts under Section 6.2, no warning is needed. You get the reason on the same day; for consumers Section 10 remains.
+
+(2) What goes on. During a suspension, running Repositories keep running, and you can start, run and stop them. Licenses that are already installed stay valid until the date in them. If you run your own account server, they also need its certificate. So Rediacc makes sure, when the suspension starts, that you can get a certificate that is valid for at least thirty (30) more days, unless this server is part of the danger. You can sign in, pay, answer us, download your stored configuration, and download the backups stored with Rediacc or restore them, also to another Machine. Rediacc deletes none of these backups because of a suspension. New backups to storage hosted by Rediacc can stop. Backups to your own storage go on for at least thirty (30) days after the start, or until the contract ends if that is earlier, unless they are part of the danger. The message says what stops and when, so that you can set up another backup. Rediacc never limits your access to your own data because of money. It limits this access only for content that is itself illegal or that carries an attack, and only as long as that lasts, or if the law requires it.
+
+(3) If you object. You can object by email to contact@rediacc.com <mailto:contact@rediacc.com> to a suspension, to the removal of content, to the refusal of new licenses under Section 6.2, to a termination for breach and to an invoice under Section 6.2, 6.6 or 8.5. A person checks the facts again and answers with reasons within five (5) business days. If you send the same objection again without new facts, we may refer to our first answer. While your objection to a termination is open, for thirty (30) days after our answer, and while a court case about it is open, Rediacc deletes none of your backups and none of your Account data because of the end. If you close your Account yourself, we still delete its data as you asked. If we were wrong, we restore the contract as it was, add the lost days to your paid period, cancel the invoice and delete the entry about a serious reason (Section 5 of the Privacy Policy). An order that was still unpaid at the end of the contract does not come back; you can place it again. Your other rights and your right to go to court remain.
+
+(4) Serious reasons. A serious reason for Rediacc is, as a rule, that you or your Authorized Users do one of the following on purpose:
+(a) falsify the license check or a Machine identifier, switch the check off, or use or pass on software that was changed in this way;
+(b) attack the Services, or use the Services, including the AI Assistant, to attack others or for malware, phishing or another serious crime;
+(c) deceive Rediacc about who you are, about your location, about the number of your Machines or about facts on which a free or cheaper plan depends, or place an order or call back a payment, in both cases with the intention not to pay;
+(d) sell, rent or pass on licenses, or run the Services for others, without a right to do so;
+(e) break Section 22 or make a false statement about it;
+(f) threaten our staff with violence or other serious harm, or go on harassing them after a warning.
+An act of a single user is a serious reason only if your management knew of it, or if you do not stop it without delay after our message. Rediacc looks at the circumstances of each case. Other serious reasons that the law knows remain. The following are not a serious reason: a mistake, access that was stolen without your fault, several No-Charge Accounts alone (Section 6.2), more Machines than your Subscription covers (Section 6.5), security research that follows the Acceptable Use Policy, a complaint, criticism, a review or a legal claim.
+
+22. Export Control and Sanctions
+
+The On-Premise Software contains encryption that uses published standard algorithms. By our own assessment it meets the conditions of Note 3 (the Cryptography Note, mass-market items) to Category 5, Part 2 of Annex I to Regulation (EU) 2021/821, so entry 5D002 of that Annex does not control it. As far as the US Export Administration Regulations apply, the matching class is ECCN 5D992.c. Both are our own assessment and not a decision of an authority. Sanctions, end-use rules and the import rules of your country can still apply.
+
+Closed places. European Union law forbids us to sell, supply or license the Services and the On-Premise Software, and to give services for them, to persons and organizations in certain places. Today these are Russia, Belarus and North Korea. The current list is in our documentation <https://www.rediacc.com/en/docs/installation>. This applies to every plan, also to free accounts, free licenses, downloads, updates and support.
+
+You may not install or use the On-Premise Software on machines in a closed place, and you may not pass it on to anyone there or for use there. We provide nothing to persons and organizations that are on a sanctions list of the European Union or the United Nations, or that are owned or controlled by such a person. You may not use the Services for an end use that these laws forbid, including weapons of mass destruction. You also follow the export laws of other countries as far as they apply to you and the law of the European Union or its member states does not forbid it.
+
+We check this with the country of your network address and with what you tell us. We may refuse or stop the Services as far as the law requires it. If we are wrong, for example because you travel or use a VPN, write to contact@rediacc.com <mailto:contact@rediacc.com> and we will look at it.
+
+23. Copyright Complaints (DMCA)
+
+Rediacc respects intellectual property rights and responds to notices of alleged infringement under the US Digital Millennium Copyright Act (17 U.S.C. 512) and the EU Digital Services Act. Send notices to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "Copyright notice". A notice must include:
+
+- a physical or electronic signature of the copyright owner or a person authorized to act on its behalf
+- identification of the copyrighted work claimed to be infringed
+- identification of the material claimed to be infringing and information reasonably sufficient to locate it
+- your contact information, including an email address
+- a statement that you have a good faith belief that the use is not authorized by the copyright owner, its agent or the law
+- a statement, under penalty of perjury, that the information in the notice is accurate and that you are authorized to act on behalf of the owner
+
+A person whose material was removed may send a counter-notice to the same address with the information that 17 U.S.C. 512(g)(3) requires. Rediacc terminates, in appropriate circumstances, the Accounts of repeat infringers. Because the Repositories run on Machines that Rediacc does not control, Rediacc may be unable to remove material there directly and may instead forward the notice to the Customer and act under Section 21.
+
+24. Changes to These Terms
+
+Rediacc may update these Terms. Each version is published with its version identifier, effective date and checksum, and earlier versions remain available in the archive linked on this page.
+
+For a material change, Rediacc notifies you by email to the Account address and on the website at least thirty (30) days before it takes effect. If your organization has its own Rediacc account server, a material change takes effect for its users on that date or thirty (30) days after that server has sent the email, whichever is later. A material change binds you only once you accept it by an express act described in Section 2. Until you accept, your contract continues on the version you accepted, and Rediacc provides a paid Subscription until the end of the period you have paid for. The next period needs your acceptance: Rediacc sends no renewal invoice before it, and without it the Subscription ends with the paid period. If Rediacc told you about the change less than thirty (30) days (monthly Subscription) or sixty (60) days (annual Subscription) before that end, the Subscription renews once more on the version you accepted. On the Free plan, further use may depend on your acceptance from the day the change takes effect. If you do not accept, you may stop using the Services and cancel your Subscription.
+
+A change that is not material, such as a correction or clarification that does not reduce your rights, takes effect when published.
+
+25. Governing Law and Courts
+
+These Terms, and any dispute arising out of or in connection with them, are governed by the laws of the Republic of Estonia, excluding its conflict of law rules and the UN Convention on Contracts for the International Sale of Goods. Subject to Section 26, the Harju County Court (Harju Maakohus) in Tallinn, Estonia, has exclusive jurisdiction. This choice of court does not apply to consumers. Section 26.2 says which law applies to Section 26.
+
+If you are a consumer, this choice of law does not deprive you of the protection of the mandatory provisions of the law of your country of residence. No court is agreed with consumers: the courts named by the law decide. A consumer in the European Union may sue at their own domicile and may be sued only there. The same is true for a consumer in every other country except the United States. For users in the United States, Section 26 applies.
+
+If you are a consumer and we cannot settle a dispute with you, you can turn to the Consumer Disputes Committee (Tarbijavaidluste komisjon) at the Consumer Protection and Technical Regulatory Authority of Estonia: Endla 10a, 10122 Tallinn, Estonia, email avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, telephone +372 620 1707, website www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. The proceedings are free of charge for you. You can read the rules of the proceedings on the website of the Committee <https://www.ttja.ee/en/about-consumer-disputes-committee> and in the Estonian Consumer Protection Act (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS>. Your right to go to court remains.
+
+Either party may seek injunctive or other equitable relief in any competent court to prevent the actual or threatened infringement of intellectual property rights or a breach of confidentiality.
+
+26. Arbitration and Class Action Waiver for United States Users
+
+This section applies only if you reside in, or your organization has its principal place of business in, the United States. It requires disputes to be resolved by individual binding arbitration and waives the right to a jury trial and to take part in a class action. Please read it carefully. It does not apply to users in the European Union or elsewhere outside the United States. It also does not apply to a contract that you entered into as a consumer while you lived outside the United States.
+
+26.1 Informal Resolution First
+
+Before starting an arbitration or a small claims case, the party with a dispute must send the other a written notice describing the dispute and the relief sought (to Rediacc at contact@rediacc.com <mailto:contact@rediacc.com>; to you at your Account email). The parties will try in good faith to resolve the dispute informally for sixty (60) days after the notice is received, including, at either party's request, through an individual call. Limitation periods are paused during this time.
+
+26.2 Agreement to Arbitrate
+
+Any dispute, claim or controversy between you and Rediacc arising out of or relating to these Terms or the Services that is not resolved informally will be resolved by binding individual arbitration administered by the American Arbitration Association ("AAA") under its Consumer Arbitration Rules (if you use the Services mainly for personal or household purposes) or its Commercial Arbitration Rules (in all other cases), as modified by this section. Where twenty-five (25) or more similar demands are filed against Rediacc by or with the assistance of the same or coordinated counsel, the AAA's Mass Arbitration Supplementary Rules also apply. The AAA rules are available at www.adr.org <https://www.adr.org/>.
+
+The arbitrator, and not a court, decides all questions of arbitrability, except that a court decides questions about Sections 26.4 and 26.7. The arbitration takes place by video conference or in the county where you reside, unless the parties agree otherwise. The arbitrator may award the same individual relief a court could award, but only in favor of the individual party seeking relief and only to the extent needed for that party's individual claim. The US Federal Arbitration Act governs this section, including whether it is valid and how it is interpreted and enforced. Where that Act leaves a question to other law, the law of the US state, federal district or territory applies in which you reside, or your organization has its principal place of business, when the case is brought. The seat of the arbitration is there. Estonian law does not apply to this section; for the rest of these Terms the law named in Section 25 remains.
+
+26.3 Fees
+
+Payment of AAA filing, administration and arbitrator fees follows the AAA rules. For an individual consumer claim of USD 10,000 or less, Rediacc pays those fees, unless the arbitrator finds the claim frivolous or brought for an improper purpose. This promise does not apply to demands to which the Mass Arbitration Supplementary Rules apply; there each side pays its share under the AAA rules.
+
+If the AAA declines or stops a case, the claim can be brought before a court under Section 25. Sections 26.4 and 26.7 then still apply.
+
+26.4 Class Action and Jury Trial Waiver
+
+YOU AND REDIACC EACH WAIVE THE RIGHT TO A JURY TRIAL AND AGREE THAT DISPUTES WILL BE RESOLVED ONLY ON AN INDIVIDUAL BASIS, AND NOT AS A PLAINTIFF OR CLASS MEMBER IN ANY CLASS, COLLECTIVE, CONSOLIDATED OR REPRESENTATIVE PROCEEDING. The arbitrator may not consolidate the claims of more than one person, except as the Mass Arbitration Supplementary Rules provide for administration. If a court decides a dispute, the waiver of a jury trial applies only where the law of that court allows it.
+
+26.5 Small Claims Exception
+
+Either party may instead bring an individual claim in a small claims court in the county where you reside, or in another court of competent small claims jurisdiction, as long as the claim stays in that court and is pursued only on an individual basis.
+
+26.6 Right to Opt Out
+
+You may opt out of this arbitration agreement by sending an email to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "Arbitration opt out", stating your name, your Account email (or, for a Free license, the Machine identifier shown by rdc legal) and that you opt out of arbitration, within thirty (30) days after you first accept these Terms. Opting out does not affect any other part of these Terms. If you opt out, Section 25 applies to your disputes.
+
+If Rediacc makes a material change to this section, you may reject the change by sending the same notice within thirty (30) days after the change takes effect, in which case the version of this section you last accepted continues to apply.
+
+26.7 Severability
+
+If the class action waiver in Section 26.4 is found unenforceable as to a particular claim or request for relief, that claim or request is severed and decided by a court under Section 25, after the arbitration of all other claims, and not in arbitration. If a claim for public injunctive relief cannot be waived or arbitrated under applicable law (including under McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017)), that claim is severed, stayed pending the arbitration of the individual claims, and decided by a court. The rest of this section remains in effect.
+
+27. General Terms
+
+- Entire agreement. These Terms, together with the documents listed in Section 2 and any Order Form, are the entire agreement between you and Rediacc about the Services and replace any prior agreement on that subject. If an Order Form conflicts with these Terms, the Order Form governs for that Subscription.
+- Transfer of the contract. (1) You may not assign these Terms without Rediacc's prior written consent.
+(2) We may transfer this contract as a whole to a company that takes over the Rediacc business from us, or to a company of our group that takes over our contracts with the customers in your country. We tell you at least sixty (60) days before, in text form, with the name, address and register entry of that company and the date of the transfer. If you object in text form before that date, the contract is not transferred; we may then terminate it with effect on the transfer date, and in that case we refund the fees paid for the time after. You may also terminate the contract in text form without notice until sixty (60) days after the transfer, and we refund the fees paid for the time after the end.
+(3) The new company takes over all duties. We remain liable beside it for duties that arose before the transfer. The transfer itself changes nothing in the contract: price, term, governing law and courts stay the same.
+- Force majeure. Neither party is liable for a delay or failure to perform caused by events beyond its reasonable control, other than payment obligations.
+- Notices. Rediacc sends notices to the Account email or through the account portal. Notices to Rediacc go to contact@rediacc.com <mailto:contact@rediacc.com>.
+- Electronic contracting. You agree that acceptance by an express electronic act, including by automation configured by you, is a valid signature and that electronic records of acceptance are admissible evidence.
+- Severability and waiver. If any provision is found unenforceable, it is enforced to the maximum extent permissible and the rest of these Terms remains in effect. A failure to enforce a provision is not a waiver.
+- Independent parties. The parties are independent contractors. Nothing in these Terms creates a partnership, agency or employment relationship, and there are no third-party beneficiaries.
+
+28. Source of These Terms
+
+Portions of these Terms are adapted from the Common Paper Terms of Service and the Common Paper Cloud Service Agreement Standard Terms Version 2.1 (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>), published by Common Paper, Inc. under the Creative Commons Attribution 4.0 International license (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). The text has been modified: it is restructured, combined with clauses drafted for the Services (including the arbitration, export, copyright and acceptance sections), and adapted to the Services. Common Paper, Inc. does not endorse these Terms.
+
+Special rules for consumers
+
+This part applies if you are a consumer, that is, a natural person who enters into the contract for purposes that are mainly outside their trade, business or profession. It takes priority over the numbered Sections.
+
+(1) Order and price. You order a paid Subscription with the button "Order with obligation to pay". Directly before, we show you the plan, the number of licenses, the billing period, the total price including value added tax for each billing period and per month, the term and how to cancel. This price includes the value added tax or similar tax of your country, where one is due. It is in the currency that the order page shows, and you pay the invoice by bank transfer in that currency. If the law changes the rate of value added tax, the total price goes up or down by the difference from the next billing period; the invoice for that period, which you receive before the period starts, shows it.
+
+(2) Term. A monthly Subscription renews month by month. You can cancel it at any time with effect at the end of the current billing month. An annual Subscription runs for one year and then ends. It does not renew by itself. We remind you by email at least thirty (30) days before it ends, and you can then order again.
+
+(3) Canceling and withdrawing. You can cancel in the account portal, in text form to contact@rediacc.com <mailto:contact@rediacc.com>, or without signing in through the button "Cancel contracts here" on our website. We confirm the receipt of a cancellation through the portal or the button at once by email, with the date and time it reached us, and of any other cancellation without undue delay. We also tell you by email the day on which the Subscription ends. You can withdraw from each order of a paid Subscription within fourteen (14) days without giving a reason, also from an order for a higher plan or more licenses, for example through the button "Withdraw from contract" on our website; the notice at the end of these Terms applies. We start to perform at once after your order. Only if you expressly asked us at the order to start before the end of the withdrawal period do you pay for the days until your withdrawal, namely the share of the total price that these days are of the billing period. Otherwise you pay nothing for that time. After a withdrawal your Account has the plan it had before the order, and a plan that you had already paid for continues as if you had not ordered the change. If you have withdrawn from an order in the last three (3) years, if an invoice of ours is overdue, or if your last order ended unpaid and you have paid us nothing since, your next plan starts when your payment has arrived. Your right to withdraw remains. The right to withdraw applies whatever country you live in. If the law of your country gives you a longer period or more rights, you have these too.
+
+(4) Your rights under the law. The rights that the consumer law of your country gives you remain, in particular if the digital product does not conform to the contract, and for updates and changes of the digital product. No Section of these Terms takes them away.
+
+(5) Refunds. If you withdraw from an order, we refund everything that you paid for it, less only what you owe under paragraph 3. If you reduce the price or end the contract because of a defect or a change, we refund what you paid for the time after the end and what you paid too much for the time in which the digital product was defective. We pay within fourteen (14) days after your declaration reaches us, by bank transfer and free of charge.
+
+(6) What is not for consumers. Maintenance Policies (Section 12), Enterprise Subscriptions, the Enterprise test license, credits for Rediacc AI and professional services are offered to businesses only; we also tell you this before you order.
+
+(7) The AI Assistant. Section 12 applies to you with these differences. If you approve a step, you are responsible for this only as far as the screen told you in plain words that data can be changed or lost. You keep all legal rights. These include repair free of charge, a lower price, the end of the contract, the updates that the law asks for and, where the law gives it, compensation for damage such as lost data.
+
+(8) No automatic backup. The AI Assistant does not make a backup by itself before a change. When you order a plan that includes it, we tell you this separately and ask for your separate agreement.
+
+(9) If you break the contract. We warn you and hear you before we suspend or end, except in the cases that Section 21 names. If we end a paid Subscription, we refund the fee for the time after the end within fourteen (14) days. We take off only what you undoubtedly owe us or what a court has decided. Section 8.5 does not apply to you, and we never invoice you afterward for the use of a free plan. For damages and other claims for money because of a breach we have only the rights that the law gives us. Section 21 applies, with the longer times named there for consumers.
+
+Right of withdrawal for consumers
+
+Instructions on withdrawal
+
+Right of withdrawal
+
+You have the right to withdraw from this contract within 14 days without giving any reason.
+
+The withdrawal period will expire after 14 days from the day of the conclusion of the contract.
+
+To exercise the right of withdrawal, you must inform us (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, email contact@rediacc.com <mailto:contact@rediacc.com>) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or email). You may use the attached model withdrawal form, but it is not obligatory. You can also exercise your right of withdrawal online at www.rediacc.com/en/withdraw-contract <https://www.rediacc.com/en/withdraw-contract>. If you use this online feature, we will send you an acknowledgement of receipt of the withdrawal on a durable medium (e.g. by email), including its content and the date and time of its submission, without undue delay.
+
+To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.
+
+Effects of withdrawal
+
+If you withdraw from this contract, we shall reimburse to you all payments received from you, including the costs of delivery (with the exception of the supplementary costs resulting from your choice of a type of delivery other than the least expensive type of standard delivery offered by us), without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.
+
+If you requested to begin the performance of services during the withdrawal period, you shall pay us an amount which is in proportion to what has been provided until you have communicated us your withdrawal from this contract, in comparison with the full coverage of the contract.
+
+Model withdrawal form
+
+(complete and return this form only if you wish to withdraw from the contract)
+
+- To Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>:
+- I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),
+- Ordered on (*)/received on (*),
+- Name of consumer(s),
+- Address of consumer(s),
+- Signature of consumer(s) (only if this form is notified on paper),
+- Date
+
+(*) Delete as appropriate.
+
+The notice and the form above use the official model text. They apply to each contract you make with us as a consumer: the Account on the Free plan, the free Professional Subscription and each order of a paid Subscription. For a paid Subscription the last sentence of the notice applies only if you expressly asked us at the order to start before the end of the withdrawal period. The free contracts cost nothing, so you owe us no amount if you withdraw from them.
+
+Questions?
+
+If you have questions about these Terms of Service, contact us at contact@rediacc.com <mailto:contact@rediacc.com>.

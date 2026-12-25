@@ -1,0 +1,563 @@
+Hizmet Koşulları
+Yürürlük Tarihi: 28 Ocak 2027
+
+1. Tanımlar
+
+Aşağıdaki tanımlar bu Hizmet Koşulları boyunca geçerlidir:
+
+- "Hesap", Platforma erişmek ve bir Aboneliği yönetmek için oluşturulan kullanıcı hesabı anlamına gelir.
+- "Yetkili Kullanıcı", ekip üyeleri, çalışanlar ve Müşteri adına hareket eden yükleniciler dahil olmak üzere bir Hesap kapsamında Hizmetlere erişim izni verilen herhangi bir birey anlamına gelir.
+- "İş saatleri", iş günlerinde Rediacc merkezinin yerel saatiyle (teklifte gösterilen Orta veya Doğu Avrupa saati) 9:00 ile 17:00 arasıdır. İş günleri, bu merkezin bulunduğu yerdeki resmî tatiller dışında pazartesiden cumaya kadardır. Bu, sözleşmemizin diğer belgeleri için de geçerlidir.
+- "CLI", Rediacc komut satırı arayüzü (rdc) anlamına gelir.
+- "Yapılandırma", bir iş istasyonundaki, Makine bağlantı bilgilerini, şifreleme kimlik bilgilerini ve diğer işletimsel ayarları içeren yapılandırma dosyaları anlamına gelir.
+- "Müşteri" veya "siz", bu Koşulları kabul eden birey, bu birey bir kuruluş adına kabul ediyorsa o kuruluş anlamına gelir.
+- "Müşteri Verileri", Hizmetler kullanılarak Makinelerde dağıtılan, depolanan veya işlenen her türlü veri, içerik, dosya, konteyner, yapılandırma ve uygulama anlamına gelir. Müşteri Verileri, Hesap bilgilerini veya Telemetri Verilerini içermez.
+- "Belgeler", www.rediacc.com <https://www.rediacc.com/> adresinde yayımlanan kullanım kılavuzları ve başvuru materyalleri anlamına gelir.
+- "Ücretsiz Lisans", herhangi bir Makinenin Hesap olmadan CLI üzerinden edinebileceği, Bölüm 6.1'de açıklanan bir depo lisansı anlamına gelir.
+- "Makine", Müşterinin sahip olduğu veya kontrol ettiği ve Renet Ajanı'nın yüklü olduğu bir sunucu veya sanal makine anlamına gelir.
+- "Şirket İçi Yazılım", CLI, Renet Ajanı ve kendiniz çalıştırıyorsanız hesap sunucusu (Bölüm 8.1) dahil olmak üzere Müşterinin altyapısına yüklenen yazılım anlamına gelir.
+- "Sipariş Formu", bu Koşullara atıfta bulunan, bir Enterprise Aboneliği için düzenlenen sipariş belgesi anlamına gelir.
+- "Platform", Rediacc hesap portalı, API'si ve Rediacc'ın kendi altyapısında barındırdığı her türlü hizmet anlamına gelir.
+- "Renet Ajanı", şifreli depolama, konteyner orkestrasyonu ve altyapı işlemlerini yönetmek için Makinelerde çalışan Rediacc sunucu tarafı ajanı anlamına gelir.
+- "Depo", şifreli bir disk görüntüsü, ayrılmış bir Docker daemon'u ve ilişkili konteynerlerden oluşan, Renet Ajanı tarafından yönetilen izole bir uygulama dağıtımı anlamına gelir.
+- "Hizmetler", toplu olarak Şirket İçi Yazılım, Platform, Belgeler ve Rediacc tarafından sağlanan ilgili hizmetler anlamına gelir.
+- "Abonelik", bir Hesap için seçilen, özelliklere ve kaynak limitlerine erişimi belirleyen plan (Ücretsiz (eski adıyla Community), Professional, Business veya Enterprise) anlamına gelir.
+- "Telemetri Verileri", Telemetri Politikasında <https://www.rediacc.com/tr/telemetry-policy> açıklandığı şekilde Hizmetler tarafından toplanan kullanım verileri anlamına gelir.
+- "Yapay Zekâ Asistanı", Bölüm 12'de açıklanan asistan anlamına gelir.
+- "Rediacc AI", Yapay Zekâ Asistanının, Rediacc'ın seçtiği ve Rediacc kredileriyle ödenen bir modelle kullanılması anlamına gelir.
+
+2. Sözleşme ve Kabul
+
+Bu Hizmet Koşulları ("Koşullar"), sizinle Rediacc arasında yasal olarak bağlayıcı bir sözleşmedir. Koşulları açık bir eylemle kabul edersiniz: bir Hesap oluştururken veya Hesabı bir sonraki kullanışınızda kabul kutusunu işaretleyerek, CLI'nin kabul istemine evet yanıtı vererek ya da CLI gözetimsiz çalışırken --accept-terms bayrağını ileterek veya RDC_ACCEPT_TERMS=1 ayarlayarak. Her kabul; bu Koşulların sürümü, zaman ve kullanılan yöntemle birlikte kaydedilir.
+
+Koşulları bir kuruluş adına kabul ediyorsanız, o kuruluşu bağlama yetkisine sahip olduğunuzu beyan edersiniz; bu durumda "siz" ve "Müşteri" o kuruluşu ifade eder. Bu yetkiniz yoksa veya Koşulları kabul etmiyorsanız, Koşulları kabul etmeyin ve Hizmetleri kullanmayın.
+
+Şu belgeler bu Koşulların parçasıdır: Kabul Edilebilir Kullanım Politikası <https://www.rediacc.com/tr/acceptable-use-policy>, İade Politikası <https://www.rediacc.com/tr/refund-policy>, işletme müşterileri için Veri İşleme Sözleşmesi <https://www.rediacc.com/tr/data-processing-agreement>, ücretli Abonelikler için Hizmet Seviyesi Sözleşmesi <https://www.rediacc.com/tr/service-level-agreement> ve Enterprise müşterileri için Kurumsal Yazılım Lisansı <https://www.rediacc.com/tr/enterprise-license> ile Sipariş Formu. Gizlilik Politikası <https://www.rediacc.com/tr/privacy-policy> ve Telemetri Politikası <https://www.rediacc.com/tr/telemetry-policy>, kişisel verilerin ve Telemetri Verilerinin nasıl ele alındığını açıklar.
+
+Bu Koşullar İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur. Bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir. Tüketiciyseniz ve bu Koşulları başka bir dilde gösterilen bir sayfada veya istemde kabul ettiyseniz, sizin için daha elverişli olduğu yerde o çeviriye dayanabilirsiniz. İngilizce sürümün geçerli olması kuralının bir istisnası vardır: ülkenizin yasası bir metin için kendi dilini istiyorsa, o metin bakımından o dildeki sürüm geçerlidir. Bu, öncelikle siparişinize ve cayma hakkınıza ilişkin bilgiler için geçerlidir. Sipariş sayfası hangi sürümün geçerli olduğunu gösterir.
+
+3. Taraflar ve Yazılımın Mülkiyeti
+
+Hizmetler, Rediacc OÜ tarafından sunulur; şirket Estonya ülkesinde, Estonian Commercial Register (Äriregister) nezdinde, 17363830 sicil kodu ile kayıtlıdır, KDV numarası EE102920091 ve kayıtlı adresi Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 şeklindedir ("Rediacc", "biz" veya "bizim").
+
+Rediacc ve lisans verenleri Hizmetlerin ve içerdikleri yazılımın sahibidir veya bunları lisanslama hakkına sahiptir. Rediacc, Şirket İçi Yazılımı lisanslar ve Platforma erişimi bu Koşullar uyarınca size verir.
+
+4. Ehliyet
+
+Bu Koşulları kabul etmek veya Hizmetleri kullanmak için en az 18 yaşında olmanız ve bağlayıcı bir sözleşme yapabilecek durumda olmanız gerekir. Hizmetler 18 yaşın altındaki kişilere yönelik değildir. Bu Koşulları kabul ederek bu şartları karşıladığınızı ve Bölüm 22'de açıklanan yasalar uyarınca Hizmetleri almanızın yasaklanmadığını onaylarsınız.
+
+Hesap portalında sipariş edilen Professional ve Business Abonelikleri, birlikte sipariş edilen büyük makine geçişleriyle beraber işletmelere ve tüketicilere sunulur. Ülkeler <https://www.rediacc.com/tr/availability> sayfamız, ülkeniz için işletmelerin ve tüketicilerin hangi ücretli planları sipariş edebileceğini, ayrıca nerede yalnızca kişisel teklifle veya, işletmelere, yalnızca bir bayi aracılığıyla satış yaptığımızı gösterir. Sayfada "Henüz değil" yazan yerde o planı henüz orada sunmuyoruz. Siparişinizin verildiği gün sayfada gösterilen geçerlidir. Sayfa bilgi amaçlıdır, bir teklif değildir; sayfadaki bir değişiklik süren bir sözleşmeyi etkilemez. Birleşik Krallık ve Türkiye'de Hesap yalnızca iş amaçlı kullanım içindir: şirketler ve serbest çalışanlar için. Hesapsız Ücretsiz Lisans orada herkese açıktır. Diğer tüm ücretli hizmetler yalnızca işletmelere sunulur: Enterprise Abonelikleri, bir teklif veya Sipariş Formu ile satılan her şey, Rediacc AI kredileri, profesyonel hizmetler ve Enterprise test lisansı. Kamu kurumları ve tüketici olmayan diğer kuruluşlar burada işletme sayılır. Hesap portalındaki her siparişte işletme olarak mı yoksa tüketici olarak mı sipariş verdiğinizi sorar ve yanıtınızı saklarız. Bu Koşullar tüketicilere özel bir kural tanıdığında bunu belirtir; bu Koşulların sonundaki "Tüketiciler için özel kurallar" bölümü ücretli Aboneliklere ilişkin kuralları bir araya getirir.
+
+Haklı bir nedenle sona erdirmeden sonra. Rediacc sizinle olan bir sözleşmeyi Bölüm 21(4) uyarınca haklı bir nedenle sona erdirdiyse, yeniden bir Hesap açmadan veya lisans edinmeden önce metin biçiminde onayımıza ihtiyacınız vardır. Bu, sona ermeden sonraki üç (3) yıl boyunca geçerlidir ve sona erdirme bildirimimiz bunu belirtir. Bu, kontrol ettiğiniz bir şirket için ve bu kuralı dolanmak amacıyla sizin adınıza hareket eden herkes için de geçerlidir. İş arkadaşlarınız, aileniz veya şirketinizin sonraki bir sahibi için yalnızca sizi tanıdıkları gerekçesiyle geçerli değildir. Bölüm 21 uyarınca kendi verilerinizi geri yüklemek için ihtiyaç duyduğunuz lisanslar yine mümkündür. Talebiniz hakkında bir kişi karar verir ve size gerekçesini bildirir. Sona erdirme haksız idiyse, neden giderildiyse veya bunun bir daha olmayacağını gösterirseniz kural daha erken sona erer. Bu onay olmadan bir Hesap açarsanız Rediacc yeni sözleşmeyi, Bölüm 21 uyarınca göndereceği bir mesajla, giderme süresi tanımadan sona erdirebilir ve kullanılmayan ücreti iade eder.
+
+5. Hizmetlerin Tanımı
+
+Rediacc, kendi barındırdığınız sunucu ortamlarını yönetmek için bir altyapı otomasyon platformu sağlar. Hizmetler şunlardan oluşur:
+
+- Şirket İçi Yazılım: şifreli, izole konteyner dağıtımlarını yönetmek için iş istasyonlarına ve Makinelere yüklenen CLI (rdc) ve Renet Ajanı
+- Platform: lisans verme, abonelik yönetimi, ekip işbirliği, şifreli yapılandırma depolama ve mevcut olduğunda Rediacc tarafından barındırılan yedek depolama için hesap portalı ve API
+- Profesyonel Hizmetler: ayrı hizmet sözleşmelerine tabi, isteğe bağlı danışmanlık, geçiş desteği ve uygulama desteği
+
+Sunulan özellikler, kaynak limitleri ve yetenekler, sahip olunan Aboneliğe veya lisansa bağlıdır. Web sitesindeki ve Belgelerdeki özellik açıklamaları her planın hedeflenen işlevselliğini tarif eder; Hizmet Seviyesi Sözleşmesinin ücretli Abonelikler için öngördüğü haller dışında bağlayıcı performans garantisi değildir.
+
+6. Planlar
+
+Hizmetler aşağıdaki planlar altında sunulur. Her planın güncel limitleri fiyatlandırma sayfasında yayımlanır.
+
+6.1 Ücretsiz Lisans
+
+Her Makine, Hesap olmadan CLI üzerinden bir Depo için Ücretsiz Lisans edinebilir. Ücretsiz Lisans, en fazla 3 GB'lık bir Depoyu kapsar, 48 saat geçerlidir ve ücretsiz yenilenebilir. Rediacc tarafından barındırılan yedek depolama içermez. Kötüye kullanımı önlemek için verme işlemi Makine ve ağ adresi başına sınırlıdır. Ücretsiz Lisans Bölüm 10 uyarınca sunulur; garanti ve hizmet taahhüdü içermez.
+
+6.2 Ücretsiz Plan
+
+Ücretsiz plan, kayıtlı bir Hesabın ücret alınmayan planıdır. Kendisi için yayımlanan özellikleri ve limitleri, yalnızca topluluk desteğini sunar ve hizmet taahhüdü içermez. Ücretli Abonelik sona erdiğinde Hesap Ücretsiz plana döner.
+
+Rediacc yazılı olarak aksini kabul etmedikçe, her kişi ve bağlı şirketleriyle birlikte her kuruluş, Ücretsiz planda veya Bölüm 6.6 uyarınca ücretsiz Professional Abonelikle yalnızca bir Hesaba ("Ücret Alınmayan Hesap") sahip olabilir. Bir kuruluştaki iş arkadaşları o kuruluşun Hesabına katılır. Bir Depo, onu ilk lisanslayan Hesaba aittir ve bir Ücret Alınmayan Hesaptan diğerine taşınamaz; ücretli Aboneliği olan bir Hesap, bir Depoyu ancak o Depoyu elinde bulunduran Hesabın onayıyla devralabilir.
+
+Bir planın limitlerini aşmak amacıyla birden fazla Ücret Alınmayan Hesap açmak veya kullanmak yasaktır; bir limitten kaçınmak için bir Makine tanımlayıcısını değiştirmek, kopyalamak veya taklit etmek de yasaktır. Rediacc böyle bir kullanımı makul gerekçelerle tespit ettiğinde, ilgili Hesapları tek bir limit seti altında tek bir Hesap olarak değerlendirebilir, bu Hesaplara yeni lisans vermeyi reddedebilir veya limitleri kullanılan planın liste fiyatını, bildiriminden önceki yirmi dört (24) ayı aşmamak üzere faturalandırabilir. Rediacc faturalandırmadan önce e-postayla bildirimde bulunur ve Müşteri yanıt verebilir. Müşteriye yalnızca kusurluysa fatura kesilir. Müşteri daha az kullandığını veya hiç kullanmadığını gösterebilir; bu durumda yalnızca o kadarını borçludur. Bu paragraf uyarınca faturalandırma hiçbir zaman bir tüketiciye uygulanmaz.
+
+6.3 Professional ve Business Planları
+
+Professional ve Business Abonelikleri hesap portalı üzerinden satın alınır. Kendileri için yayımlanan özellikleri, limitleri ve desteği ile Hizmet Seviyesi Sözleşmesini içerirler. Business her zaman ücretlidir. Professional ücretlidir; ancak Uygun Kuruluşlar, Bölüm 6.6 uyarınca liste fiyatı alınmadan Professional planını kullanır.
+
+6.4 Enterprise Planı
+
+Enterprise Abonelikleri, Rediacc'ın iş ortakları aracılığıyla veya doğrudan bir Sipariş Formu ile satılır. Enterprise Aboneliği bu Koşullara, Kurumsal Yazılım Lisansına ve Sipariş Formuna tabidir. Aboneliğin kapsadığı Makine sayısını Sipariş Formu belirler ve Sipariş Formu Bölüm 6.5 için farklı bir yeni Makine sayısı da belirleyebilir; bir sayı kararlaştırılmamışsa Abonelik iki yüz (200) Makineyi kapsar.
+
+6.5 Makineler, Kümeler ve Düğümler
+
+"Küme", Hizmetler kullanılarak tek bir depolama veya işlem havuzu olarak birlikte çalıştırılan iki veya daha fazla Makine anlamına gelir. "Düğüm", bir Kümenin üyesi olan tek bir Makine anlamına gelir. Düğüm, bu Koşullar bakımından her bakımdan bir Makinedir: beş Düğümlü bir Küme beş Makine sayılır. Kümeler birleştirilmez veya indirim almaz.
+
+Makine sayısı. Her lisans aynı anda en fazla beş (5) Makineyi kapsar. Ücretsiz plan iki (2), ücretsiz Professional üç (3) Makineyi kapsar. Aboneliğinizin kapsadığı sayı Abonelikte kayıtlıdır ve sipariş vermenizden önce size gösterilir. Makine sayısı, en büyük Depo boyutu, aylık sunucu kurulumu sayısı ve Rediacc tarafından barındırılan yedek depolama için yayımlanan plan rakamları standart varsayılanlardır; bir Sipariş Formunda veya iş ortağı sözleşmesinde kararlaştırılan rakam, o Abonelik için varsayılanın yerine geçer ve bir Enterprise Sipariş Formu bunlardan herhangi birini daha yüksek belirleyebilir. Kümeleme yalnızca Enterprise ve iş ortağı sözleşmeleri kapsamında sunulur.
+
+Ne sayılır. Bir Makine, üzerindeki bir Depo için ilk kez lisans verilmesinden sonraki sekizinci günden itibaren ve üzerindeki bir Deponun yenileme tarihi geçmemiş bir lisansı olduğu sürece sayılır. Bir Makine ilk yedi (7) gününde yenidir ve sayılmaz. Bir Sipariş Formunda aksi belirtilmedikçe, aynı anda Aboneliğinizin kapsadığı sayıda, en fazla yüz (100) yeni Makineniz olabilir. Siz bir tanesini kaldırana veya biri yeni olmaktan çıkana kadar bir yeni Makineyi daha reddedebiliriz. Bu sınır, kendi verilerinizin geri yüklenmesine uygulanmaz. Makineleri, lisansları veren hesap sunucusu sayar. Yalnızca altyapı kurmak, bir Küme oluşturmak ve ona Düğümler katmak dahil, sayılmaz. Farklı bir donanıma taşınan bir Makine, taşımadan sonra lisansları kabul edilmeye devam ettiği sürece aynı Makine olarak kalır. İşletim sistemi yeniden kurulan bir Makine yeni bir Makinedir.
+
+Bir Makineyi kaldırma. Hesabın bir sahibi veya yöneticisi bir Makineyi istediği zaman, yeni bir Makineyi ekleyen kişi ise ilk yedi (7) gün içinde kaldırabilir. Makine, kaldırıldığı andan itibaren artık sayılmaz. Üzerindeki Depolar çalışmaya devam eder, lisansları yenilenmeye devam eder, yedeklemeler ve kendi verilerinizin geri yüklenmesi sürer. Makine sayısı veya bir Makinenin kaldırılmış olması nedeniyle hiçbir lisans yenilemesini reddetmeyiz; yenilemelere ilişkin diğer kurallar olduğu gibi kalır. Yalnızca Makinedeki yeni işler, kaldırılmasından sonraki yedi (7) gün dolana kadar bekler. Makine o sırada hâlâ kullanılıyorsa kendiliğinden geri döner ve yeniden sayılır. Kaldırma işlemini yirmi dört (24) saat içinde geri alabilirsiniz.
+
+Kapsanandan fazla Makine. Aboneliğinizin kapsadığından fazla Makine sayılıyorsa, başkalarını seçmediğiniz sürece ek Makineler en son eklenenlerdir. Makine sayısı bizim için hiçbir zaman çalışan Depoları, yeniden başlatmaları, lisans yenilemelerini, yedeklemeleri veya kendi verilerinizin geri yüklenmesini ve indirilmesini durdurma nedeni değildir. Hangi Makinelerin ek olduğunu ve yeni işlerin hangi günden itibaren tüm Makinelerde bekleyeceğini size e-postayla bildiririz. Yeni Depoları, kopyaları, bir Makineye taşımaları ve deneme amaçlı geri yüklemeleri reddedebiliriz: ek Makinelerde hemen, tüm Makinelerde ise bu e-postadan otuz (30) gün sonra başlayarak. O günden önce size hatırlatırız. Bir Depoyu zaten kapsanan bir Makineye taşımak, o günden sonra da her zaman mümkündür. Yeterli sayıda Makineyi kaldırdığınızda veya lisans eklediğinizde bu durum hemen sona erer. Sipariş etmediğiniz ek Makineler için ücret almayız. Aboneliğiniz öncekinden daha az Makineyi kapsadığında da aynısı geçerlidir.
+
+Sayımın yanlış olduğunu düşünüyorsanız bize bildirin. Bir kişi bunu kontrol eder ve yanıtımızı alana kadar otuz (30) gün işlemez ve söz konusu Makine nedeniyle hiçbir şeyi reddetmeyiz.
+
+Bu Bölüm size ilk kez uygulanmadan önce bir dönemin ücretini ödediyseniz, önceki limitler sizin için daha elverişli oldukları her konuda o dönemin sonuna kadar geçerli kalır.
+
+6.6 Professional, Uygun Kuruluşlar için Ücretsiz
+
+"Uygun Kuruluş"; bir birey, ticari olmayan bir proje, bir eğitim kurumu, açık kaynaklı bir proje ya da kamu kurumu olmayan ve bağlı şirketleriyle birlikte elliden (50) az çalışanı (tam zamanlı eşdeğer, yükleniciler dahil) bulunan ve son on iki (12) ayda geliri ile sağladığı dış finansmanın toplamı 500.000 ABD dolarının altında kalan bir kuruluştur.
+
+Uygunluk için hesap portalında başvurulur ve beyan hesap portalında verilir. Rediacc her başvuruyu inceler ve yirmi dört (24) saat içinde yanıt verir. Kabul, Müşterinin Uygun Kuruluş olduğunu teyit etmez. Professional, Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan, her on iki (12) ayda bir yeni bir başvuruyla yenilenir. Müşteri Uygun Kuruluş olmaktan çıktığında Rediacc'ı sales@rediacc.com <mailto:sales@rediacc.com> adresinden bilgilendirir ve ücretli bir plana geçer. Kişi başına ve bağlı şirketleriyle birlikte kuruluş başına bir ücretsiz Professional Abonelik verilir; iş arkadaşları kuruluşun Hesabına katılır, eğitim ve açık kaynak projeleri ise proje başına başvurabilir. Kabul edilen bir başvuru kapsanan bir (1) Makineyle başlayabilir; bu sayı on dört (14) gün içinde yayımlanan rakama yükselir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Ücretsiz plana döner; çalışan Depolar çalışmaya devam eder.
+
+Rediacc, bir kuruluşun beyanını herhangi bir on iki (12) aylık dönemde en fazla bir kez, on beş (15) gün önceden yazılı bildirimde bulunarak ve beyanı destekleyen makul belgeler isteyerek denetleyebilir. Kuruluş, Rediacc bir tespit kaydetmeden önce yanıt verebilir. Bu Bölüm, kanunun Rediacc'a yüklediği hiçbir ispat yükünü Müşteriye aktarmaz. Rediacc'ın açıkça belirttiği belgelenmiş olgular kasten yapılmış yanlış bir beyana işaret ediyorsa Rediacc, bu belgeleri aynı on beş (15) günlük bildirimle bu yıllık düzenin dışında bir kez daha isteyebilir. İyi bir gerekçesi olan talep üzerine bu süreyi uzatır.
+
+Bir denetim, bir kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Professional Aboneliği iptal edebilir. Kuruluş yanlış bir beyanda veya bir değişikliği bize bildirmemekte kusurluysa Rediacc ayrıca, uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Professional liste fiyatını faturalandırabilir. Kuruluş, Rediacc'ın hiç zarar görmediğini veya daha az zarar gördüğünü gösterebilir; bu durumda yalnızca o kadarını borçludur. Kuruluş Rediacc'ı kasten aldattıysa yasadan doğan diğer talepler saklı kalır. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz. Ücretsiz Professional Aboneliğe ticari, işletmesel veya mesleki faaliyeti dışındaki amaçlarla sahip olan bir birey tüketicidir ve bu denetimler ile geriye dönük faturalandırma o bireye hiçbir zaman uygulanmaz.
+
+7. Ücretler, Vergiler, Yenileme ve İadeler
+
+7.1 Ücretler ve Faturalandırma
+
+Ücretli Abonelikler Rediacc veya yetkili bir iş ortağı aracılığıyla düzenlenir ve faturalandırılır. Ücretli bir planın ücretsiz denemesi yoktur; Ücretsiz plan ödeme yapmadan kullanılabilir. Faturaları elektronik olarak, e-postayla veya hesap portalında göndeririz. Her zaman okuyabileceğiniz bir sürümünü PDF olarak alırsınız. Bir işletme ayrıca yapılandırılmış veri içeren bir dosya da alabilir. Siparişinizle elektronik faturaları kabul etmiş olursunuz. Faturada sipariş numarasının veya başka bir referansın bulunmasına ihtiyaç duyan işletme, bunu sipariş vermeden önce bize bildirir. Para iade edersek bir alacak dekontu alırsınız.
+
+Ücretli Abonelikler aylık veya yıllık olarak peşin faturalandırılır. Yıllık Abonelikler, fiyatlandırma sayfasında yayımlanan ve on iki (12) aylık ödemeden daha düşük olan yıllık fiyat üzerinden faturalandırılır. Sipariş verdiğiniz sırada fatura ülkeniz için sunduğumuz bir para birimiyle ödersiniz. Sipariş sayfası bunu gösterir. Avrupa Ekonomik Alanı'nda her zaman euro ile ödeyebilirsiniz. Siz ve biz daha sonraki bir dönem için başka bir para biriminde anlaşmadıkça Aboneliğiniz, yenilendiğinde de, para birimini korur. Bir Sipariş Formu veya iş ortağı teklifi başka bir para birimi belirtebilir. Bazı ödeme yolları yalnızca yıllık faturalandırmayla mümkündür; sipariş sayfası bunu size siparişten önce söyler. Enterprise ücretleri Sipariş Formunda belirlenir.
+
+Rediacc fiyatlarını değiştirebilir. Yeni bir fiyat yalnızca bir faturalandırma döneminin başında, asla mevcut dönem içinde değil, ve yalnızca Rediacc bunu size e-postayla aylık Abonelikte o dönemden en az otuz (30) gün, yıllık Abonelikte en az altmış (60) gün önce bildirmişse yürürlüğe girer. Yürürlüğe girmeden önce iptal edebilirsiniz.
+
+Ödenmiş bir dönem içinde lisans ekler veya daha yüksek bir plana geçerseniz, o dönemin kalan günleri için aradaki fark size faturalandırılır. Dönemin bitiş tarihi değişmez. Bu fatura ödenmezse değişiklik geri alınır ve ödenmiş dönem devam eder. Rediacc bu durumda faturayı iptal eder ve yalnızca değişikliğin geçerli olduğu günleri faturalandırır.
+
+Önce kaydolmamız gereken bir ülkeden verilen siparişler. Bazı ülkelerde size hizmet sunabilmemiz için önce vergi dairesine kaydolmamız gerekir. Bunu size siparişten önce söyleriz. Bu durumda önce yalnızca siparişinizin ulaştığını onaylarız; bu henüz bir kabul değildir. Sözleşme, siparişinizi e-postayla kabul ettiğimiz gün kurulur; Abonelik ve tüketicinin cayma süresi de o gün başlar. O zamana kadar hiçbir borcunuz yoktur ve siparişinizi istediğiniz zaman gerekçe göstermeden contact@rediacc.com <mailto:contact@rediacc.com> adresine e-postayla geri alabilirsiniz. Otuz (30) gün içinde kabul etmezsek sipariş kendiliğinden sona erer.
+
+İşletmeler için teklifler. Hesap portalının bir işletmenin teklif indirmesine olanak tanıdığı yerde, teklifteki lisans başına fiyatları, portalda verilecek bir sipariş için teklifte belirtilen güne kadar geçerli tutarız. Sipariş günü fiyatımız daha düşükse daha düşük fiyat geçerlidir. Teklif yalnızca bu fiyatları taahhüt eder. Sözleşme, siparişiniz ve bizim kabulümüzle kurulur; siparişi yine de reddedebiliriz.
+
+Rediacc AI kredileri. Kredileri yalnızca Enterprise Aboneliği olan işletmelere sunarız. Kredileri ödemenizden sonra hesabınıza ekleriz. Faturanız başka bir süre belirtmedikçe on iki (12) ay, en fazla ise Enterprise Aboneliğiniz sona erene kadar geçerlidir. Lütfen yalnızca ihtiyacınız kadar kredi satın alın: kural olarak kullanılmayan kredilerin bedelini iade etmeyiz. Ödediğiniz ve kullanmadığınız kredilerin bedelini yalnızca (a) Rediacc AI hizmetini durdurursak, (b) Enterprise Aboneliğinizi biz sona erdirirsek ve sizin kusurunuz yoksa, (c) Aboneliği bizim yol açtığımız haklı bir nedenle, örneğin zamanında gidermediğimiz bir esaslı ihlal nedeniyle, siz sona erdirirseniz, (d) bu Koşulların veya Veri İşleme Sözleşmesinin size Aboneliği sona erdirme hakkı verdiği bir değişikliğimizi (sözleşmenin başka bir şirkete devri, yeni bir Alt İşleyen veya yeni Koşullar) kabul etmediğiniz için Abonelik sona ererse ya da (e) yasa gerektirirse iade ederiz. Bu hallerde iadeyi talep olmadan yaparız. Diğer tüm hallerde iade yoktur; örneğin Hesabınızı kapatırsanız, Enterprise Aboneliğinizi yenilemezseniz veya Rediacc AI hakkındaki metnimize verdiğiniz kabulü geri çekerseniz. Size ödeme almadan verdiğimiz kredilerin bedelini asla iade etmeyiz. Rediacc AI, yalnızca kuruluşunuzun bir sahibi veya yöneticisi Rediacc AI hakkındaki metnimizi hesap portalında veya Sipariş Formunda kabul ettikten sonra çalışır. Bu kabulü geri çekerseniz kredileriniz süreleri dolana kadar kalır ve yeni bir kabulden sonra onları yeniden kullanabilirsiniz.
+
+7.2 Vergiler
+
+İşletmeler için tüm ücretlere vergiler dahil değildir. Tüketiciler için siparişte gösterilen fiyat toplam fiyattır. Bu fiyat, varsa ülkelerinin katma değer vergisini veya benzer bir vergisini içerir. Rediacc'ın net gelirine ilişkin vergiler hariç, Aboneliğine uygulanan tüm vergi, resim ve harçlardan işletme sorumludur. Hukukun gerektirdiği hallerde Rediacc vergileri (AB KDV'si dahil) tahsil eder ve öder; bunlar faturada kalem kalem gösterilir. Avrupa Birliği dışındaki bir işletme, ülkesinin veya eyaletinin yasası orada bir vergi almamızı gerektirmedikçe KDV'siz faturalandırılır. Sipariş, böyle bir vergiyi tıklamadan önce gösterir.
+
+Kesmeniz gereken vergi. Bu paragraf yalnızca işletmeler için geçerlidir. Fiyat, bize ulaşması gereken tutardır. Ülkenizin hukuku bir ödemeden gelirimiz üzerindeki vergiyi kesmenizi gerektiriyorsa, tam fiyatı almamız için bu vergiyi ayrıca siz ödersiniz. Ödemeden önce bize verginin önlenmesini veya azaltılmasını sağlayan formu gönderirseniz durum farklıdır. O zaman kendi bölümümüzü doldururuz ve yine de kesmeniz gereken tutar, vergi belgesini bize gönderdiğinizde ödenmiş sayılır.
+
+Banka ücretleri. Avrupa Ekonomik Alanı dışındaki bir ülkeden ödeme yaparsanız, bankaların uluslararası havale için aldığı ücretler size aittir. Lütfen tüm ücretleri gönderenin ödediği seçeneği seçin. Bunu size siparişten önce söyleriz. Avrupa Ekonomik Alanı'nda bir tüketiciyseniz ve aradaki bir banka ödemenizden 25 euroya kadar veya para biriminizde aynı değerde bir ücret keserse, aradaki farkı sizden istemeyiz.
+
+7.3 Süre ve Yenileme
+
+Ücretli Abonelikler, siz iptal edene kadar, her faturalandırma döneminin sonunda aynı süreyle, o tarihte sahip olunan lisans sayısı ve o tarihteki güncel fiyatla yenilenir. Rediacc yenileme faturasını dönem bitmeden önce düzenler. Bir tüketicinin yıllık Aboneliği kendi yılının sonunda biter ve kendiliğinden yenilenmez. Bir bayi aracılığıyla veya kişiye özel bir teklifle satın aldığınız bir Abonelik de, teklifte veya Sipariş Formunda aksi belirtilmedikçe, ödenmiş süresiyle birlikte biter ve kendiliğinden yenilenmez. Yenileme faturasının son ödeme günü, ödenmiş dönemin son günüdür. Her yenileme için fatura düzenlenir; Rediacc ödeme yöntemi saklamaz ve otomatik tahsilat yapmaz. İstediğiniz zaman hesap portalından, oturum açmadan Sözleşmeleri buradan feshet <https://www.rediacc.com/tr/cancel-contract> sayfasından veya contact@rediacc.com <mailto:contact@rediacc.com> adresine yazarak iptal edebilirsiniz. İptal bir sonraki yenilemeyi durdurur; ücretli özellikler mevcut faturalandırma döneminin sonuna kadar kullanılabilir. Bir işletmenin yıllık Aboneliği yenilenmeden altmış (60) ve otuz (30) gün önce Rediacc size fiyatı ve nasıl iptal edeceğinizi bildiren bir hatırlatma e-postası gönderir. Tüketiciler yıllık Abonelik bitmeden en az otuz (30) gün önce bir hatırlatma alır ve o zaman yeniden sipariş verebilir.
+
+7.4 İadeler
+
+Bu Koşulların veya İade Politikasının <https://www.rediacc.com/tr/refund-policy> size iade hakkı verdiği ya da yasanın iadeyi gerektirdiği haller dışında, kısmi faturalandırma dönemleri için orantılı iade yapılmaz. İadeler, İade Politikası Bölüm 5'te belirtildiği gibi ödemenin geldiği hesaba yapılır. İadeyi faturanın para biriminde yaparız ve kendi bankamızın masraflarını biz öderiz.
+
+7.5 Lisans Doğrulama ve Ödenmemiş Faturalar
+
+Şirket İçi Yazılım, lisanslarını Makinenizde denetler. Bunların verilmesi ve yenilenmesi için hesap sunucusuyla iletişim kurar. Yüklü bir lisans, üzerinde yazan bitiş tarihine kadar Platforma bağlanmadan çalışır. Yeni ve yenilenen lisanslar için bağlantı gerekir. Bir fatura vadesinden yedi (7) gün sonra hâlâ ödenmemişse, düzenlendiği Abonelik veya değişiklik sona erer ve Hesap daha önce ödediğiniz plana, böyle bir plan yoksa Ücretsiz plana döner. Bundan önce size e-postayla hatırlatırız. Ücretli bir Abonelik bittikten sonra lisansları yalnızca Ücretsiz planın kurallarına göre veririz. Çalışan Depolar çalışmaya devam eder.
+
+İşletmeniz bir bayi aracılığıyla satın alıyorsa. Lisansınızın başlangıçta, satın aldığınız sürenin sonundan önceki bir bitiş tarihi olabilir. Bunu, bayinin siparişini kabul etmeden önce size e-postayla bildiririz. Lisans, bayi ilk faturamızı ödediğinde veya siz bayiye ödeme yaptığınızı bize gösterdiğinizde tam süresini alır. Bunu ancak lisans sona erdikten sonra gösterirseniz, o zamana kadar başka bir planınız olmadıkça lisansı geri veririz. Lisans erken sona ermeden önce sizi e-postayla uyarırız. Daha erken bitiş tarihi uygulandığı sürece portalda başka bir plan veya daha fazla lisans sipariş edemezsiniz ve başka bir bayiden böyle bir sipariş kabul etmeyiz. Bu, en geç lisans sona erdiğinde biter. Başka bir plana veya daha fazla lisansa daha önce ihtiyaç duyarsanız bize yazın. Bayi sonraki bir faturamızı ödemezse ve siz de bayiye ödeme yapmamışsanız, bir uyarıdan sonra lisansı sona erdirebiliriz.
+
+Yeni bir işletmenin ilk lisansı. Hesap portalında bir yıllık sipariş veren ve bize doğrudan veya bir bayi aracılığıyla hiç fatura ödememiş olan bir işletmenin ilk lisansı daha erken bir bitiş tarihiyle başlar. Bu tarihi siparişten önce belirtiriz. Bu tarih, yukarıdaki yedi (7) günün yerine geçer. Ödeme, lisansa ilk günden itibaren tam süresini verir. Lisans, ancak sizi e-postayla uyarmamızdan ve bu uyarının üzerinden en az yedi (7) gün geçmesinden sonra erken sona erer.
+
+7.6 Ödenmemiş Tutarlar ve Erken Sona Erme
+
+Yeni siparişler. Vadesi gelmiş bir tutar ödenmemiş olduğu ve onu alıkoyma hakkınız bulunmadığı sürece Rediacc yeni ücretli siparişleri ve daha yüksek bir plana geçişleri reddedebilir veya bunları ancak ödemeleriyle birlikte başlatabilir. Son siparişiniz ödenmeden sona erdiyse ve o zamandan beri bize hiçbir şey ödemediyseniz, yeni bir sipariş ancak ödemesiyle birlikte başlar. Bu, devam eden bir sözleşmeyi veya Ücretsiz planı etkilemez.
+
+Geri çağrılan ödemeler. Bir ödeme, buna hakkınız olmadığı halde geri çağrılırsa tutarı yeniden borçlanırsınız. Rediacc önce size nedenini sorar. Bir gerekçe bildirirseniz, herhangi bir şey durdurulmadan önce bir kişi bunu inceler ve yanıtlar. Ardından Rediacc faturayı, en az on dört (14) gün sonraki yeni bir vade tarihiyle size yeniden gönderir. Bundan sonra hâlâ ödenmemişse Bölüm 7.5 yeni vade tarihinden itibaren uygulanır. İşletmeyseniz ve kusurluysanız, bir bankanın bunun için bizden aldığı ücreti de ödersiniz. Siparişten caydıysanız veya yasa fiyatı indirmenize ya da alıkoymanıza izin verdiği ölçüde bu uygulanmaz.
+
+İhlal nedeniyle sona erme. Rediacc ücretli bir Aboneliği sizin ihlaliniz nedeniyle feshederse, ücretleri sona erme tarihine kadar borçlanırsınız. Rediacc, sona ermeden sonraki süre için ödediğinizi, hâlâ borçlu olduğunuz tartışmasız tutarları düşerek iade eder. Sözleşme süresinin kalanına ilişkin ücretler kendiliğinden muaccel olmaz. Kusurluysanız, erken sona erme nedeniyle yasanın tanıdığı tazminat talepleri saklı kalır. Rediacc'ın ihlali nedeniyle siz feshederseniz Rediacc, sona ermeden sonraki süre için ödediğinizi iade eder ve tazminat talepleriniz saklı kalır.
+
+8. Yazılım Lisansı
+
+8.1 Lisans Verilmesi
+
+Bu Koşullara tabi olarak Rediacc size, Şirket İçi Yazılımı kontrol ettiğiniz Makinelere ve iş istasyonlarına yüklemek ve kullanmak için, yalnızca dahili iş veya kişisel amaçlarınız doğrultusunda, Aboneliğinizin veya Ücretsiz Lisansınızın sınırları içinde ve bunlar yürürlükte kaldığı sürece geçerli, sınırlı, münhasır olmayan, devredilemez, alt lisanslanamaz ve yalnızca bu Koşulların belirttiği şekilde sona eren bir lisans verir.
+
+Hesap içeren her planda bu lisans, Platformun işlevlerini kendi altyapınızda çalıştıran hesap sunucusunu da kapsar. Onu kendiniz ve iştirakleriniz için çalıştırabilirsiniz. Başkaları için çalıştıramaz, barındırılan veya yönetilen bir hizmet olarak sunamazsınız. Bir Sipariş Formunda aksi belirtilmedikçe, her Abonelik için aynı anda böyle tek bir sunucu çalışabilir; onu başka bir donanıma taşıyabilirsiniz. Aboneliğin sınırları, bu sunucu ve Platform için birlikte, bir kez uygulanır.
+
+Hesap sunucusu, Rediacc'ın imzaladığı bir sertifikayla lisans verir. Sertifika, üzerinde yazan süre boyunca geçerlidir. Abonelik sona erene kadar Rediacc, sunucu veya siz talep ettiğinizde bir sonraki sertifikayı ek ücret almadan verir. Askıya alma sırasında hangi sertifikayı yine de alabileceğinizi Bölüm 21 belirtir. Bunun Rediacc'a bağlantıyla ve bağlantı olmadan nasıl yapıldığını Belgeler açıklar. Sertifikanın süresi dolduktan sonra Makineler bu sunucudan yeni veya yenilenmiş lisans kabul etmez. Bu sertifikayla daha önce verilen lisanslar da yeni bir sertifika gelene kadar yedeklemeye, kopyalamaya veya boyut değişikliğine izin vermez. Makinelerinizde bulunan Depolar başlatılmaya, çalıştırılmaya ve durdurulmaya devam edebilir ve bir Makine, Bölüm 6.1'in sınırları içinde Ücretsiz Lisans edinebilir.
+
+Bu sunucuyu siz işletirsiniz. Kimin erişeceğine siz karar verirsiniz; güvenliğinden, yedeklerinden, üzerindeki verilerden ve Rediacc'ın sağladığı güncellemelerin yüklenmesinden siz sorumlusunuz. Sunucu, kullanıcılarından bu Koşulları kabul etmelerini istemez; sunucunun kullanımı için Koşulları siz kabul eder ve kullanıcılarının bunlara uymasını sağlarsınız. Yazılımdaki ayıplara, Şirket İçi Yazılımın geri kalanında olduğu gibi Bölüm 18 ve 19 uygulanır. Abonelik sona erdikten sonra verilerini okumak ve dışa aktarmak için sunucuyu çalıştırmaya devam edebilirsiniz.
+
+Esaslı yükümlülük. Siz ve sizin için çalışan kişiler lisans kontrolünü kasten dolanmamalı, kapatmamalı veya tahrif etmemelisiniz. Bu yükümlülüğe sıkı sıkıya uyulması, edimimizi sürdürmemizin bir şartıdır: ihlal edilirse Rediacc lisansı, Bölüm 21 uyarınca göndereceği bir mesajla, giderme süresi tanımadan sona erdirebilir. Lisans kendiliğinden sona ermez. Sözleşmeye rağmen yasanın size izin verdiği hususlar ile yazılımın veya Rediacc'ın bir hatası bu yükümlülüğün ihlali değildir.
+
+8.2 Kaynak Kod
+
+Rediacc Hizmetlerin kaynak kodunu yayımladığında, bu kaynak kod yalnızca eğitim, araştırma ve ticari olmayan amaçlarla görüntülemeye ve incelemeye izin veren Rediacc Source License (RSL) 1.0 kapsamında sunulur. RSL yazılımı çalıştırma, değiştirme veya dağıtma hakkı vermez; Şirket İçi Yazılımı çalıştırma hakkı yalnızca Bölüm 8.1'den gelir.
+
+8.3 Kurulum ve Makine Erişimi
+
+Renet Ajanı, şifreli birimleri, konteyner çalışma zamanlarını ve sistem hizmetlerini yönetmek için Makinelerde yükseltilmiş (root) ayrıcalıklarla çalışır. Rediacc Makinelerinize uzaktan yalnızca destek için veya sipariş ettiğiniz bir hizmet için bunu talep ettiğinizde ya da siz, otomasyonunuz veya başlattığınız Yapay Zekâ Asistanı web konsolu veya Platformun barındırılan başka bir komut hizmeti üzerinden bir komut çalıştırdığında erişir.
+
+8.4 Kısıtlamalar
+
+Bu Koşulların açıkça izin verdiği haller dışında, şunları yapmayacak ve başkalarının yapmasına izin vermeyeceksiniz:
+
+- uygulanabilir hukukun bu kısıtlamaya rağmen açıkça izin verdiği ölçü dışında, Şirket İçi Yazılımın yayımlanmamış herhangi bir bileşeninin kaynak kodunu tersine mühendislikle çözmek, dekompile etmek, parçalarına ayırmak veya başka şekilde elde etmeye çalışmak
+- Şirket İçi Yazılımı kopyalamak, değiştirmek, yeniden dağıtmak, alt lisanslamak, kiraya vermek, ödünç vermek veya satmak ya da üçüncü bir tarafın kullanımına sunmak; bir güvenlik kopyası ve izin verilen kullanımının gerektirdiği kopyalar bunun dışındadır
+- Hizmetlerdeki herhangi bir mülkiyet bildirimini kaldırmak, değiştirmek veya gizlemek
+- kodumuzu, tasarımlarımızı veya metinlerimizi kopyalamak ya da Gizli Bilgilerimizi kullanmak suretiyle rakip bir ürün veya hizmet geliştirmek
+- Hizmetlerin herhangi bir lisans doğrulama, Makine limiti, hız limiti veya güvenlik mekanizmasını aşmak ya da devre dışı bırakmak veya Ücretsiz Lisansları limitlerini atlatmaya yönelik biçimde edinmek
+- Hizmetleri Kabul Edilebilir Kullanım Politikasını veya herhangi bir yasayı ihlal ederek kullanmak
+
+8.5 Gerekli Lisans Olmadan Kullanım (Yalnızca İşletmeler)
+
+İşletmeyseniz ve Şirket İçi Yazılımı bu kullanımın gerektirdiği lisans olmadan kullanırsanız, örneğin lisans kontrolü kasten değiştirilmiş olarak, hakkınız olmadan başkaları için veya sona ermeden sonra Bölüm 21'in izin verdiğinin ötesinde kullanırsanız ve kusurluysanız, kullanımın gerçek kapsamı ve süresi için en az o lisansın fiyatı kadar tazminat borçlanırsınız. Bu, böyle bir lisans için kararlaştırdığımız fiyattır; bir fiyat kararlaştırmadıysak, kullanım sırasındaki fiyat listemizde bu kullanımı kapsayan en küçük planın, her ay için yıllık fiyatın on ikide biri alınarak aya göre hesaplanan fiyatıdır. Kullanım kasten yapılmadıkça, bildirimimizden önceki otuz altı (36) aydan daha geriye gitmeyiz. Hiç zarar görmediğimizi veya daha az zarar gördüğümüzü gösterebilirsiniz; bu durumda yalnızca o kadarını borçlanırsınız. Biz de zararımızın daha yüksek olduğunu gösterebiliriz.
+
+Rediacc kullanımı ve kapsamını ispat etmek zorundadır. Aynı kullanım yalnızca bir kez sayılır: bunun için ödediğiniz veya Bölüm 6.2 ya da 6.6 uyarınca faturalandırdığımız tutar düşülür. Şunlar böyle bir kullanım değildir: Bölüm 21'in izin verdiği şekilde başlatma, çalıştırma ve durdurma; Makine sayımı veya bir Makine tanımlayıcısı kasten tahrif edilmedikçe, Aboneliğinizin kapsadığından daha fazla Makine (Bölüm 6.5); iyi niyetle itiraz ettiyseniz, itirazınız veya sona ermeye ilişkin bir dava sürerken kullanım; ve yazılımın veya Rediacc'ın bir hatası.
+
+9. Platform Erişimi
+
+Bu Koşullara tabi olarak Rediacc size, Aboneliğiniz süresince Platforma erişmek ve onu kullanmak için sınırlı, münhasır olmayan, devredilemez bir hak verir. Yetkili Kullanıcılara erişim verebilirsiniz ve bunların bu Koşullara uyumundan sorumlusunuz.
+
+Hesap kimlik bilgilerinin, API belirteçlerinin, geçiş anahtarlarının (passkey) ve kurtarma kodlarının güvenliğini sağlamaktan, Hesabınızdaki tüm faaliyetlerden (Yapay Zekâ Asistanı için Bölüm 12 uygulanır) ve şüphelendiğiniz yetkisiz erişimi derhal contact@rediacc.com <mailto:contact@rediacc.com> adresine bildirmekten siz sorumlusunuz. Rediacc, yirmi dört (24) ay boyunca hiçbir faaliyet göstermemiş, Ücretsiz plandaki bir Hesabı kapatabilir. Faaliyet; oturum açma, bir API belirtecinin kullanılması, bir Makinenin Platformla iletişime geçmesi, bir lisansın verilmesi veya yenilenmesi ya da bir yedekleme anlamına gelir. Rediacc önce Hesap sahibine e-postayla en az otuz (30) gün önceden bildirimde bulunur; bu süre içindeki herhangi bir faaliyet veya Hesabın korunması yönündeki bir talep kapatmayı durdurur. Ücretli bir Aboneliği, ödenmemiş bir faturası veya Rediacc'ta saklanan yedek verisi bulunan bir Hesap, faaliyetsizlik nedeniyle kapatılmaz. Kapatılan bir Hesap otuz (30) gün boyunca geri yüklenebilir ve ardından Bölüm 21 uyarınca silinir.
+
+Rediacc, Platformun özelliklerini değiştirebilir, güncelleyebilir veya kaldırabilir. Rediacc, uygulanabilir olduğunda esaslı değişiklikleri önceden bildirir ve bir değişiklik, ödenmiş bir faturalandırma döneminde ücretli bir Aboneliğin temel işlevselliğini önemli ölçüde azaltmaz. Ücretli Abonelikler için Hizmet Seviyesi Sözleşmesi dışında Rediacc kesintisiz erişimi garanti etmez.
+
+10. Ücretsiz Lisans, Ücretsiz Planlar, Deneysel Özellikler ve Erken Erişim
+
+Ücretsiz Lisans, Ücretsiz plan ve "deneysel", "beta" veya "önizleme" olarak belirlenen her özellik (birlikte "Ücretsiz Hizmetler"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız veya sınırlı olabilir ve bu Bölümde açıklandığı şekilde değişebilir.
+
+ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN "OLDUĞU GİBİ" SUNULUR. Bir sonraki paragraf saklı kalmak kaydıyla Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir. Rediacc'ın Ücretsiz plana ilişkin kendi sözleşmenizi nasıl sona erdireceği Bölüm 21'de yer alır.
+
+Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Professional Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz.
+
+"Erken Erişim Özelliği", Rediacc'ın ücretli bir Aboneliğe ait olup genel sürümünden önce, bu özellik için erken erişim eki imzalamış bir Müşteriye sunduğu özelliktir. Erken Erişim Özelliği bir Ücretsiz Hizmet değildir: Bölüm 19 dahil bu Koşullar, ücretli Aboneliğin geri kalanına olduğu gibi ona da uygulanır. Ek, özelliği adlandırır, Müşterinin onu kullanmayı nasıl bırakacağını (bunu istediği zaman yapabilir) belirtir ve onun için kararlaştırılan süreyi kaydeder; ek bu Koşullarla çelişirse o özellik bakımından ek geçerli olur. Rediacc, bir Erken Erişim Özelliğini genel sürümünden önce en az on dört (14) gün önceden bildirimle ya da güvenlik veya hukuk gerektiriyorsa derhal değiştirebilir veya geri çekebilir. Ek aksini söylemedikçe Hizmet Seviyesi Sözleşmesi bir Erken Erişim Özelliğini kapsamaz.
+
+11. Kabul Edilebilir Kullanım
+
+Hizmetleri kullanımınız, bu Koşulların parçası olan Kabul Edilebilir Kullanım Politikasına <https://www.rediacc.com/tr/acceptable-use-policy> uygun olmalıdır. Makinelerinizde dağıtılan içerikten ve uygulamalardan ile Yetkili Kullanıcılarınızın davranışlarından siz sorumlusunuz.
+
+Rediacc'a verilen zarar (yalnızca işletmeler). İşletmeyseniz, Bölüm 8.4'ü veya Kabul Edilebilir Kullanım Politikasını ihlal ederseniz ve kusurluysanız, Rediacc'a yasanın öngördüğü zararı ödersiniz. Buna zararı tespit etmenin, durdurmanın ve gidermenin makul maliyeti, ayrıca gösterebildiğimiz kendi çalışma saatlerimiz de dahildir. Yapay Zekâ Asistanı ve Rediacc'ın seçtiği bir sağlayıcı dahil Hizmetlerin zarara neden olduğu ölçüde ödemezsiniz. Kusurunuz olmadan Hesabınıza giren birinin eylemleri veya Kabul Edilebilir Kullanım Politikasına uyan güvenlik araştırması için de ödemezsiniz. Hafif ihmalde, Bölüm 19.3'ün Rediacc için belirlediği tutardan fazlasını ödemezsiniz; bu sınır, ödenmemiş ücretlere ve gerekli lisans olmadan kullanımın bedeline uygulanmaz.
+
+12. Sunucularınız, Ajanlarınız, Otomasyonunuz ve Yapay Zekâ Asistanı
+
+Şunlardan siz sorumlusunuz:
+
+- SSH erişimi, güvenlik duvarları, işletim sistemi güncellemeleri ve fiziksel güvenlik dahil Makinelerinizin güvenliği, işletimi ve bakımı
+- Kimlik bilgilerinizle veya Makinelerinizde CLI'yi çalıştıran ya da Platformu çağıran her betik, CI hattı, kendinize ait yapay zekâ ajanı ve diğer otomasyon ile bunların yaptıkları; Hizmetlerin bu Koşulların veya yasanın gerektirdiği şekilde çalışmadığı ölçü bunun dışındadır. Aşağıda açıklanan Yapay Zekâ Asistanının kendi kuralları vardır
+- otomasyonun verdiği kabuller: --accept-terms veya RDC_ACCEPT_TERMS=1 kullanıldığında bu Koşullar o otomasyonu çalıştıranı bağlar ve onu yapılandıran kişi veya kuruluş Koşulları kabul etmiş sayılır
+- Altyapınızda dağıtılan her türlü üçüncü taraf yazılımın lisanslarına uyum
+
+"Bakım Politikası", kuruluşunuzun bir yöneticisi tarafından imzalanan ve Renet Ajanı'nın, politikanın adını verdiği Depolara, politikanın belirlediği zaman aralığı ve en uzun duraklatma süresi içinde, her çalıştırmayı bir kişi onaylamadan imaj güncellemeleri uyguladığı kuraldır. Planınız bunu içeriyorsa Bakım Politikası, siz bir tane oluşturana kadar kapalıdır; onu istediğiniz zaman duraklatabilir, değiştirebilir veya iptal edebilir ve tek bir çalıştırmayı erteleyebilirsiniz. Hizmetlerin veri silebilecek nitelikte olarak sınıflandırdığı bir adım hiçbir zaman Bakım Politikası kapsamında değildir ve her zaman bir kişinin onayını bekler. Bakım Politikaları, ticari, işletme veya mesleki faaliyet kapsamında hareket eden Müşterilere sunulur ve bir tane oluşturarak bu sıfatla hareket ettiğinizi onaylarsınız.
+
+Bakım Politikası, bu Bölüm 12 uyarınca yapılandırdığınız bir otomasyondur ve Veri İşleme Sözleşmesi'nin uygulandığı hâllerde Rediacc'a verdiğiniz belgelenmiş talimatınızdır. Neleri kapsayacağına ve ne zaman çalışacağına siz karar verirsiniz; bu tercihlerden ve uyguladığı üçüncü taraf imajlardan (Bölüm 16) siz sorumlusunuz. Rediacc'ın, onu yürüten Şirket İçi Yazılım bakımından sorumluluğu Bölüm 18 ve 19'da belirtildiği gibidir.
+
+Bir Bakım Politikası kapsamındaki çalıştırma bir Depoyu değiştirmeden önce Renet Ajanı, güncellemeyi Deponun bir kopyası üzerinde dener ve bir kurtarma noktası kaydeder. Çalıştırma, Depo yeniden açılmadan önce kontrollerinden geçemezse Renet Ajanı Depoyu o kurtarma noktasına döndürür. Depo yeniden açıldıktan sonra kurtarma noktasına dönmek bir kişinin kararıdır, çünkü bu işlem o noktadan sonra yazılanları atar. Kurtarma noktası, gönderilen mesajlar veya diğer sistemlere yapılan çağrılar gibi Depo dışındaki etkileri geri almaz ve kontrollerinden geçen bir güncelleme yine de hatalı olabilir. Belgeler bu mekanizmaları açıklar. Ne Belgeler ne de bu Koşullar, bir güncellemenin veya bir kurtarma noktasına dönüşün kayıpsız gerçekleşeceğini taahhüt eder ve Bölüm 18 uygulanır.
+
+Yapay Zekâ Asistanı nedir. "Yapay Zekâ Asistanı", portalı Rediacc barındırsa da siz kendi sunucunuzda çalıştırsanız da, Rediacc portalının "Asistan" olarak gösterdiği sohbettir. Orada bir yapay zekâ modeli size yanıt verir ve komutlar önerir veya çalıştırır. "Yapay zekâyla düzelt" düğmesi onu açar. Hizmetlerin bir parçasıdır ve size ait bir otomasyon değildir. Örneğin CLI veya uzak MCP üzerinden kendiniz çalıştırdığınız bir yapay zekâ ajanı, Yapay Zekâ Asistanı değildir.
+
+Kararı siz verirsiniz. Yapay Zekâ Asistanını başlatıp başlatmayacağınıza, hangi görev için, size açık modellerden hangisiyle başlatacağınıza ve hangi adımları onaylayacağınıza siz karar verirsiniz. Bu kararlardan siz sorumlusunuz.
+
+Sorumluluğunuzun bittiği yer. Bir etki, Hizmetlerin bu Koşulların veya yasanın gerektirdiği şekilde çalışmamasından ya da Rediacc'ın veya Rediacc'ın yararlandığı birinin yükümlülük ihlalinden kaynaklandığı ölçüde bundan sorumlu değilsiniz. Onayınız, gösterilen adımın çalışmasına izin verir. Bu, bir haktan feragat veya her şeyi kontrol ettiğinize dair bir beyan değildir. Kendi kararınızın veya bir yedeğin bulunmamasının bir talebi azaltıp azaltmayacağını yasa belirler. Bu Bölüm 12'deki hiçbir hüküm, kimin neyi ispat etmesi gerektiğini değiştirmez. Bir kuruluşsanız, Yapay Zekâ Asistanını kullanmasına izin verdiğiniz Yetkili Kullanıcılardan siz sorumlusunuz. Bu Koşullar bir çalışanı Rediacc'a karşı kişisel olarak sorumlu kılmaz.
+
+Yapay zekâ yanılabilir. Yapay Zekâ Asistanı bir kişi değil, bir yapay zekâdır. Kendinden emin görünse bile sizi yanlış anlayabilir, yanlış bir adım seçebilir, yarıda durabilir veya doğru olmayan bir şey bildirebilir. Sonuç modele de bağlıdır. Bir yanıta güvenmeden önce onu kontrol edin. Rediacc bir yanıtın doğru olduğunu veya bir adımın istediğiniz sonucu getireceğini taahhüt etmez.
+
+Metin yapay zekâyı yönlendirebilir. Yapay Zekâ Asistanının okuduğu bir dosya, günlük veya web sayfası gizli talimatlar içerebilir. Bu durumda Yapay Zekâ Asistanı, istemediğiniz bir komutu çalıştırmayı deneyebilir; örneğin dışarıya veri gönderen bir komutu. Hiçbir kontrol bu talimatların tümünü bulmaz. Başkalarından gelen içeriklerde dikkatli olun; özellikle de Yapay Zekâ Asistanının sormadan çalışmasına izin veriyorsanız.
+
+Adımdan önce sorular. Yapay Zekâ Asistanı bazı adımlardan önce size sorar. Diğer adımlar sorulmadan çalışır. Durumu, günlükleri ve dosyaları sormadan okur. Bu, nasıl çalıştığını açıklar. Belirli bir adımdan önce soracağına dair bir taahhüt değildir.
+
+Kabuk komutları. Rediacc bir kabuk komutunun ne yaptığını kontrol etmez. Komut, içinde çalıştığı Deponun tüm verilerini değiştirebilir veya silebilir, bu Deponun erişebildiği diğer sistemler, örneğin bir veritabanı veya bir posta sunucusu üzerinde işlem yapabilir ve dışarıya veri gönderebilir. Onaylamadan önce gösterileni okuyun. Bir adım sizin için açık değilse reddedin veya bilen birine sorun.
+
+Yedek bulundurun. Yapay Zekâ Asistanı bir değişiklikten önce kendiliğinden yedek almaz. Bölüm 13'te belirtildiği gibi güncel bir yedek bulundurun. Yedeği başka bir yerde saklamanızı ve test etmenizi öneririz. Yedeklerinizin çalışıp çalışmadığını ve geri yüklenip yüklenemediğini kendiniz kontrol edin. Bu konuda Yapay Zekâ Asistanının bir yanıtına güvenmeyin. Yedek, gönderilen mesajlar veya aktarılan veriler gibi Depo dışındaki etkileri geri almaz. Sohbeti durdurursanız, başlamış olan bir komut çalışmaya devam edebilir. Yapay Zekâ Asistanı aracılığıyla bir sunucu kiralarsanız, onu hesabınızın bulunduğu barındırma şirketinden kiralarsınız. Bu şirket, siz kiralamayı sona erdirene kadar sizden ücret alır. Rediacc bunun için ücret almaz.
+
+Model: kendi sağlayıcınız. Siz veya kuruluşunuz bir model sağlayıcısının anahtarını veya adresini girerseniz, o sağlayıcıyı siz seçersiniz. Onunla olan sözleşme Rediacc'a değil, anahtarın sahibine aittir. Kimin sağlayıcı girebileceğine kuruluşunuz karar verir. Sohbeti ve komut sonuçlarını ona göndermesi için Rediacc'a talimat verirsiniz. Rediacc o sağlayıcıdan, modelinden veya fiyatlarından sorumlu değildir.
+
+Model: Rediacc AI. Rediacc kredileri kullanırsanız sağlayıcıyı Rediacc seçer ve onunla sözleşmeyi Rediacc yapar. Veri İşleme Sözleşmesi bu sağlayıcının adını belirtir. Bu sağlayıcı, modellerinin kullanılmasına yalnızca belirli ülkelerde izin verir. Kuruluşunuzun kabul ettiği Rediacc AI hakkındaki metin, listeye bağlantı verir ve Rediacc AI'ı kimlerin kullanabileceğini belirtir. Rediacc bu sağlayıcıdan, Bölüm 19 çerçevesinde, kendi eylemlerinden sorumlu olduğu gibi sorumludur. Yalnızca yanlış bir yanıt ihlal değildir.
+
+Model: kendi sunucunuz. Kendi Rediacc hesap sunucunuzu çalıştırıyorsanız ve model de sunucularınızda çalışıyorsa, sohbet sunucularınızda yürür ve Rediacc onu almaz. Rediacc'ın barındırdığı portalı kendi adresinizdeki bir modelle kullanırsanız, sohbet modelinize giderken Rediacc'ın hizmetinden geçer. Her iki durumda da kurduğunuz bir modelden siz sorumlusunuz.
+
+Rediacc'ta kalanlar. Rediacc, Yapay Zekâ Asistanını bu Koşulların ve yasanın gerektirdiği şekilde sunar. Rediacc kendi yazılımından, bir adımın görüntülenmesinden ve gösterilen komutun çalıştırılmasından sorumludur. Ekran, çalışandan başka bir şey gösteriyorsa Hizmetler taahhüt edildiği gibi çalışmamıştır ve bu sizin kararınız değildir. Bu Koşullardaki veya onlara ait belgelerdeki başka hiçbir hüküm bu paragrafı geri almaz. İşletmeler için Bölüm 19 yine tutarı sınırlar. Bölüm 19.5'te belirtilen sorumluluk sınırlandırılmaz.
+
+Sistemlerinizi izlemez. Yapay Zekâ Asistanı, bir kişi onu başlattığında veya ona yazdığında başlar. Bundan sonra birkaç adım atabilir. Rediacc, sistemlerinizi kendiliğinden izleyen, onaran veya koruyan bir yapay zekâ taahhüt etmez. Yapay Zekâ Asistanı izleme sisteminizin, yedeklerinizin veya sistemlerinizle ilgilenen kişilerin yerini tutmaz.
+
+13. Müşteri Verileri, Şifreleme ve Yedekler
+
+Müşteri Verileriniz size aittir. Depolarınızdaki veriler, kendi kimlik bilgilerinizle şifrelenmiş olarak kontrol ettiğiniz Makinelerde kalır. Kopyalar Makinelerden yalnızca onları gönderen bir işlevi kullandığınızda çıkar; örneğin şifreli olarak sakladığımız barındırılan yedekler veya ağ adli bilişimi. Rediacc, talep ettiğiniz Hizmetleri sunmak için kesinlikle gerekli olan haller dışında Müşteri Verilerine erişmez, bunları kullanmaz ve paylaşmaz. Rediacc'ın barındırdığı portalda Yapay Zekâ Asistanını, web konsolunu, uzak MCP'yi veya barındırılan başka bir komut hizmetini kullandığınızda Rediacc, hizmet çalıştığı sürece sohbeti, komutu, erişim verilerini bir sonraki paragrafta açıklandığı şekilde ve sonucu okunabilir biçimde işler ve bunun bir kısmını bir süre saklar. Kendi hesap sunucunuzu çalıştırıyorsanız bu, sunucunuzda gerçekleşir ve Rediacc yapılandırmanızın okunabilir hiçbir anahtarını veya gizli değerini almaz. Gizlilik Politikası <https://www.rediacc.com/tr/privacy-policy> ve işletme müşterileri için Veri İşleme Sözleşmesi <https://www.rediacc.com/tr/data-processing-agreement>, neyin gönderildiğini ve saklandığını, kime gittiğini ve ne kadar süre tutulduğunu belirtir.
+
+Şirket İçi Yazılım, Depo verileri için LUKS tam disk şifrelemesi kullanır. Şifreli yapılandırma depolama ve Rediacc tarafından barındırılan yedekler, Rediacc'ın okunabilir biçimde saklamadığı anahtarlarla şifrelenir. Rediacc'ın barındırdığı portalda web konsolunu, Yapay Zekâ Asistanını, uzak MCP'yi veya barındırılan başka bir komut hizmetini kullanırsanız, o hizmet bir komutu çalıştırmak için yapılandırmanızın kısımlarını çalışma belleğinde açar ve komut sona erdiğinde onları artık tutmaz: komutun birlikte çalıştığı makineler ve depolar, her zaman SSH anahtarı ve genel ayarlar ve bazı komutlar için yapılandırmanın tamamı. Uzak MCP ve zamanlanmış çalıştırmalar için, bunlar için onayladığınız makineleri ve depoları, SSH anahtarı ve genel ayarlarla birlikte açar ve bunları bu onay sona erene kadar, uzak MCP için çağrılar arasında da, çalışma belleğinde tutabilir. Başlamış olan zamanlanmış bir çalıştırma, pencereyi açan kişi bunu seçerse zaman penceresinden sonra devam edebilir, ancak onayın süresi dolduktan sonra devam edemez. Yapay Zekâ Asistanı farklıdır: bir yanıt üzerinde çalışırken hizmet, erişim verileri ve anahtarlarınız dahil, sohbetin birlikte çalıştığı yapılandırmanın tamamını çalışma belleğinde açar. Model sağlayıcılarının anahtarlarından, varsa, yalnızca sohbetin kullandığını açar. Yanıt ve yanıtın başlattığı her iş veya arka plan görevi sona erdiğinde yapılandırmayı artık tutmaz. Bazı komutlar bağlanırken bir SSH anahtarını geçici bir dosyaya yazar ve ardından onu siler. Bu dosya dışında Rediacc anahtarlarınızı okunabilir biçimde saklamaz ve onları sıfırlayamaz veya kurtaramaz. Şifreleme kimlik bilgilerinizi, ana parolanızı, geçiş anahtarlarınızı (passkey) ve kurtarma kodlarınızı kaybetmek, onların koruduğu verileri kaybetmek demektir ve Rediacc bunları geri yükleyemez.
+
+Yedekler sizin sorumluluğunuzdadır. Rediacc tarafından barındırılan yedek depolamayı kullanıp kullanmadığınızdan bağımsız olarak Müşteri Verilerinizin ve Yapılandırmanızın güncel yedeklerini tutmaktan siz sorumlusunuz. Planınıza dahilse Rediacc tarafından barındırılan yedek depolama bunu yapmanıza yardımcı olan bir araçtır; verilerin geri yüklenebileceğine dair bir garanti değildir.
+
+Bir Hesabın sona ermesinden sonra otuz (30) gün boyunca Rediacc, talep üzerine Hesap verilerinin bir kopyasını sağlar; ardından bu veriler aktif sistemlerden silinir. Makinelerinizdeki Müşteri Verileri sona ermeden etkilenmez.
+
+Geçiş ve ayrılma. Platform, Tüzük (AB) 2023/2854 kapsamında bir veri işleme hizmeti olduğu ölçüde (barındırılan yapılandırma depolaması ve barındırılan yedek depolama) aşağıdakiler geçerlidir.
+
+(a) İstediğiniz zaman, metin biçiminde, başka bir sağlayıcıya veya kendi altyapınıza geçmeyi ya da verilerinizin silinmesini talep edebilirsiniz. Bildirim süresi en fazla iki aydır. Daha kısa bir süre seçebilirsiniz.
+
+(b) Bildirim süresinden sonra en fazla otuz (30) günlük bir geçiş dönemi başlar. Bu dönemde sözleşme devam eder, Hizmetleri sunmayı sürdürürüz, size ve adını verdiğiniz üçüncü taraflara makul yardımı ve ihtiyaç duyduğunuz bilgileri veririz, süreklilik bakımından bilinen riskleri size bildirir ve verileri güvende tutarız. Otuz gün teknik olarak mümkün değilse, talebinizden sonraki on dört (14) iş günü içinde size bildirir, gerekçeleri açıklar ve en fazla yedi aylık başka bir dönem belirleriz. Geçiş dönemini, uygun gördüğünüz bir süre kadar bir kez uzatabilirsiniz.
+
+(c) Dışa aktarılabilir veriler; Hesap verileriniz (kuruluş, üyeler ve roller, kayıtlı Makineler ve Depolar, lisans kayıtları, faturalar), saklanan yapılandırmanız ve barındırılan yedeklerinizdir; son ikisi, sakladığınız şifreli dosyalar halindedir. Bunları yapılandırılmış, yaygın olarak kullanılan ve makine tarafından okunabilir bir biçimde sağlarız. Altyapı günlükleri ile güvenlik ve kötüye kullanımın önlenmesine ilişkin kayıtlar gibi hizmetimizin iç işleyişine dair veriler dışa aktarılamaz.
+
+(d) Geçiş döneminden sonra verileri almak için en az otuz (30) gününüz vardır. Ardından, yasanın saklamamızı zorunlu kıldığı kayıtlar dışında tüm dışa aktarılabilir verileri ve dijital varlıkları sileriz. Hesabınızı korursanız Hesap verilerini, Bölüm 21'de belirtildiği gibi, ancak Hesap kapatıldıktan sonra sileriz.
+
+(e) Barındırılan yapılandırma depolaması ve barındırılan yedek depolamaya ilişkin sözleşme, geçiş tamamlandığında veya yalnızca silme talep ettiyseniz bildirim süresinin sonunda sona erer. Sona ermeyi size teyit ederiz. Bu depolama ücretli bir Aboneliğin parçasıysa Aboneliğin geri kalanı değişmeden devam eder. Depolamanın sona ermesinden ödemesini yaptığınız sürenin sonuna kadar olan süre için, planınızın veya Sipariş Formunuzun içerdiği her GB barındırılan yedek depolama başına ayda 2 ABD senti, euro ile ödüyorsanız 2 euro senti veya başka bir para biriminde fiyat listemizin kuruyla orada 2 ABD sentine karşılık gelen ve bir sonraki sente, Macar forintinde ise bir sonraki forinte yukarı yuvarlanan tutarı, bu tutar üzerinden ödediğiniz katma değer vergisiyle birlikte iade ederiz; ayın bölümleri gün üzerinden hesaplanır ve iade en fazla bu süre için ödediğiniz ücret kadardır. Bir TB 1.024 GB'dir. Depolamanın erken sona ermesi için ceza almayız. Bundan sonra depolama kapalı kaldığı sürece planınızın fiyatı aynı tutar kadar düşüktür; Abonelik yenilendiğinde veya değiştiğinde de böyledir. Depolamayı istediğiniz zaman yeniden açabilirsiniz. O zaman bir sonraki faturalandırma döneminden itibaren normal fiyatla dahildir.
+
+(f) Geçiş için hiçbir ücret almayız.
+
+(g) Şirket İçi Yazılım ve Müşteri Verileriniz kendi Makinelerinizde bulunur. Geçiş onları etkilemez.
+
+(h) Veri Bölgeleri <https://www.rediacc.com/tr/docs/data-regions> sayfası, bu depolamanın altyapısının hangi hukuka tabi olduğunu, kişisel olmayan verileri yabancı makamların erişimine karşı nasıl koruduğumuzu ve veri biçimleri ile bilinen sınırlamalar dahil nasıl geçiş yapılacağını belirtir.
+
+14. Gizlilik, Veri İşleme ve Telemetri
+
+Kişisel veriler Gizlilik Politikasında <https://www.rediacc.com/tr/privacy-policy> açıklandığı şekilde ele alınır. Hizmetleri işletme olarak kullandığınızda ve Rediacc sizin adınıza kişisel veri işlediğinde, bu Koşulların parçası olan Veri İşleme Sözleşmesi <https://www.rediacc.com/tr/data-processing-agreement> uygulanır.
+
+Şirket İçi Yazılım ve Platform, her ürünün neyi topladığını ve nerede önce size sorduğunu açıklayan Telemetri Politikasında <https://www.rediacc.com/tr/telemetry-policy> belirtildiği şekilde Telemetri Verileri toplar. CI ortamlarında telemetri otomatik olarak devre dışı bırakılır.
+
+15. Fikri Mülkiyet ve Geri Bildirim
+
+Hizmetler; Şirket İçi Yazılım, Platform, Belgeler, API'ler, tasarımlar ve Rediacc'ın sağladığı tüm içerik dahil olmak üzere Rediacc'a ve lisans verenlerine aittir veya bunları lisanslama hakkı Rediacc'a ve lisans verenlerine aittir; bunlara ilişkin tüm fikri mülkiyet hakları da aynı şekildedir. Bu Koşullarda açıkça verilen lisanslar dışında, zımnen veya başka bir şekilde hiçbir hak veya lisans verilmez.
+
+Müşteri Verileriniz ile oluşturduğunuz içerik ve uygulamalar üzerindeki tüm haklar sizde kalır. Rediacc'a, Hesap bilgilerinizi yalnızca size Hizmetleri sunmak amacıyla barındırması, işlemesi ve görüntülemesi için sınırlı, dünya çapında, telifsiz bir lisans verirsiniz; bu lisans Hesabınız silindiğinde sona erer.
+
+Rediacc'a Hizmetlerle ilgili geri bildirim veya öneri ("Geri Bildirim") verebilirsiniz, ancak bu zorunlu değildir. Geri Bildirim "OLDUĞU GİBİ" verilir ve Rediacc onu kısıtlama veya yükümlülük olmaksızın serbestçe kullanabilir. Rediacc ayrıca kullanım verilerini ve Telemetri Verilerini anonimleştirilmiş, toplulaştırılmış biçimde Hizmetleri işletmek, geliştirmek ve güvence altına almak için kullanabilir; bu veriler sizi veya herhangi bir bireyi tanımlamaz.
+
+16. Üçüncü Taraf Bileşenler
+
+Şirket İçi Yazılım; Docker, konteyner çalışma zamanları ve depolama senkronizasyon araçları gibi üçüncü taraf açık kaynak bileşenleri içerir veya yükler. Bu bileşenler kendi lisanslarına tabidir, lisansları rdc legal credits --licenses ile listelenir ve Rediacc'ın garantisi olmaksızın "OLDUĞU GİBİ" sağlanır. Rediacc, Hizmetlere bağlamayı seçtiğiniz üçüncü taraf hizmetlerinden sorumlu değildir.
+
+Bir Depoda dağıttığınız konteyner imajları ve diğer yazılımlar, bir Bakım Politikasının uyguladığı imajlar dahil, üçüncü taraflarca veya sizin tarafınızdan yayımlanır. Rediacc bunları yayımlamaz, incelemez veya garanti etmez ve yayımcıları Rediacc adına hareket etmez.
+
+Şirket İçi Yazılımın şirket içi yapay zekâ özelliği, onu kurduğunuzda, açık kaynak olmayan NVIDIA CUDA çalışma zamanı kitaplıklarını içerir. NVIDIA Corporation bunları, konteyner imajında /NGC-DL-CONTAINER-LICENSE olarak kalan NVIDIA Deep Learning Container License kapsamında lisanslar. Bu kitaplıkları yalnızca Şirket İçi Yazılımın bir parçası olarak, yalnızca NVIDIA GPU'lu sistemlerde ve ayrı bir ürün olarak değil kullanabilirsiniz. Bunları ayrıca yeniden dağıtamaz, değiştiremez, kaynak koda dönüştüremez veya tersine mühendislik yapamaz, NVIDIA'nın bildirimlerini ya da lisans dosyasını kaldıramaz veya değiştiremezsiniz. NVIDIA ve lisans verenleri bu kitaplıklardaki tüm hakları saklı tutar ve bunları garanti olmaksızın, hukukun izin verdiği ölçüde size karşı sorumluluk kabul etmeksizin "OLDUĞU GİBİ" sağlar. Bunları kullanımınız, NVIDIA'yı en azından NVIDIA lisansının gerektirdiği ölçüde koruyacak şekilde okunması gereken bu Koşullara tabidir; bu lisansın bu kitaplıklar bakımından bu Koşullardan daha sıkı olduğu hâllerde lisans geçerli olur. NVIDIA, Hizmetleri onaylamaz.
+
+17. Gizlilik Yükümlülüğü
+
+"Gizli Bilgiler", bir tarafın diğerine açıkladığı, gizli olarak işaretlenmiş veya makul olarak gizli kabul edilmesi gereken, kamuya açık olmayan bilgiler anlamına gelir; bunlara kamuya açık olmayan fiyatlandırma, Sipariş Formları ve güvenlik bilgileri dahildir. Alıcının kusuru olmaksızın kamuya açık olan veya sonradan açık hâle gelen, alıcının zaten bildiği veya bağımsız olarak geliştirdiği ya da üçüncü bir taraftan gizlilik yükümlülüğü olmaksızın hukuka uygun biçimde aldığı bilgiler buna dahil değildir.
+
+Alıcı, açıklayanın Gizli Bilgilerini yalnızca bu Koşullar kapsamındaki edimleri yerine getirmek için kullanır, bunları en az makul özenle korur ve yalnızca bilmesi gereken ve benzer yükümlülüklerle bağlı çalışanlarına, yüklenicilerine ve danışmanlarına ya da hukuk gerektirdiğinde, yasal olarak izin verilen hallerde önceden bildirimde bulunarak açıklar.
+
+18. Garantilerin Reddi
+
+UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE HİZMETLER "OLDUĞU GİBİ" VE "MEVCUT HALİYLE" SUNULUR. REDIACC VE LİSANS VERENLERİ; SATILABİLİRLİK, BELİRLİ BİR AMACA UYGUNLUK, MÜLKİYET VE İHLAL ETMEME KONUSUNDAKİ ZIMNİ GARANTİLER VE TİCARİ UYGULAMADAN VEYA TİCARİ ÖRFTEN DOĞAN HER TÜRLÜ GARANTİ DAHİL, AÇIK, ZIMNİ VEYA YASAL TÜM GARANTİ VE KOŞULLARI REDDEDER.
+
+YUKARIDAKİLERİ SINIRLAMAKSIZIN REDIACC ŞUNLARI GARANTİ ETMEZ: (A) HİZMETLERİN GEREKSİNİMLERİNİZİ KARŞILAYACAĞINI; (B) HİZMETLERİN KESİNTİSİZ, ZAMANINDA, GÜVENLİ VEYA HATASIZ OLACAĞINI; (C) HERHANGİ BİR VERİNİN KORUNACAĞINI VEYA GERİ YÜKLENEBİLECEĞİNİ; VEYA (D) HERHANGİ BİR AYIBIN GİDERİLECEĞİNİ.
+
+ŞİRKET İÇİ YAZILIMIN MAKİNELERİNİZDE YÜKSELTİLMİŞ AYRICALIKLARLA ÇALIŞTIĞINI VE ALTYAPINIZDA KURULUMUNA VE İŞLETİLMESİNE İLİŞKİN TÜM RİSKLERİ ÜSTLENDİĞİNİZİ KABUL EDERSİNİZ.
+
+Bazı yargı bölgeleri belirli garantilerin hariç tutulmasına izin vermez. Ülkenizin hukukunun size verdiği ve sözleşmeyle hariç tutulamayan haklarınız saklıdır. Bu, tüketiciler için ve o hukuk öngörüyorsa işletmeler için de geçerlidir.
+
+Tüketiciyseniz bu Bölümün ilk üç paragrafı size uygulanmaz. Bölüm 6.1, 10 ve 16'nın "olduğu gibi" ve garanti verilmemesi hakkında söyledikleri de, kendi Hizmetlerimiz söz konusu olduğunda, size uygulanmaz. Bunların yerine yasanın dijital ürünler için size tanıdığı haklar uygulanır.
+
+19. Sorumluluğun Sınırlandırılması
+
+19.1 Hariç Tutulan Zararlar
+
+UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE REDIACC, LİSANS VERENLERİ, İŞTİRAKLERİ, YÖNETİCİLERİ, DİREKTÖRLERİ, ÇALIŞANLARI VEYA TEMSİLCİLERİ; İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA BAĞLANTILI DOLAYLI, ARIZİ, ÖZEL, SONUÇSAL VEYA CEZAİ ZARARLARDAN YA DA KÂR, GELİR, KULLANIM VEYA İTİBAR KAYIPLARINDAN, SORUMLULUK TEORİSİ NE OLURSA OLSUN VE BU TÜR ZARARLARIN OLASILIĞINDAN HABERDAR EDİLMİŞ OLSALAR DAHİ, HİÇBİR DURUMDA SORUMLU OLMAZ. VERİNİN KAYBI VEYA ZARAR GÖRMESİ BU BÖLÜM 19.1 İLE DEĞİL, BÖLÜM 19.2 İLE DÜZENLENİR.
+
+19.2 Veri Kaybı
+
+REDIACC'IN MÜŞTERİ VERİLERİNİN VEYA HESAP VERİLERİNİN KAYBINDAN YA DA ZARAR GÖRMESİNDEN SORUMLU OLDUĞU HÂLLERDE SORUMLULUĞU, BU VERİLERİN GERİ YÜKLENMESİNİN MAKUL VE BELGELENMİŞ MALİYETİYLE, EN FAZLA BÖLÜM 13'TE AÇIKLANAN YEDEKLER TUTULMUŞ OLSAYDI GERİ YÜKLEMENİN GEREKTİRECEĞİ MALİYETLE SINIRLIDIR. BU MALİYET, BÖLÜM 19.3'TEKİ SINIRA VEYA BÖLÜM 19.4'ÜN UYGULANDIĞI HÂLLERDE BÖLÜM 19.4'TEKİ SINIRA DAHİL SAYILIR.
+
+19.3 Sorumluluk Sınırı
+
+UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE REDIACC'IN İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA İLGİLİ TÜM TALEPLER İÇİN TOPLAM KÜMÜLATİF SORUMLULUĞU ŞU İKİ TUTARDAN DAHA YÜKSEK OLANI AŞMAZ: (A) TALEBE YOL AÇAN OLAYDAN ÖNCEKİ ON İKİ (12) AY İÇİN ABONELİĞİNİZE İLİŞKİN OLARAK REDIACC'A VEYA YETKİLİ BİR İŞ ORTAĞINA ÖDENMİŞ YA DA ÖDENECEK ÜCRETLER; VE (B) BİN ABD DOLARI (USD 1.000). O DÖNEM İÇİN ÖDENMİŞ YA DA ÖDENECEK ÜCRET YOKSA SINIR YÜZ ABD DOLARIDIR (USD 100). BU SINIR ÖZEL AMAÇLA HAREKET EDEN GERÇEK KİŞİLERE (TÜKETİCİLERE) UYGULANMAZ.
+
+19.4 Veri Koruma ve Güvenlik İhlalleri İçin Daha Yüksek Sınır
+
+REDIACC'IN VERİ İŞLEME SÖZLEŞMESİ KAPSAMINDAKİ VEYA VERİ KORUMA HUKUKUNDAN DOĞAN YÜKÜMLÜLÜKLERİNİ İHLAL ETMESİNDEN YA DA REDIACC'IN NEDEN OLDUĞU VE REDIACC'IN SİZİN İÇİN TUTTUĞU VERİLERE YETKİSİZ ERİŞİME VEYA BU VERİLERİN İFŞASINA YOL AÇAN BİR PLATFORM GÜVENLİK İHLALİNDEN DOĞAN TALEPLER İÇİN SINIR, BÖLÜM 19.3'ÜN BELİRLEDİĞİ TUTARIN ÜÇ (3) KATIDIR. BÖLÜM 19.3 VE 19.4'TEKİ SINIRLAR TOPLANMAZ: REDIACC'IN TÜM TALEPLER İÇİN TOPLAM KÜMÜLATİF SORUMLULUĞU HİÇBİR ZAMAN BU BÖLÜM 19.4'ÜN BELİRLEDİĞİ TUTARI AŞMAZ.
+
+19.5 Sınırlandırılmayan Sorumluluk
+
+BU KOŞULLARDAKİ HİÇBİR HÜKÜM ŞUNLARI HARİÇ TUTMAZ VEYA SINIRLANDIRMAZ: (A) İHMALDEN KAYNAKLANAN ÖLÜM VEYA KİŞİSEL YARALANMA SORUMLULUĞU; (B) DOLANDIRICILIK VEYA HİLELİ BEYANDAN DOĞAN SORUMLULUK; (C) KASTTAN VEYA AĞIR İHMALDEN DOĞAN SORUMLULUK; (D) SÖZLEŞMEYLE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN ÜRÜN SORUMLULUĞU HUKUKUNDAN DOĞAN SORUMLULUK; VEYA (E) UYGULANABİLİR HUKUK ÇERÇEVESİNDE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN DİĞER HER TÜRLÜ SORUMLULUK.
+
+19.6 Bu Sınırların Uygulanışı
+
+Hizmetlerin fiyatları bu Bölüm 19'daki sınırları yansıtır. Bir Enterprise Aboneliği için Kurumsal Yazılım Lisansının veya Sipariş Formunun sorumluluk sınırı olarak belirlediği tutar, Bölüm 19.3'teki tutarın yerini alır ve Sipariş Formu aksini belirtmedikçe Bölüm 19.4 bu tutara uygulanır.
+
+Tüketiciyseniz Bölüm 19.3 ve 19.4 ile Bölüm 19.2'nin son cümlesi size uygulanmaz. Bölüm 19.1 ve 19.2'nin geri kalanı yalnızca ikamet ettiğiniz ülkenin emredici hukukunun izin verdiği ölçüde uygulanır ve bu hukukun size tanıdığı, sözleşmeyle sınırlandırılamayan tüm haklarınız saklı kalır.
+
+20. Tazmin Yükümlülüğü
+
+20.1 Sizin Tarafınızdan
+
+Aşağıdakilerden doğan her türlü üçüncü taraf talebine ve bunun sonucunda ortaya çıkan zarar, kayıp ve masraflara (makul hukuki masraflar dahil) karşı Rediacc'ı, lisans verenlerini, yöneticilerini, direktörlerini, çalışanlarını ve temsilcilerini tazmin eder, savunur ve zarar görmemelerini sağlarsınız: (a) Müşteri Verileriniz veya Makinelerinizde dağıtılan içerik ve uygulamalar; (b) Hizmetleri bu Koşulları veya Kabul Edilebilir Kullanım Politikasını ihlal ederek kullanmanız; (c) bir Bakım Politikası dahil, kimlik bilgilerinizle veya Makinelerinizde çalışan, size ait otomasyon; ya da (d) herhangi bir yasayı veya üçüncü taraf hakkını ihlal etmeniz. Bu paragraf tüketicilere uygulanmaz. Diğer herkes için yalnızca sizin veya kullanıcılarınızın talep bakımından kusurlu olduğu ölçüde uygulanır; Yapay Zekâ Asistanı ve Rediacc'ın seçtiği bir sağlayıcı dahil Hizmetlerin talebe neden olduğu ölçüde uygulanmaz.
+
+20.2 Rediacc Tarafından
+
+Ücretli Abonelikler için Rediacc; Rediacc tarafından sağlanan haliyle Şirket İçi Yazılımın veya Platformun üçüncü tarafın fikri mülkiyet hakkını ihlal ettiği yönündeki her türlü üçüncü taraf talebine karşı sizi savunur ve kesinleşmiş veya uzlaşmayla kararlaştırılmış zararları öder; şu şartla ki siz: (a) talebi Rediacc'a derhal bildirirsiniz; (b) savunma ve uzlaşma üzerindeki tek yetkiyi Rediacc'a verirsiniz; ve (c) masrafları Rediacc'a ait olmak üzere makul iş birliği sağlarsınız.
+
+Hizmetler böyle bir talebin konusu olursa veya Rediacc'ın görüşüne göre olma ihtimali bulunursa, Rediacc şunları yapabilir: (i) Hizmetleri kullanmaya devam etme hakkını sizin için temin etmek; (ii) etkilenen bileşeni ihlal etmeyecek şekilde değiştirmek veya yenisiyle değiştirmek; ya da (iii) bunların hiçbiri ticari olarak uygulanabilir değilse etkilenen Aboneliği sonlandırıp ödenmiş, kullanılmamış ücretleri iade etmek.
+
+Rediacc, sizin yaptığınız değişikliklerden, Rediacc tarafından sağlanmayan yazılım veya verilerle birleştirmeden, Ücretsiz Hizmetlerden ya da bu Koşulları ihlal eden kullanımdan doğan talepler bakımından bu bölüm kapsamında yükümlülük taşımaz. Bu bölüm, ihlal taleplerine ilişkin Rediacc'ın tüm sorumluluğunu belirtir.
+
+21. Süre, Askıya Alma ve Fesih
+
+Bu Koşullar, ilk kabulünüzden Hesabınız kapatılıp Hizmetleri kullanmayı bırakana kadar geçerlidir. Aboneliğinizi iptal edebilir ve Hesabınızı istediğiniz zaman hesap portalından veya contact@rediacc.com <mailto:contact@rediacc.com> adresine yazarak kapatabilirsiniz.
+
+Rediacc şu durumlarda Hizmetleri kısmen veya tamamen askıya alabilir: (a) Rediacc'ın size kestiği bir faturanın vadesi otuz (30) günden fazla geçmişse ve faturanın ilişkin olduğu Abonelik veya değişiklik Bölüm 7.5 uyarınca zaten sona ermiyorsa; (b) belgelenmiş olgular, Bölüm 8.4'ün, Bölüm 22'nin veya Kabul Edilebilir Kullanım Politikasının önemsiz sayılamayacak, süren veya tekrarlanması muhtemel bir ihlalini gösteriyorsa ya da kullanımınızın Rediacc'ın, Hizmetlerin veya başkalarının güvenliğini tehlikeye attığını gösteriyorsa; veya (c) yasa bunu gerektiriyorsa. Bir tutarı alıkoyma hakkınız olduğu sürece o tutar vadesi geçmiş sayılmaz. Tutara anlaşılır gerekçelerle metin biçiminde itiraz ederseniz Rediacc, yanıtından on dört (14) gün sonrasına kadar bu nedenle askıya almaz. Bir faturanın yüzde ondan (%10) azı eksikse Rediacc askıya almaz. Askıya alma yalnızca gerekli olanı kapsar. (a) bendinde bu yalnızca faturanın ilişkin olduğu hizmettir. (b) bendinde, bunun yettiği hallerde yalnızca Yapay Zekâ Asistanı veya yalnızca web konsolundan verilen komutlardır. Aksi halde ayrıca yeni lisansların verilmesi ve Rediacc tarafından barındırılan depolamaya yeni yedeklerdir; bu yetmiyorsa daha fazlası da olabilir. (a) veya (b) uyarınca her askıya alma hakkında bir kişi karar verir. Neden ortadan kalktığında Rediacc askıyı gecikmeksizin kaldırır. Herkese uygulanan teknik sınırlar ve ödenmemiş bir Aboneliğin Bölüm 7.5 uyarınca sona ermesi askıya alma değildir.
+
+Taraflardan her biri, diğer tarafın metin biçimindeki bir bildirimden sonra otuz (30) gün içinde gidermediği esaslı bir ihlal nedeniyle bu Koşulları feshedebilir. Taraflardan her biri, ihlalin giderilmesi için süre tanımadan haklı bir nedenle feshedebilir; bunu Rediacc yaparsa aşağıdaki (1) numaralı paragraf yine uygulanır. Her iki tarafın menfaatleri tartıldıktan sonra bir taraftan ihlalin giderilmesini veya ödenmiş dönemin sonunu beklemesi istenemeyecekse haklı bir neden vardır. Fesih metin biçiminde yapılmalıdır. Rediacc feshederse olguları ve gerekçeyi belirtir. Siz haklı bir nedenle feshederseniz Rediacc, talep üzerine bu nedeni kabul edip etmediğini size bildirir. Rediacc, Ücretsiz plana ilişkin sözleşmenizi metin biçiminde en az otuz (30) gün önceden bildirimde bulunarak sona erdirebilir; tüketiciler için Bölüm 10 da uygulanır. Rediacc sözleşmeyi bir ihlal nedeniyle sona erdirirse bu Bölümün sonundaki (1) ila (4) numaralı paragraflar uygulanır.
+
+Sona erme halinde:
+
+- Şirket İçi Yazılım lisansınız ve Platformun ücretli işlevlerine erişiminiz mevcut faturalandırma döneminin sonunda; Rediacc ihlal nedeniyle feshederse bildiriminde belirtilen günde; siz ihlal nedeniyle feshederseniz sizin belirttiğiniz günde sona erer. Bundan sonra da kurulu yazılımı, Makinelerinizde zaten bulunan Depoları başlatmak, çalıştırmak, durdurmak ve silmek, verilerinizi dışarı kopyalamak, kendi yedeklerinizi geri yüklemek ve eski Makine bozulmuşsa bir Depoyu başka bir Makineye taşımak için kullanabilirsiniz. Bu ücretsizdir ve bir bitiş tarihi yoktur. Geçerli bir lisans gerektiren bir işlev, o lisanstaki tarihe kadar çalışır. Bu izin, lisans kontrolü kasten değiştirilmiş yazılımı kapsamaz. Rediacc çalışan Depoları uzaktan kapatmaz
+- Makinelerinizdeki Müşteri Verileri kontrolünüz altında kalır; sona erme Rediacc'a bunlara erişme veya bunları silme hakkı vermez
+- Hesap verileri dışa aktarma için otuz (30) gün saklanır, ardından aktif sistemlerden silinir; Rediacc'ın yasa gereği veya Gizlilik Politikası uyarınca tutmak zorunda olduğu kayıtlar hariçtir
+- Bölüm 1, 3, 4, 6.2, 6.6, 7, 8.4, 8.5, 10 ila 13, 15 ve 17 ila 27, hâlâ önem taşıdıkları ölçüde yürürlükte kalır. Sona ermeden önceki döneme ilişkin talepler saklı kalır
+- Rediacc'ta saklanan yedekler, Rediacc feshetse bile, sona ermeden sonra en az otuz (30) gün boyunca, başka bir Makineye de olmak üzere, indirilebilir ve geri yüklenebilir. Bildirimimiz silme gününü belirtir ve o günden önce size iki kez e-postayla hatırlatırız. Feshe itiraz ederseniz aşağıdaki (3) numaralı paragraf bu süreyi uzatır. Bölüm 13'teki daha uzun süreler saklı kalır
+
+(1) Önce uyarı. Askıya almadan veya ihlal nedeniyle fesihten önce Rediacc; Hesap e-posta adresine, Hesabın tüm sahiplerine ve yöneticilerine ve bize bir fatura e-posta adresi verdiyseniz o adrese yazar. Mesajda olgular, ilgili Bölüm, neyin ne zaman duracağı ve ne yapabileceğiniz belirtilir. Bundan sonra sorunu çözmek veya yanıt vermek için en az yedi (7) gününüz, tüketiciyseniz on dört (14) gününüz vardır. Rediacc bu uyarı olmadan yalnızca şu üç halde askıya alabilir: beklemek, özellikle paragraf (4)(b) ve (f)'deki hallerde, Hizmetlere veya başkalarına ciddi zarar verecekse; biri lisans kontrolünü kasten tahrif etmiş veya kapatmışsa; ya da yasa bunu gerektiriyorsa. Bu durumda mesajı, yasa yasaklamadıkça, en geç askıya alma başladığında alırsınız. Bu hallerde de Rediacc, yasa daha erken bir sona erme gerektirmedikçe, sözleşmeyi ancak yanıt vermek için yedi (7) veya on dört (14) gününüz olduktan sonra sona erdirir. Rediacc yalnızca Bölüm 6.2 uyarınca Ücret Alınmayan Hesaplara yeni lisans vermeyi reddediyorsa uyarı gerekmez. Gerekçeyi aynı gün alırsınız; tüketiciler için Bölüm 10 saklıdır.
+
+(2) Neler devam eder. Askıya alma sırasında çalışan Depolar çalışmaya devam eder ve onları başlatabilir, çalıştırabilir ve durdurabilirsiniz. Zaten kurulmuş lisanslar, içlerindeki tarihe kadar geçerli kalır. Kendi hesap sunucunuzu çalıştırıyorsanız, lisanslar onun sertifikasına da ihtiyaç duyar. Bu nedenle Rediacc, bu sunucu tehlikenin bir parçası olmadıkça, askıya alma başladığında en az otuz (30) gün daha geçerli bir sertifika alabilmenizi sağlar. Oturum açabilir, ödeme yapabilir, bize yanıt verebilir, saklanan yapılandırmanızı indirebilir ve Rediacc'ta saklanan yedekleri indirebilir veya başka bir Makineye de olmak üzere geri yükleyebilirsiniz. Rediacc bu yedeklerin hiçbirini askıya alma nedeniyle silmez. Rediacc tarafından barındırılan depolamaya yeni yedekler durabilir. Kendi depolamanıza yedeklemeler, tehlikenin bir parçası olmadıkça, başlangıçtan sonra en az otuz (30) gün, sözleşme daha erken sona eriyorsa sona erene kadar devam eder. Mesaj, başka bir yedekleme kurabilmeniz için neyin ne zaman duracağını belirtir. Rediacc kendi verilerinize erişiminizi para nedeniyle hiçbir zaman sınırlamaz. Bu erişimi yalnızca kendisi hukuka aykırı olan veya bir saldırı taşıyan içerik için, yalnızca bu durum sürdüğü müddetçe veya yasa gerektiriyorsa sınırlar.
+
+(3) İtiraz ederseniz. Bir askıya almaya, içeriğin kaldırılmasına, Bölüm 6.2 uyarınca yeni lisans verilmesinin reddine, ihlal nedeniyle feshe ve Bölüm 6.2, 6.6 veya 8.5 uyarınca kesilen bir faturaya contact@rediacc.com <mailto:contact@rediacc.com> adresine e-postayla itiraz edebilirsiniz. Bir kişi olguları yeniden inceler ve beş (5) iş günü içinde gerekçeli yanıt verir. Aynı itirazı yeni olgular olmadan tekrar gönderirseniz ilk yanıtımıza atıf yapabiliriz. Bir feshe itirazınız sürerken, yanıtımızdan sonraki otuz (30) gün boyunca ve buna ilişkin bir dava sürerken Rediacc, sona erme nedeniyle yedeklerinizin ve Hesap verilerinizin hiçbirini silmez. Hesabınızı kendiniz kapatırsanız verilerini yine talebiniz üzerine sileriz. Haksız idiysek sözleşmeyi eski haline getirir, kaybedilen günleri ödenmiş döneminize ekler, faturayı iptal eder ve haklı nedene ilişkin kaydı sileriz (Gizlilik Politikası Bölüm 5). Sözleşme sona erdiğinde hâlâ ödenmemiş olan bir sipariş geri gelmez; yeniden sipariş verebilirsiniz. Diğer haklarınız ve mahkemeye başvurma hakkınız saklı kalır.
+
+(4) Haklı nedenler. Rediacc için haklı bir neden, kural olarak, sizin veya Yetkili Kullanıcılarınızın aşağıdakilerden birini kasten yapmasıdır:
+(a) lisans kontrolünü veya bir Makine tanımlayıcısını tahrif etmek, kontrolü kapatmak ya da bu şekilde değiştirilmiş yazılımı kullanmak veya başkasına vermek;
+(b) Hizmetlere saldırmak ya da Yapay Zekâ Asistanı dahil Hizmetleri başkalarına saldırmak veya kötü amaçlı yazılım, kimlik avı ya da başka bir ağır suç için kullanmak;
+(c) kim olduğunuz, konumunuz, Makinelerinizin sayısı veya ücretsiz ya da daha ucuz bir planın bağlı olduğu olgular hakkında Rediacc'ı aldatmak ya da, her iki halde de ödememe niyetiyle, sipariş vermek veya bir ödemeyi geri çağırmak;
+(d) buna hakkı olmadan lisansları satmak, kiraya vermek veya devretmek ya da Hizmetleri başkaları için çalıştırmak;
+(e) Bölüm 22'yi ihlal etmek veya onunla ilgili yanlış beyanda bulunmak;
+(f) personelimizi şiddetle veya başka bir ciddi zararla tehdit etmek ya da bir uyarıdan sonra onları taciz etmeye devam etmek.
+Tek bir kullanıcının eylemi, yalnızca yönetiminiz bunu biliyorsa veya mesajımızdan sonra gecikmeksizin durdurmazsanız haklı bir nedendir. Rediacc her durumun koşullarını değerlendirir. Yasanın tanıdığı diğer haklı nedenler saklı kalır. Şunlar haklı bir neden değildir: bir hata, kusurunuz olmadan çalınan erişim, tek başına birden fazla Ücret Alınmayan Hesap (Bölüm 6.2), Aboneliğinizin kapsadığından daha fazla Makine (Bölüm 6.5), Kabul Edilebilir Kullanım Politikasına uyan güvenlik araştırması, bir şikâyet, eleştiri, değerlendirme veya hukuki talep.
+
+22. İhracat Kontrolü ve Yaptırımlar
+
+Şirket İçi Yazılım, yayımlanmış standart algoritmalar kullanan şifreleme içerir. Kendi değerlendirmemize göre, Tüzük (AB) 2021/821 Ek I, Kategori 5, Bölüm 2'ye ilişkin Not 3'ün (Kriptografi Notu, kitlesel pazar ürünleri) koşullarını karşılar; bu nedenle o Ek'in 5D002 maddesi yazılımı denetime tabi tutmaz. ABD İhracat İdaresi Yönetmelikleri uygulandığı ölçüde karşılık gelen sınıf ECCN 5D992.c'dir. Her ikisi de kendi değerlendirmemizdir, bir makamın kararı değildir. Yaptırımlar, son kullanım kuralları ve ülkenizin ithalat kuralları yine de geçerli olabilir.
+
+Kapalı yerler. Avrupa Birliği hukuku, Hizmetleri ve Şirket İçi Yazılımı belirli yerlerdeki kişi ve kuruluşlara satmamızı, sağlamamızı veya lisanslamamızı ve bunlar için hizmet vermemizi yasaklar. Bugün bu yerler Rusya, Belarus ve Kuzey Kore'dir. Güncel liste belgelerimizdedir <https://www.rediacc.com/tr/docs/installation>. Bu, her plan için, ücretsiz hesaplar, ücretsiz lisanslar, indirmeler, güncellemeler ve destek için de geçerlidir.
+
+Şirket İçi Yazılımı kapalı bir yerdeki makinelere kuramaz veya orada kullanamazsınız; oradaki birine ya da orada kullanılmak üzere devredemezsiniz. Avrupa Birliği'nin veya Birleşmiş Milletler'in yaptırım listesinde bulunan ya da böyle bir kişinin sahip olduğu veya kontrol ettiği kişi ve kuruluşlara hiçbir şey sağlamayız. Hizmetleri, kitle imha silahları dahil, bu yasaların yasakladığı bir son kullanım için kullanamazsınız. Ayrıca, size uygulandıkları ve Avrupa Birliği'nin veya üye devletlerinin hukuku bunu yasaklamadığı ölçüde diğer ülkelerin ihracat yasalarına uyarsınız.
+
+Bunu ağ adresinizin ülkesi ve bize bildirdikleriniz ile kontrol ederiz. Yasanın gerektirdiği ölçüde Hizmetleri reddedebilir veya durdurabiliriz. Yanılıyorsak, örneğin seyahat ettiğiniz veya VPN kullandığınız için, contact@rediacc.com <mailto:contact@rediacc.com> adresine yazın; durumu inceleriz.
+
+23. Telif Hakkı Şikâyetleri (DMCA)
+
+Rediacc fikri mülkiyet haklarına saygı gösterir ve iddia edilen ihlallere ilişkin bildirimlere ABD Dijital Binyıl Telif Hakkı Yasası (17 U.S.C. 512) ve AB Dijital Hizmetler Yasası uyarınca yanıt verir. Bildirimleri "Copyright notice" konusuyla contact@rediacc.com <mailto:contact@rediacc.com> adresine gönderin. Bir bildirim şunları içermelidir:
+
+- telif hakkı sahibinin veya adına hareket etmeye yetkili bir kişinin fiziksel veya elektronik imzası
+- ihlal edildiği iddia edilen telif hakkıyla korunan eserin tanımı
+- ihlal ettiği iddia edilen materyalin tanımı ve onu bulmaya makul ölçüde yetecek bilgi
+- e-posta adresi dahil iletişim bilgileriniz
+- kullanımın telif hakkı sahibi, temsilcisi veya hukuk tarafından yetkilendirilmediğine iyi niyetle inandığınıza dair bir beyan
+- bildirimdeki bilgilerin doğru olduğuna ve hak sahibi adına hareket etmeye yetkili olduğunuza dair, yalan yere yemin cezası altında bir beyan
+
+Materyali kaldırılan kişi, 17 U.S.C. 512(g)(3)'ün gerektirdiği bilgilerle aynı adrese bir karşı bildirim gönderebilir. Rediacc, uygun hallerde tekrarlayan ihlalcilerin Hesaplarını sonlandırır. Depolar Rediacc'ın kontrol etmediği Makinelerde çalıştığından, Rediacc oradaki materyali doğrudan kaldıramayabilir ve bunun yerine bildirimi Müşteriye iletip Bölüm 21 uyarınca işlem yapabilir.
+
+24. Bu Koşullardaki Değişiklikler
+
+Rediacc bu Koşulları güncelleyebilir. Her sürüm; sürüm tanımlayıcısı, yürürlük tarihi ve sağlama toplamıyla yayımlanır ve önceki sürümler bu sayfada bağlantısı verilen arşivde erişilebilir kalır.
+
+Esaslı bir değişiklikte Rediacc, değişiklik yürürlüğe girmeden en az otuz (30) gün önce Hesap adresine e-postayla ve web sitesinde sizi bilgilendirir. Kuruluşunuzun kendi Rediacc hesap sunucusu varsa esaslı bir değişiklik, kuruluşunuzun kullanıcıları için bu tarihte veya söz konusu sunucunun e-postayı göndermesinden otuz (30) gün sonra, hangisi daha geç ise o tarihte yürürlüğe girer. Esaslı bir değişiklik, ancak Bölüm 2'de açıklanan açık bir eylemle kabul ettiğinizde sizi bağlar. O zamana kadar sözleşmeniz kabul ettiğiniz sürümle devam eder ve Rediacc, ücretli bir Aboneliği ödediğiniz dönemin sonuna kadar sunar. Sonraki dönem için kabulünüz gerekir: Rediacc bundan önce yenileme faturası göndermez ve kabul etmezseniz Abonelik ödenmiş dönemle birlikte sona erer. Rediacc değişikliği size bu bitişten önce otuz (30) günden (aylık Abonelik) veya altmış (60) günden (yıllık Abonelik) daha kısa bir süre kala bildirmişse Abonelik, kabul ettiğiniz sürümle bir kez daha yenilenir. Ücretsiz planda kullanmaya devam etmeniz, değişikliğin yürürlüğe girdiği günden itibaren kabulünüze bağlı olabilir. Kabul etmezseniz Hizmetleri kullanmayı bırakabilir ve Aboneliğinizi iptal edebilirsiniz.
+
+Düzeltme veya haklarınızı azaltmayan bir açıklama gibi esaslı olmayan bir değişiklik yayımlandığında yürürlüğe girer.
+
+25. Uygulanacak Hukuk ve Mahkemeler
+
+Bu Koşullar ve bunlardan veya bunlarla bağlantılı olarak doğan her türlü uyuşmazlık, kanunlar ihtilafı kuralları ve Birleşmiş Milletler Uluslararası Mal Satımına İlişkin Sözleşmeler Konvansiyonu hariç olmak üzere Estonya Cumhuriyeti hukukuna tabidir. Bölüm 26 saklı kalmak üzere, Tallinn, Estonya'daki Harju İlçe Mahkemesi (Harju Maakohus) münhasır yetkilidir. Bu mahkeme seçimi tüketicilere uygulanmaz. Bölüm 26'ya hangi hukukun uygulanacağını Bölüm 26.2 belirler.
+
+Tüketiciyseniz bu hukuk seçimi, ikamet ettiğiniz ülkenin hukukunun emredici hükümlerinin sağladığı korumadan sizi yoksun bırakmaz. Tüketicilerle bir mahkeme kararlaştırılmamıştır: yasanın belirlediği mahkemeler karar verir. Avrupa Birliği'ndeki bir tüketici kendi yerleşim yerinde dava açabilir ve yalnızca orada dava edilebilir. Aynısı, Amerika Birleşik Devletleri dışındaki diğer her ülkedeki tüketici için de geçerlidir. Amerika Birleşik Devletleri'ndeki kullanıcılar için Bölüm 26 uygulanır.
+
+Tüketiciyseniz ve sizinle bir uyuşmazlığı çözemezsek, Estonya Tüketiciyi Koruma ve Teknik Düzenleme Kurumu bünyesindeki Tüketici Uyuşmazlıkları Komisyonu'na (Tarbijavaidluste komisjon) başvurabilirsiniz: Endla 10a, 10122 Tallinn, Estonya, e-posta avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, telefon +372 620 1707, web sitesi www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. Süreç sizin için ücretsizdir. Usul kurallarını Komisyon web sitesinde <https://www.ttja.ee/en/about-consumer-disputes-committee> ve Estonya Tüketiciyi Koruma Kanunu’nda (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS> okuyabilirsiniz. Mahkemeye gitme hakkınız saklıdır.
+
+Taraflardan her biri, fikri mülkiyet haklarının fiili veya yaklaşan ihlalini ya da gizlilik ihlalini önlemek için herhangi bir yetkili mahkemeden ihtiyati tedbir veya diğer hakkaniyet temelli çözüm talep edebilir.
+
+26. Amerika Birleşik Devletleri Kullanıcıları için Tahkim ve Toplu Dava Feragati
+
+Bu bölüm yalnızca Amerika Birleşik Devletleri'nde ikamet ediyorsanız veya kuruluşunuzun ana iş yeri Amerika Birleşik Devletleri'ndeyse geçerlidir. Uyuşmazlıkların bireysel bağlayıcı tahkimle çözülmesini gerektirir ve jüri yargılaması ile toplu davaya katılma hakkından feragat eder. Lütfen dikkatle okuyun. Avrupa Birliği'ndeki veya Amerika Birleşik Devletleri dışındaki başka yerlerdeki kullanıcılara uygulanmaz. Amerika Birleşik Devletleri dışında yaşarken tüketici olarak yaptığınız bir sözleşmeye de uygulanmaz.
+
+26.1 Önce Gayriresmî Çözüm
+
+Tahkim veya küçük davalar mahkemesinde dava başlatmadan önce, uyuşmazlığı olan taraf diğerine uyuşmazlığı ve talep edilen çözümü açıklayan yazılı bir bildirim göndermelidir (Rediacc'a contact@rediacc.com <mailto:contact@rediacc.com> adresine; size Hesap e-postanıza). Taraflar, bildirimin alınmasından sonraki altmış (60) gün boyunca, taraflardan birinin talebi halinde bireysel bir görüşme dahil, uyuşmazlığı iyi niyetle gayriresmî olarak çözmeye çalışır. Bu süre boyunca zamanaşımı süreleri durur.
+
+26.2 Tahkim Anlaşması
+
+Sizinle Rediacc arasında bu Koşullardan veya Hizmetlerden doğan ya da bunlarla ilgili olan ve gayriresmî olarak çözülemeyen her türlü uyuşmazlık, talep veya ihtilaf; bu bölümle değiştirilmiş haliyle, American Arbitration Association ("AAA") tarafından Tüketici Tahkim Kuralları (Hizmetleri ağırlıklı olarak kişisel veya ev içi amaçlarla kullanıyorsanız) veya Ticari Tahkim Kuralları (diğer tüm durumlarda) uyarınca yürütülen bağlayıcı bireysel tahkimle çözülür. Rediacc aleyhine aynı veya koordineli vekiller tarafından ya da onların yardımıyla yirmi beş (25) veya daha fazla benzer talep sunulduğunda, AAA'nın Toplu Tahkim Ek Kuralları (Mass Arbitration Supplementary Rules) da uygulanır. AAA kurallarına www.adr.org <https://www.adr.org/> adresinden ulaşılabilir.
+
+Tahkim edilebilirliğe ilişkin tüm soruları mahkeme değil hakem karara bağlar; ancak Bölüm 26.4 ve 26.7 ile ilgili soruları mahkeme karara bağlar. Taraflar aksini kararlaştırmadıkça tahkim, video konferansla veya ikamet ettiğiniz ilçede (county) yapılır. Hakem, bir mahkemenin hükmedebileceği bireysel çözümün aynısına hükmedebilir; ancak yalnızca çözüm talep eden bireysel taraf lehine ve yalnızca o tarafın bireysel talebi için gereken ölçüde. Bu bölüm, geçerliliği, yorumu ve icrası dahil olmak üzere ABD Federal Tahkim Yasasına (Federal Arbitration Act) tabidir. Bu yasanın bir konuyu başka bir hukuka bıraktığı hallerde, dava açıldığı sırada ikamet ettiğiniz veya kuruluşunuzun ana iş yerinin bulunduğu ABD eyaletinin, federal bölgesinin ya da topraklarının hukuku uygulanır. Tahkim yeri de orasıdır. Estonya hukuku bu bölüme uygulanmaz; bu Koşulların geri kalanı için Bölüm 25'te belirtilen hukuk geçerliliğini korur.
+
+26.3 Ücretler
+
+AAA başvuru, yönetim ve hakem ücretlerinin ödenmesi AAA kurallarına tabidir. 10.000 USD veya daha düşük tutarlı bireysel tüketici talebinde, hakem talebi mesnetsiz veya yersiz bir amaçla ileri sürülmüş bulmadıkça bu ücretleri Rediacc öder. Bu taahhüt, Toplu Tahkim Ek Kurallarının uygulandığı talepler için geçerli değildir; bu durumda her taraf AAA kurallarına göre kendi payını öder.
+
+AAA bir davayı reddeder veya durdurursa talep, Bölüm 25 uyarınca bir mahkemeye götürülebilir. Bu durumda Bölüm 26.4 ve 26.7 uygulanmaya devam eder.
+
+26.4 Toplu Dava ve Jüri Yargılaması Feragati
+
+SİZ VE REDIACC, HER BİRİNİZ JÜRİ YARGILAMASI HAKKINDAN FERAGAT EDER VE UYUŞMAZLIKLARIN YALNIZCA BİREYSEL TEMELDE ÇÖZÜLMESİNİ, HERHANGİ BİR TOPLU, KOLLEKTİF, BİRLEŞTİRİLMİŞ VEYA TEMSİLİ YARGILAMADA DAVACI VEYA GRUP ÜYESİ OLARAK ÇÖZÜLMEMESİNİ KABUL EDER. Hakem, Toplu Tahkim Ek Kurallarının yönetim için öngördüğü haller dışında birden fazla kişinin taleplerini birleştiremez. Bir uyuşmazlığı mahkeme karara bağlarsa jüri yargılamasından feragat, yalnızca o mahkemenin hukukunun izin verdiği ölçüde geçerlidir.
+
+26.5 Küçük Davalar İstisnası
+
+Taraflardan her biri bunun yerine ikamet ettiğiniz ilçedeki bir küçük davalar mahkemesinde veya küçük davalar konusunda yetkili başka bir mahkemede, talep o mahkemede kaldığı ve yalnızca bireysel temelde takip edildiği sürece bireysel bir talepte bulunabilir.
+
+26.6 Tahkimden Çıkma Hakkı
+
+Bu tahkim anlaşmasından, bu Koşulları ilk kabul etmenizden sonraki otuz (30) gün içinde, adınızı, Hesap e-postanızı (Ücretsiz Lisans için rdc legal komutunun gösterdiği Makine tanımlayıcısını) ve tahkimden çıktığınızı belirterek "Arbitration opt out" konusuyla contact@rediacc.com <mailto:contact@rediacc.com> adresine e-posta göndererek çıkabilirsiniz. Çıkmak bu Koşulların diğer hiçbir bölümünü etkilemez. Çıkarsanız uyuşmazlıklarınıza Bölüm 25 uygulanır.
+
+Rediacc bu bölümde esaslı bir değişiklik yaparsa, değişikliğin yürürlüğe girmesinden sonraki otuz (30) gün içinde aynı bildirimi göndererek değişikliği reddedebilirsiniz; bu durumda bu bölümün en son kabul ettiğiniz sürümü uygulanmaya devam eder.
+
+26.7 Ayrılabilirlik
+
+Bölüm 26.4'teki toplu dava feragati belirli bir talep veya çözüm isteği bakımından uygulanamaz bulunursa, o talep veya istek ayrılır ve diğer tüm taleplerin tahkiminden sonra tahkimde değil, Bölüm 25 uyarınca mahkemede karara bağlanır. Kamu yararına ihtiyati tedbir talebi uygulanabilir hukuk uyarınca (McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017) dahil) feragat edilemiyor veya tahkime götürülemiyorsa, o talep ayrılır, bireysel taleplerin tahkimi sonuçlanana kadar durdurulur ve mahkemece karara bağlanır. Bu bölümün geri kalanı yürürlükte kalır.
+
+27. Genel Hükümler
+
+- Sözleşmenin bütünlüğü. Bu Koşullar, Bölüm 2'de sıralanan belgeler ve varsa Sipariş Formu ile birlikte sizinle Rediacc arasında Hizmetlere ilişkin tüm sözleşmeyi oluşturur ve bu konudaki önceki tüm anlaşmaların yerine geçer. Bir Sipariş Formu bu Koşullarla çelişirse, o Abonelik için Sipariş Formu geçerlidir.
+- Sözleşmenin devri. (1) Rediacc'ın önceden yazılı onayı olmadan bu Koşulları devredemezsiniz.
+(2) Bu sözleşmeyi bir bütün olarak, Rediacc işini bizden devralan bir şirkete veya ülkenizdeki müşterilerle olan sözleşmelerimizi devralan, grubumuza ait bir şirkete devredebiliriz. Bunu size en az altmış (60) gün önce, metin biçiminde, o şirketin adı, adresi ve sicil kaydı ile devir tarihini belirterek bildiririz. Bu tarihten önce metin biçiminde itiraz ederseniz sözleşme devredilmez; bu durumda sözleşmeyi devir tarihinde hüküm doğurmak üzere feshedebiliriz ve bu halde sonraki süre için ödenen ücretleri iade ederiz. Siz de devirden sonraki altmış (60) güne kadar sözleşmeyi metin biçiminde, bildirim süresi olmaksızın feshedebilirsiniz; sona ermeden sonraki süre için ödenen ücretleri iade ederiz.
+(3) Yeni şirket tüm yükümlülükleri devralır. Devirden önce doğan yükümlülüklerden onunla birlikte biz de sorumlu kalırız. Devrin kendisi sözleşmede hiçbir şeyi değiştirmez: fiyat, süre, uygulanacak hukuk ve yetkili mahkemeler aynı kalır.
+- Mücbir sebep. Hiçbir taraf, ödeme yükümlülükleri hariç, makul kontrolü dışındaki olayların neden olduğu gecikme veya ifa etmemeden sorumlu değildir.
+- Bildirimler. Rediacc bildirimleri Hesap e-postasına veya hesap portalı üzerinden gönderir. Rediacc'a bildirimler contact@rediacc.com <mailto:contact@rediacc.com> adresine gönderilir.
+- Elektronik sözleşme. Kendi yapılandırdığınız otomasyon dahil, açık bir elektronik eylemle kabulün geçerli bir imza olduğunu ve kabulün elektronik kayıtlarının delil olarak kabul edilebileceğini kabul edersiniz.
+- Ayrılabilirlik ve feragat etmeme. Herhangi bir hüküm uygulanamaz bulunursa izin verilen azami ölçüde uygulanır ve bu Koşulların geri kalanı yürürlükte kalır. Bir hükmün uygulanmaması feragat anlamına gelmez.
+- Bağımsız taraflar. Taraflar bağımsız yüklenicilerdir. Bu Koşullardaki hiçbir şey ortaklık, vekâlet veya iş ilişkisi yaratmaz ve üçüncü taraf lehtarlar yoktur.
+
+28. Bu Koşulların Kaynağı
+
+Bu Koşulların bazı bölümleri, Common Paper, Inc. tarafından Creative Commons Attribution 4.0 International lisansı (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>) altında yayımlanan Common Paper Terms of Service ve Common Paper Cloud Service Agreement Standard Terms Version 2.1'den (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>) uyarlanmıştır. Metin değiştirilmiştir: yeniden yapılandırılmış, Hizmetler için hazırlanan hükümlerle (tahkim, ihracat, telif hakkı ve kabul bölümleri dahil) birleştirilmiş ve Hizmetlere uyarlanmıştır. Common Paper, Inc. bu Koşulları onaylamaz.
+
+Tüketiciler için özel kurallar
+
+Bu bölüm, tüketiciyseniz, yani sözleşmeyi ağırlıklı olarak ticari, işletmesel veya mesleki faaliyetinizin dışındaki amaçlarla yapan bir gerçek kişiyseniz uygulanır. Numaralı Bölümlere göre önceliklidir.
+
+(1) Sipariş ve fiyat. Ücretli bir Aboneliği "Ödeme yükümlülüğüyle sipariş ver" düğmesiyle sipariş edersiniz. Bundan hemen önce size planı, lisans sayısını, faturalandırma dönemini, her faturalandırma dönemi ve ay için katma değer vergisi dahil toplam fiyatı, süreyi ve nasıl iptal edileceğini gösteririz. Bu fiyat, varsa ülkenizin katma değer vergisini veya benzer bir vergisini içerir. Sipariş sayfasının gösterdiği para birimindedir ve faturayı banka havalesiyle bu para biriminde ödersiniz. Yasa katma değer vergisi oranını değiştirirse, toplam fiyat bir sonraki faturalandırma döneminden itibaren aradaki fark kadar artar veya azalır; dönem başlamadan önce aldığınız o döneme ait fatura bunu gösterir.
+
+(2) Süre. Aylık Abonelik aydan aya yenilenir. İçinde bulunulan faturalandırma ayının sonunda geçerli olmak üzere istediğiniz zaman iptal edebilirsiniz. Yıllık Abonelik bir yıl sürer ve sonra biter. Kendiliğinden yenilenmez. Bitmeden en az otuz (30) gün önce e-postayla hatırlatırız; o zaman yeniden sipariş verebilirsiniz.
+
+(3) İptal (fesih) ve cayma. Aboneliğinizi hesap portalında, contact@rediacc.com <mailto:contact@rediacc.com> adresine metin biçiminde veya oturum açmadan web sitemizdeki "Sözleşmeleri buradan feshet" düğmesiyle iptal edebilirsiniz. Portal veya düğme üzerinden yapılan iptalin bize ulaştığını tarih ve saatiyle birlikte e-postayla hemen, diğer her iptalinkini gereksiz gecikme olmaksızın teyit ederiz. Aboneliğin biteceği günü de size e-postayla bildiririz. Ücretli bir Aboneliğin her siparişinden, daha yüksek bir plan veya daha fazla lisans siparişi dahil, on dört (14) gün içinde gerekçe göstermeden cayabilirsiniz; örneğin web sitemizdeki "Sözleşmeden cay" düğmesiyle. Bu Koşulların sonundaki bilgilendirme uygulanır. Hizmete siparişinizden hemen sonra başlarız. Caymanıza kadar geçen günler için yalnızca siparişte cayma süresi bitmeden başlamamızı açıkça istediyseniz ödersiniz; bu durumda toplam fiyatın, bu günlerin faturalandırma dönemindeki payına düşen kısmını ödersiniz. Aksi halde bu süre için hiçbir şey ödemezsiniz. Caymadan sonra Hesabınız siparişten önceki plana döner ve daha önce ödediğiniz bir plan, değişikliği hiç sipariş etmemişsiniz gibi devam eder. Son üç (3) yıl içinde bir siparişten caydıysanız, bir faturamızın vadesi geçmişse veya son siparişiniz ödenmeden sona erdiyse ve o zamandan beri bize hiçbir şey ödemediyseniz, sonraki planınız ödemeniz ulaştığında başlar. Cayma hakkınız devam eder. Cayma hakkı, hangi ülkede yaşarsanız yaşayın geçerlidir. Ülkenizin yasası size daha uzun bir süre veya daha fazla hak veriyorsa bunlara da sahipsiniz.
+
+(4) Yasal haklarınız. Ülkenizin tüketici hukukunun size verdiği haklar, özellikle dijital ürün sözleşmeye uygun değilse ve dijital ürünün güncellemeleri ile değişiklikleri bakımından saklıdır. Bu Koşulların hiçbir Bölümü bu hakları elinizden almaz.
+
+(5) İadeler. Bir siparişten cayarsanız, yalnızca (3) numaralı paragrafa göre borçlu olduğunuz tutarı düşerek onun için ödediğiniz her şeyi iade ederiz. Bir ayıp veya değişiklik nedeniyle fiyatı indirir veya sözleşmeyi sona erdirirseniz, sona ermeden sonraki süre için ödediğinizi ve dijital ürünün ayıplı olduğu süre için fazla ödediğinizi iade ederiz. Beyanınız bize ulaştıktan sonraki on dört (14) gün içinde banka havalesiyle ve ücretsiz öderiz.
+
+(6) Tüketicilere sunulmayanlar. Bakım Politikaları (Bölüm 12), Enterprise Abonelikleri, Enterprise test lisansı, Rediacc AI kredileri ve profesyonel hizmetler yalnızca işletmelere sunulur; bunu siparişten önce de söyleriz.
+
+(7) Yapay Zekâ Asistanı. Bölüm 12 size şu farklarla uygulanır. Bir adımı onaylarsanız bundan yalnızca, ekranın verilerin değiştirilebileceğini veya kaybolabileceğini size açık sözlerle söylediği ölçüde sorumlusunuz. Tüm yasal haklarınız saklı kalır. Bunlar arasında ücretsiz onarım, daha düşük bir fiyat, sözleşmenin sona erdirilmesi, yasanın istediği güncellemeler ve, yasanın tanıdığı hallerde, kaybolan veri gibi zararlar için tazminat vardır.
+
+(8) Otomatik yedek yoktur. Yapay Zekâ Asistanı bir değişiklikten önce kendiliğinden yedek almaz. Onu içeren bir plan sipariş ettiğinizde bunu size ayrıca söyler ve ayrı onayınızı isteriz.
+
+(9) Sözleşmeyi ihlal ederseniz. Bölüm 21'de belirtilen haller dışında, askıya almadan veya sona erdirmeden önce sizi uyarır ve dinleriz. Ücretli bir Aboneliği sona erdirirsek, sona ermeden sonraki süreye ilişkin ücreti on dört (14) gün içinde iade ederiz. Yalnızca bize şüpheye yer bırakmayacak şekilde borçlu olduğunuz veya bir mahkemenin karara bağladığı tutarı düşeriz. Bölüm 8.5 size uygulanmaz ve ücretsiz bir planın kullanımı için size sonradan hiçbir zaman fatura kesmeyiz. Bir ihlal nedeniyle tazminat ve diğer para talepleri bakımından yalnızca yasanın bize tanıdığı haklara sahibiz. Bölüm 21, orada tüketiciler için belirtilen daha uzun sürelerle uygulanır.
+
+Tüketiciler için cayma hakkı
+
+Cayma hakkına ilişkin bilgilendirme
+
+Cayma hakkı
+
+Bu sözleşmeden, herhangi bir gerekçe göstermeksizin 14 gün içinde cayma hakkına sahipsiniz.
+
+Cayma süresi, sözleşmenin yapıldığı günden itibaren 14 gün sonra sona erer.
+
+Cayma hakkını kullanmak için, bu sözleşmeden cayma kararınızı açık bir beyanla (örneğin postayla gönderilen bir mektup veya e-posta) bize (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, e-posta contact@rediacc.com <mailto:contact@rediacc.com>) bildirmeniz gerekir. Ekteki örnek cayma formunu kullanabilirsiniz, ancak bu zorunlu değildir. Cayma hakkınızı çevrimiçi olarak www.rediacc.com/tr/withdraw-contract <https://www.rediacc.com/tr/withdraw-contract> adresinden de kullanabilirsiniz. Bu çevrimiçi işlevi kullanırsanız, cayma bildiriminizin alındığına dair, içeriğini ve gönderildiği tarih ve saati de içeren bir teyidi gecikmeksizin kalıcı veri saklayıcısıyla (örneğin e-postayla) size göndeririz.
+
+Cayma süresine uymuş olmak için, cayma hakkını kullandığınıza ilişkin bildirimi cayma süresi dolmadan göndermeniz yeterlidir.
+
+Caymanın sonuçları
+
+Bu sözleşmeden cayarsanız, teslimat masrafları dahil (bizim sunduğumuz en ucuz standart teslimat türünden başka bir teslimat türünü seçmenizden doğan ek masraflar hariç) sizden aldığımız tüm ödemeleri, gecikmeksizin ve her durumda bu sözleşmeden cayma kararınızın bize bildirildiği günden itibaren en geç 14 gün içinde size iade ederiz. Aksini açıkça kabul etmediğiniz sürece bu iadeyi, ilk işlemde kullandığınız ödeme aracının aynısıyla yaparız; her durumda bu iade nedeniyle sizden herhangi bir ücret alınmaz.
+
+Hizmetlerin ifasına cayma süresi içinde başlanmasını talep ettiyseniz, bu sözleşmeden caydığınızı bize bildirdiğiniz ana kadar sunulan kısımla orantılı, sözleşmenin tam kapsamına kıyasla belirlenen bir tutarı bize ödersiniz.
+
+Örnek cayma formu
+
+(bu formu yalnızca sözleşmeden caymak istiyorsanız doldurun ve geri gönderin)
+
+- Alıcı: Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>:
+- İşbu beyanla, aşağıdaki malların satışına (*)/aşağıdaki hizmetin sunulmasına (*) ilişkin sözleşmemden/sözleşmemizden (*) caydığımı/caydığımızı (*) bildiririm/bildiririz (*),
+- Sipariş tarihi (*)/teslim alma tarihi (*),
+- Tüketicinin/tüketicilerin adı,
+- Tüketicinin/tüketicilerin adresi,
+- Tüketicinin/tüketicilerin imzası (yalnızca bu form kâğıt üzerinde bildirilirse),
+- Tarih
+
+(*) Uygun olmayanın üzerini çizin.
+
+Yukarıdaki bilgilendirme ve form resmî örnek metni kullanır. Tüketici olarak bizimle yaptığınız her sözleşme için geçerlidir: Ücretsiz plandaki Hesap, ücretsiz Professional Abonelik ve her ücretli Abonelik siparişi. Ücretli Abonelikte bilgilendirmenin son cümlesi, yalnızca siparişte cayma süresi bitmeden başlamamızı açıkça istediyseniz uygulanır. Ücretsiz sözleşmelerin bedeli yoktur; bu nedenle onlardan cayarsanız bize hiçbir tutar borçlanmazsınız.
+
+Sorularınız mı var?
+
+Bu Hizmet Koşulları hakkında sorularınız varsa, contact@rediacc.com <mailto:contact@rediacc.com> adresinden bize ulaşın.

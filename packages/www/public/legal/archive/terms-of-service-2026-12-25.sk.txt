@@ -1,0 +1,563 @@
+Obchodné podmienky
+Dátum účinnosti: 28. januára 2027
+
+1. Vymedzenie pojmov
+
+V týchto Obchodných podmienkach platia tieto vymedzenia pojmov:
+
+- „Účet“ je používateľský účet vytvorený na prístup k Platforme a na správu Predplatného.
+- „Oprávnený používateľ“ je každá fyzická osoba, ktorej bol udelený prístup k Službám v rámci Účtu, vrátane členov tímu, zamestnancov a dodávateľov konajúcich v mene Zákazníka.
+- „Pracovné hodiny“ sú od 9:00 do 17:00 v pracovných dňoch v miestnom čase sídla spoločnosti Rediacc (stredoeurópsky alebo východoeurópsky čas, uvedený v ponuke). Pracovné dni sú pondelok až piatok okrem sviatkov v mieste tohto sídla. Platí to aj pre ostatné dokumenty našej zmluvy.
+- „CLI“ je rozhranie príkazového riadka Rediacc (rdc).
+- „Konfigurácia“ sú konfiguračné súbory na pracovnej stanici, ktoré obsahujú údaje na pripojenie k Strojom, prihlasovacie údaje na šifrovanie a ďalšie prevádzkové nastavenia.
+- „Zákazník“ alebo „vy“ je fyzická osoba, ktorá prijíma tieto Podmienky, alebo, ak ich táto osoba prijíma v mene organizácie, táto organizácia.
+- „Údaje Zákazníka“ sú všetky údaje, obsah, súbory, kontajnery, konfigurácie a aplikácie nasadené, uložené alebo spracúvané na Strojoch pomocou Služieb. Údaje Zákazníka nezahŕňajú údaje o Účte ani Telemetrické údaje.
+- „Dokumentácia“ sú používateľské príručky a referenčné materiály zverejnené na www.rediacc.com <https://www.rediacc.com/>.
+- „Licencia Free“ je licencia na repozitár, ktorú môže ktorýkoľvek Stroj získať cez CLI bez Účtu, ako opisuje bod 6.1.
+- „Stroj“ je server alebo virtuálny stroj vo vlastníctve alebo pod kontrolou Zákazníka, na ktorom je nainštalovaný Renet Agent.
+- „Softvér on-premise“ je softvér nainštalovaný v infraštruktúre Zákazníka vrátane CLI, Renet Agent a, ak ho prevádzkujete sami, servera účtov (bod 8.1).
+- „Objednávkový formulár“ je objednávkový dokument na Predplatné Enterprise, ktorý odkazuje na tieto Podmienky.
+- „Platforma“ je portál účtu Rediacc, jeho API a všetky služby, ktoré Rediacc hosťuje na vlastnej infraštruktúre.
+- „Renet Agent“ je serverový agent Rediacc, ktorý beží na Strojoch a spravuje šifrované úložisko, orchestráciu kontajnerov a prevádzku infraštruktúry.
+- „Repozitár“ je izolované nasadenie aplikácie spravované agentom Renet Agent, ktoré pozostáva zo šifrovaného obrazu disku, vyhradeného démona Docker a pridružených kontajnerov.
+- „Služby“ sú súhrnne Softvér on-premise, Platforma, Dokumentácia a všetky súvisiace služby, ktoré poskytuje Rediacc.
+- „Predplatné“ je balík zvolený pre Účet (Free (predtým Community), Professional, Business alebo Enterprise), ktorý určuje prístup k funkciám a limity zdrojov.
+- „Telemetrické údaje“ sú údaje o používaní, ktoré zbierajú Služby, ako opisujú Zásady telemetrie <https://www.rediacc.com/sk/telemetry-policy>.
+- „AI asistent“ je asistent, ktorého opisuje bod 12.
+- „Rediacc AI“ je používanie AI asistenta s modelom, ktorý vyberá Rediacc a ktorý sa platí kreditmi od Rediacc.
+
+2. Zmluva a jej prijatie
+
+Tieto Obchodné podmienky (ďalej „Podmienky“) sú právne záväzná zmluva medzi vami a spoločnosťou Rediacc. Podmienky prijímate výslovným úkonom: zaškrtnutím políčka o prijatí, keď si vytvoríte Účet alebo ho najbližšie použijete, odpoveďou áno na výzvu CLI na ich prijatie, alebo zadaním --accept-terms či nastavením RDC_ACCEPT_TERMS=1, keď CLI beží bez dozoru. Každé prijatie sa zaznamená spolu s verziou Podmienok, časom a použitým spôsobom.
+
+Ak prijímate tieto Podmienky v mene organizácie, vyhlasujete, že ste oprávnení túto organizáciu zaväzovať, a „vy“ a „Zákazník“ potom znamenajú túto organizáciu. Ak takéto oprávnenie nemáte alebo s Podmienkami nesúhlasíte, neprijímajte ich a Služby nepoužívajte.
+
+Súčasťou týchto Podmienok sú tieto dokumenty: Zásady prijateľného používania <https://www.rediacc.com/sk/acceptable-use-policy>, Zásady vrátenia platieb <https://www.rediacc.com/sk/refund-policy>, pre firemných zákazníkov Zmluva o spracúvaní osobných údajov <https://www.rediacc.com/sk/data-processing-agreement>, pre platené Predplatné Dohoda o úrovni služieb <https://www.rediacc.com/sk/service-level-agreement> a pre zákazníkov Enterprise Licenčná zmluva na softvér Enterprise <https://www.rediacc.com/sk/enterprise-license> a Objednávkový formulár. Zásady ochrany osobných údajov <https://www.rediacc.com/sk/privacy-policy> a Zásady telemetrie <https://www.rediacc.com/sk/telemetry-policy> vysvetľujú, ako sa nakladá s osobnými údajmi a Telemetrickými údajmi.
+
+Tieto Podmienky sú napísané v angličtine. Preklady slúžia len na uľahčenie. Ak sa preklad líši od anglického znenia, rozhoduje anglické znenie. Ak ste spotrebiteľ a prijali ste tieto Podmienky na stránke alebo vo výzve zobrazenej v inom jazyku, môžete sa odvolávať na tento preklad tam, kde je pre vás priaznivejší. Z pravidla, že rozhoduje anglické znenie, platí jedna výnimka: ak právo vašej krajiny vyžaduje pre určitý text jej vlastný jazyk, pre tento text platí znenie v tomto jazyku. Týka sa to najmä informácií o vašej objednávke a o vašom práve na odstúpenie od zmluvy. Objednávková stránka ukazuje, ktoré znenie platí.
+
+3. Zmluvné strany a vlastníctvo softvéru
+
+Služby poskytuje spoločnosť Rediacc OÜ, zapísaná v krajine Estónsko, v registri Estonian Commercial Register (Äriregister), pod registračným kódom 17363830, IČ DPH EE102920091, so sídlom na adrese Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 („Rediacc“, „my“, „nás“ alebo „náš“).
+
+Rediacc a jeho poskytovatelia licencií vlastnia Služby a softvér v nich obsiahnutý alebo majú právo poskytovať na ne licencie. Rediacc vám podľa týchto Podmienok poskytuje licenciu na Softvér on-premise a prístup k Platforme.
+
+4. Kto môže Služby používať
+
+Na prijatie týchto Podmienok alebo používanie Služieb musíte mať aspoň 18 rokov a byť spôsobilí uzavrieť záväznú zmluvu. Služby nie sú zamerané na nikoho mladšieho ako 18 rokov. Prijatím týchto Podmienok potvrdzujete, že tieto požiadavky spĺňate a že vám právne predpisy opísané v bode 22 nebránia Služby prijímať.
+
+Predplatné Professional a Business objednané v portáli účtu, spolu s priepustkami pre veľké stroje objednanými s nimi, ponúkame firmám aj spotrebiteľom. Naša stránka Dostupnosť <https://www.rediacc.com/sk/availability> ukazuje pre vašu krajinu, ktoré platené balíky si môžu objednať firmy a spotrebitelia a kde predávame len na základe osobnej ponuky alebo, firmám, len cez resellera. Kde je uvedené „Zatiaľ nie“, tento balík tam zatiaľ neponúkame. Platí to, čo stránka ukazuje v deň vašej objednávky. Stránka je informáciou, nie ponukou, a jej zmena sa netýka bežiacej zmluvy. V Spojenom kráľovstve a Turecku je Účet len na pracovné účely, pre firmy a samostatne zárobkovo činné osoby. Licencia Free bez Účtu je tam otvorená všetkým. Všetky ostatné platené služby ponúkame len firmám: Predplatné Enterprise, všetko, čo sa predáva na základe cenovej ponuky alebo Objednávkového formulára, kredity pre Rediacc AI, odborné služby a skúšobnú licenciu Enterprise. Verejné subjekty a iné organizácie, ktoré nie sú spotrebiteľmi, sa tu považujú za firmy. Pri každej objednávke v portáli účtu sa pýtame, či objednávate ako firma alebo ako spotrebiteľ, a vašu odpoveď uložíme. Kde tieto Podmienky dávajú spotrebiteľom osobitné pravidlo, je to v nich uvedené. Časť „Osobitné pravidlá pre spotrebiteľov“ na konci týchto Podmienok zhŕňa pravidlá pre platené Predplatné.
+
+Po ukončení zo závažného dôvodu. Ak Rediacc s vami ukončil zmluvu zo závažného dôvodu podľa bodu 21 ods. 4, potrebujete náš súhlas v textovej podobe, skôr než si znova otvoríte Účet alebo získate licenciu. Platí to tri (3) roky po ukončení a naše oznámenie o ukončení to uvádza. Platí to aj pre spoločnosť, ktorú ovládate, a pre každého, kto koná za vás, aby toto pravidlo obišiel. Neplatí to pre vašich kolegov, vašu rodinu ani neskoršieho vlastníka vašej spoločnosti len preto, že vás poznajú. Licencie, ktoré potrebujete na obnovenie vlastných údajov podľa bodu 21, zostávajú možné. O vašej žiadosti rozhoduje človek a uvedie vám dôvod. Pravidlo sa skončí skôr, ak bolo ukončenie neoprávnené, ak bol dôvod napravený alebo ak preukážete, že sa to nezopakuje. Ak si otvoríte Účet bez tohto súhlasu, Rediacc môže novú zmluvu ukončiť bez lehoty na nápravu správou podľa bodu 21 a nevyužitý poplatok vráti.
+
+5. Opis Služieb
+
+Rediacc poskytuje platformu na automatizáciu infraštruktúry na správu serverových prostredí na vlastných serveroch. Služby tvoria:
+
+- Softvér on-premise: CLI (rdc) a Renet Agent, nainštalované na pracovných staniciach a Strojoch na orchestráciu šifrovaných, izolovaných nasadení kontajnerov
+- Platforma: portál účtu a API na vydávanie licencií, správu predplatného, tímovú spoluprácu, šifrované ukladanie konfigurácií a, kde je dostupné, úložisko záloh hosťované v Rediacc
+- Odborné služby: voliteľné poradenstvo, pomoc s migráciou a podpora pri implementácii podľa samostatných zmlúv o službách
+
+Dostupné funkcie, limity zdrojov a možnosti závisia od Predplatného alebo licencie, ktorú máte. Opisy funkcií na webe a v Dokumentácii opisujú zamýšľané fungovanie jednotlivých balíkov a nie sú záväznými zárukami výkonu, okrem toho, čo pre platené Predplatné ustanovuje Dohoda o úrovni služieb.
+
+6. Balíky
+
+Služby ponúkame v týchto balíkoch. Aktuálne limity každého balíka sú zverejnené na stránke Cenník.
+
+6.1 Licencia Free
+
+Ktorýkoľvek Stroj môže získať Licenciu Free na Repozitár cez CLI bez Účtu. Licencia Free sa vzťahuje na jeden Repozitár s veľkosťou najviac 3 GB, platí 48 hodín a možno ju bezplatne predĺžiť. Nezahŕňa úložisko záloh hosťované v Rediacc. Vydávanie je obmedzené na Stroj a na sieťovú adresu, aby sa predišlo zneužívaniu. Licencia Free sa poskytuje podľa bodu 10 a neposkytuje sa k nej žiadna záruka ani záväzok týkajúci sa služby.
+
+6.2 Balík Free
+
+Free je bezplatný balík registrovaného Účtu. Poskytuje funkcie a limity, ktoré sú preň zverejnené, iba komunitnú podporu a žiadny záväzok týkajúci sa služby. Keď sa platené Predplatné skončí, Účet sa vráti na balík Free.
+
+Každá osoba a každá organizácia spolu s prepojenými osobami môže mať jeden Účet v balíku Free alebo s bezplatným Predplatným Professional podľa bodu 6.6 („Účet bez poplatku“), ak Rediacc písomne neodsúhlasí niečo iné. Kolegovia v organizácii sa pripájajú k Účtu tejto organizácie. Repozitár patrí Účtu, ktorý naň ako prvý získal licenciu, a nesmie sa presunúť z jedného Účtu bez poplatku na iný. Účet s plateným Predplatným môže Repozitár prevziať len so schválením Účtu, ktorému patrí.
+
+Je zakázané otvárať alebo používať viacero Účtov bez poplatku s cieľom prekročiť limity balíka, ako aj meniť, klonovať alebo napodobňovať identifikátor Stroja s cieľom obísť limit. Ak Rediacc na primeranom základe zistí takéto používanie, môže dotknuté Účty považovať za jeden Účet s jedným súborom limitov, odmietnuť im nové licencie alebo vyfakturovať cenníkovú cenu balíka, ktorého limity sa využívali, najviac za dvadsaťštyri (24) mesiacov pred svojím oznámením. Rediacc pred fakturáciou pošle oznámenie e-mailom a Zákazník sa môže vyjadriť. Zákazníkovi sa fakturuje, len ak to zavinil. Môže preukázať, že využíval menej alebo nič, a potom dlhuje len toľko. Fakturácia podľa tohto odseku sa na spotrebiteľa nikdy nevzťahuje.
+
+6.3 Professional a Business
+
+Predplatné Professional a Business sa kupuje cez portál účtu. Zahŕňa funkcie, limity a podporu, ktoré sú preň zverejnené, a Dohodu o úrovni služieb. Business je vždy platený. Professional je platený, okrem prípadu Oprávnenej organizácie, ktorá ho dostáva s odpustenou cenníkovou cenou podľa bodu 6.6.
+
+6.4 Enterprise
+
+Predplatné Enterprise sa predáva cez partnerov spoločnosti Rediacc alebo priamo, na základe Objednávkového formulára. Predplatné Enterprise sa riadi týmito Podmienkami, Licenčnou zmluvou na softvér Enterprise a Objednávkovým formulárom. Objednávkový formulár určuje počet Strojov, na ktoré sa Predplatné vzťahuje, a môže určiť iný počet nových Strojov pre bod 6.5. Ak žiadny počet nie je dohodnutý, Predplatné sa vzťahuje na dvesto (200) Strojov.
+
+6.5 Stroje, Klastre a Uzly
+
+„Klaster“ sú dva alebo viaceré Stroje prevádzkované spolu ako jeden súbor úložných alebo výpočtových zdrojov pomocou Služieb. „Uzol“ je jeden Stroj, ktorý je členom Klastra. Uzol je na všetky účely týchto Podmienok Strojom: Klaster s piatimi Uzlami sa počíta ako päť Strojov. Klastre sa nezlučujú a neposkytuje sa na ne zľava.
+
+Počet Strojov. Každá licencia sa vzťahuje najviac na päť (5) Strojov súčasne. Balík Free sa vzťahuje na dva (2) Stroje a Professional bez poplatku na tri (3). Počet, na ktorý sa vzťahuje vaše Predplatné, je v ňom zaznamenaný a ukážeme vám ho pred objednávkou. Zverejnené údaje balíkov o počte Strojov, najväčšej veľkosti Repozitára, nových serveroch za mesiac a úložisku záloh hosťovanom v Rediacc sú štandardné predvolené hodnoty. Hodnota dohodnutá v Objednávkovom formulári alebo v partnerskej zmluve nahrádza pre dané Predplatné predvolenú hodnotu a Objednávkový formulár Enterprise môže ktorúkoľvek z nich nastaviť vyššie. Klastrovanie je dostupné len v rámci zmlúv Enterprise a partnerských zmlúv.
+
+Čo sa počíta. Stroj sa počíta od ôsmeho dňa po tom, ako bola prvýkrát vydaná licencia na Repozitár na ňom, a dovtedy, kým má niektorý Repozitár na ňom licenciu, ktorej dátum predĺženia ešte neuplynul. Počas prvých siedmich (7) dní je Stroj nový a nepočíta sa. Súčasne môžete mať toľko nových Strojov, na koľko sa vzťahuje vaše Predplatné, a najviac sto (100), ak Objednávkový formulár neurčuje inak. Ďalší nový Stroj môžeme odmietnuť, kým niektorý neodoberiete alebo kým niektorý neprestane byť nový. Tento limit sa nevzťahuje na obnovenie vašich vlastných údajov. Stroje počíta server účtov, ktorý vydáva licencie. Samotné budovanie infraštruktúry vrátane vytvorenia Klastra a pripojenia Uzlov sa nepočíta. Stroj presunutý na iný hardvér zostáva tým istým Strojom, kým sa jeho licencie po presune naďalej prijímajú. Stroj, na ktorom sa znova nainštaluje operačný systém, je nový Stroj.
+
+Odobratie Stroja. Vlastník alebo správca Účtu môže Stroj kedykoľvek odobrať a ten, kto pridal nový Stroj, ho môže odobrať počas jeho prvých siedmich (7) dní. Od odobratia sa Stroj už nepočíta. Repozitáre na ňom bežia ďalej, ich licencie sa ďalej predlžujú a zálohovanie aj obnovovanie vašich vlastných údajov pokračuje. Predĺženie licencie neodmietneme pre počet Strojov ani preto, že Stroj bol odobratý. Ostatné pravidlá predlžovania zostávajú rovnaké. Iba nová práca na Stroji počká, kým neuplynie sedem (7) dní od jeho odobratia. Ak sa Stroj vtedy ešte používa, sám sa vráti a znova sa počíta. Odobratie môžete vrátiť späť do dvadsiatich štyroch (24) hodín.
+
+Viac Strojov, než je pokrytých. Ak sa počíta viac Strojov, než na koľko sa vzťahuje vaše Predplatné, nadbytočné sú Stroje pridané ako posledné, ak nevyberiete iné. Počet Strojov pre nás nikdy nie je dôvodom zastaviť bežiace Repozitáre, reštarty, predlžovanie licencií ani zálohovanie, ani obnovovanie a sťahovanie vašich vlastných údajov. E-mailom vám oznámime, ktoré Stroje sú nadbytočné a od ktorého dňa bude nová práca čakať na všetkých Strojoch. Môžeme odmietnuť nové Repozitáre, kópie, presuny na Stroj a skúšobné obnovenia: na nadbytočných Strojoch ihneď a na všetkých Strojoch po tridsiatich (30) dňoch od tohto e-mailu. Pred týmto dňom vám to pripomenieme. Presunúť Repozitár na Stroj, ktorý je už pokrytý, je možné vždy, aj po tomto dni. Toto sa skončí, hneď ako odoberiete dosť Strojov alebo pridáte licencie. Za nadbytočné Stroje, ktoré ste si neobjednali, nič neúčtujeme. To isté platí, keď sa vaše Predplatné vzťahuje na menej Strojov než predtým.
+
+Ak si myslíte, že počet je nesprávny, povedzte nám to. Preverí to človek a kým nedostanete našu odpoveď, tridsať (30) dní neplynie a pre daný Stroj nič neodmietneme.
+
+Ak ste za obdobie zaplatili skôr, než sa na vás tento bod prvýkrát vzťahoval, skoršie limity platia do konca tohto obdobia všade tam, kde sú pre vás lepšie.
+
+6.6 Professional zadarmo pre Oprávnené organizácie
+
+„Oprávnená organizácia“ je fyzická osoba, nekomerčný projekt, vzdelávacia inštitúcia, projekt s otvoreným zdrojovým kódom alebo organizácia, ktorá nie je orgánom verejnej moci a ktorá spolu s prepojenými osobami má menej ako päťdesiat (50) pracovníkov (v prepočte na plný úväzok, vrátane externých dodávateľov) a za posledných dvanásť (12) mesiacov menej ako 500 000 USD z tržieb a získaného externého financovania spolu.
+
+O oprávnenosť sa žiada a vyhlásenie o nej sa podáva v portáli účtu. Rediacc posúdi každú žiadosť a odpovie do dvadsiatich štyroch (24) hodín. Prijatie žiadosti nepotvrdzuje, že Zákazník je Oprávnenou organizáciou. Professional zostáva bez poplatku, kým je Zákazník Oprávnenou organizáciou. Vyhlásenie sa predlžuje každých dvanásť (12) mesiacov novou žiadosťou. Keď Zákazník prestane byť Oprávnenou organizáciou, oznámi to spoločnosti Rediacc na sales@rediacc.com <mailto:sales@rediacc.com> a prejde na platený balík. K dispozícii je jedno bezplatné Predplatné Professional na osobu a na organizáciu spolu s prepojenými osobami. Kolegovia sa pripájajú k Účtu organizácie, zatiaľ čo vzdelávacie projekty a projekty s otvoreným zdrojovým kódom môžu žiadať za každý projekt. Prijatá žiadosť môže začať s jedným (1) pokrytým Strojom. Počet sa do štrnástich (14) dní zvýši na zverejnenú hodnotu. Keď vyhlásenie stratí platnosť alebo je odvolané, Účet sa vráti na balík Free a bežiace Repozitáre fungujú ďalej.
+
+Rediacc môže vyhlásenie organizácie preveriť auditom najviac raz za ktorýchkoľvek dvanásť (12) mesiacov, po písomnom oznámení pätnásť (15) dní vopred, a to vyžiadaním primeraných dokladov, ktoré ho podporujú. Organizácia sa môže vyjadriť skôr, než Rediacc zaznamená zistenie. Tento bod nepresúva na Zákazníka žiadne dôkazné bremeno, ktoré zákon ukladá spoločnosti Rediacc. Ak doložené skutočnosti, ktoré Rediacc uvedie, poukazujú na úmyselne nepravdivé vyhlásenie, Rediacc môže o tieto doklady požiadať ešte raz mimo tohto ročného rytmu, s rovnakou lehotou oznámenia pätnásť (15) dní. Na odôvodnenú žiadosť túto lehotu predĺži.
+
+Ak audit ukáže, že organizácia nebola Oprávnenou organizáciou, Rediacc môže odvolať bezplatné Predplatné Professional. Ak organizácia zavinila nepravdivé vyhlásenie alebo to, že nám zmenu neoznámila, Rediacc môže tiež vyfakturovať cenníkovú cenu Professional za obdobie, v ktorom nebola oprávnená, najviac za dvadsaťštyri (24) mesiacov pred oznámením o audite. Organizácia môže preukázať, že Rediacc nevznikla žiadna škoda alebo vznikla nižšia, a potom dlhuje len toľko. Ak Rediacc úmyselne oklamala, ďalšie nároky podľa zákona zostávajú zachované. Audity a spätná fakturácia sa vzťahujú len na organizácie a nikdy na spotrebiteľa. Fyzická osoba, ktorá má bezplatné Predplatné Professional na účely, ktoré sa netýkajú jej obchodnej ani podnikateľskej činnosti, remesla ani povolania, je spotrebiteľom a tieto audity a spätná fakturácia sa na ňu nikdy nevzťahujú.
+
+7. Poplatky, dane, predĺženie a vrátenie platieb
+
+7.1 Poplatky a fakturácia
+
+Platené Predplatné sa dojednáva so spoločnosťou Rediacc alebo s autorizovaným partnerom a fakturuje sa. Platený balík nemá bezplatné skúšobné obdobie. Balík Free je dostupný bez platby. Faktúry posielame elektronicky, e-mailom alebo v portáli účtu. Vždy dostanete verziu, ktorú si môžete prečítať, vo formáte PDF. Firma môže dostať aj súbor so štruktúrovanými údajmi. Svojou objednávkou súhlasíte s elektronickými faktúrami. Firma, ktorá potrebuje na faktúre číslo svojej objednávky alebo inú referenciu, nám ju poskytne pred objednávkou. Ak vraciame peniaze, dostanete dobropis.
+
+Platené Predplatné sa fakturuje mesačne alebo ročne vopred. Ročné Predplatné sa účtuje za ročnú cenu zverejnenú na stránke Cenník, ktorá je nižšia ako dvanásť (12) mesačných platieb. Platíte v mene, ktorú pre vašu fakturačnú krajinu ponúkame v čase objednávky. Objednávková stránka ju ukazuje. V Európskom hospodárskom priestore môžete vždy platiť v eurách. Vaše Predplatné si ponecháva svoju menu aj pri predĺžení, ak sa spolu nedohodneme na inej pre neskoršie obdobie. Objednávkový formulár alebo ponuka partnera môže uvádzať inú menu. Niektoré spôsoby platby sú možné len pri ročnej fakturácii. Objednávková stránka vám to oznámi pred objednávkou. Poplatky Enterprise sú určené v Objednávkovom formulári.
+
+Rediacc môže zmeniť svoje ceny. Nová cena nadobúda účinnosť až na začiatku fakturačného obdobia, nikdy počas prebiehajúceho, a len vtedy, ak vám ju Rediacc oznámil e-mailom aspoň tridsať (30) dní pred týmto obdobím pri mesačnom Predplatnom alebo šesťdesiat (60) dní pred týmto obdobím pri ročnom Predplatnom. Skôr než nadobudne účinnosť, môžete Predplatné vypovedať.
+
+Ak počas plateného obdobia pridáte licencie alebo prejdete na vyšší balík, vyfakturujeme vám rozdiel za dni, ktoré v tomto období zostávajú. Dátum konca obdobia sa nemení. Ak táto faktúra zostane neuhradená, zmena sa zruší a platené obdobie pokračuje. Rediacc potom faktúru stornuje a vyfakturuje len dni, počas ktorých bola zmena aktívna.
+
+Objednávky z krajiny, v ktorej sa musíme najprv zaregistrovať. V niektorých krajinách sa musíme zaregistrovať na daňovom úrade, skôr než vám smieme dodávať. Oznámime vám to pred objednávkou. Vtedy najprv potvrdíme len to, že vaša objednávka prišla. To ešte nie je jej prijatie. Zmluva je uzavretá a Predplatné aj lehota spotrebiteľa na odstúpenie od zmluvy začínajú plynúť v deň, keď vašu objednávku prijmeme e-mailom. Dovtedy nič nedlhujete a objednávku môžete kedykoľvek vziať späť e-mailom na contact@rediacc.com <mailto:contact@rediacc.com> bez uvedenia dôvodu. Ak ju neprijmeme do tridsiatich (30) dní, sama zanikne.
+
+Ponuky pre firmy. Ak portál účtu umožňuje firme stiahnuť si ponuku, ceny za licenciu uvedené v ponuke jej držíme pre objednávku v portáli do dňa, ktorý ponuka uvádza. Ak je naša cena v deň objednávky nižšia, platí nižšia cena. Ponuka sľubuje len tieto ceny. Zmluva sa uzatvára vašou objednávkou a naším prijatím a objednávku môžeme stále odmietnuť.
+
+Kredity pre Rediacc AI. Kredity ponúkame len firmám s Predplatným Enterprise. Na váš účet ich pripíšeme po vašej platbe. Platia dvanásť (12) mesiacov, ak vaša faktúra neuvádza inú dobu, najdlhšie však do skončenia vášho Predplatného Enterprise. Kúpte si, prosím, len toľko kreditov, koľko potrebujete: nevyužité kredity spravidla nevraciame. Peniaze za kredity, ktoré ste zaplatili a nevyužili, vrátime len vtedy, ak (a) zastavíme Rediacc AI, (b) ukončíme vaše Predplatné Enterprise a vy ste to nezavinili, (c) ukončíte ho zo závažného dôvodu, ktorý sme spôsobili, napríklad pre podstatné porušenie zmluvy, ktoré sme včas nenapravili, (d) skončí sa, pretože nesúhlasíte s našou zmenou, pri ktorej vám tieto Podmienky alebo Zmluva o spracúvaní osobných údajov dovoľujú ho ukončiť (prevod zmluvy na inú spoločnosť, nový Ďalší sprostredkovateľ alebo nové Podmienky), alebo (e) to vyžaduje zákon. V týchto prípadoch ich vrátime aj bez žiadosti. Vo všetkých ostatných prípadoch peniaze nevraciame, napríklad ak zrušíte svoj Účet, nepredĺžite svoje Predplatné Enterprise alebo odvoláte prijatie nášho textu o Rediacc AI. Kredity, ktoré sme vám dali bez platby, nikdy nepreplácame. Rediacc AI funguje až po tom, ako vlastník alebo správca vašej organizácie prijme náš text o Rediacc AI v portáli účtu alebo na Objednávkovom formulári. Ak toto prijatie odvoláte, vaše kredity zostanú, kým neuplynie ich platnosť, a po novom prijatí ich môžete znova používať.
+
+7.2 Dane
+
+Pre firmy sú všetky poplatky uvedené bez daní. Pre spotrebiteľov je cena uvedená pri objednávke celkovou cenou. Zahŕňa daň z pridanej hodnoty alebo obdobnú daň ich krajiny, ak sa platí. Firma zodpovedá za všetky dane, clá a odvody uložené na jej Predplatné, okrem daní z čistého príjmu spoločnosti Rediacc. Ak to vyžaduje zákon, Rediacc vyberá a odvádza dane (vrátane DPH v EÚ) a tie sú na faktúre uvedené samostatne. Firme mimo Európskej únie fakturujeme bez DPH, ak nás právo jej krajiny alebo štátu nenúti účtovať tam daň. Objednávka takúto daň ukáže skôr, než kliknete.
+
+Daň, ktorú musíte zraziť. Tento odsek platí len pre firmy. Cena je suma, ktorá k nám musí prísť. Ak vám právo vašej krajiny ukladá zraziť z platby daň z nášho príjmu, túto daň zaplatíte navyše, aby sme dostali celú cenu. Inak je to vtedy, ak nám pred platbou pošlete formulár, pomocou ktorého sa možno dani vyhnúť alebo ju znížiť. Potom vyplníme svoju časť a to, čo aj tak musíte zraziť, sa považuje za zaplatené, keď nám pošlete potvrdenie o dani.
+
+Bankové poplatky. Ak platíte z krajiny mimo Európskeho hospodárskeho priestoru, znášate poplatky, ktoré banky účtujú za medzinárodný prevod. Vyberte si, prosím, možnosť, pri ktorej všetky poplatky platí odosielateľ. Oznámime vám to pred objednávkou. Ak ste spotrebiteľ v Európskom hospodárskom priestore a niektorá banka po ceste si z vašej platby strhne poplatok do 25 eur alebo rovnakej hodnoty vo vašej mene, rozdiel od vás nežiadame.
+
+7.3 Doba trvania a predĺženie
+
+Platené Predplatné sa na konci každého fakturačného obdobia predlžuje, kým ho nevypoviete, a to o rovnaké obdobie a s počtom licencií, ktorý vtedy máte, za v tom čase platnú cenu. Rediacc vystavuje faktúru za predĺženie pred koncom obdobia. Ročné Predplatné spotrebiteľa sa po roku skončí a samo sa nepredlžuje. Predplatné, ktoré ste kúpili cez resellera alebo na základe individuálnej ponuky, sa tiež skončí spolu so zaplateným časom a samo sa nepredlžuje, ak ponuka alebo Objednávkový formulár neuvádza inak. Faktúra za predĺženie je splatná v posledný deň zaplateného obdobia. Každé predĺženie sa fakturuje. Rediacc neukladá platobnú metódu a žiadnu automaticky nezaťažuje. Predplatné môžete kedykoľvek vypovedať v portáli účtu, bez prihlásenia na stránke Vypovedať zmluvy tu <https://www.rediacc.com/sk/cancel-contract> alebo napísaním na contact@rediacc.com <mailto:contact@rediacc.com>. Výpoveď zastaví ďalšie predĺženie. Platené funkcie zostávajú dostupné do konca prebiehajúceho fakturačného obdobia. Rediacc vám pripomína e-mailom šesťdesiat (60) a tridsať (30) dní pred predĺžením ročného Predplatného firmy, s cenou a spôsobom výpovede. Spotrebiteľ dostane pripomienku aspoň tridsať (30) dní pred skončením ročného Predplatného a potom si môže objednať znova.
+
+7.4 Vrátenie platieb
+
+Za neúplné fakturačné obdobia nevraciame pomernú časť platby, okrem prípadov, keď vám na ňu dávajú právo tieto Podmienky alebo Zásady vrátenia platieb <https://www.rediacc.com/sk/refund-policy>, alebo keď to vyžaduje zákon. Platby sa vracajú na účet, z ktorého platba prišla, ako uvádza bod 5 Zásad vrátenia platieb. Vraciame ich v mene faktúry a náklady našej vlastnej banky platíme my.
+
+7.5 Overovanie licencií a neuhradené faktúry
+
+Softvér on-premise kontroluje svoje licencie na vašom Stroji. Na ich vydanie a predĺženie kontaktuje server účtov. Nainštalovaná licencia funguje bez pripojenia k Platforme až do dátumu skončenia platnosti, ktorý je v nej uvedený. Nové a predĺžené licencie potrebujú pripojenie. Ak je faktúra neuhradená ešte sedem (7) dní po dátume splatnosti, Predplatné alebo zmena, na ktorú bola vystavená, sa skončí a Účet sa vráti na balík, ktorý ste už mali zaplatený, inak na balík Free. Predtým vám to e-mailom pripomenieme. Po skončení plateného Predplatného vydávame licencie len podľa pravidiel balíka Free. Bežiace Repozitáre fungujú ďalej.
+
+Ak vaša firma nakupuje cez resellera. Vaša licencia môže mať najprv dátum skončenia pred koncom doby, ktorú ste si kúpili. Oznámime vám to e-mailom skôr, než prijmeme objednávku resellera. Licencia dostane plnú dobu, keď reseller uhradí našu prvú faktúru alebo keď nám preukážete, že ste zaplatili resellerovi. Ak to preukážete až po skončení licencie, licenciu vám vrátime, ak dovtedy nemáte iný balík. Pred predčasným skončením licencie vás e-mailom upozorníme. Kým platí skorší dátum skončenia, nemôžete si v portáli objednať iný balík ani ďalšie licencie a takúto objednávku neprijmeme ani od iného resellera. Toto sa skončí najneskôr skončením licencie. Ak potrebujete iný balík alebo ďalšie licencie skôr, napíšte nám. Ak reseller neuhradí niektorú našu neskoršiu faktúru a ani vy ste resellerovi nezaplatili, môžeme licenciu po upozornení ukončiť.
+
+Prvá licencia novej firmy. Prvá licencia firmy, ktorá si v portáli účtu objednáva rok a nikdy nám neuhradila faktúru, sama ani cez resellera, sa začína so skorším dátumom skončenia. Tento dátum uvedieme pred objednávkou. Nahrádza uvedených sedem (7) dní. Platba dá licencii plnú dobu od prvého dňa. Licencia sa skončí predčasne až po tom, ako sme vás e-mailom upozornili a od tohto upozornenia uplynulo aspoň sedem (7) dní.
+
+7.6 Neuhradené sumy a predčasné ukončenie
+
+Nové objednávky. Kým je splatná suma neuhradená a nemáte právo ju zadržiavať, Rediacc môže odmietnuť nové platené objednávky a prechody na vyšší balík alebo ich začať až po ich zaplatení. Ak vaša posledná objednávka skončila neuhradená a odvtedy ste nám nič nezaplatili, nová objednávka sa začne až po jej zaplatení. Netýka sa to bežiacej zmluvy ani balíka Free.
+
+Platby stiahnuté späť. Ak sa platba stiahne späť, hoci ste na to nemali právo, sumu dlhujete znova. Rediacc sa vás najprv opýta na dôvod. Ak uvediete dôvod, preverí ho človek a odpovie skôr, než sa čokoľvek zastaví. Rediacc vám potom pošle faktúru znova s novým dátumom splatnosti, do ktorého zostáva aspoň štrnásť (14) dní. Ak je potom stále neuhradená, od nového dátumu splatnosti sa uplatní bod 7.5. Ak ste firma a zavinili ste to, zaplatíte aj poplatok, ktorý nám za to účtovala banka. Neplatí to, ak ste od objednávky odstúpili, ani v rozsahu, v akom vám zákon dovoľuje cenu znížiť alebo zadržať.
+
+Ukončenie pre porušenie zmluvy. Ak Rediacc ukončí platené Predplatné, pretože ste porušili zmluvu, dlhujete poplatky do skončenia. Rediacc vráti, čo ste zaplatili za čas po skončení, po odpočítaní nesporných súm, ktoré ešte dlhujete. Poplatky za zvyšok doby sa nestávajú splatnými samy od seba. Ak ste to zavinili, nároky na náhradu škody, ktoré zákon priznáva pre predčasné skončenie, zostávajú zachované. Ak zmluvu ukončíte vy pre jej porušenie zo strany Rediacc, Rediacc vráti, čo ste zaplatili za čas po skončení, a vaše nároky na náhradu škody zostávajú zachované.
+
+8. Softvérová licencia
+
+8.1 Udelenie licencie
+
+Za podmienok uvedených v týchto Podmienkach vám Rediacc udeľuje obmedzenú, nevýhradnú a neprenosnú licenciu bez práva udeľovať sublicencie, ktorá sa skončí len tak, ako ustanovujú tieto Podmienky, na inštaláciu a používanie Softvéru on-premise na Strojoch a pracovných staniciach, ktoré máte pod kontrolou, výlučne na vaše vnútorné firemné alebo osobné účely, v medziach vášho Predplatného alebo Licencie Free a dovtedy, kým zostáva v platnosti.
+
+V každom balíku s Účtom sa táto licencia vzťahuje aj na server účtov, ktorý prevádzkuje funkcie Platformy vo vašej vlastnej infraštruktúre. Môžete ho prevádzkovať pre seba a svoje prepojené osoby. Nesmiete ho prevádzkovať pre iných ani ho ponúkať ako hosťovanú alebo spravovanú službu. Ak Objednávkový formulár neurčuje inak, pre každé Predplatné môže byť v prevádzke naraz jeden takýto server. Môžete ho presunúť na iný hardvér. Limity Predplatného platia raz, pre tento server a Platformu spolu.
+
+Server účtov vydáva licencie na základe certifikátu, ktorý podpisuje Rediacc. Certifikát platí počas obdobia, ktoré je v ňom uvedené. Kým sa Predplatné neskončí, Rediacc vydá ďalší certifikát bez príplatku, keď o to server alebo vy požiadate. Počas pozastavenia určuje bod 21, ktorý certifikát ešte môžete získať. Dokumentácia opisuje, ako to funguje s pripojením k Rediacc a bez neho. Keď certifikát stratí platnosť, Stroje z tohto servera neprijímajú žiadne nové ani predĺžené licencie. Licencie vydané skôr na základe tohto certifikátu tiež prestanú umožňovať zálohovanie, kópie a zmeny veľkosti, kým nezačne platiť nový certifikát. Repozitáre, ktoré už sú na vašich Strojoch, možno naďalej spúšťať, prevádzkovať a zastavovať a Stroj môže získať Licencie Free v medziach bodu 6.1.
+
+Tento server prevádzkujete vy. Vy rozhodujete, kto k nemu má prístup, a zodpovedáte za jeho bezpečnosť, jeho zálohy a údaje na ňom a za inštaláciu aktualizácií, ktoré Rediacc poskytuje. Server od svojich používateľov nežiada prijatie týchto Podmienok. Prijímate ich vy pre jeho používanie a zabezpečíte, aby ich jeho používatelia dodržiavali. Na chyby softvéru sa vzťahujú body 18 a 19 rovnako ako na ostatný Softvér on-premise. Po skončení Predplatného môžete server nechať bežať, aby ste si prečítali a exportovali jeho údaje.
+
+Podstatná povinnosť. Vy ani ľudia, ktorí pre vás pracujú, nesmiete úmyselne obchádzať, vypínať ani falšovať kontrolu licencie. Prísne dodržiavanie tejto povinnosti je podmienkou nášho ďalšieho plnenia: ak dôjde k jej porušeniu, Rediacc môže licenciu ukončiť správou podľa bodu 21 bez poskytnutia lehoty na nápravu. Licencia sa neskončí sama od seba. To, čo vám zákon dovoľuje napriek zmluve, a chyba softvéru alebo spoločnosti Rediacc nie sú porušením tejto povinnosti.
+
+8.2 Zdrojový kód
+
+Ak Rediacc zverejní zdrojový kód Služieb, tento zdrojový kód sa sprístupňuje podľa licencie Rediacc Source License (RSL) 1.0, ktorá dovoľuje prezeranie a štúdium iba na vzdelávacie, výskumné a nekomerčné účely. RSL neudeľuje žiadne právo softvér spúšťať, upravovať ani šíriť; právo spúšťať Softvér on-premise vyplýva iba z bodu 8.1.
+
+8.3 Inštalácia a prístup k Strojom
+
+Renet Agent beží na Strojoch so zvýšenými oprávneniami (root), aby mohol spravovať šifrované zväzky, kontajnerové prostredia a systémové služby. Rediacc pristupuje k vašim Strojom na diaľku iba vtedy, keď o to požiadate kvôli podpore alebo službe, ktorú ste si objednali, alebo keď vy, vaša automatizácia alebo AI asistent, ktorého ste spustili, spustíte príkaz cez webovú konzolu alebo inú hosťovanú službu príkazov Platformy.
+
+8.4 Obmedzenia
+
+S výnimkou toho, čo tieto Podmienky výslovne dovoľujú, nebudete a nikomu inému nedovolíte:
+
+- spätne analyzovať, dekompilovať, rozoberať alebo sa iným spôsobom pokúšať získať zdrojový kód akejkoľvek nezverejnenej súčasti Softvéru on-premise, okrem rozsahu, v akom to uplatniteľné právo napriek tomuto obmedzeniu výslovne dovoľuje
+- kopírovať, upravovať, ďalej šíriť, poskytovať sublicenciu, prenajímať, dávať na lízing, požičiavať ani predávať Softvér on-premise, ani ho sprístupniť tretej strane, s výnimkou záložnej kópie a kópií, ktoré vyžaduje jeho dovolené používanie
+- odstraňovať, meniť ani zakrývať akékoľvek upozornenie na vlastnícke práva na Službách
+- kopírovať náš kód, dizajny alebo texty, ani používať naše Dôverné informácie na vytvorenie konkurenčného produktu alebo služby
+- obchádzať ani vypínať akékoľvek overovanie licencií, limit Strojov, obmedzenie frekvencie požiadaviek alebo bezpečnostný mechanizmus Služieb, ani získavať Licencie Free spôsobom, ktorý má obísť ich limity
+- používať Služby v rozpore so Zásadami prijateľného používania alebo s akýmkoľvek právnym predpisom
+
+8.5 Používanie bez potrebnej licencie (iba firmy)
+
+Ak ste firma a používate Softvér on-premise bez licencie, ktorú toto používanie vyžaduje, napríklad s úmyselne zmenenou kontrolou licencie, pre iných bez oprávnenia alebo nad rámec toho, čo dovoľuje bod 21 po skončení zmluvy, a zavinili ste to, dlhujete náhradu škody najmenej vo výške ceny tejto licencie za skutočný rozsah a čas používania. Je to cena, ktorú sme si za takúto licenciu dohodli, alebo, ak sme si žiadnu nedohodli, cena podľa nášho cenníka v čase používania za najmenší balík, ktorý toto používanie pokrýva, počítaná po mesiacoch, a to jedna dvanástina ročnej ceny za každý mesiac. Nesiahame ďalej ako tridsaťšesť (36) mesiacov pred naše oznámenie, ibaže používanie bolo úmyselné. Môžete preukázať, že nám nevznikla žiadna škoda alebo vznikla nižšia; potom dlhujete iba toľko. My môžeme preukázať, že naša škoda bola vyššia.
+
+Používanie a jeho rozsah musí preukázať Rediacc. To isté používanie sa počíta iba raz: odpočíta sa to, čo ste zaň zaplatili, alebo to, čo sme vám zaň fakturovali podľa bodu 6.2 alebo 6.6. Takýmto používaním nie je: spúšťanie, prevádzka a zastavovanie, ako to dovoľuje bod 21; viac Strojov, než pokrýva vaše Predplatné (bod 6.5), ibaže bol úmyselne sfalšovaný ich počet alebo identifikátor Stroja; používanie v čase, keď je vaša námietka alebo súdne konanie o skončení zmluvy ešte otvorené, ak ste námietku podali v dobrej viere; a chyba softvéru alebo spoločnosti Rediacc.
+
+9. Prístup k Platforme
+
+Za podmienok uvedených v týchto Podmienkach vám Rediacc udeľuje obmedzené, nevýhradné a neprevoditeľné právo pristupovať k Platforme a používať ju počas trvania vášho Predplatného. Prístup môžete udeliť Oprávneným používateľom a zodpovedáte za to, že tieto Podmienky dodržiavajú.
+
+Zodpovedáte za to, že prihlasovacie údaje k Účtu, tokeny API, prístupové kľúče a kódy na obnovenie budú v bezpečí, za všetku aktivitu vo vašom Účte (pre AI asistenta platí bod 12) a za to, že akékoľvek podozrenie na neoprávnený prístup bezodkladne oznámite na adresu contact@rediacc.com <mailto:contact@rediacc.com>. Rediacc môže zrušiť Účet v balíku Free, v ktorom dvadsaťštyri (24) mesiacov nebola žiadna aktivita. Aktivitou je prihlásenie, použitie tokenu API, kontakt Stroja s Platformou, vydanie alebo predĺženie licencie alebo záloha. Rediacc najprv najmenej tridsať (30) dní vopred upozorní vlastníka Účtu e-mailom a akákoľvek aktivita alebo žiadosť o zachovanie Účtu v tomto čase zrušenie zastaví. Účet s plateným Predplatným, neuhradenou faktúrou alebo so zálohovanými údajmi uloženými v Rediacc sa pre nečinnosť nezruší. Zrušený Účet možno obnoviť ešte počas tridsiatich (30) dní a potom sa odstráni podľa bodu 21.
+
+Rediacc môže funkcie Platformy meniť, aktualizovať alebo ukončiť ich poskytovanie. Ak je to prakticky možné, Rediacc na podstatné zmeny upozorní vopred a zmena podstatne nezníži základnú funkčnosť plateného Predplatného počas zaplateného fakturačného obdobia. Okrem Dohody o úrovni služieb pre platené Predplatné Rediacc nezaručuje nepretržitý prístup.
+
+10. Licencia Free, bezplatné balíky, experimentálne funkcie a predbežný prístup
+
+Licencia Free, balík Free a každá funkcia označená ako „experimental“ (experimentálna), „beta“ alebo „preview“ (ukážka) (spolu „Služby bez poplatku“) sa poskytujú na vyskúšanie a na osobné alebo interné používanie. Služby bez poplatku môžu byť neúplné, nestabilné alebo obmedzené a môžu sa meniť tak, ako to opisuje tento bod.
+
+SLUŽBY BEZ POPLATKU SA POSKYTUJÚ „TAK, AKO SÚ“, BEZ ZÁRUKY AKÉHOKOĽVEK DRUHU A BEZ AKÉHOKOĽVEK ZÁVÄZKU TÝKAJÚCEHO SA SLUŽBY. S výhradou nasledujúceho odseku môže Rediacc ktorúkoľvek Službu bez poplatku kedykoľvek zmeniť, obmedziť alebo ukončiť. To, ako Rediacc ukončuje vašu vlastnú zmluvu o balíku Free, je uvedené v bode 21.
+
+Ak ste spotrebiteľ, Rediacc mení Službu bez poplatku alebo bezplatné Predplatné Professional podľa bodu 6.6 iba z oprávneného dôvodu, ako je bezpečnosť, zákonná požiadavka alebo zmena Služieb, bez nákladov pre vás, a o zmene vás informuje vopred. Ak zmena negatívne ovplyvní váš prístup k službe alebo jej používanie viac než len zanedbateľne, Rediacc vás o tom informuje e-mailom najmenej tridsať (30) dní predtým, ako nadobudne účinnosť, a vy môžete zmluvu bezplatne ukončiť do tridsiatich (30) dní od tohto oznámenia alebo od zmeny, podľa toho, čo nastane neskôr.
+
+„Funkcia s predbežným prístupom“ je funkcia plateného Predplatného, ktorú Rediacc ponúka pred jej všeobecným vydaním Zákazníkovi, ktorý k nej podpísal dodatok o predbežnom prístupe. Funkcia s predbežným prístupom nie je Službou bez poplatku: tieto Podmienky vrátane bodu 19 sa na ňu vzťahujú rovnako ako na zvyšok plateného Predplatného. Dodatok funkciu pomenúva, uvádza, ako ju Zákazník prestane používať, čo môže urobiť kedykoľvek, a zaznamenáva všetky podmienky pre ňu dohodnuté; ak je dodatok v rozpore s týmito Podmienkami, pre túto funkciu má prednosť dodatok. Rediacc môže Funkciu s predbežným prístupom pred jej všeobecným vydaním zmeniť alebo stiahnuť s oznámením najmenej štrnásť (14) dní vopred, alebo okamžite, ak to vyžaduje bezpečnosť alebo zákon. Dohoda o úrovni služieb sa na Funkciu s predbežným prístupom nevzťahuje, ibaže to uvádza dodatok.
+
+11. Prijateľné používanie
+
+Pri používaní Služieb musíte dodržiavať Zásady prijateľného používania <https://www.rediacc.com/sk/acceptable-use-policy>, ktoré sú súčasťou týchto Podmienok. Zodpovedáte za obsah a aplikácie nasadené na vašich Strojoch a za konanie svojich Oprávnených používateľov.
+
+Škoda spôsobená spoločnosti Rediacc (iba firmy). Ak ste firma, porušíte bod 8.4 alebo Zásady prijateľného používania a zavinili ste to, zaplatíte spoločnosti Rediacc náhradu škody, ktorú ustanovuje zákon. Patria k nej aj primerané náklady na zistenie, zastavenie a nápravu škody, takisto naše vlastné hodiny práce, ktoré vieme preukázať. Neplatíte v rozsahu, v akom škodu spôsobili Služby vrátane AI asistenta a poskytovateľa, ktorého vybral Rediacc. Neplatíte ani za konanie niekoho, kto sa dostal do vášho Účtu bez vášho zavinenia, ani za bezpečnostný výskum, ktorý dodržiava Zásady prijateľného používania. Pri ľahkej nedbanlivosti nezaplatíte viac ako sumu, ktorú bod 19.3 určuje pre Rediacc; toto obmedzenie neplatí pre neuhradené poplatky a pre cenu za používanie bez potrebnej licencie.
+
+12. Vaše servery, agenti, automatizácia a AI asistent
+
+Zodpovedáte za:
+
+- bezpečnosť, prevádzku a údržbu svojich Strojov vrátane prístupu cez SSH, firewallov, aktualizácií operačného systému a fyzickej bezpečnosti
+- každý skript, CI pipeline, vlastného AI agenta a inú automatizáciu, ktorá spúšťa CLI alebo volá Platformu s vašimi prihlasovacími údajmi alebo na vašich Strojoch, a za to, čo robí, okrem rozsahu, v akom Služby nefungovali tak, ako to vyžadujú tieto Podmienky alebo zákon. AI asistent opísaný nižšie má vlastné pravidlá
+- prijatie Podmienok automatizáciou: keď sa použije --accept-terms alebo RDC_ACCEPT_TERMS=1, tieto Podmienky zaväzujú toho, kto danú automatizáciu spúšťa, a osoba alebo organizácia, ktorá ju nastavila, sa považuje za osobu, ktorá ich prijala
+- dodržiavanie licencií každého softvéru tretích strán nasadeného vo vašej infraštruktúre
+
+„Maintenance Policy“ (politika údržby) je pravidlo podpísané správcom vašej organizácie, podľa ktorého Renet Agent aplikuje aktualizácie obrazov na Repozitáre, ktoré pravidlo menuje, v časovom okne a s maximálnou pauzou, ktoré pravidlo určuje, bez toho, aby každé spustenie schvaľoval človek. Ak je táto funkcia súčasťou vášho balíka, Maintenance Policy je vypnutá, kým žiadnu nevytvoríte, a môžete ju kedykoľvek pozastaviť, zmeniť alebo odvolať a jednotlivé spustenie odložiť. Krok, ktorý Služby vyhodnotia ako schopný odstrániť údaje, Maintenance Policy nikdy nepokrýva a vždy čaká na schválenie človekom. Maintenance Policies sa ponúkajú Zákazníkom, ktorí konajú v rámci svojej obchodnej, podnikateľskej alebo profesijnej činnosti, a vytvorením Maintenance Policy potvrdzujete, že konáte v tomto postavení.
+
+Maintenance Policy je automatizácia, ktorú nastavujete podľa tohto bodu 12, a ak sa uplatňuje Zmluva o spracúvaní osobných údajov, je to váš zdokumentovaný pokyn pre Rediacc. Vy rozhodujete, čo pokrýva a kedy sa spúšťa, a zodpovedáte za tieto rozhodnutia a za obrazy tretích strán, ktoré aplikuje (bod 16). Zodpovednosť spoločnosti Rediacc za Softvér on-premise, ktorý ju vykonáva, je určená v bodoch 18 a 19.
+
+Predtým, ako spustenie podľa Maintenance Policy zmení Repozitár, Renet Agent aktualizáciu nacvičí na kópii Repozitára a zaznamená bod obnovy. Ak spustenie neprejde kontrolami pred opätovným otvorením Repozitára, Renet Agent vráti Repozitár do tohto bodu obnovy. Po opätovnom otvorení Repozitára rozhoduje o návrate do bodu obnovy človek, pretože sa ním zahodí to, čo bolo zapísané po tomto bode. Bod obnovy neruší účinky mimo Repozitára, ako sú odoslané správy alebo volania iných systémov, a aj aktualizácia, ktorá prejde kontrolami, môže byť chybná. Tieto mechanizmy opisuje Dokumentácia. Dokumentácia ani tieto Podmienky nesľubujú, že aktualizácia alebo návrat do bodu obnovy prebehne bez straty, a platí bod 18.
+
+Čo je AI asistent. „AI asistent“ je chat, ktorý portál Rediacc zobrazuje ako „Asistent“, bez ohľadu na to, či portál hosťuje Rediacc alebo ho prevádzkujete na vlastnom serveri. V ňom vám model AI odpovedá a navrhuje alebo spúšťa príkazy. Otvára ho tlačidlo „Opraviť s AI“. Je súčasťou Služieb a nie je vašou vlastnou automatizáciou. AI agent, ktorého spúšťate sami, napríklad cez CLI alebo vzdialený MCP, nie je AI asistentom.
+
+Rozhodujete vy. Vy rozhodujete, či AI asistenta spustíte, na akú úlohu, s ktorým z modelov, ktoré máte k dispozícii, a ktoré kroky schválite. Za tieto rozhodnutia zodpovedáte.
+
+Kde sa vaša zodpovednosť končí. Nezodpovedáte za následok v rozsahu, v akom vyplýva z toho, že Služby nefungujú tak, ako to vyžadujú tieto Podmienky alebo zákon, alebo z porušenia povinnosti zo strany Rediacc alebo niekoho, koho Rediacc využíva. Vaše schválenie dovoľuje spustiť zobrazený krok. Nie je to vzdanie sa práv ani vyhlásenie, že ste všetko skontrolovali. O tom, či vaše vlastné rozhodnutie alebo chýbajúca záloha znižuje nárok, rozhoduje zákon. Nič v tomto bode 12 nemení to, kto musí čo preukázať. Ak ste organizácia, zodpovedáte za Oprávnených používateľov, ktorým dovolíte AI asistenta používať. Tieto Podmienky nezakladajú osobnú zodpovednosť zamestnanca voči spoločnosti Rediacc.
+
+AI sa môže mýliť. AI asistent je umelá inteligencia, nie človek. Môže vás nesprávne pochopiť, zvoliť nesprávny krok, zastaviť sa v polovici alebo oznámiť niečo, čo tak nie je, aj keď to znie isto. Výsledok závisí aj od modelu. Odpoveď si overte skôr, než sa na ňu spoľahnete. Rediacc nesľubuje, že odpoveď je správna alebo že krok prinesie výsledok, ktorý chcete.
+
+Text môže AI riadiť. Súbor, log alebo webová stránka, ktoré AI asistent číta, môžu obsahovať skryté pokyny. AI asistent sa potom môže pokúsiť spustiť príkaz, o ktorý ste nežiadali, napríklad taký, ktorý posiela údaje von. Žiadna kontrola nenájde všetky tieto pokyny. S obsahom od iných ľudí buďte opatrní, najmä ak necháte AI asistenta pracovať bez opýtania.
+
+Otázky pred krokom. Pred niektorými krokmi sa vás AI asistent opýta. Iné kroky sa spúšťajú bez otázky. Stav, záznamy a súbory číta bez pýtania. Toto opisuje, ako funguje. Nie je to sľub, že sa opýta pred určitým krokom.
+
+Príkazy shellu. Rediacc nekontroluje, čo príkaz shellu robí. Príkaz môže zmeniť alebo odstrániť všetky údaje Repozitára, v ktorom beží, pôsobiť na iné systémy, na ktoré tento Repozitár dosiahne, napríklad na databázu alebo poštový server, a odosielať údaje von. Pred schválením si prečítajte, čo je zobrazené. Ak vám krok nie je jasný, odmietnite ho alebo sa opýtajte niekoho, kto sa v tom vyzná.
+
+Majte zálohu. AI asistent pred zmenou sám nevytvára zálohu. Majte aktuálnu zálohu, ako uvádza bod 13. Odporúčame vám uchovávať ju na inom mieste a otestovať ju. Sami si skontrolujte, či vaše zálohy prebiehajú a či sa dajú obnoviť. Nespoliehajte sa v tom na odpoveď AI asistenta. Záloha neruší účinky mimo Repozitára, ako sú odoslané správy alebo odovzdané údaje. Ak zastavíte chat, už spustený príkaz môže bežať ďalej. Ak si cez AI asistenta prenajmete server, prenajímate si ho od hostingovej spoločnosti, v ktorej máte účet. Táto spoločnosť vám ho účtuje, kým prenájom neukončíte. Rediacc zaň nič neúčtuje.
+
+Model: váš vlastný poskytovateľ. Ak vy alebo vaša organizácia zadáte kľúč alebo adresu poskytovateľa modelu, tohto poskytovateľa si vyberáte vy. Zmluva s ním patrí tomu, kto má kľúč, nie spoločnosti Rediacc. Vaša organizácia rozhoduje, kto smie zadať poskytovateľa. Dávate spoločnosti Rediacc pokyn, aby mu posielala chat a výsledky príkazov. Rediacc nezodpovedá za tohto poskytovateľa, jeho model ani jeho ceny.
+
+Model: Rediacc AI. Ak používate kredity spoločnosti Rediacc, poskytovateľa vyberá Rediacc a má s ním zmluvu. Tento poskytovateľ je uvedený v Zmluve o spracúvaní osobných údajov. Poskytovateľ povoľuje svoje modely len v niektorých krajinách. Text o Rediacc AI, ktorý vaša organizácia prijíma, odkazuje na zoznam krajín a hovorí, kto smie Rediacc AI používať. Rediacc zodpovedá za tohto poskytovateľa ako za vlastné konanie, v medziach bodu 19. Samotná nesprávna odpoveď nie je porušením zmluvy.
+
+Model: váš vlastný server. Ak prevádzkujete vlastný server účtov Rediacc a aj model beží na vašich serveroch, chat beží na vašich serveroch a Rediacc ho nedostáva. Ak používate portál, ktorý hosťuje Rediacc, s modelom na vlastnej adrese, chat prechádza na ceste k vášmu modelu cez službu spoločnosti Rediacc. V oboch prípadoch zodpovedáte za model, ktorý nainštalujete.
+
+Čo zostáva na spoločnosti Rediacc. Rediacc poskytuje AI asistenta tak, ako to vyžadujú tieto Podmienky a zákon. Rediacc zodpovedá za svoj vlastný softvér, za zobrazenie kroku a za spustenie príkazu, ktorý bol zobrazený. Ak obrazovka ukazuje niečo iné, než čo beží, Služby nefungovali tak, ako bolo sľúbené, a nebolo to vaše rozhodnutie. Nič iné v týchto Podmienkach ani v dokumentoch, ktoré k nim patria, tento odsek neruší. Pre firmu bod 19 stále obmedzuje výšku náhrady. Zodpovednosť uvedená v bode 19.5 nie je obmedzená.
+
+Nesleduje vaše systémy. AI asistent sa spustí, keď ho spustí človek alebo mu napíše. Potom môže vykonať niekoľko krokov. Rediacc nesľubuje AI, ktorá sama sleduje, opravuje alebo chráni vaše systémy. AI asistent nenahrádza váš monitoring, vaše zálohy ani ľudí, ktorí sa o vaše systémy starajú.
+
+13. Údaje Zákazníka, šifrovanie a zálohy
+
+Údaje Zákazníka patria vám. Údaje vo vašich Repozitároch zostávajú na Strojoch, ktoré máte pod kontrolou, zašifrované vašimi vlastnými prihlasovacími údajmi. Kópie ich opúšťajú iba vtedy, keď použijete funkciu, ktorá ich odosiela, napríklad hosťované zálohy, ktoré ukladáme zašifrované, alebo sieťovú forenziku. Rediacc nepristupuje k Údajom Zákazníka, nepoužíva ich ani ich nezdieľa, okrem rozsahu nevyhnutne potrebného na poskytovanie Služieb, o ktoré žiadate. Keď používate AI asistenta, webovú konzolu, vzdialený MCP alebo inú hosťovanú službu príkazov na portáli, ktorý hosťuje Rediacc, Rediacc počas práce spracúva chat, príkaz, prístupové údaje, ako ich opisuje nasledujúci odsek, a výsledok v čitateľnej podobe a časť z toho na určitý čas ukladá. Ak prevádzkujete vlastný server účtov, deje sa to na vašom serveri a Rediacc nedostáva žiadne čitateľné kľúče ani tajomstvá vašej konfigurácie. Zásady ochrany osobných údajov <https://www.rediacc.com/sk/privacy-policy> a pre firemných zákazníkov Zmluva o spracúvaní osobných údajov <https://www.rediacc.com/sk/data-processing-agreement> uvádzajú, čo sa odosiela a ukladá, komu to ide a ako dlho sa to uchováva.
+
+Softvér on-premise používa pre údaje Repozitárov šifrovanie celého disku LUKS. Šifrované úložisko konfigurácií a zálohy hosťované spoločnosťou Rediacc sú šifrované kľúčmi, ktoré Rediacc neuchováva v čitateľnej podobe. Ak používate webovú konzolu, AI asistenta, vzdialený MCP alebo inú hosťovanú službu príkazov na portáli, ktorý hosťuje Rediacc, táto služba otvorí na spustenie príkazu v operačnej pamäti časti vašej konfigurácie a po skončení príkazu ich zahodí: stroje a repozitáre, s ktorými príkaz pracuje, vždy kľúč SSH a všeobecné nastavenia a pri niektorých príkazoch celú konfiguráciu. Pre vzdialený MCP a plánované spustenia otvorí stroje a repozitáre, ktoré ste pre ne schválili, s kľúčom SSH a všeobecnými nastaveniami, a môže ich držať v operačnej pamäti, kým sa toto schválenie neskončí, pri vzdialenom MCP aj medzi volaniami. Plánované spustenie, ktoré sa už začalo, môže pokračovať aj po svojom časovom okne, ak si to zvolí osoba, ktorá okno otvorila, ale nie po vypršaní schválenia. AI asistent je iný: kým pracuje na odpovedi, služba otvorí v operačnej pamäti celú konfiguráciu, s ktorou chat pracuje, vrátane prístupových údajov a vašich kľúčov. Z kľúčov poskytovateľov modelov otvorí iba ten, ktorý chat používa, ak nejaký používa. Konfiguráciu zahodí, keď sa skončí odpoveď a každá úloha alebo úloha na pozadí, ktorú spustila. Niektoré príkazy počas pripájania zapíšu jeden kľúč SSH do dočasného súboru a potom ho odstránia. Okrem tohto súboru Rediacc vaše kľúče neukladá v čitateľnej podobe a nedokáže ich resetovať ani obnoviť. Strata prihlasovacích údajov na šifrovanie, hlavného hesla, prístupových kľúčov a kódov na obnovenie znamená stratu údajov, ktoré chránia, a Rediacc ich nedokáže obnoviť.
+
+Za zálohy zodpovedáte vy. Zodpovedáte za to, že máte aktuálne zálohy svojich Údajov Zákazníka a svojej Konfigurácie, bez ohľadu na to, či používate úložisko záloh hosťované v Rediacc. Úložisko záloh hosťované v Rediacc, ak je súčasťou vášho balíka, je nástroj, ktorý vám v tom pomáha, a nie záruka, že údaje bude možné obnoviť.
+
+Počas tridsiatich (30) dní po ukončení Účtu poskytne Rediacc na žiadosť kópiu údajov Účtu; potom sa údaje odstránia z aktívnych systémov. Na Údaje Zákazníka na vašich Strojoch ukončenie nemá vplyv.
+
+Presun k inému poskytovateľovi a odchod. V rozsahu, v akom je Platforma službou spracúvania údajov podľa nariadenia (EÚ) 2023/2854 (hosťované úložisko konfigurácií a hosťované úložisko záloh), platí toto.
+
+(a) Kedykoľvek môžete v textovej podobe požiadať o presun k inému poskytovateľovi alebo do vlastnej infraštruktúry, alebo o vymazanie svojich údajov. Výpovedná lehota je najviac dva mesiace. Môžete si zvoliť kratšiu.
+
+(b) Po výpovednej lehote začína prechodné obdobie v trvaní najviac tridsať (30) dní. Počas neho zmluva trvá, naďalej poskytujeme Služby, poskytujeme vám a tretím stranám, ktoré určíte, primeranú pomoc a potrebné informácie, informujeme vás o známych rizikách pre kontinuitu a udržiavame údaje v bezpečí. Ak tridsať dní nie je technicky možných, do štrnástich (14) pracovných dní od vašej žiadosti vám to oznámime, uvedieme dôvody a určíme iné obdobie v trvaní najviac sedem mesiacov. Prechodné obdobie môžete raz predĺžiť o obdobie, ktoré považujete za vhodné.
+
+(c) Exportovateľné údaje sú údaje vášho Účtu (organizácia, členovia a roly, zaregistrované Stroje a Repozitáre, záznamy o licenciách, faktúry), vaša uložená konfigurácia a vaše hosťované zálohy, posledné dve ako zašifrované súbory, ktoré ste uložili. Poskytujeme ich v štruktúrovanom, bežne používanom a strojovo čitateľnom formáte. Údaje o vnútornom fungovaní našej služby, ako sú záznamy infraštruktúry a záznamy na účely bezpečnosti a prevencie zneužívania, exportovateľné nie sú.
+
+(d) Po prechodnom období máte na získanie údajov najmenej tridsať (30) dní. Potom vymažeme všetky exportovateľné údaje a digitálne aktíva okrem záznamov, ktoré nám zákon ukladá uchovávať. Ak si ponecháte svoj Účet, údaje Účtu vymažeme až po jeho zrušení, ako uvádza bod 21.
+
+(e) Zmluva o hosťovanom úložisku konfigurácií a hosťovanom úložisku záloh sa končí dokončením presunu, alebo, ak ste žiadali iba o vymazanie, uplynutím výpovednej lehoty. Skončenie vám potvrdíme. Ak je toto úložisko súčasťou plateného Predplatného, zvyšok Predplatného pokračuje bez zmeny. Za čas od skončenia úložiska do konca obdobia, ktoré ste už zaplatili, vrátime 2 americké centy, alebo 2 eurocenty, ak platíte v eurách, alebo v inej mene sumu, ktorá v nej podľa kurzu nášho cenníka zodpovedá 2 americkým centom, zaokrúhlenú nahor na najbližší cent alebo, pri maďarskom forinte, na najbližší forint, plus daň z pridanej hodnoty, ktorú ste z tejto sumy zaplatili, mesačne za každý GB hosťovaného úložiska záloh, ktorý zahŕňa váš balík alebo Objednávkový formulár, pri častiach mesiaca po dňoch, a najviac poplatok, ktorý ste za tento čas zaplatili. Jeden TB je 1 024 GB. Za predčasné ukončenie úložiska neúčtujeme žiadnu sankciu. Potom je cena vášho balíka nižšia o rovnakú sumu tak dlho, ako je úložisko vypnuté, a to aj pri predĺžení alebo zmene Predplatného. Úložisko môžete kedykoľvek znova zapnúť. Od ďalšieho fakturačného obdobia je potom zahrnuté za bežnú cenu.
+
+(f) Za presun nič neúčtujeme.
+
+(g) Softvér on-premise a vaše Údaje Zákazníka bežia na vašich vlastných Strojoch. Presun sa ich netýka.
+
+(h) Stránka Dátové regióny <https://www.rediacc.com/sk/docs/data-regions> uvádza, ktorému právu podlieha infraštruktúra tohto úložiska, ako chránime iné ako osobné údaje pred prístupom zahraničných orgánov a ako sa presunúť inam, vrátane formátov údajov a známych obmedzení.
+
+14. Ochrana súkromia, spracúvanie údajov a telemetria
+
+S osobnými údajmi sa zaobchádza tak, ako opisujú Zásady ochrany osobných údajov <https://www.rediacc.com/sk/privacy-policy>. Ak používate Služby ako firma a Rediacc spracúva osobné údaje vo vašom mene, uplatňuje sa Zmluva o spracúvaní osobných údajov <https://www.rediacc.com/sk/data-processing-agreement>, ktorá je súčasťou týchto Podmienok.
+
+Softvér on-premise a Platforma zbierajú Telemetrické údaje tak, ako opisujú Zásady telemetrie <https://www.rediacc.com/sk/telemetry-policy>, ktoré vysvetľujú, čo ktorý produkt zbiera a kde sa vás najprv opýta. V prostrediach CI sa telemetria vypína automaticky.
+
+15. Duševné vlastníctvo a spätná väzba
+
+Spoločnosť Rediacc a jej poskytovatelia licencií vlastnia alebo majú právo licencovať Služby vrátane Softvéru on-premise, Platformy, Dokumentácie, rozhraní API, dizajnov a všetkého obsahu, ktorý Rediacc poskytuje, spolu so všetkými právami duševného vlastníctva k nim. Okrem licencií výslovne udelených v týchto Podmienkach sa neudeľuje žiadne právo ani licencia, a to ani konkludentne, ani inak.
+
+Všetky práva k svojim Údajom Zákazníka a k obsahu a aplikáciám, ktoré vytvoríte, zostávajú vám. Spoločnosti Rediacc udeľujete obmedzenú, celosvetovú a bezodplatnú licenciu hosťovať, spracúvať a zobrazovať informácie o vašom Účte výlučne na účely poskytovania Služieb vám; táto licencia sa končí odstránením vášho Účtu.
+
+Spoločnosti Rediacc môžete, ale nemusíte, poskytnúť pripomienky alebo návrhy týkajúce sa Služieb („Spätná väzba“). Spätná väzba sa poskytuje „TAK, AKO JE“ a Rediacc ju môže voľne používať bez obmedzenia a bez záväzkov. Rediacc môže tiež používať údaje o používaní a Telemetrické údaje v anonymizovanej, súhrnnej podobe na prevádzku, zlepšovanie a zabezpečenie Služieb; takéto údaje neidentifikujú vás ani žiadnu fyzickú osobu.
+
+16. Súčasti tretích strán
+
+Softvér on-premise obsahuje alebo inštaluje súčasti tretích strán s otvoreným zdrojovým kódom, ako je Docker, kontajnerové prostredia a nástroje na synchronizáciu úložísk. Tieto súčasti sa riadia vlastnými licenciami, ktorých zoznam vypíše rdc legal credits --licenses, a poskytujú sa „TAK, AKO SÚ“, bez záruky zo strany Rediacc. Rediacc nezodpovedá za služby tretích strán, ktoré sa rozhodnete pripojiť k Službám.
+
+Obrazy kontajnerov a iný softvér, ktoré nasadíte v Repozitári, vrátane obrazov, ktoré aplikuje Maintenance Policy, zverejňujú tretie strany alebo vy. Rediacc ich nezverejňuje, neposudzuje ani za ne neposkytuje záruku a ich vydavatelia nekonajú v mene Rediacc.
+
+Funkcia AI on-premise v Softvéri on-premise, ak ju nainštalujete, obsahuje runtime knižnice NVIDIA CUDA, ktoré nemajú otvorený zdrojový kód. NVIDIA Corporation ich licencuje podľa licencie NVIDIA Deep Learning Container License, ktorá zostáva v obraze kontajnera ako /NGC-DL-CONTAINER-LICENSE. Tieto knižnice smiete používať iba ako súčasť Softvéru on-premise, iba na systémoch s grafickými procesormi NVIDIA a nie ako samostatný produkt. Nesmiete ich samostatne ďalej šíriť, upravovať, dekompilovať ani spätne analyzovať, ani odstraňovať či meniť oznámenia spoločnosti NVIDIA alebo jej licenčný súbor. NVIDIA a jej poskytovatelia licencií si ponechávajú všetky práva k týmto knižniciam a poskytujú ich „TAK, AKO SÚ“, bez záruky a, v rozsahu, v akom to zákon dovoľuje, bez zodpovednosti voči vám. Na ich používanie sa vzťahujú tieto Podmienky, ktoré sa majú vykladať tak, že chránia spoločnosť NVIDIA aspoň v takom rozsahu, aký vyžaduje licencia NVIDIA, a ak je táto licencia pre tieto knižnice prísnejšia než tieto Podmienky, má prednosť ona. NVIDIA neschvaľuje ani nepodporuje Služby.
+
+17. Dôvernosť
+
+„Dôverné informácie“ sú neverejné informácie, ktoré jedna strana sprístupní druhej a ktoré sú označené ako dôverné alebo by sa mali rozumne považovať za dôverné, vrátane neverejných cien, Objednávkových formulárov a bezpečnostných informácií. Nepatria medzi ne informácie, ktoré sú alebo sa stanú verejnými bez zavinenia príjemcu, ktoré príjemca už poznal alebo ich nezávisle vytvoril, alebo ktoré oprávnene získal od tretej strany bez povinnosti mlčanlivosti.
+
+Príjemca bude používať Dôverné informácie poskytujúcej strany iba na plnenie podľa týchto Podmienok, bude ich chrániť s aspoň primeranou starostlivosťou a sprístupní ich iba svojim zamestnancom, dodávateľom a poradcom, ktorí ich potrebujú poznať a sú viazaní obdobnými povinnosťami, alebo ak to vyžaduje zákon, po predchádzajúcom oznámení, ak je to zo zákona dovolené.
+
+18. Vylúčenie záruk
+
+V MAXIMÁLNOM ROZSAHU, AKÝ DOVOĽUJE UPLATNITEĽNÉ PRÁVO, SA SLUŽBY POSKYTUJÚ „TAK, AKO SÚ“ A „PODĽA DOSTUPNOSTI“. REDIACC A JEHO POSKYTOVATELIA LICENCIÍ VYLUČUJÚ VŠETKY ZÁRUKY A PODMIENKY, VÝSLOVNÉ, KONKLUDENTNÉ ALEBO ZÁKONNÉ, VRÁTANE AKEJKOĽVEK KONKLUDENTNEJ ZÁRUKY PREDAJNOSTI, VHODNOSTI NA URČITÝ ÚČEL, VLASTNÍCKEHO PRÁVA A NEPORUŠOVANIA PRÁV A AKEJKOĽVEK ZÁRUKY VYPLÝVAJÚCEJ Z PRIEBEHU OBCHODNÉHO STYKU ALEBO Z OBCHODNÝCH ZVYKLOSTÍ.
+
+BEZ OBMEDZENIA VYŠŠIE UVEDENÉHO REDIACC NEZARUČUJE, ŽE: (A) SLUŽBY SPLNIA VAŠE POŽIADAVKY; (B) SLUŽBY BUDÚ NEPRETRŽITÉ, VČASNÉ, BEZPEČNÉ ALEBO BEZ CHÝB; (C) AKÉKOĽVEK ÚDAJE ZOSTANÚ ZACHOVANÉ ALEBO ICH BUDE MOŽNÉ OBNOVIŤ; ANI ŽE (D) AKÁKOĽVEK CHYBA BUDE OPRAVENÁ.
+
+BERIETE NA VEDOMIE, ŽE SOFTVÉR ON-PREMISE BEŽÍ NA VAŠICH STROJOCH SO ZVÝŠENÝMI OPRÁVNENIAMI A ŽE PREBERÁTE VŠETKY RIZIKÁ JEHO INŠTALÁCIE A PREVÁDZKY VO SVOJEJ INFRAŠTRUKTÚRE.
+
+Niektoré právne poriadky nedovoľujú vylúčiť určité záruky. Zostávajú vám práva, ktoré vám dáva právo vašej krajiny a ktoré nemožno vylúčiť zmluvou. Platí to pre spotrebiteľov a, ak to toto právo ustanovuje, aj pre firmy.
+
+Ak ste spotrebiteľ, prvé tri odseky tohto bodu sa na vás nevzťahujú. Nevzťahuje sa na vás ani to, čo body 6.1, 10 a 16 uvádzajú o poskytovaní „tak, ako sú“ a o neposkytovaní záruky, pokiaľ ide o naše vlastné Služby. Namiesto toho platia práva, ktoré vám pri digitálnych produktoch dáva zákon.
+
+19. Obmedzenie zodpovednosti
+
+19.1 Vylúčené škody
+
+V MAXIMÁLNOM ROZSAHU, AKÝ DOVOĽUJE UPLATNITEĽNÉ PRÁVO, REDIACC, JEHO POSKYTOVATELIA LICENCIÍ, PREPOJENÉ OSOBY, VEDÚCI PRACOVNÍCI, ČLENOVIA ORGÁNOV, ZAMESTNANCI ANI ZÁSTUPCOVIA V ŽIADNOM PRÍPADE NEZODPOVEDAJÚ ZA ŽIADNE NEPRIAME, NÁHODNÉ, OSOBITNÉ, NÁSLEDNÉ ALEBO SANKČNÉ ŠKODY, ANI ZA ŽIADNU STRATU ZISKU, PRÍJMOV, MOŽNOSTI POUŽÍVANIA ALEBO DOBRÉHO MENA, KTORÉ VZNIKNÚ Z TÝCHTO PODMIENOK ALEBO ZO SLUŽIEB ALEBO V SÚVISLOSTI S NIMI, BEZ OHĽADU NA PRÁVNY ZÁKLAD ZODPOVEDNOSTI, A TO ANI VTEDY, AK BOLI NA MOŽNOSŤ TAKÝCH ŠKÔD UPOZORNENÍ. NA STRATU ALEBO POŠKODENIE ÚDAJOV SA VZŤAHUJE BOD 19.2, A NIE TENTO BOD 19.1.
+
+19.2 Strata údajov
+
+AK REDIACC ZODPOVEDÁ ZA STRATU ALEBO POŠKODENIE ÚDAJOV ZÁKAZNÍKA ALEBO ÚDAJOV ÚČTU, JEHO ZODPOVEDNOSŤ JE OBMEDZENÁ NA PRIMERANÉ A ZDOKUMENTOVANÉ NÁKLADY NA OBNOVENIE TÝCHTO ÚDAJOV, NAJVIAC VO VÝŠKE NÁKLADOV, KTORÉ BY SI ICH OBNOVENIE VYŽIADALO, KEBY SA BOLI UCHOVÁVALI ZÁLOHY OPÍSANÉ V BODE 13. TIETO NÁKLADY SA ZAPOČÍTAVAJÚ DO LIMITU PODĽA BODU 19.3 ALEBO, AK SA UPLATŇUJE BOD 19.4, DO LIMITU PODĽA BODU 19.4.
+
+19.3 Limit zodpovednosti
+
+V MAXIMÁLNOM ROZSAHU, AKÝ DOVOĽUJE UPLATNITEĽNÉ PRÁVO, CELKOVÁ SÚHRNNÁ ZODPOVEDNOSŤ SPOLOČNOSTI REDIACC ZA VŠETKY NÁROKY, KTORÉ VZNIKNÚ Z TÝCHTO PODMIENOK ALEBO ZO SLUŽIEB ALEBO S NIMI SÚVISIA, NEPRESIAHNE VYŠŠIU Z TÝCHTO SÚM: (A) POPLATKY ZA VAŠE PREDPLATNÉ ZAPLATENÉ ALEBO SPLATNÉ SPOLOČNOSTI REDIACC ALEBO AUTORIZOVANÉMU PARTNEROVI ZA DVANÁSŤ (12) MESIACOV PRED UDALOSŤOU, Z KTOREJ NÁROK VZNIKOL; A (B) TISÍC AMERICKÝCH DOLÁROV (1 000 USD). AK ZA TOTO OBDOBIE NEBOLI ZAPLATENÉ ANI SPLATNÉ ŽIADNE POPLATKY, LIMIT JE STO AMERICKÝCH DOLÁROV (100 USD). TENTO LIMIT SA NEVZŤAHUJE NA SÚKROMNÉ OSOBY (SPOTREBITEĽOV).
+
+19.4 Vyšší limit pri porušení ochrany údajov a bezpečnosti
+
+PRI NÁROKOCH VYPLÝVAJÚCICH Z TOHO, ŽE REDIACC PORUŠIL SVOJE POVINNOSTI PODĽA ZMLUVY O SPRACÚVANÍ OSOBNÝCH ÚDAJOV ALEBO PODĽA PRÁVNYCH PREDPISOV O OCHRANE ÚDAJOV, ALEBO Z PORUŠENIA BEZPEČNOSTI PLATFORMY, KTORÉ REDIACC SPÔSOBIL A KTORÉ VIEDLO K NEOPRÁVNENÉMU PRÍSTUPU K ÚDAJOM, KTORÉ PRE VÁS REDIACC UCHOVÁVA, ALEBO K ICH NEOPRÁVNENÉMU SPRÍSTUPNENIU, JE LIMITOM TROJNÁSOBOK (3-NÁSOBOK) SUMY URČENEJ V BODE 19.3. LIMITY PODĽA BODOV 19.3 A 19.4 SA NESPOČÍTAVAJÚ: CELKOVÁ SÚHRNNÁ ZODPOVEDNOSŤ SPOLOČNOSTI REDIACC ZA VŠETKY NÁROKY NIKDY NEPRESIAHNE SUMU URČENÚ V TOMTO BODE 19.4.
+
+19.5 Zodpovednosť, ktorá nie je obmedzená
+
+NIČ V TÝCHTO PODMIENKACH NEVYLUČUJE ANI NEOBMEDZUJE: (A) ZODPOVEDNOSŤ ZA SMRŤ ALEBO UJMU NA ZDRAVÍ SPÔSOBENÚ NEDBANLIVOSŤOU; (B) ZODPOVEDNOSŤ ZA PODVOD ALEBO PODVODNÉ UVEDENIE DO OMYLU; (C) ZODPOVEDNOSŤ ZA ÚMYSELNÉ PROTIPRÁVNE KONANIE ALEBO HRUBÚ NEDBANLIVOSŤ; (D) ZODPOVEDNOSŤ PODĽA PREDPISOV O ZODPOVEDNOSTI ZA VÝROBKY, KTORÚ NEMOŽNO VYLÚČIŤ ANI OBMEDZIŤ ZMLUVOU; ANI (E) AKÚKOĽVEK INÚ ZODPOVEDNOSŤ, KTORÚ PODĽA UPLATNITEĽNÉHO PRÁVA NEMOŽNO VYLÚČIŤ ANI OBMEDZIŤ.
+
+19.6 Ako sa tieto limity uplatňujú
+
+Ceny Služieb zohľadňujú limity v tomto bode 19. Pri Predplatnom Enterprise nahrádza sumu v bode 19.3 suma, ktorú ako limit zodpovednosti určuje Licenčná zmluva na softvér Enterprise alebo Objednávkový formulár, a na túto sumu sa vzťahuje bod 19.4, ibaže Objednávkový formulár uvádza inak.
+
+Ak ste spotrebiteľ, body 19.3 a 19.4 a posledná veta bodu 19.2 sa na vás nevzťahujú. Zvyšok bodov 19.1 a 19.2 sa uplatňuje iba v rozsahu, v akom to dovoľujú kogentné právne predpisy krajiny vášho pobytu, a zostáva vám každé právo, ktoré vám tieto predpisy dávajú a ktoré nemožno obmedziť zmluvou.
+
+20. Odškodnenie
+
+20.1 Z vašej strany
+
+Odškodníte spoločnosť Rediacc a jej poskytovateľov licencií, vedúcich pracovníkov, členov orgánov, zamestnancov a zástupcov, budete ich brániť a ochránite ich pred ujmou v súvislosti s akýmkoľvek nárokom tretej strany a z neho vyplývajúcimi škodami, stratami a výdavkami (vrátane primeraných nákladov na právne zastúpenie), ktoré vyplývajú z: (a) vašich Údajov Zákazníka alebo obsahu a aplikácií nasadených na vašich Strojoch; (b) vášho používania Služieb v rozpore s týmito Podmienkami alebo Zásadami prijateľného používania; (c) vašej vlastnej automatizácie, ktorá beží s vašimi prihlasovacími údajmi alebo na vašich Strojoch, vrátane Maintenance Policy; alebo (d) vášho porušenia akéhokoľvek právneho predpisu alebo práva tretej strany. Tento odsek sa nevzťahuje na spotrebiteľov. Na všetkých ostatných sa vzťahuje iba v rozsahu, v akom nárok zavinili oni alebo ich používatelia, a nie v rozsahu, v akom ho spôsobili Služby vrátane AI asistenta a poskytovateľa, ktorého vybral Rediacc.
+
+20.2 Zo strany Rediacc
+
+Pri platenom Predplatnom vás bude Rediacc brániť proti každému nároku tretej strany, podľa ktorého Softvér on-premise alebo Platforma, tak ako ich poskytol Rediacc, porušuje právo duševného vlastníctva tejto tretej strany, a zaplatí náhradu škody, ktorá bude právoplatne priznaná alebo dohodnutá v urovnaní, za predpokladu, že: (a) spoločnosti Rediacc nárok bezodkladne oznámite; (b) ponecháte obranu a urovnanie výlučne pod kontrolou spoločnosti Rediacc; a (c) poskytnete primeranú súčinnosť na náklady spoločnosti Rediacc.
+
+Ak sa Služby stanú predmetom takého nároku, alebo sa ním podľa názoru spoločnosti Rediacc pravdepodobne stanú, Rediacc môže: (i) zabezpečiť vám právo naďalej ich používať; (ii) upraviť alebo nahradiť dotknutú súčasť tak, aby neporušovala práva; alebo (iii) ak ani jedno z toho nie je obchodne uskutočniteľné, ukončiť dotknuté Predplatné a vrátiť poplatky zaplatené vopred a nevyužité.
+
+Rediacc nemá podľa tohto bodu žiadnu povinnosť pri nárokoch, ktoré vyplývajú z vami vykonaných úprav, zo spojenia so softvérom alebo údajmi, ktoré neposkytol Rediacc, zo Služieb bez poplatku alebo z používania v rozpore s týmito Podmienkami. Tento bod určuje celú zodpovednosť spoločnosti Rediacc za nároky z porušenia práv.
+
+21. Trvanie, pozastavenie a ukončenie
+
+Tieto Podmienky platia od vášho prvého prijatia, kým sa váš Účet nezruší a vy neprestanete používať Služby. Predplatné môžete vypovedať a Účet zrušiť kedykoľvek v portáli účtu alebo tak, že napíšete na contact@rediacc.com <mailto:contact@rediacc.com>.
+
+Rediacc môže Služby čiastočne alebo úplne pozastaviť, ak: (a) faktúra, ktorú vám vystavil Rediacc, je viac ako tridsať (30) dní po splatnosti a Predplatné alebo zmena, na ktorú bola vystavená, sa neskončí už podľa bodu 7.5; (b) zdokumentované skutočnosti preukazujú také porušenie bodu 8.4, bodu 22 alebo Zásad prijateľného používania, ktoré je viac než zanedbateľné a ktoré pokračuje alebo sa pravdepodobne zopakuje, alebo preukazujú, že vaše používanie ohrozuje bezpečnosť spoločnosti Rediacc, Služieb alebo iných; alebo (c) to vyžaduje zákon. Suma nie je po splatnosti, kým máte právo ju zadržať. Ak ju v textovej podobe spochybníte so zrozumiteľnými dôvodmi, Rediacc pre ňu nepozastaví Služby skôr ako štrnásť (14) dní po svojej odpovedi. Rediacc nepozastaví Služby, ak z faktúry chýba menej ako desať percent (10 %). Pozastavenie sa vzťahuje iba na to, čo je potrebné. Podľa písmena (a) je to iba služba, na ktorú sa faktúra vzťahuje. Podľa písmena (b) je to iba AI asistent alebo iba príkazy z webovej konzoly, ak to postačuje. Inak je to aj vydávanie nových licencií a nové zálohy do úložiska hosťovaného v Rediacc, a viac iba vtedy, ak ani to nestačí. O každom pozastavení podľa písmena (a) alebo (b) rozhoduje človek. Po odstránení príčiny Rediacc pozastavenie bezodkladne zruší. Technické obmedzenia, ktoré platia pre všetkých, a skončenie neuhradeného Predplatného podľa bodu 7.5 nie sú pozastavením.
+
+Každá zo strán môže tieto Podmienky ukončiť pre podstatné porušenie zmluvy, ktoré druhá strana nenapravila do tridsiatich (30) dní od oznámenia v textovej podobe. Každá zo strán ich môže ukončiť zo závažného dôvodu bez poskytnutia lehoty na nápravu; ak to urobí Rediacc, aj tak platí odsek (1) nižšie. Závažný dôvod existuje, ak po zvážení záujmov oboch strán nemožno od strany očakávať, že počká na nápravu alebo na koniec zaplateného obdobia. Ukončenie si vyžaduje textovú podobu. Ak ukončuje Rediacc, uvedie skutočnosti a dôvod. Ak ukončujete zmluvu zo závažného dôvodu vy, Rediacc vám na žiadosť oznámi, či tento dôvod uznáva. Rediacc môže ukončiť vašu zmluvu o balíku Free s oznámením v textovej podobe najmenej tridsať (30) dní vopred; pre spotrebiteľov platí aj bod 10. Ak ju Rediacc ukončí pre porušenie zmluvy, platia odseky (1) až (4) na konci tohto bodu.
+
+Pri ukončení:
+
+- vaša licencia na Softvér on-premise a váš prístup k plateným funkciám Platformy sa skončia na konci prebiehajúceho fakturačného obdobia, alebo, ak Rediacc ukončí zmluvu pre jej porušenie, v deň uvedený v jeho oznámení, alebo, ak zmluvu pre jej porušenie ukončíte vy, v deň, ktorý uvediete. Potom môžete nainštalovaný softvér naďalej používať na spúšťanie, prevádzku, zastavovanie a odstraňovanie Repozitárov, ktoré už sú na vašich Strojoch, na skopírovanie svojich údajov von, na obnovenie vlastných záloh a na presun Repozitára na iný Stroj, ak sa ten starý pokazí. Je to bezplatné a bez dátumu skončenia. Funkcia, ktorá vyžaduje platnú licenciu, funguje do dátumu uvedeného v tejto licencii. Toto povolenie sa nevzťahuje na softvér, ktorého kontrola licencie bola úmyselne zmenená. Rediacc na diaľku nevypína bežiace Repozitáre
+- Údaje Zákazníka na vašich Strojoch zostávajú pod vašou kontrolou; skončenie zmluvy nedáva spoločnosti Rediacc právo pristupovať k nim ani ich odstrániť
+- údaje Účtu sa uchovávajú tridsať (30) dní na export a potom sa odstránia z aktívnych systémov, okrem záznamov, ktoré Rediacc musí uchovávať zo zákona alebo podľa Zásad ochrany osobných údajov
+- body 1, 3, 4, 6.2, 6.6, 7, 8.4, 8.5, 10 až 13, 15 a 17 až 27 platia ďalej, pokiaľ majú ešte význam. Nároky z obdobia pred skončením zostávajú
+- zálohy uložené v Rediacc možno stiahnuť a obnoviť, aj na iný Stroj, najmenej tridsať (30) dní po skončení zmluvy, aj keď ju ukončí Rediacc. V našom oznámení uvedieme deň odstránenia a pred ním vám ho dvakrát pripomenieme e-mailom. Ak namietate proti ukončeniu, nižšie uvedený odsek (3) tento čas predlžuje. Dlhšie lehoty podľa bodu 13 zostávajú
+
+(1) Najprv upozornenie. Pred pozastavením alebo ukončením pre porušenie zmluvy Rediacc napíše na e-mail Účtu, všetkým vlastníkom a správcom Účtu a, ak ste nám ju uviedli, na fakturačnú e-mailovú adresu. Správa uvádza skutočnosti, dotknutý bod, čo a kedy sa zastaví a čo môžete urobiť. Potom máte najmenej sedem (7) dní na vyriešenie veci alebo na odpoveď, a štrnásť (14) dní, ak ste spotrebiteľ. Rediacc môže pozastaviť Služby bez tohto upozornenia iba v troch prípadoch: ak by čakanie spôsobilo vážnu ujmu Službám alebo iným, najmä v prípadoch podľa odseku (4) písm. b) a f); ak niekto úmyselne sfalšoval alebo vypol kontrolu licencie; alebo ak to vyžaduje zákon. Správu potom dostanete najneskôr na začiatku pozastavenia, ibaže to zákon zakazuje. Aj v týchto prípadoch Rediacc ukončí zmluvu až po tom, čo ste mali sedem (7) alebo štrnásť (14) dní na odpoveď, ibaže zákon vyžaduje skoršie ukončenie. Ak Rediacc iba odmieta nové licencie pre Účty bez poplatku podľa bodu 6.2, upozornenie nie je potrebné. Dôvod dostanete v ten istý deň; pre spotrebiteľov zostáva v platnosti bod 10.
+
+(2) Čo pokračuje. Počas pozastavenia bežiace Repozitáre bežia ďalej a môžete ich spúšťať, prevádzkovať a zastavovať. Už nainštalované licencie zostávajú platné do dátumu, ktorý je v nich uvedený. Ak prevádzkujete vlastný server účtov, potrebujú tieto licencie aj jeho certifikát. Rediacc preto na začiatku pozastavenia zabezpečí, aby ste mohli získať certifikát platný najmenej ďalších tridsať (30) dní, ibaže je tento server súčasťou nebezpečenstva. Môžete sa prihlásiť, platiť, odpovedať nám, stiahnuť svoju uloženú konfiguráciu a stiahnuť zálohy uložené v Rediacc alebo ich obnoviť, aj na iný Stroj. Rediacc pre pozastavenie neodstráni žiadnu z týchto záloh. Nové zálohy do úložiska hosťovaného v Rediacc sa môžu zastaviť. Zálohy do vášho vlastného úložiska pokračujú najmenej tridsať (30) dní od začiatku pozastavenia, alebo do skončenia zmluvy, ak nastane skôr, ibaže sú súčasťou nebezpečenstva. Správa uvádza, čo a kedy sa zastaví, aby ste si mohli nastaviť iné zálohovanie. Rediacc nikdy neobmedzuje váš prístup k vlastným údajom kvôli peniazom. Tento prístup obmedzuje iba pri obsahu, ktorý je sám nezákonný alebo ktorý nesie útok, a iba tak dlho, ako to trvá, alebo ak to vyžaduje zákon.
+
+(3) Ak namietate. E-mailom na contact@rediacc.com <mailto:contact@rediacc.com> môžete namietať proti pozastaveniu, proti odstráneniu obsahu, proti odmietnutiu nových licencií podľa bodu 6.2, proti ukončeniu pre porušenie zmluvy a proti faktúre podľa bodu 6.2, 6.6 alebo 8.5. Skutočnosti znova preverí človek a do piatich (5) pracovných dní odpovie s odôvodnením. Ak pošlete tú istú námietku znova bez nových skutočností, môžeme odkázať na svoju prvú odpoveď. Kým je vaša námietka proti ukončeniu otvorená, počas tridsiatich (30) dní po našej odpovedi a kým o tom prebieha súdne konanie, Rediacc z dôvodu ukončenia neodstráni žiadne vaše zálohy ani údaje vášho Účtu. Ak si Účet zrušíte sami, jeho údaje aj tak odstránime, ako ste o to požiadali. Ak sme sa mýlili, obnovíme zmluvu do pôvodného stavu, pripočítame stratené dni k vášmu zaplatenému obdobiu, stornujeme faktúru a odstránime záznam o závažnom dôvode (bod 5 Zásad ochrany osobných údajov). Objednávka, ktorá bola pri skončení zmluvy ešte neuhradená, sa neobnovuje; môžete ju zadať znova. Vaše ostatné práva a právo obrátiť sa na súd zostávajú zachované.
+
+(4) Závažné dôvody. Závažným dôvodom pre Rediacc je spravidla to, že vy alebo vaši Oprávnení používatelia úmyselne urobíte niektorú z týchto vecí:
+(a) sfalšujete kontrolu licencie alebo identifikátor Stroja, kontrolu vypnete alebo používate či ďalej odovzdávate takto zmenený softvér;
+(b) útočíte na Služby alebo používate Služby vrátane AI asistenta na útoky na iných alebo na malvér, phishing alebo inú závažnú trestnú činnosť;
+(c) oklamete Rediacc o tom, kto ste, o tom, kde sa nachádzate, o počte svojich Strojov alebo o skutočnostiach, od ktorých závisí bezplatný alebo lacnejší balík, alebo zadáte objednávku či stiahnete platbu späť, v oboch prípadoch s úmyslom nezaplatiť;
+(d) bez oprávnenia predávate, prenajímate alebo ďalej odovzdávate licencie, alebo prevádzkujete Služby pre iných;
+(e) porušíte bod 22 alebo o ňom uvediete nepravdivé vyhlásenie;
+(f) vyhrážate sa našim zamestnancom násilím alebo inou vážnou ujmou, alebo ich po upozornení naďalej obťažujete.
+Konanie jednotlivého používateľa je závažným dôvodom len vtedy, ak o ňom vedelo vaše vedenie, alebo ak ho po našej správe bez meškania nezastavíte. Rediacc prihliada na okolnosti každého prípadu. Ostatné závažné dôvody, ktoré pozná zákon, zostávajú zachované. Závažným dôvodom nie sú: omyl, prístup, ktorý vám bol odcudzený bez vášho zavinenia, samotná existencia viacerých Účtov bez poplatku (bod 6.2), viac Strojov, než pokrýva vaše Predplatné (bod 6.5), bezpečnostný výskum, ktorý dodržiava Zásady prijateľného používania, sťažnosť, kritika, recenzia ani právny nárok.
+
+22. Kontrola vývozu a sankcie
+
+Softvér on-premise obsahuje šifrovanie, ktoré používa zverejnené štandardné algoritmy. Podľa nášho vlastného posúdenia spĺňa podmienky poznámky 3 (poznámka o kryptografii, položky pre masový trh) ku kategórii 5 časti 2 prílohy I k nariadeniu (EÚ) 2021/821, takže položka 5D002 uvedenej prílohy sa naň nevzťahuje. Pokiaľ sa uplatňujú predpisy USA o správe vývozu (US Export Administration Regulations), zodpovedajúcou klasifikáciou je ECCN 5D992.c. V oboch prípadoch ide o naše vlastné posúdenie, nie o rozhodnutie orgánu. Sankcie, pravidlá konečného použitia a dovozné pravidlá vašej krajiny sa môžu aj tak uplatňovať.
+
+Uzavreté miesta. Právo Európskej únie nám zakazuje predávať, dodávať alebo licencovať Služby a Softvér on-premise a poskytovať k nim služby osobám a organizáciám na určitých miestach. V súčasnosti sú to Rusko, Bielorusko a Severná Kórea. Aktuálny zoznam je v našej dokumentácii <https://www.rediacc.com/sk/docs/installation>. Platí to pre každý balík, aj pre bezplatné účty, bezplatné licencie, sťahovanie, aktualizácie a podporu.
+
+Softvér on-premise nesmiete inštalovať ani používať na strojoch v uzavretom mieste a nesmiete ho odovzdať nikomu, kto tam je, ani na použitie tam. Nič neposkytujeme osobám a organizáciám, ktoré sú na sankčnom zozname Európskej únie alebo Organizácie Spojených národov, ani osobám a organizáciám, ktoré taká osoba vlastní alebo ovláda. Služby nesmiete používať na konečné použitie, ktoré tieto právne predpisy zakazujú, vrátane zbraní hromadného ničenia. Dodržiavate aj vývozné právne predpisy iných krajín, pokiaľ sa na vás vzťahujú a právo Európskej únie alebo jej členských štátov to nezakazuje.
+
+Overujeme to podľa krajiny vašej sieťovej adresy a podľa toho, čo nám uvediete. Služby môžeme odmietnuť alebo zastaviť v rozsahu, v akom to vyžaduje zákon. Ak sa mýlime, napríklad preto, že cestujete alebo používate VPN, napíšte na contact@rediacc.com <mailto:contact@rediacc.com> a pozrieme sa na to.
+
+23. Sťažnosti týkajúce sa autorských práv (DMCA)
+
+Rediacc rešpektuje práva duševného vlastníctva a reaguje na oznámenia o údajnom porušení podľa zákona USA Digital Millennium Copyright Act (17 U.S.C. 512) a aktu EÚ o digitálnych službách. Oznámenia posielajte na contact@rediacc.com <mailto:contact@rediacc.com> s predmetom „Copyright notice“. Oznámenie musí obsahovať:
+
+- fyzický alebo elektronický podpis vlastníka autorských práv alebo osoby oprávnenej konať v jeho mene
+- identifikáciu diela chráneného autorským právom, o ktorom sa tvrdí, že došlo k porušeniu práv k nemu
+- identifikáciu materiálu, o ktorom sa tvrdí, že porušuje práva, a informácie primerane postačujúce na jeho nájdenie
+- vaše kontaktné údaje vrátane e-mailovej adresy
+- vyhlásenie, že sa v dobrej viere domnievate, že použitie nie je povolené vlastníkom autorských práv, jeho zástupcom ani zákonom
+- vyhlásenie pod hrozbou trestu za krivú prísahu, že informácie v oznámení sú presné a že ste oprávnení konať v mene vlastníka
+
+Osoba, ktorej materiál bol odstránený, môže na tú istú adresu poslať protioznámenie s informáciami, ktoré vyžaduje 17 U.S.C. 512(g)(3). Rediacc za primeraných okolností ruší Účty opakovaných porušovateľov. Keďže Repozitáre bežia na Strojoch, ktoré Rediacc neovláda, Rediacc tam nemusí byť schopný materiál priamo odstrániť a namiesto toho môže oznámenie postúpiť Zákazníkovi a konať podľa bodu 21.
+
+24. Zmeny týchto Podmienok
+
+Rediacc môže tieto Podmienky aktualizovať. Každá verzia sa zverejňuje so svojím identifikátorom verzie, dátumom účinnosti a kontrolným súčtom a staršie verzie zostávajú dostupné v archíve, na ktorý odkazuje táto stránka.
+
+O podstatnej zmene vás Rediacc informuje e-mailom na adresu Účtu a na webovej stránke aspoň tridsať (30) dní pred nadobudnutím jej účinnosti. Ak má vaša organizácia vlastný server účtov Rediacc, podstatná zmena nadobúda účinnosť pre jej používateľov v uvedený deň alebo tridsať (30) dní po tom, ako tento server odoslal e-mail, podľa toho, čo nastane neskôr. Podstatná zmena vás zaväzuje až vtedy, keď ju prijmete výslovným úkonom opísaným v bode 2. Kým ju neprijmete, vaša zmluva pokračuje vo verzii, ktorú ste prijali, a Rediacc poskytuje platené Predplatné do konca obdobia, ktoré máte zaplatené. Ďalšie obdobie si vyžaduje vaše prijatie: Rediacc pred ním neposiela žiadnu faktúru za predĺženie a bez prijatia sa Predplatné skončí spolu so zaplateným obdobím. Ak vás Rediacc o zmene informoval menej ako tridsať (30) dní (mesačné Predplatné) alebo šesťdesiat (60) dní (ročné Predplatné) pred týmto koncom, Predplatné sa ešte raz predĺži vo verzii, ktorú ste prijali. V balíku Free môže byť ďalšie používanie odo dňa nadobudnutia účinnosti zmeny podmienené vaším prijatím. Ak zmenu neprijmete, môžete prestať používať Služby a vypovedať svoje Predplatné.
+
+Zmena, ktorá nie je podstatná, napríklad oprava alebo spresnenie, ktoré neobmedzuje vaše práva, nadobúda účinnosť zverejnením.
+
+25. Rozhodné právo a súdy
+
+Tieto Podmienky a akýkoľvek spor, ktorý z nich vznikne alebo s nimi súvisí, sa riadia právom Estónskej republiky s vylúčením jej kolíznych noriem a Dohovoru OSN o zmluvách o medzinárodnej kúpe tovaru. S výhradou bodu 26 má výlučnú právomoc Okresný súd Harju (Harju Maakohus) v Tallinne v Estónsku. Táto voľba súdu sa nevzťahuje na spotrebiteľov. Bod 26.2 uvádza, ktoré právo sa uplatňuje na bod 26.
+
+Ak ste spotrebiteľ, táto voľba práva vás nezbavuje ochrany, ktorú vám poskytujú kogentné ustanovenia práva krajiny vášho pobytu. So spotrebiteľmi sa nedohaduje žiadny súd: rozhodujú súdy určené zákonom. Spotrebiteľ v Európskej únii môže žalovať v mieste svojho bydliska a žalovať ho možno len tam. To isté platí pre spotrebiteľa v každej inej krajine okrem Spojených štátov. Pre používateľov v Spojených štátoch platí bod 26.
+
+Ak ste spotrebiteľ a spor s vami nedokážeme vyriešiť, môžete sa obrátiť na Komisiu pre spotrebiteľské spory (Tarbijavaidluste komisjon) pri estónskom Úrade pre ochranu spotrebiteľa a technickú reguláciu: Endla 10a, 10122 Tallinn, Estónsko, e-mail avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, telefón +372 620 1707, webová stránka www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. Konanie je pre vás bezplatné. Pravidlá konania si môžete prečítať na webovej stránke Komisie <https://www.ttja.ee/en/about-consumer-disputes-committee> a v estónskom zákone o ochrane spotrebiteľa (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS>. Vaše právo obrátiť sa na súd zostáva zachované.
+
+Každá zo strán sa môže na ktoromkoľvek príslušnom súde domáhať súdneho zákazu alebo príkazu alebo inej nepeňažnej súdnej ochrany, aby zabránila skutočnému alebo hroziacemu porušeniu práv duševného vlastníctva alebo porušeniu dôvernosti.
+
+26. Rozhodcovské konanie a vzdanie sa hromadnej žaloby pre používateľov v Spojených štátoch
+
+Tento bod platí len vtedy, ak máte pobyt v Spojených štátoch alebo ak tam má vaša organizácia hlavné miesto podnikania. Vyžaduje, aby sa spory riešili v individuálnom záväznom rozhodcovskom konaní, a obsahuje vzdanie sa práva na konanie pred porotou a na účasť na hromadnej žalobe. Prečítajte si ho, prosím, pozorne. Neplatí pre používateľov v Európskej únii ani inde mimo Spojených štátov. Neplatí ani pre zmluvu, ktorú ste uzavreli ako spotrebiteľ v čase, keď ste žili mimo Spojených štátov.
+
+26.1 Najprv neformálne riešenie
+
+Pred začatím rozhodcovského konania alebo konania o nárokoch s nízkou hodnotou musí strana, ktorá má spor, poslať druhej strane písomné oznámenie s opisom sporu a požadovanej nápravy (spoločnosti Rediacc na contact@rediacc.com <mailto:contact@rediacc.com>; vám na e-mail vášho Účtu). Strany sa budú šesťdesiat (60) dní od doručenia oznámenia v dobrej viere snažiť vyriešiť spor neformálne, a ak o to niektorá strana požiada, aj individuálnym hovorom. Premlčacie lehoty počas tohto času neplynú.
+
+26.2 Rozhodcovská dohoda
+
+Každý spor, nárok alebo rozpor medzi vami a spoločnosťou Rediacc, ktorý vznikne z týchto Podmienok alebo Služieb alebo s nimi súvisí a nevyrieši sa neformálne, sa vyrieši v záväznom individuálnom rozhodcovskom konaní, ktoré spravuje American Arbitration Association („AAA“) podľa svojich pravidiel Consumer Arbitration Rules (ak Služby používate najmä na osobné účely alebo pre domácnosť) alebo Commercial Arbitration Rules (vo všetkých ostatných prípadoch), v znení úprav uvedených v tomto bode. Ak proti spoločnosti Rediacc podá dvadsaťpäť (25) alebo viac podobných návrhov ten istý alebo koordinovaný právny zástupca, alebo sa podajú s jeho pomocou, uplatňujú sa aj pravidlá AAA Mass Arbitration Supplementary Rules. Pravidlá AAA sú dostupné na www.adr.org <https://www.adr.org/>.
+
+O všetkých otázkach arbitrability rozhoduje rozhodca, nie súd, s výnimkou otázok týkajúcich sa bodov 26.4 a 26.7, o ktorých rozhoduje súd. Rozhodcovské konanie prebieha formou videokonferencie alebo v okrese vášho pobytu, ak sa strany nedohodnú inak. Rozhodca môže priznať rovnakú individuálnu nápravu, akú by mohol priznať súd, ale len v prospech jednotlivej strany, ktorá sa nápravy domáha, a len v rozsahu potrebnom pre individuálny nárok tejto strany. Tento bod vrátane jeho platnosti, výkladu a vymáhania sa riadi federálnym zákonom USA o rozhodcovskom konaní (Federal Arbitration Act). Ak tento zákon ponecháva niektorú otázku na iné právo, uplatní sa právo štátu USA, federálneho dištriktu alebo územia, v ktorom v čase začatia veci máte pobyt alebo má vaša organizácia hlavné miesto podnikania. Tam je aj sídlo rozhodcovského konania. Estónske právo sa na tento bod neuplatňuje; pre ostatné časti týchto Podmienok zostáva právo uvedené v bode 25.
+
+26.3 Poplatky
+
+Platenie podacích a administratívnych poplatkov AAA a odmien rozhodcov sa riadi pravidlami AAA. Pri individuálnom spotrebiteľskom nároku vo výške 10 000 USD alebo menej platí tieto poplatky Rediacc, ak rozhodca nedospeje k záveru, že nárok je zjavne neopodstatnený alebo bol uplatnený na nenáležitý účel. Tento prísľub neplatí pre návrhy, na ktoré sa vzťahujú pravidlá Mass Arbitration Supplementary Rules; tam každá strana platí svoj podiel podľa pravidiel AAA.
+
+Ak AAA vec odmietne alebo zastaví, nárok možno uplatniť na súde podľa bodu 25. Body 26.4 a 26.7 potom platia naďalej.
+
+26.4 Vzdanie sa hromadnej žaloby a konania pred porotou
+
+VY AJ SPOLOČNOSŤ REDIACC SA VZDÁVATE PRÁVA NA KONANIE PRED POROTOU A SÚHLASÍTE, ŽE SPORY SA BUDÚ RIEŠIŤ LEN INDIVIDUÁLNE, A NIE V POSTAVENÍ ŽALOBCU ALEBO ČLENA SKUPINY V AKOMKOĽVEK HROMADNOM, KOLEKTÍVNOM, SPOJENOM ALEBO ZASTUPUJÚCOM KONANÍ. Rozhodca nesmie spojiť nároky viac ako jednej osoby, okrem prípadov, keď to na účely správy konania ustanovujú pravidlá Mass Arbitration Supplementary Rules. Ak o spore rozhoduje súd, vzdanie sa konania pred porotou platí len tam, kde to právo tohto súdu dovoľuje.
+
+26.5 Výnimka pre nároky s nízkou hodnotou
+
+Každá zo strán môže namiesto toho podať individuálnu žalobu na súde pre nároky s nízkou hodnotou v okrese vášho pobytu alebo na inom súde príslušnom pre takéto nároky, pokiaľ vec zostane na tomto súde a vedie sa len individuálne.
+
+26.6 Právo odmietnuť rozhodcovskú dohodu
+
+Túto rozhodcovskú dohodu môžete odmietnuť tak, že do tridsiatich (30) dní od prvého prijatia týchto Podmienok pošlete e-mail na contact@rediacc.com <mailto:contact@rediacc.com> s predmetom „Arbitration opt out“, v ktorom uvediete svoje meno, e-mail svojho Účtu (alebo pri Licencii Free identifikátor Stroja, ktorý zobrazí rdc legal) a to, že rozhodcovské konanie odmietate. Odmietnutie nemá vplyv na žiadnu inú časť týchto Podmienok. Ak dohodu odmietnete, na vaše spory sa vzťahuje bod 25.
+
+Ak Rediacc urobí v tomto bode podstatnú zmenu, môžete ju odmietnuť zaslaním rovnakého oznámenia do tridsiatich (30) dní po nadobudnutí účinnosti zmeny. V takom prípade pre vás naďalej platí verzia tohto bodu, ktorú ste prijali naposledy.
+
+26.7 Oddeliteľnosť
+
+Ak sa zistí, že vzdanie sa hromadnej žaloby v bode 26.4 je pre určitý nárok alebo žiadosť o nápravu nevymáhateľné, tento nárok alebo žiadosť sa oddelí a po rozhodcovskom konaní o všetkých ostatných nárokoch o ňom rozhodne súd podľa bodu 25, a nie rozhodca. Ak sa podľa uplatniteľného práva (vrátane rozhodnutia McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017)) nemožno vzdať nároku na verejný súdny zákaz alebo príkaz, alebo ho nemožno riešiť v rozhodcovskom konaní, tento nárok sa oddelí, jeho prejednávanie sa preruší do skončenia rozhodcovského konania o individuálnych nárokoch a rozhodne o ňom súd. Zvyšok tohto bodu zostáva v platnosti.
+
+27. Všeobecné ustanovenia
+
+- Úplná dohoda. Tieto Podmienky spolu s dokumentmi uvedenými v bode 2 a s prípadným Objednávkovým formulárom tvoria úplnú dohodu medzi vami a spoločnosťou Rediacc o Službách a nahrádzajú každú predchádzajúcu dohodu o tomto predmete. Ak je Objednávkový formulár v rozpore s týmito Podmienkami, pre dané Predplatné má prednosť Objednávkový formulár.
+- Prevod zmluvy. (1) Bez predchádzajúceho písomného súhlasu spoločnosti Rediacc nesmiete tieto Podmienky postúpiť.
+(2) Túto zmluvu môžeme ako celok previesť na spoločnosť, ktorá od nás preberie podnikanie Rediacc, alebo na spoločnosť z našej skupiny, ktorá preberie naše zmluvy so zákazníkmi vo vašej krajine. Oznámime vám to aspoň šesťdesiat (60) dní vopred v textovej podobe, s názvom, adresou a zápisom tejto spoločnosti v registri a s dátumom prevodu. Ak pred týmto dátumom v textovej podobe namietnete, zmluva sa neprevedie; potom ju môžeme ukončiť s účinnosťou ku dňu prevodu a v takom prípade vrátime poplatky zaplatené za čas po ňom. Zmluvu môžete tiež ukončiť v textovej podobe bez výpovednej lehoty do šesťdesiatich (60) dní po prevode a my vrátime poplatky zaplatené za čas po jej skončení.
+(3) Nová spoločnosť preberá všetky povinnosti. Za povinnosti, ktoré vznikli pred prevodom, naďalej zodpovedáme popri nej. Samotný prevod na zmluve nič nemení: cena, doba trvania, rozhodné právo a súdy zostávajú rovnaké.
+- Vyššia moc. Žiadna zo strán nezodpovedá za omeškanie ani nesplnenie spôsobené udalosťami, ktoré sú mimo jej primeranej kontroly, s výnimkou platobných povinností.
+- Oznámenia. Rediacc posiela oznámenia na e-mail Účtu alebo cez portál účtu. Oznámenia pre Rediacc sa posielajú na contact@rediacc.com <mailto:contact@rediacc.com>.
+- Uzatváranie zmlúv elektronicky. Súhlasíte s tým, že prijatie výslovným elektronickým úkonom, a to aj prostredníctvom automatizácie, ktorú nastavíte, je platným podpisom a že elektronické záznamy o prijatí sú prípustným dôkazom.
+- Oddeliteľnosť a vzdanie sa práva. Ak sa zistí, že niektoré ustanovenie je nevymáhateľné, vymáha sa v najväčšom prípustnom rozsahu a zvyšok týchto Podmienok zostáva v platnosti. Neuplatnenie niektorého ustanovenia neznamená vzdanie sa práva.
+- Nezávislé strany. Strany sú nezávislými zmluvnými partnermi. Nič v týchto Podmienkach nezakladá združenie, zastúpenie ani pracovný pomer a neexistujú žiadne tretie osoby oprávnené zo zmluvy.
+
+28. Zdroj týchto Podmienok
+
+Časti týchto Podmienok sú upravené z dokumentov Common Paper Terms of Service a Common Paper Cloud Service Agreement Standard Terms Version 2.1 (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>), ktoré zverejnila spoločnosť Common Paper, Inc. pod licenciou Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Text bol pozmenený: má novú štruktúru, je spojený s ustanoveniami vypracovanými pre Služby (vrátane bodov o rozhodcovskom konaní, vývoze, autorských právach a prijatí) a prispôsobený Službám. Spoločnosť Common Paper, Inc. tieto Podmienky neschvaľuje ani nepodporuje.
+
+Osobitné pravidlá pre spotrebiteľov
+
+Táto časť platí, ak ste spotrebiteľ, teda fyzická osoba, ktorá uzatvára zmluvu na účely, ktoré sa prevažne netýkajú jej obchodnej ani podnikateľskej činnosti, remesla ani povolania. Má prednosť pred očíslovanými bodmi.
+
+(1) Objednávka a cena. Platené Predplatné si objednávate tlačidlom „Objednávka s povinnosťou platby“. Bezprostredne predtým vám ukážeme balík, počet licencií, fakturačné obdobie, celkovú cenu vrátane dane z pridanej hodnoty za každé fakturačné obdobie a za mesiac, dobu trvania a spôsob výpovede. Táto cena zahŕňa daň z pridanej hodnoty alebo obdobnú daň vašej krajiny, ak sa platí. Je v mene, ktorú zobrazuje objednávková stránka, a faktúru platíte bankovým prevodom v tejto mene. Ak sa zákonom zmení sadzba dane z pridanej hodnoty, celková cena sa od nasledujúceho fakturačného obdobia zvýši alebo zníži o rozdiel; ukazuje to faktúra za toto obdobie, ktorú dostanete pred jeho začiatkom.
+
+(2) Doba trvania. Mesačné Predplatné sa predlžuje z mesiaca na mesiac. Môžete ho kedykoľvek vypovedať s účinnosťou ku koncu prebiehajúceho fakturačného mesiaca. Ročné Predplatné trvá jeden rok a potom sa skončí. Samo sa nepredlžuje. Aspoň tridsať (30) dní pred jeho skončením vám to pripomenieme e-mailom a potom si ho môžete objednať znova.
+
+(3) Výpoveď a odstúpenie od zmluvy. Vypovedať môžete v portáli účtu, v textovej podobe na contact@rediacc.com <mailto:contact@rediacc.com> alebo bez prihlásenia tlačidlom „Vypovedať zmluvy tu“ na našej webovej stránke. Prijatie výpovede podanej cez portál alebo tlačidlom potvrdíme ihneď e-mailom s dátumom a časom, keď nám bola doručená, a prijatie každej inej výpovede bez zbytočného odkladu. E-mailom vám oznámime aj deň, keď sa Predplatné skončí. Od každej objednávky plateného Predplatného môžete do štrnástich (14) dní odstúpiť bez uvedenia dôvodu, aj od objednávky vyššieho balíka alebo väčšieho počtu licencií, napríklad tlačidlom „Odstúpiť od zmluvy“ na našej webovej stránke; platí poučenie na konci týchto Podmienok. S plnením začíname hneď po vašej objednávke. Za dni do vášho odstúpenia platíte len vtedy, ak ste nás pri objednávke výslovne požiadali, aby sme začali pred uplynutím lehoty na odstúpenie od zmluvy, a to taký podiel z celkovej ceny, aký tieto dni tvoria z fakturačného obdobia. Inak za tento čas neplatíte nič. Po odstúpení má váš Účet balík, ktorý mal pred objednávkou, a balík, ktorý už máte zaplatený, pokračuje, akoby ste si zmenu neobjednali. Ak ste za posledné tri (3) roky odstúpili od niektorej objednávky, ak je niektorá naša faktúra po splatnosti alebo ak vaša posledná objednávka skončila neuhradená a odvtedy ste nám nič nezaplatili, váš ďalší balík sa začne, keď nám príde vaša platba. Vaše právo na odstúpenie od zmluvy zostáva zachované. Právo na odstúpenie od zmluvy platí bez ohľadu na to, v ktorej krajine žijete. Ak vám právo vašej krajiny dáva dlhšiu lehotu alebo viac práv, máte aj tie.
+
+(4) Vaše zákonné práva. Práva, ktoré vám dáva spotrebiteľské právo vašej krajiny, zostávajú zachované, najmä ak digitálny produkt nie je v súlade so zmluvou, a tiež pri aktualizáciách a zmenách digitálneho produktu. Žiadny bod týchto Podmienok vám ich neberie.
+
+(5) Vrátenie platieb. Ak odstúpite od objednávky, vrátime vám všetko, čo ste za ňu zaplatili, znížené len o to, čo dlhujete podľa odseku 3. Ak pre vadu alebo zmenu uplatníte zľavu z ceny alebo ukončíte zmluvu, vrátime vám, čo ste zaplatili za čas po jej skončení, a to, čo ste zaplatili navyše za čas, počas ktorého mal digitálny produkt vadu. Platíme do štrnástich (14) dní po tom, ako nám bude doručené vaše vyhlásenie, bankovým prevodom a bezplatne.
+
+(6) Čo nie je pre spotrebiteľov. Maintenance Policies (bod 12), Predplatné Enterprise, skúšobná licencia Enterprise, kredity pre Rediacc AI a odborné služby sa ponúkajú len firmám; pred objednávkou vám to tiež oznámime.
+
+(7) AI asistent. Bod 12 sa na vás vzťahuje s týmito rozdielmi. Ak schválite krok, zodpovedáte za to len v takom rozsahu, v akom vám obrazovka jasnými slovami povedala, že údaje sa môžu zmeniť alebo stratiť. Všetky zákonné práva vám zostávajú. Patria k nim bezplatná oprava, zľava z ceny, ukončenie zmluvy, aktualizácie, ktoré vyžaduje zákon, a ak to zákon priznáva, náhrada škody, napríklad za stratené údaje.
+
+(8) Žiadna automatická záloha. AI asistent pred zmenou sám nevytvorí zálohu. Keď si objednáte balík, ktorý ho obsahuje, oznámime vám to osobitne a požiadame o váš osobitný súhlas.
+
+(9) Ak porušíte zmluvu. Pred pozastavením alebo ukončením vás upozorníme a vypočujeme, okrem prípadov, ktoré uvádza bod 21. Ak ukončíme platené Predplatné, do štrnástich (14) dní vrátime poplatok za čas po jeho skončení. Odpočítame len to, čo nám nepochybne dlhujete alebo o čom rozhodol súd. Bod 8.5 sa na vás nevzťahuje a za používanie bezplatného balíka vám nikdy dodatočne nevystavíme faktúru. Pri náhrade škody a iných peňažných nárokoch pre porušenie zmluvy máme len práva, ktoré nám dáva zákon. Bod 21 platí s dlhšími lehotami, ktoré sú v ňom uvedené pre spotrebiteľov.
+
+Právo spotrebiteľov na odstúpenie od zmluvy
+
+Poučenie o odstúpení od zmluvy
+
+Právo na odstúpenie od zmluvy
+
+Máte právo odstúpiť od tejto zmluvy bez uvedenia dôvodu v lehote 14 dní.
+
+Lehota na odstúpenie od zmluvy uplynie 14 dní odo dňa uzavretia zmluvy.
+
+Pri uplatnení práva na odstúpenie od zmluvy nás (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, e-mail contact@rediacc.com <mailto:contact@rediacc.com>) musíte informovať o svojom rozhodnutí odstúpiť od tejto zmluvy jednoznačným vyhlásením (napríklad listom zaslaným poštou alebo e-mailom). Na tento účel môžete použiť pripojený vzorový formulár na odstúpenie od zmluvy, ktorý však nie je záväzný. Právo na odstúpenie od zmluvy si môžete uplatniť aj online na adrese www.rediacc.com/sk/withdraw-contract <https://www.rediacc.com/sk/withdraw-contract>. Ak použijete túto online funkciu, bez zbytočného odkladu vám na trvanlivom médiu (napr. e-mailom) zašleme potvrdenie o prijatí odstúpenia od zmluvy vrátane jeho obsahu a dátumu a času jeho predloženia.
+
+Lehota na odstúpenie od zmluvy je dodržaná, ak zašlete oznámenie o uplatnení práva na odstúpenie od zmluvy pred tým, ako lehota na odstúpenie od zmluvy uplynie.
+
+Dôsledky odstúpenia od zmluvy
+
+Keď odstúpite od tejto zmluvy, vrátime vám všetky uhradené platby vrátane nákladov na doručenie (s výnimkou dodatočných nákladov súvisiacich s tým, že ste si vybrali iný druh doručenia, ako je najlacnejší druh štandardného doručenia, ktorý ponúkame) bez zbytočného odkladu a v každom prípade najneskôr do 14 dní odo dňa, keď nám bude doručené vaše rozhodnutie o odstúpení od tejto zmluvy. Túto úhradu uskutočníme rovnakými platobnými prostriedkami, aké ste použili na pôvodnú transakciu, pokiaľ ste výslovne nesúhlasili s iným prostriedkom; v žiadnom prípade sa vám za túto úhradu nebudú účtovať žiadne poplatky.
+
+Ak ste požiadali o začatie poskytovania služieb počas lehoty na odstúpenie od zmluvy, zaplatíte nám sumu, ktorá je úmerná rozsahu služieb, ktoré vám boli poskytnuté, dokiaľ ste nám oznámili vaše rozhodnutie odstúpiť od tejto zmluvy v porovnaní s celkovým rozsahom služieb, ktoré sa majú poskytnúť podľa zmluvy.
+
+Vzorový formulár na odstúpenie od zmluvy
+
+(vyplňte a zašlite tento formulár len v prípade, že si želáte odstúpiť od zmluvy)
+
+- Komu: Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>:
+- Týmto oznamujem/oznamujeme (*), že odstupujem/odstupujeme (*) od kúpnej zmluvy na tento tovar (*)/od zmluvy o poskytnutí tejto služby (*),
+- Dátum objednania (*)/dátum prijatia (*),
+- Meno spotrebiteľa/spotrebiteľov,
+- Adresa spotrebiteľa/spotrebiteľov,
+- Podpis spotrebiteľa/spotrebiteľov (iba ak sa tento formulár podáva na papieri),
+- Dátum
+
+(*) Nehodiace sa prečiarknite.
+
+Poučenie a formulár uvedené vyššie používajú úradný vzorový text. Platia pre každú zmluvu, ktorú s nami uzavriete ako spotrebiteľ: pre Účet v balíku Free, pre bezplatné Predplatné Professional a pre každú objednávku plateného Predplatného. Pri platenom Predplatnom platí posledná veta poučenia len vtedy, ak ste nás pri objednávke výslovne požiadali, aby sme začali pred uplynutím lehoty na odstúpenie od zmluvy. Bezplatné zmluvy nič nestoja, takže ak od nich odstúpite, nedlhujete nám žiadnu sumu.
+
+Máte otázky?
+
+Ak máte otázky k týmto Obchodným podmienkam, kontaktujte nás na contact@rediacc.com <mailto:contact@rediacc.com>.

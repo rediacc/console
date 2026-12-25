@@ -1,0 +1,73 @@
+Enterprise Software License
+Effective Date: January 28, 2027
+
+1. Scope and Order Form
+
+This Enterprise Software License ("License") applies to Enterprise Subscriptions purchased from Rediacc OÜ ("Rediacc") or through an authorized Rediacc partner on an Order Form. The License, the Order Form and the Terms of Service <https://www.rediacc.com/en/terms-of-service> together form the agreement for that Subscription. If they conflict, the Order Form governs, then this License, then the Terms of Service. This License is written in English. Translations are provided for convenience only. If a translation differs from the English version, the English version governs.
+
+Where an Enterprise Subscription is purchased through a partner, fees and payment terms are agreed between the Customer and the partner, and the license rights and restrictions are granted by Rediacc under this License.
+
+2. Definitions
+
+- "Licensed Software" means the On-Premise Software, including the self-hosted account server software for running functions of the Platform on the Customer's own infrastructure, in object code form, together with the updates Rediacc provides.
+- "Machine Limit" means the number of Machines that the Subscription covers under Section 6.5 of the Terms of Service, as stated in the Order Form, or two hundred (200) where none is stated.
+- "Subscription Term" means the period stated in the Order Form, including renewals.
+- "Partner" means a reseller or service provider authorized by Rediacc to sell Enterprise Subscriptions.
+
+3. License Grant
+
+Subject to this License and payment of the fees, Rediacc grants the Customer, for the Subscription Term, a non-exclusive, non-transferable, non-sublicensable license to install and use the Licensed Software on infrastructure the Customer owns or controls, up to the Machine Limit, solely for the Customer's and its affiliates' internal business purposes. Contractors may use the Licensed Software on the Customer's behalf, and the Customer is responsible for them.
+
+4. Restrictions
+
+The restrictions of the Terms of Service apply. In addition, the Customer will not exceed the Machine Limit except as Section 12 allows, run the self-hosted account server for anyone other than the Customer and its affiliates, or provide the Licensed Software to third parties as a hosted or managed service unless the Order Form expressly allows it.
+
+5. Delivery, License Files and Validation
+
+Rediacc delivers the Licensed Software electronically. Licenses are signed files that the Licensed Software validates, including offline. A self-hosted account server operates under its own license and records acceptance of the Customer's agreement through the Order Form rather than through the online acceptance flow of the Platform.
+
+6. Support and Updates
+
+Rediacc or the Partner provides support and updates at the level stated in the Order Form. Where none is stated, support is provided by email on business days (Section 1 of the Terms of Service), and updates are made available for the Licensed Software during the Subscription Term.
+
+7. Fees and Payment
+
+Fees, invoicing and payment terms are stated in the Order Form. Unless the Order Form says otherwise, invoices are payable within thirty (30) days, fees are exclusive of taxes, and fees for the Subscription Term are non-cancelable and non-refundable except as this License or the Terms of Service provide.
+
+8. Ownership
+
+Rediacc and its licensors own, or have the right to license, the Licensed Software and all intellectual property rights in it. The Licensed Software is licensed, not sold, and no right is granted except as expressly stated in this License.
+
+9. Limited Warranty
+
+Rediacc warrants that, for ninety (90) days after delivery, the Licensed Software will materially conform to its Documentation. The Customer's exclusive remedy for a breach of this warranty is for Rediacc to correct the non-conformity or, if Rediacc cannot do so within a reasonable time, for either party to terminate the affected Subscription and for Rediacc to refund the prepaid fees for the remaining Subscription Term.
+
+EXCEPT FOR THIS LIMITED WARRANTY, THE LICENSED SOFTWARE IS PROVIDED "AS IS", AND THE DISCLAIMER OF WARRANTIES IN THE TERMS OF SERVICE APPLIES. The paragraph "What stays with Rediacc" in Section 12 of the Terms of Service, about the AI Assistant, applies here too, also after the 90 days, inside the limit of Section 10 of this License.
+
+10. Limitation of Liability
+
+Each party's total liability arising out of or relating to this License is limited to the fees paid or payable for the Subscription under the Order Form in the twelve (12) months before the event giving rise to the claim, unless the Order Form sets a different amount. Section 19.4 of the Terms of Service applies to this amount, as Section 19.6 of the Terms of Service says. This cap does not apply to the liability named in Section 19.5 of the Terms of Service. It also does not limit the Customer's duty to pay the fees and the price for use without the needed license under Section 8.5 of the Terms of Service.
+
+11. Infringement Defense
+
+Rediacc's infringement defense obligation in the Terms of Service applies to the Licensed Software.
+
+12. Verification
+
+The account server that Rediacc hosts counts the Machines. A self-hosted account server, with or without a connection to Rediacc, keeps these counts itself and does not report them to Rediacc. On reasonable request, no more than once a year, the Customer will confirm in writing the number of its Machines. If more Machines count than the Machine Limit covers, Section 6.5 of the Terms of Service applies. This is no breach and creates no fee by itself. If the Customer needs a higher Machine Limit, the parties agree an amended Order Form. If the Customer does not answer after two reminders, sent at least thirty (30) days apart and the second one also to the contact for contracts in the Order Form, Rediacc may refuse additional licenses, changes of the Order Form and a new Subscription Term until it answers. Until then Rediacc may also issue the certificate of the Customer's account server for a shorter time, but for at least thirty (30) days each. Running Repositories, renewals of licenses and backups go on. Silence alone is no breach, and a corrected answer has no consequence. A false answer on purpose is a material breach. Section 21(4) of the Terms of Service also applies.
+
+13. Term and Termination
+
+This License applies for the Subscription Term. Either party may terminate it for a material breach not cured within thirty (30) days of a notice in text form. On expiry or termination, the Customer uses the Licensed Software only as the Free plan or Section 21 of the Terms of Service still allows it, and on request deletes the license files that it does not need for this. The Customer may keep the self-hosted account server running to read and export its data. Section 21 of the Terms of Service also applies here for a suspension, for an objection and for an end for a serious reason. An unpaid invoice of Rediacc to the Customer does not end the Subscription after the seven (7) days in Section 7.5 of the Terms of Service; Section 21 of the Terms of Service applies instead.
+
+14. Export, Governing Law and General Terms
+
+The export control, governing law, dispute resolution and general terms of the Terms of Service apply to this License, unless the Order Form sets other terms. The arbitration section of the Terms of Service applies only to Customers whose principal place of business is in the United States.
+
+15. Source of This License
+
+Portions of this License are adapted from the Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), published by Common Paper, Inc. under the Creative Commons Attribution 4.0 International license (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). The text has been modified: it is restructured, shortened and adapted to the Services. Common Paper, Inc. does not endorse this License.
+
+Questions?
+
+For questions about Enterprise licensing, or to request an Order Form, contact us at contact@rediacc.com <mailto:contact@rediacc.com>.

@@ -1,0 +1,563 @@
+Pogoji uporabe
+Začetek veljavnosti: 28. januar 2027
+
+1. Opredelitev pojmov
+
+V teh Pogojih uporabe veljajo te opredelitve pojmov:
+
+- »Uporabniški račun« pomeni uporabniški račun, ustvarjen za dostop do Platforme in upravljanje Naročnine.
+- »Pooblaščeni uporabnik« pomeni vsakega posameznika, ki mu je v okviru Uporabniškega računa odobren dostop do Storitev, vključno s člani ekipe, zaposlenimi in pogodbenimi sodelavci, ki delujejo v imenu Naročnika.
+- »Poslovne ure« so od 9:00 do 17:00 ob delovnih dneh, po krajevnem času sedeža družbe Rediacc (srednjeevropski ali vzhodnoevropski čas, naveden v ponudbi). Delovni dnevi so od ponedeljka do petka, razen dela prostih praznikov v kraju tega sedeža. To velja tudi za druge dokumente naše pogodbe.
+- »CLI« pomeni vmesnik ukazne vrstice Rediacc (rdc).
+- »Konfiguracija« pomeni konfiguracijske datoteke na delovni postaji, ki vsebujejo podatke za povezavo s Stroji, šifrirne poverilnice in druge nastavitve delovanja.
+- »Naročnik« ali »vi« pomeni posameznika, ki sprejme te Pogoje, ali, če ta posameznik sprejme v imenu organizacije, to organizacijo.
+- »Podatki naročnika« pomeni vse podatke, vsebine, datoteke, vsebnike, konfiguracije in aplikacije, ki so z uporabo Storitev uvedeni, shranjeni ali obdelani na Strojih. Podatki naročnika ne vključujejo podatkov Uporabniškega računa ali Telemetričnih podatkov.
+- »Dokumentacija« pomeni uporabniške vodnike in referenčno gradivo, objavljene na www.rediacc.com <https://www.rediacc.com/>.
+- »Brezplačna licenca« pomeni licenco za repozitorij, ki jo lahko vsak Stroj pridobi prek CLI brez Uporabniškega računa, kot je opisano v razdelku 6.1.
+- »Stroj« pomeni strežnik ali virtualni stroj, ki je v lasti ali pod nadzorom Naročnika in na katerem je nameščen Renet Agent.
+- »Programska oprema na lastni infrastrukturi« pomeni programsko opremo, nameščeno na Naročnikovi infrastrukturi, vključno s CLI, Renet Agent in, če ga poganjate sami, strežnikom uporabniških računov (razdelek 8.1).
+- »Naročilni obrazec« pomeni naročilni dokument za Naročnino Enterprise, ki se sklicuje na te Pogoje.
+- »Platforma« pomeni portal uporabniškega računa Rediacc, njegov API in vse storitve, ki jih Rediacc gosti na lastni infrastrukturi.
+- »Renet Agent« pomeni strežniški agent Rediacc, ki teče na Strojih ter upravlja šifrirano shrambo, orkestracijo vsebnikov in infrastrukturna opravila.
+- »Repozitorij« pomeni izolirano uvedbo aplikacije, ki jo upravlja Renet Agent in jo sestavljajo šifrirana slika diska, namenski demon Docker in pripadajoči vsebniki.
+- »Storitve« pomeni skupaj Programsko opremo na lastni infrastrukturi, Platformo, Dokumentacijo in vse povezane storitve, ki jih zagotavlja Rediacc.
+- »Naročnina« pomeni paket, izbran za Uporabniški račun (Free (prej Community), Professional, Business ali Enterprise), ki določa dostop do funkcij in omejitve virov.
+- »Telemetrični podatki« pomeni podatke o uporabi, ki jih zbirajo Storitve, kot je opisano v Politiki telemetrije <https://www.rediacc.com/sl/telemetry-policy>.
+- »Pomočnik UI« pomeni pomočnika, ki ga opisuje razdelek 12.
+- »Rediacc AI« pomeni uporabo Pomočnika UI z modelom, ki ga izbere Rediacc in ki se plačuje s krediti Rediacc.
+
+2. Pogodba in sprejem
+
+Ti Pogoji uporabe (»Pogoji«) so pravno zavezujoča pogodba med vami in družbo Rediacc. Te Pogoje sprejmete z izrecnim dejanjem: tako, da označite polje za sprejem, ko ustvarite ali naslednjič uporabite Uporabniški račun, da na poziv CLI za sprejem odgovorite pritrdilno ali da pri izvajanju CLI brez nadzora podate --accept-terms ali nastavite RDC_ACCEPT_TERMS=1. Vsak sprejem se zabeleži z različico teh Pogojev, časom in uporabljenim načinom.
+
+Če te Pogoje sprejmete v imenu organizacije, zagotavljate, da imate pooblastilo, da to organizacijo zavežete, in »vi« ter »Naročnik« tedaj pomenita to organizacijo. Če tega pooblastila nimate ali se s temi Pogoji ne strinjate, jih ne sprejmite in Storitev ne uporabljajte.
+
+Ti dokumenti so del teh Pogojev: Politika sprejemljive uporabe <https://www.rediacc.com/sl/acceptable-use-policy>, Politika vračil plačil <https://www.rediacc.com/sl/refund-policy>, za poslovne stranke Pogodba o obdelavi podatkov <https://www.rediacc.com/sl/data-processing-agreement>, za plačljive Naročnine Dogovor o ravni storitev <https://www.rediacc.com/sl/service-level-agreement>, za stranke Enterprise pa Licenca za programsko opremo Enterprise <https://www.rediacc.com/sl/enterprise-license> in Naročilni obrazec. Politika zasebnosti <https://www.rediacc.com/sl/privacy-policy> in Politika telemetrije <https://www.rediacc.com/sl/telemetry-policy> pojasnjujeta, kako se ravna z osebnimi podatki in Telemetričnimi podatki.
+
+Ti Pogoji so napisani v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Če se prevod razlikuje od angleške različice, velja angleška različica. Če ste potrošnik in ste te Pogoje sprejeli na strani ali v pozivu, prikazanem v drugem jeziku, se lahko na ta prevod oprete, kadar je za vas ugodnejši. Od pravila, da velja angleška različica, obstaja ena izjema: če zakon vaše države za neko besedilo zahteva njen lastni jezik, za to besedilo velja različica v tem jeziku. To velja predvsem za informacije o vašem naročilu in o vaši pravici do odstopa od pogodbe. Stran za naročilo pokaže, katera različica velja.
+
+3. Pogodbeni stranki in lastništvo programske opreme
+
+Storitve zagotavlja Rediacc OÜ, družba, registrirana v državi Estonija v registru Estonian Commercial Register (Äriregister) pod registrsko številko 17363830, z identifikacijsko številko za DDV EE102920091 in z registriranim naslovom Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 (»Rediacc«, »mi«, »nas« ali »naš«).
+
+Rediacc in njegovi dajalci licenc so lastniki Storitev in programske opreme, ki jo te vsebujejo, ali imajo pravico zanje podeljevati licence. Rediacc vam po teh Pogojih podeljuje licenco za Programsko opremo na lastni infrastrukturi in odobri dostop do Platforme.
+
+4. Upravičenost
+
+Da lahko sprejmete te Pogoje ali uporabljate Storitve, morate biti stari vsaj 18 let in sposobni skleniti zavezujočo pogodbo. Storitve niso namenjene osebam, mlajšim od 18 let. S sprejemom teh Pogojev potrjujete, da te zahteve izpolnjujete in da vam prejemanja Storitev ne prepovedujejo predpisi, opisani v razdelku 22.
+
+Naročnine Professional in Business, naročene v portalu uporabniškega računa, skupaj z njimi naročene prepustnice za velike stroje, so na voljo podjetjem in potrošnikom. Naša stran Kje je na voljo <https://www.rediacc.com/sl/availability> za vašo državo pokaže, katere plačljive pakete lahko naročijo podjetja in potrošniki ter kje prodajamo le po osebni ponudbi ali, podjetjem, le prek preprodajalca. Kjer piše »Še ne«, tega paketa tam še ne ponujamo. Velja to, kar stran kaže na dan vašega naročila. Stran je informacija in ne ponudba, njena sprememba pa ne vpliva na veljavno pogodbo. V Združenem kraljestvu in Turčiji je Uporabniški račun namenjen le poslovni rabi, za družbe in samozaposlene; Brezplačna licenca brez Uporabniškega računa je tam na voljo vsem. Vse druge plačljive storitve so na voljo le podjetjem: Naročnine Enterprise, vse, kar se prodaja s ponudbo ali Naročilnim obrazcem, krediti za Rediacc AI, strokovne storitve in preizkusna licenca Enterprise. Javni organi in druge organizacije, ki niso potrošniki, tu štejejo za podjetja. Pri vsakem naročilu v portalu uporabniškega računa vas vprašamo, ali naročate kot podjetje ali kot potrošnik, in vaš odgovor shranimo. Kjer ti Pogoji za potrošnike določajo posebno pravilo, to navedejo; del »Posebna pravila za potrošnike« na koncu teh Pogojev združuje pravila za plačljive Naročnine.
+
+Po prenehanju iz resnega razloga. Če je Rediacc z vami končal pogodbo iz resnega razloga po razdelku 21(4), potrebujete naše soglasje v besedilni obliki, preden spet odprete Uporabniški račun ali pridobite licenco. To velja tri (3) leta po prenehanju in to je navedeno v našem obvestilu o prenehanju. Velja tudi za družbo, ki jo obvladujete, in za vsakogar, ki ravna za vas, da bi to pravilo obšel. Ne velja za vaše sodelavce, vašo družino ali poznejšega lastnika vaše družbe samo zato, ker vas poznajo. Licence, ki jih potrebujete za obnovitev lastnih podatkov po razdelku 21, ostanejo mogoče. O vaši prošnji odloči človek in vam navede razlog. Pravilo preneha veljati prej, če prenehanje ni bilo upravičeno, če je bil razlog odpravljen ali če pokažete, da se to ne bo ponovilo. Če odprete Uporabniški račun brez tega soglasja, lahko Rediacc s sporočilom po razdelku 21 konča novo pogodbo brez roka za odpravo kršitve in vrne neporabljeni del pristojbine.
+
+5. Opis Storitev
+
+Rediacc zagotavlja platformo za avtomatizacijo infrastrukture za upravljanje strežniških okolij z lastnim gostovanjem. Storitve sestavljajo:
+
+- Programska oprema na lastni infrastrukturi: CLI (rdc) in Renet Agent, nameščena na delovnih postajah in Strojih za orkestracijo šifriranih, izoliranih uvedb vsebnikov
+- Platforma: portal uporabniškega računa in API za izdajo licenc, upravljanje naročnin, sodelovanje v ekipi, šifrirano shrambo konfiguracij in, kjer je na voljo, shrambo varnostnih kopij, ki jo gosti Rediacc
+- Strokovne storitve: neobvezno svetovanje, pomoč pri selitvi in podpora pri uvajanju, ki so predmet ločenih pogodb o storitvah
+
+Funkcije, omejitve virov in zmožnosti, ki so na voljo, so odvisne od Naročnine ali licence, ki jo imate. Opisi funkcij na spletnem mestu in v Dokumentaciji opisujejo predvideno delovanje vsakega paketa in niso zavezujoča jamstva o zmogljivosti, razen kot to za plačljive Naročnine določa Dogovor o ravni storitev.
+
+6. Paketi
+
+Storitve so na voljo v teh paketih. Veljavne omejitve vsakega paketa so objavljene na strani s cenami.
+
+6.1 Brezplačna licenca
+
+Vsak Stroj lahko prek CLI brez Uporabniškega računa pridobi Brezplačno licenco za Repozitorij. Brezplačna licenca zajema en Repozitorij velikosti do 3 GB, velja 48 ur in jo je mogoče brezplačno podaljšati. Ne vključuje shrambe varnostnih kopij, ki jo gosti Rediacc. Zaradi preprečevanja zlorab je izdajanje omejeno za vsak Stroj in za vsak omrežni naslov. Brezplačna licenca se zagotavlja po razdelku 10 ter je brez jamstva in brez zaveze glede storitve.
+
+6.2 Paket Free
+
+Free je brezplačni paket registriranega Uporabniškega računa. Zagotavlja funkcije in omejitve, objavljene zanj, le podporo skupnosti in nobene zaveze glede storitve. Ko plačljiva Naročnina preneha, se Uporabniški račun vrne na paket Free.
+
+Vsaka oseba in vsaka organizacija skupaj s svojimi povezanimi družbami ima lahko en Uporabniški račun na paketu Free ali z brezplačno Naročnino Professional po razdelku 6.6 (»Brezplačni uporabniški račun«), razen če se Rediacc pisno strinja z drugačno ureditvijo. Sodelavci v organizaciji se pridružijo Uporabniškemu računu te organizacije. Repozitorij pripada Uporabniškemu računu, ki ga je prvi licenciral, in ga ni dovoljeno prenesti z enega Brezplačnega uporabniškega računa na drugega; Uporabniški račun s plačljivo Naročnino lahko prevzame Repozitorij le z odobritvijo Uporabniškega računa, pri katerem je.
+
+Odpiranje ali uporaba več Brezplačnih uporabniških računov, da bi presegli omejitve paketa, je prepovedana, prav tako spreminjanje, kloniranje ali posnemanje identifikatorja Stroja, da bi se izognili omejitvi. Kadar Rediacc na razumni podlagi ugotovi tako uporabo, lahko zadevne Uporabniške račune obravnava kot en Uporabniški račun z enim naborom omejitev, jim zavrne nove licence ali zaračuna ceno po ceniku za paket, katerega omejitve so bile uporabljene, za največ štiriindvajset (24) mesecev pred svojim obvestilom. Rediacc pred izdajo računa pošlje obvestilo po e-pošti in Naročnik lahko odgovori. Naročniku se zaračuna le, če je za to kriv. Lahko dokaže, da je uporabil manj ali nič, in tedaj dolguje le to. Zaračunavanje po tem odstavku nikoli ne velja za potrošnika.
+
+6.3 Professional in Business
+
+Naročnini Professional in Business se kupita v portalu uporabniškega računa. Vključujeta funkcije, omejitve in podporo, objavljene zanju, ter Dogovor o ravni storitev. Business je vedno plačljiv. Professional je plačljiv, razen za Upravičeno organizacijo, ki ji je po razdelku 6.6 cena po ceniku odpuščena.
+
+6.4 Enterprise
+
+Naročnine Enterprise se prodajajo prek partnerjev družbe Rediacc ali neposredno, z Naročilnim obrazcem. Za Naročnino Enterprise veljajo ti Pogoji, Licenca za programsko opremo Enterprise in Naročilni obrazec. Naročilni obrazec določa število Strojev, ki jih Naročnina pokriva, in lahko določi drugačno število novih Strojev za razdelek 6.5; kadar število ni dogovorjeno, Naročnina pokriva dvesto (200) Strojev.
+
+6.5 Stroji, gruče in vozlišča
+
+»Gruča« pomeni dva ali več Strojev, ki z uporabo Storitev delujejo skupaj kot en bazen shrambe ali računske moči. »Vozlišče« pomeni en Stroj, ki je član Gruče. Vozlišče je po teh Pogojih v vseh pogledih Stroj: Gruča petih Vozlišč šteje kot pet Strojev. Gruče se ne združujejo in zanje ni popusta.
+
+Število Strojev. Vsaka licenca pokriva do pet (5) Strojev hkrati. Paket Free pokriva dva (2) Stroja, brezplačni Professional pa tri (3). Število, ki ga pokriva vaša Naročnina, je zapisano v njej in pokažemo vam ga, preden naročite. Objavljene vrednosti paketov za število Strojev, največjo velikost Repozitorija, postavitve strežnikov na mesec in shrambo varnostnih kopij, ki jo gosti Rediacc, so privzete standardne vrednosti; vrednost, dogovorjena v Naročilnem obrazcu ali partnerski pogodbi, za to Naročnino nadomesti privzeto, Naročilni obrazec Enterprise pa lahko katero koli od njih določi višje. Gručenje je na voljo le po pogodbah Enterprise in partnerskih pogodbah.
+
+Kaj šteje. Stroj šteje od osmega dne po tem, ko je bila prvič izdana licenca za Repozitorij na njem, in tako dolgo, dokler ima Repozitorij na njem licenco, katere datum podaljšanja še ni minil. Prvih sedem (7) dni je Stroj nov in ne šteje. Hkrati imate lahko toliko novih Strojev, kolikor jih pokriva vaša Naročnina, vendar največ sto (100), razen če Naročilni obrazec določa drugače. Nadaljnji novi Stroj lahko zavrnemo, dokler enega ne odstranite ali dokler eden ni več nov. Ta omejitev ne velja za obnovitev lastnih podatkov. Stroje šteje strežnik uporabniških računov, ki izdaja licence. Sama gradnja infrastrukture, vključno z ustvarjanjem Gruče in pridruževanjem Vozlišč vanjo, ne šteje. Stroj, prestavljen na drugo strojno opremo, ostane isti Stroj, dokler so njegove licence po prestavitvi še naprej sprejete. Stroj, na katerem je operacijski sistem ponovno nameščen, je nov Stroj.
+
+Odstranitev Stroja. Lastnik ali skrbnik Uporabniškega računa lahko Stroj odstrani kadar koli, kdor je dodal nov Stroj, pa ga lahko odstrani v prvih sedmih (7) dneh. Od odstranitve Stroj ne šteje več. Repozitoriji na njem tečejo dalje in njihove licence se še naprej podaljšujejo, varnostno kopiranje in obnavljanje vaših lastnih podatkov pa potekata dalje. Nobenega podaljšanja licence ne zavrnemo zaradi števila Strojev ali zato, ker je bil Stroj odstranjen; druga pravila o podaljšanjih ostanejo nespremenjena. Le novo delo na Stroju počaka do sedem (7) dni po njegovi odstranitvi. Če je Stroj tedaj še v uporabi, se sam vrne in spet šteje. Odstranitev lahko razveljavite v štiriindvajsetih (24) urah.
+
+Več Strojev, kot je pokritih. Če šteje več Strojev, kot jih pokriva vaša Naročnina, so presežni tisti Stroji, ki so bili dodani zadnji, razen če izberete druge. Število Strojev za nas nikoli ni razlog, da bi ustavili delovanje Repozitorijev, ponovne zagone, podaljšanja licenc ali varnostne kopije oziroma obnovitev in prenos vaših lastnih podatkov. Po e-pošti vam sporočimo, kateri Stroji so presežni in od katerega dne bo novo delo čakalo na vseh Strojih. Nove Repozitorije, kopije, selitve na Stroj in preizkusne obnovitve lahko zavrnemo: na presežnih Strojih takoj, na vseh Strojih pa trideset (30) dni po tem e-poštnem sporočilu. Pred tem dnem vas opomnimo. Selitev Repozitorija na Stroj, ki je že pokrit, je vedno mogoča, tudi po tem dnevu. To preneha, takoj ko odstranite dovolj Strojev ali dodate licence. Za presežne Stroje, ki jih niste naročili, ne zaračunamo ničesar. Enako velja, kadar vaša Naročnina pokriva manj Strojev kot prej.
+
+Če menite, da je štetje napačno, nam sporočite. Preveri ga človek, in dokler ne prejmete našega odgovora, trideset (30) dni ne teče in zaradi zadevnega Stroja ne zavrnemo ničesar.
+
+Če ste za obdobje plačali, preden je ta razdelek prvič začel veljati za vas, prejšnje omejitve veljajo do konca tega obdobja povsod, kjer so za vas ugodnejše.
+
+6.6 Professional, brezplačno za Upravičene organizacije
+
+»Upravičena organizacija« je posameznik, nekomercialni projekt, izobraževalna ustanova, odprtokodni projekt ali organizacija, ki ni državni organ in ima skupaj s svojimi povezanimi družbami manj kot petdeset (50) zaposlenih (v ekvivalentu polnega delovnega časa, vključno s pogodbenimi sodelavci) ter v zadnjih dvanajstih (12) mesecih manj kot 500.000 USD prihodkov skupaj z zbranim zunanjim financiranjem.
+
+Prijava za upravičenost in izjava o njej se oddata v portalu uporabniškega računa. Rediacc pregleda vsako prijavo in odgovori v štiriindvajsetih (24) urah. Sprejem prijave ne potrjuje, da je Naročnik Upravičena organizacija. Professional ostane brezplačen, dokler je Naročnik Upravičena organizacija. Izjava se obnovi vsakih dvanajst (12) mesecev z novo prijavo. Ko Naročnik preneha biti Upravičena organizacija, o tem obvesti Rediacc na sales@rediacc.com <mailto:sales@rediacc.com> in preide na plačljivi paket. Na voljo je ena brezplačna Naročnina Professional na osebo in na organizacijo skupaj z njenimi povezanimi družbami; sodelavci se pridružijo Uporabniškemu računu organizacije, izobraževalni in odprtokodni projekti pa se lahko prijavijo za vsak projekt posebej. Sprejeta prijava se lahko začne z enim (1) pokritim Strojem; število se v štirinajstih (14) dneh zviša na objavljeno vrednost. Ko izjava poteče ali je preklicana, se Uporabniški račun vrne na paket Free, delujoči Repozitoriji pa delujejo naprej.
+
+Rediacc lahko izjavo organizacije preveri z revizijo največ enkrat v katerih koli dvanajstih (12) mesecih, s pisnim obvestilom petnajst (15) dni vnaprej, tako da zahteva razumne dokumente, ki jo podpirajo. Organizacija lahko odgovori, preden Rediacc zabeleži ugotovitev. Ta razdelek na Naročnika ne prenaša nobenega dokaznega bremena, ki ga zakon nalaga družbi Rediacc. Če dokumentirana dejstva, ki jih Rediacc navede, kažejo na namerno neresnično izjavo, lahko Rediacc te dokumente zahteva še enkrat zunaj tega letnega ritma, z enakim obvestilom petnajst (15) dni vnaprej. Na prošnjo z dobrim razlogom ta rok podaljša.
+
+Če revizija pokaže, da organizacija ni bila Upravičena organizacija, lahko Rediacc prekliče brezplačno Naročnino Professional. Če je organizacija kriva za neresnično izjavo ali za to, da nas ni obvestila o spremembi, lahko Rediacc poleg tega zaračuna ceno po ceniku za Professional za obdobje, v katerem ni bila upravičena, za največ štiriindvajset (24) mesecev pred obvestilom o reviziji. Organizacija lahko dokaže, da Rediacc ni imel škode ali da je bila ta manjša, in tedaj dolguje le to. Če je družbo Rediacc namerno zavedla, ostanejo nadaljnji zahtevki po zakonu. Revizije in naknadno zaračunavanje veljajo le za organizacije in nikoli za potrošnika. Posameznik, ki ima brezplačno Naročnino Professional za namene zunaj svoje trgovske, poslovne ali poklicne dejavnosti, je potrošnik, in te revizije in naknadno zaračunavanje zanj nikoli ne veljajo.
+
+7. Pristojbine, davki, podaljšanje in vračila plačil
+
+7.1 Pristojbine in zaračunavanje
+
+Plačljive Naročnine se uredijo z družbo Rediacc ali pooblaščenim partnerjem in se zaračunajo z računom. Brezplačnega preizkusnega obdobja za plačljivi paket ni; paket Free je na voljo brez plačila. Račune pošiljamo elektronsko, po e-pošti ali v portalu uporabniškega računa. Vedno dobite različico, ki jo lahko preberete, v obliki PDF. Podjetje lahko dobi tudi datoteko s strukturiranimi podatki. Z naročilom soglašate z elektronskimi računi. Podjetje, ki na računu potrebuje številko svojega naročila ali drugo referenco, nam jo sporoči, preden naroči. Če vrnemo denar, prejmete dobropis.
+
+Plačljive Naročnine se zaračunajo vnaprej, mesečno ali letno. Letne Naročnine se zaračunajo po letni ceni, objavljeni na strani s cenami, ki je nižja od dvanajstih (12) mesečnih plačil. Plačate v valuti, ki jo ob vašem naročilu ponujamo za vašo državo za račun. Stran za naročilo jo pokaže. V Evropskem gospodarskem prostoru lahko vedno plačate v evrih. Vaša Naročnina obdrži svojo valuto, tudi ob podaljšanju, razen če se za poznejše obdobje z vami dogovorimo za drugo. Naročilni obrazec ali partnerjeva ponudba lahko navede drugo valuto. Nekateri načini plačila so mogoči le pri letnem zaračunavanju; stran za naročilo vam to pove, preden naročite. Pristojbine Enterprise so določene v Naročilnem obrazcu.
+
+Rediacc lahko spremeni svoje cene. Nova cena začne veljati šele ob začetku obračunskega obdobja, nikoli med tekočim, in le, če vam jo je Rediacc po e-pošti sporočil vsaj trideset (30) dni pred tem obdobjem pri mesečni Naročnini oziroma šestdeset (60) dni pred tem obdobjem pri letni Naročnini. Preden začne veljati, lahko odpoveste.
+
+Če med plačanim obdobjem dodate licence ali preidete na višji paket, se vam zaračuna razlika za preostale dni tega obdobja. Končni datum obdobja se ne spremeni. Če ta račun ostane neplačan, se sprememba razveljavi in plačano obdobje teče dalje. Rediacc nato račun stornira in zaračuna le dneve, v katerih je sprememba veljala.
+
+Naročila iz države, v kateri se moramo najprej registrirati. V nekaterih državah se moramo registrirati pri davčnem uradu, preden vam smemo opraviti dobavo. To vam povemo, preden naročite. Nato najprej potrdimo le, da je vaše naročilo prispelo; to še ni sprejem. Pogodba je sklenjena, Naročnina in odstopni rok potrošnika pa začneta teči na dan, ko vaše naročilo sprejmemo po e-pošti. Do takrat ne dolgujete ničesar in naročilo lahko kadar koli umaknete z e-sporočilom na contact@rediacc.com <mailto:contact@rediacc.com>, brez navedbe razloga. Če ga v tridesetih (30) dneh ne sprejmemo, samo preneha.
+
+Ponudbe za podjetja. Kjer portal uporabniškega računa podjetju omogoča prenos ponudbe, njene cene na licenco za naročilo v portalu ohranimo do dneva, ki ga navaja ponudba. Če je naša cena na dan naročila nižja, velja nižja cena. Ponudba obljublja le te cene. Pogodba je sklenjena z vašim naročilom in našim sprejemom, naročilo pa lahko še vedno zavrnemo.
+
+Krediti za Rediacc AI. Kredite ponujamo le podjetjem z Naročnino Enterprise. Na vaš Uporabniški račun jih dodamo po vašem plačilu. Veljajo dvanajst (12) mesecev, razen če vaš račun navaja drug čas, in najdlje do konca vaše Naročnine Enterprise. Prosimo, kupite samo toliko kreditov, kolikor jih potrebujete: plačil za neporabljene kredite praviloma ne vračamo. Plačilo za kredite, ki ste jih plačali in jih niste porabili, vrnemo samo, če (a) ukinemo Rediacc AI, (b) mi odpovemo vašo Naročnino Enterprise in za to niste krivi, (c) jo odpoveste vi iz resnega razloga, ki smo ga povzročili mi, na primer zaradi bistvene kršitve, ki je nismo pravočasno odpravili, (d) preneha, ker se ne strinjate z našo spremembo, zaradi katere jo po teh Pogojih ali Pogodbi o obdelavi podatkov lahko odpoveste (prenos pogodbe na drugo družbo, nov Podobdelovalec ali novi Pogoji), ali (e) to zahteva zakon. V teh primerih plačilo zanje vrnemo brez zahtevka. V vseh drugih primerih vračila plačila ni, na primer če zaprete svoj Uporabniški račun, ne podaljšate Naročnine Enterprise ali prekličete svoj sprejem našega besedila o Rediacc AI. Za kredite, ki smo vam jih dali brez plačila, nikoli ne vrnemo denarja. Rediacc AI deluje šele, ko lastnik ali skrbnik vaše organizacije v portalu uporabniškega računa ali na Naročilnem obrazcu sprejme naše besedilo o Rediacc AI. Če ta sprejem prekličete, vaši krediti ostanejo, dokler ne potečejo, in po novem sprejemu jih lahko spet uporabljate.
+
+7.2 Davki
+
+Za podjetja so vse pristojbine navedene brez davkov. Za potrošnike je cena, prikazana ob naročilu, skupna cena. Vključuje davek na dodano vrednost ali podoben davek njihove države, kadar ga je treba plačati. Podjetje je odgovorno za vse davke, carine in druge dajatve, naložene na njegovo Naročnino, razen davkov na čisti dohodek družbe Rediacc. Kadar zakon to zahteva, Rediacc pobere in odvede davke (vključno z DDV v EU), ti pa so na računu navedeni posebej. Podjetju zunaj Evropske unije izdamo račun brez DDV, razen če nas zakon njegove države ali zvezne države zavezuje, da tam obračunamo davek. Naročilo tak davek pokaže, preden kliknete.
+
+Davek, ki ga morate zadržati. Ta odstavek velja le za podjetja. Cena je znesek, ki mora prispeti do nas. Če vas zakon vaše države zavezuje, da od plačila zadržite davek od našega dohodka, ta davek plačate dodatno, tako da prejmemo polno ceno. Drugače je, če nam pred plačilom pošljete obrazec, s katerim se je mogoče davku izogniti ali ga znižati. Tedaj izpolnimo svoj del, in kar morate še vedno zadržati, šteje za plačano, ko nam pošljete davčno potrdilo.
+
+Bančni stroški. Če plačujete iz države zunaj Evropskega gospodarskega prostora, nosite stroške, ki jih banke zaračunajo za mednarodno nakazilo. Izberite možnost, pri kateri vse stroške plača pošiljatelj. To vam povemo, preden naročite. Če ste potrošnik v Evropskem gospodarskem prostoru in banka na poti od vašega plačila odtegne strošek do 25 evrov ali enake vrednosti v vaši valuti, razlike od vas ne zahtevamo.
+
+7.3 Trajanje in podaljšanje
+
+Plačljive Naročnine se ob koncu vsakega obračunskega obdobja, dokler ne odpoveste, podaljšajo za enako obdobje in za tedanje število licenc, po tedaj veljavni ceni. Rediacc izda račun za podaljšanje pred koncem obdobja. Letna Naročnina potrošnika po enem letu preneha in se ne podaljša sama. Tudi Naročnina, ki ste jo kupili prek preprodajalca ali z osebno ponudbo, preneha s plačanim obdobjem in se ne podaljša sama, razen če ponudba ali Naročilni obrazec določa drugače. Račun za podaljšanje zapade na zadnji dan plačanega obdobja. Za vsako podaljšanje se izda račun; Rediacc ne shranjuje plačilnega sredstva in ne bremeni nobenega samodejno. Odpoveste lahko kadar koli v portalu uporabniškega računa, brez prijave na strani Tukaj odpovejte pogodbe <https://www.rediacc.com/sl/cancel-contract> ali s sporočilom na contact@rediacc.com <mailto:contact@rediacc.com>. Odpoved ustavi naslednje podaljšanje; plačljive funkcije so na voljo do konca tekočega obračunskega obdobja. Rediacc vas po e-pošti opomni šestdeset (60) in trideset (30) dni, preden se letna Naročnina podjetja podaljša, z navedbo cene in načina odpovedi. Potrošnik prejme opomnik vsaj trideset (30) dni, preden se letna Naročnina izteče, in lahko nato ponovno naroči.
+
+7.4 Vračila plačil
+
+Sorazmernih vračil plačil za delna obračunska obdobja ni, razen če vam vračilo dajejo ti Pogoji ali Politika vračil plačil <https://www.rediacc.com/sl/refund-policy> ali ga zahteva zakon. Vračila gredo na bančni račun, s katerega je prišlo plačilo, kot določa razdelek 5 Politike vračil plačil. Plačilo vrnemo v valuti računa in nosimo stroške svoje banke.
+
+7.5 Preverjanje licenc in neplačani računi
+
+Programska oprema na lastni infrastrukturi preverja svoje licence na vašem Stroju. Za njihovo izdajo in podaljšanje se poveže s strežnikom uporabniških računov. Nameščena licenca deluje brez povezave s Platformo do datuma poteka, navedenega v njej. Nove in podaljšane licence potrebujejo povezavo. Če je račun sedem (7) dni po roku plačila še vedno neplačan, Naročnina ali sprememba, za katero je bil izdan, preneha, Uporabniški račun pa se vrne na paket, ki ste ga že plačali, sicer pa na paket Free. Pred tem vas opomnimo po e-pošti. Po prenehanju plačljive Naročnine izdajamo licence le po pravilih paketa Free. Delujoči Repozitoriji delujejo naprej.
+
+Če vaše podjetje kupuje prek preprodajalca. Vaša licenca ima lahko najprej končni datum pred iztekom časa, ki ste ga kupili. To vam po e-pošti sporočimo, preden sprejmemo preprodajalčevo naročilo. Licenca dobi polni čas trajanja, ko preprodajalec plača naš prvi račun ali ko nam dokažete, da ste preprodajalcu plačali. Če to dokažete šele po izteku licence, vam licenco vrnemo, razen če imate do takrat drug paket. Preden se licenca predčasno izteče, vas po e-pošti opozorimo. Dokler velja zgodnejši končni datum, v portalu ne morete naročiti drugega paketa ali dodatnih licenc in takega naročila ne sprejmemo niti od drugega preprodajalca. To preneha najpozneje, ko se licenca izteče. Če drug paket ali več licenc potrebujete prej, nam pišite. Če preprodajalec ne plača našega poznejšega računa in tudi vi preprodajalcu niste plačali, lahko po opozorilu končamo licenco.
+
+Prva licenca novega podjetja. Prva licenca podjetja, ki v portalu uporabniškega računa naroči eno leto in nam še nikoli ni plačalo računa, niti samo niti prek preprodajalca, se začne z zgodnejšim končnim datumom. Ta datum navedemo pred naročilom. Nadomesti zgoraj navedenih sedem (7) dni. Plačilo da licenci polni čas trajanja od prvega dne. Licenca se predčasno konča šele, ko smo vas po e-pošti opozorili in je od tega opozorila minilo vsaj sedem (7) dni.
+
+7.6 Neplačani zneski in predčasno prenehanje
+
+Nova naročila. Dokler je zapadli znesek neplačan in nimate pravice, da bi ga zadržali, lahko Rediacc zavrne nova plačljiva naročila in prehode na višji paket ali jih začne le z njihovim plačilom. Če je vaše zadnje naročilo prenehalo neplačano in nam od takrat niste nič plačali, se novo naročilo začne šele z njegovim plačilom. To ne vpliva na veljavno pogodbo ali paket Free.
+
+Odpoklicana plačila. Če je plačilo odpoklicano, čeprav do tega niste imeli pravice, znesek ponovno dolgujete. Rediacc vas najprej vpraša za razlog. Če navedete razlog, ga preveri človek in odgovori, preden se kar koli ustavi. Rediacc vam nato ponovno pošlje račun z novim rokom plačila vsaj štirinajst (14) dni vnaprej. Če je po tem še vedno neplačan, od novega roka plačila velja razdelek 7.5. Če ste podjetje in ste za to krivi, plačate tudi strošek, ki nam ga je za to zaračunala banka. To ne velja, če ste od naročila odstopili, ali v obsegu, v katerem vam zakon dovoljuje znižati ceno ali zadržati plačilo.
+
+Prenehanje zaradi kršitve. Če Rediacc zaradi vaše kršitve odpove plačljivo Naročnino, dolgujete pristojbine do prenehanja. Rediacc vrne, kar ste plačali za čas po prenehanju, zmanjšano za nesporne zneske, ki jih še dolgujete. Pristojbine za preostanek obdobja ne zapadejo sama po sebi. Če ste za to krivi, ostanejo odškodninski zahtevki, ki jih daje zakon zaradi predčasnega prenehanja. Če odpoveste zaradi kršitve družbe Rediacc, Rediacc vrne, kar ste plačali za čas po prenehanju, vaši odškodninski zahtevki pa ostanejo.
+
+8. Licenca za programsko opremo
+
+8.1 Podelitev licence
+
+Ob upoštevanju teh Pogojev vam Rediacc podeljuje omejeno, neizključno, neprenosljivo licenco brez pravice do podlicenciranja, ki preneha le, kot določajo ti Pogoji, za namestitev in uporabo Programske opreme na lastni infrastrukturi na Strojih in delovnih postajah, ki jih nadzirate, izključno za vaše interne poslovne ali osebne namene, v mejah vaše Naročnine ali Brezplačne licence in dokler ta velja.
+
+V vsakem paketu z Uporabniškim računom ta licenca zajema tudi strežnik uporabniških računov, ki na vaši lastni infrastrukturi izvaja funkcije Platforme. Poganjate ga lahko zase in za svoje povezane družbe. Ne smete ga poganjati za druge ali ga ponujati kot gostovano ali upravljano storitev. Če Naročilni obrazec ne določa drugače, lahko za vsako Naročnino hkrati deluje en tak strežnik; lahko ga preselite na drugo strojno opremo. Omejitve Naročnine veljajo enkrat, za ta strežnik in Platformo skupaj.
+
+Strežnik uporabniških računov izdaja licence na podlagi potrdila, ki ga podpiše Rediacc. Potrdilo velja za obdobje, navedeno v njem. Dokler Naročnina ne preneha, Rediacc izda naslednje potrdilo brez doplačila, ko ga zahteva strežnik ali vi. Med začasno ustavitvijo razdelek 21 določa, katero potrdilo še lahko dobite. Dokumentacija opisuje, kako to deluje s povezavo z družbo Rediacc in brez nje. Ko potrdilo poteče, Stroji s tega strežnika ne sprejemajo več novih ali podaljšanih licenc. Licence, ki so bile prej izdane na podlagi tega potrdila, prav tako ne omogočajo več varnostnih kopij, kopij ali sprememb velikosti, dokler ni vzpostavljeno novo potrdilo. Repozitorije, ki so že na vaših Strojih, je še vedno mogoče zagnati, poganjati in ustaviti, Stroj pa lahko pridobi Brezplačne licence v mejah razdelka 6.1.
+
+Ta strežnik upravljate vi. Vi odločate, kdo ima dostop do njega, in ste odgovorni za njegovo varnost, njegove varnostne kopije in podatke na njem ter za namestitev posodobitev, ki jih zagotovi Rediacc. Strežnik od svojih uporabnikov ne zahteva sprejema teh Pogojev; za njegovo uporabo jih sprejmete vi in poskrbite, da jih njegovi uporabniki spoštujejo. Za napake programske opreme veljata razdelka 18 in 19 enako kot za preostalo Programsko opremo na lastni infrastrukturi. Po prenehanju Naročnine lahko strežnik še naprej poganjate, da preberete in izvozite njegove podatke.
+
+Bistvena dolžnost. Vi in ljudje, ki delajo za vas, ne smete namenoma obiti, izklopiti ali ponarediti preverjanja licence. Strogo spoštovanje te dolžnosti je pogoj za to, da naprej izpolnjujemo svoje obveznosti: če je kršena, lahko Rediacc s sporočilom po razdelku 21 konča licenco, ne da bi dal rok za odpravo kršitve. Licenca ne preneha sama od sebe. Kar vam zakon dovoljuje ne glede na pogodbo, in napaka programske opreme ali družbe Rediacc nista kršitev te dolžnosti.
+
+8.2 Izvorna koda
+
+Kjer Rediacc objavi izvorno kodo Storitev, je ta izvorna koda na voljo pod licenco Rediacc Source License (RSL) 1.0, ki dovoljuje ogled in preučevanje samo za izobraževalne, raziskovalne in nekomercialne namene. RSL ne daje nobene pravice do poganjanja, spreminjanja ali razširjanja programske opreme; pravica do poganjanja Programske opreme na lastni infrastrukturi izhaja samo iz razdelka 8.1.
+
+8.3 Namestitev in dostop do Strojev
+
+Renet Agent teče na Strojih s povišanimi (korenskimi) pravicami, da upravlja šifrirane nosilce, izvajalna okolja vsebnikov in sistemske storitve. Rediacc do vaših Strojev na daljavo dostopa samo, kadar ga za to prosite zaradi podpore ali naročene storitve, ali kadar vi, vaša avtomatizacija ali Pomočnik UI, ki ste ga zagnali, izvedete ukaz prek spletne konzole ali druge gostovane ukazne storitve Platforme.
+
+8.4 Omejitve
+
+Razen kolikor ti Pogoji to izrecno dovoljujejo, ne smete in nikomur drugemu ne smete dovoliti:
+
+- z obratnim inženirstvom, dekompiliranjem, razstavljanjem ali kako drugače poskušati pridobiti izvorne kode katere koli neobjavljene komponente Programske opreme na lastni infrastrukturi, razen kolikor veljavno pravo to kljub tej omejitvi izrecno dovoljuje
+- kopirati, spreminjati, razširjati naprej, podlicencirati, dajati v najem, zakup ali posodo ali prodajati Programske opreme na lastni infrastrukturi ali je dati na voljo tretji osebi, razen varnostne kopije in kopij, ki so potrebne za njeno dovoljeno uporabo
+- odstraniti, spremeniti ali zakriti katerega koli obvestila o lastninskih pravicah na Storitvah
+- kopirati naše kode, oblikovanja ali besedil ali uporabiti naših Zaupnih informacij za izdelavo konkurenčnega izdelka ali storitve
+- obiti ali onemogočiti katerega koli preverjanja licence, omejitve števila Strojev, omejitve pogostosti zahtev ali varnostnega mehanizma Storitev ali pridobivati Brezplačnih licenc na način, ki je zasnovan za izogibanje njihovim omejitvam
+- uporabljati Storitev v nasprotju s Politiko sprejemljive uporabe ali katerim koli zakonom
+
+8.5 Uporaba brez potrebne licence (samo podjetja)
+
+Če ste podjetje in uporabljate Programsko opremo na lastni infrastrukturi brez licence, ki jo ta uporaba zahteva, na primer z namenoma spremenjenim preverjanjem licence, za druge brez pravice do tega ali v večjem obsegu, kot ga po prenehanju dovoljuje razdelek 21, in ste za to krivi, dolgujete odškodnino najmanj v višini cene te licence za dejanski obseg in čas uporabe. To je cena, ki smo se o njej za tako licenco dogovorili, če se nismo dogovorili o nobeni, pa cena po našem ceniku v času uporabe za najmanjši paket, ki to uporabo pokriva, obračunana po mesecih, in sicer za vsak mesec ena dvanajstina letne cene. Upoštevamo največ šestintrideset (36) mesecev pred našim obvestilom, razen če je bila uporaba namerna. Lahko dokažete, da nismo imeli škode ali da je bila manjša; tedaj dolgujete samo toliko. Mi lahko dokažemo, da je bila naša škoda večja.
+
+Rediacc mora dokazati uporabo in njen obseg. Ista uporaba se šteje samo enkrat: odšteje se, kar ste zanjo plačali ali kar smo vam zanjo zaračunali po razdelku 6.2 ali 6.6. Za tako uporabo se ne šteje naslednje: zagon, delovanje in ustavljanje, kot dovoljuje razdelek 21; več Strojev, kot jih pokriva vaša Naročnina (razdelek 6.5), razen če sta bila štetje ali identifikator Stroja namenoma ponarejena; uporaba, dokler je odprt vaš ugovor ali sodni postopek glede prenehanja, če ste ugovarjali v dobri veri; ter napaka programske opreme ali družbe Rediacc.
+
+9. Dostop do Platforme
+
+V skladu s temi Pogoji vam Rediacc daje omejeno, neizključno in neprenosljivo pravico, da med trajanjem svoje Naročnine dostopate do Platforme in jo uporabljate. Dostop lahko omogočite Pooblaščenim uporabnikom in ste odgovorni za to, da spoštujejo te Pogoje.
+
+Odgovorni ste za varno hrambo prijavnih podatkov Uporabniškega računa, žetonov API, ključev za dostop in obnovitvenih kod, za vsa dejanja pod vašim Uporabniškim računom (za Pomočnika UI velja razdelek 12) in za to, da o vsakem sumu nepooblaščenega dostopa brez odlašanja obvestite contact@rediacc.com <mailto:contact@rediacc.com>. Rediacc lahko zapre Uporabniški račun na paketu Free, na katerem štiriindvajset (24) mesecev ni bilo dejavnosti. Dejavnost pomeni prijavo, uporabo žetona API, stik Stroja s Platformo, izdajo ali podaljšanje licence ali varnostno kopijo. Rediacc najprej vsaj trideset (30) dni vnaprej obvesti lastnika Uporabniškega računa po e-pošti, in vsaka dejavnost ali prošnja za ohranitev Uporabniškega računa v tem času ustavi zaprtje. Uporabniški račun s plačljivo Naročnino, neplačanim računom ali podatki varnostnih kopij, shranjenimi pri družbi Rediacc, se zaradi nedejavnosti ne zapre. Zaprt Uporabniški račun je mogoče obnoviti trideset (30) dni, nato se izbriše po razdelku 21.
+
+Rediacc lahko spremeni, posodobi ali ukine funkcije Platforme. Kjer je to izvedljivo, Rediacc o bistvenih spremembah obvesti vnaprej, in sprememba med plačanim obračunskim obdobjem ne bo bistveno zmanjšala osnovne funkcionalnosti plačljive Naročnine. Razen po Dogovoru o ravni storitev za plačljive Naročnine Rediacc ne jamči neprekinjenega dostopa.
+
+10. Brezplačna licenca, brezplačni paketi, eksperimentalne funkcije in zgodnji dostop
+
+Brezplačna licenca, paket Free in vsaka funkcija, označena kot »eksperimentalna«, »beta« ali »predogledna« (skupaj »Brezplačne storitve«), so namenjeni preizkušanju ter osebni ali interni uporabi. Brezplačne storitve so lahko nepopolne, nestabilne ali omejene in se lahko spremenijo, kot je opisano v tem razdelku.
+
+BREZPLAČNE STORITVE SE ZAGOTAVLJAJO »TAKŠNE, KOT SO«, BREZ KAKRŠNEGA KOLI JAMSTVA IN BREZ KAKRŠNE KOLI ZAVEZE GLEDE STORITVE. Ob upoštevanju naslednjega odstavka lahko Rediacc katero koli Brezplačno storitev kadar koli spremeni, omeji ali ukine. Kako Rediacc konča vašo lastno pogodbo za paket Free, je določeno v razdelku 21.
+
+Če ste potrošnik, Rediacc Brezplačno storitev ali brezplačno Naročnino Professional po razdelku 6.6 spremeni samo iz utemeljenega razloga, kot so varnost, zakonska zahteva ali sprememba Storitev, brez stroškov za vas, in vas o spremembi obvesti vnaprej. Kadar sprememba negativno vpliva na vaš dostop do storitve ali njeno uporabo bolj kot neznatno, vas Rediacc obvesti po e-pošti vsaj trideset (30) dni, preden začne veljati, in pogodbo lahko brezplačno odpoveste v tridesetih (30) dneh po tem obvestilu ali po spremembi, kar je pozneje.
+
+»Funkcija zgodnjega dostopa« je funkcija plačljive Naročnine, ki jo Rediacc pred njeno splošno izdajo ponudi Naročniku, ki je zanjo podpisal dodatek o zgodnjem dostopu. Funkcija zgodnjega dostopa ni Brezplačna storitev: ti Pogoji, vključno z razdelkom 19, zanjo veljajo tako kot za preostalo plačljivo Naročnino. Dodatek imenuje funkcijo, določa, kako jo Naročnik preneha uporabljati, kar lahko stori kadar koli, in zapiše vse zanjo dogovorjene pogoje; kadar je dodatek v nasprotju s temi Pogoji, za to funkcijo velja dodatek. Rediacc lahko Funkcijo zgodnjega dostopa pred njeno splošno izdajo spremeni ali umakne z vsaj štirinajstdnevnim (14) predhodnim obvestilom ali takoj, kadar to zahtevata varnost ali zakon. Dogovor o ravni storitev ne zajema Funkcije zgodnjega dostopa, razen če dodatek tako določa.
+
+11. Sprejemljiva uporaba
+
+Vaša uporaba Storitev mora biti skladna s Politiko sprejemljive uporabe <https://www.rediacc.com/sl/acceptable-use-policy>, ki je del teh Pogojev. Odgovorni ste za vsebino in aplikacije, uvedene na vaših Strojih, ter za ravnanje svojih Pooblaščenih uporabnikov.
+
+Škoda družbi Rediacc (samo podjetja). Če ste podjetje, kršite razdelek 8.4 ali Politiko sprejemljive uporabe in ste za to krivi, družbi Rediacc povrnete škodo, kot to določa zakon. To vključuje razumne stroške, da se škoda odkrije, ustavi in odpravi, tudi naše lastne delovne ure, ki jih lahko dokažemo. Ne plačate, kolikor so škodo povzročile Storitve, vključno s Pomočnikom UI in ponudnikom, ki ga je izbral Rediacc. Prav tako ne plačate za dejanja nekoga, ki je brez vaše krivde prišel v vaš Uporabniški račun, ali za varnostne raziskave, ki upoštevajo Politiko sprejemljive uporabe. Za lahko malomarnost ne plačate več kot znesek, ki ga razdelek 19.3 določa za družbo Rediacc; ta omejitev ne velja za neplačane pristojbine in za ceno za uporabo brez potrebne licence.
+
+12. Vaši strežniki, agenti, avtomatizacija in Pomočnik UI
+
+Odgovorni ste za:
+
+- varnost, delovanje in vzdrževanje svojih Strojev, vključno z dostopom SSH, požarnimi zidovi, posodobitvami operacijskega sistema in fizično varnostjo
+- vsak skript, cevovod CI, lasten agent UI in drugo avtomatizacijo, ki z vašimi prijavnimi podatki ali na vaših Strojih poganja CLI ali kliče Platformo, ter za to, kar počne, razen kolikor Storitve niso delovale, kot zahtevajo ti Pogoji ali zakon. Za Pomočnika UI, opisanega spodaj, veljajo posebna pravila
+- sprejeme, ki jih poda avtomatizacija: kadar se uporabi --accept-terms ali RDC_ACCEPT_TERMS=1, ti Pogoji zavezujejo tistega, ki to avtomatizacijo poganja, za osebo ali organizacijo, ki jo je nastavila, pa se šteje, da jih je sprejela
+- spoštovanje licenc vse programske opreme tretjih oseb, uvedene na vaši infrastrukturi
+
+»Maintenance Policy« je pravilo, ki ga podpiše skrbnik vaše organizacije in po katerem Renet Agent posodobitve slik uporabi na Repozitorijih, ki jih pravilo imenuje, znotraj časovnega okna in najdaljše zaustavitve, ki ju pravilo določa, ne da bi vsak zagon odobril človek. Kjer jo vaš paket vključuje, je Maintenance Policy izklopljena, dokler je ne ustvarite, in jo lahko kadar koli začasno ustavite, spremenite ali prekličete ter posamezen zagon preložite. Korak, ki ga Storitve razvrstijo med takšne, ki lahko izbrišejo podatke, nikoli ni zajet v Maintenance Policy in vedno počaka na odobritev človeka. Maintenance Policies ponujamo Naročnikom, ki delujejo v okviru svoje trgovske, poslovne ali poklicne dejavnosti, in ko eno ustvarite, s tem potrdite, da delujete v tej vlogi.
+
+Maintenance Policy je avtomatizacija, ki jo nastavite po tem razdelku 12, in, kjer velja Pogodba o obdelavi podatkov, vaše dokumentirano navodilo družbi Rediacc. Vi odločate, kaj zajema in kdaj teče, in ste odgovorni za te odločitve in za slike tretjih oseb, ki jih uporabi (razdelek 16). Odgovornost družbe Rediacc za Programsko opremo na lastni infrastrukturi, ki jo izvaja, je določena v razdelkih 18 in 19.
+
+Preden zagon po Maintenance Policy spremeni Repozitorij, Renet Agent posodobitev preizkusi na kopiji Repozitorija in zabeleži obnovitveno točko. Če zagon ne prestane preverjanj, preden se Repozitorij znova odpre, Renet Agent Repozitorij vrne na to obnovitveno točko. Ko je Repozitorij znova odprt, o vrnitvi na obnovitveno točko odloči človek, ker se s tem zavrže, kar je bilo zapisano po tej točki. Obnovitvena točka ne razveljavi učinkov zunaj Repozitorija, kot so poslana sporočila ali klici drugih sistemov, in posodobitev, ki prestane preverjanja, je lahko vseeno napačna. Te mehanizme opisuje Dokumentacija. Niti Dokumentacija niti ti Pogoji ne obljubljajo, da posodobitev ali vrnitev na obnovitveno točko poteka brez izgub, in velja razdelek 18.
+
+Kaj je Pomočnik UI. »Pomočnik UI« je klepet, ki ga portal Rediacc prikazuje kot »Pomočnik«, ne glede na to, ali portal gosti Rediacc ali ga poganjate na lastnem strežniku. V njem vam model UI odgovarja ter predlaga ali izvaja ukaze. Odpre ga gumb »Popravi z UI«. Je del Storitev in ni vaša lastna avtomatizacija. Agent UI, ki ga poganjate sami, na primer prek CLI ali oddaljenega MCP, ni Pomočnik UI.
+
+Vi odločate. Vi odločate, ali boste Pomočnika UI zagnali, za katero nalogo, s katerim od modelov, ki so vam na voljo, in katere korake odobrite. Za te odločitve ste odgovorni.
+
+Kje se vaša odgovornost konča. Za učinek niste odgovorni, kolikor izhaja iz tega, da Storitve ne delujejo, kot zahtevajo ti Pogoji ali zakon, ali iz kršitve dolžnosti družbe Rediacc ali nekoga, ki ga Rediacc uporablja. Z vašo odobritvijo se prikazani korak lahko izvede. To ni odpoved pravicam in ni izjava, da ste preverili vse. Ali vaša lastna odločitev ali manjkajoča varnostna kopija zmanjša zahtevek, določa zakon. Nič v tem razdelku 12 ne spremeni, kdo mora kaj dokazati. Če ste organizacija, odgovarjate za Pooblaščene uporabnike, ki jim pustite uporabljati Pomočnika UI. S temi Pogoji zaposleni ne postane osebno odgovoren družbi Rediacc.
+
+UI se lahko zmoti. Pomočnik UI je umetna inteligenca, ne človek. Lahko vas narobe razume, izbere napačen korak, se ustavi na pol poti ali poroča nekaj, kar ne drži, tudi kadar zveni prepričano. Rezultat je odvisen tudi od modela. Preden se na odgovor zanesete, ga preverite. Rediacc ne obljublja, da je odgovor pravilen ali da korak prinese rezultat, ki ga želite.
+
+Besedilo lahko usmerja UI. Datoteka, dnevnik ali spletna stran, ki jo prebere Pomočnik UI, lahko vsebuje skrita navodila. Pomočnik UI lahko nato poskusi izvesti ukaz, ki ga niste zahtevali, na primer takega, ki pošlje podatke ven. Nobeno preverjanje ne najde vseh takih navodil. Bodite previdni pri vsebini drugih ljudi, predvsem če Pomočniku UI pustite delati, ne da bi vas vprašal.
+
+Vprašanja pred korakom. Pomočnik UI vas pred nekaterimi koraki vpraša. Drugi koraki se izvedejo brez vprašanja. Stanje, dnevnike in datoteke bere, ne da bi vprašal. To opisuje, kako deluje. To ni obljuba, da pred določenim korakom vpraša.
+
+Ukazi lupine. Rediacc ne preverja, kaj naredi ukaz lupine. Ukaz lahko spremeni ali izbriše vse podatke Repozitorija, v katerem teče, deluje na drugih sistemih, ki jih ta Repozitorij doseže, na primer na podatkovni zbirki ali poštnem strežniku, in pošilja podatke ven. Preberite, kar je prikazano, preden to odobrite. Če vam korak ni jasen, ga zavrnite ali vprašajte nekoga, ki to ve.
+
+Imejte varnostno kopijo. Pomočnik UI pred spremembo ne naredi sam varnostne kopije. Imejte aktualno varnostno kopijo, kot določa razdelek 13. Svetujemo vam, da jo hranite na drugem mestu in jo preizkusite. Sami preverite, ali se vaše varnostne kopije izvajajo in jih je mogoče obnoviti. Pri tem se ne zanašajte na odgovor Pomočnika UI. Varnostna kopija ne razveljavi učinkov zunaj Repozitorija, kot so poslana sporočila ali posredovani podatki. Če klepet ustavite, lahko ukaz, ki se je že začel, teče naprej. Če prek Pomočnika UI najamete strežnik, ga najamete pri ponudniku gostovanja, pri katerem imate uporabniški račun. To podjetje vam zaračunava, dokler najema ne končate. Rediacc za to ne zaračunava.
+
+Model: vaš lastni ponudnik. Če vi ali vaša organizacija vnesete ključ ali naslov ponudnika modela, tega ponudnika izberete vi. Pogodbo z njim ima tisti, ki ima ključ, ne Rediacc. Vaša organizacija odloči, kdo sme vnesti ponudnika. Družbi Rediacc naročate, naj mu pošilja klepet in rezultate ukazov. Rediacc ni odgovoren za tega ponudnika, njegov model ali njegove cene.
+
+Model: Rediacc AI. Če uporabljate kredite družbe Rediacc, ponudnika izbere Rediacc in ima z njim pogodbo. Tega ponudnika navaja Pogodba o obdelavi podatkov. Ponudnik svoje modele dovoljuje samo v nekaterih državah. Besedilo o Rediacc AI, ki ga sprejme vaša organizacija, vsebuje povezavo do seznama in določa, kdo sme uporabljati Rediacc AI. Rediacc za tega ponudnika odgovarja kot za lastna dejanja, v okviru razdelka 19. Napačen odgovor sam po sebi ni kršitev.
+
+Model: vaš lastni strežnik. Če poganjate lasten strežnik uporabniških računov Rediacc in model teče tudi na vaših strežnikih, klepet teče na vaših strežnikih in Rediacc ga ne prejme. Če uporabljate portal, ki ga gosti Rediacc, z modelom na lastnem naslovu, gre klepet na poti do vašega modela skozi storitev družbe Rediacc. V obeh primerih ste odgovorni za model, ki ga namestite.
+
+Kaj ostane pri družbi Rediacc. Rediacc zagotavlja Pomočnika UI tako, kot zahtevajo ti Pogoji in zakon. Rediacc je odgovoren za svojo programsko opremo, za prikaz koraka in za izvedbo ukaza, ki je bil prikazan. Če zaslon prikazuje nekaj drugega, kot se izvaja, Storitve niso delovale, kot je bilo obljubljeno, in to ni bila vaša odločitev. Nič drugega v teh Pogojih ali v dokumentih, ki spadajo k njim, tega odstavka ne prekliče. Za podjetje razdelek 19 še vedno omejuje znesek. Odgovornost, navedena v razdelku 19.5, ni omejena.
+
+Vaših sistemov ne spremlja. Pomočnik UI se zažene, ko ga človek zažene ali mu piše. Po tem lahko izvede več korakov. Rediacc ne obljublja umetne inteligence, ki sama spremlja, popravlja ali varuje vaše sisteme. Pomočnik UI ne nadomešča vašega spremljanja, vaših varnostnih kopij ali ljudi, ki skrbijo za vaše sisteme.
+
+13. Podatki naročnika, šifriranje in varnostne kopije
+
+Podatki naročnika so vaša last. Podatki v vaših Repozitorijih ostanejo na Strojih, ki jih nadzirate, šifrirani z vašimi lastnimi poverilnicami. Kopije jih zapustijo samo, kadar uporabite funkcijo, ki jih pošlje, na primer gostovane varnostne kopije, ki jih hranimo šifrirane, ali omrežno forenziko. Rediacc do Podatkov naročnika ne dostopa, jih ne uporablja in jih ne deli, razen kolikor je to nujno potrebno za zagotavljanje Storitev, ki jih zahtevate. Kadar uporabljate Pomočnika UI, spletno konzolo, oddaljeni MCP ali drugo gostovano ukazno storitev na portalu, ki ga gosti Rediacc, Rediacc med delom obdeluje klepet, ukaz, podatke za dostop, kot jih opisuje naslednji odstavek, in rezultat v berljivi obliki ter del tega nekaj časa hrani. Če poganjate lasten strežnik uporabniških računov, se to dogaja na vašem strežniku in Rediacc ne prejme nobenih berljivih ključev ali skrivnosti vaše konfiguracije. Politika zasebnosti <https://www.rediacc.com/sl/privacy-policy> in za poslovne stranke Pogodba o obdelavi podatkov <https://www.rediacc.com/sl/data-processing-agreement> povesta, kaj se pošilja in hrani, komu gre in kako dolgo se hrani.
+
+Programska oprema na lastni infrastrukturi za podatke Repozitorijev uporablja šifriranje celotnega diska LUKS. Šifrirana shramba konfiguracij in varnostne kopije, ki jih gosti Rediacc, so šifrirane s ključi, ki jih Rediacc ne hrani v berljivi obliki. Če uporabljate spletno konzolo, Pomočnika UI, oddaljeni MCP ali drugo gostovano ukazno storitev na portalu, ki ga gosti Rediacc, ta storitev v delovnem pomnilniku za izvedbo ukaza odpre dele vaše konfiguracije in jih zavrže, ko se ukaz konča: stroje in repozitorije, s katerimi ukaz dela, vedno ključ SSH in splošne nastavitve, pri nekaterih ukazih pa celotno konfiguracijo. Za oddaljeni MCP in načrtovane zagone odpre stroje in repozitorije, ki ste jih zanje odobrili, s ključem SSH in splošnimi nastavitvami, in jih lahko zadrži v delovnem pomnilniku, dokler se ta odobritev ne konča, pri oddaljenem MCP tudi med klici. Načrtovani zagon, ki se je začel, se lahko nadaljuje po svojem časovnem oknu, če se tako odloči oseba, ki je okno odprla, vendar ne potem, ko je odobritev potekla. Pri Pomočniku UI je drugače: medtem ko dela na odgovoru, storitev v delovnem pomnilniku odpre celotno konfiguracijo, s katero dela klepet, vključno s podatki za dostop in vašimi ključi. Od ključev ponudnikov modelov odpre samo tistega, ki ga uporablja klepet, če sploh katerega. Konfiguracijo zavrže, ko se končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil. Nekateri ukazi med povezovanjem zapišejo en ključ SSH v začasno datoteko in jo nato izbrišejo. Razen v tej datoteki Rediacc vaših ključev ne hrani v berljivi obliki in jih ne more ponastaviti ali povrniti. Če izgubite svoje šifrirne poverilnice, glavno geslo, ključe za dostop in obnovitvene kode, izgubite podatke, ki jih varujejo, in Rediacc jih ne more obnoviti.
+
+Za varnostne kopije ste odgovorni vi. Odgovorni ste za to, da imate aktualne varnostne kopije svojih Podatkov naročnika in svoje Konfiguracije, ne glede na to, ali uporabljate shrambo varnostnih kopij, ki jo gosti Rediacc. Shramba varnostnih kopij, ki jo gosti Rediacc, kjer je vključena v vaš paket, je orodje, ki vam pri tem pomaga, in ni zagotovilo, da je podatke mogoče obnoviti.
+
+Rediacc še trideset (30) dni po prenehanju Uporabniškega računa na zahtevo zagotovi kopijo podatkov Uporabniškega računa; nato se ti podatki izbrišejo iz aktivnih sistemov. Prenehanje ne vpliva na Podatke naročnika na vaših Strojih.
+
+Zamenjava in izstop. Kolikor je Platforma storitev obdelave podatkov po Uredbi (EU) 2023/2854 (gostovana shramba konfiguracij in gostovana shramba varnostnih kopij), velja naslednje.
+
+(a) Kadar koli lahko v besedilni obliki zahtevate, da preidete k drugemu ponudniku ali na lastno infrastrukturo ali da se vaši podatki izbrišejo. Odpovedni rok je največ dva meseca. Izberete lahko krajšega.
+
+(b) Po odpovednem roku se začne prehodno obdobje, ki traja največ trideset (30) dni. Med njim pogodba velja naprej, mi pa še naprej zagotavljamo Storitve, vam in tretjim osebam, ki jih navedete, nudimo razumno pomoč in potrebne informacije, vas obveščamo o znanih tveganjih za neprekinjenost in varujemo podatke. Če trideset dni tehnično ni mogoče, vas o tem obvestimo v štirinajstih (14) delovnih dneh od vaše zahteve, navedemo razloge in določimo drugo obdobje, ki traja največ sedem mesecev. Prehodno obdobje lahko enkrat podaljšate za obdobje, ki se vam zdi primerno.
+
+(c) Podatki, ki jih je mogoče izvoziti, so podatki vašega Uporabniškega računa (organizacija, člani in vloge, registrirani Stroji in Repozitoriji, licenčni zapisi, računi), vaša shranjena konfiguracija in vaše gostovane varnostne kopije, zadnji dve kot šifrirane datoteke, ki ste jih shranili. Zagotovimo jih v strukturirani, splošno uporabljani in strojno berljivi obliki. Podatki o notranjem delovanju naše storitve, kot so dnevniki infrastrukture in zapisi za varnost in preprečevanje zlorab, ne spadajo mednje.
+
+(d) Po prehodnem obdobju imate najmanj trideset (30) dni za pridobitev podatkov. Nato izbrišemo vse podatke, ki jih je mogoče izvoziti, in digitalna sredstva, razen zapisov, ki jih moramo po zakonu hraniti. Če Uporabniški račun obdržite, podatke Uporabniškega računa izbrišemo šele po zaprtju Uporabniškega računa, kot določa razdelek 21.
+
+(e) Pogodba za gostovano shrambo konfiguracij in gostovano shrambo varnostnih kopij preneha, ko je zamenjava zaključena, ali ob koncu odpovednega roka, če ste zahtevali samo izbris. Prenehanje vam potrdimo. Če je ta shramba del plačljive Naročnine, se preostali del Naročnine nadaljuje nespremenjen. Za čas od konca shrambe do konca časa, ki ste ga že plačali, vam na mesec za vsak GB gostovane shrambe varnostnih kopij, ki ga vključuje vaš paket ali Naročilni obrazec, povrnemo 2 ameriška centa ali, če plačujete v evrih, 2 evrska centa, v drugi valuti pa znesek, kolikor sta tam vredna 2 ameriška centa po tečaju našega cenika, zaokrožen navzgor na naslednji cent ali pri madžarskem forintu na naslednji forint, skupaj z davkom na dodano vrednost, ki ste ga plačali na ta znesek; deli meseca se računajo po dnevih, skupaj pa največ toliko, kot je znašala pristojbina, ki ste jo plačali za ta čas. En TB je 1.024 GB. Za predčasno prenehanje shrambe ne zaračunamo nobene kazni. Po tem je cena vašega paketa nižja za isti znesek, dokler shramba ostane izklopljena, tudi ko se Naročnina podaljša ali spremeni. Shrambo lahko kadar koli znova vklopite. Od naslednjega obračunskega obdobja je nato vključena po običajni ceni.
+
+(f) Za zamenjavo ne zaračunamo ničesar.
+
+(g) Programska oprema na lastni infrastrukturi in vaši Podatki naročnika tečejo na vaših lastnih Strojih. Zamenjava nanje ne vpliva.
+
+(h) Stran Podatkovne regije <https://www.rediacc.com/sl/docs/data-regions> pove, kateremu pravu je podvržena infrastruktura te shrambe, kako ščitimo neosebne podatke pred dostopom tujih organov in kako opraviti zamenjavo, skupaj z oblikami zapisa podatkov in znanimi omejitvami.
+
+14. Zasebnost, obdelava podatkov in telemetrija
+
+Z osebnimi podatki ravnamo, kot je opisano v Politiki zasebnosti <https://www.rediacc.com/sl/privacy-policy>. Kadar Storitve uporabljate kot podjetje in Rediacc v vašem imenu obdeluje osebne podatke, velja Pogodba o obdelavi podatkov <https://www.rediacc.com/sl/data-processing-agreement>, ki je del teh Pogojev.
+
+Programska oprema na lastni infrastrukturi in Platforma zbirata Telemetrične podatke, kot je opisano v Politiki telemetrije <https://www.rediacc.com/sl/telemetry-policy>, ki pojasnjuje, kaj zbira posamezen izdelek in kje vas najprej vpraša. V okoljih CI je telemetrija samodejno izklopljena.
+
+15. Intelektualna lastnina in povratne informacije
+
+Rediacc in njegovi dajalci licenc so lastniki Storitev ali imajo pravico zanje dajati licence, vključno s Programsko opremo na lastni infrastrukturi, Platformo, Dokumentacijo, vmesniki API, oblikovanji in vso vsebino, ki jo zagotavlja Rediacc, skupaj z vsemi pravicami intelektualne lastnine na njih. Razen licenc, ki so izrecno podeljene v teh Pogojih, se ne podeljuje nobena pravica ali licenca, niti molče niti kako drugače.
+
+Obdržite vse pravice na svojih Podatkih naročnika ter na vsebini in aplikacijah, ki jih ustvarite. Družbi Rediacc podeljujete omejeno, svetovno licenco brez nadomestila za gostovanje, obdelavo in prikaz podatkov vašega Uporabniškega računa, izključno zato, da vam zagotavlja Storitve; ta licenca preneha, ko je vaš Uporabniški račun izbrisan.
+
+Družbi Rediacc lahko posredujete povratne informacije ali predloge o Storitvah (»Povratne informacije«), niste pa tega dolžni storiti. Povratne informacije se dajejo »TAKŠNE, KOT SO«, in Rediacc jih lahko prosto uporablja brez omejitev ali obveznosti. Rediacc lahko tudi podatke o uporabi in Telemetrične podatke v anonimizirani, združeni obliki uporablja za delovanje, izboljševanje in varovanje Storitev; taki podatki ne omogočajo identifikacije vas ali katerega koli posameznika.
+
+16. Komponente tretjih oseb
+
+Programska oprema na lastni infrastrukturi vključuje ali namešča komponente odprte kode tretjih oseb, kot so Docker, izvajalna okolja vsebnikov in orodja za sinhronizacijo shrambe. Za te komponente veljajo njihove lastne licence, ki jih izpiše rdc legal credits --licenses, in se zagotavljajo »TAKŠNE, KOT SO«, brez jamstva družbe Rediacc. Rediacc ni odgovoren za storitve tretjih oseb, ki se jih odločite povezati s Storitvami.
+
+Slike vsebnikov in drugo programsko opremo, ki jo uvedete v Repozitorij, vključno s slikami, ki jih uporabi Maintenance Policy, objavljajo tretje osebe ali vi. Rediacc jih ne objavlja, ne pregleduje in zanje ne jamči, njihovi izdajatelji pa ne delujejo za družbo Rediacc.
+
+Funkcija UI na lastni infrastrukturi v Programski opremi na lastni infrastrukturi, kjer jo namestite, vključuje izvajalne knjižnice NVIDIA CUDA, ki niso odprtokodne. Družba NVIDIA Corporation jih licencira pod licenco NVIDIA Deep Learning Container License, ki ostane v sliki vsebnika kot /NGC-DL-CONTAINER-LICENSE. Te knjižnice smete uporabljati samo kot del Programske opreme na lastni infrastrukturi, samo na sistemih z grafičnimi procesorji NVIDIA in ne kot ločen izdelek. Ne smete jih razširjati ločeno, prav tako jih ne smete spreminjati, dekompilirati ali na njih izvajati obratnega inženirstva niti odstraniti ali spremeniti obvestil družbe NVIDIA ali njene licenčne datoteke. NVIDIA in njeni dajalci licenc obdržijo vse pravice na teh knjižnicah in jih zagotavljajo »TAKŠNE, KOT SO«, brez jamstva in, kolikor zakon dovoljuje, brez odgovornosti do vas. Za vašo uporabo knjižnic veljajo ti Pogoji, ki jih je treba razlagati tako, da varujejo družbo NVIDIA vsaj toliko, kot zahteva licenca NVIDIA, in kjer je ta licenca za te knjižnice strožja od teh Pogojev, velja licenca. NVIDIA Storitev ne podpira in ne priporoča.
+
+17. Zaupnost
+
+»Zaupne informacije« pomenijo nejavne informacije, ki jih ena stranka razkrije drugi in so označene kot zaupne ali jih je treba razumno razumeti kot zaupne, vključno z nejavnimi cenami, Naročilnimi obrazci in varnostnimi informacijami. Ne vključujejo informacij, ki so ali postanejo javne brez krivde prejemnika, ki jih je prejemnik že poznal ali jih je razvil neodvisno ali ki jih je zakonito prejel od tretje osebe brez dolžnosti zaupnosti.
+
+Prejemnik bo Zaupne informacije razkrivajoče stranke uporabljal samo za izvajanje po teh Pogojih, jih varoval vsaj z razumno skrbnostjo in jih razkril samo svojim zaposlenim, pogodbenim sodelavcem in svetovalcem, ki jih morajo poznati in jih zavezujejo podobne obveznosti, ali kadar to zahteva zakon, po predhodnem obvestilu, kjer je to zakonito dovoljeno.
+
+18. Izključitev jamstev
+
+V NAJVEČJEM OBSEGU, KI GA DOVOLJUJE VELJAVNO PRAVO, SE STORITVE ZAGOTAVLJAJO »TAKŠNE, KOT SO« IN »KOT SO NA VOLJO«. REDIACC IN NJEGOVI DAJALCI LICENC ZAVRAČAJO VSA JAMSTVA IN POGOJE, IZRECNE, IMPLICITNE ALI ZAKONSKE, VKLJUČNO Z VSAKIM IMPLICITNIM JAMSTVOM PRIMERNOSTI ZA PRODAJO, PRIMERNOSTI ZA DOLOČEN NAMEN, LASTNINSKE PRAVICE IN NEKRŠENJA PRAVIC TER VSAKIM JAMSTVOM, KI IZHAJA IZ POTEKA POSLOVANJA ALI TRGOVINSKIH OBIČAJEV.
+
+BREZ OMEJEVANJA ZGORAJ NAVEDENEGA REDIACC NE JAMČI, DA: (A) BODO STORITVE IZPOLNJEVALE VAŠE ZAHTEVE; (B) BODO STORITVE DELOVALE NEPREKINJENO, PRAVOČASNO, VARNO ALI BREZ NAPAK; (C) SE BODO PODATKI OHRANILI ALI JIH BO MOGOČE OBNOVITI; ALI (D) BO VSAKA NAPAKA ODPRAVLJENA.
+
+POTRJUJETE, DA PROGRAMSKA OPREMA NA LASTNI INFRASTRUKTURI TEČE NA VAŠIH STROJIH S POVIŠANIMI PRAVICAMI IN DA PREVZEMATE VSA TVEGANJA NJENE NAMESTITVE IN DELOVANJA NA VAŠI INFRASTRUKTURI.
+
+Nekateri pravni redi ne dovoljujejo izključitve določenih jamstev. Obdržite pravice, ki vam jih daje pravo vaše države in jih s pogodbo ni mogoče izključiti. To velja za potrošnike in, kjer to pravo tako določa, tudi za podjetja.
+
+Če ste potrošnik, prvi trije odstavki tega razdelka za vas ne veljajo. Tudi to, kar razdelki 6.1, 10 in 16 pravijo o »takšne, kot so« in o odsotnosti jamstva, za vas ne velja, kar zadeva naše lastne Storitve. Namesto tega veljajo pravice, ki vam jih zakon daje za digitalne izdelke.
+
+19. Omejitev odgovornosti
+
+19.1 Izključena škoda
+
+V NAJVEČJEM OBSEGU, KI GA DOVOLJUJE VELJAVNO PRAVO, REDIACC, NJEGOVI DAJALCI LICENC, POVEZANE DRUŽBE, ČLANI POSLOVODSTVA, DIREKTORJI, ZAPOSLENI ALI ZASTOPNIKI V NOBENEM PRIMERU NE ODGOVARJAJO ZA POSREDNO, NAKLJUČNO, POSEBNO, POSLEDIČNO ALI KAZNOVALNO ŠKODO NITI ZA IZGUBO DOBIČKA, PRIHODKOV, UPORABE ALI DOBREGA IMENA, KI IZHAJA IZ TEH POGOJEV ALI STORITEV ALI JE Z NJIMI POVEZANA, NE GLEDE NA PRAVNO PODLAGO ODGOVORNOSTI IN TUDI ČE SO BILI OPOZORJENI NA MOŽNOST TAKE ŠKODE. ZA IZGUBO ALI POŠKODOVANJE PODATKOV VELJA RAZDELEK 19.2 IN NE TA RAZDELEK 19.1.
+
+19.2 Izguba podatkov
+
+KADAR REDIACC ODGOVARJA ZA IZGUBO ALI POŠKODOVANJE PODATKOV NAROČNIKA ALI PODATKOV UPORABNIŠKEGA RAČUNA, JE NJEGOVA ODGOVORNOST OMEJENA NA RAZUMNE IN DOKUMENTIRANE STROŠKE OBNOVITVE TEH PODATKOV, NAJVEČ DO STROŠKOV, KI BI JIH OBNOVITEV POVZROČILA, ČE BI BILE VARNOSTNE KOPIJE, OPISANE V RAZDELKU 13, SHRANJENE. TI STROŠKI SE ŠTEJEJO V OMEJITEV IZ RAZDELKA 19.3 ALI, KADAR VELJA RAZDELEK 19.4, V OMEJITEV IZ RAZDELKA 19.4.
+
+19.3 Omejitev odgovornosti
+
+V NAJVEČJEM OBSEGU, KI GA DOVOLJUJE VELJAVNO PRAVO, SKUPNA KUMULATIVNA ODGOVORNOST DRUŽBE REDIACC ZA VSE ZAHTEVKE, KI IZHAJAJO IZ TEH POGOJEV ALI STORITEV ALI SO Z NJIMI POVEZANI, NE PRESEŽE VIŠJEGA OD NASLEDNJIH ZNESKOV: (A) PRISTOJBINE, KI SO BILE ZA VAŠO NAROČNINO PLAČANE ALI JIH JE TREBA PLAČATI DRUŽBI REDIACC ALI POOBLAŠČENEMU PARTNERJU ZA DVANAJST (12) MESECEV PRED DOGODKOM, IZ KATEREGA IZHAJA ZAHTEVEK; IN (B) TISOČ AMERIŠKIH DOLARJEV (1.000 USD). ČE ZA TO OBDOBJE NI BILA PLAČANA NOBENA PRISTOJBINA IN JE TUDI NI BILO TREBA PLAČATI, JE OMEJITEV STO AMERIŠKIH DOLARJEV (100 USD). TA OMEJITEV NE VELJA ZA ZASEBNE OSEBE (POTROŠNIKE).
+
+19.4 Višja omejitev za kršitve varstva podatkov in varnosti
+
+ZA ZAHTEVKE, KI IZHAJAJO IZ TEGA, DA JE REDIACC KRŠIL SVOJE OBVEZNOSTI PO POGODBI O OBDELAVI PODATKOV ALI PO PRAVU VARSTVA PODATKOV, ALI IZ KRŠITVE VARNOSTI PLATFORME, KI JO JE POVZROČIL REDIACC IN JE PRIVEDLA DO NEPOOBLAŠČENEGA DOSTOPA DO PODATKOV, KI JIH REDIACC HRANI ZA VAS, ALI NJIHOVEGA RAZKRITJA, JE OMEJITEV TRIKRATNIK (3) ZNESKA, KI GA DOLOČA RAZDELEK 19.3. OMEJITVI IZ RAZDELKOV 19.3 IN 19.4 SE NE SEŠTEVATA: SKUPNA KUMULATIVNA ODGOVORNOST DRUŽBE REDIACC ZA VSE ZAHTEVKE NIKOLI NE PRESEŽE ZNESKA, KI GA DOLOČA TA RAZDELEK 19.4.
+
+19.5 Odgovornost, ki ni omejena
+
+NIČ V TEH POGOJIH NE IZKLJUČUJE IN NE OMEJUJE: (A) ODGOVORNOSTI ZA SMRT ALI TELESNE POŠKODBE, POVZROČENE Z MALOMARNOSTJO; (B) ODGOVORNOSTI ZA PREVARO ALI GOLJUFIVO ZAVAJANJE; (C) ODGOVORNOSTI ZA NAMERNO PROTIPRAVNO RAVNANJE ALI HUDO MALOMARNOST; (D) ODGOVORNOSTI PO PRAVU O ODGOVORNOSTI ZA IZDELKE, KI JE S POGODBO NI MOGOČE IZKLJUČITI ALI OMEJITI; ALI (E) KATERE KOLI DRUGE ODGOVORNOSTI, KI JE PO VELJAVNEM PRAVU NI MOGOČE IZKLJUČITI ALI OMEJITI.
+
+19.6 Kako veljajo te omejitve
+
+Cene Storitev odražajo omejitve iz tega razdelka 19. Pri Naročnini Enterprise znesek, ki ga Licenca za programsko opremo Enterprise ali Naročilni obrazec določa kot omejitev odgovornosti, nadomesti znesek iz razdelka 19.3, razdelek 19.4 pa velja za ta znesek, razen če Naročilni obrazec določa drugače.
+
+Če ste potrošnik, razdelka 19.3 in 19.4 ter zadnji stavek razdelka 19.2 za vas ne veljajo. Preostanek razdelkov 19.1 in 19.2 velja samo, kolikor to dovoljuje prisilno pravo države vašega prebivališča, in obdržite vsako pravico, ki vam jo to pravo daje in je s pogodbo ni mogoče omejiti.
+
+20. Povrnitev škode in obramba pred zahtevki
+
+20.1 Z vaše strani
+
+Družbo Rediacc ter njene dajalce licenc, člane poslovodstva, direktorje, zaposlene in zastopnike boste branili, jim povrnili škodo in jih obvarovali pred vsakim zahtevkom tretje osebe ter iz njega izhajajočo škodo, izgubami in stroški (vključno z razumnimi stroški pravne pomoči), ki izhajajo iz: (a) vaših Podatkov naročnika ali vsebine in aplikacij, uvedenih na vaših Strojih; (b) vaše uporabe Storitev v nasprotju s temi Pogoji ali Politiko sprejemljive uporabe; (c) vaše lastne avtomatizacije, ki teče z vašimi prijavnimi podatki ali na vaših Strojih, vključno z Maintenance Policy; ali (d) vaše kršitve katerega koli zakona ali pravice tretje osebe. Ta odstavek ne velja za potrošnike. Za vse druge velja samo, kolikor ste za zahtevek krivi vi ali vaši uporabniki, in ne, kolikor so ga povzročile Storitve, vključno s Pomočnikom UI in ponudnikom, ki ga je izbral Rediacc.
+
+20.2 S strani družbe Rediacc
+
+Pri plačljivih Naročninah vas bo Rediacc branil pred vsakim zahtevkom tretje osebe, da Programska oprema na lastni infrastrukturi ali Platforma, kakor ju zagotavlja Rediacc, krši pravico intelektualne lastnine te tretje osebe, in bo plačal odškodnino, ki je pravnomočno prisojena ali dogovorjena v poravnavi, pod pogojem, da: (a) družbo Rediacc brez odlašanja obvestite o zahtevku; (b) družbi Rediacc prepustite izključni nadzor nad obrambo in poravnavo; in (c) razumno sodelujete na stroške družbe Rediacc.
+
+Če Storitve postanejo predmet takega zahtevka ali bodo po mnenju družbe Rediacc to verjetno postale, lahko Rediacc: (i) vam zagotovi pravico do nadaljnje uporabe; (ii) spremeni ali zamenja prizadeto komponento, da ne krši več pravic; ali (iii) če nobeno od tega ni poslovno izvedljivo, odpove prizadeto Naročnino in povrne vnaprej plačane, neporabljene pristojbine.
+
+Rediacc po tem razdelku nima obveznosti za zahtevke, ki izhajajo iz vaših sprememb, iz kombinacije s programsko opremo ali podatki, ki jih ni zagotovil Rediacc, iz Brezplačnih storitev ali iz uporabe v nasprotju s temi Pogoji. Ta razdelek določa celotno odgovornost družbe Rediacc za zahtevke zaradi kršitev pravic.
+
+21. Trajanje, začasna ustavitev in prenehanje
+
+Ti Pogoji veljajo od vašega prvega sprejema, dokler vaš Uporabniški račun ni zaprt in dokler ne prenehate uporabljati Storitev. Svojo Naročnino lahko kadar koli odpoveste in Uporabniški račun zaprete v portalu uporabniškega računa ali tako, da pišete na contact@rediacc.com <mailto:contact@rediacc.com>.
+
+Rediacc lahko Storitve delno ali v celoti začasno ustavi, kadar: (a) je račun, ki vam ga je izdal Rediacc, zapadel in neplačan več kot trideset (30) dni in Naročnina ali sprememba, za katero je bil izdan, ne preneha že po razdelku 7.5; (b) dokumentirana dejstva kažejo na več kot neznatno kršitev razdelka 8.4, razdelka 22 ali Politike sprejemljive uporabe, ki se nadaljuje ali se bo verjetno ponovila, ali kažejo, da vaša uporaba ogroža varnost družbe Rediacc, Storitev ali drugih; ali (c) to zahteva zakon. Dokler imate pravico, da znesek zadržite, z njim niste v zamudi. Če mu v besedilni obliki ugovarjate z razumljivimi razlogi, Rediacc zaradi njega ne ustavi Storitev do štirinajst (14) dni po svojem odgovoru. Rediacc ne ustavi Storitev, če manjka manj kot deset odstotkov (10 %) računa. Začasna ustavitev zajema samo, kar je potrebno. V primeru (a) je to samo storitev, za katero je račun. V primeru (b) je to samo Pomočnik UI ali samo ukazi iz spletne konzole, kadar to zadošča. Sicer je to tudi izdajanje novih licenc in nove varnostne kopije v shrambo, ki jo gosti Rediacc, in več samo, če to ne zadošča. O vsaki začasni ustavitvi po (a) ali (b) odloči človek. Rediacc jo brez odlašanja odpravi, ko je vzrok odpravljen. Tehnične omejitve, ki veljajo za vse, in prenehanje neplačane Naročnine po razdelku 7.5 niso začasna ustavitev.
+
+Vsaka stranka lahko odpove te Pogoje zaradi bistvene kršitve, ki je druga stranka ni odpravila v tridesetih (30) dneh po obvestilu v besedilni obliki. Vsaka stranka lahko Pogoje odpove iz resnega razloga, ne da bi dala rok za odpravo kršitve; če to stori Rediacc, še vedno velja spodnji odstavek (1). Resen razlog obstaja, če po tehtanju interesov obeh strani od stranke ni mogoče pričakovati, da počaka na odpravo kršitve ali na konec plačanega obdobja. Odpoved mora biti v besedilni obliki. Če odpove Rediacc, navede dejstva in razlog. Če iz resnega razloga odpoveste vi, vam Rediacc na zahtevo sporoči, ali ga sprejema. Rediacc lahko konča vašo pogodbo za paket Free z vsaj tridesetdnevnim (30) predhodnim obvestilom v besedilni obliki; za potrošnike velja tudi razdelek 10. Če jo Rediacc konča zaradi kršitve, veljajo odstavki (1) do (4) na koncu tega razdelka.
+
+Ob prenehanju:
+
+- vaša licenca za Programsko opremo na lastni infrastrukturi in vaš dostop do plačljivih funkcij Platforme prenehata ob koncu tekočega obračunskega obdobja ali, če Rediacc odpove zaradi kršitve, na dan, ki ga navede njegovo obvestilo, ali, če vi odpoveste zaradi kršitve, na dan, ki ga navedete vi. Po tem smete nameščeno programsko opremo še vedno uporabljati za zagon, delovanje, ustavljanje in brisanje Repozitorijev, ki so že na vaših Strojih, za kopiranje svojih podatkov ven, za obnovitev lastnih varnostnih kopij in za selitev Repozitorija na drug Stroj, če je stari pokvarjen. To je brezplačno in nima končnega datuma. Funkcija, ki potrebuje veljavno licenco, deluje do datuma v tej licenci. To dovoljenje ne zajema programske opreme, v kateri je bilo preverjanje licence namenoma spremenjeno. Rediacc delujočih Repozitorijev ne izklaplja na daljavo
+- Podatki naročnika na vaših Strojih ostanejo pod vašim nadzorom; prenehanje družbi Rediacc ne daje nobene pravice, da do njih dostopa ali jih izbriše
+- podatki Uporabniškega računa se hranijo trideset (30) dni za izvoz in se nato izbrišejo iz aktivnih sistemov, razen zapisov, ki jih mora Rediacc hraniti po zakonu ali po Politiki zasebnosti
+- razdelki 1, 3, 4, 6.2, 6.6, 7, 8.4, 8.5, od 10 do 13, 15 in od 17 do 27 veljajo naprej, kolikor so še pomembni. Zahtevki iz časa pred prenehanjem ostanejo
+- varnostne kopije, shranjene pri družbi Rediacc, je mogoče prenesti in obnoviti, tudi na drug Stroj, še vsaj trideset (30) dni po prenehanju, tudi če odpove Rediacc. V našem obvestilu je naveden dan izbrisa, pred njim pa vas nanj dvakrat opomnimo po e-pošti. Če ugovarjate odpovedi, odstavek (3) spodaj ta čas podaljša. Daljši roki iz razdelka 13 ostanejo
+
+(1) Najprej opozorilo. Pred začasno ustavitvijo ali odpovedjo zaradi kršitve Rediacc piše na e-poštni naslov Uporabniškega računa, vsem lastnikom in skrbnikom Uporabniškega računa in, če ste nam ga dali, na e-poštni naslov za račune. Sporočilo navede dejstva, zadevni razdelek, kaj se bo ustavilo in kdaj ter kaj lahko storite. Nato imate najmanj sedem (7) dni, da zadevo rešite ali odgovorite, če ste potrošnik, pa štirinajst (14) dni. Rediacc lahko Storitve začasno ustavi brez tega opozorila samo v treh primerih: če bi čakanje povzročilo resno škodo Storitvam ali drugim, zlasti v primerih iz odstavka (4)(b) in (f); če je kdo namenoma ponaredil ali izklopil preverjanje licence; ali če to zahteva zakon. Sporočilo tedaj prejmete najpozneje ob začetku začasne ustavitve, razen če zakon to prepoveduje. Tudi v teh primerih Rediacc pogodbo konča šele, ko ste imeli sedem (7) ali štirinajst (14) dni za odgovor, razen če zakon zahteva zgodnejše prenehanje. Če Rediacc samo zavrne nove licence za Brezplačne uporabniške račune po razdelku 6.2, opozorilo ni potrebno. Razlog prejmete še isti dan; za potrošnike še naprej velja razdelek 10.
+
+(2) Kaj teče naprej. Med začasno ustavitvijo delujoči Repozitoriji delujejo naprej in jih lahko zaganjate, poganjate in ustavljate. Že nameščene licence ostanejo veljavne do datuma, ki je v njih. Če poganjate lasten strežnik uporabniških računov, potrebujejo tudi njegovo potrdilo. Zato Rediacc ob začetku začasne ustavitve poskrbi, da lahko dobite potrdilo, ki velja še najmanj trideset (30) dni, razen če je ta strežnik del nevarnosti. Lahko se prijavite, plačate, nam odgovorite, prenesete svojo shranjeno konfiguracijo in prenesete ali obnovite varnostne kopije, shranjene pri družbi Rediacc, tudi na drug Stroj. Rediacc zaradi začasne ustavitve ne izbriše nobene od teh varnostnih kopij. Nove varnostne kopije v shrambo, ki jo gosti Rediacc, se lahko ustavijo. Varnostne kopije v vašo lastno shrambo tečejo naprej še najmanj trideset (30) dni po začetku ali do prenehanja pogodbe, če je to prej, razen če so del nevarnosti. Sporočilo pove, kaj se ustavi in kdaj, da lahko uredite drug način varnostnega kopiranja. Rediacc vam zaradi denarja nikoli ne omeji dostopa do vaših lastnih podatkov. Ta dostop omeji samo za vsebino, ki je sama nezakonita ali nosi napad, in samo, dokler to traja, ali če to zahteva zakon.
+
+(3) Če ugovarjate. Po e-pošti na contact@rediacc.com <mailto:contact@rediacc.com> lahko ugovarjate začasni ustavitvi, odstranitvi vsebine, zavrnitvi novih licenc po razdelku 6.2, odpovedi pogodbe zaradi kršitve in računu po razdelku 6.2, 6.6 ali 8.5. Človek znova preveri dejstva in v petih (5) delovnih dneh odgovori z navedbo razlogov. Če isti ugovor pošljete znova brez novih dejstev, se lahko sklicujemo na svoj prvi odgovor. Dokler je vaš ugovor zoper odpoved pogodbe odprt, še trideset (30) dni po našem odgovoru in dokler je o odpovedi odprt sodni postopek, Rediacc zaradi prenehanja ne izbriše nobene vaše varnostne kopije in nobenih podatkov vašega Uporabniškega računa. Če Uporabniški račun zaprete sami, njegove podatke še vedno izbrišemo, kot ste zahtevali. Če smo se motili, pogodbo obnovimo, kakršna je bila, izgubljene dni prištejemo vašemu plačanemu obdobju, storniramo račun in izbrišemo vnos o resnem razlogu (razdelek 5 Politike zasebnosti). Naročilo, ki ob prenehanju pogodbe še ni bilo plačano, ne oživi; lahko ga oddate znova. Vaše druge pravice in pravica, da se obrnete na sodišče, ostanejo.
+
+(4) Resni razlogi. Resen razlog za Rediacc je praviloma, če vi ali vaši Pooblaščeni uporabniki namenoma storite kaj od naslednjega:
+(a) ponaredite preverjanje licence ali identifikator Stroja, preverjanje izklopite ali uporabljate ali posredujete naprej programsko opremo, ki je bila tako spremenjena;
+(b) napadate Storitve ali Storitve, vključno s Pomočnikom UI, uporabljate za napade na druge ali za zlonamerno programsko opremo, lažno predstavljanje (phishing) ali drugo hudo kaznivo dejanje;
+(c) zavajate družbo Rediacc o tem, kdo ste, o svoji lokaciji, o številu svojih Strojev ali o dejstvih, od katerih je odvisen brezplačni ali cenejši paket, ali oddate naročilo ali odpokličete plačilo, v obeh primerih z namenom, da ne plačate;
+(d) brez pravice do tega prodajate, dajete v najem ali posredujete naprej licence ali Storitve izvajate za druge;
+(e) kršite razdelek 22 ali o njem daste neresnično izjavo;
+(f) našemu osebju grozite z nasiljem ali drugo hudo škodo ali ga po opozorilu še naprej nadlegujete.
+Dejanje posameznega uporabnika je resen razlog le, če je vaše vodstvo zanj vedelo ali če ga po našem sporočilu brez odlašanja ne ustavite. Rediacc upošteva okoliščine vsakega primera. Drugi resni razlogi, ki jih pozna zakon, ostanejo. Resen razlog niso: pomota, dostop, ki je bil ukraden brez vaše krivde, več Brezplačnih uporabniških računov samo po sebi (razdelek 6.2), več Strojev, kot jih pokriva vaša Naročnina (razdelek 6.5), varnostne raziskave, ki upoštevajo Politiko sprejemljive uporabe, pritožba, kritika, ocena ali pravni zahtevek.
+
+22. Nadzor izvoza in sankcije
+
+Programska oprema na lastni infrastrukturi vsebuje šifriranje, ki uporablja objavljene standardne algoritme. Po naši lastni oceni izpolnjuje pogoje opombe 3 (opomba o kriptografiji, blago za množični trg) k delu 2 skupine 5 Priloge I k Uredbi (EU) 2021/821, zato ni predmet nadzora iz točke 5D002 te priloge. Kolikor veljajo predpisi ZDA o upravljanju izvoza (US Export Administration Regulations), je ustrezna uvrstitev ECCN 5D992.c. Oboje je naša lastna ocena in ne odločitev organa. Sankcije, pravila o končni uporabi in uvozna pravila vaše države lahko kljub temu veljajo.
+
+Zaprta območja. Pravo Evropske unije nam prepoveduje prodajati, dobavljati ali licencirati Storitve in Programsko opremo na lastni infrastrukturi ter zanje opravljati storitve osebam in organizacijam na določenih območjih. Danes so to Rusija, Belorusija in Severna Koreja. Veljavni seznam je v naši dokumentaciji <https://www.rediacc.com/sl/docs/installation>. To velja za vsak paket, tudi za brezplačne uporabniške račune, brezplačne licence, prenose, posodobitve in podporo.
+
+Programske opreme na lastni infrastrukturi ne smete namestiti ali uporabljati na strojih na zaprtem območju in je tam ali za uporabo tam ne smete posredovati nikomur. Ničesar ne zagotavljamo osebam in organizacijam, ki so na seznamu sankcij Evropske unije ali Združenih narodov ali ki so v lasti ali pod nadzorom take osebe. Storitev ne smete uporabljati za končno uporabo, ki jo ti predpisi prepovedujejo, vključno z orožjem za množično uničevanje. Upoštevate tudi izvozne predpise drugih držav, kolikor veljajo za vas in jih pravo Evropske unije ali njenih držav članic ne prepoveduje.
+
+To preverjamo z državo vašega omrežnega naslova in s tem, kar nam sporočite. Storitve lahko zavrnemo ali ustavimo, kolikor to zahteva zakon. Če se motimo, na primer ker potujete ali uporabljate VPN, pišite na contact@rediacc.com <mailto:contact@rediacc.com> in preverili bomo.
+
+23. Pritožbe zaradi avtorskih pravic (DMCA)
+
+Rediacc spoštuje pravice intelektualne lastnine in se odziva na obvestila o domnevnih kršitvah po zakonu ZDA Digital Millennium Copyright Act (17 U.S.C. 512) in po aktu EU o digitalnih storitvah. Obvestila pošljite na contact@rediacc.com <mailto:contact@rediacc.com> z zadevo »Copyright notice«. Obvestilo mora vsebovati:
+
+- fizični ali elektronski podpis imetnika avtorske pravice ali osebe, pooblaščene za ravnanje v njegovem imenu
+- opredelitev avtorskega dela, za katero se trdi, da so pravice na njem kršene
+- opredelitev gradiva, za katero se trdi, da krši pravice, in informacije, ki razumno zadostujejo, da ga najdemo
+- vaše kontaktne podatke, vključno z e-poštnim naslovom
+- izjavo, da v dobri veri menite, da uporabe niso dovolili imetnik avtorske pravice, njegov zastopnik ali zakon
+- izjavo, pod kazensko odgovornostjo za krivo izpovedbo, da so informacije v obvestilu točne in da ste pooblaščeni za ravnanje v imenu imetnika
+
+Oseba, katere gradivo je bilo odstranjeno, lahko na isti naslov pošlje nasprotno obvestilo z informacijami, ki jih zahteva 17 U.S.C. 512(g)(3). Rediacc v ustreznih okoliščinah ukine Uporabniške račune ponavljajočih se kršiteljev. Ker Repozitoriji tečejo na Strojih, ki jih Rediacc ne nadzoruje, Rediacc gradiva tam morda ne more neposredno odstraniti in lahko namesto tega obvestilo posreduje Naročniku ter ukrepa po razdelku 21.
+
+24. Spremembe teh Pogojev
+
+Rediacc lahko te Pogoje posodobi. Vsaka različica je objavljena z oznako različice, datumom začetka veljavnosti in kontrolno vsoto, prejšnje različice pa ostanejo na voljo v arhivu, na katerega vodi povezava na tej strani.
+
+O bistveni spremembi vas Rediacc obvesti po e-pošti na naslov Uporabniškega računa in na spletnem mestu vsaj trideset (30) dni, preden začne veljati. Če ima vaša organizacija lasten strežnik uporabniških računov Rediacc, začne bistvena sprememba za njene uporabnike veljati na ta datum ali trideset (30) dni po tem, ko je ta strežnik poslal e-poštno sporočilo, kar je pozneje. Bistvena sprememba vas zavezuje šele, ko jo sprejmete z izrecnim dejanjem, opisanim v razdelku 2. Dokler je ne sprejmete, vaša pogodba velja naprej v različici, ki ste jo sprejeli, in Rediacc zagotavlja plačljivo Naročnino do konca obdobja, ki ste ga plačali. Za naslednje obdobje je potreben vaš sprejem: Rediacc pred njim ne pošlje računa za podaljšanje in brez sprejema Naročnina preneha s plačanim obdobjem. Če vam je Rediacc o spremembi sporočil manj kot trideset (30) dni (mesečna Naročnina) ali šestdeset (60) dni (letna Naročnina) pred tem koncem, se Naročnina še enkrat podaljša v različici, ki ste jo sprejeli. Na paketu Free je lahko nadaljnja uporaba od dneva, ko sprememba začne veljati, odvisna od vašega sprejema. Če spremembe ne sprejmete, lahko prenehate uporabljati Storitve in odpoveste Naročnino.
+
+Sprememba, ki ni bistvena, na primer popravek ali pojasnilo, ki ne zmanjšuje vaših pravic, začne veljati z objavo.
+
+25. Pravo, ki se uporablja, in sodišča
+
+Za te Pogoje in za vsak spor, ki izhaja iz njih ali je z njimi povezan, se uporablja pravo Republike Estonije, brez njegovih kolizijskih pravil in brez Konvencije ZN o pogodbah o mednarodni prodaji blaga. Ob upoštevanju razdelka 26 je izključno pristojno okrožno sodišče Harju (Harju Maakohus) v Talinu v Estoniji. Ta izbira sodišča ne velja za potrošnike. Razdelek 26.2 določa, katero pravo se uporablja za razdelek 26.
+
+Če ste potrošnik, vam ta izbira prava ne odvzame varstva prisilnih določb prava države vašega prebivališča. S potrošniki se o sodišču ne dogovorimo: odločajo sodišča, ki jih določa zakon. Potrošnik v Evropski uniji lahko toži na sodišču svojega stalnega prebivališča in ga je mogoče tožiti samo tam. Enako velja za potrošnika v vsaki drugi državi razen v Združenih državah Amerike. Za uporabnike v Združenih državah Amerike velja razdelek 26.
+
+Če ste potrošnik in spora z vami ne moremo rešiti, se lahko obrnete na komisijo za potrošniške spore (Tarbijavaidluste komisjon) pri estonskem organu za varstvo potrošnikov in tehnični nadzor: Endla 10a, 10122 Tallinn, Estonija, e-pošta avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, telefon +372 620 1707, spletno mesto www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. Postopek je za vas brezplačen. Pravila postopka lahko preberete na spletnem mestu komisije <https://www.ttja.ee/en/about-consumer-disputes-committee> in v estonskem zakonu o varstvu potrošnikov (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS>. Vaša pravica, da se obrnete na sodišče, ostane.
+
+Vsaka pogodbena stranka lahko pri katerem koli pristojnem sodišču zahteva prepovedno ali drugo nedenarno sodno varstvo, da prepreči dejansko ali grozečo kršitev pravic intelektualne lastnine ali kršitev zaupnosti.
+
+26. Arbitraža in odpoved skupinski tožbi za uporabnike v Združenih državah Amerike
+
+Ta razdelek velja samo, če prebivate v Združenih državah Amerike ali če ima vaša organizacija tam glavni kraj poslovanja. Zahteva, da se spori rešujejo v posamični zavezujoči arbitraži, in pomeni odpoved pravici do sojenja pred poroto in do sodelovanja v skupinski tožbi. Prosimo, pozorno ga preberite. Ne velja za uporabnike v Evropski uniji ali drugje zunaj Združenih držav Amerike. Prav tako ne velja za pogodbo, ki ste jo sklenili kot potrošnik, ko ste živeli zunaj Združenih držav Amerike.
+
+26.1 Najprej neformalna rešitev
+
+Pred začetkom arbitraže ali postopka v sporu majhne vrednosti mora stranka, ki ima spor, drugi poslati pisno obvestilo z opisom spora in zahtevanega varstva (družbi Rediacc na contact@rediacc.com <mailto:contact@rediacc.com>; vam na e-poštni naslov vašega Uporabniškega računa). Stranki si bosta šestdeset (60) dni po prejemu obvestila v dobri veri prizadevali spor rešiti neformalno, na zahtevo katere koli stranke tudi v posamičnem klicu. V tem času zastaralni roki ne tečejo.
+
+26.2 Arbitražni sporazum
+
+Vsak spor, zahtevek ali nesoglasje med vami in družbo Rediacc, ki izhaja iz teh Pogojev ali Storitev ali se nanje nanaša in ni rešen neformalno, se reši v zavezujoči posamični arbitraži, ki jo vodi American Arbitration Association (»AAA«) po svojih pravilih Consumer Arbitration Rules (če Storitve uporabljate predvsem za osebne ali gospodinjske namene) ali po pravilih Commercial Arbitration Rules (v vseh drugih primerih), kot jih spreminja ta razdelek. Kadar isti ali usklajeni odvetniki vložijo ali pomagajo vložiti petindvajset (25) ali več podobnih zahtevkov zoper Rediacc, veljajo tudi pravila AAA Mass Arbitration Supplementary Rules. Pravila AAA so na voljo na www.adr.org <https://www.adr.org/>.
+
+O vseh vprašanjih arbitrabilnosti odloča arbiter in ne sodišče, razen da o vprašanjih v zvezi z razdelkoma 26.4 in 26.7 odloča sodišče. Arbitraža poteka prek videokonference ali v okrožju (county), kjer prebivate, razen če se stranki dogovorita drugače. Arbiter lahko dodeli enako posamično varstvo, kot bi ga lahko dodelilo sodišče, vendar le v korist posamezne stranke, ki ga zahteva, in le v obsegu, ki je potreben za posamični zahtevek te stranke. Za ta razdelek, vključno z vprašanjem, ali je veljaven ter kako se razlaga in izvršuje, velja zvezni zakon ZDA o arbitraži (US Federal Arbitration Act). Kjer ta zakon neko vprašanje prepušča drugemu pravu, se uporablja pravo zvezne države, zveznega okrožja ali ozemlja ZDA, v katerem prebivate ali ima vaša organizacija glavni kraj poslovanja ob začetku postopka. Tam je sedež arbitraže. Estonsko pravo se za ta razdelek ne uporablja; za preostanek teh Pogojev velja pravo, navedeno v razdelku 25.
+
+26.3 Stroški
+
+Plačilo vložnih in upravnih pristojbin AAA ter honorarjev arbitrov se ravna po pravilih AAA. Za posamični zahtevek potrošnika v višini 10.000 USD ali manj te stroške plača Rediacc, razen če arbiter ugotovi, da je zahtevek očitno neutemeljen ali vložen z neprimernim namenom. Ta obljuba ne velja za zahtevke, za katere veljajo pravila Mass Arbitration Supplementary Rules; pri njih vsaka stran plača svoj delež po pravilih AAA.
+
+Če AAA zadevo zavrne ali ustavi, se lahko zahtevek vloži pred sodišče po razdelku 25. Razdelka 26.4 in 26.7 tudi tedaj veljata.
+
+26.4 Odpoved skupinski tožbi in sojenju pred poroto
+
+VI IN REDIACC SE OBA ODPOVEDUJETA PRAVICI DO SOJENJA PRED POROTO IN SE STRINJATA, DA SE BODO SPORI REŠEVALI SAMO POSAMIČNO IN NE KOT TOŽNIK ALI ČLAN SKUPINE V KATEREM KOLI SKUPINSKEM, KOLEKTIVNEM, ZDRUŽENEM ALI ZASTOPNIŠKEM POSTOPKU. Arbiter ne sme združiti zahtevkov več kot ene osebe, razen kot to za vodenje postopkov določajo pravila Mass Arbitration Supplementary Rules. Če o sporu odloča sodišče, velja odpoved sojenju pred poroto le, kjer jo pravo tega sodišča dopušča.
+
+26.5 Izjema za spore majhne vrednosti
+
+Vsaka stranka lahko namesto tega vloži posamični zahtevek pri sodišču za spore majhne vrednosti (small claims court) v okrožju (county), kjer prebivate, ali pri drugem sodišču, pristojnem za spore majhne vrednosti, dokler zahtevek ostane na tem sodišču in se uveljavlja samo posamično.
+
+26.6 Pravica do izvzetja
+
+Iz tega arbitražnega sporazuma se lahko izvzamete tako, da v tridesetih (30) dneh po tem, ko prvič sprejmete te Pogoje, pošljete e-poštno sporočilo na contact@rediacc.com <mailto:contact@rediacc.com> z zadevo »Arbitration opt out«, v katerem navedete svoje ime, e-poštni naslov svojega Uporabniškega računa (ali pri Brezplačni licenci identifikator Stroja, ki ga prikaže rdc legal) in da se izvzemate iz arbitraže. Izvzetje ne vpliva na noben drug del teh Pogojev. Če se izvzamete, za vaše spore velja razdelek 25.
+
+Če Rediacc bistveno spremeni ta razdelek, lahko spremembo zavrnete tako, da v tridesetih (30) dneh po tem, ko sprememba začne veljati, pošljete enako obvestilo; v tem primeru še naprej velja različica tega razdelka, ki ste jo nazadnje sprejeli.
+
+26.7 Ločljivost določb
+
+Če se ugotovi, da odpovedi skupinski tožbi iz razdelka 26.4 ni mogoče izvršiti glede določenega zahtevka ali zahteve za varstvo, se ta zahtevek ali zahteva izloči in o njem po arbitraži o vseh drugih zahtevkih odloči sodišče po razdelku 25 in ne arbitraža. Če se zahtevku za javno prepovedno varstvo (public injunctive relief) po pravu, ki se uporablja (vključno po McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017)), ni mogoče odpovedati ali o njem ni mogoče odločati v arbitraži, se ta zahtevek izloči, postopek o njem miruje do konca arbitraže o posamičnih zahtevkih in o njem odloči sodišče. Preostanek tega razdelka ostane v veljavi.
+
+27. Splošne določbe
+
+- Celotni dogovor. Ti Pogoji so skupaj z dokumenti, navedenimi v razdelku 2, in morebitnim Naročilnim obrazcem celotni dogovor med vami in družbo Rediacc o Storitvah in nadomeščajo vsak prejšnji dogovor o tej vsebini. Če je Naročilni obrazec v nasprotju s temi Pogoji, za to Naročnino velja Naročilni obrazec.
+- Prenos pogodbe. (1) Teh Pogojev ne smete prenesti brez predhodnega pisnega soglasja družbe Rediacc.
+(2) To pogodbo lahko kot celoto prenesemo na družbo, ki od nas prevzame poslovanje Rediacc, ali na družbo iz naše skupine, ki prevzame naše pogodbe s strankami v vaši državi. Vsaj šestdeset (60) dni prej vam v besedilni obliki sporočimo ime, naslov in vpis te družbe v register ter datum prenosa. Če pred tem datumom ugovarjate v besedilni obliki, se pogodba ne prenese; tedaj jo lahko odpovemo z učinkom na datum prenosa, v tem primeru pa vrnemo pristojbine, plačane za čas po tem. Pogodbo lahko v besedilni obliki brez odpovednega roka odpoveste tudi vi do šestdeset (60) dni po prenosu, mi pa vam vrnemo pristojbine, plačane za čas po prenehanju.
+(3) Nova družba prevzame vse obveznosti. Za obveznosti, ki so nastale pred prenosom, poleg nje še naprej odgovarjamo mi. Prenos sam v pogodbi ničesar ne spremeni: cena, trajanje, pravo, ki se uporablja, in sodišča ostanejo isti.
+- Višja sila. Nobena stranka ne odgovarja za zamudo ali neizpolnitev, ki jo povzročijo dogodki zunaj njenega razumnega nadzora, razen glede plačilnih obveznosti.
+- Obvestila. Rediacc pošilja obvestila na e-poštni naslov Uporabniškega računa ali prek portala uporabniškega računa. Obvestila za družbo Rediacc pošljite na contact@rediacc.com <mailto:contact@rediacc.com>.
+- Elektronsko sklepanje pogodb. Strinjate se, da je sprejem z izrecnim elektronskim dejanjem, vključno z avtomatizacijo, ki ste jo nastavili vi, veljaven podpis in da so elektronski zapisi o sprejemu dopusten dokaz.
+- Ločljivost določb in odpoved pravicam. Če se ugotovi, da katere od določb ni mogoče izvršiti, se izvrši v največjem dopustnem obsegu, preostanek teh Pogojev pa ostane v veljavi. Če stranka katere od določb ne uveljavlja, to ne pomeni odpovedi pravici.
+- Neodvisne stranke. Stranki delujeta samostojno in neodvisno druga od druge. Nič v teh Pogojih ne ustvarja partnerstva, zastopniškega ali delovnega razmerja in ni tretjih upravičencev.
+
+28. Vir teh Pogojev
+
+Deli teh Pogojev so prirejeni po dokumentih Common Paper Terms of Service in Common Paper Cloud Service Agreement Standard Terms Version 2.1 (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>), ki ju je družba Common Paper, Inc. objavila pod licenco Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Besedilo je bilo spremenjeno: preurejeno je, združeno z določbami, sestavljenimi za Storitve (vključno z razdelki o arbitraži, izvozu, avtorskih pravicah in sprejemu), in prilagojeno Storitvam. Družba Common Paper, Inc. teh Pogojev ne podpira in ne priporoča.
+
+Posebna pravila za potrošnike
+
+Ta del velja, če ste potrošnik, to je fizična oseba, ki sklene pogodbo za namene, ki so pretežno zunaj njene trgovske, poslovne ali poklicne dejavnosti. Ima prednost pred oštevilčenimi razdelki.
+
+(1) Naročilo in cena. Plačljivo Naročnino naročite z gumbom »Naročilo z obveznostjo plačila«. Neposredno pred tem vam pokažemo paket, število licenc, obračunsko obdobje, skupno ceno z davkom na dodano vrednost za vsako obračunsko obdobje in na mesec, trajanje in način odpovedi. Ta cena vključuje davek na dodano vrednost ali podoben davek vaše države, kadar ga je treba plačati. Izražena je v valuti, ki jo pokaže stran za naročilo, in račun plačate z bančnim nakazilom v tej valuti. Če zakon spremeni stopnjo davka na dodano vrednost, se skupna cena od naslednjega obračunskega obdobja zviša ali zniža za razliko; to pokaže račun za to obdobje, ki ga prejmete pred začetkom obdobja.
+
+(2) Trajanje. Mesečna Naročnina se podaljšuje iz meseca v mesec. Odpoveste jo lahko kadar koli z učinkom ob koncu tekočega obračunskega meseca. Letna Naročnina traja eno leto in nato preneha. Sama se ne podaljša. Vsaj trideset (30) dni pred njenim koncem vas po e-pošti opomnimo in tedaj lahko oddate novo naročilo.
+
+(3) Odpoved in odstop od pogodbe. Odpoveste lahko v portalu uporabniškega računa, v besedilni obliki na contact@rediacc.com <mailto:contact@rediacc.com> ali brez prijave z gumbom »Tukaj odpovejte pogodbe« na našem spletnem mestu. Prejem odpovedi prek portala ali gumba takoj potrdimo po e-pošti z datumom in časom, ko je prispela k nam, prejem vsake druge odpovedi pa brez nepotrebnega odlašanja. Po e-pošti vam sporočimo tudi dan, ko Naročnina preneha. Od vsakega naročila plačljive Naročnine lahko odstopite v štirinajstih (14) dneh brez navedbe razloga, tudi od naročila višjega paketa ali dodatnih licenc, na primer z gumbom »Odstop od pogodbe« na našem spletnem mestu; veljajo navodila na koncu teh Pogojev. Z izpolnjevanjem začnemo takoj po vašem naročilu. Za dneve do vašega odstopa plačate le, če ste pri naročilu izrecno zahtevali, da začnemo pred iztekom odstopnega roka, in sicer tolikšen delež skupne cene, kolikršen je delež teh dni v obračunskem obdobju. Sicer za ta čas ne plačate ničesar. Po odstopu ima vaš Uporabniški račun paket, ki ga je imel pred naročilom, paket, ki ste ga že plačali, pa se nadaljuje, kot da spremembe ne bi naročili. Če ste v zadnjih treh (3) letih odstopili od kakšnega naročila, če je naš račun zapadel in ni plačan ali če je vaše zadnje naročilo prenehalo neplačano in nam od tedaj niste plačali ničesar, se vaš naslednji paket začne, ko prispe vaše plačilo. Vaša pravica do odstopa ostane. Pravica do odstopa velja, v kateri koli državi živite. Če vam pravo vaše države daje daljši rok ali več pravic, imate tudi te.
+
+(4) Vaše zakonske pravice. Pravice, ki vam jih daje potrošniško pravo vaše države, ostanejo, zlasti če digitalni izdelek ni skladen s pogodbo, in glede posodobitev in sprememb digitalnega izdelka. Noben razdelek teh Pogojev jih ne odvzema.
+
+(5) Vračila plačil. Če odstopite od naročila, vam vrnemo vse, kar ste zanj plačali, zmanjšano le za to, kar dolgujete po odstavku 3. Če zaradi napake ali spremembe uveljavite znižanje kupnine ali končate pogodbo, vam vrnemo, kar ste plačali za čas po prenehanju, in kar ste preveč plačali za čas, v katerem je imel digitalni izdelek napako. Plačamo v štirinajstih (14) dneh po tem, ko vaša izjava prispe k nam, z bančnim nakazilom in brezplačno.
+
+(6) Kaj ni za potrošnike. Maintenance Policies (razdelek 12), Naročnine Enterprise, preizkusna licenca Enterprise, krediti za Rediacc AI in strokovne storitve so na voljo samo podjetjem; tudi to vam povemo, preden naročite.
+
+(7) Pomočnik UI. Razdelek 12 za vas velja s temi razlikami. Če odobrite korak, ste za to odgovorni le toliko, kolikor vam je zaslon z jasnimi besedami povedal, da se lahko podatki spremenijo ali izgubijo. Obdržite vse zakonske pravice. Mednje spadajo brezplačno popravilo, znižanje kupnine, prenehanje pogodbe, posodobitve, ki jih zahteva zakon, in, kjer jo daje zakon, odškodnina za škodo, kot so izgubljeni podatki.
+
+(8) Brez samodejne varnostne kopije. Pomočnik UI pred spremembo ne naredi sam varnostne kopije. Ko naročite paket, ki ga vključuje, vam to posebej povemo in vas prosimo za ločeno soglasje.
+
+(9) Če kršite pogodbo. Preden Storitve začasno ustavimo ali pogodbo končamo, vas opozorimo in vam damo možnost, da se izjavite, razen v primerih, ki jih navaja razdelek 21. Če končamo plačljivo Naročnino, v štirinajstih (14) dneh vrnemo pristojbino za čas po prenehanju. Odštejemo le to, kar nam nedvomno dolgujete ali o čemer je odločilo sodišče. Razdelek 8.5 za vas ne velja in za uporabo brezplačnega paketa vam nikoli ne izstavimo računa za nazaj. Glede odškodnine in drugih denarnih zahtevkov zaradi kršitve imamo samo pravice, ki nam jih daje zakon. Razdelek 21 velja z daljšimi roki, ki so tam navedeni za potrošnike.
+
+Pravica potrošnikov do odstopa od pogodbe
+
+Navodila za odstop od pogodbe
+
+Pravica do odstopa od pogodbe
+
+Imate pravico, da brez navedbe razlogov v 14 dneh odstopite od te pogodbe.
+
+Odstopni rok poteče v 14 dneh od dne sklenitve pogodbe.
+
+Za uveljavitev pravice do odstopa nas (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, e-pošta contact@rediacc.com <mailto:contact@rediacc.com>) morate o svoji odločitvi o odstopu od te pogodbe obvestiti z nedvoumno izjavo (npr. s pismom, poslanim po pošti, ali po elektronski pošti). V ta namen lahko uporabite priloženi obrazec za odstop od pogodbe, vendar to ni obvezno. Pravico do odstopa od pogodbe lahko uveljavljate tudi na spletu na www.rediacc.com/sl/withdraw-contract <https://www.rediacc.com/sl/withdraw-contract>. Če uporabite to spletno funkcijo, vam bomo prek trajnega nosilca podatkov (npr. po elektronski pošti) brez nepotrebnega odlašanja poslali potrdilo o prejemu obvestila za odstop od pogodbe, vključno z njegovo vsebino ter datumom in uro njegove predložitve.
+
+Da bi se rok za odstop od pogodbe upošteval, zadošča, da je obvestilo v zvezi z uveljavljanjem vaše pravice do odstopa od pogodbe poslano pred iztekom odstopnega roka od te pogodbe.
+
+Učinki odstopa od pogodbe
+
+Če odstopite od te pogodbe, vam brez nepotrebnega odlašanja in v vsakem primeru najpozneje v 14 dneh od dneva prejetja obvestila o vaši odločitvi o odstopu od te pogodbe povrnemo vsa z vaše strani prejeta plačila, vključno s stroški dostave (razen dodatnih stroškov zaradi izbire vrste dostave, ki ni z naše strani ponujena cenovno najugodnejša standardna oblika dostave). Takšno povračilo bomo izvršili z enakim plačilnim sredstvom, ki ste ga uporabili sami pri izvedbi prvotne transakcije, razen če ste se izrecno dogovorili drugače; v nobenem primeru zaradi takšnega povračila ne boste imeli kakršnih koli stroškov.
+
+Če ste zahtevali, da se izvedba storitev začne v odstopnem roku, ste nam dolžni plačati znesek, ki je sorazmeren s storitvami, opravljenimi do trenutka, ko ste nas obvestili o vašem odstopu od te pogodbe, v primerjavi s celotnim obsegom pogodbe.
+
+Obrazec za odstop od pogodbe
+
+(ta obrazec izpolnite in pošljite samo, če želite odstopiti od pogodbe)
+
+- Prejemnik: Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>
+- Obveščam/Obveščamo (*) vas, da odstopam/odstopamo (*) od pogodbe za prodajo naslednjega blaga (*)/za zagotovitev naslednje storitve (*),
+- Naročeno dne (*)/prejeto dne (*),
+- Ime potrošnika(-ov),
+- Naslov potrošnika(-ov),
+- Podpis potrošnika(-ov) (samo če se obrazec pošlje na papirju),
+- Datum
+
+(*) Po potrebi črtajte.
+
+Zgornja navodila in obrazec uporabljajo uradno vzorčno besedilo. Veljajo za vsako pogodbo, ki jo z nami sklenete kot potrošnik: za Uporabniški račun na paketu Free, za brezplačno Naročnino Professional in za vsako naročilo plačljive Naročnine. Pri plačljivi Naročnini velja zadnji stavek navodil le, če ste pri naročilu izrecno zahtevali, da začnemo pred iztekom odstopnega roka. Brezplačne pogodbe ne stanejo nič, zato nam ob odstopu od njih ne dolgujete nobenega zneska.
+
+Imate vprašanja?
+
+Če imate vprašanja o teh Pogojih uporabe, nam pišite na contact@rediacc.com <mailto:contact@rediacc.com>.
