@@ -40,12 +40,14 @@ import {
   renetMayUpload,
 } from '../renet/renet-upload-decision.js';
 import { envFilePath, generateEnvFile } from './backup-env-file.js';
+import { planToClear, sayNothingRuns } from './backup-schedule-clear.js';
 import {
   buildSchedulePayload,
   emitPlanSummary,
   printDryRunUnitBodies,
   type SchedulePayload,
 } from './backup-schedule-execute.js';
+import { assertOriginUnchanged, ownerRefusalOn } from './backup-schedule-owner.js';
 import {
   accountServerForRenet,
   applyInFlightGate,
@@ -54,13 +56,10 @@ import {
   parseStrategyFromPath,
   parseSystemctlShow,
   type ReconcileOptions,
+  type ReconcilePlan,
   readRemoteState,
   resolveMachineCpuCount,
 } from './backup-schedule-reconcile.js';
-import {
-  readRecordedScheduleOrigins,
-  scheduleOwnerRefusal,
-} from './backup-schedule-repo-change.js';
 import { readUncarriedDatastores, scheduleSliceOf } from './backup-schedule-slice.js';
 import type { ExpectedScheduleUnit } from './backup-schedule-status.js';
 import {
@@ -91,10 +90,11 @@ type PushScheduleOptions = ReconcileOptions & {
 };
 
 /**
- * What a push did: `dry-run` and `unchanged` made no job; `applied` ran the job to its end with `options.steps` run
+ * What a push did: `removed` took the timers off a machine that nothing is bound to, without `options.steps`;
+ * `dry-run` and `unchanged` made no job; `applied` ran the job to its end with `options.steps` run
  * after it; `pending` handed the ticket back, so the steps run when the job is observed finished.
  */
-export type PushScheduleResult = 'dry-run' | 'unchanged' | 'applied' | 'pending';
+export type PushScheduleResult = 'dry-run' | 'unchanged' | 'applied' | 'removed' | 'pending';
 
 /** Validate no duplicate destination names across strategies. */
 function assertNoDuplicateDestinations(strategies: { config: BackupStrategyConfig }[]): void {
@@ -123,14 +123,11 @@ async function loadAndValidateStrategies(
     if (config.enabled === false) continue;
     strategies.push({ name: stratName, config });
   }
-  if (strategies.length === 0) {
-    throw new Error('All bound backup strategies are disabled');
-  }
   assertNoDuplicateDestinations(strategies);
   return strategies;
 }
 
-interface LocalMachine {
+export interface LocalMachine {
   ip: string;
   user: string;
   port?: number;
@@ -308,6 +305,7 @@ export async function reconcileSchedulesAfterRepoChange(
     if (slice && !slice.mayMove) return false;
     if (slice && slice.missing.length > 0) throw new ScheduleSliceError(machineName, slice.missing);
     const refusal = await ownerRefusalOn(machine, localConfig);
+    if (refusal === 'no units') return false;
     if (refusal !== undefined) {
       outputService.warn(
         `Backup schedule on ${machineName} was not re-rendered after the repository change: ${refusal}. Re-render it from the config that owns it: rdc backup schedule -m ${machineName}`
@@ -362,54 +360,6 @@ async function assertSliceHoldsSchedule(
   try {
     const datastores = await readUncarriedDatastores(slice, lease.sftp);
     if (datastores.length > 0) throw new ScheduleSliceError(machineName, datastores);
-  } finally {
-    lease.release();
-  }
-}
-
-/**
- * Why a push from this config would re-point deployed units at another account server, or undefined when it may go on.
- * A machine with no deployed units, or units recording no origin (older renet), has nothing to protect.
- */
-export function originMismatchRefusal(
-  machineName: string,
-  recorded: string[],
-  expected: string | undefined
-): string | undefined {
-  const foreign = recorded.filter((origin) => origin !== expected);
-  if (foreign.length === 0) return undefined;
-  return `Refusing to push the backup schedule to ${machineName}: its deployed units are held to ${foreign.join(', ')}, but this config's account server is ${expected ? expected : 'unset'}, and renet would then refuse the licences those units run with. Re-run with --adopt-origin to move the units to this config's account server on purpose: rdc backup schedule -m ${machineName} --adopt-origin`;
-}
-
-/** Read the deployed units' recorded origins and refuse a push that would change them, before anything touches the machine. */
-async function assertOriginUnchanged(
-  machineName: string,
-  machine: LocalMachine,
-  sshPrivateKey: string
-): Promise<void> {
-  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
-  try {
-    const recorded = await readRecordedScheduleOrigins(lease.sftp);
-    const refusal = originMismatchRefusal(machineName, recorded, expectedAccountServerOrigin());
-    if (refusal !== undefined) throw new Error(refusal);
-  } finally {
-    lease.release();
-  }
-}
-
-/** Why this config may not re-render the machine's schedule, read from the units the machine holds; undefined when it may. */
-async function ownerRefusalOn(
-  machine: LocalMachine,
-  localConfig: Awaited<ReturnType<typeof configService.getLocalConfig>>
-): Promise<string | undefined> {
-  const sshPrivateKey =
-    localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
-  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
-  try {
-    return scheduleOwnerRefusal(
-      await readRecordedScheduleOrigins(lease.sftp),
-      expectedAccountServerOrigin()
-    );
   } finally {
     lease.release();
   }
@@ -521,6 +471,29 @@ async function installTocKeys(
   }
 }
 
+/** Take every timer off a machine that has no enabled strategy. It needs no licence, and none of the steps of a deployed schedule. */
+async function clearSchedule(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: string,
+  reason: string,
+  options: PushScheduleOptions
+): Promise<PushScheduleResult> {
+  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
+  let plan: ReconcilePlan;
+  try {
+    plan = await planToClear(machineName, lease.sftp, reason, options);
+  } finally {
+    lease.release();
+  }
+  if (options.dryRun) return 'dry-run';
+  const payload = buildSchedulePayload(plan, options);
+  const result = await applyScheduleJob(machineName, payload, { ...options, steps: [] });
+  if (result !== 'applied') return result;
+  sayNothingRuns(machineName);
+  return 'removed';
+}
+
 /**
  * Push backup schedule to a remote machine.
  *
@@ -538,12 +511,6 @@ export async function pushBackupSchedule(
   }
 
   const strategyNames = machine.backupStrategies ?? [];
-  if (strategyNames.length === 0) {
-    throw new Error(
-      `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`
-    );
-  }
-
   const readKey = async (): Promise<string> =>
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
   await assertSliceHoldsSchedule(machineName, machine, readKey);
@@ -551,11 +518,19 @@ export async function pushBackupSchedule(
   const strategies = await loadAndValidateStrategies(strategyNames);
   await warnAboutUnboundStrategies(localConfig.machines);
   // Resolved BEFORE anything touches the machine: an unknown repo name or a placement-less repo fails the deploy here, not inside a timer at 03:00.
-  const specs = await resolveUnitSpecs(machineName, strategies);
+  const specs = strategies.length > 0 ? await resolveUnitSpecs(machineName, strategies) : [];
   const sshPrivateKey = await readKey();
 
   // Before renet is provisioned or a licence refreshed: a mismatched origin must change nothing.
   if (!options.adoptOrigin) await assertOriginUnchanged(machineName, machine, sshPrivateKey);
+
+  if (strategies.length === 0) {
+    const reason =
+      strategyNames.length > 0
+        ? `All backup strategies bound to machine "${machineName}" are disabled`
+        : `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`;
+    return clearSchedule(machineName, machine, sshPrivateKey, reason, options);
+  }
 
   const remoteRenetPath = await preDeployProvisioning(
     machineName,

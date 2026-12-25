@@ -1348,8 +1348,13 @@ describe('pushBackupSchedule (reconcile)', () => {
   it('G4: a failed re-render warns and does not throw (the repo change already happened)', async () => {
     mockGetBackupStrategy.mockResolvedValue({ ...DEFAULT_STRATEGY, include: ['ghost'] });
     const { reconcileSchedulesAfterRepoChange } = await import('../backup/backup-schedule.js');
+    const { expectedAccountServerOrigin } = await import('../backup/backup-store-universe.js');
+    const stdout = `--expect-account-server ${expectedAccountServerOrigin()}\n`;
+    scriptedExec([{ match: 'grep -ho', stdout }]);
     expect(await reconcileSchedulesAfterRepoChange('hostinger')).toBe(false);
-    expect(mockOutputWarn).toHaveBeenCalledWith(expect.stringContaining('was not re-rendered'));
+    expect(mockOutputWarn).toHaveBeenCalledWith(
+      expect.stringMatching(/was not re-rendered.*names repository "ghost"/)
+    );
   });
 
   it('G4: an unreadable config warns and does not throw either', async () => {

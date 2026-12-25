@@ -37,7 +37,7 @@ export function renderBackupScheduleStatus(
   );
   if (rows.length === 0) {
     outputService.warn(
-      `No backup strategy is bound to ${machineName}, so nothing is scheduled. Bind one with: rdc backup strategy bind <name> -m ${machineName}`
+      `No backup strategy is bound to ${machineName}, so this config schedules nothing there. Bind one with: rdc backup strategy bind <name> -m ${machineName}. Timers of a strategy that was bound before run on until: rdc backup schedule -m ${machineName}`
     );
     setExitCode(1);
     return rows;

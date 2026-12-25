@@ -26,10 +26,11 @@ vi.mock('../account/subscription-auth.js', () => ({
   getSubscriptionServerUrl: () => `${THIS_ORIGIN}/account`,
 }));
 /** What the machine's deployed service units answer to the origin grep. */
-const unitOrigins = vi.hoisted(() => ({ stdout: '' }));
+const unitOrigins = vi.hoisted(() => ({ stdout: '', units: '' }));
 const mockExec = vi.hoisted(() =>
-  vi.fn((_cmd: string, opts: { onStdout?: (d: Buffer) => void }) => {
-    opts.onStdout?.(Buffer.from(unitOrigins.stdout));
+  vi.fn((cmd: string, opts: { onStdout?: (d: Buffer) => void }) => {
+    const isListing = cmd.includes('find /etc/systemd');
+    opts.onStdout?.(Buffer.from(isListing ? unitOrigins.units : unitOrigins.stdout));
     return Promise.resolve(0);
   })
 );
@@ -57,6 +58,7 @@ const BOUND = { sshPrivateKey: 'k', machines: { m1: { ip: '10.0.0.1', backupStra
 
 beforeEach(() => {
   vi.clearAllMocks();
+  unitOrigins.units = '';
   unitOrigins.stdout = `--expect-account-server ${THIS_ORIGIN}\n--expect-account-server ${THIS_ORIGIN}\n`;
 });
 
@@ -107,9 +109,18 @@ describe('reconcileBackupSchedules (G4 hook)', () => {
     expect(String(mockWarn.mock.calls[0][0])).toContain(OTHER_ORIGIN);
   });
 
-  it('units recording no account server (or none deployed) prove no owner, so nothing is pushed', async () => {
+  it('no units on the machine: there is nothing to render, and nothing is said', async () => {
     mockGetLocalConfig.mockResolvedValue(BOUND);
     unitOrigins.stdout = '';
+    await reconcileBackupSchedules('m1');
+    expect(mockGetBackupStrategy).not.toHaveBeenCalled();
+    expect(mockWarn).not.toHaveBeenCalled();
+  });
+
+  it('units recording no account server prove no owner, so nothing is pushed', async () => {
+    mockGetLocalConfig.mockResolvedValue(BOUND);
+    unitOrigins.stdout = '';
+    unitOrigins.units = '/etc/systemd/system/rediacc-backup-s.timer\n';
     await reconcileBackupSchedules('m1');
     expect(mockGetBackupStrategy).not.toHaveBeenCalled();
     expect(String(mockWarn.mock.calls[0][0])).toContain('record no account server');

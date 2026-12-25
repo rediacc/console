@@ -177,6 +177,7 @@ export async function applyBackupStrategyOptions(
     }
   } else if (enabled !== undefined) {
     await syncStrategyEnabledRules(name, enabled);
+    if (!enabled) await sayTimersRunOn(name);
   }
 
   // Warn after the write, from the stored result: `--cron` alone can invalidate a retention set earlier.
@@ -276,6 +277,18 @@ function cadenceLabel(cadence: CronCadence): string {
     default:
       return t('commands.backup.strategy.set.cadence.daily');
   }
+}
+
+/** A change of the config stops nothing on a machine. */
+const timersRunOn = (strategy: string, machines: string[]): string =>
+  `Timers of "${strategy}" that are on a machine already run on until the schedule is deployed again: ${machines.map((name) => `rdc backup schedule -m ${name}`).join(', ')}`;
+
+async function sayTimersRunOn(strategy: string): Promise<void> {
+  const { machines } = await configService.getLocalConfig();
+  const bound = Object.keys(machines).filter((name) =>
+    machines[name]?.backupStrategies?.includes(strategy)
+  );
+  if (bound.length > 0) outputService.info(timersRunOn(strategy, bound));
 }
 
 /** F7: a retention knob the strategy's cron can never fill is saved but called out. */
@@ -434,6 +447,7 @@ export function registerBackupStrategyCommands(backup: Command): void {
         const stored = await configService.getBackupStrategy(strategy);
         const removed = await unbindBackupStrategy(options.machine, strategy);
         if (removed) await dropReplicationForMachine(stored, options.machine);
+        if (removed) outputService.info(timersRunOn(strategy, [options.machine]));
         outputService.success(
           removed
             ? t('commands.backup.strategy.unbind.unbound', {

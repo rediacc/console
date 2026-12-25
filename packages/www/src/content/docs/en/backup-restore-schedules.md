@@ -44,7 +44,7 @@ A strategy bound to no machine is never deployed. Binding changes only the local
 
 1. Bind: `rdc backup strategy bind hourly-hot --machine server-1`. Undo with `unbind`.
 2. Preview: `rdc backup schedule -m server-1 --dry-run`. It lists each strategy as `created`, `updated`, `unchanged` or `removed`.
-3. Deploy: `rdc backup schedule -m server-1`. Re-run after every strategy or binding change.
+3. Deploy: `rdc backup schedule -m server-1`. Re-run after every strategy or binding change. After the last strategy was disabled or unbound, it removes the timers from the machine. Until then they run on.
 
 The deploy only touches schedules whose content changed, so a repeat does nothing. If a backup is running for a strategy about to change, the deploy stops with a hint to cancel it or pass `--force`, which applies the change on the next tick without killing the run. `--reset-failed` clears the machine's record of earlier failed runs after a successful deploy, and is off by default so earlier failures stay visible to alerting.
 
