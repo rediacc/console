@@ -1,24 +1,23 @@
-## SESSION d778be9d 2026-12-25T13:44:14Z
+## SESSION d778be9d 2026-12-25T16:57:37Z
 
-Branch 1121-1, draft PR #607. PUSHED tip 2700fb48f7d7 (07:14Z); local tip e5b13392b3, 88 unpushed. Operator is here (since 12:20Z). B/ = .ci/cache/pause/d778be9d; B/resume.md holds the details, newest last.
+Branch 1121-1, draft PR #607. PUSHED tip 2700fb48f7d7 (07:14Z); about 200 commits unpushed. OPERATOR AWAY since 25 Dec 15:54Z: no questions, decide or park (list B/for-the-operator-2.md, 16 points; it is the first reply on their return); Chrome allowed for tests. B/ = .ci/cache/pause/d778be9d. Details in the last blocks of B/resume.md.
 
 ## Next action
-1. LAND cyber-blocker: ten console commits, account bac25a348, renet 50fa40de with both pins (list in B/resume.md, tools /tmp/gp/new/pickall2.sh, r2pick.sh, jpick.sh). NOT account a4a9c3871 until cyber repairs the orphan mark (cyber told; it sends the sha).
-2. LAND the originals-only backup rule (lease agent-ad56316e3a1022f43) once writer afb74a3331b617e82 has fixed four reader findings.
-3. LAND the guards for machine, datastore and cluster deletion (lease agent-abc41256c453f2a16) after reader ab3a70a3076cc309e says yes.
-4. BENCH today: `bash /tmp/gp/new/bench2.sh eu` (copies configs; proxy, account, MCP; account step not between :01 and :20), then `bash /tmp/gp/new/acme2.sh`; tell cyber the minute acme.rediacc.cloud answers, the operator starts Rediacc AI there after it. Condition: cyber writes "load off" (its account and renet suites; memory was short). Partners also hear then that the machine is free.
-5. Generators (gen7.sh), card stamps, MCP tools snapshot, 12 languages of pruning.md, backup-restore-schedules.md, setup-cloud-provisioning.md; full run 61 (/tmp/gp/start60.sh pattern; ask cyber first), drills, push.sh.
+1. READ B/ciquick-62.log (full check of 8046304986, began 17:05Z; never trust the exit code of the start script), map and repair every red, repeat if code changed; only check:ci-ops-health may stay.
+2. Then drills with --commit (template /tmp/gp/new/after59.tpl) and `bash /tmp/gp/new/push.sh <tested sha>`.
+3. Tell partners the minute the check ends (site-build slot) and "still tip" after green; tell ai the sha after the bench eu deploy (account, portal, command service, MCP; tree must stand still) and make a small bench machine for its live proof; NO reapply of acme.
+4. Pick account 222aa739f (reader yes), run its suite.
+5. After the push: GitHub-keys series (35 commits + follow-ups), needs the operator's one-time Cloudflare key.
 
-## Running
-OpenBao GitHub jobs a3ab6696f0f34d5b2 (do not land before role `pr` is live); three Cloudflare tokens a92de98249dd44f8b (then I mint them). cyber-b5 later as ONE set with the confidential cure (B/security-ipv6-any.md). ai: GPU exam, then the MCP landing. partners: migrations from 0244.
+## Running elsewhere
+cyber: VM trial of the network cure; seven repairs of seal and takeover, then push over a newer copy, last binary, long proof (CONFIDENTIAL). ai: step one of the vault key repair (CONFIDENTIAL, B/security-vault-seal.md), then deleting over MCP (S2), first config in the portal, cheaper first question. partners: 31 languages, Terms clause, texts without internal names, migrations 0245-0332. Writer a4b78fb5a8ddcbf21: release images by digest.
+
+## Decided by the operator today
+Same paid Anthropic key in production; pull-request check reads the preview account; Terms 13 clause; prose without internal names before the release, `renet compose` stays; release waits for approvals over MCP.
 
 ## Big pieces
-- Rehearsal of migrations 0123..tip on copies of the three production databases, then release 5.0.0 with the operator's go: AI pause FIRST, ai-costs clean-up green, command service before account server, ops-health by hand first.
-- hostinger: always REDIACC_NO_PROVISION=1; no resize, merge, migrate, up --all.
-- Release list #7a759e21 #0f96c90f #8f7ef659 #a981076d #7094f60a #a279c40a #105565b8 #c7506787; #9c4c30eb before 25 January.
-
-## With the operator
-Anthropic production key (slot admin/ANTHROPIC_API_KEY_PRODUCTION), r4shop autostart command, hostinger firewall and cyber's read-only script. Decided today: B/for-the-operator.md and B/resume.md.
+- Rehearsal of migrations 0123..tip on copies of the three production databases, then 5.0.0 with the operator's go, before 2027-01-23 (#e5ec8801). AI pause FIRST, ai-costs clean-up green, command service before account server.
+- hostinger: always REDIACC_NO_PROVISION=1; no resize, merge, migrate, up --all, no push of an original over a copy. vmcheck-base must be rebuilt before vm:check. Never neutralise a guard outside a cage.
 
 ## Owed ticks
-5fa4dd31, 703efdd4, a262967d, 08e91b2d, 4056d10b; reopen K-L1 K-L2 (#00990c25).
+5fa4dd31, 703efdd4, a262967d, 08e91b2d, 4056d10b; boxes MO1-MO4 of PLAN-mcp-outside-ai.md after the check; reopen K-L1 K-L2 (#00990c25), LP-bench (#4b166680).
