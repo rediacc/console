@@ -85,7 +85,9 @@ function resolved(url: string): Promise<object> {
   const row = STREAMS.find(({ newestSnapshotId: id }) => id === query.get('anchorSnapshotId'));
   if (row && query.get('lineage') === row.lineageGuid) {
     return Promise.resolve({
-      ...{ ...row, snapshotId: row.newestSnapshotId, createdAt: row.newestSnapshotAt },
+      ...row,
+      snapshotId: row.newestSnapshotId,
+      createdAt: row.newestSnapshotAt,
     });
   }
   return Promise.reject(Object.assign(new Error('none'), { status: 404 }));

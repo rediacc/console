@@ -341,7 +341,9 @@ beforeEach(() => {
   });
   as('a script');
   for (const level of ['info', 'success', 'warn', 'error', 'print'] as const) {
-    vi.spyOn(outputService, level).mockImplementation((line) => void w.said.push(String(line)));
+    vi.spyOn(outputService, level).mockImplementation(
+      (line: unknown) => void w.said.push(String(line))
+    );
   }
 });
 afterEach(() => {

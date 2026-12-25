@@ -334,7 +334,7 @@ describe('inside a container dispatch: each served backup caller', () => {
   });
 
   it('backup status reads the store columns (readStoreStatuses)', async () => {
-    await inDispatch(() => readStoreStatuses([LINEAGE]));
+    await inDispatch(() => readStoreStatuses([{ name: 'shop', guid: LINEAGE }], [], []));
     expectExecutorRequest(sent(), 'GET', 'backups/status');
   });
 

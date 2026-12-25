@@ -609,7 +609,8 @@ describe('a config field set on the whole document', () => {
   const present = leafPointersOf(sections);
   const absentOf = (params: Record<string, unknown>) =>
     cuttableLeaves(
-      resolveSlice(commandOf('config field set'), { params }, sections).pointers,
+      resolveSlice(commandOf('config field set'), { pathKey: 'config field set', params }, sections)
+        .pointers,
       sections
     ).absent;
 
