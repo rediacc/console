@@ -15,7 +15,7 @@ import {
 } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { currentRequestContext, setExitCode } from '../services/core/request-context.js';
 import { requestNetworkIdAuto } from '../services/executor/executor-factory.js';
 import type { ExecuteOptions } from '../services/executor/types.js';
 import { servedRecordGuid } from '../services/jobs/attach.js';
@@ -219,10 +219,25 @@ async function resolveDatastorePlacement(datastore: string): Promise<DatastorePl
   };
 }
 
+/**
+ * The display keys of every repository of the config. A hosted run holds the entries of the repositories it names
+ * only, so there the names come from the runtime records of all of them too. A run on a whole config does not read
+ * those: a record left behind by a removed repository would refuse a free name.
+ */
+export async function knownRepoKeys(): Promise<string[]> {
+  const keys = (await configService.listRepositories()).map((repo) => repo.name);
+  if (currentRequestContext() !== undefined) {
+    const runtime = (await configService.getCurrent())?.state?.repos ?? {};
+    for (const [name, tags] of Object.entries(runtime)) {
+      keys.push(...Object.keys(tags).map((tag) => `${name}:${tag}`));
+    }
+  }
+  return [...new Set(keys.map(repoDisplayKey))];
+}
+
 /** Refuse a new grand whose replica-set/fork-tag slug equals an existing repo's (a different key with the same slug). */
 async function assertNoRepoSlugCollision(name: string): Promise<void> {
-  const keys = (await configService.listRepositories()).map((repo) => repoDisplayKey(repo.name));
-  assertNoSlugCollision(name, keys);
+  assertNoSlugCollision(name, await knownRepoKeys());
 }
 
 /**

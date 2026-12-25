@@ -530,6 +530,21 @@ describe('a command that creates an entry carries it in its slice', () => {
     );
   });
 
+  it('repo create and repo fork carry the runtime of every repository, not its entry', () => {
+    const sections = {
+      ...wireSections(doc),
+      state: { repos: { shop: { latest: { networkId: 2816 } }, blog: {} } },
+    };
+    for (const request of [
+      create('fresh'),
+      { pathKey: 'repo fork', params: { tag: 'f1' }, positionals: { ref: 'shop' } },
+    ]) {
+      const { pointers } = resolveSlice(commandOf(request.pathKey), request, sections);
+      expect(pointers).toContain('/state/repos');
+      expect(pointers).not.toContain('/repositories/blog');
+    }
+  });
+
   it('the executor refuses a repo create slice that does not carry the created name', () => {
     const sections = wireSections(doc);
     const slice = resolveSlice(commandOf('repo create'), create('fresh'), sections);

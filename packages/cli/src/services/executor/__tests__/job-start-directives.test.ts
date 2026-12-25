@@ -48,6 +48,8 @@ vi.mock('../../../remote/sftp/index.js', () => ({
 
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
+    getCurrent: () =>
+      Promise.resolve({ state: { repos: { hidden: { latest: { networkId: 3072 } } } } }),
     getLocalConfig: mockGetLocalConfig,
     getLocalMachine: mockGetLocalMachine,
     getRepository: mockGetRepository,
@@ -242,12 +244,13 @@ describe('expect: the presence probe as a start precondition', () => {
 });
 
 describe('network_id "auto": renet allocates the ID in job start', () => {
+  // 2816 and 2880 are entries of the config; 3072 is known by its runtime record alone, as in a hosted run.
   it('writes auto and the config IDs as exclusions onto the task entry', async () => {
     mockExecStreaming.mockImplementationOnce(answer(handleLine({ network_id: 2944 }) + trailer()));
     await run({ networkIdAuto: true });
     const repos = sentVault().repositories as Record<string, Record<string, unknown>>;
     expect(repos[GUID].network_id).toBe('auto');
-    expect(repos[GUID].network_id_exclude).toEqual([2816, 2880]);
+    expect(repos[GUID].network_id_exclude).toEqual([2816, 2880, 3072]);
   });
 
   it('carries the allocated ID on the result, attached or backgrounded', async () => {
@@ -295,6 +298,23 @@ describe('applyVaultDirectives', () => {
       network_id_exclude: [2816],
     });
     expect(out.params.network_id).toBe('auto');
+  });
+
+  it('excludes the IDs of repositories a hosted run holds no entry of', () => {
+    const exclude = (stateRepos?: Record<string, Record<string, { networkId?: number }>>) =>
+      JSON.parse(
+        applyVaultDirectives(
+          vault,
+          { functionName: 'repository_create', params: { network_id: 'auto' } },
+          { a: { networkId: 2816 } },
+          stateRepos
+        )
+      ).repositories[GUID].network_id_exclude;
+    expect(
+      exclude({ a: { latest: { networkId: 2816 } }, b: { latest: { networkId: 2944 }, f1: {} } })
+    ).toEqual([2816, 2944]);
+    // Control: a config with no runtime record.
+    expect(exclude()).toEqual([2816]);
   });
 
   it('a params auto beside a concrete entry ID takes that ID', () => {

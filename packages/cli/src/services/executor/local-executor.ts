@@ -63,7 +63,7 @@ import { settleRenetRun } from './renet-settle.js';
 import { prepareSessionVault, sessionConvergeDeps } from './session-converge.js';
 import { timedStep } from './timed-step.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
-import { applyVaultDirectives } from './vault-directives.js';
+import { applyVaultDirectives, asksNetworkId } from './vault-directives.js';
 import { loadContextRepositories, resolveKnownHosts } from './vault-inputs.js';
 
 // The pieces split out of this module stay importable from it, so no caller had to move.
@@ -347,7 +347,8 @@ class LocalExecutorService {
       : applyVaultDirectives(
           buildLocalVault({ ...vaultInputs, functionName: options.functionName, params }),
           options,
-          repositoryConfigs
+          repositoryConfigs,
+          asksNetworkId(options) ? (await configService.getCurrent())?.state?.repos : undefined
         );
     cliSteps.push({ name: 'config', duration_ms: Date.now() - startTime, startedAtMs: startTime });
     return { config, machine, sshPrivateKey, vault, vaultInputs };
