@@ -844,7 +844,9 @@ class Stepped:
             assert self._stood.acquire(timeout=20)
         if self.done:
             self._thread.join(20)
-            assert self.ended, "the command crashed; its traceback is above"
+            assert self.ended, (
+                "the command crashed in its thread; pytest names the exception among the warnings"
+            )
         return self
 
 

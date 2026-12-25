@@ -127,7 +127,7 @@ def backoff_s(exc: CfError, pause: float) -> float:
 
 
 def request(method: str, path: str, token: str, jurisdiction: str | None = None) -> dict:
-    """`_request_once`, retried after a pause on a rate limit or a 5xx (Cloudflare throttles a bucket emptied many calls at a time, and its 429 page is not JSON). Every other failure raises at once. A DELETE retried after a 5xx may find its first attempt took effect (the gateway answered, the origin acted), so a 404 on such a retry reads as already deleted; a 429 was never processed and gets no such reading."""
+    """`_request_once`, retried after a pause on a rate limit or a 5xx (Cloudflare throttles a bucket emptied many calls at a time, and its 429 page is not JSON), and a GET also when its connection broke before an answer. Every other failure raises at once. A DELETE retried after a 5xx may find its first attempt took effect (the gateway answered, the origin acted), so a 404 on such a retry reads as already deleted; a 429 was never processed and gets no such reading."""
     server_error_seen = False
     for pause in RETRY_PAUSES_S:
         try:
