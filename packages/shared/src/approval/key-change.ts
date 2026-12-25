@@ -43,6 +43,8 @@ export const KEY_CHANGE_TARGETS = {
   'vault slot remove': ['storeId', 'method'],
   'vault machine-secret add': ['storeId', 'label', 'teamId', 'configId'],
   'vault machine-secret remove': ['storeId', 'id'],
+  // `versions` is the ascending list with commas; `nothingLeft` is "true" when no older version stays.
+  'vault versions erase': ['storeId', 'configId', 'teamId', 'versions', 'nothingLeft'],
   'vault policy set': ['storeId', 'policy', 'enabled', 'revokeNonPasskeySlots'],
 } as const satisfies Record<string, readonly string[]>;
 
