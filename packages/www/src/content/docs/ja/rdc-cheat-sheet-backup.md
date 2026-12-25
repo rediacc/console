@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ja
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # バックアップのチートシート
@@ -23,7 +23,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | スナップショットをアップロードします。最初に完全なインベントリ、その後は変更されたデータ |
 | `rdc backup snapshot <repo> --dry-run` | アップロードされる内容を報告します |
-| `rdc backup manifests <repo>` | 保存されたスナップショットを一覧表示します |
+| `rdc backup manifests <repo>` | 保存されたスナップショットを、リポジトリとマシンとともに一覧表示します |
 | `rdc backup browse <repo>` | リポジトリに含まれるファイルを一覧表示します |
 | `rdc backup verify <repo>` | バックアップを、チャンクストアに照らして検証します |
 | `rdc backup usage` | クォータに対する保存バイト数 |
@@ -49,7 +49,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup strategy list`、`show <name>`、`remove <name>` | 戦略を確認または削除します |
 | `rdc backup schedule -m <machine>` | 戦略をデプロイします。`--dry-run`でタイマーをプレビューします |
 | `rdc backup run [<name>] -m <machine>` | 戦略を今すぐ実行します |
-| `rdc backup status [<name>] -m <machine>` | タイマーの状態と最近の結果 |
+| `rdc backup status [<name>] -m <machine>` | タイマーの状態、最近の結果、バックアップが停止しているリポジトリ |
 | `rdc backup cancel [<name>] -m <machine>` | 実行中のバックアップをキャンセルします |
 
 ## マシン間でリポジトリを移動する

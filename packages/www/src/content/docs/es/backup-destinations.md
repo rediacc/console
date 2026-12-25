@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "81c58246e86e26b6"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "cdc6acbdaa08f607"
+sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 ---
 
 # Destinos de copia de seguridad
@@ -55,7 +55,7 @@ Sin `--from`, el servidor de cuentas ordena los almacenes que contienen el linaj
 
 ## Estado por destino
 
-`rdc backup status` imprime una fila por destino: el almacén, su última ejecución y resultado, su instantánea más reciente, el resultado de la última verificación y si la limpieza está activada. Un almacén sobre el que la cuenta no puede informar muestra `-`, y la comprobación de ejecuciones omitidas se hace por almacén.
+`rdc backup status` imprime una fila por destino: el almacén, su última ejecución y resultado, su instantánea más reciente, el resultado de la última verificación y si la limpieza está activada. La instantánea más reciente es la de cualquier repositorio de la máquina, así que dos columnas más nombran repositorios concretos: `stopped` enumera los que tienen atrasada su propia copia de seguridad, y `noBackup` los que no tienen ninguna propia. Una copia detenida hace que el comando termine con código de salida 1. Una ausente no, porque una programación puede dejar fuera un repositorio a propósito. Un almacén sobre el que la cuenta no puede informar muestra `-`, y la comprobación de ejecuciones omitidas se hace por almacén.
 
 ## Cuota y limpieza
 

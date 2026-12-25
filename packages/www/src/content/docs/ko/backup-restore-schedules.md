@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ko
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 예약 백업
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run`은 타이머가 배포되지 않았어도 지금 백업을 시작합니다. `status`는 타이머, 최근 결과, 대상마다 한 행을 보여 줍니다. 전략 이름을 생략하면 모든 전략에 작용합니다.
+`run`은 타이머가 배포되지 않았어도 지금 백업을 시작합니다. `status`는 타이머, 최근 결과, 대상마다 한 행을 보여 주며, 자체 백업이 중단된 모든 리포지토리의 이름을 알려 줍니다. 전략 이름을 생략하면 모든 전략에 작용합니다.
 
 ## 큰 리포지토리는 잦은 전략에서 제외
 

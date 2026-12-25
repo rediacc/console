@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: ko
-sourceHash: "2bd812efcdb5b4ff"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "95856f79d2165988"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 백업 검증과 복구
@@ -35,9 +35,9 @@ rdc backup check my-app
 ```
 
 - `--deep`은 머신에서 모든 셀을 다시 해시합니다.
-- `--store`는 서버가 저장된 모든 청크를 다시 해시하고 없거나 손상된 청크를 알려 줍니다.
+- `--store`는 서버가 저장된 모든 청크를 다시 해시하고 없거나 손상된 청크를 알려 줍니다. 청크를 공유하므로 해당 리포지토리와 그 포크, 다른 머신에 있는 사본까지 검사합니다.
 - `--restore-test`는 앵커의 스냅샷을 저장소에서 임시 이름으로 복원하고, 비교한 뒤, 사본을 삭제합니다. 원본에 여유 공간이 없으면 `--restore-to <machine>`으로 다른 곳에서 실행합니다.
-- `rdc backup check`는 최근 스냅샷의 목록을 암호로 열고 파일 하나를 임시 디렉터리에 복원합니다. `--path <file>`로 파일을 고릅니다. 저장된 목록이 없는 스냅샷은 `proven`이 되지 않습니다.
+- `rdc backup check`는 해당 머신에서 만든 이 리포지토리의 가장 최근 스냅샷을 가져와, 그 목록을 암호로 열고 파일 하나를 임시 디렉터리에 복원합니다. 포크는 `name:tag`로 검사합니다. `--path <file>`로 파일을 고릅니다. 저장된 목록이 없는 스냅샷은 `proven`이 되지 않습니다.
 
 처음 세 가지는 함께 쓸 수 없습니다. 예약된 유닛에는 암호가 없으므로 `check`와 `--restore-test`는 CLI에서 실행합니다. 매월 또는 분기마다가 적당한 주기입니다.
 

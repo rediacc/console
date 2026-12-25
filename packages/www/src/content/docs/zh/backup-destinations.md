@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "81c58246e86e26b6"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "cdc6acbdaa08f607"
+sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 ---
 
 # 备份目标位置
@@ -55,7 +55,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-i
 
 ## 每个目标位置的状态
 
-`rdc backup status` 会为每个目标位置输出一行：存储、最近一次运行及其结果、最新的快照、最近一次验证结果，以及是否启用了清理。账户无法报告的存储显示 `-`，错过运行的检查则按存储分别进行。
+`rdc backup status` 会为每个目标位置输出一行：存储、最近一次运行及其结果、最新的快照、最近一次验证结果，以及是否启用了清理。最新的快照可能属于机器上的任意一个仓库，因此另有两列逐个列出仓库：`stopped` 列出自身备份已逾期的仓库，`noBackup` 列出没有自身备份的仓库。有备份停止时，命令以退出码 1 结束。缺少备份则不会，因为计划可能有意排除某个仓库。账户无法报告的存储显示 `-`，错过运行的检查则按存储分别进行。
 
 ## 配额与清理
 

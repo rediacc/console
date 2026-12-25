@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # Yedek İndirme
@@ -46,10 +46,10 @@ rdc backup download mail --store --to /mnt/usb
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-`--store`, hiçbir makine olmadan imajı parça deposundan yeniden oluşturur. Tam olarak bir depo adı alır ve yukarıdaki makine indirme bayraklarından hiçbirini almaz; çünkü depo getirmesi her parçayı doğrular ve kendiliğinden devam eder.
+`--store`, hiçbir makine olmadan imajı parça deposundan yeniden oluşturur. Tam olarak bir yedek deposu adı alır ve yukarıdaki makine indirme bayraklarından hiçbirini almaz; çünkü yedek deposundan getirme her parçayı doğrular ve kendiliğinden devam eder.
 
 - **Token.** `REDIACC_TOKEN` için `backup:read` ve `backup:restore` kapsamları gerekir. CLI oturumu hiçbir zaman `backup:restore` taşımaz; bu yüzden token'ı portalın API Tokens sayfasında, bir ekipte, organizasyon sahibi veya yöneticisi olarak oluşturun.
-- **Anlık görüntü.** En yenisi getirilir. `--at <time|snapshot>` başka birini seçer, `--from <storeId>` adı verilen bir [depoyu](/en/docs/backup-destinations) okur.
+- **Anlık görüntü.** Adı verilen deponun en yenisi getirilir. Bir fork'un kendi anlık görüntüleri vardır, bu yüzden onu `name:tag` olarak adlandırın. `--at <time|snapshot>` başka birini seçer, `--from <storeId>` adı verilen bir [yedek deposunu](/en/docs/backup-destinations) okur.
 - **Devam etme.** Yarıda kesilen bir getirme kısmi kopyayı korur ve aynı komut devam eder.
 
 İmaj `<dir>/<name>.<tag>.<snapshot>.img` yoluna yazılır. `<snapshot>`, anlık görüntünün UTC zamanı ve kısa kimliğidir. Böylece her anlık görüntü kendi dosyasını korur ve bir indirme diğerini hiç değiştirmez. Linux dışında şifreli kalır ve yerelde açılamaz; bu yüzden onu `rdc backup upload` ile bir Linux makinesine gönderin.

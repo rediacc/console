@@ -66,8 +66,9 @@ import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
-import { resolveLineage } from './backup-storage-browse.js';
+import { lineageOf, resolveLineage } from './backup-storage-browse.js';
 import { postPushDeploy } from './repo-backup.js';
 
 const DEFAULT_SSH_PORT = 22;
@@ -439,9 +440,16 @@ export async function realUploadDeps(
 export function realStoreFetchDeps(): StoreFetchDeps {
   return {
     resolveLineage,
-    resolveSnapshot: async (lineage, at, store) => {
-      const { resolveSnapshotAt } = await import('./backup.js');
-      return resolveSnapshotAt(lineage, at, undefined, { store });
+    snapshotsOf: async (ref, at, store) => {
+      const { restoreResolver } = await import('./backup-restore-chunk.js');
+      const { repoKey } = await resolveRepoRefLocal(ref);
+      const repo = await configService.getRepository(repoKey);
+      if (!repo) throw new Error(`Repository "${repoKey}" not found in this config.`);
+      const named = {
+        ...{ key: repoKey, guid: repo.repositoryGuid, lineage: lineageOf(repo) },
+        command: 'download' as const,
+      };
+      return restoreResolver({ named, at, anyStream: false, store });
     },
     mintSession: (lineageGuid, store) =>
       accountServerFetch<RestoreSession>('/account/api/v1/backups/restore-session', {

@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: de
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # Backup-Spickzettel
@@ -23,7 +23,7 @@ Befehle für Snapshots, Wiederherstellungen, Aufbewahrung, Zeitpläne und das Ve
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Einen Snapshot hochladen: zuerst das vollständige Inventar, danach geänderte Daten |
 | `rdc backup snapshot <repo> --dry-run` | Melden, was hochgeladen würde |
-| `rdc backup manifests <repo>` | Gespeicherte Snapshots auflisten |
+| `rdc backup manifests <repo>` | Gespeicherte Snapshots mit Repository und Maschine auflisten |
 | `rdc backup browse <repo>` | Die Dateien auflisten, die ein Repository enthält |
 | `rdc backup verify <repo>` | Das Backup gegen den Chunk-Store verifizieren |
 | `rdc backup usage` | Gespeicherte Bytes gegenüber dem Kontingent |
@@ -49,7 +49,7 @@ Eine Strategie bindet ein Ziel, einen Zeitplan und einen Modus. `backup schedule
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Strategien prüfen oder löschen |
 | `rdc backup schedule -m <machine>` | Strategien bereitstellen, `--dry-run` zeigt die Timer vorab |
 | `rdc backup run [<name>] -m <machine>` | Strategien jetzt ausführen |
-| `rdc backup status [<name>] -m <machine>` | Timer-Zustand und jüngste Ergebnisse |
+| `rdc backup status [<name>] -m <machine>` | Timer-Zustand, jüngste Ergebnisse und Repositories, deren Backup stehengeblieben ist |
 | `rdc backup cancel [<name>] -m <machine>` | Laufende Backups abbrechen |
 
 ## Repositories zwischen Maschinen verschieben

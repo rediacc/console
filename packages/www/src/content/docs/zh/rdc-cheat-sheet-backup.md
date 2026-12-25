@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: zh
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # 备份速查表
@@ -23,7 +23,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | 上传快照：先上传完整清单，再上传变化的数据 |
 | `rdc backup snapshot <repo> --dry-run` | 报告将会上传什么 |
-| `rdc backup manifests <repo>` | 列出已存储的快照 |
+| `rdc backup manifests <repo>` | 列出已存储的快照及其仓库和机器 |
 | `rdc backup browse <repo>` | 列出仓库包含的文件 |
 | `rdc backup verify <repo>` | 对照数据块存储验证备份 |
 | `rdc backup usage` | 已存储字节数与配额的对比 |
@@ -49,7 +49,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup strategy list`、`show <name>`、`remove <name>` | 查看或删除策略 |
 | `rdc backup schedule -m <machine>` | 部署策略；`--dry-run` 预览定时器 |
 | `rdc backup run [<name>] -m <machine>` | 立即运行策略 |
-| `rdc backup status [<name>] -m <machine>` | 定时器状态和最近的结果 |
+| `rdc backup status [<name>] -m <machine>` | 定时器状态、最近的结果以及备份已停止的仓库 |
 | `rdc backup cancel [<name>] -m <machine>` | 取消正在运行的备份 |
 
 ## 在机器之间迁移仓库

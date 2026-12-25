@@ -37,7 +37,7 @@ function deps(mint: Record<string, unknown>, run?: Deps['runRenet']) {
   const runRenet = vi.fn(run ?? (async () => ({ code: 0, stdout: `${FETCHED}\n`, stderr: '' })));
   const base: Deps = {
     resolveLineage: async () => LINEAGE,
-    resolveSnapshot: async () => SNAP,
+    snapshotsOf: async () => async () => SNAP,
     mintSession,
     pickStores: async () => RANKED,
     apiBase: () => 'https://account.example/account/api/v1/backups',
@@ -209,33 +209,29 @@ describe('backup download --store resolves the time inside each store (item #acd
 
   it('with --store, resolves inside that store only', async () => {
     const d = deps({});
-    const resolveSnapshot = vi.fn(
-      async (_l: string, _at: string, store: string) => IN_STORE[store]
-    );
-    d.base.resolveSnapshot = resolveSnapshot;
+    const find = vi.fn(async (store: string) => IN_STORE[store]);
+    d.base.snapshotsOf = async () => find;
     const result = await runStoreFetch(
       { ref: 'r', dest: () => '/d', at: AT, store: 'eu-west' },
       d.base
     );
-    expect(resolveSnapshot.mock.calls).toEqual([[LINEAGE, AT, 'eu-west']]);
+    expect(find.mock.calls).toEqual([['eu-west']]);
     expect(result.snapshotId).toBe(IN_STORE['eu-west']);
   });
 
   it('on a fallback, fetches the snapshot the next store resolves, and reports it', async () => {
     const d = deps({ 'eu-west': httpError(502, 'bad gateway') });
-    const resolveSnapshot = vi.fn(
-      async (_l: string, _at: string, store: string) => IN_STORE[store]
-    );
-    d.base.resolveSnapshot = resolveSnapshot;
+    const find = vi.fn(async (store: string) => IN_STORE[store]);
+    d.base.snapshotsOf = async () => find;
     const result = await runStoreFetch({ ref: 'r', dest: () => '/d', at: AT }, d.base);
-    expect(resolveSnapshot.mock.calls.map((c) => c[2])).toEqual(['eu-west', 'home']);
+    expect(find.mock.calls.map((c) => c[0])).toEqual(['eu-west', 'home']);
     expect(snapshots(d)).toEqual([IN_STORE.home]);
     expect(result).toMatchObject({ store: 'home', snapshotId: IN_STORE.home });
   });
 
   it('keeps the backup:read refusal of a 403 from the resolve', async () => {
     const d = deps({});
-    d.base.resolveSnapshot = async () => Promise.reject(httpError(403, 'forbidden'));
+    d.base.snapshotsOf = async () => () => Promise.reject(httpError(403, 'forbidden'));
     await expect(runStoreFetch({ ref: 'r', dest: () => '/d', at: AT }, d.base)).rejects.toThrow(
       'errors.backupImage.storeNoScope'
     );

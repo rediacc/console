@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Varundamine ja taastamine
@@ -31,7 +31,7 @@ rdc backup manifests my-app
 rdc backup usage
 ```
 
-Esimene käivitus laeb üles iga kirjutatud lahtri. Hilisemad käivitused laevad üles ainult lahtrid, mida hoidla juba ei hoia, ja iga hetktõmmis taastub otse, ilma juurdekasvude ahelata. Hetktõmmised vajavad kontoserverit, milleni masin jõuab, ja litsentsitud hoidlat; ilma nendeta keeldutakse käsust, `--dry-run` kaasa arvatud. Vaata [Hetktõmmised](/et/docs/backup-restore-snapshots).
+Esimene käivitus laeb üles iga kirjutatud lahtri. Hilisemad käivitused laevad üles ainult lahtrid, mida varukoopiahoidla juba ei hoia, ja iga hetktõmmis taastub otse, ilma juurdekasvude ahelata. Hetktõmmised vajavad kontoserverit, milleni masin jõuab, ja litsentsitud hoidlat; ilma nendeta keeldutakse käsust, `--dry-run` kaasa arvatud. Vaata [Hetktõmmised](/et/docs/backup-restore-snapshots).
 
 ## Taastamine
 
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Loetle hetktõmmiste ID-d käsuga `rdc backup manifests my-app`.
-2. Vali ajahetk lipuga `--at`, mis võtab hetktõmmise ID või RFC 3339 aja. Aeg lahendub uusimaks hetktõmmiseks selle ajaga või enne seda ning aja, millest varasemat hetktõmmist pole, lükatakse tagasi.
+1. Loetle hetktõmmiste ID-d käsuga `rdc backup manifests my-app`. Loendis on ka selle hargnemiste ja varasemate masinate hetktõmmised, igaüks koos hoidla ja masinaga.
+2. Vali ajahetk lipuga `--at`, mis võtab hetktõmmise ID või RFC 3339 aja. Aeg lahendub selle hoidla uusimaks sellest masinast pärit hetktõmmiseks selle ajaga või enne seda ning aja, millest varasemat hetktõmmist pole, lükatakse tagasi. Enne kui taastamine midagi loeb, ütleb ta, millisest hoidlast, masinast ja ajast hetktõmmis pärineb. Kui hetktõmmis kuulub teisele hoidlale, näiteks hargnemisele, küsib ta esmalt ja ilma terminalita peatub.
 3. Nimeta tulemus lipuga `--as`. Taastamine uue nime all ei kirjuta midagi üle ja juba olemasolevast nimest keeldutakse.
 4. Lisa `--up`, et hoidla pärast ülekannet juurutada.
 
@@ -53,11 +53,11 @@ Rediaccis hoitud saladused taastamisega tagasi ei tule: jäta `--up` ära, sea n
 
 | Lipp | Mõju |
 |------|--------|
-| `--from <storeId>` | Loe ühte nimetatud hoidlat, ilma varuvariandita. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations) |
-| `--any-stream` | Koos `--at` arvesta ka teiste masinate ja põlvnemisliini hargnemiste hetktõmmiseid |
+| `--from <storeId>` | Loe ühte nimetatud varukoopiahoidlat, ilma varuvariandita. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations) |
+| `--any-stream` | Koos `--at` loetle ka hargnemiste ja teiste masinate varukoopiad ning küsi, millist kasutada. Ilma terminalita peatub käsk loendiga ja hetktõmmise ID korral kinnitab lipp, et mõeldud on teist hoidlat |
 | `--path <file-or-dir>` | Taasta ainult see tee, koos `--at` |
 | `--to <dir>` | Koos `--path`: kuhu see paigutada |
-| `--no-seed` | Too iga tükk hoidlast, mis tõestab, et hoidla on loetav |
+| `--no-seed` | Too iga tükk varukoopiahoidlast, mis tõestab, et varukoopiahoidla on loetav |
 | `--salvage` | Jätka üle kaotatud tükkide, koos `--as`. Vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify) |
 
 [Konfiguratsioonisalv](/et/docs/config-storage) toob mandaadi värskes masinas tagasi.

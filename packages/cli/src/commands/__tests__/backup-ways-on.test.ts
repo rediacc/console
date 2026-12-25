@@ -1,0 +1,534 @@
+/**
+ * The day a machine has died, from the first command to the data: a config that rdc 4.0.1 wrote, so without machine codes, the
+ * app on the dead machine, a fork of it whose backup is newer, and an old copy that a third machine backs up every night.
+ *
+ * A person, a script and an AI agent each run the commands that read a snapshot. Whatever is printed as a way on is EXECUTED here,
+ * through the real command line, and must reach the snapshot it promises.
+ */
+
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Command } from 'commander';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+interface Stream {
+  repositoryGuid: string;
+  machineId: string;
+  id: string;
+  at: string;
+  /** Where it is not the one of the family. */
+  lineage?: string;
+  replaced?: boolean;
+}
+interface Asked {
+  functionName: string;
+  machineName: string;
+  params: Record<string, unknown>;
+}
+
+const APP = '34dc6da3-b844-4b36-bb00-00df42df8f03';
+const TEST = '5e587ce8-c437-4bd4-b5e6-cbaa48d311b6';
+const GONE = '6f6f6f6f-c437-4bd4-b5e6-cbaa48d311b6';
+/** `shop2`, made with `backup restore` from a snapshot of `shop`. */
+const APP2 = '7a7a7a7a-c437-4bd4-b5e6-cbaa48d311b6';
+const stream = (repositoryGuid: string, machineId: string, at: string, hex: string): Stream => ({
+  ...{ repositoryGuid, machineId, at },
+  id: `${at.replace(/[-:]|\.\d+/g, '')}-${hex.repeat(16)}`,
+});
+/** The backup that everybody here is looking for: the last one of the app before its machine died. */
+const LAST = stream(APP, 'code-b', '2026-12-21T02:00:00.000Z', 'a');
+const FORK = stream(TEST, 'code-b', '2026-12-21T03:00:00.000Z', 'f');
+const OLD_COPY = stream(APP, 'code-old', '2026-12-24T02:00:00.000Z', '0');
+const STRANGER = stream(GONE, 'code-b', '2026-12-20T02:00:00.000Z', 'e');
+
+const w = vi.hoisted(() => ({
+  streams: [] as Stream[],
+  codes: {} as Record<string, { machineCode: string }>,
+  dead: [] as string[],
+  agent: false,
+  /** What the person picks from a list, by a part of its text, and says to a question. */
+  picks: '',
+  agrees: true,
+  asked: [] as string[],
+  said: [] as string[],
+  /** Every snapshot that was read, as `<command> <id> on <machine>`. */
+  read: [] as string[],
+  added: {} as Record<string, unknown>,
+  /** The lineage each of them was read in, and licensed for. */
+  lineages: [] as string[],
+}));
+
+const REPOS: Record<string, { repositoryGuid: string; grandGuid?: string; credential: string }> = {
+  latest: { repositoryGuid: APP, credential: 'c' },
+  test: { repositoryGuid: TEST, grandGuid: APP, credential: 'c' },
+};
+const RESTORED = { latest: { repositoryGuid: APP2, credential: 'c' } };
+const placement = { machine: 'web' };
+const machines = { web: { ip: '10.0.0.2' }, old: { ip: '10.0.0.3' }, fresh: { ip: '10.0.0.4' } };
+
+vi.mock('../../services/config/config-resources.js', () => ({
+  configService: {
+    getCurrent: () =>
+      Promise.resolve({
+        resources: {
+          machines,
+          repositories: {
+            shop: { grand: 'latest', tags: REPOS, placement },
+            shop2: { grand: 'latest', tags: RESTORED, placement },
+          },
+        },
+        state: { machines: w.codes },
+      }),
+    getLocalConfig: () => Promise.resolve({ machines }),
+    getLocalMachine: (name: string) => Promise.resolve(machines[name as 'web']),
+    getRepository: (key: string) => {
+      const [name, tag = 'latest'] = key.split(':');
+      const known: Record<string, typeof REPOS> = { shop: REPOS, shop2: RESTORED };
+      const record = known[name]?.[tag] as (typeof REPOS)[string] | undefined;
+      return Promise.resolve(record && { ...record, tag, placement });
+    },
+    getRepositoryGuidMap: () =>
+      Promise.resolve({ [APP]: 'shop:latest', [TEST]: 'shop:test', [APP2]: 'shop2:latest' }),
+    listRepositories: () => Promise.resolve([]),
+    allocateNetworkId: () => Promise.resolve(4242),
+    addRepository: (key: string, record: unknown) => {
+      w.added[key] = record;
+      return Promise.resolve();
+    },
+    removeRepository: (key: string) => {
+      delete w.added[key];
+      return Promise.resolve();
+    },
+  },
+}));
+vi.mock('../../services/config/network-id-discovery.js', () => ({
+  ensureRepositoryNetworkId: () => Promise.resolve(4242),
+  targetFloor: () => Promise.resolve(undefined),
+  parseNetworkIdConflict: () => undefined,
+  networkIdConflictMessage: () => '',
+}));
+const LISTING = JSON.stringify({
+  ...{ source: 'chunk-store', truncated: false, totalSize: 9 },
+  entries: [{ path: 'etc/hosts', type: 'file', size: 9 }],
+});
+/** What the machines do. The journal of web knows its own last snapshot. */
+function renet({ functionName, machineName, params }: Asked) {
+  if (w.dead.includes(machineName)) {
+    return { success: false, exitCode: 1, error: `${machineName}: no route to host`, stdout: '' };
+  }
+  const ok = (stdout: string) => ({ success: true, exitCode: 0, state: 'succeeded', stdout });
+  if (functionName === 'backup_verify') {
+    return ok(JSON.stringify({ status: 'verified', snapshotId: LAST.id }));
+  }
+  w.read.push(`${functionName} ${String(params.at)} on ${machineName}`);
+  w.lineages.push(String(params.lineage));
+  if (functionName === 'backup_restore_path') return ok(JSON.stringify({ bytesWritten: 9 }));
+  return ok(functionName === 'backup_browse_at' ? LISTING : '{}');
+}
+vi.mock('../../services/executor/executor-factory.js', async (original) => ({
+  ...(await original<object>()),
+  isBackgroundRequested: () => false,
+  expectRepoState: () => undefined,
+  getExecutor: () => ({ execute: (asked: Asked) => Promise.resolve(renet(asked)) }),
+}));
+vi.mock('../../services/account/subscription-auth.js', () => ({
+  getSubscriptionTokenState: () => ({
+    kind: 'ready',
+    token: { token: 't' },
+    serverUrl: 'https://x',
+  }),
+  getSubscriptionServerUrl: () => 'https://x',
+}));
+const rowOf = (s: Stream) => ({
+  ...{ snapshotId: s.id, createdAt: s.at, streamId: `s-${s.id}`, lineageGuid: s.lineage ?? APP },
+  hasIndex: true,
+});
+const statusOf = (s: Stream) => ({
+  ...{ streamId: `s-${s.id}`, storeId: 'home', lineageGuid: s.lineage ?? APP },
+  ...(s.replaced === undefined ? {} : { replaced: s.replaced }),
+  ...{ repositoryGuid: s.repositoryGuid, machineId: s.machineId },
+  ...{ newestSnapshotId: s.id, newestSnapshotAt: s.at },
+});
+/** The line of the anchor, at a time or as it is. */
+function resolved(q: URLSearchParams) {
+  const found = w.streams.find(
+    (s) => s.id === q.get('anchorSnapshotId') && (s.lineage ?? APP) === q.get('lineage')
+  );
+  if (found && found.at <= (q.get('at') ?? found.at)) return Promise.resolve(rowOf(found));
+  return Promise.reject(Object.assign(new Error('none'), { status: 404 }));
+}
+function account({ pathname, searchParams }: URL) {
+  if (pathname.endsWith('/backups/status')) {
+    return Promise.resolve({ streams: w.streams.map(statusOf) });
+  }
+  if (pathname.endsWith('/resolve')) return resolved(searchParams);
+  return Promise.resolve({
+    ...{ verificationState: 'proven', stores: [] },
+    // Those of one lineage, as the real one: a restored app has some in another.
+    manifests: w.streams
+      .filter((s) => (s.lineage ?? APP) === (searchParams.get('lineage') ?? APP))
+      .map(rowOf),
+  });
+}
+vi.mock('../../services/account/account-client.js', () => ({
+  accountServerFetch: (path: string) => account(new URL(path, 'https://x')),
+}));
+vi.mock('../../services/backup/backup-runs-state.js', () => ({
+  recordBackupRun: () => Promise.resolve(),
+}));
+vi.mock('../../services/backup/dr-nudge.js', () => ({
+  warnIfConfigStorageUnenrolled: () => Promise.resolve(),
+}));
+vi.mock('../../utils/remote-resolve.js', () => ({
+  resolveRemoteName: (name: string) => Promise.resolve({ type: 'machine', name }),
+}));
+vi.mock('../../services/machine/machine-connection.js', () => ({
+  machineConnections: {
+    acquire: (name: string) =>
+      w.dead.includes(name)
+        ? Promise.reject(new Error('no route to host'))
+        : Promise.resolve({
+            ...{ sftp: { exec: () => Promise.resolve('absent') }, release: () => undefined },
+            ...{ machine: { ip: '10.0.0.9', user: 'u' }, sshPrivateKey: 'k' },
+          }),
+  },
+}));
+vi.mock('../../services/executor/repo-license-context.js', () => ({
+  resolveRestoreLicenseContext: () => Promise.resolve({}),
+  restoreLicenseAlreadyInstalled: () => Promise.resolve(true),
+}));
+vi.mock('../../services/repo/repo-key-deployment.js', () => ({
+  deployRepoKeyIfNeeded: () => Promise.resolve(),
+}));
+vi.mock('../../utils/command-policy.js', () => ({
+  enforceResolvedTarget: () => Promise.resolve(),
+  CMD: new Proxy({}, { get: (_target, name) => String(name) }),
+}));
+vi.mock('../_validate.js', () => ({ assertMachineExists: () => Promise.resolve() }));
+vi.mock('../backup-image-deps.js', async (original) => {
+  const real = await original<typeof import('../backup-image-deps.js')>();
+  return {
+    ...real,
+    withInterrupt: (run: (signal: AbortSignal) => unknown) => run(new AbortController().signal),
+    realStoreFetchDeps: () => ({
+      ...real.realStoreFetchDeps(),
+      mintSession: (lineageGuid: string) => {
+        w.lineages.push(lineageGuid);
+        return Promise.resolve({ token: 't', lineageGuid });
+      },
+      pickStores: () => Promise.resolve({ stores: ['home'], explicit: false }),
+      renetPath: () => Promise.resolve('renet'),
+      readHead: () => Promise.resolve(Buffer.from('LUKS\xba\xbe\0\x02', 'latin1')),
+      runRenet: (_renet: string, args: string[]) => {
+        const id = args[args.indexOf('--snapshot') + 1];
+        w.read.push(`download ${id}`);
+        const stdout = `${JSON.stringify({ status: 'fetched', snapshotId: id, bytesFetched: 1 })}\n`;
+        return Promise.resolve({ code: 0, stdout, stderr: '' });
+      },
+    }),
+  };
+});
+vi.mock('../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => w.agent,
+}));
+vi.mock('../../utils/prompt.js', async (original) => ({
+  ...(await original<object>()),
+  askChoice: (question: string, choices: { name: string; value: string }[]) => {
+    w.asked.push([question, ...choices.map(({ name }) => name)].join('\n'));
+    return Promise.resolve(choices.find(({ name }) => name.includes(w.picks))?.value ?? '');
+  },
+  askConfirm: (question: string) => {
+    w.asked.push(question);
+    return Promise.resolve(w.agrees);
+  },
+}));
+vi.mock('../../utils/errors.js', async (original) => ({
+  ...(await original<object>()),
+  getOutputFormat: () => 'table',
+  handleError: (error: unknown) => {
+    throw error;
+  },
+}));
+
+const { registerBackupCommands } = await import('../backup.js');
+const { outputService } = await import('../../services/core/output.js');
+
+let dir: string;
+const terminal = { in: process.stdin.isTTY, out: process.stdout.isTTY };
+type Reader = 'a person' | 'a script' | 'an agent';
+function as(reader: Reader): void {
+  w.agent = reader === 'an agent';
+  process.stdin.isTTY = process.stdout.isTTY = reader === 'a person';
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'ways-on-'));
+  Object.assign(w, {
+    ...{ streams: [LAST, FORK, OLD_COPY], codes: {}, dead: ['web'], picks: LAST.id, agrees: true },
+    ...{ asked: [], said: [], read: [], added: {} },
+  });
+  as('a script');
+  for (const level of ['info', 'success', 'warn', 'error', 'print'] as const) {
+    vi.spyOn(outputService, level).mockImplementation((line) => void w.said.push(String(line)));
+  }
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  rmSync(dir, { recursive: true, force: true });
+  [process.stdin.isTTY, process.stdout.isTTY] = [terminal.in, terminal.out];
+  process.exitCode = 0;
+});
+
+/** Run one line as it is typed, and get everything it says, its error included. */
+async function rdc(line: string): Promise<string> {
+  w.said = [];
+  w.read = [];
+  w.lineages = [];
+  const program = new Command().exitOverride();
+  registerBackupCommands(program);
+  const error = await program.parseAsync(line.split(' ').slice(1), { from: 'user' }).then(
+    () => '',
+    (e: unknown) => (e instanceof Error ? e.message : String(e))
+  );
+  return [...w.said, error].join('\n');
+}
+
+const NOW = '2026-12-25T00:00:00Z';
+const COMMANDS = {
+  restore: 'rdc backup restore shop@web -m fresh --as back',
+  'restore --at <time>': `rdc backup restore shop@web -m fresh --as back --at ${NOW}`,
+  check: 'rdc backup check shop',
+  browse: `rdc backup browse shop --at ${NOW}`,
+  download: 'rdc backup download shop --store --to <directory>',
+};
+type Name = keyof typeof COMMANDS;
+const NAMES = Object.keys(COMMANDS) as Name[];
+/** Fill in what a person fills in. */
+const typed = (line: string, id = ''): string =>
+  line
+    .replaceAll('<directory>', dir)
+    .replaceAll('<id>', id)
+    .replaceAll('-m <machine>', '-m fresh')
+    .replaceAll('@<machine>', '@web')
+    .replaceAll('<name>', 'again');
+
+const DIRECT = /rdc backup [a-z]+ [^.,"]*?(?=\. |, or |$)/gm;
+/** The commands a text offers for `name`: complete ones, and the one that is to be repeated with more. */
+function waysIn(text: string, command: Name): string[] {
+  const last = text.slice(text.lastIndexOf('Nothing was read.'));
+  const again = COMMANDS[command].replace(/ --at \S+/, '');
+  const repeats = [...last.matchAll(/repeat the command with (--at <id>(?: --any-stream)?)/g)].map(
+    ([, more]) => `${again} ${more}`
+  );
+  return [...repeats, ...(last.match(DIRECT) ?? [])];
+}
+const idsRead = () => w.read.map((line) => line.split(' ').find((word) => /^\d{8}T/.test(word)));
+
+describe('the machine has died, and the config is from 4.0.1', () => {
+  it.each(NAMES)(
+    '%s: a script gets the list, and each printed way reaches what it names',
+    async (name) => {
+      const text = await rdc(typed(COMMANDS[name]));
+      // Nothing is taken for the newest: not the fork, and not the old copy that is backed up every night.
+      expect(w.read).toEqual([]);
+      expect(w.added).toEqual({});
+      expect(text).toContain(LAST.id);
+      expect(text).toContain(OLD_COPY.id);
+      expect(text).toContain('The latest of them is not always the right one');
+      const ways = waysIn(text, name);
+      expect(ways.length, text).toBeGreaterThan(0);
+      let reached = 0;
+      for (const way of ways) {
+        const said = await rdc(typed(way, LAST.id));
+        if (way.includes('backup browse')) {
+          // It reads on the machine itself. For a dead one the text has the other way.
+          expect(said, way).toContain('no route to host');
+          expect(text).toContain('If "web" does not run any more: rdc backup download');
+          w.dead = [];
+          await rdc(typed(way, LAST.id));
+          w.dead = ['web'];
+        } else reached++;
+        expect(idsRead(), way).toEqual([LAST.id]);
+        expect(said, way).toContain(
+          `Snapshot ${LAST.id}: shop (the app) on a machine that is not in this config`
+        );
+      }
+      expect(reached, 'a way that needs no dead machine').toBeGreaterThan(0);
+    }
+  );
+
+  it.each(NAMES)('%s: a person picks from the list, and that is read', async (name) => {
+    as('a person');
+    const said = await rdc(typed(COMMANDS[name]));
+    expect(w.asked).toEqual([expect.stringContaining('The latest of them is not always')]);
+    expect(said).toContain(`Snapshot ${LAST.id}: shop (the app)`);
+    if (name === 'check' || name === 'browse') {
+      // These read on it, which is dead: said by the machine, and nothing else was read in its place.
+      expect(w.read).toEqual([]);
+    } else expect(idsRead()).toEqual([LAST.id]);
+  });
+
+  it.each(NAMES)(
+    '%s: an agent gets the list and is told to ask, and no command to go on by itself',
+    async (name) => {
+      as('an agent');
+      const text = await rdc(typed(COMMANDS[name]));
+      expect(text).toContain(LAST.id);
+      expect(text).toMatch(/question for the person: show them this list and ask/);
+      expect(text.slice(text.lastIndexOf('Nothing was read.'))).not.toMatch(
+        /--at|--any-stream|rdc /
+      );
+      expect(w.read).toEqual([]);
+    }
+  );
+
+  it('an agent that types the id all the same is refused', async () => {
+    as('an agent');
+    const text = await rdc(`${COMMANDS.restore} --at ${LAST.id} --any-stream`);
+    expect(text).toContain('question for the person');
+    expect([w.read, w.added]).toEqual([[], {}]);
+  });
+});
+
+describe('an id that was typed is a choice', () => {
+  const restore = (id: string, more = '') => rdc(`${COMMANDS.restore} --at ${id}${more}`);
+
+  it('the app from a machine that is known to be another one: a script goes on, a person is asked', async () => {
+    w.codes = { web: { machineCode: 'code-b' }, old: { machineCode: 'code-old' } };
+    expect(await restore(OLD_COPY.id)).toContain('shop (the app) on old, which is not its place');
+    expect(idsRead()).toEqual([OLD_COPY.id]);
+    as('a person');
+    await restore(OLD_COPY.id);
+    expect(w.asked).toEqual([expect.stringContaining('not a backup of "shop" from "web"')]);
+    w.agrees = false;
+    expect(await restore(OLD_COPY.id)).toContain('Nothing was read');
+    expect(w.read).toEqual([]);
+  });
+
+  it('a fork: a script is told what says that it is meant, and that works', async () => {
+    expect(await restore(FORK.id)).toMatch(
+      /not a backup of "shop"\. Nothing was read\..*add --any-stream/
+    );
+    expect(w.read).toEqual([]);
+    await restore(FORK.id, ' --any-stream');
+    expect(idsRead()).toEqual([FORK.id]);
+    const text = await rdc(typed(`${COMMANDS.download} --at ${FORK.id}`));
+    expect(text).toContain('name that repository: shop:test');
+    await rdc(typed(`rdc backup download shop:test --store --to <directory> --at ${FORK.id}`));
+    expect(idsRead()).toEqual([FORK.id]);
+  });
+});
+
+describe('only what is in the list is offered', () => {
+  const lastSentence = async (command: Name, more = '') => {
+    const text = await rdc(typed(COMMANDS[command]) + more);
+    return text.slice(text.lastIndexOf('Nothing was read.'));
+  };
+
+  it('a machine only where the config has a name for it, and naming it works', async () => {
+    expect(await lastSentence('restore')).not.toContain('name the machine');
+    w.codes = { old: { machineCode: 'code-old' } };
+    expect(await lastSentence('restore')).toContain('Or name the machine: shop@old');
+    await rdc('rdc backup restore shop@old -m fresh --as back');
+    expect(idsRead()).toEqual([OLD_COPY.id]);
+  });
+
+  it('a fork only where there is one, by its name', async () => {
+    expect(await lastSentence('restore')).not.toContain('--any-stream');
+    expect(await lastSentence('restore', ' --any-stream')).toContain('--at <id> --any-stream');
+    w.streams = [FORK];
+    for (const name of ['browse', 'download', 'check'] as const) {
+      const text = await rdc(typed(COMMANDS[name]));
+      expect(text).toContain('"shop" has no backup of its own');
+      const ways = waysIn(text, name).filter((way) => way.includes('download'));
+      expect(ways).toEqual(['rdc backup download shop:test --store --to <directory> --at <id>']);
+      await rdc(typed(ways[0], FORK.id));
+      expect(idsRead()).toEqual([FORK.id]);
+    }
+  });
+
+  it('a repository without a name in the config can only be restored, and that way works', async () => {
+    w.streams = [STRANGER];
+    for (const name of ['browse', 'download', 'check'] as const) {
+      const ways = waysIn(await rdc(typed(COMMANDS[name])), name);
+      expect(ways).toHaveLength(1);
+      expect(ways[0]).toContain('rdc backup restore shop@');
+      await rdc(typed(ways[0], STRANGER.id));
+      expect(idsRead()).toEqual([STRANGER.id]);
+    }
+  });
+});
+
+describe('the machine runs', () => {
+  it.each(NAMES.filter((name) => name !== 'download'))(
+    '%s: it says itself which backups are its own, and nobody is asked',
+    async (name) => {
+      w.dead = [];
+      await rdc(typed(COMMANDS[name]));
+      expect(new Set(idsRead())).toEqual(new Set([LAST.id]));
+      expect(w.asked).toEqual([]);
+    }
+  );
+});
+
+describe('a restored app, and the state from before its licence was its own', () => {
+  const EARLY = { ...stream(APP2, 'code-b', '2026-12-05T02:00:00.000Z', 'b'), replaced: true };
+  const OWN = {
+    ...stream(APP2, 'code-b', '2026-12-20T02:00:00.000Z', 'c'),
+    ...{ lineage: APP2, replaced: false },
+  };
+  const THEN = '2026-12-06T00:00:00Z';
+  beforeEach(() => {
+    w.streams = [LAST, FORK, EARLY, OWN];
+    w.codes = { web: { machineCode: 'code-b' } };
+    w.dead = [];
+  });
+
+  it('restore and download find it by the name of the app, and read it where it lies', async () => {
+    for (const reader of ['a person', 'a script', 'an agent'] as const) {
+      as(reader);
+      for (const line of [
+        `rdc backup restore shop2@web -m fresh --as back --at ${THEN}`,
+        `rdc backup download shop2 --store --to ${dir} --at ${THEN}`,
+      ]) {
+        const said = await rdc(line);
+        expect(idsRead(), `${reader}: ${line}: ${said}`).toEqual([EARLY.id]);
+        expect(w.lineages, line).toEqual([APP]);
+        expect(said).toContain('stored with those of the app it was restored from');
+      }
+    }
+    expect(w.asked).toEqual([]);
+  });
+
+  it('without a time it is the newest of its own', async () => {
+    await rdc('rdc backup restore shop2@web -m fresh --as back');
+    expect([idsRead(), w.lineages]).toEqual([[OWN.id], [APP2]]);
+    await rdc('rdc backup check shop2');
+    expect(new Set(idsRead())).toEqual(new Set([OWN.id]));
+    expect(new Set(w.lineages)).toEqual(new Set([APP2]));
+  });
+
+  it.each([
+    `rdc backup browse shop2 --at ${THEN}`,
+    `rdc backup browse shop2 --at ${EARLY.id}`,
+    `rdc backup restore shop2@web --at ${THEN} --path etc/hosts`,
+  ])('%s: its licence does not open it, and both printed ways do', async (line) => {
+    const text = await rdc(line);
+    expect(w.read).toEqual([]);
+    const ways = text.slice(text.lastIndexOf('Nothing was read.')).match(DIRECT) ?? [];
+    expect(ways, text).toHaveLength(2);
+    for (const way of ways) {
+      const said = await rdc(typed(way));
+      expect(idsRead(), `${way}: ${said}`).toEqual([EARLY.id]);
+      expect(w.lineages, way).toEqual([APP]);
+    }
+  });
+
+  it('an older server has only the early line: it is the newest there is', async () => {
+    w.streams = [LAST, FORK, { ...EARLY, replaced: undefined }];
+    await rdc('rdc backup restore shop2@web -m fresh --as back');
+    expect([idsRead(), w.lineages]).toEqual([[EARLY.id], [APP]]);
+  });
+});

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: de
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Geplante Backups
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` startet ein Backup sofort, auch wenn keine Timer bereitgestellt sind. `status` zeigt Timer, jüngste Ergebnisse und eine Zeile pro Ziel. Ohne Strategienamen wirkt der Befehl auf alle.
+`run` startet ein Backup sofort, auch wenn keine Timer bereitgestellt sind. `status` zeigt Timer, jüngste Ergebnisse und eine Zeile pro Ziel und nennt jedes Repository, dessen eigenes Backup stehengeblieben ist. Ohne Strategienamen wirkt der Befehl auf alle.
 
 ## Große Repositories aus häufigen Strategien heraushalten
 

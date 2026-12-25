@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: zh
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 计划备份
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` 会立即开始一次备份，即使没有部署定时器。`status` 显示定时器、最近的结果以及每个目标位置一行。省略策略名称则对所有策略生效。
+`run` 会立即开始一次备份，即使没有部署定时器。`status` 显示定时器、最近的结果以及每个目标位置一行，并列出每个自身备份已停止的仓库。省略策略名称则对所有策略生效。
 
 ## 让大型仓库远离高频策略
 

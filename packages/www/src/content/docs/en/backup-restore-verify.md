@@ -33,9 +33,9 @@ rdc backup check my-app
 ```
 
 - `--deep` re-hashes every cell on the machine.
-- `--store` has the server re-hash every stored chunk and name any missing or corrupt one.
+- `--store` has the server re-hash every stored chunk and name any missing or corrupt one. It covers the repository with its forks and its copies on other machines, because they share chunks.
 - `--restore-test` restores the anchor's snapshot under a throwaway name from the store, compares it and deletes the copy. `--restore-to <machine>` runs it elsewhere when the source lacks free space.
-- `rdc backup check` opens a recent snapshot's listing with the passphrase and restores one file to a scratch directory. `--path <file>` picks the file. A snapshot without a stored listing is not `proven`.
+- `rdc backup check` takes the newest snapshot of this repository from its machine, opens its listing with the passphrase and restores one file to a scratch directory. Check a fork as `name:tag`. `--path <file>` picks the file. A snapshot without a stored listing is not `proven`.
 
 The first three cannot be combined. Scheduled units hold no passphrase, so `check` and `--restore-test` run from the CLI. Monthly and quarterly are a reasonable cadence.
 

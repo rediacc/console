@@ -1626,7 +1626,7 @@
         },
         {
           "name": "status",
-          "descriptionKey": "commands.backup.status.descriptionShort",
+          "descriptionKey": "commands.backup.status.description",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -1687,7 +1687,7 @@
         },
         {
           "name": "manifests",
-          "descriptionKey": "commands.backup.manifests.descriptionShort",
+          "descriptionKey": "commands.backup.manifests.description",
           "options": [
             {
               "flags": "--limit <n>",
@@ -2162,7 +2162,7 @@
         },
         {
           "name": "check",
-          "descriptionKey": "commands.backup.check.descriptionShort",
+          "descriptionKey": "commands.backup.check.description",
           "options": [
             {
               "flags": "--path <file>",

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: zh
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # 备份与恢复
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. 用 `rdc backup manifests my-app` 列出快照 ID。
-2. 用 `--at` 选择时间点，它接受快照 ID 或 RFC 3339 时间。时间会解析为不晚于该时间的最新快照，没有更早快照的时间会被拒绝。
+1. 用 `rdc backup manifests my-app` 列出快照 ID。列表中还包括其分叉的快照，以及它以前所在机器上的快照，每个都附有所属仓库和机器。
+2. 用 `--at` 选择时间点，它接受快照 ID 或 RFC 3339 时间。时间会解析为此仓库在此机器上不晚于该时间的最新快照，没有更早快照的时间会被拒绝。在读取任何内容之前，恢复会说明该快照来自哪个仓库、哪台机器和什么时间。如果快照属于另一个仓库（例如某个分叉），会先询问；没有终端时则停止。
 3. 用 `--as` 为结果命名。以新名称恢复不会覆盖任何内容，已存在的名称会被拒绝。
 4. 添加 `--up` 可在传输后部署仓库。
 
@@ -54,7 +54,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 | 参数 | 作用 |
 |------|--------|
 | `--from <storeId>` | 只读取指定的一个存储，没有回退。参见[备份目标位置](/zh/docs/backup-destinations) |
-| `--any-stream` | 与 `--at` 一起使用时，也考虑该谱系中来自其他机器和分叉的快照 |
+| `--any-stream` | 与 `--at` 一起使用时，同时列出分叉和其他机器的备份，并询问使用哪一个。没有终端时，命令列出清单后停止；与快照 ID 一起使用时，该选项表示确认所指的是另一个仓库 |
 | `--path <file-or-dir>` | 与 `--at` 一起使用，只恢复该路径 |
 | `--to <dir>` | 与 `--path` 一起使用，指定放置位置 |
 | `--no-seed` | 从存储获取每个数据块，以此证明存储可读 |

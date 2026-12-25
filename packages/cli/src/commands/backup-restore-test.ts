@@ -17,6 +17,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { settleDeletedRepoLicense } from '../services/account/license-retire.js';
+import { otherLineageOf } from '../services/backup/backup-lines.js';
 import { configService } from '../services/config/config-resources.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
@@ -289,6 +290,19 @@ async function assertRestoreToMachine(restoreTo: string, sourceMachine: string):
   }
 }
 
+/** The size of a snapshot, and the lineage it is in: a restored app has backups in two. */
+async function indexedWhere(
+  source: SourceRepo,
+  snapshotId: string
+): Promise<{ lineage: string; imageBytes: number | undefined }> {
+  const lineage = lineageOf(source);
+  const imageBytes = await indexedImageBytes(lineage, snapshotId);
+  if (imageBytes !== undefined) return { lineage, imageBytes };
+  const other = await otherLineageOf({ lineage, guid: source.repositoryGuid }, snapshotId);
+  if (other === undefined) return { lineage, imageBytes };
+  return { lineage: other, imageBytes: await indexedImageBytes(other, snapshotId) };
+}
+
 /** Every refusal that can be made before a copy is registered: credential, anchor and room. */
 async function planRestoreTest(repoRef: string, restoreTo?: string): Promise<RestoreTestPlan> {
   const { repoKey, machineName: sourceMachine } = await resolveRepoRef(repoRef);
@@ -301,12 +315,11 @@ async function planRestoreTest(repoRef: string, restoreTo?: string): Promise<Res
       t('commands.backup.verify.restoreTestNeedsCredential', { name: repoKey })
     );
   }
-  const lineage = lineageOf(source);
   const snapshotId = await readSourceAnchor({ repoName: repoKey, machine: sourceMachine });
   if (!snapshotId) {
     throw new ValidationError(t('commands.backup.verify.restoreTestNoAnchor', { name: repoKey }));
   }
-  const imageBytes = await indexedImageBytes(lineage, snapshotId);
+  const { lineage, imageBytes } = await indexedWhere(source, snapshotId);
   const free = await datastoreFreeBytes(machineName);
   if (imageBytes === undefined) {
     throw new ValidationError(

@@ -40,8 +40,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. List snapshot ids with `rdc backup manifests my-app`.
-2. Pick the point in time with `--at`, which takes a snapshot id or an RFC 3339 time. A time resolves to the newest snapshot at or before it, and a time with no earlier snapshot is refused.
+1. List snapshot ids with `rdc backup manifests my-app`. The list also has the snapshots of its forks and of machines it was on before, each with its repository and machine.
+2. Pick the point in time with `--at`, which takes a snapshot id or an RFC 3339 time. A time resolves to the newest snapshot of this repository from this machine at or before it, and a time with no earlier snapshot is refused. Before it reads anything, the restore says which repository, machine and time the snapshot is from. If the snapshot is of another repository, such as a fork, it asks first, and without a terminal it stops.
 3. Name the result with `--as`. A restore under a new name overwrites nothing, and a name that already exists is refused.
 4. Add `--up` to deploy the repository after the transfer.
 
@@ -52,7 +52,7 @@ Secrets stored in Rediacc do not come back with a restore: leave out `--up`, set
 | Flag | Effect |
 |------|--------|
 | `--from <storeId>` | Read one named store, with no fallback. See [Backup Destinations](/en/docs/backup-destinations) |
-| `--any-stream` | With `--at`, also consider snapshots from other machines and forks of the lineage |
+| `--any-stream` | With `--at`, list the backups of forks and other machines too, and ask which one to use. Without a terminal the command stops with the list, and with a snapshot id the flag confirms that another repository is meant |
 | `--path <file-or-dir>` | Restore only that path, with `--at` |
 | `--to <dir>` | With `--path`, where to place it |
 | `--no-seed` | Fetch every chunk from the store, which proves the store is readable |

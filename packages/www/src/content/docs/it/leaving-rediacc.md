@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: it
-sourceHash: "f0b12abcfdb76417"
-sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+sourceHash: "fd61711d8454a0fd"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Lasciare Rediacc
@@ -45,7 +45,7 @@ rdc repo up my-app
 
 Riavvia l'applicazione con `rdc repo up my-app`, l'ultimo comando qui sopra. La copia è `server-1/my-app.latest.<time>.img` sull'unità, e le modifiche successive non vi sono comprese. Per lo spostamento definitivo, esegui ancora i primi due comandi e lascia ferma l'applicazione. Ogni esecuzione scrive un proprio file. Con `--update` invia solo le differenze, e la nuova copia sostituisce la precedente.
 
-Per stati precedenti, scarica anche i backup ospitati. `rdc backup manifests` mostra gli ID:
+Per stati precedenti, scarica anche i backup ospitati. `rdc backup manifests` mostra gli ID, ciascuno con il suo repository e la sua macchina:
 
 ```bash
 export REDIACC_TOKEN=<api-token>

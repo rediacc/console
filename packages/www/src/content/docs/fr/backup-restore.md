@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Sauvegarde et restauration
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Listez les identifiants d'instantanés avec `rdc backup manifests my-app`.
-2. Choisissez le point dans le temps avec `--at`, qui accepte un identifiant d'instantané ou une heure RFC 3339. Une heure correspond à l'instantané le plus récent à cet instant ou avant, et une heure sans instantané antérieur est refusée.
+1. Listez les identifiants d'instantanés avec `rdc backup manifests my-app`. La liste contient aussi les instantanés de ses forks et des machines sur lesquelles il se trouvait auparavant, chacun avec son dépôt et sa machine.
+2. Choisissez le point dans le temps avec `--at`, qui accepte un identifiant d'instantané ou une heure RFC 3339. Une heure correspond à l'instantané le plus récent de ce dépôt sur cette machine à cet instant ou avant, et une heure sans instantané antérieur est refusée. Avant de lire quoi que ce soit, la restauration indique de quel dépôt, de quelle machine et de quel moment vient l'instantané. Si l'instantané est celui d'un autre dépôt, un fork par exemple, elle demande d'abord, et sans terminal elle s'arrête.
 3. Nommez le résultat avec `--as`. Une restauration sous un nouveau nom n'écrase rien, et un nom déjà existant est refusé.
 4. Ajoutez `--up` pour déployer le dépôt après le transfert.
 
@@ -54,7 +54,7 @@ Les secrets stockés dans Rediacc ne reviennent pas avec une restauration : omet
 | Option | Effet |
 |------|--------|
 | `--from <storeId>` | Lire un seul magasin nommé, sans repli. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations) |
-| `--any-stream` | Avec `--at`, considérer aussi les instantanés d'autres machines et les forks de la lignée |
+| `--any-stream` | Avec `--at`, lister aussi les sauvegardes des forks et des autres machines, et demander laquelle utiliser. Sans terminal, la commande s'arrête sur la liste, et avec un identifiant d'instantané l'option confirme qu'un autre dépôt est voulu |
 | `--path <file-or-dir>` | Restaurer uniquement ce chemin, avec `--at` |
 | `--to <dir>` | Avec `--path`, l'endroit où le placer |
 | `--no-seed` | Récupérer chaque chunk depuis le magasin, ce qui prouve que le magasin est lisible |

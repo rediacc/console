@@ -33,10 +33,10 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `advisory_show` | no | Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. |
 | `backup_browse` | no | List the files a repository contains. |
 | `backup_cancel` | no | Cancel a running backup on a remote machine. |
-| `backup_check` | no | Prove a stored snapshot opens with the passphrase by restoring one file |
+| `backup_check` | no | Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. |
 | `backup_immutability_show` | no | Show the delayed-deletion window in force |
 | `backup_list` | no | List backup artifacts on a machine. |
-| `backup_manifests` | no | List backup snapshot manifests recorded on the server |
+| `backup_manifests` | no | List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. |
 | `backup_reconcile` | yes | Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data) |
 | `backup_repair` | yes | Re-upload backup data the store lost or holds wrong, from this machine's copy |
 | `backup_restore` | yes | Turn a backup artifact into a live repository. |

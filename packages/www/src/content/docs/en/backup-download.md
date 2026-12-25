@@ -47,7 +47,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 `--store` rebuilds the image from the chunk store with no machine involved. It takes exactly one repository name and none of the machine-download flags above, because the store fetch verifies every chunk and resumes by itself.
 
 - **Token.** `REDIACC_TOKEN` needs the `backup:read` and `backup:restore` scopes. A CLI login never carries `backup:restore`, so create the token on the portal's API Tokens page, on a team, as an organization owner or admin.
-- **Snapshot.** The newest is fetched. `--at <time|snapshot>` picks another, and `--from <storeId>` reads one named [store](/en/docs/backup-destinations).
+- **Snapshot.** The newest of the named repository is fetched. A fork has snapshots of its own, so name it as `name:tag`. `--at <time|snapshot>` picks another, and `--from <storeId>` reads one named [store](/en/docs/backup-destinations).
 - **Resume.** An interrupted fetch keeps the partial copy, and the same command continues.
 
 The image is written to `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` is the snapshot's UTC time and short id, so every snapshot keeps its own file and one download never changes another. Outside Linux it stays encrypted and cannot be opened locally, so send it to a Linux machine with `rdc backup upload`.

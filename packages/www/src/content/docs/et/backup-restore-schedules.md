@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: et
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Ajastatud varukoopiad
@@ -27,7 +27,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Valik | Mõju |
 |--------|--------|
-| `--destination <name>` | Sihtkoha silt. Lisa `--target <storeId>`, et valida hoidla, vaata [Varunduse sihtkohad](/et/docs/backup-destinations) |
+| `--destination <name>` | Sihtkoha silt. Lisa `--target <storeId>`, et valida varukoopiahoidla, vaata [Varunduse sihtkohad](/et/docs/backup-destinations) |
 | `--cron <expression>` | Ajakava, näiteks `"0 2 * * *"` |
 | `--mode <hot\|cold>` | Varundusrežiim |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Üleslaadimise, kettalugemise ja protsessori ülempiirid. `none` kustutab kaks viimast |
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` käivitab varukoopia kohe, ka siis, kui taimereid pole juurutatud. `status` näitab taimereid, hiljutisi tulemusi ja ühte rida sihtkoha kohta. Jäta strateegia nimi ära, et tegutseda kõigiga.
+`run` käivitab varukoopia kohe, ka siis, kui taimereid pole juurutatud. `status` näitab taimereid, hiljutisi tulemusi ja ühte rida sihtkoha kohta ning nimetab iga hoidla, mille oma varukoopia on seiskunud. Jäta strateegia nimi ära, et tegutseda kõigiga.
 
 ## Suured hoidlad sagedastest strateegiatest välja
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Backup & Wiederherstellung
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Listen Sie Snapshot-IDs mit `rdc backup manifests my-app` auf.
-2. Wählen Sie den Zeitpunkt mit `--at`, das eine Snapshot-ID oder eine RFC-3339-Zeit akzeptiert. Eine Zeit wird zum neuesten Snapshot zu oder vor diesem Zeitpunkt aufgelöst, und eine Zeit ohne früheren Snapshot wird abgelehnt.
+1. Listen Sie Snapshot-IDs mit `rdc backup manifests my-app` auf. Die Liste enthält auch die Snapshots seiner Forks und der Maschinen, auf denen es früher lag, jeweils mit Repository und Maschine.
+2. Wählen Sie den Zeitpunkt mit `--at`, das eine Snapshot-ID oder eine RFC-3339-Zeit akzeptiert. Eine Zeit wird zum neuesten Snapshot dieses Repositorys von dieser Maschine zu oder vor diesem Zeitpunkt aufgelöst, und eine Zeit ohne früheren Snapshot wird abgelehnt. Bevor die Wiederherstellung etwas liest, nennt sie Repository, Maschine und Zeit, von denen der Snapshot stammt. Gehört der Snapshot zu einem anderen Repository, etwa einem Fork, fragt sie zuerst nach, und ohne Terminal bricht sie ab.
 3. Benennen Sie das Ergebnis mit `--as`. Eine Wiederherstellung unter neuem Namen überschreibt nichts, und ein bereits vorhandener Name wird abgelehnt.
 4. Mit `--up` stellen Sie das Repository nach der Übertragung bereit.
 
@@ -54,7 +54,7 @@ In Rediacc gespeicherte Secrets kommen mit einer Wiederherstellung nicht zurück
 | Flag | Wirkung |
 |------|--------|
 | `--from <storeId>` | Einen benannten Store lesen, ohne Ausweichweg. Siehe [Backup-Ziele](/de/docs/backup-destinations) |
-| `--any-stream` | Mit `--at` auch Snapshots anderer Maschinen und Forks der Abstammungslinie berücksichtigen |
+| `--any-stream` | Mit `--at` auch die Backups von Forks und anderen Maschinen auflisten und fragen, welches verwendet werden soll. Ohne Terminal bricht der Befehl mit der Liste ab, und mit einer Snapshot-ID bestätigt das Flag, dass ein anderes Repository gemeint ist |
 | `--path <file-or-dir>` | Nur diesen Pfad wiederherstellen, mit `--at` |
 | `--to <dir>` | Mit `--path`, wohin er gelegt wird |
 | `--no-seed` | Jeden Chunk aus dem Store holen, was beweist, dass der Store lesbar ist |

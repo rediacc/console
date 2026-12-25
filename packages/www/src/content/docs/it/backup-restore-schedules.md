@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: it
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Backup pianificati
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` avvia subito un backup, anche quando non sono distribuiti timer. `status` mostra timer, risultati recenti e una riga per destinazione. Ometti il nome della strategia per agire su tutte.
+`run` avvia subito un backup, anche quando non sono distribuiti timer. `status` mostra timer, risultati recenti e una riga per destinazione, e nomina ogni repository il cui backup proprio si è fermato. Ometti il nome della strategia per agire su tutte.
 
 ## Tenere i repository grandi fuori dalle strategie frequenti
 

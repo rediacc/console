@@ -1,5 +1,5 @@
 {
-  "version": "c25241b82f65a91e",
+  "version": "17f87cd886bf84d2",
   "languages": [
     "en"
   ],
@@ -535,7 +535,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.browse.optionAt",
-          "label": "List the snapshot taken at or before this time, or this snapshot id (reads the backup store)"
+          "label": "List the snapshot of this repository taken at or before this time, or this snapshot id (reads the backup store). Name a fork as name:tag"
         },
         {
           "flags": "--from <storeId>",
@@ -686,8 +686,8 @@
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.check.descriptionShort",
-      "label": "Prove a stored snapshot opens with the passphrase by restoring one file",
+      "descriptionKey": "commands.backup.check.description",
+      "label": "Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. Forks have snapshots of their own; check one as name:tag",
       "summaryKey": "commands.backup.check.descriptionShort",
       "summary": "Prove a stored snapshot opens with the passphrase by restoring one file",
       "severity": "none",
@@ -970,7 +970,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.download.optionAt",
-          "label": "With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)"
+          "label": "With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag)"
         },
         {
           "flags": "--from <storeId>",
@@ -1256,8 +1256,8 @@
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.backup.manifests.descriptionShort",
-      "label": "List backup snapshot manifests recorded on the server",
+      "descriptionKey": "commands.backup.manifests.description",
+      "label": "List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. A named repository is listed with its forks and with every machine it was on",
       "summaryKey": "commands.backup.manifests.descriptionShort",
       "summary": "List backup snapshot manifests recorded on the server",
       "severity": "none",
@@ -1644,7 +1644,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionAt",
-          "label": "Restore a point-in-time: a snapshot id or an RFC3339 time (restores from the backup store)"
+          "label": "Restore a point in time from the backup store: a snapshot id, or an RFC3339 time, which is looked up in the backups of this repository from this machine"
         },
         {
           "flags": "--from <storeId>",
@@ -1666,7 +1666,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionAnyStream",
-          "label": "With --at, also consider snapshots written by other machines and forks of this lineage (default: only this repo on its source machine)"
+          "label": "With --at, choose from the backups of the whole family: forks and other machines too. Lists each with repository, machine and time, and asks which one; where nobody can be asked it ends with that list. With a snapshot id, a script says with it that the id is meant although it is not of the named repository"
         },
         {
           "flags": "--no-seed",
@@ -2647,8 +2647,8 @@
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.status.descriptionShort",
-      "label": "Show backup status and timer state on a remote machine",
+      "descriptionKey": "commands.backup.status.description",
+      "label": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own",
       "summaryKey": "commands.backup.status.descriptionShort",
       "summary": "Show backup status and timer state on a remote machine",
       "severity": "none",
@@ -3662,7 +3662,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.verify.optionStore",
-          "label": "Have the server re-hash all stored data of this repository and name any missing or corrupt part"
+          "label": "Have the server re-hash all stored data of this repository, its forks and its copies on other machines, and name any missing or corrupt part"
         },
         {
           "flags": "--restore-test",

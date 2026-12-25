@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: fr
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # Aide-mémoire des sauvegardes
@@ -23,7 +23,7 @@ Commandes pour les instantanés, les restaurations, la rétention, les planifica
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Envoyer un instantané : d'abord l'inventaire complet, puis les données modifiées |
 | `rdc backup snapshot <repo> --dry-run` | Indiquer ce qui serait envoyé |
-| `rdc backup manifests <repo>` | Lister les instantanés stockés |
+| `rdc backup manifests <repo>` | Lister les instantanés stockés avec leur dépôt et leur machine |
 | `rdc backup browse <repo>` | Lister les fichiers que contient un dépôt |
 | `rdc backup verify <repo>` | Vérifier la sauvegarde par rapport au magasin de chunks |
 | `rdc backup usage` | Octets stockés par rapport au quota |
@@ -49,7 +49,7 @@ Une stratégie lie une destination, une planification et un mode. `backup schedu
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Inspecter ou supprimer des stratégies |
 | `rdc backup schedule -m <machine>` | Déployer les stratégies ; `--dry-run` prévisualise les minuteurs |
 | `rdc backup run [<name>] -m <machine>` | Lancer les stratégies maintenant |
-| `rdc backup status [<name>] -m <machine>` | État des minuteurs et résultats récents |
+| `rdc backup status [<name>] -m <machine>` | État des minuteurs, résultats récents et dépôts dont la sauvegarde s'est arrêtée |
 | `rdc backup cancel [<name>] -m <machine>` | Annuler les sauvegardes en cours |
 
 ## Déplacer des dépôts entre machines

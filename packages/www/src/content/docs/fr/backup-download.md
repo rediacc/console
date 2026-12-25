@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # Téléchargement de sauvegarde
@@ -49,7 +49,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 `--store` reconstruit l'image à partir du magasin de chunks sans aucune machine. Elle prend exactement un nom de dépôt et aucune des options de téléchargement depuis une machine ci-dessus, car la récupération depuis le magasin vérifie chaque chunk et reprend d'elle-même.
 
 - **Token.** `REDIACC_TOKEN` exige les portées `backup:read` et `backup:restore`. Une connexion de la CLI ne porte jamais `backup:restore` : créez le token sur la page API Tokens du portail, dans une équipe, en tant que propriétaire ou administrateur de l'organisation.
-- **Instantané.** Le plus récent est récupéré. `--at <time|snapshot>` en choisit un autre, et `--from <storeId>` lit un [magasin](/fr/docs/backup-destinations) précis.
+- **Instantané.** Le plus récent du dépôt nommé est récupéré. Un fork a ses propres instantanés, désignez-le donc par `name:tag`. `--at <time|snapshot>` en choisit un autre, et `--from <storeId>` lit un [magasin](/fr/docs/backup-destinations) précis.
 - **Reprise.** Une récupération interrompue conserve la copie partielle, et la même commande continue.
 
 L'image est écrite dans `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` est l'heure UTC et l'identifiant court de l'instantané : chaque instantané garde donc son propre fichier, et un téléchargement n'en modifie jamais un autre. Hors de Linux, elle reste chiffrée et ne peut pas être ouverte localement : envoyez-la vers une machine Linux avec `rdc backup upload`.

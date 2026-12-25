@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # Varukoopia allalaadimine
@@ -46,10 +46,10 @@ rdc backup download mail --store --to /mnt/usb
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-`--store` ehitab tõmmise tükihoidlast uuesti ilma masinata. See võtab täpselt ühe hoidla nime ja mitte ühtki ülaltoodud masina allalaadimise lippu, sest hoidlast toomine kontrollib iga tükki ja jätkub ise.
+`--store` ehitab tõmmise tükihoidlast uuesti ilma masinata. See võtab täpselt ühe varukoopiahoidla nime ja mitte ühtki ülaltoodud masina allalaadimise lippu, sest varukoopiahoidlast toomine kontrollib iga tükki ja jätkub ise.
 
 - **Token.** `REDIACC_TOKEN` vajab ulatusi `backup:read` ja `backup:restore`. CLI sisselogimine ei kanna kunagi `backup:restore`, seega loo token portaali lehel API Tokens, meeskonnas, organisatsiooni omaniku või administraatorina.
-- **Hetktõmmis.** Tuuakse uusim. `--at <time|snapshot>` valib teise ja `--from <storeId>` loeb ühte nimetatud [hoidlat](/et/docs/backup-destinations).
+- **Hetktõmmis.** Tuuakse nimetatud hoidla uusim. Hargnemisel on oma hetktõmmised, seega nimeta see kujul `name:tag`. `--at <time|snapshot>` valib teise ja `--from <storeId>` loeb ühte nimetatud [varukoopiahoidlat](/et/docs/backup-destinations).
 - **Jätkamine.** Katkenud toomine säilitab osalise koopia ja sama käsk jätkab.
 
 Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` on hetktõmmise UTC-aeg ja lühike ID, seega jääb igal hetktõmmisel oma fail alles ja üks allalaadimine ei muuda kunagi teist. Väljaspool Linuxit jääb see krüptituks ega ole kohalikult avatav, seega saada see Linuxi masinasse käsuga `rdc backup upload`.

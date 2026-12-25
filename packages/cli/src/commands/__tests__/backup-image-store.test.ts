@@ -31,7 +31,7 @@ function deps(over: Partial<StoreFetchDeps> = {}) {
   );
   const base: StoreFetchDeps = {
     resolveLineage: vi.fn(async () => LINEAGE),
-    resolveSnapshot: vi.fn(async () => SNAP),
+    snapshotsOf: vi.fn(async () => async () => SNAP),
     mintSession: vi.fn(async () => ({
       token: TOKEN,
       lineageGuid: LINEAGE,
@@ -83,14 +83,10 @@ describe('runStoreFetch', () => {
       { ref: 'mail', dest: () => '/d/x.img', at: '2026-08-01T00:00:00Z' },
       a.base
     );
-    expect(a.base.resolveSnapshot).toHaveBeenCalledWith(LINEAGE, '2026-08-01T00:00:00Z', 'home');
+    expect(a.base.snapshotsOf).toHaveBeenCalledWith('mail', '2026-08-01T00:00:00Z', undefined);
     const b = deps();
     await runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, b.base);
-    expect(b.base.resolveSnapshot).toHaveBeenCalledWith(
-      LINEAGE,
-      '2026-08-14T12:00:00.000Z',
-      'home'
-    );
+    expect(b.base.snapshotsOf).toHaveBeenCalledWith('mail', '2026-08-14T12:00:00.000Z', undefined);
   });
 
   it('turns a 403 without a recognised code into the backup:restore message', async () => {
@@ -108,7 +104,7 @@ describe('runStoreFetch', () => {
   it('a 403 from the backup:read lineage or manifest lookup names the scopes, before any mint', async () => {
     const mintSession = vi.fn();
     const { base, runRenet } = deps({
-      resolveSnapshot: vi.fn(() =>
+      snapshotsOf: vi.fn(() =>
         Promise.reject(
           Object.assign(new Error('Missing required scope: backup:read'), { status: 403 })
         )

@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ar
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # ورقة مرجعية للنسخ الاحتياطي
@@ -23,7 +23,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | يرفع لقطة: الجرد الكامل أولاً ثم البيانات المتغيرة |
 | `rdc backup snapshot <repo> --dry-run` | يبلّغ بما سيُرفع |
-| `rdc backup manifests <repo>` | يسرد اللقطات المخزّنة |
+| `rdc backup manifests <repo>` | يسرد اللقطات المخزّنة مع مستودعها وجهازها |
 | `rdc backup browse <repo>` | يسرد الملفات التي يحتويها المستودع |
 | `rdc backup verify <repo>` | يتحقق من النسخة الاحتياطية مقابل مخزن الأجزاء |
 | `rdc backup usage` | البايتات المخزّنة مقابل الحصة |
@@ -49,7 +49,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup strategy list` و`show <name>` و`remove <name>` | يفحص الاستراتيجيات أو يحذفها |
 | `rdc backup schedule -m <machine>` | ينشر الاستراتيجيات؛ ويعاين `--dry-run` المؤقتات |
 | `rdc backup run [<name>] -m <machine>` | يشغّل الاستراتيجيات الآن |
-| `rdc backup status [<name>] -m <machine>` | حالة المؤقت وآخر النتائج |
+| `rdc backup status [<name>] -m <machine>` | حالة المؤقت وآخر النتائج والمستودعات التي توقف نسخها الاحتياطي |
 | `rdc backup cancel [<name>] -m <machine>` | يلغي النسخ الاحتياطية الجارية |
 
 ## نقل المستودعات بين الأجهزة

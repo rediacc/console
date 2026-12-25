@@ -53,7 +53,7 @@ Without `--from`, the account server ranks the stores holding the lineage, the o
 
 ## Status per destination
 
-`rdc backup status` prints one row per destination: the store, its last run and result, its newest snapshot, the last verify result and whether clean-up is enabled. A store the account cannot report on shows `-`, and the missed-run check runs per store.
+`rdc backup status` prints one row per destination: the store, its last run and result, its newest snapshot, the last verify result and whether clean-up is enabled. The newest snapshot is that of any repository on the machine, so two more columns name single repositories: `stopped` lists those whose own backup is overdue, and `noBackup` those with no backup of their own. A stopped backup ends the command with exit code 1. A missing one does not, because a schedule may leave a repository out on purpose. A store the account cannot report on shows `-`, and the missed-run check runs per store.
 
 ## Quota and clean-up
 

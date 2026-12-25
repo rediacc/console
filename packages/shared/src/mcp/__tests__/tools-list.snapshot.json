@@ -85,7 +85,7 @@
         },
         "at": {
           "type": "string",
-          "description": "List the snapshot taken at or before this time, or this snapshot id (reads the backup store)"
+          "description": "List the snapshot of this repository taken at or before this time, or this snapshot id (reads the backup store). Name a fork as name:tag"
         },
         "from": {
           "type": "string",
@@ -136,7 +136,7 @@
   },
   {
     "name": "backup_check",
-    "description": "Prove a stored snapshot opens with the passphrase by restoring one file",
+    "description": "Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. Forks have snapshots of their own; check one as name:tag",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -208,7 +208,7 @@
   },
   {
     "name": "backup_manifests",
-    "description": "List backup snapshot manifests recorded on the server",
+    "description": "List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. A named repository is listed with its forks and with every machine it was on",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -316,7 +316,7 @@
         },
         "at": {
           "type": "string",
-          "description": "Restore a point-in-time: a snapshot id or an RFC3339 time (restores from the backup store)"
+          "description": "Restore a point in time from the backup store: a snapshot id, or an RFC3339 time, which is looked up in the backups of this repository from this machine"
         },
         "from": {
           "type": "string",
@@ -324,7 +324,7 @@
         },
         "any_stream": {
           "type": "boolean",
-          "description": "With --at, also consider snapshots written by other machines and forks of this lineage (default: only this repo on its source machine)"
+          "description": "With --at, choose from the backups of the whole family: forks and other machines too. Lists each with repository, machine and time, and asks which one; where nobody can be asked it ends with that list. With a snapshot id, a script says with it that the id is meant although it is not of the named repository"
         },
         "no_seed": {
           "type": "boolean",
@@ -513,7 +513,7 @@
   },
   {
     "name": "backup_status",
-    "description": "Show backup status and timer state on a remote machine. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+    "description": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -657,7 +657,7 @@
         },
         "store": {
           "type": "boolean",
-          "description": "Have the server re-hash all stored data of this repository and name any missing or corrupt part"
+          "description": "Have the server re-hash all stored data of this repository, its forks and its copies on other machines, and name any missing or corrupt part"
         },
         "restore_test": {
           "type": "boolean",

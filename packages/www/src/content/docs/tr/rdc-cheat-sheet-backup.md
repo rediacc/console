@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: tr
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # Yedekleme Kopya Kağıdı
@@ -23,7 +23,7 @@ Anlık görüntüler, geri yüklemeler, saklama, zamanlamalar ve depoları makin
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Bir anlık görüntü yükler: önce tam envanter, sonra değişen veri |
 | `rdc backup snapshot <repo> --dry-run` | Nelerin yükleneceğini bildirir |
-| `rdc backup manifests <repo>` | Saklanan anlık görüntüleri listeler |
+| `rdc backup manifests <repo>` | Saklanan anlık görüntüleri deposu ve makinesiyle listeler |
 | `rdc backup browse <repo>` | Bir deponun içerdiği dosyaları listeler |
 | `rdc backup verify <repo>` | Yedeği parça deposuna karşı doğrular |
 | `rdc backup usage` | Kotaya karşı saklanan baytlar |
@@ -49,7 +49,7 @@ Bir strateji bir hedefi, bir zamanlamayı ve bir modu bağlar. `backup schedule`
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Stratejileri inceler veya siler |
 | `rdc backup schedule -m <machine>` | Stratejileri dağıtır; `--dry-run` zamanlayıcıları önizler |
 | `rdc backup run [<name>] -m <machine>` | Stratejileri hemen çalıştırır |
-| `rdc backup status [<name>] -m <machine>` | Zamanlayıcı durumu ve son sonuçlar |
+| `rdc backup status [<name>] -m <machine>` | Zamanlayıcı durumu, son sonuçlar ve yedeği durmuş depolar |
 | `rdc backup cancel [<name>] -m <machine>` | Çalışan yedekleri iptal eder |
 
 ## Depoları makineler arasında taşıma

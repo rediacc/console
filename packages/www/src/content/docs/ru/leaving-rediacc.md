@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: ru
-sourceHash: "f0b12abcfdb76417"
-sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+sourceHash: "fd61711d8454a0fd"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Как уйти с Rediacc
@@ -45,7 +45,7 @@ rdc repo up my-app
 
 Снова запустите приложение командой `rdc repo up my-app`, она последняя в списке выше. Копия лежит на диске как `server-1/my-app.latest.<time>.img`, более поздних изменений в ней нет. Для окончательного переезда выполните первые две команды ещё раз и не запускайте приложение. Каждый запуск создаёт отдельный файл. С `--update` передаются только различия, и новая копия заменяет старую.
 
-Для более ранних состояний скачайте и размещённые у Rediacc копии. Идентификаторы показывает `rdc backup manifests`:
+Для более ранних состояний скачайте и размещённые у Rediacc копии. Идентификаторы показывает `rdc backup manifests`, каждый с его репозиторием и машиной:
 
 ```bash
 export REDIACC_TOKEN=<api-token>

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: ko
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # 백업 및 복원
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. `rdc backup manifests my-app`으로 스냅샷 id를 나열합니다.
-2. `--at`으로 시점을 고릅니다. 스냅샷 id 또는 RFC 3339 시각을 받습니다. 시각은 그 시점 이전의 가장 최근 스냅샷으로 해석되며, 그보다 앞선 스냅샷이 없는 시각은 거부됩니다.
+1. `rdc backup manifests my-app`으로 스냅샷 id를 나열합니다. 목록에는 해당 리포지토리의 포크와 이전에 있던 머신의 스냅샷도 각각의 리포지토리, 머신과 함께 표시됩니다.
+2. `--at`으로 시점을 고릅니다. 스냅샷 id 또는 RFC 3339 시각을 받습니다. 시각은 그 시점 이전에 이 머신에서 만든 이 리포지토리의 가장 최근 스냅샷으로 해석되며, 그보다 앞선 스냅샷이 없는 시각은 거부됩니다. 복원은 무엇이든 읽기 전에 스냅샷이 어느 리포지토리, 어느 머신, 어느 시각의 것인지 알려 줍니다. 스냅샷이 포크처럼 다른 리포지토리의 것이면 먼저 묻고, 터미널이 없으면 중단합니다.
 3. `--as`로 결과의 이름을 정합니다. 새 이름으로 하는 복원은 아무것도 덮어쓰지 않으며, 이미 있는 이름은 거부됩니다.
 4. 전송 후 리포지토리를 배포하려면 `--up`을 추가합니다.
 
@@ -54,7 +54,7 @@ Rediacc에 저장된 시크릿은 복원해도 돌아오지 않습니다. `--up`
 | 플래그 | 효과 |
 |------|--------|
 | `--from <storeId>` | 이름을 지정한 저장소 하나만 읽으며 대체 수단 없음. [백업 대상](/en/docs/backup-destinations)을 참고하세요 |
-| `--any-stream` | `--at`과 함께 쓰면 다른 머신의 스냅샷과 계보의 포크도 고려 |
+| `--any-stream` | `--at`과 함께 쓰면 포크와 다른 머신의 백업도 나열하고 어느 것을 사용할지 묻습니다. 터미널이 없으면 목록을 보여 주고 중단하며, 스냅샷 id와 함께 쓰면 다른 리포지토리를 뜻한다는 확인이 됩니다 |
 | `--path <file-or-dir>` | `--at`과 함께 그 경로만 복원 |
 | `--to <dir>` | `--path`와 함께 놓을 위치 |
 | `--no-seed` | 모든 청크를 저장소에서 가져오며, 저장소를 읽을 수 있음을 증명 |

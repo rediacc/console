@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: et
-sourceHash: "f0b12abcfdb76417"
-sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+sourceHash: "fd61711d8454a0fd"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Rediaccist lahkumine
@@ -45,7 +45,7 @@ rdc repo up my-app
 
 Käivita rakendus uuesti käsuga `rdc repo up my-app`, mis on ülal viimane käsk. Koopia on kettal failina `server-1/my-app.latest.<time>.img` ja hilisemaid muudatusi selles pole. Lõplikuks kolimiseks käivita kaks esimest käsku veel kord ja jäta rakendus seisma. Iga käivitus kirjutab oma faili. Valikuga `--update` saadetakse ainult erinevused ja uus koopia asendab vanema.
 
-Varasemate seisude jaoks laadi alla ka majutatud varukoopiad. Tunnuseid näitab `rdc backup manifests`:
+Varasemate seisude jaoks laadi alla ka majutatud varukoopiad. Tunnuseid näitab `rdc backup manifests`, igaüht koos hoidla ja masinaga:
 
 ```bash
 export REDIACC_TOKEN=<api-token>

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: zh
-sourceHash: "2bd812efcdb5b4ff"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "95856f79d2165988"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 验证与修复备份
@@ -35,9 +35,9 @@ rdc backup check my-app
 ```
 
 - `--deep` 会在机器上重新计算每个单元的哈希。
-- `--store` 让服务器重新计算每个已存储数据块的哈希，并指出任何缺失或损坏的数据块。
+- `--store` 让服务器重新计算每个已存储数据块的哈希，并指出任何缺失或损坏的数据块。检查范围包括该仓库、它的分叉以及它在其他机器上的副本，因为它们共享数据块。
 - `--restore-test` 会从存储中把锚点的快照恢复到一个临时名称下，进行比较，然后删除该副本。当源机器没有足够的空闲空间时，`--restore-to <machine>` 可在别处运行。
-- `rdc backup check` 用口令打开最近一个快照的列表，并把一个文件恢复到临时目录。`--path <file>` 用来选择文件。没有存储列表的快照不会被标为 `proven`。
+- `rdc backup check` 取此仓库在其机器上的最新快照，用口令打开它的列表，并把一个文件恢复到临时目录。分叉请用 `name:tag` 检查。`--path <file>` 用来选择文件。没有存储列表的快照不会被标为 `proven`。
 
 前三个选项不能组合使用。计划单元不持有口令，所以 `check` 和 `--restore-test` 要在 CLI 中运行。每月和每季度一次是合理的频率。
 

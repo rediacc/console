@@ -10,7 +10,9 @@
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlannedStep } from '../../services/jobs/steps-support.js';
+import { asked } from './one-line.js';
 
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,
@@ -198,7 +200,7 @@ describe('backup restore --path', () => {
 
     const call = mockExecuteRepoFunction.mock.calls.find((c) => c[0] === 'backup_restore_path');
     expect(call?.[3]).toMatchObject({ at: SNAPSHOT, to: '' });
-    expect(mockExecuteRepoFunction.mock.calls.map((c) => c[0])).toContain('backup_verify');
+    expect(asked.at(-1)?.named).toMatchObject({ key: 'r', machine: 'm1' });
   });
 
   it.each([
@@ -371,7 +373,7 @@ describe('backup restore --path', () => {
     await run(['r@c1', '--at', '2026-08-14T12:00:00Z', '--path', '/a', '-m', 'm2']);
 
     const machines = mockExecuteRepoFunction.mock.calls.map((c) => [c[0], c[2]]);
-    expect(machines).toContainEqual(['backup_verify', 'm2']);
+    expect(asked.at(-1)?.named.machine).toBe('m2');
     expect(machines).toContainEqual(['backup_restore_path', 'm2']);
   });
 
@@ -403,7 +405,7 @@ describe('backup restore --path', () => {
     await run(['r@m1', '--at', '2026-08-14T12:00:00Z', '--path', '/a', '-m', 'm2']);
 
     const machines = mockExecuteRepoFunction.mock.calls.map((c) => [c[0], c[2]]);
-    expect(machines).toContainEqual(['backup_verify', 'm1']);
+    expect(asked.at(-1)?.named.machine).toBe('m1');
     expect(machines).toContainEqual(['backup_restore_path', 'm2']);
   });
 });

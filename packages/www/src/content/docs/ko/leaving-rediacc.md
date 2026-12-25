@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: ko
-sourceHash: "f0b12abcfdb76417"
-sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+sourceHash: "fd61711d8454a0fd"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Rediacc 떠나기
@@ -45,7 +45,7 @@ rdc repo up my-app
 
 위의 마지막 명령인 `rdc repo up my-app`으로 애플리케이션을 다시 시작합니다. 사본은 드라이브의 `server-1/my-app.latest.<time>.img`이며, 이후의 변경 사항은 들어 있지 않습니다. 최종 이전 때는 처음 두 명령을 한 번 더 실행하고 애플리케이션을 중지된 상태로 둡니다. 실행할 때마다 별도의 파일이 만들어집니다. `--update`를 사용하면 차이만 전송되고 새 사본이 이전 사본을 대체합니다.
 
-이전 상태가 필요하면 호스팅 백업도 다운로드합니다. ID는 `rdc backup manifests`로 확인합니다.
+이전 상태가 필요하면 호스팅 백업도 다운로드합니다. ID는 `rdc backup manifests`로 확인하며, 각 ID에 리포지토리와 머신이 함께 표시됩니다.
 
 ```bash
 export REDIACC_TOKEN=<api-token>

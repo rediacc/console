@@ -43,7 +43,8 @@ export function renderBackupScheduleStatus(
     return rows;
   }
   // Set before the rows print, so a JSON envelope carrying them says success:false.
-  const code = scheduleStatusExitCode(rows);
+  const stopped = namedIn(rows, targets, 'stopped');
+  const code = scheduleStatusExitCode(rows) || (stopped.length > 0 ? 1 : 0);
   if (code !== 0) setExitCode(code);
   // One row per destination store of each unit's strategy: the store, its newest snapshot, last verify and clean-up state ride beside the unit's own columns.
   outputService.print(
@@ -61,6 +62,12 @@ export function renderBackupScheduleStatus(
     ),
     getOutputFormat()
   );
+  if (stopped.length > 0) {
+    outputService.warn(
+      `The backup of ${stopped.join(', ')} has stopped, whatever the newest snapshot in the table is: that is of any repository on ${machineName}`
+    );
+  }
+  sayWhatIsMissing(machineName, namedIn(rows, targets, 'none'), targets?.doubt);
   const unread = rows.filter((r) => r.unread);
   if (unread.length > 0) {
     outputService.error(
@@ -68,6 +75,42 @@ export function renderBackupScheduleStatus(
     );
   }
   return rows;
+}
+
+/** Said each time, and no error: a schedule may leave a repository out on purpose. */
+function sayWhatIsMissing(
+  machineName: string,
+  none: string[],
+  doubt: StatusTargets['doubt']
+): void {
+  if (none.length > 0) {
+    outputService.warn(
+      `NO BACKUP of its own from ${machineName}: ${none.join(', ')}. The exit code does not count this, because a schedule may leave a repository out on purpose`
+    );
+  }
+  if (doubt === 'machine-unknown') {
+    outputService.warn(
+      `The config does not know the machine code of ${machineName} yet, so backups of the same repositories from another machine count here too, and can hide one that has stopped. rdc writes the code down with the next license for ${machineName}. Until then see "Backup Coverage" in: rdc machine status ${machineName}`
+    );
+  }
+  if (doubt === 'unreadable') {
+    outputService.warn(
+      `The account server does not say what is stored, so nobody can tell here whether a backup has stopped. See "Backup Coverage" in: rdc machine status ${machineName}`
+    );
+  }
+}
+
+/** The repositories named in one of the two lists, for the stores these units write to. */
+function namedIn(
+  rows: ScheduleStatusRow[],
+  targets: StatusTargets | undefined,
+  list: 'stopped' | 'none'
+): string[] {
+  const stores = new Set(rows.flatMap((r) => targets?.byStrategy[r.strategy] ?? []));
+  const names = [...stores].flatMap((store) =>
+    (targets?.stores[store]?.[list] ?? []).map((name) => `"${name}" (${store})`)
+  );
+  return [...new Set(names)];
 }
 
 function statusLabel(r: ScheduleStatusRow): string {

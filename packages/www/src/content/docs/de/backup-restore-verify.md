@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: de
-sourceHash: "2bd812efcdb5b4ff"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "95856f79d2165988"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Backups verifizieren und reparieren
@@ -35,9 +35,9 @@ rdc backup check my-app
 ```
 
 - `--deep` hasht jede Zelle auf der Maschine erneut.
-- `--store` lässt den Server jeden gespeicherten Chunk erneut hashen und jeden fehlenden oder beschädigten benennen.
+- `--store` lässt den Server jeden gespeicherten Chunk erneut hashen und jeden fehlenden oder beschädigten benennen. Geprüft werden das Repository mit seinen Forks und seinen Kopien auf anderen Maschinen, weil sie sich Chunks teilen.
 - `--restore-test` stellt den Snapshot des Ankers unter einem Wegwerfnamen aus dem Store wieder her, vergleicht ihn und löscht die Kopie. `--restore-to <machine>` führt es woanders aus, wenn es der Quelle an freiem Platz fehlt.
-- `rdc backup check` öffnet das Verzeichnis eines jüngeren Snapshots mit der Passphrase und stellt eine Datei in einem Scratch-Verzeichnis wieder her. `--path <file>` wählt die Datei. Ein Snapshot ohne gespeichertes Verzeichnis ist nicht `proven`.
+- `rdc backup check` nimmt den neuesten Snapshot dieses Repositorys von seiner Maschine, öffnet dessen Verzeichnis mit der Passphrase und stellt eine Datei in einem Scratch-Verzeichnis wieder her. Prüfen Sie einen Fork als `name:tag`. `--path <file>` wählt die Datei. Ein Snapshot ohne gespeichertes Verzeichnis ist nicht `proven`.
 
 Die ersten drei lassen sich nicht kombinieren. Geplante Units halten keine Passphrase, daher laufen `check` und `--restore-test` aus der CLI. Monatlich und vierteljährlich ist ein vernünftiger Takt.
 

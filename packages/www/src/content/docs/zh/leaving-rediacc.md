@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: zh
-sourceHash: "f0b12abcfdb76417"
-sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+sourceHash: "fd61711d8454a0fd"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # 离开 Rediacc
@@ -45,7 +45,7 @@ rdc repo up my-app
 
 用上面的最后一条命令 `rdc repo up my-app` 重新启动应用。副本是硬盘上的 `server-1/my-app.latest.<time>.img`，不包含此后的变更。最终迁移时，再次运行前两条命令，并让应用保持停止。每次运行都会写入一个单独的文件。使用 `--update` 时只传输差异，新副本会取代旧副本。
 
-如需更早的状态，请同时下载托管备份。`rdc backup manifests` 会列出 ID：
+如需更早的状态，请同时下载托管备份。`rdc backup manifests` 会列出 ID，每个都附有所属仓库和机器：
 
 ```bash
 export REDIACC_TOKEN=<api-token>

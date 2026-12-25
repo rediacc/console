@@ -21,7 +21,7 @@ Commands for snapshots, restores, retention, schedules and moving repositories b
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Upload a snapshot: full inventory first, changed data after |
 | `rdc backup snapshot <repo> --dry-run` | Report what would be uploaded |
-| `rdc backup manifests <repo>` | List stored snapshots |
+| `rdc backup manifests <repo>` | List stored snapshots with their repository and machine |
 | `rdc backup browse <repo>` | List the files a repository contains |
 | `rdc backup verify <repo>` | Verify the backup against the chunk store |
 | `rdc backup usage` | Stored bytes against the quota |
@@ -47,7 +47,7 @@ A strategy binds a destination, a schedule and a mode. `backup schedule` deploys
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Inspect or delete strategies |
 | `rdc backup schedule -m <machine>` | Deploy strategies; `--dry-run` previews the timers |
 | `rdc backup run [<name>] -m <machine>` | Run strategies now |
-| `rdc backup status [<name>] -m <machine>` | Timer state and recent results |
+| `rdc backup status [<name>] -m <machine>` | Timer state, recent results and repositories whose backup has stopped |
 | `rdc backup cancel [<name>] -m <machine>` | Cancel running backups |
 
 ## Move repositories between machines

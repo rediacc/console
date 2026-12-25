@@ -17,6 +17,7 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
+import { chooseLine, type NamedRepository, sayWhose } from '../services/backup/backup-lines.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
@@ -26,7 +27,8 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { shellQuote } from '../utils/shell-quote.js';
-import type { BackupManifestsResponse } from './backup-storage.js';
+import { askingItsMachine } from './backup-restore-chunk.js';
+import type { BackupManifestEntry } from './backup-storage.js';
 import { lineageOf, RENET_NO_LISTING_EXIT } from './backup-storage-browse.js';
 import { type BrowseListing, parseBrowseResult } from './backup-storage-parser.js';
 import { postVerification, type VerificationAnswer } from './backup-verification.js';
@@ -105,17 +107,22 @@ async function removeScratch(
   }
 }
 
-/** The newest snapshot of the lineage, by parsed time. */
+/** The newest snapshot of this repository from this machine: proving a relative's says nothing about it. */
 async function newestSnapshot(
-  lineage: string
-): Promise<BackupManifestsResponse['manifests'][number] | undefined> {
+  named: NamedRepository
+): Promise<BackupManifestEntry & { lineage: string }> {
   assertHostedBackupAccount();
-  const index = await accountServerFetch<BackupManifestsResponse>(
-    `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
+  const { line } = await chooseLine(named, new Date().toISOString());
+  const rows = await Promise.all(
+    Object.values(line.anchors).map((anchor) =>
+      accountServerFetch<BackupManifestEntry>(
+        `/account/api/v1/backups/snapshots/resolve?lineage=${encodeURIComponent(line.lineage)}&anchorSnapshotId=${encodeURIComponent(anchor)}`
+      )
+    )
   );
-  return [...index.manifests]
-    .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
-    .at(0);
+  const [newest] = rows.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const lineage = await sayWhose(named, newest.snapshotId, { chosen: true });
+  return { ...newest, lineage };
 }
 
 const REASON_NO_INDEX = 'no stored listing';
@@ -143,13 +150,15 @@ async function resolveTarget(repoRef: string, debug: boolean | undefined): Promi
     throw new ValidationError(t('commands.backup.check.needsCredential', { name: repoKey }));
   }
   const lineage = lineageOf(repo);
-  const snapshot = await newestSnapshot(lineage);
-  if (!snapshot)
-    throw new ValidationError(t('commands.backup.check.noSnapshot', { name: repoKey }));
+  const named = {
+    ...{ key: repoKey, guid: repo.repositoryGuid, lineage, machine: machineName },
+    command: 'check' as const,
+  };
+  const snapshot = await newestSnapshot(askingItsMachine(named, debug));
   return {
     repoKey,
     machineName,
-    lineage,
+    lineage: snapshot.lineage,
     snapshotId: snapshot.snapshotId,
     hasIndex: snapshot.hasIndex !== false,
     datastore: undefined,

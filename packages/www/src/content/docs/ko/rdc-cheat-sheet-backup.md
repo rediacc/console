@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ko
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # 백업 치트 시트
@@ -23,7 +23,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | 스냅샷 업로드: 먼저 전체 목록, 이후에는 바뀐 데이터 |
 | `rdc backup snapshot <repo> --dry-run` | 업로드될 내용을 보고 |
-| `rdc backup manifests <repo>` | 저장된 스냅샷 나열 |
+| `rdc backup manifests <repo>` | 저장된 스냅샷을 리포지토리, 머신과 함께 나열 |
 | `rdc backup browse <repo>` | 리포지토리에 들어 있는 파일 나열 |
 | `rdc backup verify <repo>` | 청크 저장소와 대조해 백업 검증 |
 | `rdc backup usage` | 할당량 대비 저장된 바이트 |
@@ -49,7 +49,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | 전략 조회 또는 삭제 |
 | `rdc backup schedule -m <machine>` | 전략 배포. `--dry-run`은 타이머를 미리 보여 줌 |
 | `rdc backup run [<name>] -m <machine>` | 전략을 지금 실행 |
-| `rdc backup status [<name>] -m <machine>` | 타이머 상태와 최근 결과 |
+| `rdc backup status [<name>] -m <machine>` | 타이머 상태, 최근 결과, 백업이 중단된 리포지토리 |
 | `rdc backup cancel [<name>] -m <machine>` | 실행 중인 백업 취소 |
 
 ## 머신 간 리포지토리 이동

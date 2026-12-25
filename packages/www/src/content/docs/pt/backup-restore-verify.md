@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: pt
-sourceHash: "2bd812efcdb5b4ff"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "95856f79d2165988"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Verificar e Reparar Backups
@@ -35,9 +35,9 @@ rdc backup check my-app
 ```
 
 - O `--deep` volta a calcular o hash de todas as células na máquina.
-- O `--store` faz o servidor recalcular o hash de todos os chunks guardados e nomear os que faltem ou estejam corrompidos.
+- O `--store` faz o servidor recalcular o hash de todos os chunks guardados e nomear os que faltem ou estejam corrompidos. Abrange o repositório com os seus forks e as suas cópias noutras máquinas, porque partilham chunks.
 - O `--restore-test` restaura o snapshot da âncora com um nome descartável a partir do armazenamento, compara-o e elimina a cópia. O `--restore-to <machine>` executa-o noutro local quando a origem não tem espaço livre.
-- O `rdc backup check` abre a listagem de um snapshot recente com a frase-passe e restaura um ficheiro para um diretório temporário. O `--path <file>` escolhe o ficheiro. Um snapshot sem listagem guardada não fica `proven`.
+- O `rdc backup check` usa o snapshot mais recente deste repositório na sua máquina, abre a respetiva listagem com a frase-passe e restaura um ficheiro para um diretório temporário. Verifique um fork como `name:tag`. O `--path <file>` escolhe o ficheiro. Um snapshot sem listagem guardada não fica `proven`.
 
 Os três primeiros não se podem combinar. As unidades agendadas não têm frase-passe, pelo que `check` e `--restore-test` correm a partir da CLI. Uma cadência mensal ou trimestral é razoável.
 

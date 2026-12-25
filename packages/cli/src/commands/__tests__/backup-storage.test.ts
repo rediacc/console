@@ -8,6 +8,13 @@ vi.mock('../../i18n/index.js', () => ({
 
 const mockAccountServerFetch = vi.hoisted(() => vi.fn());
 // These verbs read the hosted backup plane, which needs a login (PLAN-free-license R13); a logged-in operator is the case under test.
+const mockOwners = vi.hoisted(() => vi.fn());
+const mockElsewhere = vi.hoisted(() => vi.fn());
+vi.mock('../../services/backup/backup-lines.js', () => ({
+  ownersByStream: mockOwners,
+  backupsElsewhere: mockElsewhere,
+  SNAPSHOT_ID: /^\d{8}T\d{6}Z-[0-9a-f]{16}$/,
+}));
 vi.mock('../../services/account/subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({
     kind: 'ready',
@@ -208,6 +215,26 @@ describe('backup verify', () => {
 });
 
 describe('backup manifests', () => {
+  beforeEach(() => void mockElsewhere.mockReset().mockResolvedValue([]));
+
+  it('a restored app: the listing says that there are earlier backups in another lineage, and how to get them', async () => {
+    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop2:latest' });
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'app2' });
+    mockAccountServerFetch.mockResolvedValue({ manifests: [] });
+    const newest = '20261212T020000Z-aaaaaaaaaaaaaaaa';
+    mockElsewhere.mockResolvedValue([
+      { machine: 'web', machineName: 'web', isReplaced: true, newest },
+    ]);
+    const { outputService } = await import('../../services/core/output.js');
+    await run(['manifests', 'shop2']);
+    expect(mockElsewhere).toHaveBeenCalledWith('app2', 'app2');
+    expect(outputService.info).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /"shop2" has more backups.*earlier.*20261212T020000Z-a+\..*rdc backup restore shop2@web -m <machine> --as <name> --at <time>/
+      )
+    );
+  });
+
   it('scopes to a repo lineage when a ref is given', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
@@ -236,6 +263,37 @@ describe('backup manifests', () => {
     addedChunkCount: 3,
     createdAt: '2026-10-01T10:00:00.000Z',
     ...over,
+  });
+
+  const FORK = {
+    ...{ repository: 'shop:test', repositoryGuid: 'fork-1', machine: 'm1', machineId: 'code-1' },
+    ...{ isFork: true, isOldPlace: false },
+  };
+  const OLD = { ...FORK, repository: 'shop', machine: 'm0', isFork: false, isOldPlace: true };
+  const listed = { manifests: [entry({}), entry({ streamId: 's-2' }), entry({ streamId: 's-3' })] };
+
+  it('says of each snapshot which repository and machine it came from', async () => {
+    mockAccountServerFetch.mockResolvedValue(listed);
+    mockOwners.mockResolvedValue(
+      new Map([
+        ['s-1', FORK],
+        ['s-2', OLD],
+      ])
+    );
+    await run(['manifests']);
+    const rows = JSON.parse(mockPrint.mock.calls[0]?.[0] as string) as Record<string, string>[];
+    expect(rows.map((r) => [r.repo, r.machine])).toEqual([
+      ['shop:test', 'm1'],
+      ['shop', 'm0 (not its place now)'],
+      [expect.any(String), '-'],
+    ]);
+  });
+
+  it('says so when the account server does not tell', async () => {
+    mockAccountServerFetch.mockResolvedValue(listed);
+    mockOwners.mockResolvedValue(undefined);
+    await run(['manifests']);
+    expect(outputService.warn).toHaveBeenCalledWith('commands.backup.manifests.ownersUnknown');
   });
 
   it('renders newest first with repo name, short parent, humanized sizes and index', async () => {

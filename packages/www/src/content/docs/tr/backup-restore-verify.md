@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: tr
-sourceHash: "2bd812efcdb5b4ff"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "95856f79d2165988"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Yedekleri Doğrulama ve Onarma
@@ -35,9 +35,9 @@ rdc backup check my-app
 ```
 
 - `--deep`, makinedeki her hücreyi yeniden özetler.
-- `--store`, sunucunun saklanan her parçayı yeniden özetlemesini sağlar ve eksik ya da bozuk olanları adlandırır.
-- `--restore-test`, çapanın anlık görüntüsünü depodan geçici bir adla geri yükler, karşılaştırır ve kopyayı siler. Kaynakta boş alan yoksa `--restore-to <machine>` bunu başka yerde çalıştırır.
-- `rdc backup check`, yakın tarihli bir anlık görüntünün listesini parolayla açar ve bir dosyayı geçici bir dizine geri yükler. `--path <file>` dosyayı seçer. Saklanan listesi olmayan bir anlık görüntü `proven` olmaz.
+- `--store`, sunucunun saklanan her parçayı yeniden özetlemesini sağlar ve eksik ya da bozuk olanları adlandırır. Chunk'ları paylaştıkları için depoyu fork'ları ve diğer makinelerdeki kopyalarıyla birlikte kapsar.
+- `--restore-test`, çapanın anlık görüntüsünü yedek deposundan geçici bir adla geri yükler, karşılaştırır ve kopyayı siler. Kaynakta boş alan yoksa `--restore-to <machine>` bunu başka yerde çalıştırır.
+- `rdc backup check`, bu deponun kendi makinesinden alınmış en yeni anlık görüntüsünü alır, listesini parolayla açar ve bir dosyayı geçici bir dizine geri yükler. Bir fork'u `name:tag` olarak denetleyin. `--path <file>` dosyayı seçer. Saklanan listesi olmayan bir anlık görüntü `proven` olmaz.
 
 İlk üçü birleştirilemez. Zamanlanmış birimler parola tutmaz; bu yüzden `check` ve `--restore-test` CLI'dan çalışır. Aylık ve üç aylık makul bir sıklıktır.
 

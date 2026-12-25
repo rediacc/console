@@ -2168,7 +2168,7 @@
         "fromNeedsAt": "--from names the backup store a snapshot is read from, so it needs --at.",
         "liveMountListing": "Snapshot {{snapshot}}'s listing was read from the live mount close to when it was taken, so it may differ slightly from the stored image. A restore returns the stored image exactly.",
         "noListing": "Snapshot {{snapshot}} of {{name}} has no stored file listing, so it cannot be browsed. Restore it to inspect its files.",
-        "optionAt": "List the snapshot taken at or before this time, or this snapshot id (reads the backup store)",
+        "optionAt": "List the snapshot of this repository taken at or before this time, or this snapshot id (reads the backup store). Name a fork as name:tag",
         "optionFrom": "With --at, read the snapshot from this backup store instead of the best-ranked one",
         "optionDepth": "Limit descent to N levels (0 for unlimited)",
         "optionLimit": "Maximum entries to return (0 for unlimited)",
@@ -2199,9 +2199,10 @@
       },
       "manifests": {
         "descriptionShort": "List backup snapshot manifests recorded on the server",
-        "description": "List backup snapshot manifests recorded on the server",
+        "description": "List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. A named repository is listed with its forks and with every machine it was on",
         "fetching": "Fetching backup manifests...",
         "empty": "No backup manifests found.",
+        "ownersUnknown": "The account server does not say which repository and machine each snapshot came from.",
         "optionLimit": "Rows per page (default and maximum 500)",
         "optionBefore": "Page cursor from a previous listing (nextBefore)",
         "optionIncludeDeleted": "Include snapshots whose delayed delete is pending",
@@ -2223,9 +2224,9 @@
           "asNewRepo": "Restore a backup as a new repository and start it."
         },
         "failed": "Restore of {{name}} failed",
-        "optionAnyStream": "With --at, also consider snapshots written by other machines and forks of this lineage (default: only this repo on its source machine)",
+        "optionAnyStream": "With --at, choose from the backups of the whole family: forks and other machines too. Lists each with repository, machine and time, and asks which one; where nobody can be asked it ends with that list. With a snapshot id, a script says with it that the id is meant although it is not of the named repository",
         "optionAs": "Name for the restored repository (defaults to the artifact name)",
-        "optionAt": "Restore a point-in-time: a snapshot id or an RFC3339 time (restores from the backup store)",
+        "optionAt": "Restore a point in time from the backup store: a snapshot id, or an RFC3339 time, which is looked up in the backups of this repository from this machine",
         "optionDatastore": "Restore into this named datastore (its attached machine hosts it)",
         "optionFrom": "Read the snapshot from this backup store (default: the store with the newest verified snapshot, falling back to the next on a store failure)",
         "noSeedNeedsSnapshot": "--no-seed applies to restores from a chunk-store snapshot, and this repository has none.",
@@ -2243,7 +2244,7 @@
         "restoringSnapshot": "Restoring {{name}} from snapshot {{snapshot}}...",
         "sourceUnknown": "No repository named \"{{name}}\" is known in this config, so its backup artifact cannot be located.",
         "targetExists": "\"{{name}}\" already exists. Restore under another name (--as).",
-        "streamUnknown": "Cannot tell which backup stream is this repo on its source machine (its backup verify failed, or it reports no committed snapshot that the index lists). Pass --any-stream to choose among every stream of this lineage.",
+        "streamUnknown": "Cannot tell which backup stream is this repo on its source machine (its backup verify failed, or it reports no committed snapshot that the index lists). Nothing was read. Name one snapshot with --at <id>: rdc backup manifests lists them.",
         "stats": "Restore fetched {{fetched}} chunks ({{bytes}}), reused {{reused}}, trusted {{known}} cells from the anchor and punched {{punched}} stale cells (cell size {{cellBytes}}).",
         "statsSeed": "Seed: started from the {{seed}} image of {{guid}} (probe read {{probe}}).",
         "statsSeedSkipped": "Seed skipped: {{skipped}}",
@@ -2381,7 +2382,7 @@
       },
       "status": {
         "descriptionShort": "Show backup status and timer state on a remote machine",
-        "description": "Show backup status and timer state on a remote machine"
+        "description": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own"
       },
       "strategy": {
         "description": "Manage named backup strategies (hot/cold modes, destinations, scheduling)",
@@ -2527,7 +2528,7 @@
         "descriptionShort": "Verify a repository's backup anchor against the backup store",
         "description": "Verify a repository's backup anchor against the backup store",
         "optionDeep": "Re-hash all recorded data (full verification) instead of a sampled check",
-        "optionStore": "Have the server re-hash all stored data of this repository and name any missing or corrupt part",
+        "optionStore": "Have the server re-hash all stored data of this repository, its forks and its copies on other machines, and name any missing or corrupt part",
         "starting": "Verifying backup for {{name}} ({{level}})...",
         "completed": "Backup verified for {{name}}",
         "failed": "Backup verification failed for {{name}}",
@@ -2580,7 +2581,7 @@
         "summarySizes": "  size {{apparent}} (allocated {{allocated}}), received {{literal}}, matched {{matched}}, sha256 {{sha256}}",
         "summaryError": "  error: {{error}}",
         "optionStore": "Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN",
-        "optionAt": "With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)",
+        "optionAt": "With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag)",
         "optionFrom": "With --store, read from this backup store instead of the best-ranked one; it never falls back to another store",
         "storeDone": "{{repo}}: fetched snapshot {{snapshot}} -> {{image}} ({{bytes}} bytes fetched)",
         "storeCellsRoot": "Snapshot root check: {{outcome}}",
@@ -2634,10 +2635,9 @@
       },
       "check": {
         "descriptionShort": "Prove a stored snapshot opens with the passphrase by restoring one file",
-        "description": "Prove a stored snapshot opens with the passphrase by restoring one file",
+        "description": "Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. Forks have snapshots of their own; check one as name:tag",
         "needsCredential": "{{name}} has no credential in this config, so its listing cannot be opened.",
         "noIndex": "Snapshot {{snapshot}} of {{name}} has no stored listing, so it cannot be checked this way. It is not proven.",
-        "noSnapshot": "{{name}} has no stored snapshot to check.",
         "optionPath": "The file to restore and compare (default: the smallest non-empty file)",
         "scratchLeft": "The scratch directory {{path}} could not be removed on {{machine}}."
       },

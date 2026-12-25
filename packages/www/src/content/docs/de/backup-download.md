@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # Backup-Download
@@ -49,7 +49,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 `--store` baut das Image aus dem Chunk-Store auf, ohne dass eine Maschine beteiligt ist. Es nimmt genau einen Repository-Namen und keines der oben genannten Flags für den Maschinen-Download, weil der Abruf aus dem Store jeden Chunk verifiziert und selbst fortsetzt.
 
 - **Token.** `REDIACC_TOKEN` braucht die Scopes `backup:read` und `backup:restore`. Eine CLI-Anmeldung trägt nie `backup:restore`, erstellen Sie das Token daher auf der Seite API Tokens des Portals, für ein Team, als Owner oder Admin der Organisation.
-- **Snapshot.** Der neueste wird abgerufen. `--at <time|snapshot>` wählt einen anderen, und `--from <storeId>` liest einen benannten [Store](/de/docs/backup-destinations).
+- **Snapshot.** Der neueste des genannten Repositorys wird abgerufen. Ein Fork hat eigene Snapshots, nennen Sie ihn also als `name:tag`. `--at <time|snapshot>` wählt einen anderen, und `--from <storeId>` liest einen benannten [Store](/de/docs/backup-destinations).
 - **Fortsetzen.** Ein unterbrochener Abruf behält die Teilkopie, und derselbe Befehl macht weiter.
 
 Das Image wird nach `<dir>/<name>.<tag>.<snapshot>.img` geschrieben. `<snapshot>` ist die UTC-Zeit und die Kurz-ID des Snapshots, jeder Snapshot behält also seine eigene Datei, und ein Download verändert nie einen anderen. Außerhalb von Linux bleibt es verschlüsselt und lässt sich lokal nicht öffnen, senden Sie es daher mit `rdc backup upload` an eine Linux-Maschine.

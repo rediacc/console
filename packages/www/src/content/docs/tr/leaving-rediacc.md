@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: tr
-sourceHash: "f0b12abcfdb76417"
-sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+sourceHash: "fd61711d8454a0fd"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Rediacc'ten Ayrılma
@@ -45,7 +45,7 @@ rdc repo up my-app
 
 Uygulamayı yukarıdaki son komut olan `rdc repo up my-app` ile yeniden başlatın. Kopya, sürücüdeki `server-1/my-app.latest.<time>.img` dosyasıdır ve sonraki değişiklikleri içermez. Kesin taşıma için ilk iki komutu bir kez daha çalıştırın ve uygulamayı durmuş bırakın. Her çalıştırma kendi dosyasını yazar. `--update` ile yalnızca farklar gönderilir ve yeni kopya eskisinin yerini alır.
 
-Daha eski durumlar için barındırılan yedekleri de indirin. Kimlikleri `rdc backup manifests` listeler:
+Daha eski durumlar için barındırılan yedekleri de indirin. Kimlikleri `rdc backup manifests`, her birini deposu ve makinesiyle birlikte listeler:
 
 ```bash
 export REDIACC_TOKEN=<api-token>

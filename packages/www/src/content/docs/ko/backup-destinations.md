@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "81c58246e86e26b6"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "cdc6acbdaa08f607"
+sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 ---
 
 # 백업 대상
@@ -55,7 +55,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-i
 
 ## 대상별 상태
 
-`rdc backup status`는 대상마다 한 행을 출력합니다. 저장소, 마지막 실행과 결과, 가장 최근 스냅샷, 마지막 검증 결과, 정리가 활성화되어 있는지 여부입니다. 계정이 보고할 수 없는 저장소는 `-`로 표시되며, 누락된 실행 점검은 저장소별로 실행됩니다.
+`rdc backup status`는 대상마다 한 행을 출력합니다. 저장소, 마지막 실행과 결과, 가장 최근 스냅샷, 마지막 검증 결과, 정리가 활성화되어 있는지 여부입니다. 가장 최근 스냅샷은 머신의 어느 리포지토리의 것이든 될 수 있으므로, 추가된 두 열이 개별 리포지토리를 알려 줍니다. `stopped`는 자체 백업이 예정보다 늦어진 리포지토리를, `noBackup`은 자체 백업이 없는 리포지토리를 나열합니다. 중단된 백업이 있으면 명령은 종료 코드 1로 끝납니다. 백업이 없는 경우는 그렇지 않은데, 일정에서 리포지토리를 일부러 뺄 수 있기 때문입니다. 계정이 보고할 수 없는 저장소는 `-`로 표시되며, 누락된 실행 점검은 저장소별로 실행됩니다.
 
 ## 할당량과 정리
 

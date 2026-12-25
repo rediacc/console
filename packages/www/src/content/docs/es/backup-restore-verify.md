@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: es
-sourceHash: "2bd812efcdb5b4ff"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "95856f79d2165988"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Verificar y reparar copias de seguridad
@@ -35,9 +35,9 @@ rdc backup check my-app
 ```
 
 - `--deep` vuelve a calcular el hash de todas las celdas en la máquina.
-- `--store` hace que el servidor recalcule el hash de todos los fragmentos almacenados y nombre los que falten o estén dañados.
+- `--store` hace que el servidor recalcule el hash de todos los fragmentos almacenados y nombre los que falten o estén dañados. Abarca el repositorio con sus forks y sus copias en otras máquinas, porque comparten fragmentos.
 - `--restore-test` restaura desde el almacén la instantánea del ancla con un nombre desechable, la compara y elimina la copia. `--restore-to <machine>` lo ejecuta en otra máquina cuando el origen no tiene espacio libre.
-- `rdc backup check` abre con la frase de contraseña el listado de una instantánea reciente y restaura un archivo en un directorio temporal. `--path <file>` elige el archivo. Una instantánea sin listado almacenado no llega a `proven`.
+- `rdc backup check` toma la instantánea más reciente de este repositorio en su máquina, abre su listado con la frase de contraseña y restaura un archivo en un directorio temporal. Comprueba un fork como `name:tag`. `--path <file>` elige el archivo. Una instantánea sin listado almacenado no llega a `proven`.
 
 Las tres primeras no se pueden combinar. Las unidades programadas no tienen frase de contraseña, así que `check` y `--restore-test` se ejecutan desde la CLI. Una cadencia mensual o trimestral es razonable.
 

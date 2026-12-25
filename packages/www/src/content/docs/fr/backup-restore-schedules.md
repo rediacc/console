@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fr
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Sauvegardes planifiées
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` lance une sauvegarde immédiatement, même si aucun minuteur n'est déployé. `status` affiche les minuteurs, les résultats récents et une ligne par destination. Omettez le nom de la stratégie pour les traiter toutes.
+`run` lance une sauvegarde immédiatement, même si aucun minuteur n'est déployé. `status` affiche les minuteurs, les résultats récents et une ligne par destination, et nomme chaque dépôt dont la propre sauvegarde s'est arrêtée. Omettez le nom de la stratégie pour les traiter toutes.
 
 ## Garder les gros dépôts hors des stratégies fréquentes
 

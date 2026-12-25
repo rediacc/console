@@ -241,10 +241,10 @@ describe('inside a container dispatch: each served backup caller', () => {
     });
   });
 
-  it('backup check reads the newest snapshot', async () => {
-    answers.push(json({ manifests: [] }));
+  it('backup check asks whose backups there are', async () => {
+    answers.push(json({ streams: [] }));
     await runBackup('check', 'repo');
-    expectExecutorRequest(sent(), 'GET', 'backups/manifests', { lineage: LINEAGE, limit: '1' });
+    expectExecutorRequest(sent(), 'GET', 'backups/status');
   });
 
   it('backup check posts its verdict (postVerification)', async () => {
@@ -272,11 +272,13 @@ describe('inside a container dispatch: each served backup caller', () => {
   it('backup restore --at resolves the time (resolveSnapshotAt)', async () => {
     answers.push(json({ snapshotId: SNAPSHOT, createdAt: '2026-11-01T00:00:00Z', hasIndex: true }));
     await expect(
-      inDispatch(() => resolveSnapshotAt(LINEAGE, '2026-11-01T00:00:00Z'))
+      inDispatch(() =>
+        resolveSnapshotAt(LINEAGE, '2026-11-01T00:00:00Z', { anchorSnapshotId: SNAPSHOT })
+      )
     ).resolves.toBe(SNAPSHOT);
     expectExecutorRequest(sent(), 'GET', 'backups/snapshots/resolve', {
       lineage: LINEAGE,
-      anyStream: '1',
+      anchorSnapshotId: SNAPSHOT,
       at: '2026-11-01T00:00:00.000Z',
     });
   });

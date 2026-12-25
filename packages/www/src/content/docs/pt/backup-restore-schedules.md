@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: pt
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Backups Agendados
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-O `run` inicia um backup agora, mesmo sem temporizadores implementados. O `status` mostra os temporizadores, os resultados recentes e uma linha por destino. Omita o nome da estratégia para atuar sobre todas.
+O `run` inicia um backup agora, mesmo sem temporizadores implementados. O `status` mostra os temporizadores, os resultados recentes e uma linha por destino, e nomeia todos os repositórios cujo próprio backup parou. Omita o nome da estratégia para atuar sobre todas.
 
 ## Manter os repositórios grandes fora das estratégias frequentes
 

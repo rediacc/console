@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: pt
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Cópia de Segurança e Restauro
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Liste os ids de snapshots com `rdc backup manifests my-app`.
-2. Escolha o ponto no tempo com `--at`, que aceita um id de snapshot ou uma hora RFC 3339. Uma hora resolve-se para o snapshot mais recente igual ou anterior a ela, e uma hora sem snapshot anterior é recusada.
+1. Liste os ids de snapshots com `rdc backup manifests my-app`. A lista inclui também os snapshots dos seus forks e das máquinas onde esteve antes, cada um com o seu repositório e a sua máquina.
+2. Escolha o ponto no tempo com `--at`, que aceita um id de snapshot ou uma hora RFC 3339. Uma hora resolve-se para o snapshot mais recente deste repositório nesta máquina igual ou anterior a ela, e uma hora sem snapshot anterior é recusada. Antes de ler o que quer que seja, o restauro diz de que repositório, máquina e momento é o snapshot. Se o snapshot for de outro repositório, como um fork, pergunta primeiro, e sem terminal para.
 3. Dê nome ao resultado com `--as`. Um restauro com um novo nome não substitui nada, e um nome que já existe é recusado.
 4. Acrescente `--up` para implementar o repositório depois da transferência.
 
@@ -54,7 +54,7 @@ Os segredos guardados na Rediacc não voltam com um restauro: omita `--up`, volt
 | Opção | Efeito |
 |------|--------|
 | `--from <storeId>` | Lê um armazenamento indicado, sem alternativa. Consulte [Destinos de Backup](/pt/docs/backup-destinations) |
-| `--any-stream` | Com `--at`, considera também snapshots de outras máquinas e forks da linhagem |
+| `--any-stream` | Com `--at`, lista também os backups de forks e de outras máquinas e pergunta qual usar. Sem terminal, o comando para com a lista, e com um id de snapshot a opção confirma que se pretende outro repositório |
 | `--path <file-or-dir>` | Restaura apenas esse caminho, com `--at` |
 | `--to <dir>` | Com `--path`, onde o colocar |
 | `--no-seed` | Obtém todos os chunks do armazenamento, o que comprova que o armazenamento é legível |

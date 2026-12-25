@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: pt
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # Guia Rápido de Backups
@@ -23,7 +23,7 @@ Comandos para snapshots, restauros, retenção, agendas e para mover repositóri
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Envia um snapshot: primeiro o inventário completo, depois os dados alterados |
 | `rdc backup snapshot <repo> --dry-run` | Indica o que seria enviado |
-| `rdc backup manifests <repo>` | Lista os snapshots guardados |
+| `rdc backup manifests <repo>` | Lista os snapshots guardados com o respetivo repositório e máquina |
 | `rdc backup browse <repo>` | Lista os ficheiros que um repositório contém |
 | `rdc backup verify <repo>` | Verifica o backup face ao armazenamento de chunks |
 | `rdc backup usage` | Bytes guardados face à quota |
@@ -49,7 +49,7 @@ Uma estratégia associa um destino, uma agenda e um modo. O `backup schedule` im
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Inspeciona ou elimina estratégias |
 | `rdc backup schedule -m <machine>` | Implementa as estratégias; `--dry-run` pré-visualiza os temporizadores |
 | `rdc backup run [<name>] -m <machine>` | Executa as estratégias agora |
-| `rdc backup status [<name>] -m <machine>` | Estado dos temporizadores e resultados recentes |
+| `rdc backup status [<name>] -m <machine>` | Estado dos temporizadores, resultados recentes e repositórios cujo backup parou |
 | `rdc backup cancel [<name>] -m <machine>` | Cancela os backups em execução |
 
 ## Mover repositórios entre máquinas

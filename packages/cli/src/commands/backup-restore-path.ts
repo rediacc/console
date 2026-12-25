@@ -7,10 +7,10 @@
  */
 
 import { t } from '../i18n/index.js';
+import type { SnapshotFinder } from '../services/backup/backup-lines.js';
 import {
   executeWithStoreFallback,
   pickStores,
-  type ResolveInStore,
   storeParam,
 } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
@@ -154,7 +154,7 @@ export async function runRestorePath(args: {
   /** `--from <storeId>`: the backup store to read; without it the account's best-ranked store. */
   from?: string;
   debug?: boolean;
-  resolveSnapshot: (lineage: string, at: string) => Promise<ResolveInStore>;
+  resolveSnapshot: (lineage: string, at: string) => Promise<SnapshotFinder>;
 }): Promise<void> {
   const { repoKey, machineName, at, path, to, debug, resolveSnapshot } = args;
   const repo = await configService.getRepository(repoKey);
@@ -164,8 +164,9 @@ export async function runRestorePath(args: {
   if (!repo.credential) {
     throw new ValidationError(t('commands.backup.restore.pathNeedsCredential', { name: repoKey }));
   }
-  const lineage = lineageOf(repo);
-  const resolveIn = await resolveSnapshot(lineage, at);
+  const own = lineageOf(repo);
+  const resolveIn = await resolveSnapshot(own, at);
+  const { lineage = own } = resolveIn;
   // Each store tried resolves the time inside itself, so a fallback reads the snapshot that store holds. A store that fails for its own reasons (a 5xx, a refused grant) hands the read to the next ranked one. renet fetches into a staging file and places under --to only afterwards, rolling back what it placed on failure, so a failed attempt leaves nothing under --to for the next one to meet.
   const pick = await pickStores(lineage, args.from);
   const failedMessage = t('commands.backup.restore.pathFailed', { name: repoKey });

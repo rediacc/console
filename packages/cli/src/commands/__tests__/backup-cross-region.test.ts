@@ -63,7 +63,7 @@ describe('resolveSnapshotAt with a token from another region', () => {
 
     await expect(
       resolveSnapshotAt('f6545d49-c46e-4c14-8006-0ad5b37f3e08', '2026-08-14T12:00:00Z', {
-        anyStream: true,
+        anchorSnapshotId: '20260814T110000Z-0011223344556677',
       })
     ).rejects.toThrow();
 

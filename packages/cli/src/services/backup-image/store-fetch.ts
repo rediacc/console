@@ -9,6 +9,7 @@
 
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
+import type { SnapshotFinder } from '../backup/backup-lines.js';
 import {
   type AttemptFailure,
   HOME_STORE,
@@ -58,8 +59,8 @@ export interface RenetRun {
 
 export interface StoreFetchDeps {
   resolveLineage(ref: string): Promise<string>;
-  /** The snapshot `at` names inside `store` (a snapshot id is answered as is). */
-  resolveSnapshot(lineage: string, at: string, store: string): Promise<string>;
+  /** Whose snapshot is fetched, settled once; the answer finds it in each store tried (backup-lines.ts). */
+  snapshotsOf(ref: string, at: string, store?: string): Promise<SnapshotFinder>;
   /** `store` is absent for `home`. */
   mintSession(lineage: string, store?: string): Promise<RestoreSession>;
   /** The stores to try, ranked by the account; absent means `home` alone. */
@@ -283,10 +284,12 @@ export async function runStoreFetch(
   req: StoreFetchRequest,
   deps: StoreFetchDeps
 ): Promise<StoreFetchResult> {
-  const lineage = await refusingScope(() => deps.resolveLineage(req.ref));
+  const own = await refusingScope(() => deps.resolveLineage(req.ref));
   // No --at means the newest snapshot: a time of now resolves to it, inside each store tried.
   const at = req.at ?? deps.now().toISOString();
 
+  const resolve = await refusingScope(() => deps.snapshotsOf(req.ref, at, req.store));
+  const { lineage = own } = resolve;
   const pick: StorePick =
     req.store === undefined
       ? ((await deps.pickStores?.(lineage)) ?? { stores: [HOME_STORE], explicit: false })
@@ -297,7 +300,7 @@ export async function runStoreFetch(
   const served = await refusingScope(() =>
     runWithFallbackAt(
       pick,
-      (store) => deps.resolveSnapshot(lineage, at, store),
+      resolve,
       async (store, snapshotId) => {
         try {
           const record = await fetchFromStore(req, deps, lineage, snapshotId, store, base);

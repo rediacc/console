@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ar
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # تنزيل النسخ الاحتياطية
@@ -49,7 +49,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 يعيد `--store` بناء الصورة من مخزن الأجزاء دون أي جهاز. يقبل اسم مستودع واحداً بالضبط ولا يقبل أياً من خيارات التنزيل من الجهاز أعلاه، لأن الجلب من المخزن يتحقق من كل جزء ويستأنف بنفسه.
 
 - **الرمز.** يحتاج `REDIACC_TOKEN` إلى النطاقين `backup:read` و`backup:restore`. لا يحمل تسجيل دخول CLI النطاق `backup:restore` أبداً، فأنشئ الرمز في صفحة API Tokens بالبوابة، على فريق، بصفة مالك أو مسؤول في المؤسسة.
-- **اللقطة.** تُجلب الأحدث. يختار `--at <time|snapshot>` لقطة أخرى، ويقرأ `--from <storeId>` [مخزناً](/ar/docs/backup-destinations) محدداً.
+- **اللقطة.** تُجلب أحدث لقطة للمستودع المسمّى. وللنسخة المتفرعة لقطاتها الخاصة، فسمِّها بصيغة `name:tag`. يختار `--at <time|snapshot>` لقطة أخرى، ويقرأ `--from <storeId>` [مخزناً](/ar/docs/backup-destinations) محدداً.
 - **الاستئناف.** الجلب المقطوع يحتفظ بالنسخة الجزئية، ويواصل الأمر نفسه العمل.
 
 تُكتب الصورة في `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` هو وقت اللقطة بتوقيت UTC ومعرّفها القصير، لذلك تحتفظ كل لقطة بملفها ولا يغيّر تنزيلٌ تنزيلًا آخر أبدًا. وخارج Linux تبقى مشفّرة ولا يمكن فتحها محلياً، فأرسلها إلى جهاز Linux بالأمر `rdc backup upload`.

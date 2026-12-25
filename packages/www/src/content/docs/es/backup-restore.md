@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: es
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Copia de seguridad y restauración
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Lista los ids de instantánea con `rdc backup manifests my-app`.
-2. Elige el momento con `--at`, que acepta un id de instantánea o una hora RFC 3339. Una hora se resuelve a la instantánea más reciente igual o anterior a ella, y una hora sin instantánea anterior se rechaza.
+1. Lista los ids de instantánea con `rdc backup manifests my-app`. La lista incluye también las instantáneas de sus forks y de las máquinas en las que estuvo antes, cada una con su repositorio y su máquina.
+2. Elige el momento con `--at`, que acepta un id de instantánea o una hora RFC 3339. Una hora se resuelve a la instantánea más reciente de este repositorio en esta máquina igual o anterior a ella, y una hora sin instantánea anterior se rechaza. Antes de leer nada, la restauración dice de qué repositorio, máquina y momento es la instantánea. Si la instantánea es de otro repositorio, como un fork, primero pregunta, y sin terminal se detiene.
 3. Da nombre al resultado con `--as`. Una restauración con un nombre nuevo no sobrescribe nada, y un nombre que ya existe se rechaza.
 4. Añade `--up` para desplegar el repositorio tras la transferencia.
 
@@ -54,7 +54,7 @@ Los secretos guardados en Rediacc no vuelven con una restauración: omite `--up`
 | Opción | Efecto |
 |------|--------|
 | `--from <storeId>` | Lee un almacén concreto, sin alternativa. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations) |
-| `--any-stream` | Con `--at`, considera también instantáneas de otras máquinas y forks del linaje |
+| `--any-stream` | Con `--at`, enumera también las copias de seguridad de forks y de otras máquinas, y pregunta cuál usar. Sin terminal, el comando se detiene mostrando la lista, y con un id de instantánea la opción confirma que se quiere otro repositorio |
 | `--path <file-or-dir>` | Restaura solo esa ruta, con `--at` |
 | `--to <dir>` | Con `--path`, dónde colocarla |
 | `--no-seed` | Obtiene todos los fragmentos del almacén, lo que demuestra que el almacén se puede leer |

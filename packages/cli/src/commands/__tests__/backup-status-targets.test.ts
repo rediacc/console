@@ -9,11 +9,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockPrint = vi.hoisted(() => vi.fn());
+const mockWarn = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
     info: vi.fn(),
     success: vi.fn(),
-    warn: vi.fn(),
+    warn: mockWarn,
     error: vi.fn(),
     print: mockPrint,
   },
@@ -48,6 +49,9 @@ const stream = (
   storeId: string | undefined,
   extra: Partial<{
     lineageGuid: string;
+    repositoryGuid: string | null;
+    machineId: string;
+    overdue: boolean;
     lastRunAt: string | null;
     lastRunStatus: string | null;
     newestSnapshotAt: string | null;
@@ -56,6 +60,8 @@ const stream = (
 ) => ({
   ...(storeId === undefined ? {} : { storeId }),
   lineageGuid: 'L1',
+  repositoryGuid: 'L1',
+  machineId: 'code-1',
   lastRunAt: '2026-11-07T01:00:00Z',
   lastRunStatus: 'ok',
   newestSnapshotAt: '2026-11-07T01:00:00Z',
@@ -70,6 +76,8 @@ const known = (extra: Record<string, unknown> = {}) => ({
   newestSnapshotAt: '2026-11-07T01:00:00Z',
   verify: 'ok' as const,
   cleanup: 'enabled',
+  stopped: [],
+  none: [],
   ...extra,
 });
 
@@ -91,10 +99,11 @@ describe('summarizeStatus', () => {
             newestSnapshotAt: '2026-11-08T00:00:00Z',
             lastVerifyStatus: 'failed',
           }),
-          stream('eu-west', { lastVerifyStatus: null, lineageGuid: 'L-other' }),
+          stream('eu-west', { lastVerifyStatus: null, repositoryGuid: 'L-other' }),
         ],
       },
-      new Set(['L1'])
+      [{ name: 'shop', guid: 'L1' }],
+      ['code-1']
     );
     // A stream without storeId is home.
     expect(stores.home).toEqual({
@@ -103,6 +112,8 @@ describe('summarizeStatus', () => {
       newestSnapshotAt: '2026-11-08T00:00:00Z',
       verify: 'failed',
       cleanup: 'enabled',
+      stopped: [],
+      none: [],
     });
     expect(stores['eu-west']).toEqual({
       lastRunAt: '2026-11-07T01:00:00Z',
@@ -110,13 +121,168 @@ describe('summarizeStatus', () => {
       newestSnapshotAt: '2026-11-07T01:00:00Z',
       verify: 'ok',
       cleanup: 'disabled -- delete refused by the store',
+      stopped: [],
+      none: [],
     });
   });
 
-  it('ignores streams of lineages the machine does not hold', () => {
+  // The fork and the old image share the lineage of the app, and both are newer than its last backup.
+  const APP = {
+    overdue: true,
+    newestSnapshotAt: '2026-10-01T02:00:00Z',
+    lastRunAt: '2026-10-01T02:00:00Z',
+  };
+  const NEWER = { newestSnapshotAt: '2026-11-08T02:30:00Z', lastRunAt: '2026-11-08T02:30:00Z' };
+  const streams = [
+    stream('home', APP),
+    stream('home', { ...NEWER, repositoryGuid: 'fork' }),
+    stream('home', { ...NEWER, machineId: 'code-old' }),
+  ];
+  const shop = { name: 'shop', guid: 'L1' };
+
+  it('the backup of the app has stopped, and its fork goes on every night: the app is named', () => {
+    const { home } = summarizeStatus(
+      { streams },
+      [shop, { name: 'shop:test', guid: 'fork' }],
+      ['code-1']
+    );
+    expect(home).toMatchObject({ stopped: ['shop'], none: [] });
+  });
+
+  it('a fork the config does not have on the machine, and the image on the old one, count for nothing', () => {
+    const { home } = summarizeStatus({ streams }, [shop], ['code-1']);
+    expect(home).toMatchObject({ newestSnapshotAt: APP.newestSnapshotAt, stopped: ['shop'] });
+  });
+
+  it('a repository without a snapshot of its own is named, whatever its fork has', () => {
+    const { home } = summarizeStatus(
+      { streams: [stream('home', { ...NEWER, repositoryGuid: 'fork' })] },
+      [shop, { name: 'shop:test', guid: 'fork' }],
+      ['code-1']
+    );
+    expect(home.none).toEqual(['shop']);
+  });
+
+  it('only another machine has a backup of it: none from this one', () => {
+    const { home } = summarizeStatus(
+      { streams: [stream('home', { ...NEWER, machineId: 'code-old' })] },
+      [shop],
+      ['code-1']
+    );
+    expect(home).toMatchObject({ newestSnapshotAt: null, none: ['shop'] });
+  });
+
+  it('installed anew: the old line is overdue for ever, and says nothing once there is a new one', () => {
+    const old = stream('home', { ...APP, machineId: 'code-0' });
+    const both = { streams: [old, stream('home', NEWER)] };
+    expect(summarizeStatus(both, [shop], ['code-1', 'code-0']).home.stopped).toEqual([]);
+    expect(summarizeStatus({ streams: [old] }, [shop], ['code-1', 'code-0']).home.stopped).toEqual([
+      'shop',
+    ]);
+  });
+
+  describe('a restored app, whose first backups are in the lineage it came from', () => {
+    const early = stream('home', { ...APP, lineageGuid: 'source', lastVerifyStatus: 'failed' });
+    const own = stream('home', NEWER);
+
+    it('the earlier ones are at rest: not stopped, and its own say what is in the table', () => {
+      const atRest = { ...early, replaced: true };
+      const { home } = summarizeStatus(
+        { streams: [atRest, { ...own, replaced: false }] },
+        [shop],
+        ['code-1']
+      );
+      expect(home).toMatchObject({
+        ...{ stopped: [], none: [], lastRunAt: NEWER.lastRunAt, verify: 'ok' },
+        newestSnapshotAt: NEWER.newestSnapshotAt,
+      });
+      // Its own go on, and stop: that is said.
+      const stopped = summarizeStatus(
+        { streams: [atRest, { ...own, overdue: true, replaced: false }] },
+        [shop],
+        ['code-1']
+      );
+      expect(stopped.home.stopped).toEqual(['shop']);
+    });
+
+    it('only the earlier ones hold a snapshot: it has a backup, and that one counts', () => {
+      const { home } = summarizeStatus(
+        {
+          streams: [
+            { ...early, replaced: true },
+            { ...own, newestSnapshotAt: null },
+          ],
+        },
+        [shop],
+        ['code-1']
+      );
+      expect(home).toMatchObject({ none: [], newestSnapshotAt: APP.newestSnapshotAt });
+    });
+
+    it('an older server has one line, and does not say what is at rest: it counts as before', () => {
+      const { home } = summarizeStatus({ streams: [early] }, [shop], ['code-1']);
+      expect(home).toMatchObject({ stopped: ['shop'], newestSnapshotAt: APP.newestSnapshotAt });
+    });
+  });
+
+  it('ignores streams of repositories the machine does not hold', () => {
     expect(
-      summarizeStatus({ streams: [stream('home', { lineageGuid: 'X' })] }, new Set(['L1']))
-    ).toEqual({});
+      summarizeStatus({ streams: [stream('home', { repositoryGuid: 'X' })] }, [shop], ['code-1'])
+    ).toEqual({ home: expect.objectContaining({ newestSnapshotAt: null, none: ['shop'] }) });
+  });
+
+  it('a stopped one is said in words, and the exit code is 1', () => {
+    const targets = {
+      byStrategy: { nightly: ['home'] },
+      stores: { home: known({ stopped: ['shop'] }) },
+    };
+    renderBackupScheduleStatus('m1', [UNIT], SHOW, targets);
+    expect(mockPrint.mock.calls[0][0][0]).toMatchObject({ store: 'home', stopped: 'shop' });
+    expect(mockWarn).toHaveBeenCalledWith(
+      expect.stringContaining('backup of "shop" (home) has stopped')
+    );
+    expect(process.exitCode).toBe(1);
+    process.exitCode = 0;
+  });
+});
+
+describe('what the table cannot show is said in words, each time', () => {
+  const said = (targets: object) => {
+    mockWarn.mockClear();
+    const stores = { home: known() };
+    renderBackupScheduleStatus('m1', [UNIT], SHOW, {
+      byStrategy: { nightly: ['home'] },
+      stores,
+      ...targets,
+    });
+    const code = process.exitCode;
+    process.exitCode = 0;
+    return { text: mockWarn.mock.calls.flat().join('\n'), code: code ?? 0 };
+  };
+
+  it('nothing to say', () => {
+    expect(said({})).toEqual({ text: '', code: 0 });
+  });
+
+  it('a repository without a backup of its own: named, and the exit code is said not to count it', () => {
+    const { text, code } = said({ stores: { home: known({ none: ['shop', 'mail'] }) } });
+    expect(text).toMatch(
+      /NO BACKUP of its own from m1: "shop" \(home\), "mail" \(home\)\. The exit code does not/
+    );
+    expect(code).toBe(0);
+  });
+
+  it('a store no unit of this machine writes to is not asked for', () => {
+    expect(said({ stores: { home: known(), usb: known({ none: ['shop'] }) } }).text).toBe('');
+  });
+
+  it.each([
+    ['machine-unknown', /does not know the machine code of m1 yet.*can hide one that has stopped/],
+    ['unreadable', /nobody can tell here whether a backup has stopped/],
+  ])('%s: it says so, and names the command that knows', (doubt, words) => {
+    const { text } = said({ doubt });
+    expect(text).toMatch(words);
+    expect(text).toContain('rdc machine status m1');
   });
 });
 
@@ -135,6 +301,8 @@ describe('expandStatusRows', () => {
         verify: '-',
         cleanup: 'enabled',
         copyLag: '-',
+        stopped: '-',
+        noBackup: '-',
       },
     ]);
   });

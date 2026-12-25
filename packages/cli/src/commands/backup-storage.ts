@@ -14,6 +14,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
+import { ownersByStream } from '../services/backup/backup-lines.js';
 import { recordBackupRun } from '../services/backup/backup-runs-state.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode, writeStderr } from '../services/core/request-context.js';
@@ -31,7 +32,12 @@ import { registerBackupImmutability } from './backup-immutability.js';
 import { registerBackupReconcile } from './backup-reconcile.js';
 import { registerBackupRepair } from './backup-repair.js';
 import { registerBackupRetention, registerBackupSnapshots } from './backup-retention-commands.js';
-import { RENET_NO_LISTING_EXIT, resolveLineage, runBrowseAt } from './backup-storage-browse.js';
+import {
+  RENET_NO_LISTING_EXIT,
+  resolveLineage,
+  runBrowseAt,
+  sayWhatIsElsewhere,
+} from './backup-storage-browse.js';
 import { registerBackupSnapshot } from './backup-storage-snapshot.js';
 import { runStoreVerify } from './backup-store-verify.js';
 import { registerBackupTocKey } from './backup-toc-key.js';
@@ -207,6 +213,12 @@ function manifestsQuery(options: ManifestsOptions): string[] {
 /** `YYYY-MM-DD HH:MM` of an ISO instant. */
 const minuteOf = (iso: string): string => iso.replace('T', ' ').slice(0, 16);
 
+/** The machine a snapshot came from, marked when the config has the repository somewhere else. */
+const machineCell = (owner?: { machine: string; isOldPlace: boolean }): string => {
+  if (!owner) return '-';
+  return owner.isOldPlace ? `${owner.machine} (not its place now)` : owner.machine;
+};
+
 /** `backup manifests [repo-ref]`, the server snapshot index, optionally scoped. */
 function registerBackupManifests(backup: Command): void {
   backup
@@ -226,6 +238,8 @@ function registerBackupManifests(backup: Command): void {
         assertHostedBackupAccount();
         outputService.info(t('commands.backup.manifests.fetching'));
         if (lineage) query.unshift(`lineage=${encodeURIComponent(lineage)}`);
+        // On the first page only: the pages are those of one lineage.
+        if (repoRef && options.before === undefined) await sayWhatIsElsewhere(repoRef);
         const result = await accountServerFetch<BackupManifestsResponse>(
           `/account/api/v1/backups/manifests${query.length > 0 ? `?${query.join('&')}` : ''}`
         );
@@ -244,13 +258,24 @@ function registerBackupManifests(backup: Command): void {
           (a, b) => createdMs(b.createdAt) - createdMs(a.createdAt)
         );
 
+        // A family's listing has the snapshots of its forks and of every machine it was on.
+        const owners = sorted.length > 0 ? await ownersByStream() : undefined;
+        if (!owners && sorted.length > 0) {
+          outputService.warn(t('commands.backup.manifests.ownersUnknown'));
+        }
+        const ownerOf = (m: BackupManifestEntry) => owners?.get(m.streamId);
+
         const format = getOutputFormat();
         if (format !== 'table') {
-          // Every wire field stays; `repo` is the one addition.
-          outputService.print(
-            { ...result, manifests: sorted.map((m) => ({ ...m, repo: nameOf(m.lineageGuid) })) },
-            format
-          );
+          // Every wire field stays; `repo` (the family) and whose snapshot it is are added.
+          const described = sorted.map((m) => {
+            const { repository, repositoryGuid, machine, machineId, isFork, isOldPlace } =
+              ownerOf(m) ?? {};
+            const owner = { repository, repositoryGuid, machine, machineId, isFork, isOldPlace };
+            const known = Object.entries(owner).map(([key, value]) => [key, value ?? null]);
+            return { ...m, repo: nameOf(m.lineageGuid), ...Object.fromEntries(known) };
+          });
+          outputService.print({ ...result, manifests: described }, format);
           return;
         }
         if (sorted.length === 0) {
@@ -262,7 +287,8 @@ function registerBackupManifests(backup: Command): void {
         // Ids read `<timestamp>Z-<hash>`: the timestamp is the Snapshot column already, so the short form is the first 8 hash characters. Full ids stay in `-o json`.
         const shortId = (id: string): string => (id.split('-').pop() ?? id).slice(0, 8);
         const rows = sorted.map((m) => ({
-          repo: repoOf(m.lineageGuid),
+          repo: ownerOf(m)?.repository ?? repoOf(m.lineageGuid),
+          machine: machineCell(ownerOf(m)),
           snapshot: m.createdAt.replace('T', ' ').replace(/\..*$/, '').replace(/Z$/, ''),
           id: shortId(m.snapshotId),
           parent: m.parentSnapshotId ? shortId(m.parentSnapshotId) : '-',
@@ -276,6 +302,7 @@ function registerBackupManifests(backup: Command): void {
 
         const columns = [
           { key: 'repo', header: 'Repo' },
+          { key: 'machine', header: 'Machine' },
           { key: 'snapshot', header: 'Snapshot' },
           { key: 'id', header: 'Id' },
           { key: 'parent', header: 'Parent' },

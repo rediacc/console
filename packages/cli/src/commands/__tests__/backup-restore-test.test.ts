@@ -103,7 +103,12 @@ vi.mock('../backup-restore-chunk.js', () => ({
   resolveSnapshotAt: vi.fn(),
   runChunkRestore: vi.fn(),
   settleRestore: vi.fn(),
-  streamScopeFor: vi.fn(),
+  restoreResolver: vi.fn(),
+}));
+const otherLineage = vi.hoisted(() => vi.fn());
+vi.mock('../../services/backup/backup-lines.js', async (original) => ({
+  ...(await original<object>()),
+  otherLineageOf: otherLineage,
 }));
 vi.mock('../backup-storage-browse.js', () => ({
   RENET_NO_LISTING_EXIT: 18,
@@ -188,6 +193,7 @@ beforeEach(() => {
   });
   mocks.getLocalConfig.mockResolvedValue({ machines: { m1: {}, l1vm: {} } });
   mocks.readAnchor.mockResolvedValue(SNAP);
+  otherLineage.mockResolvedValue(undefined);
   // The index row for the anchored snapshot (10 GiB) and a datastore with room to spare.
   mocks.fetch.mockImplementation((url: string) => {
     if (url.includes('/verification'))
@@ -199,6 +205,21 @@ beforeEach(() => {
 });
 
 describe('backup verify --restore-test', () => {
+  it('a restored app whose last backup is in the other of its two lineages: it is read there', async () => {
+    otherLineage.mockResolvedValue('lineage-2');
+    mocks.fetch.mockImplementation((url: string) => {
+      if (url.includes('/verification'))
+        return Promise.resolve({ snapshotId: SNAP, verificationState: 'proven' });
+      return url.includes('lineage=lineage-2')
+        ? Promise.resolve({ snapshotId: SNAP, lineageGuid: 'lineage-2', totalBytes: 10 * GB })
+        : Promise.reject(Object.assign(new Error('none'), { status: 404 }));
+    });
+    await run(['verify', 'shop', '--restore-test']);
+    expect(otherLineage).toHaveBeenCalledWith({ lineage: 'lineage-1', guid: SOURCE_GUID }, SNAP);
+    const restore = calls().find((c) => c.functionName === 'backup_restore');
+    expect(restore?.params).toMatchObject({ at: SNAP, lineage: 'lineage-2' });
+  });
+
   it('restores the anchor snapshot under a new name with no seed, compares, and records proven', async () => {
     await run(['verify', 'shop', '--restore-test']);
 

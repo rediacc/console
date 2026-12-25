@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: es
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Copias de seguridad programadas
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` inicia una copia ahora, incluso cuando no hay temporizadores desplegados. `status` muestra los temporizadores, los resultados recientes y una fila por destino. Omite el nombre de la estrategia para actuar sobre todas.
+`run` inicia una copia ahora, incluso cuando no hay temporizadores desplegados. `status` muestra los temporizadores, los resultados recientes y una fila por destino, y nombra cada repositorio cuya propia copia se ha detenido. Omite el nombre de la estrategia para actuar sobre todas.
 
 ## Mantener los repositorios grandes fuera de las estrategias frecuentes
 

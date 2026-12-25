@@ -536,7 +536,7 @@ Run a backup now.
 
 ### rdc backup status [strategy]
 
-Show backup status and timer state on a remote machine
+Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own
 
 **Options:**
 
@@ -564,7 +564,7 @@ Show backup storage quota, stored bytes, and per-repo usage
 
 ### rdc backup manifests [repo-ref]
 
-List backup snapshot manifests recorded on the server
+List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. A named repository is listed with its forks and with every machine it was on
 
 **Options:**
 
@@ -581,7 +581,7 @@ Verify a repository's backup anchor against the backup store
 **Options:**
 
 - `--deep`: Re-hash all recorded data (full verification) instead of a sampled check
-- `--store`: Have the server re-hash all stored data of this repository and name any missing or corrupt part
+- `--store`: Have the server re-hash all stored data of this repository, its forks and its copies on other machines, and name any missing or corrupt part
 - `--restore-test`: Restore the anchor's snapshot under a throwaway name straight from the store, compare it with the anchor, record the result and delete the copy
 - `--restore-to <machine>`: With --restore-test, restore the copy on this machine instead of the source's, for a repository larger than the source's free space; the copy is held to the snapshot's manifest root and deleted afterwards
 - `--debug`: Enable debug output
@@ -597,7 +597,7 @@ List the files a repository contains. By default this is a local read-only walk 
 - `--path <subdir>`: Limit the listing to this subtree
 - `--depth <n>`: Limit descent to N levels (0 for unlimited)
 - `--limit <n>`: Maximum entries to return (0 for unlimited)
-- `--at <time|snapshot>`: List the snapshot taken at or before this time, or this snapshot id (reads the backup store)
+- `--at <time|snapshot>`: List the snapshot of this repository taken at or before this time, or this snapshot id (reads the backup store). Name a fork as name:tag
 - `--from <storeId>`: With --at, read the snapshot from this backup store instead of the best-ranked one
 - `--debug`: Enable debug output
 
@@ -721,7 +721,7 @@ Re-upload backup data the store lost or holds wrong, from this machine's copy
 
 ### rdc backup check <repo-ref>
 
-Prove a stored snapshot opens with the passphrase by restoring one file
+Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. Forks have snapshots of their own; check one as name:tag
 
 **Options:**
 
@@ -769,7 +769,7 @@ Copy repository images from a machine to a local directory or an external drive.
 - `--skip-verify`: Skip the sha256 comparison after rsync; rsync's own checksum still runs
 - `--skip-space-check`: Warn instead of refusing when the target may not have enough free space
 - `--store`: Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN
-- `--at <time|snapshot>`: With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)
+- `--at <time|snapshot>`: With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag)
 - `--from <storeId>`: With --store, read from this backup store instead of the best-ranked one; it never falls back to another store
 - `--update [file]`: Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards
 
@@ -802,9 +802,9 @@ Turn a backup artifact into a live repository. Placement is stated here.
 - `--as <name>`: Name for the restored repository (defaults to the artifact name)
 - `-m, --machine <name>`: Machine name
 - `--datastore <name>`: Restore into this named datastore (its attached machine hosts it)
-- `--at <time>`: Restore a point-in-time: a snapshot id or an RFC3339 time (restores from the backup store)
+- `--at <time>`: Restore a point in time from the backup store: a snapshot id, or an RFC3339 time, which is looked up in the backups of this repository from this machine
 - `--from <storeId>`: Read the snapshot from this backup store (default: the store with the newest verified snapshot, falling back to the next on a store failure)
-- `--any-stream`: With --at, also consider snapshots written by other machines and forks of this lineage (default: only this repo on its source machine)
+- `--any-stream`: With --at, choose from the backups of the whole family: forks and other machines too. Lists each with repository, machine and time, and asks which one; where nobody can be asked it ends with that list. With a snapshot id, a script says with it that the id is meant although it is not of the named repository
 - `--no-seed`: Fetch all data from the backup store instead of reusing data already on the machine (proves the store is readable)
 - `--allow-unopenable`: Place the image even if the repository passphrase does not open it (a snapshot from before a passphrase change)
 - `--salvage`: Continue past lost or corrupt backup data and leave the affected ranges empty (needs --as)

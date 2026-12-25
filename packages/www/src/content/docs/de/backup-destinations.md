@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "81c58246e86e26b6"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "cdc6acbdaa08f607"
+sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 ---
 
 # Backup-Ziele
@@ -55,7 +55,7 @@ Ohne `--from` ordnet der Account-Server die Stores, die die Abstammungslinie hal
 
 ## Status pro Ziel
 
-`rdc backup status` gibt pro Ziel eine Zeile aus: den Store, seinen letzten Lauf und dessen Ergebnis, seinen neuesten Snapshot, das letzte Verifizierungsergebnis und ob die Bereinigung aktiviert ist. Ein Store, über den das Konto nicht berichten kann, zeigt `-`, und die Prüfung auf verpasste Läufe erfolgt pro Store.
+`rdc backup status` gibt pro Ziel eine Zeile aus: den Store, seinen letzten Lauf und dessen Ergebnis, seinen neuesten Snapshot, das letzte Verifizierungsergebnis und ob die Bereinigung aktiviert ist. Der neueste Snapshot ist der irgendeines Repositorys auf der Maschine, deshalb nennen zwei weitere Spalten einzelne Repositories: `stopped` führt die auf, deren eigenes Backup überfällig ist, und `noBackup` die ohne eigenes Backup. Ein stehengebliebenes Backup beendet den Befehl mit Exit-Code 1. Ein fehlendes nicht, weil ein Zeitplan ein Repository absichtlich auslassen darf. Ein Store, über den das Konto nicht berichten kann, zeigt `-`, und die Prüfung auf verpasste Läufe erfolgt pro Store.
 
 ## Kontingent und Bereinigung
 

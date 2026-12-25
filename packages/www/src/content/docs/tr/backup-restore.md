@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Yedekleme ve Geri Yükleme
@@ -31,7 +31,7 @@ rdc backup manifests my-app
 rdc backup usage
 ```
 
-İlk çalıştırma yazılmış her hücreyi yükler. Sonraki çalıştırmalar yalnızca deponun zaten tutmadığı hücreleri yükler ve her anlık görüntü artım zinciri olmadan doğrudan geri yüklenir. Anlık görüntüler için makinenin ulaşabildiği bir hesap sunucusu ve lisanslı bir depo gerekir; bunlar olmadan komut, `--dry-run` dahil reddedilir. Bkz. [Anlık Görüntüler](/en/docs/backup-restore-snapshots).
+İlk çalıştırma yazılmış her hücreyi yükler. Sonraki çalıştırmalar yalnızca yedek deposunun zaten tutmadığı hücreleri yükler ve her anlık görüntü artım zinciri olmadan doğrudan geri yüklenir. Anlık görüntüler için makinenin ulaşabildiği bir hesap sunucusu ve lisanslı bir depo gerekir; bunlar olmadan komut, `--dry-run` dahil reddedilir. Bkz. [Anlık Görüntüler](/en/docs/backup-restore-snapshots).
 
 ## Geri yükleme
 
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Anlık görüntü kimliklerini `rdc backup manifests my-app` ile listeleyin.
-2. Zaman noktasını, bir anlık görüntü kimliği veya bir RFC 3339 zamanı alan `--at` ile seçin. Bir zaman, o zamanda veya öncesindeki en yeni anlık görüntüye çözülür; öncesinde anlık görüntüsü olmayan bir zaman reddedilir.
+1. Anlık görüntü kimliklerini `rdc backup manifests my-app` ile listeleyin. Listede fork'larının ve daha önce bulunduğu makinelerin anlık görüntüleri de, her biri deposu ve makinesiyle birlikte yer alır.
+2. Zaman noktasını, bir anlık görüntü kimliği veya bir RFC 3339 zamanı alan `--at` ile seçin. Bir zaman, bu deponun bu makineden alınmış, o zamandaki veya öncesindeki en yeni anlık görüntüsüne çözülür; öncesinde anlık görüntüsü olmayan bir zaman reddedilir. Geri yükleme, herhangi bir şey okumadan önce anlık görüntünün hangi depodan, hangi makineden ve hangi zamandan olduğunu söyler. Anlık görüntü fork gibi başka bir depoya aitse önce sorar, terminal yoksa durur.
 3. Sonucu `--as` ile adlandırın. Yeni bir adla geri yükleme hiçbir şeyin üzerine yazmaz ve zaten var olan bir ad reddedilir.
 4. Aktarımdan sonra depoyu dağıtmak için `--up` ekleyin.
 
@@ -53,11 +53,11 @@ Rediacc'te saklanan gizli değerler geri yüklemeyle geri gelmez: `--up` seçene
 
 | Bayrak | Etki |
 |------|--------|
-| `--from <storeId>` | Geri dönüş olmadan, adı verilen tek bir depoyu okur. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations) |
-| `--any-stream` | `--at` ile birlikte, soy hattının diğer makinelerinden ve fork'larından gelen anlık görüntüleri de dikkate alır |
+| `--from <storeId>` | Geri dönüş olmadan, adı verilen tek bir yedek deposunu okur. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations) |
+| `--any-stream` | `--at` ile birlikte fork'ların ve diğer makinelerin yedeklerini de listeler ve hangisinin kullanılacağını sorar. Terminal yoksa komut listeyi gösterip durur; bir anlık görüntü kimliğiyle birlikte bu bayrak, başka bir deponun kastedildiğini onaylar |
 | `--path <file-or-dir>` | `--at` ile yalnızca o yolu geri yükler |
 | `--to <dir>` | `--path` ile nereye yerleştirileceği |
-| `--no-seed` | Her parçayı depodan getirir; bu, deponun okunabilir olduğunu kanıtlar |
+| `--no-seed` | Her parçayı yedek deposundan getirir; bu, yedek deposunun okunabilir olduğunu kanıtlar |
 | `--salvage` | `--as` ile kayıp parçaların ötesine devam eder. Bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify) |
 
 [Yapılandırma depolama](/en/docs/config-storage), kimlik bilgisini yeni bir makinede geri getirir.

@@ -75,8 +75,8 @@ vi.mock('../backup-image-deps.js', async (orig) => ({
   withInterrupt: (run: (signal: AbortSignal) => unknown) => run(new AbortController().signal),
   realStoreFetchDeps: () => ({
     resolveLineage: () => Promise.resolve('lineage'),
-    resolveSnapshot: (_l: string, at: string, store: string) =>
-      Promise.resolve(h.newest[store] ?? at),
+    snapshotsOf: (_ref: string, at: string) =>
+      Promise.resolve((store: string) => Promise.resolve(h.newest[store] ?? at)),
     mintSession: (_l: string, store?: string) =>
       (store ?? 'home') === h.failStore
         ? Promise.reject(Object.assign(new Error('bad gateway'), { status: 502 }))

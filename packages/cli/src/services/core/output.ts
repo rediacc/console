@@ -204,6 +204,10 @@ class OutputService {
     }
   }
 
+  isQuiet(): boolean {
+    return this.state.quiet;
+  }
+
   setQuiet(quiet: boolean): void {
     this.state.quiet = quiet;
   }

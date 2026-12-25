@@ -2,6 +2,11 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import {
+  type NamedRepository,
+  type SnapshotFinder,
+  snapshotsOf,
+} from '../services/backup/backup-lines.js';
+import {
   type AttemptFailure,
   HOME_STORE,
   storeParam,
@@ -70,15 +75,11 @@ function formatGap(ms: number): string {
   return `${minutes}m`;
 }
 
-/** The instant `--at` names, refused before any call when it is no time or when a time has no stream to resolve in. */
-function parseAtTime(at: string, scope: StreamScope): Date {
+/** The instant `--at` names, refused before any call when it is no time. */
+function parseAtTime(at: string): Date {
   const when = new Date(at);
   if (Number.isNaN(when.getTime())) {
     throw new ValidationError(t('commands.backup.restore.atUnparsable', { at }));
-  }
-  // A time without an anchor would land on any machine's stream.
-  if (!scope.anyStream && !scope.anchorSnapshotId) {
-    throw new ValidationError(t('commands.backup.restore.streamUnknown'));
   }
   return when;
 }
@@ -105,23 +106,22 @@ export interface ResolveOptions {
 export async function resolveSnapshotAt(
   lineage: string,
   at: string,
-  // Omitted means every stream: read-only `backup browse --at` calls it this way (plan E4 scopes restore only). `restore --at` always passes a scope.
-  scope: StreamScope = { anyStream: true },
+  scope: StreamScope,
   options: ResolveOptions = {}
 ): Promise<string> {
   if (SNAPSHOT_ID_RE.test(at)) return at;
-  const when = parseAtTime(at, scope);
+  const when = parseAtTime(at);
 
   // Resolving a time reads the hosted snapshot index, which a Free License (or no login) does not have.
   assertHostedBackupAccount();
   // The store rides every lookup below, the refusal's probe and the indexed fallback included.
   const stream = {
-    ...(scope.anyStream ? { anyStream: '1' } : { anchorSnapshotId: scope.anchorSnapshotId }),
+    anchorSnapshotId: scope.anchorSnapshotId,
     storeId: options.store,
   };
   const whenIso = when.toISOString();
   const chosen = await fetchResolved(lineage, { ...stream, at: whenIso });
-  if (!chosen) return refuseNoSnapshot(lineage, scope, stream, at);
+  if (!chosen) return refuseNoSnapshot(lineage, stream, at);
   outputService.info(
     t('commands.backup.restore.atResolved', {
       at,
@@ -138,11 +138,10 @@ export async function resolveSnapshotAt(
 /** One 404 covers two causes the operator must tell apart: no snapshot that early, or an anchor the index does not hold. */
 async function refuseNoSnapshot(
   lineage: string,
-  scope: StreamScope,
   stream: Record<string, string | undefined>,
   at: string
 ): Promise<never> {
-  if (!scope.anyStream && !(await fetchResolved(lineage, stream))) {
+  if (!(await fetchResolved(lineage, stream))) {
     throw new ValidationError(t('commands.backup.restore.streamUnknown'));
   }
   throw new ValidationError(t('commands.backup.restore.atNoSnapshot', { at }));
@@ -171,17 +170,10 @@ async function nearestIndexed(
   return indexed.snapshotId;
 }
 
-/**
- * Which snapshots `--at` may pick from. The lineage is shared by every fork and
- * every machine that backs up a repo (that is what makes them dedup), so a time
- * alone can land on a snapshot some OTHER stream wrote, and the restore then
- * succeeds with the wrong machine's bytes. A stream is one (repo GUID, machine)
- * pair, minted by the server, so the default scope names it by the one snapshot
- * the source machine itself records as its anchor: that snapshot's stream is
- * this repo's stream on that machine. `--any-stream` widens it on purpose.
- */
-export type StreamScope =
-  { anyStream: true } | { anyStream: false; anchorSnapshotId: string | undefined };
+/** The line `--at` is looked up in, named by one snapshot of it: a time alone would land on a fork's or another machine's. */
+export interface StreamScope {
+  anchorSnapshotId: string;
+}
 
 /**
  * The snapshot the SOURCE machine's journal anchors for this repo, read through
@@ -226,40 +218,40 @@ function probeFailureText(result: { error?: string; stderr?: string }): string {
   return stderr ? stderr : '-';
 }
 
-/**
- * The stream scope `--at` resolves under, shared by the whole-image restore and `--path` so
- * the two cannot pick different snapshots for one time. An explicit snapshot id is a
- * deliberate choice and needs no scope; only a TIME does.
- */
-export async function streamScopeFor(args: {
-  at: string;
-  anyStream: boolean;
-  source: { repoName: string; machine: string };
-  debug?: boolean;
-}): Promise<StreamScope> {
-  if (args.anyStream || SNAPSHOT_ID_RE.test(args.at)) return { anyStream: true };
+/** The named repository, whose machine is asked once which backups are its own where the config does not know its code. */
+export function askingItsMachine(named: NamedRepository, debug?: boolean): NamedRepository {
+  const { key: repoName, machine } = named;
+  if (!machine) return named;
+  let asked: Promise<string | undefined> | undefined;
   return {
-    anyStream: false,
-    anchorSnapshotId: await readSourceAnchor(args.source, args.debug),
+    ...named,
+    askMachine: () => (asked ??= readSourceAnchor({ repoName, machine }, debug)),
   };
 }
 
 /**
- * The resolver of the snapshot a whole-image chunk restore places, one store at a time: the stream
- * scope (the source machine's anchor, unless `--any-stream` or an explicit snapshot id) is read once,
- * here, and each store the restore tries resolves the time inside itself. Called before the target
- * is registered, so the probe's refusal leaves nothing to roll back, and the store fallback resolves
- * each store before that store's attempt registers anything.
+ * The resolver of the snapshot a restore reads, one store at a time: whose line it is, is settled once, here, before the target
+ * is registered, so a refusal leaves nothing to roll back (services/backup/backup-lines.ts).
  */
-export async function chunkSnapshotResolver(args: {
-  lineage: string;
+export function restoreResolver(args: {
+  named: NamedRepository;
   at: string;
   anyStream: boolean;
-  source: { repoName: string; machine: string };
+  store?: string;
+  /** A path is read from the snapshot's listing, so a time with no listing falls back to the nearest one that has it. */
+  indexed?: boolean;
   debug?: boolean;
-}): Promise<(store: string) => Promise<string>> {
-  const scope = await streamScopeFor(args);
-  return (store) => resolveSnapshotAt(args.lineage, args.at, scope, { store });
+}): Promise<SnapshotFinder> {
+  const { at, anyStream, store, indexed } = args;
+  const named = askingItsMachine(args.named, args.debug);
+  const instant = SNAPSHOT_ID_RE.test(at) ? at : parseAtTime(at).toISOString();
+  return snapshotsOf(
+    named,
+    instant,
+    { anyLine: anyStream, store },
+    (anchorSnapshotId, inStore, lineage) =>
+      resolveSnapshotAt(lineage, instant, { anchorSnapshotId }, { indexed, store: inStore })
+  );
 }
 
 /** A chunk restore's outcome: a failure is returned only when the caller's `deferIf` accepted it. */
@@ -276,7 +268,7 @@ export async function runChunkRestore(args: {
   targetMachine: string;
   datastore: string | undefined;
   lineage: string;
-  /** Resolved inside `store` by {@link chunkSnapshotResolver} before the target was registered. */
+  /** Resolved inside `store` by {@link restoreResolver} before the target was registered. */
   snapshotId: string;
   noSeed: boolean;
   /** Place an image the repository passphrase did not open (renet keeps the staged copy otherwise). */

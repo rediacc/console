@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: tr
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Zamanlanmış Yedekler
@@ -27,7 +27,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Seçenek | Etki |
 |--------|--------|
-| `--destination <name>` | Hedef için bir etiket. Bir depo seçmek için `--target <storeId>` ekleyin, bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations) |
+| `--destination <name>` | Hedef için bir etiket. Bir yedek deposu seçmek için `--target <storeId>` ekleyin, bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations) |
 | `--cron <expression>` | `"0 2 * * *"` gibi zamanlama |
 | `--mode <hot\|cold>` | Yedekleme modu |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Yükleme, disk okuma ve CPU sınırları. `none` son ikisini temizler |
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run`, hiçbir zamanlayıcı dağıtılmamış olsa bile bir yedeği hemen başlatır. `status` zamanlayıcıları, son sonuçları ve hedef başına bir satırı gösterir. Hepsi üzerinde işlem yapmak için strateji adını atlayın.
+`run`, hiçbir zamanlayıcı dağıtılmamış olsa bile bir yedeği hemen başlatır. `status` zamanlayıcıları, son sonuçları ve hedef başına bir satırı gösterir, kendi yedeği durmuş olan her depoyu da adıyla belirtir. Hepsi üzerinde işlem yapmak için strateji adını atlayın.
 
 ## Büyük depoları sık stratejilerin dışında tutma
 

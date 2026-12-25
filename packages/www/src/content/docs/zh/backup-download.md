@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # 备份下载
@@ -49,7 +49,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 `--store` 会在完全不涉及机器的情况下，从数据块存储重建镜像。它只接受一个仓库名称，也不接受上面任何一个机器下载参数，因为从存储获取会校验每个数据块，并能自行续传。
 
 - **令牌。** `REDIACC_TOKEN` 需要 `backup:read` 和 `backup:restore` 范围。CLI 登录从不带有 `backup:restore`，所以请以组织所有者或管理员的身份，在门户的 API Tokens 页面为某个团队创建令牌。
-- **快照。** 默认获取最新的。`--at <time|snapshot>` 选择其他快照，`--from <storeId>` 读取指定的[存储](/zh/docs/backup-destinations)。
+- **快照。** 默认获取所指定仓库的最新快照。分叉有自己的快照，请用 `name:tag` 指定。`--at <time|snapshot>` 选择其他快照，`--from <storeId>` 读取指定的[存储](/zh/docs/backup-destinations)。
 - **续传。** 被中断的获取会保留部分副本，同一条命令会继续。
 
 镜像写入 `<dir>/<name>.<tag>.<snapshot>.img`。`<snapshot>` 是快照的 UTC 时间和短 ID，因此每个快照都保留自己的文件，一次下载绝不会更改另一次下载。在非 Linux 系统上它仍是加密的，无法在本地打开，所以请用 `rdc backup upload` 把它发送到 Linux 机器。

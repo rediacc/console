@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: it
-sourceHash: "d5475f5f594954ca"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "f609ba7aeb24106a"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 # Backup e ripristino
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Elenca gli id degli snapshot con `rdc backup manifests my-app`.
-2. Scegli il punto nel tempo con `--at`, che accetta un id di snapshot o un orario RFC 3339. Un orario si risolve nello snapshot più recente uguale o precedente, e un orario senza snapshot precedente viene rifiutato.
+1. Elenca gli id degli snapshot con `rdc backup manifests my-app`. L'elenco comprende anche gli snapshot dei suoi fork e delle macchine su cui si trovava prima, ciascuno con il suo repository e la sua macchina.
+2. Scegli il punto nel tempo con `--at`, che accetta un id di snapshot o un orario RFC 3339. Un orario si risolve nello snapshot più recente di questo repository su questa macchina uguale o precedente, e un orario senza snapshot precedente viene rifiutato. Prima di leggere qualsiasi cosa, il ripristino dice di quale repository, macchina e momento è lo snapshot. Se lo snapshot è di un altro repository, per esempio un fork, prima chiede, e senza terminale si ferma.
 3. Assegna il nome al risultato con `--as`. Un ripristino con un nuovo nome non sovrascrive nulla, e un nome già esistente viene rifiutato.
 4. Aggiungi `--up` per distribuire il repository dopo il trasferimento.
 
@@ -54,7 +54,7 @@ I segreti salvati in Rediacc non tornano con un ripristino: ometti `--up`, reimp
 | Flag | Effetto |
 |------|--------|
 | `--from <storeId>` | Legge un solo store indicato, senza ripiego. Vedi [Destinazioni di backup](/it/docs/backup-destinations) |
-| `--any-stream` | Con `--at`, considera anche gli snapshot di altre macchine e fork della linea |
+| `--any-stream` | Con `--at`, elenca anche i backup dei fork e di altre macchine e chiede quale usare. Senza terminale il comando si ferma con l'elenco, e con un id di snapshot il flag conferma che si intende un altro repository |
 | `--path <file-or-dir>` | Ripristina solo quel percorso, con `--at` |
 | `--to <dir>` | Con `--path`, dove collocarlo |
 | `--no-seed` | Recupera ogni chunk dallo store, il che dimostra che lo store è leggibile |

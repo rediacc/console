@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ja
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # スケジュールされたバックアップ
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run`は、タイマーがデプロイされていなくても、バックアップを今すぐ開始します。`status`は、タイマー、最近の結果、バックアップ先ごとに1行を表示します。戦略名を省略すると、すべてが対象になります。
+`run`は、タイマーがデプロイされていなくても、バックアップを今すぐ開始します。`status`は、タイマー、最近の結果、バックアップ先ごとに1行を表示し、自身のバックアップが停止しているリポジトリをすべて名前で示します。戦略名を省略すると、すべてが対象になります。
 
 ## 大きなリポジトリを頻繁な戦略から外す
 

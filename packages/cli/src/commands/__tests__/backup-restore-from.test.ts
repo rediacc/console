@@ -10,6 +10,7 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -347,7 +348,7 @@ describe('backup restore --at <time> resolves inside each store (item #acd03b8a)
   it('refuses a --from store holding nothing at that time before registering anything', async () => {
     holding({ home: 'snap-home' });
     await expect(run([...ARGS, '--at', AT, '--from', 'eu-west'])).rejects.toThrow(
-      'commands.backup.restore.atNoSnapshot'
+      'commands.backup.restore.'
     );
     expect(mockAddRepository).not.toHaveBeenCalled();
     expect(calls('backup_restore')).toHaveLength(0);

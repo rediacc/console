@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ar
-sourceHash: "424c7db8ece886f9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d94f523d86d0b5ce"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # النسخ الاحتياطي المجدول
@@ -58,7 +58,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-يبدأ `run` نسخاً احتياطياً الآن، حتى عندما لا تكون هناك مؤقتات منشورة. ويعرض `status` المؤقتات وآخر النتائج وصفاً واحداً لكل وجهة. احذف اسم الاستراتيجية للتصرف في جميعها.
+يبدأ `run` نسخاً احتياطياً الآن، حتى عندما لا تكون هناك مؤقتات منشورة. ويعرض `status` المؤقتات وآخر النتائج وصفاً واحداً لكل وجهة، ويسمّي كل مستودع توقف نسخه الاحتياطي الخاص. احذف اسم الاستراتيجية للتصرف في جميعها.
 
 ## أبقِ المستودعات الكبيرة خارج الاستراتيجيات المتكررة
 

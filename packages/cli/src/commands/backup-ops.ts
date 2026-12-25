@@ -1,9 +1,12 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { machineCodesOf } from '../services/account/machine-codes.js';
+import { machineOf } from '../services/backup/backup-lines.js';
 import { replicateDestinations } from '../services/backup/backup-replication.js';
 import { hasAccountToken, pushStrategyRetention } from '../services/backup/backup-retention.js';
 import {
   HOME_STORE,
+  type OwnRepository,
   readStoreStatuses,
   type StatusTargets,
 } from '../services/backup/backup-store-pick.js';
@@ -285,21 +288,21 @@ async function readStatusTargets(
   } catch {
     // An unreadable strategy list leaves the store columns `-`; the status itself still prints.
   }
-  const lineages = new Set<string>();
+  const repositories: OwnRepository[] = [];
   try {
-    for (const { config } of await configService.listRepositories()) {
-      if (
-        config.placement &&
-        'machine' in config.placement &&
-        (config.placement as { machine: string }).machine === machineName
-      ) {
-        lineages.add(config.grandGuid ?? config.repositoryGuid);
+    for (const { name, config } of await configService.listRepositories()) {
+      if ((await machineOf(config.placement)) === machineName) {
+        repositories.push({ name, guid: config.repositoryGuid });
       }
     }
   } catch {
     // An unreadable repository list leaves the per-store listing empty.
   }
-  return { byStrategy, replicas, stores: await readStoreStatuses([...lineages]) };
+  const codes = await machineCodesOf(machineName).catch(() => []);
+  const stores = await readStoreStatuses(repositories, codes);
+  const targets = { byStrategy, replicas, stores: stores ?? {} };
+  if (stores === undefined) return { ...targets, doubt: 'unreadable' };
+  return codes.length > 0 ? targets : { ...targets, doubt: 'machine-unknown' };
 }
 
 /**

@@ -56,7 +56,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` starts a backup now, even when no timers are deployed. `status` shows timers, recent results and one row per destination. Omit the strategy name to act on all of them.
+`run` starts a backup now, even when no timers are deployed. `status` shows timers, recent results and one row per destination, and names every repository whose own backup has stopped. Omit the strategy name to act on all of them.
 
 ## Keep large repositories out of frequent strategies
 

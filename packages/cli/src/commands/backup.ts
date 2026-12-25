@@ -3,6 +3,7 @@ import type { Placement } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
+import { backupsElsewhere } from '../services/backup/backup-lines.js';
 import { pickStores } from '../services/backup/backup-store-pick.js';
 import { warnIfConfigStorageUnenrolled } from '../services/backup/dr-nudge.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
@@ -21,13 +22,7 @@ import { assertMachineExists } from './_validate.js';
 import { registerBackupImageCommands } from './backup-image.js';
 import { registerBackupOpsCommands } from './backup-ops.js';
 import { registerBackupPurge } from './backup-purge.js';
-import {
-  chunkSnapshotResolver,
-  resolveSnapshotAt,
-  runChunkRestore,
-  settleRestore,
-  streamScopeFor,
-} from './backup-restore-chunk.js';
+import { restoreResolver, runChunkRestore, settleRestore } from './backup-restore-chunk.js';
 import { ensureRestorePullLicense } from './backup-restore-license.js';
 import { announceFirstBackup } from './backup-restore-own.js';
 import { assertRestorePathFlags, isPathRoute, runRestorePath } from './backup-restore-path.js';
@@ -236,17 +231,21 @@ function registerBackupRestore(backup: Command): void {
         // The snapshot is chosen BEFORE the target is registered: the stream probe and the index lookup are where a chunk restore is refused, and a refusal after the registration left a config entry with no image behind it (live 2026-11-05). The probe runs here; the index lookup runs per store inside restoreFromStores, before that store's attempt registers the target.
         const chunk = restoreAt
           ? {
-              resolve: await chunkSnapshotResolver({
-                lineage,
+              resolve: await restoreResolver({
+                named: {
+                  ...{ key: sourceKey, guid: source.repositoryGuid, lineage, machine: from },
+                  command: 'restore',
+                },
                 at: restoreAt,
                 anyStream: options.anyStream ?? false,
-                source: { repoName: sourceKey, machine: from },
-                debug: options.debug,
+                store: options.from,
               }),
             }
           : undefined;
         // Ranked before the target is registered, like the snapshot: a refused ranking leaves nothing to roll back.
-        const storePick = chunk ? await pickStores(lineage, options.from) : undefined;
+        // An early state of a restored app is in the lineage it came from, and is read and licensed there.
+        const readFrom = chunk?.resolve.lineage ?? lineage;
+        const storePick = chunk ? await pickStores(readFrom, options.from) : undefined;
         // One registration per chunk attempt, after its store resolved the snapshot: a failed attempt's rollback step removes it, and the next store registers it again.
         const registerTarget = async (snapshot?: string): Promise<void> => {
           const networkId = await configService.allocateNetworkId({
@@ -287,7 +286,7 @@ function registerBackupRestore(backup: Command): void {
                 targetName,
                 targetMachine,
                 datastore,
-                lineage,
+                lineage: readFrom,
                 snapshotId,
                 noSeed: options.seed === false,
                 allowUnopenable: options.allowUnopenable,
@@ -374,15 +373,17 @@ async function restorePathRoute(
     from: options.from,
     debug: options.debug,
     resolveSnapshot: async (lineage, at) => {
-      // The source machine's stream is probed once; each store tried resolves the time inside itself.
-      const scope = await streamScopeFor({
+      const guid = (await configService.getRepository(repoKey))?.repositoryGuid ?? '';
+      return restoreResolver({
+        named: {
+          ...{ key: repoKey, guid, lineage, machine: sourceMachine },
+          ...{ command: 'restore', withItsLicence: true },
+        },
         at,
         anyStream: options.anyStream ?? false,
-        source: { repoName: repoKey, machine: sourceMachine },
-        debug: options.debug,
+        store: options.from,
+        indexed: true,
       });
-      // A path is read from the snapshot's listing, so a time with no listing falls back to the nearest one that has it.
-      return (store) => resolveSnapshotAt(lineage, at, scope, { indexed: true, store });
     },
   });
 }
@@ -575,9 +576,12 @@ async function defaultRestoreAt(args: {
     });
     if (held) return undefined;
   }
-  return (await lineageHasSnapshots(args.lineage, args.name))
-    ? new Date().toISOString()
-    : undefined;
+  const { lineage, name, source } = args;
+  const isStored =
+    (await lineageHasSnapshots(lineage, name)) ||
+    // A restored app that was not backed up since its licence is its own.
+    (await backupsElsewhere(lineage, source.repositoryGuid)).length > 0;
+  return isStored ? new Date().toISOString() : undefined;
 }
 
 export { resolveSnapshotAt, type StreamScope } from './backup-restore-chunk.js';

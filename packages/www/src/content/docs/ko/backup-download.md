@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "dbd1b58315d9c180"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bf15fbda115a7bb0"
+sourceCommit: "22ffb3dd42f997b5067f3c8c06fbed49d834a990"
 ---
 
 # 백업 다운로드
@@ -49,7 +49,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 `--store`는 머신 없이 청크 저장소에서 이미지를 다시 만듭니다. 저장소 가져오기는 모든 청크를 검증하고 스스로 재개하므로, 리포지토리 이름 정확히 하나만 받고 위의 머신 다운로드 플래그는 받지 않습니다.
 
 - **토큰.** `REDIACC_TOKEN`에는 `backup:read`와 `backup:restore` 범위가 필요합니다. CLI 로그인에는 `backup:restore`가 포함되지 않으므로, 조직 소유자나 관리자로서 포털의 API Tokens 페이지에서 팀 범위로 토큰을 만드세요.
-- **스냅샷.** 가장 최근 것을 가져옵니다. `--at <time|snapshot>`은 다른 것을 고르고, `--from <storeId>`는 지정한 [저장소](/en/docs/backup-destinations)에서 읽습니다.
+- **스냅샷.** 지정한 리포지토리의 가장 최근 것을 가져옵니다. 포크는 자체 스냅샷을 가지므로 `name:tag`로 지정합니다. `--at <time|snapshot>`은 다른 것을 고르고, `--from <storeId>`는 지정한 [저장소](/en/docs/backup-destinations)에서 읽습니다.
 - **재개.** 중단된 가져오기는 부분 사본을 유지하며 같은 명령이 이어서 진행합니다.
 
 이미지는 `<dir>/<name>.<tag>.<snapshot>.img`에 기록됩니다. `<snapshot>`은 스냅샷의 UTC 시각과 짧은 ID이므로 스냅샷마다 자기 파일이 남고, 다운로드가 다른 다운로드를 바꾸는 일은 없습니다. Linux가 아닌 곳에서는 암호화된 상태로 남아 로컬에서 열 수 없으므로 `rdc backup upload`로 Linux 머신에 보내세요.

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "81c58246e86e26b6"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "cdc6acbdaa08f607"
+sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 ---
 
 # Destinations de sauvegarde
@@ -55,7 +55,7 @@ Sans `--from`, le serveur du compte classe les magasins qui détiennent la lign�
 
 ## État par destination
 
-`rdc backup status` affiche une ligne par destination : le magasin, sa dernière exécution et son résultat, son instantané le plus récent, le résultat de la dernière vérification et si le nettoyage est activé. Un magasin sur lequel le compte ne peut pas faire de rapport affiche `-`, et la détection des exécutions manquées s'applique par magasin.
+`rdc backup status` affiche une ligne par destination : le magasin, sa dernière exécution et son résultat, son instantané le plus récent, le résultat de la dernière vérification et si le nettoyage est activé. L'instantané le plus récent est celui de n'importe quel dépôt de la machine ; deux colonnes de plus nomment donc des dépôts précis : `stopped` liste ceux dont la propre sauvegarde est en retard, et `noBackup` ceux qui n'ont pas de sauvegarde à eux. Une sauvegarde arrêtée termine la commande avec le code de sortie 1. Une sauvegarde absente, non, car une planification peut écarter un dépôt exprès. Un magasin sur lequel le compte ne peut pas faire de rapport affiche `-`, et la détection des exécutions manquées s'applique par magasin.
 
 ## Quota et nettoyage
 

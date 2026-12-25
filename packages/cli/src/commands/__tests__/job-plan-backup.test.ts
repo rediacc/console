@@ -31,6 +31,8 @@ const HOME_COLUMNS = {
   verify: 'ok',
   cleanup: 'enabled',
   copyLag: '-',
+  stopped: '-',
+  noBackup: '-',
 };
 
 vi.mock('../../services/config/config-resources.js', () => ({
@@ -41,6 +43,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
         sshPrivateKey: 'KEY',
         ssh: { privateKeyPath: '/k' },
       }),
+    getCurrent: () => Promise.resolve({ state: { machines: { m1: { machineCode: 'code-1' } } } }),
     listBackupStrategies: () => Promise.resolve({ nightly: STRATEGY }),
     getRepository: (ref: string) =>
       Promise.resolve(
@@ -62,6 +65,8 @@ const STATUS_RESPONSE = {
     {
       storeId: 'home',
       lineageGuid: 'G1',
+      repositoryGuid: 'G1',
+      machineId: 'code-1',
       lastRunAt: '2026-11-27T02:00:00Z',
       lastRunStatus: 'stored',
       newestSnapshotAt: '2026-11-27T02:00:59Z',
@@ -88,6 +93,8 @@ const TARGETS = {
       newestSnapshotAt: '2026-11-27T02:00:59Z',
       verify: 'ok',
       cleanup: 'enabled',
+      stopped: [],
+      none: [],
     },
   },
 };

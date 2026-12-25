@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ru
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # Шпаргалка по резервному копированию
@@ -23,7 +23,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Загрузить снимок: сначала полный список, затем изменённые данные |
 | `rdc backup snapshot <repo> --dry-run` | Сообщить, что было бы загружено |
-| `rdc backup manifests <repo>` | Показать сохранённые снимки |
+| `rdc backup manifests <repo>` | Показать сохранённые снимки с их репозиторием и машиной |
 | `rdc backup browse <repo>` | Показать файлы, которые содержит репозиторий |
 | `rdc backup verify <repo>` | Проверить резервную копию по хранилищу чанков |
 | `rdc backup usage` | Сохранённые байты относительно квоты |
@@ -49,7 +49,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Просмотреть или удалить стратегии |
 | `rdc backup schedule -m <machine>` | Развернуть стратегии; `--dry-run` показывает таймеры заранее |
 | `rdc backup run [<name>] -m <machine>` | Запустить стратегии сейчас |
-| `rdc backup status [<name>] -m <machine>` | Состояние таймеров и недавние результаты |
+| `rdc backup status [<name>] -m <machine>` | Состояние таймеров, недавние результаты и репозитории, резервное копирование которых остановилось |
 | `rdc backup cancel [<name>] -m <machine>` | Отменить выполняющиеся резервные копирования |
 
 ## Перенос репозиториев между машинами

@@ -64,7 +64,14 @@ vi.mock('../../utils/repo-ref-local.js', () => ({
   resolveRepoRefLocal: vi.fn().mockResolvedValue({ repoKey: 'shop' }),
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mocks.getRepository },
+  configService: {
+    getRepository: mocks.getRepository,
+    getRepositoryGuidMap: () => Promise.resolve({ g1: 'shop:latest', g2: 'shop:test' }),
+  },
+}));
+vi.mock('../../services/account/machine-codes.js', () => ({
+  machineCodesOf: () => Promise.resolve(['code-1']),
+  machineNamesByCode: () => Promise.resolve(new Map([['code-1', 'm1']])),
 }));
 vi.mock('../../services/machine/machine-connection.js', () => ({
   machineConnections: {
@@ -81,7 +88,30 @@ import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { registerBackupCheck } from '../backup-check.js';
 
 const SNAP = '20261101T030000Z-0011223344556677';
-const OLDER = '20261031T030000Z-aaaaaaaaaaaaaaaa';
+/** A fork's, taken after the app's. */
+const FORKS = '20261101T031000Z-aaaaaaaaaaaaaaaa';
+
+/** The account: the app and a fork of it on the same machine, and the fork's backup is the newest of the family. */
+function account(options: { hasIndex?: boolean; verdict?: string; none?: boolean } = {}) {
+  const { hasIndex = true, verdict = 'proven', none = false } = options;
+  const line = (repositoryGuid: string, id: string, createdAt: string) => ({
+    ...{ streamId: `s-${repositoryGuid}`, storeId: 'home', lineageGuid: 'lineage-1' },
+    ...{ repositoryGuid, machineId: 'code-1', newestSnapshotId: id, newestSnapshotAt: createdAt },
+  });
+  const app = line('g1', SNAP, '2026-11-01T03:00:00Z');
+  const fork = line('g2', FORKS, '2026-11-01T03:10:00Z');
+  mocks.fetch.mockImplementation((url: string) => {
+    if (url.includes('/verification'))
+      return Promise.resolve({ snapshotId: SNAP, verificationState: verdict });
+    if (url.endsWith('/backups/status'))
+      return Promise.resolve({ streams: none ? [] : [fork, app] });
+    const anchor = new URL(url, 'https://x').searchParams.get('anchorSnapshotId');
+    const { newestSnapshotId, newestSnapshotAt, streamId } = anchor === SNAP ? app : fork;
+    return Promise.resolve({
+      ...{ snapshotId: newestSnapshotId, createdAt: newestSnapshotAt, streamId, hasIndex },
+    });
+  });
+}
 
 const listing = (entries: { path: string; type: string; size: number }[]) =>
   JSON.stringify({ source: 'chunk-store', entries, truncated: false, totalSize: 0 });
@@ -142,30 +172,20 @@ beforeEach(() => {
     credential: 'secret-passphrase',
   });
   mocks.sftpExec.mockResolvedValue('');
-  mocks.fetch.mockImplementation((url: string) =>
-    url.includes('/verification')
-      ? Promise.resolve({ snapshotId: SNAP, verificationState: 'proven' })
-      : Promise.resolve({
-          manifests: [
-            {
-              snapshotId: OLDER,
-              lineageGuid: 'lineage-1',
-              createdAt: '2026-10-31T03:00:00Z',
-              hasIndex: true,
-            },
-            {
-              snapshotId: SNAP,
-              lineageGuid: 'lineage-1',
-              createdAt: '2026-11-01T03:00:00Z',
-              hasIndex: true,
-            },
-          ],
-        })
-  );
+  account();
   script({});
 });
 
 describe('backup check', () => {
+  it('proves the app, not the fork whose backup is newer, and says whose it is', async () => {
+    await run(['check', 'shop']);
+    expect(calls().map((c) => c.params.at)).toEqual([SNAP, SNAP]);
+    expect(verificationPosts().map((c) => String(c[0]))).toEqual([
+      expect.stringContaining(`/snapshots/${SNAP}/verification`),
+    ]);
+    expect(mocks.info.mock.calls.join()).toContain('shop (');
+  });
+
   it('browses the newest snapshot with the passphrase, restores one file, and posts proven', async () => {
     await run(['check', 'shop']);
     const [browse, restore] = calls();
@@ -208,36 +228,14 @@ describe('backup check', () => {
   });
 
   it('prints failed, not proven, when the server answers that the snapshot is still failed', async () => {
-    mocks.fetch.mockImplementation((url: string) =>
-      url.includes('/verification')
-        ? Promise.resolve({ snapshotId: SNAP, verificationState: 'failed' })
-        : Promise.resolve({
-            manifests: [
-              {
-                snapshotId: SNAP,
-                lineageGuid: 'lineage-1',
-                createdAt: '2026-11-01T03:00:00Z',
-                hasIndex: true,
-              },
-            ],
-          })
-    );
+    account({ verdict: 'failed' });
     await run(['check', 'shop']);
     expect(printed()).toMatchObject({ status: 'failed', verificationState: 'failed' });
     expect(mocks.setExitCode).toHaveBeenCalledWith(1);
   });
 
   it('a snapshot with no index is reported plainly, is not proven, and posts nothing', async () => {
-    mocks.fetch.mockResolvedValue({
-      manifests: [
-        {
-          snapshotId: SNAP,
-          lineageGuid: 'lineage-1',
-          createdAt: '2026-11-01T03:00:00Z',
-          hasIndex: false,
-        },
-      ],
-    });
+    account({ hasIndex: false });
     await run(['check', 'shop']);
     expect(printed()).toMatchObject({ status: 'no-index', snapshotId: SNAP });
     expect(mocks.warn.mock.calls.map((c) => String(c[0])).join('\n')).toContain(
@@ -312,8 +310,8 @@ describe('backup check', () => {
   });
 
   it('a lineage with no snapshot says so', async () => {
-    mocks.fetch.mockResolvedValue({ manifests: [] });
-    await expect(run(['check', 'shop'])).rejects.toThrow('commands.backup.check.noSnapshot');
+    account({ none: true });
+    await expect(run(['check', 'shop'])).rejects.toThrow('has no backup of its own');
   });
 
   it('a listing with no non-empty file cannot be checked and is not proven', async () => {
@@ -327,16 +325,7 @@ describe('backup check', () => {
 
   it('a snapshot with no index never depends on the datastore lookup', async () => {
     vi.mocked(recordedDatastoreMount).mockRejectedValue(new Error('lookup down'));
-    mocks.fetch.mockResolvedValue({
-      manifests: [
-        {
-          snapshotId: SNAP,
-          lineageGuid: 'lineage-1',
-          createdAt: '2026-11-01T03:00:00Z',
-          hasIndex: false,
-        },
-      ],
-    });
+    account({ hasIndex: false });
     try {
       await run(['check', 'shop']);
     } finally {

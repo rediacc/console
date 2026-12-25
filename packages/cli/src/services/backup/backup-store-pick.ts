@@ -304,6 +304,16 @@ export interface StoreStatus {
   verify: 'ok' | 'failed' | '-';
   /** `enabled`, or the `disabled -- <reason>` the store carries. */
   cleanup: string;
+  /** Absent on a ticket an older rdc has written. Repositories whose OWN backup from this machine is overdue here. The newest snapshot above is of any of them. */
+  stopped?: string[];
+  /** Repositories of the machine that have no snapshot of their own here. */
+  none?: string[];
+}
+
+/** One repository the config has on the machine. A fork is one of its own. */
+export interface OwnRepository {
+  name: string;
+  guid: string;
 }
 
 /** The destinations of each strategy (store ids) and what each store reports. */
@@ -312,6 +322,8 @@ export interface StatusTargets {
   stores: Record<string, StoreStatus>;
   /** Per strategy, each replicate destination's target store mapped to the store it copies from. */
   replicas?: Record<string, Record<string, string>>;
+  /** What the columns `stopped` and `noBackup` cannot say; absent when they can be believed. */
+  doubt?: 'machine-unknown' | 'unreadable';
 }
 
 /**
@@ -332,6 +344,12 @@ export function copyLag(source: StoreStatus | undefined, target: StoreStatus | u
 interface StatusStream {
   storeId?: string;
   lineageGuid: string;
+  repositoryGuid?: string | null;
+  machineId?: string | null;
+  /** The account's verdict: past the time of the next run, and past the grace. */
+  overdue?: boolean;
+  /** At rest: the repository is backed up in another lineage since (backup-lines.ts). An older server does not send it. */
+  replaced?: boolean;
   lastRunAt: string | null;
   lastRunStatus: string | null;
   newestSnapshotAt: string | null;
@@ -364,50 +382,95 @@ function later(a: string | null, b: string | null): string | null {
   );
 }
 
-/** One status per store id, from the streams of these lineages. Pure. */
+/**
+ * One status per store id, from the machine's own streams. Pure.
+ *
+ * A stream belongs to a repository by its GUID and to the machine by its code, never by the lineage: a fork has the lineage of
+ * its app, and so has the image that was kept on another machine, and either would hide that the app's own backup has stopped.
+ * `codes` empty means that the config has not recorded the machine's code yet, and then the machine is not told apart.
+ */
 export function summarizeStatus(
   response: StatusResponse,
-  lineages: ReadonlySet<string>
+  repositories: OwnRepository[],
+  codes: string[]
 ): Record<string, StoreStatus> {
   const cleanup = new Map(
     (response.stores ?? []).map((s) => [s.storeId, s.cleanup ?? CLEANUP_ENABLED])
   );
-  const out: Record<string, StoreStatus> = {};
-  for (const stream of response.streams.filter((s) => lineages.has(s.lineageGuid))) {
+  const names = new Map(repositories.map(({ guid, name }) => [guid, name.replace(/:latest$/, '')]));
+  const isOwn = ({ repositoryGuid, machineId }: StatusStream) =>
+    names.has(repositoryGuid ?? '') && (codes.length === 0 || codes.includes(machineId ?? ''));
+  // After a reinstall the machine has a new code. What it stored under the earlier one goes on no more, and says nothing once
+  // the repository is backed up under the new one.
+  const renewed = new Set(
+    response.streams.filter((s) => s.machineId === codes[0]).map((s) => s.repositoryGuid)
+  );
+  const isOver = ({ repositoryGuid, machineId }: StatusStream) =>
+    codes.length > 0 && machineId !== codes[0] && renewed.has(repositoryGuid);
+  const empty = (id: string): StoreStatus => ({
+    lastRunAt: null,
+    lastRunStatus: null,
+    newestSnapshotAt: null,
+    verify: '-',
+    cleanup: cleanup.get(id) ?? CLEANUP_ENABLED,
+    stopped: [],
+    none: [],
+  });
+  // A store that has nothing from this machine is listed too: that is what somebody must see.
+  const out: Record<string, StoreStatus> = Object.fromEntries(
+    [HOME_STORE, ...cleanup.keys()].map((id) => [id, empty(id)])
+  );
+  const own = response.streams.filter((s) => isOwn(s) && !isOver(s));
+  for (const stream of own) {
     const id = stream.storeId ?? HOME_STORE;
-    const known: StoreStatus = out[id] ?? {
-      lastRunAt: null,
-      lastRunStatus: null,
-      newestSnapshotAt: null,
-      verify: '-',
-      cleanup: cleanup.get(id) ?? CLEANUP_ENABLED,
-    };
-    const newerRun = later(known.lastRunAt, stream.lastRunAt) === stream.lastRunAt;
-    out[id] = {
-      lastRunAt: later(known.lastRunAt, stream.lastRunAt),
-      lastRunStatus: newerRun ? stream.lastRunStatus : known.lastRunStatus,
-      newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt),
-      verify: mergeVerify(known.verify, stream.lastVerifyStatus),
-      cleanup: known.cleanup,
-    };
+    out[id] = withStream((out[id] as StoreStatus | undefined) ?? empty(id), stream);
+  }
+  for (const [id, status] of Object.entries(out)) {
+    const here = own.filter(({ storeId }) => (storeId ?? HOME_STORE) === id);
+    const namesOf = (is: (guid: string) => boolean) =>
+      repositories.filter(({ guid }) => is(guid)).map(({ guid }) => names.get(guid) ?? guid);
+    status.stopped = namesOf((guid) =>
+      here.some((s) => s.repositoryGuid === guid && s.overdue && !s.replaced)
+    );
+    status.none = namesOf(
+      (guid) => !here.some((s) => s.repositoryGuid === guid && s.newestSnapshotAt !== null)
+    );
   }
   return out;
 }
 
+function withStream(known: StoreStatus, stream: StatusStream): StoreStatus {
+  // Nothing is run, verified or expected there any more. What it has stored is still a backup of the repository.
+  if (stream.replaced) {
+    return { ...known, newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt) };
+  }
+  const newerRun = later(known.lastRunAt, stream.lastRunAt) === stream.lastRunAt;
+  return {
+    ...known,
+    lastRunAt: later(known.lastRunAt, stream.lastRunAt),
+    lastRunStatus: newerRun ? stream.lastRunStatus : known.lastRunStatus,
+    newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt),
+    verify: mergeVerify(known.verify, stream.lastVerifyStatus),
+  };
+}
+
 /**
- * The stores' statuses for these lineages, from the account's status route. An unreadable route (an older account
- * server answers 404, any other failure too) adds nothing: status never fails on it, and its columns stay `-`.
+ * The stores' statuses for these repositories of one machine, from the account's status route. An unreadable route (an older account
+ * server answers 404, any other failure too) is undefined: status never fails on it, and says that it does not know.
  */
-export async function readStoreStatuses(lineages: string[]): Promise<Record<string, StoreStatus>> {
+export async function readStoreStatuses(
+  repositories: OwnRepository[],
+  codes: string[]
+): Promise<Record<string, StoreStatus> | undefined> {
   try {
     const response = await accountServerFetch<StatusResponse | undefined>(
       '/account/api/v1/backups/status'
     );
     return response && Array.isArray(response.streams)
-      ? summarizeStatus(response, new Set(lineages))
-      : {};
+      ? summarizeStatus(response, repositories, codes)
+      : undefined;
   } catch {
-    return {};
+    return undefined;
   }
 }
 
@@ -438,6 +501,8 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
   verify: string;
   cleanup: string;
   copyLag: string;
+  stopped: string;
+  noBackup: string;
 })[] {
   return rows.flatMap((row) => {
     const { strategy, unit, ...rest } = row;
@@ -456,6 +521,8 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
         verify: known?.verify ?? '-',
         cleanup: known?.cleanup ?? CLEANUP_ENABLED,
         copyLag: from === undefined ? '-' : copyLag(targets?.stores[from], known),
+        stopped: known?.stopped?.join(', ') || '-',
+        noBackup: known?.none?.join(', ') || '-',
       };
     });
   });

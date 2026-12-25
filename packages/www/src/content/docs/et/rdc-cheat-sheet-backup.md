@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: et
-sourceHash: "d77e761e96be5295"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "2a9ba615da338cde"
+sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 ---
 
 # Varundamise spikker
@@ -22,7 +22,7 @@ Käsud hetktõmmiste, taastamiste, säilituse, ajakavade ja hoidlate masinatevah
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Lae üles hetktõmmis: esmalt täielik inventar, hiljem muutunud andmed |
 | `rdc backup snapshot <repo> --dry-run` | Teata, mis üles laaditaks |
-| `rdc backup manifests <repo>` | Loetle salvestatud hetktõmmised |
+| `rdc backup manifests <repo>` | Loetle salvestatud hetktõmmised koos hoidla ja masinaga |
 | `rdc backup browse <repo>` | Loetle hoidla sisalduvad failid |
 | `rdc backup verify <repo>` | Kontrolli varukoopiat tükihoidla vastu |
 | `rdc backup usage` | Salvestatud baidid kvoodi vastu |
@@ -48,7 +48,7 @@ Strateegia seob sihtkoha, ajakava ja režiimi. `backup schedule` juurutab seotud
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | Uuri või kustuta strateegiaid |
 | `rdc backup schedule -m <machine>` | Juuruta strateegiad; `--dry-run` näitab taimereid eelvaates |
 | `rdc backup run [<name>] -m <machine>` | Käivita strateegiad kohe |
-| `rdc backup status [<name>] -m <machine>` | Taimeri olek ja hiljutised tulemused |
+| `rdc backup status [<name>] -m <machine>` | Taimeri olek, hiljutised tulemused ja hoidlad, mille varukoopia on seiskunud |
 | `rdc backup cancel [<name>] -m <machine>` | Tühista töötavad varukoopiad |
 
 ## Hoidlate liigutamine masinate vahel
