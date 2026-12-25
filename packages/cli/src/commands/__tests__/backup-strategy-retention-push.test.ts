@@ -35,7 +35,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
       };
       const shop = { grand: 'latest', placement: { machine: 'm1' }, tags };
       const mail = { ...shop, tags: { latest: { repositoryGuid: 'two' } } };
-      return Promise.resolve({ resources: { machines: { m1: {} }, repositories: { shop, mail } } });
+      const backupStrategies = { s: { schedule: '0 3 * * *', destinations: [], ...stored } };
+      const repositories = { shop, mail };
+      return Promise.resolve({
+        resources: { machines: { m1: {} }, repositories, backupStrategies },
+      });
     },
   },
 }));

@@ -65,6 +65,8 @@ export async function restoreRemoteVersion(
   const old = await adapter.pullVersion(version);
   const content = keepAllocatorAhead(old, current);
   assertAgentMayReplace(current.config, content);
+  const { assertAgentMayCoverMore } = await import('../backup/strategy-cover-guard.js');
+  await assertAgentMayCoverMore(current.config, content);
 
   if (!(await confirm(current.version))) return null;
 

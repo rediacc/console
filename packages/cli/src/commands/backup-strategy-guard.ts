@@ -8,6 +8,7 @@
  */
 
 import { strategyLineages } from '../services/backup/backup-retention.js';
+import { assertAgentMayCoverMore } from '../services/backup/strategy-cover-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
@@ -57,21 +58,23 @@ export async function isWindowLeftOut(
   }
 }
 
-/**
- * Before a strategy that has a rule already covers more: the next schedule of a person writes the rule to every history that has none.
- * An agent is judged for what it adds. Taking a repository out is no question. A served request is not refused, since it adds no rule.
- */
-export async function assertAgentMayCoverMore(
-  before: BackupStrategyConfig | undefined,
-  after: Partial<Pick<BackupStrategyConfig, 'include' | 'exclude'>>
+/** Before the filters of one strategy are saved: strategy-cover-guard.ts judges what it covers in addition. */
+export async function assertAgentMayWiden(
+  name: string,
+  strategy: Partial<BackupStrategyConfig>
 ): Promise<void> {
-  if (!before?.retention || !isAgentEnvironment()) return;
-  const config = await configService.getCurrent();
-  if (!config) return;
-  const covered = new Set(strategyLineages(before, config));
-  for (const lineage of strategyLineages(after, config)) {
-    if (!covered.has(lineage)) await assertAgentMayTakeBackups(lineage);
-  }
+  if (!strategy.retention || !isAgentEnvironment()) return;
+  const before = await configService.getCurrent();
+  const old = before?.resources?.backupStrategies?.[name];
+  if (!before || !old) return;
+  const backupStrategies = {
+    ...before.resources?.backupStrategies,
+    [name]: { ...old, ...strategy },
+  };
+  await assertAgentMayCoverMore(before, {
+    ...before,
+    resources: { ...before.resources, backupStrategies },
+  });
 }
 
 /**

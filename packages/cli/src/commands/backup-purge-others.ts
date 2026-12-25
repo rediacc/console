@@ -58,20 +58,21 @@ export async function sourceLineageParam(
   repo: RepositoryConfig,
   readFrom: string
 ): Promise<{ source_lineage?: string }> {
-  const own = repo.repositoryGuid;
-  const lineage = repo.grandGuid ?? own;
+  const lineage = repo.grandGuid ?? repo.repositoryGuid;
   if (readFrom !== lineage) return { source_lineage: lineage };
-  if (lineage !== own) return {};
-  const { restored } = repo;
+  const all = await configService.listRepositories();
+  const recordOf = (guid: string) =>
+    all.find(({ config }) => config.repositoryGuid === guid)?.config;
+  // A fork has the key of its app, and the app can have been restored.
+  const app = lineage === repo.repositoryGuid ? repo : recordOf(lineage);
+  const restored = app?.restored;
   if (restored?.lineage !== undefined) return { source_lineage: restored.lineage };
   if (restored !== undefined) {
-    const all = await configService.listRepositories();
-    const source = all.find(({ config }) => config.repositoryGuid === restored.from)?.config;
-    return { source_lineage: source?.grandGuid ?? restored.from };
+    return { source_lineage: recordOf(restored.from)?.grandGuid ?? restored.from };
   }
   try {
     const rows = await streamRows();
-    const earlier = rows.find((r) => r.repositoryGuid === own && r.lineageGuid !== own);
+    const earlier = rows.find((r) => r.repositoryGuid === lineage && r.lineageGuid !== lineage);
     return earlier ? { source_lineage: earlier.lineageGuid } : {};
   } catch {
     // Only a listing that its own key does not open needs this, and that one then says so.

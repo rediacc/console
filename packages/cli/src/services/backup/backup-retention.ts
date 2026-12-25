@@ -9,12 +9,13 @@
  * overwrites, because the operator just changed the number on purpose.
  */
 
-import { parseDurationSeconds } from '@rediacc/shared/backup/duration';
+import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/duration';
 import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import type { BackupStrategyConfig } from '../../types/index.js';
 import { accountServerFetch } from '../account/account-client.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
+import { outputService } from '../core/output.js';
 
 export interface RetentionSpec {
   keepLast?: number;
@@ -194,6 +195,28 @@ async function declaredLineages(): Promise<Set<string>> {
   return new Set(existing.policies.filter((row) => !row.streamId).map((row) => row.lineageGuid));
 }
 
+/** A rule as `--retention` takes it. */
+function specOf(rule: RetentionSpec): string {
+  return Object.entries(rule)
+    .flatMap(([knob, kept]) => {
+      if (typeof kept !== 'number') return [];
+      if (knob === 'keepWithinSeconds') return [`within=${formatDuration(kept)}`];
+      return [`${knob.slice('keep'.length).toLowerCase()}=${kept}`];
+    })
+    .join(',');
+}
+
+/**
+ * Say which repositories get a rule for the first time, before it is written: it deletes what it does not keep, and the config that
+ * holds it can come from another device or an older rdc, which asked nobody.
+ */
+function sayFirstRule(rule: RetentionSpec, lineages: string[], config: RdcConfig): void {
+  if (lineages.length === 0) return;
+  outputService.warn(
+    `These have had no rule about old backups, and get the one of their strategy now: ${namesOf(lineages, config)}. It keeps ${specOf(rule)} and deletes the others. For another rule: rdc backup retention set <repo>`
+  );
+}
+
 /** The names a person knows the lineages by. */
 function namesOf(lineages: string[], config: RdcConfig): string {
   const families: Record<string, RepoFamily> = config.resources?.repositories ?? {};
@@ -238,6 +261,7 @@ export async function pushStrategyRetention(
   const declared = opts.overwrite ? new Set<string>() : await declaredLineages();
   const missing = lineages.filter((lineage) => !declared.has(lineage));
   await opts.beforeWrite?.(missing);
+  if (!opts.overwrite) sayFirstRule(strategy.retention, missing, config);
   for (const [index, lineageGuid] of missing.entries()) {
     try {
       await accountServerFetch('/account/api/v1/backups/retention', {

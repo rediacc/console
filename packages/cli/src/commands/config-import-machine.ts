@@ -28,6 +28,7 @@ import { NETWORK_ID_INCREMENT } from '@rediacc/shared/renet-contract';
 import type { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import { t } from '../i18n/index.js';
+import { assertAgentMayCoverMore } from '../services/backup/strategy-cover-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { assertAgentMayReplace } from '../services/config/field-gate.js';
 import { storedGrandTag } from '../services/config/grand-tag.js';
@@ -444,11 +445,13 @@ async function runImportMachine(
     return;
   }
 
+  const recheck = await assertAgentMayCoverMore(target, plan.config);
   // Planned again inside the edit: a remote push replays it on the fresh server copy.
   await updateSyncedConfig(to, (cfg) => {
     plan = planMachineImport(source, cfg, machine, opts);
     if (plan.refusals > 0) throw refusalError(plan);
     assertAgentMayReplace(cfg, plan.config, { adds: true });
+    recheck(cfg, plan.config);
     return plan.config;
   });
   render(plan, { ...meta, written: plan.changes > 0 }, format);

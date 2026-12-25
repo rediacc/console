@@ -15,6 +15,9 @@ vi.mock('../account/account-client.js', () => ({ accountServerFetch: mockFetch }
 const mockGetCurrent = vi.hoisted(() => vi.fn());
 vi.mock('../config/config-resources.js', () => ({ configService: { getCurrent: mockGetCurrent } }));
 
+const mockWarn = vi.hoisted(() => vi.fn());
+vi.mock('../core/output.js', () => ({ outputService: { warn: mockWarn } }));
+
 vi.mock('../account/subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({ kind: 'ready' }),
 }));
@@ -232,6 +235,32 @@ describe('pushStrategyRetention', () => {
     expect(puts()).toEqual([]);
     beforeWrite.mockResolvedValue(undefined);
     expect(await push()).toEqual({ pushed: 2, kept: 1 });
+  });
+
+  it('says who gets a rule for the first time, and which, before it is written', async () => {
+    const order: string[] = [];
+    mockWarn.mockImplementation((line: string) => void order.push(line));
+    mockFetch.mockImplementation((_url: string, init?: { method?: string }) => {
+      if (init?.method === 'PUT') order.push('written');
+      return Promise.resolve({
+        policies: init?.method === 'PUT' ? [] : [{ lineageGuid: 'g-shop', streamId: null }],
+      });
+    });
+    const retention = { keepLast: 1, keepWithinSeconds: 172_800 };
+    const push = (overwrite: boolean) => pushStrategyRetention({ retention }, { overwrite });
+    await push(false);
+    expect(order).toEqual([
+      expect.stringMatching(/strategy now: mail, wiki\. It keeps last=1,within=48h and deletes/),
+      ...['written', 'written'],
+    ]);
+    // Nobody is new, or a person has just set the rule for all of them.
+    mockWarn.mockClear();
+    mockFetch.mockResolvedValue({
+      policies: ['g-shop', 'g-mail', 'g-wiki'].map((lineageGuid) => ({ lineageGuid })),
+    });
+    await push(false);
+    await push(true);
+    expect(mockWarn).not.toHaveBeenCalled();
   });
 
   it('a push that fails half-way names what has the new rule and what has not', async () => {

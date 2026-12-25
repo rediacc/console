@@ -56,6 +56,21 @@ describe('the lineage a restored app came from', () => {
     expect(await of({ grandGuid: 'grand' }, 'grand')).toEqual({});
   });
 
+  it('for a fork it is the one of its app, which can have been restored', async () => {
+    const fork = { repositoryGuid: 'fork', grandGuid: 'app' };
+    m.repos = [
+      {
+        name: 'app',
+        config: { repositoryGuid: 'app', restored: { ...restored, lineage: 'first' } },
+      },
+    ];
+    expect(await of(fork)).toEqual({ source_lineage: 'first' });
+    // The app is not in this config any more: the account knows where its first backups lie.
+    m.repos = [];
+    m.fetch.mockResolvedValue({ streams: [stream('app', 'source'), stream('fork', 'app')] });
+    expect(await of(fork)).toEqual({ source_lineage: 'source' });
+  });
+
   it('is none for an app that was not restored, for a fork, and when nobody answers', async () => {
     m.fetch.mockResolvedValue({ streams: [stream('app', 'app'), stream('other', 'source')] });
     expect(await of({})).toEqual({});

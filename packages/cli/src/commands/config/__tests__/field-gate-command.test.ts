@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
   agent: true,
+  judge: vi.fn(),
   write: vi.fn(),
   config: {} as object,
   decrypted: undefined as object | undefined,
@@ -13,6 +14,9 @@ vi.mock('../../../i18n/index.js', () => ({
   t: (key: string, vars?: object) => `${key} ${JSON.stringify(vars ?? {})}`,
 }));
 vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => m.agent }));
+vi.mock('../../../services/policy/lineage-owner.js', () => ({
+  assertAgentMayTakeBackups: m.judge,
+}));
 vi.mock('../../../services/core/audit-log.js', () => ({ auditLog: vi.fn() }));
 vi.mock('../../../services/config/synced-write.js', () => ({ updateConfigAtPointer: m.write }));
 vi.mock('../../../services/config/config-resources.js', () => ({
@@ -254,5 +258,61 @@ describe('how long a strategy keeps backups', () => {
     m.agent = false;
     await field('set', `${base}/retention/keepLast`, '--new', '1');
     expect(m.write).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('what a strategy with a rule covers', () => {
+  const tags = (repositoryGuid: string) => ({
+    grand: 'latest',
+    tags: { latest: { repositoryGuid } },
+  });
+  const nightly = { schedule: '0 3 * * *', include: ['shop'], retention: { keepLast: 1 } };
+  const configOf = (strategy: object, extra: object = {}) => ({
+    resources: {
+      backupStrategies: { nightly: strategy },
+      repositories: { shop: tags('one'), mail: tags('two'), ...extra },
+    },
+  });
+  const include = '/resources/backupStrategies/nightly/include';
+  beforeEach(() => {
+    m.config = configOf(nightly);
+    m.judge.mockReset().mockResolvedValue(undefined);
+    m.write.mockImplementation((_n: string, _p: string, edit: (cfg: object) => object) =>
+      Promise.resolve(edit(m.config))
+    );
+  });
+
+  it('an agent is asked about each repository it adds, and nothing is written on a refusal', async () => {
+    m.judge.mockRejectedValue(new Error('refused'));
+    for (const [pointer, value] of [
+      [include, json(['shop', 'mail'])],
+      ['/resources/backupStrategies/nightly', json({ ...nightly, include: undefined })],
+    ]) {
+      m.judge.mockClear();
+      await expect(field('set', pointer, '--new', value)).rejects.toThrow('refused');
+      expect(m.judge.mock.calls).toEqual([['two']]);
+    }
+    m.judge.mockClear();
+    await expect(field('unset', include)).rejects.toThrow('refused');
+    expect(m.judge.mock.calls).toEqual([['two']]);
+    expect(m.write).not.toHaveBeenCalled();
+  });
+
+  it('nothing is asked where it covers less, has no rule, or a person does it', async () => {
+    await field('set', '/resources/backupStrategies/nightly/exclude', '--new', json(['mail']));
+    m.config = configOf({ ...nightly, retention: undefined });
+    await field('unset', include);
+    m.config = configOf(nightly);
+    m.agent = false;
+    await field('unset', include);
+    expect(m.judge).not.toHaveBeenCalled();
+    expect(m.write).toHaveBeenCalledTimes(3);
+  });
+
+  it('what another device has added since is refused: nobody was asked about it', async () => {
+    m.write.mockImplementation((_n: string, _p: string, edit: (cfg: object) => object) =>
+      Promise.resolve(edit(configOf({ ...nightly, include: ['shop'] }, { wiki: tags('three') })))
+    );
+    await expect(field('unset', include)).rejects.toThrow('Repeat the command');
   });
 });

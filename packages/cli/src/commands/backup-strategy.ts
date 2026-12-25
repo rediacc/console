@@ -32,8 +32,8 @@ import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { applyRetentionNow } from './backup-strategy-apply.js';
 import {
-  assertAgentMayCoverMore,
   assertAgentMaySetRetention,
+  assertAgentMayWiden,
   isWindowLeftOut,
 } from './backup-strategy-guard.js';
 import {
@@ -156,8 +156,7 @@ export async function applyBackupStrategyOptions(
 
   // The rules the server holds follow the stored destinations, so the strategy as it stood is kept to find what a change leaves stale.
   const previous = await configService.getBackupStrategy(name);
-  if (update.retention === undefined)
-    await assertAgentMayCoverMore(previous, { ...previous, ...update });
+  if (update.retention === undefined) await assertAgentMayWiden(name, { ...previous, ...update });
   else await assertAgentMaySetRetention({ ...previous, ...update });
 
   // Order matters: upsertBackupDestination reads the stored strategy to merge destination defaults, so the strategy has to exist before the destination is attached. These cannot run in parallel.

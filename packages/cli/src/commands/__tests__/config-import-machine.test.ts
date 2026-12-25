@@ -59,6 +59,8 @@ vi.mock('../../utils/agent-guard.js', async (actual) => ({
   ...(await actual<typeof import('../../utils/agent-guard.js')>()),
   isAgentEnvironment: () => who.agent,
 }));
+const judge = vi.hoisted(() => vi.fn());
+vi.mock('../../services/policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: judge }));
 vi.mock('../../services/core/output.js', () => ({ outputService: out }));
 vi.mock('../../utils/errors.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/errors.js')>()),
@@ -531,6 +533,34 @@ describe('config import-machine and what counts as a fork, for an agent', () => 
   });
   const machines = { hostinger: { ip: '192.0.2.10', user: 'deploy' } };
   const configWith = (repositories: object) => ({ machines, repositories }) as unknown as Res;
+
+  it('a strategy from the source that covers more with its rule: an agent is asked', async () => {
+    const nightly = { schedule: '0 3 * * *', destinations: [], retention: { keepLast: 1 } };
+    const withStrategy = (include: string[] | undefined) =>
+      ({
+        machines: { hostinger: { ...machines.hostinger, backupStrategies: ['nightly'] } },
+        repositories: { ops: family(latest), other: family({ repositoryGuid: GUID_OTHER }) },
+        backupStrategies: { nightly: { ...nightly, ...(include && { include }) } },
+      }) as unknown as Res;
+    await seed(DST, withStrategy(['ops']));
+    await seed(SRC, withStrategy(undefined));
+    const args = ['hostinger', '--from', SRC, '--strategy-from-source'];
+    who.agent = true;
+    judge.mockRejectedValueOnce(new Error('refused'));
+    await expect(run(args)).rejects.toThrow('refused');
+    expect(judge.mock.calls).toEqual([[GUID_OTHER]]);
+    expect((await load(DST)).backupStrategies?.nightly.include).toEqual(['ops']);
+    await run(args);
+    expect((await load(DST)).backupStrategies?.nightly.include).toBeUndefined();
+    // A repository that comes with the import has had no backup here: it is one of the machine, as a new one is.
+    judge.mockClear();
+    const { repositories, ...rest } = withStrategy(undefined);
+    const fresh = family({ repositoryGuid: 'aaaaaaaa-0000-4000-8000-000000000009' });
+    await seed(SRC, { ...rest, repositories: { ...repositories, fresh } } as unknown as Res);
+    await run(args);
+    expect((await load(DST)).repositories?.fresh).toBeDefined();
+    expect(judge).not.toHaveBeenCalled();
+  });
 
   it('a record that is there is never changed, for nobody', async () => {
     await seed(DST, configWith({ ops: family(latest) }));

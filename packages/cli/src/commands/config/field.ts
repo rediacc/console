@@ -25,6 +25,7 @@ import {
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { digestForPointer } from '../../schema/fingerprint.js';
+import { assertAgentMayCoverMore } from '../../services/backup/strategy-cover-guard.js';
 import { configService } from '../../services/config/config-resources.js';
 import { type FieldProof, gateFieldEdit } from '../../services/config/field-gate.js';
 import { redactedViewAtPointer } from '../../services/config/pointer-view.js';
@@ -70,8 +71,12 @@ async function writeField(
   // push that meets a newer version makes the edit again on that one.
   const judged = (cfg: RdcConfig) => gateFieldEdit(cfg, pointer, newValue, proof);
   try {
-    judged(config);
-    await updateConfigAtPointer(configService.getCurrentName(), pointer, judged);
+    const recheck = await assertAgentMayCoverMore(config, judged(config));
+    await updateConfigAtPointer(configService.getCurrentName(), pointer, (cfg) => {
+      const edited = judged(cfg);
+      recheck(cfg, edited);
+      return edited;
+    });
   } catch (err) {
     const mismatch = err instanceof PreconditionMismatchError;
     if (!mismatch && !(err instanceof ValidationError)) throw err;
