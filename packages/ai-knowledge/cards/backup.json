@@ -386,7 +386,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
     }
   },
   "backup strategy list": {
@@ -412,7 +412,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
     }
   },
   "backup strategy remove": {
@@ -438,7 +438,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
     }
   },
   "backup strategy set": {
@@ -464,7 +464,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
     }
   },
   "backup strategy show": {
@@ -490,7 +490,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
     }
   },
   "backup strategy unbind": {
@@ -516,7 +516,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
     }
   },
   "backup toc-key sync": {

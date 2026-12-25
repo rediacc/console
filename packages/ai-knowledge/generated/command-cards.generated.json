@@ -484,9 +484,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
       },
-      "sourcesHash": "a54f1d464d0c2ffbda314acbefe77ac622c5b0a6de78f7a53c26be64177d1542"
+      "sourcesHash": "40a85525d44594538272c73a34f8bc9dc56b108bf39ffc5abbbed81d2fb425b4"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -511,9 +511,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
       },
-      "sourcesHash": "a05c74944fcc2d9acbbeeaaeb62632d446fc57fbe40f2ec14ba718813cb024dc"
+      "sourcesHash": "33eb7fd35358244570d5cad416b73a2331defd952e5a3d0a4b14e1079f22f240"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
@@ -538,9 +538,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
       },
-      "sourcesHash": "ff23a4a118883faa490eb6114279066818835b88ba69b4ee8983c1617013eab3"
+      "sourcesHash": "cd7ae9aee2160819c6ff76d86857b23892d40a34af3e02a07c6778985b5622a5"
     },
     "backup strategy set": {
       "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it, and an AI agent is judged for each repository it reaches, also one added later with include or exclude.",
@@ -565,9 +565,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
       },
-      "sourcesHash": "3c079bd8c7e66fd16f2a57c0a16d9561207e13436a3b996e16a962a456ef44b1"
+      "sourcesHash": "07f82017cf31a957d17463a4a099e2aa0aaf076cbd614976c425e04667507a08"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -592,9 +592,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
       },
-      "sourcesHash": "eded5b4f0e8dd24d299e8826acbd7a31c74208c49820d1c7ce4902e60454ae2e"
+      "sourcesHash": "5a42162ba6cea9dcdacc2d70a6a645272af8a3c6b65e4a9602ec5935aea25630"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
@@ -619,9 +619,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
+        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
       },
-      "sourcesHash": "1594c2fa3783c82abb8d84cac34e0b4dfeedcdfef4d44466735cca475157813e"
+      "sourcesHash": "e9bf9e7eece4e44da5bc1f0e10a7dd9b2d2d405ad2f3e78613e7134b0a4da1d4"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
@@ -1105,12 +1105,12 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
+        "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
       },
-      "sourcesHash": "b793571f551b98da407426dc1881f49c1e23ce258a17533199eb2848c32da315"
+      "sourcesHash": "6b3856325460f9ef2c070604f338d27d6259dd63fbaa66d2df2fa53a4df6f604"
     },
     "config field set": {
-      "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+      "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any edit of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
       "for": ["set a config field", "write a value into the config"],
       "notFor": [],
       "questions": [
@@ -1121,7 +1121,7 @@
         "edit the config at a path"
       ],
       "heldOut": [4],
-      "aiDescription": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+      "aiDescription": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused person-only values and retention edits, and judged if a rule reaches more repositories.",
       "cliOnly": null,
       "sources": [
         {
@@ -1132,12 +1132,12 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
+        "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
       },
-      "sourcesHash": "7810e41e5f36026da7ecde59a258948ae8a18cb74c3027f2294f5493fd3a2a25"
+      "sourcesHash": "3a3dfb72ba32bd86aa355474fe47c6d5966719d13184748b6ae6b476fbca3bad"
     },
     "config field unset": {
-      "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+      "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any removal of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
       "for": ["delete a config field", "remove a value from the config"],
       "notFor": [],
       "questions": [
@@ -1148,7 +1148,7 @@
         "drop a value at a path"
       ],
       "heldOut": [4],
-      "aiDescription": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+      "aiDescription": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused person-only values and retention edits, and judged if a rule reaches more repositories.",
       "cliOnly": null,
       "sources": [
         {
@@ -1159,9 +1159,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
+        "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
       },
-      "sourcesHash": "07fb82a61dc7147fee2940c400b22b7df43e29780308772cd3b758bce22e4f85"
+      "sourcesHash": "2de1c3d5b19d78d17dd9d1a8c4e61bd45bdbb7596f02463c3dcec24a0c396c20"
     },
     "config prune": {
       "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",

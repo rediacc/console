@@ -74,11 +74,11 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
+      "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
     }
   },
   "config field set": {
-    "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+    "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any edit of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
     "for": ["set a config field", "write a value into the config"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "edit the config at a path"
     ],
     "heldOut": [4],
-    "aiDescription": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+    "aiDescription": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused person-only values and retention edits, and judged if a rule reaches more repositories.",
     "cliOnly": null,
     "sources": [
       {
@@ -100,11 +100,11 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
+      "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
     }
   },
   "config field unset": {
-    "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+    "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any removal of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
     "for": ["delete a config field", "remove a value from the config"],
     "notFor": [],
     "questions": [
@@ -115,7 +115,7 @@
       "drop a value at a path"
     ],
     "heldOut": [4],
-    "aiDescription": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+    "aiDescription": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused person-only values and retention edits, and judged if a rule reaches more repositories.",
     "cliOnly": null,
     "sources": [
       {
@@ -126,7 +126,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "16e57bc2133a93042917951a9443e35a88bc7849cb5f53e053b2ed54360f9a9f"
+      "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
     }
   },
   "config prune": {

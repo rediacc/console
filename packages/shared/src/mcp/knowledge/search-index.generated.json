@@ -1281,7 +1281,7 @@
     },
     {
       "path": "config field set",
-      "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+      "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any edit of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
       "notFor": [],
       "signature": "--pointer <pointer> --new <value>",
       "example": "rdc config field set --pointer <pointer> --new <value>",
@@ -1303,7 +1303,7 @@
     },
     {
       "path": "config field unset",
-      "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change: access, policy, a repository's placement and the like.",
+      "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any removal of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
       "notFor": [],
       "signature": "--pointer <pointer>",
       "example": "rdc config field unset --pointer <pointer>",
