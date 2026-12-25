@@ -5,7 +5,12 @@
 
 import { CUT_OFF_TEXT } from '@rediacc/shared/ai/cut-off';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
-import { APICallError, type LanguageModel, ToolChoiceViolationError } from 'ai';
+import {
+  APICallError,
+  type LanguageModel,
+  NoOutputGeneratedError,
+  ToolChoiceViolationError,
+} from 'ai';
 import type { DocsLinks } from './docs-links.js';
 import {
   UNVERIFIED_CARD_ID,
@@ -40,13 +45,18 @@ type StreamPart = { type: string; [key: string]: unknown };
 /** Said when the provider began to answer and the answer could not be read to its end. */
 const BROKE_OFF = 'The connection to the AI provider broke off during the answer.';
 
-const isSuccess = (status: number | undefined): boolean =>
-  status !== undefined && status >= 200 && status < 300;
+/** Whether an answer began and stopped with no word of the provider: its connection broke, or its stream just ended. */
+function brokeOff(error: unknown): boolean {
+  if (NoOutputGeneratedError.isInstance(error)) return true;
+  if (!APICallError.isInstance(error)) return false;
+  const { statusCode = 0 } = error;
+  return statusCode >= 200 && statusCode < 300;
+}
 
 function errorEvent(error: unknown): AiEvent {
   const refusal = rediaccErrorEvent(error);
   if (refusal) return refusal;
-  if (APICallError.isInstance(error) && isSuccess(error.statusCode)) {
+  if (brokeOff(error)) {
     return { type: 'error', message: BROKE_OFF, code: AI_PROVIDER_ERROR };
   }
   if (APICallError.isInstance(error)) {
@@ -97,9 +107,9 @@ export class TurnFold {
   steps = 0;
   lastStepReason = '';
   aborted = false;
-  failed = false;
+  failed: boolean | undefined;
   /** Whether the provider reported an error inside the step in flight. */
-  private stepFailed = false;
+  private stepFailed: boolean | undefined;
   /** Failed model calls told to `onModelCall` so far. */
   private failedCalls = 0;
   /** When the model call in flight started: the turn's start, then each step's. */
@@ -227,13 +237,14 @@ export class TurnFold {
     this.input.emit(errorEvent(error));
   }
 
-  private streamError(error: unknown): void {
+  /** An error inside the stream; `part`: the end of the step it broke, when that tells the tokens used. */
+  private streamError(error: unknown, part?: StreamPart): void {
     // A call made in a step that allowed none is no failure: {@link release} says why the turn stopped.
     if (ToolChoiceViolationError.isInstance(error)) {
       this.calledAnyway.add(error.name);
       return;
     }
-    this.modelCall('error');
+    this.modelCall('error', part);
     this.stepFailed = true;
     if (this.goingOn && this.cutOff) {
       this.goingOn = 'failed';
@@ -265,6 +276,11 @@ export class TurnFold {
     this.release();
     // The SDK ends a step that failed in its stream as well: its call was told already, and it finished nothing.
     if (this.stepFailed) return;
+    // A stream that ends with no last word of the provider: half an answer, reported as no error by the SDK.
+    if (part.finishReason === 'interrupted') {
+      this.streamError(new NoOutputGeneratedError({ message: BROKE_OFF }), part);
+      return;
+    }
     this.cutOff = String(part.finishReason) === 'length' && this.stepSpoke !== true;
     this.steps += 1;
     this.lastStepReason = String((part.finishReason as unknown) ?? '');

@@ -108,11 +108,17 @@ const formOf = (command: Record<string, unknown>) => ({ title: 'A form', command
 describe('the ask_form check (D2)', () => {
   it('names what is right beside what is wrong: the fields of a command, and the commands of a group (W9)', async () => {
     const field = { pathKey: 'backup strategy set', values: { name: 'daily-2am' } };
-    expect((await checkAskForm(CTX, formOf(field)))[0]).toMatch(/has no field name; its fields: strategy, /);
+    expect((await checkAskForm(CTX, formOf(field)))[0]).toMatch(
+      /has no field name; its fields: strategy, /
+    );
     const path = { pathKey: 'backup strategy set daily-2am' };
-    expect((await checkAskForm(CTX, formOf(path)))[0]).toMatch(/the command is "backup strategy set"/);
+    expect((await checkAskForm(CTX, formOf(path)))[0]).toMatch(
+      /the command is "backup strategy set"/
+    );
     const verb = { pathKey: 'machine create' };
-    expect((await checkAskForm(CTX, formOf(verb)))[0]).toMatch(/the commands of "machine": .*machine add/);
+    expect((await checkAskForm(CTX, formOf(verb)))[0]).toMatch(
+      /the commands of "machine": .*machine add/
+    );
   });
 
   it('admits a clean form with an empty mandatory field', async () => {

@@ -251,6 +251,14 @@ class ReplyFold {
     return this.textSoFar;
   }
 
+  /** What the page says under the reply: facts no command produced, and an end at the length limit. */
+  private marks(): Pick<StepReplyExtras, 'unverified' | 'cutShort'> {
+    return {
+      ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
+      ...(isCutShort(this.finishReason, this.textSoFar) ? { cutShort: true as const } : {}),
+    };
+  }
+
   /**
    * The runs, steps, failure and mark the stored reply carries. A turn that stopped on a held call
    * with no text carries no runs and no steps, so it records nothing: the resume turn the approval
@@ -264,8 +272,7 @@ class ReplyFold {
         : {}),
       ...(stepsCall(this.steps) && !heldBare ? { steps: maskedSteps(this.steps) } : {}),
       ...(this.error ? { error: this.error } : {}),
-      ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
-      ...(isCutShort(this.finishReason, this.textSoFar) ? { cutShort: true as const } : {}),
+      ...this.marks(),
       ...(this.offered.length > 0 ? { suggestions: [...this.offered] } : {}),
       ...(this.asked ? { question: this.asked } : {}),
       ...(this.form ? { form: this.form } : {}),

@@ -165,7 +165,9 @@ export function formInputProblems(
     linkProblems(input, entries, group, `link ${g + 1}`)
   );
   return [
-    ...input.commands.flatMap((command, index) => commandProblems(index, command, entries[index], known)),
+    ...input.commands.flatMap((command, index) =>
+      commandProblems(index, command, entries[index], known)
+    ),
     ...linked,
     ...chainProblems(input, entries, linked),
   ];

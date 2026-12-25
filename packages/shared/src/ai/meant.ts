@@ -34,7 +34,8 @@ export function commandsInstead(pathKey: string, commands: readonly string[]): s
   const inside = commands
     .filter((path) => pathKey.startsWith(`${path} `))
     .sort((a, b) => b.length - a.length)[0];
-  if (inside !== undefined) return `; the command is "${inside}", and a value goes in a field of it`;
+  if (inside !== undefined)
+    return `; the command is "${inside}", and a value goes in a field of it`;
   if (beside.length > 0) return `; the commands of "${group}": ${listed(beside)}`;
   const close = nearest(pathKey, commands);
   return close === undefined ? '' : `; did you mean "${close}"?`;

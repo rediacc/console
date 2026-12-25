@@ -52,7 +52,8 @@ async function turn(body: string) {
     issueApproval: () => 'token',
     onModelCall: (call) => calls.push(call),
   });
-  return { types: events.map((e) => e.type), calls: calls.map((c) => c.outcome) };
+  const said = events.flatMap((e) => (e.type === 'error' ? [e.message] : []));
+  return { types: events.map((e) => e.type), calls: calls.map((c) => c.outcome), said };
 }
 
 it('ends a turn with the error of its stream, so half an answer is not taken for a whole one', async () => {
@@ -64,6 +65,13 @@ it('ends a turn with the error of its stream, so half an answer is not taken for
 
 it('tells a call that failed in its stream once', async () => {
   expect((await turn(START + OVERLOADED)).calls).toEqual(['error']);
+});
+
+it('says in plain words that the answer broke off when the stream just ends', async () => {
+  const { types, calls, said } = await turn(START);
+  expect(said).toEqual(['The connection to the AI provider broke off during the answer.']);
+  expect(types).not.toContain('finish');
+  expect(calls).toEqual(['error']);
 });
 
 it('control: a whole answer finishes, and its call is told once as a success', async () => {
