@@ -98,6 +98,9 @@ const CONFIG_TOKEN: Record<string, string> = {
   '/configs/session': 'POST',
 };
 
+/** A base the executor completes itself (packages/cli/src/services/serve/mcp-approval.ts): what it adds is tested below. */
+const COMPLETED = ['/action-requests'] as const;
+
 describe('the account paths the executor calls are admitted by the egress', () => {
   it('the scan reads a code literal and skips a comment', () => {
     expect(scanFixedPaths("const P = '/account/api/v1/console/ai/messages';")).toEqual([
@@ -119,7 +122,9 @@ describe('the account paths the executor calls are admitted by the egress', () =
   });
 
   it('finds exactly the known paths, so a new one is classified here before it ships', () => {
-    expect(executorPaths()).toEqual([...BEARER, ...Object.keys(CONFIG_TOKEN)].sort(byText));
+    expect(executorPaths()).toEqual(
+      [...BEARER, ...COMPLETED, ...Object.keys(CONFIG_TOKEN)].sort(byText)
+    );
   });
 
   it('control: a path planted in a scanned root is found, and one outside every root is not', () => {
@@ -170,6 +175,70 @@ describe('the account paths the executor calls are admitted by the egress', () =
       expect(seen).toHaveLength(1);
     }
   );
+
+  describe('what an outside AI may ask its person to approve', () => {
+    const ID = '0f8b2c1e-7a44-4c55-9d11-3b1c2d4e5f60';
+    const send = async (
+      method: string,
+      path: string,
+      { bearer = false, body = '{}' }: { bearer?: boolean; body?: string } = {}
+    ) => {
+      const { env, seen } = setup();
+      const response = await forwardAccountEgress(
+        new Request(`${API}/action-requests${path}`, {
+          method,
+          headers: bearer ? { authorization: `Bearer ${EXECUTOR_TOKEN_PLACEHOLDER}` } : {},
+          ...(method === 'GET' ? {} : { body }),
+        }),
+        env,
+        'org-a'
+      );
+      return { response, seen };
+    };
+
+    it('the request leaves with the issued token, the poll with none', async () => {
+      const raised = await send('POST', '/grant', { bearer: true });
+      expect(raised.response.status).toBe(200);
+      expect(raised.seen[0]?.headers.get('authorization')).toBe('Bearer rdt_for_org-a');
+      const polled = await send('POST', `/${ID}/poll`);
+      expect(polled.response.status).toBe(200);
+      expect(polled.seen).toHaveLength(1);
+      expect(polled.seen[0]?.headers.get('authorization')).toBeNull();
+    });
+
+    it("the executor's source makes these two calls and no other", () => {
+      const source = readFileSync(join(CLI_SRC, 'services/serve/mcp-approval.ts'), 'utf8');
+      expect(source.match(/await post\(/g)).toHaveLength(2);
+      expect(source).toContain("await post(sessions, '/grant', ");
+      expect(source).toMatch(/const path = `\/\$\{.+\}\/poll`;/);
+      expect(source).toContain('await post(sessions, path, ');
+    });
+
+    it.each([
+      ['POST', ''],
+      ['GET', '/grant'],
+      ['GET', `/${ID}`],
+      ['GET', `/${ID}/own`],
+      ['GET', `/${ID}/poll`],
+      ['POST', `/${ID}/challenge`],
+      ['POST', `/${ID}/decide`],
+      ['POST', `/${ID}/poll/x`],
+      ['POST', '/not-an-id/poll'],
+    ])('the rest stays closed: %s action-requests%s', async (method, path) => {
+      const { response, seen } = await send(method, path, { bearer: true });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ reason: 'route-not-allowed' });
+      expect(seen).toEqual([]);
+    });
+
+    it('no request without its token, no poll with a query or a long body', async () => {
+      expect((await send('POST', '/grant')).response.status).toBe(403);
+      expect((await send('POST', `/${ID}/poll?x=1`)).response.status).toBe(403);
+      const long = await send('POST', `/${ID}/poll`, { body: 'x'.repeat(5000) });
+      expect(long.response.status).toBe(413);
+      expect(long.seen).toEqual([]);
+    });
+  });
 
   it('control: a GET on the AI messages route, and a query on it, are refused with nothing forwarded', async () => {
     const { env, seen } = setup();

@@ -39,6 +39,8 @@ const BEARER_ROUTES: ReadonlySet<string> = new Set([
   `POST ${API}/console/ai/messages`,
   `POST ${API}/console/ai/usage`,
   `POST ${API}/agent-grant-intents`,
+  // What a connected outside AI may ask its person to approve (packages/cli/src/services/serve/mcp-approval.ts).
+  `POST ${API}/action-requests/grant`,
 ]);
 
 /**
@@ -234,6 +236,17 @@ const CONFIG_POLICY_RE = /^\/account\/api\/v1\/configs\/[A-Za-z0-9_-]{1,128}\/po
 /** The config session handshake, `POST configs/session` with an `X-Config-Token` and no query (the executor's write-back, agent/plans/PLAN-rmcp-writeback.md Design 3). */
 const CONFIG_SESSION_PATH = `${API}/configs/session`;
 
+/**
+ * The answer to such a request, `POST action-requests/<id>/poll` with the poll secret in the body and no Authorization:
+ * the account route knows the asker by that secret alone. Its sibling routes (reading, signing and deciding a request)
+ * are the person's and stay closed.
+ */
+const APPROVAL_POLL_RE =
+  /^\/account\/api\/v1\/action-requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/poll$/;
+
+/** The most of a poll's body forwarded: it holds one secret. */
+export const MAX_POLL_BODY_BYTES = 4096;
+
 /** The most of a session handshake body forwarded; the call carries no meaningful body. */
 export const MAX_SESSION_BODY_BYTES = 4096;
 
@@ -246,6 +259,11 @@ type Route = 'bearer' | 'open';
 interface Admitted {
   kind: Route;
   maxBody?: number;
+}
+
+/** An allowlisted route: what it is, and the query names it admits. */
+interface AdmittedRoute extends Admitted {
+  query: readonly string[];
 }
 
 /** The query names a route admits: `TEAM_ID` for the config pull family, else none. */
@@ -281,10 +299,7 @@ function bearerQuery(method: string, path: string): readonly string[] | undefine
 }
 
 /** The allowlisted route a method and path are, with the query names it admits. */
-function routeOf(
-  method: string,
-  path: string
-): { kind: Route; query: readonly string[]; maxBody?: number } | undefined {
+function routeOf(method: string, path: string): AdmittedRoute | undefined {
   const key = `${method} ${path}`;
   const bearer = bearerQuery(method, path);
   if (bearer !== undefined) return { kind: 'bearer', query: bearer };
@@ -292,7 +307,15 @@ function routeOf(
   if (key === `GET ${CONFIG_LIST_PATH}`) return { kind: 'open', query: NO_QUERY };
   if (method === 'GET' && CONFIG_POLICY_RE.test(path)) return { kind: 'open', query: TEAM_ID };
   if (method === 'GET' && CONFIG_PULL_RE.test(path)) return { kind: 'open', query: TEAM_ID };
-  if (key === `POST ${CONFIG_SESSION_PATH}`) {
+  return boundedRouteOf(method, path);
+}
+
+/** The open routes that carry a body, each with the most of it forwarded. */
+function boundedRouteOf(method: string, path: string): AdmittedRoute | undefined {
+  if (method === 'POST' && APPROVAL_POLL_RE.test(path)) {
+    return { kind: 'open', query: NO_QUERY, maxBody: MAX_POLL_BODY_BYTES };
+  }
+  if (method === 'POST' && path === CONFIG_SESSION_PATH) {
     return { kind: 'open', query: NO_QUERY, maxBody: MAX_SESSION_BODY_BYTES };
   }
   if (method === 'PUT' && CONFIG_PULL_RE.test(path) && path !== CONFIG_SESSION_PATH) {
